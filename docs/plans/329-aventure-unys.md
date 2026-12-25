@@ -1,6 +1,6 @@
 # Plan 329 : Aventure, Unys en solo
 
-**Statut : carte et données écrites, trame à écrire ; Unys n'est pas encore jouable** · Branche `aventure-unys`, partie de `revue-aventure`, facile à jeter · Suite des plans 326 et
+**Statut : tranche 1 jouable, de Renouet au badge Basique ; tranches 2 à 5 à écrire** · Branche `aventure-unys`, partie de `revue-aventure`, facile à jeter · Suite des plans 326 et
 328, même méthode et même socle · Décisions relues : `decision-1212`, `1217`, `1222`, `1228`, `1234`,
 `journal-iterations-carte-du-monde`, `question-ouverte-carte-souterrains-vol-bicyclette-etapes`.
 
@@ -55,18 +55,29 @@ montagne au nord de Janusia : le Désert Délassant et la montagne de la Route V
 | Étapes avec des sauvages | 90 | `unova-encounters.ts` (généré) |
 | Dresseurs | 345, dont 10 Champions, 6 de la Ligue et les combats de Bianca, Tcheren et N de la tranche 1 | `unova-trainers.ts` (généré) |
 
-## Reste à faire pour la tranche 1
+## La trame de la tranche 1
 
-1. Fait : les espèces absentes du jeu, plus bas.
-2. Brancher la région : `AdventureRegionId.Unova`, `UNOVA_REGION`, l'allure de la carte, l'atlas (`pack-world-map`).
-3. Écrire `unova-story.ts`, `unova-text.ts`, `unova-evolutions.ts`, les sauvegardes d'essai, et ajouter Unys à
-   `ALL_REGIONS`.
-4. Étendre la trame commune, dans un commit à part : **deux rivaux** (`RegionStory.rival` et `rivalStarters` n'en
-   connaissent qu'un) et **le premier champion choisi par le starter** (`badgeOfLeader` en attend un par badge) :
-   Armando contre Vipélierre, Noa contre Gruikui, Rachid contre Moustillon.
-5. Donner un personnage aux classes nouvelles (`trainer-characters.ts`) : backpacker, bianca, cheren, dancer, harlequin,
-   n, nurse-trainer, nursery-aide, pilot, plasma-grunt, preschooler, unova-clerk, waiter ; vérifier leurs noms français,
-   écrits dans `build-unova-data.ts` sans source relevée.
+`unova-story.ts` et `unova-text.ts` (français, anglais, espagnol). Le socle commun a gagné, pour toutes les régions :
+
+- `otherRivals` : des rivaux en plus du premier, reconnus à leur classe. Bianca dépend du starter, N est le même pour
+  tous. Un rival qu'une visite ou le combat d'un autre fait venir s'avance aussitôt.
+- `leaderAgainst` : le champion que désigne le starter. Les trois d'Ogoesse donnent le même badge (`badgesOf` compte
+  chaque badge une fois).
+- `deck` sur une liaison : la partie de la route que porte le pont.
+
+Les étapes de route portent le préfixe `unova-` : la numérotation d'Unys repart de 1, comme celle de Kanto.
+
+Sauvegardes d'essai : `unova-depart`, `unova-ogoesse`, `unova-vestiges`, `unova-aloe`.
+
+## Pour la tranche 2
+
+1. Le verrou entre `pinwheel-forest-east` et `pinwheel-forest-2` ferme la suite ; `UnovaFlag.StoryContinues` n'est donné
+   par rien. Le remplacer par la vraie condition, et réduire `neverOpened` dans `unova-region.test.ts`.
+2. Les lieux à étapes de la suite existent déjà, avec des textes courts à étoffer (`unova.site.plasma`,
+   `unova.reward.plasma`) et sans verrou.
+3. Ajouter les combats de Bianca, Tcheren et N à `STORY_TRAINERS`, les légendaires, les Boutiques de ville et les
+   répliques des champions.
+4. Les portraits de tous les champions, du Conseil des 4, de N et de Ghetis sont déjà dans la planche.
 
 ## Treize espèces absentes du jeu
 
@@ -104,6 +115,12 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; les quatre
 
 ## Choix pris par défaut, à relire en recette
 
+- **Les Poké Balls viennent au labo**, avec le Pokédex ; dans le jeu, la Professeure les donne sur la Route 1.
+- **Le singe des Vestiges du Rêve est facultatif** et dépend du starter.
+- **La Veine Souterraine ne ferme rien** : aucune source lue ne dit que la route de Maillard attend sa fin.
+- **Ville Noire passe à deux tours**, pour que Volucité domine.
+- **L'obéissance** suit le palier tous les deux badges de la page « Badge » de Bulbapedia.
+- **Noms espagnols** : ceux d'Espagne quand l'Amérique latine en a un autre.
 - **La carte suit les trois pistes laissées sans réponse** sur Unys : Volucité en vraie ville, les ponts, plus de relief.
 - **L'altitude réelle est exagérée** ×2,4, car les collines de New York sont basses à cette échelle.
 - **Pas de saisons** : les lieux et les sauvages sont ceux que toutes les saisons partagent, à parts égales.
