@@ -181,6 +181,22 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Avant chaque capacité, le porteur prend le type de cette capacité.",
     es: "Antes de cada movimiento, el portador adopta el tipo de ese movimiento.",
   },
+  // PokeAPI's English text dates from the 5th generation, when this weather never ended.
+  drought: {
+    en: "Summons strong sunlight for 5 turns upon entering battle.",
+    fr: "Le Pokémon invoque le soleil pour 5 tours quand il entre au combat.",
+    es: "Cuando entra en combate, el tiempo pasa a ser soleado durante 5 turnos.",
+  },
+  drizzle: {
+    en: "Summons rain for 5 turns upon entering battle.",
+    fr: "Le Pokémon invoque la pluie pour 5 tours quand il entre au combat.",
+    es: "Hace que llueva durante 5 turnos al entrar en combate.",
+  },
+  "sand-stream": {
+    en: "Summons a sandstorm for 5 turns upon entering battle.",
+    fr: "Le Pokémon invoque une tempête de sable pour 5 tours quand il entre au combat.",
+    es: "Crea una tormenta de arena durante 5 turnos al entrar en combate.",
+  },
   // Snow, not hail (Gen 9 rule), and 5 turns like Sable Volant on the grid (plan 260).
   "snow-warning": {
     en: "Summons snow for 5 turns when the battle starts.",
