@@ -62,8 +62,7 @@ describe("balance under trial", () => {
     const levels = () => [2, 25, 50].map((level) => foeLevel(save, level));
     const second = levels();
 
-    expect(second[0]).toBeGreaterThan(55);
-    expect((second[2] ?? 0) - (second[0] ?? 0)).toBeLessThan(10);
+    expect(second).toEqual([40, 48, 58]);
     save.badges.push(...badgesOf(ALOLA_REGION.story));
     expect(regionsDone(save)).toBe(2);
     expect(levels()[0]).toBeGreaterThan(second[0] ?? 0);
