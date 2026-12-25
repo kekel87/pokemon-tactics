@@ -2,6 +2,7 @@
 // l'Aventure (décision de l'humain du 2026-12-08) : pas d'évolution « bizarre ». L'échange passe par
 // le Fil de Liaison, le bonheur devient un niveau. Cibles limitées aux générations 1 et 2.
 
+import { type PersonalityHalf, suitsPersonality } from "./evolution-personality";
 import { HOENN_LEVEL_EVOLUTIONS } from "./hoenn-evolutions";
 import { JOHTO_LEVEL_EVOLUTIONS, type LevelEvolution } from "./johto-evolutions";
 
@@ -65,11 +66,18 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   ...HOENN_LEVEL_EVOLUTIONS,
 ];
 
+/** Ce qui décide de son évolution ; sans `personality`, la moitié basse. */
+export interface EvolvingPokemon {
+  readonly species: string;
+  readonly personality?: number;
+}
+
 export interface ItemEvolution {
   readonly from: string;
   readonly to: string;
   /** Id d'un objet du sac de l'Aventure (`AdventureItemId`). */
   readonly item: string;
+  readonly half?: PersonalityHalf;
 }
 
 export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
@@ -103,9 +111,39 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "seadra", to: "kingdra", item: "linking-cord" },
   { from: "scyther", to: "scizor", item: "linking-cord" },
   { from: "porygon", to: "porygon2", item: "linking-cord" },
+  // Beauté dans Émeraude, échange avec la Bel'Écaille ensuite.
+  { from: "feebas", to: "milotic", item: "linking-cord" },
+  // Deux objets tenus dans le jeu (Dent Océan, Écaille Océan), un seul fil ici : la personnalité décide.
+  { from: "clamperl", to: "huntail", item: "linking-cord", half: "low" },
+  { from: "clamperl", to: "gorebyss", item: "linking-cord", half: "high" },
 ];
 
-/** L'évolution qu'un objet déclenche sur cette espèce, s'il en déclenche une. */
-export function itemEvolutionOf(species: string, item: string): ItemEvolution | undefined {
-  return ITEM_EVOLUTIONS.find((entry) => entry.from === species && entry.item === item);
+/** L'évolution qu'un objet déclenche sur ce Pokémon, s'il en déclenche une. */
+export function itemEvolutionOf(pokemon: EvolvingPokemon, item: string): ItemEvolution | undefined {
+  return ITEM_EVOLUTIONS.find(
+    ({ from, item: needed, half }) =>
+      from === pokemon.species &&
+      needed === item &&
+      suitsPersonality(half, pokemon.personality ?? 0),
+  );
+}
+
+/** L'évolution que ce Pokémon atteint à `level`. */
+export function levelEvolutionOf(
+  pokemon: EvolvingPokemon,
+  level: number,
+): LevelEvolution | undefined {
+  return LEVEL_EVOLUTIONS.find(
+    (entry) =>
+      entry.from === pokemon.species &&
+      level >= entry.level &&
+      suitsPersonality(entry.half, pokemon.personality ?? 0),
+  );
+}
+
+/** Cette espèce évolue-t-elle selon la personnalité ? */
+export function hasPersonality(species: string): boolean {
+  return [...LEVEL_EVOLUTIONS, ...ITEM_EVOLUTIONS].some(
+    ({ from, half }) => from === species && half !== undefined,
+  );
 }

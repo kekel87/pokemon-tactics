@@ -1,7 +1,12 @@
 import { isAdventureItemId } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import pokemonReference from "../../reference/pokemon.json";
-import { ITEM_EVOLUTIONS, itemEvolutionOf, LEVEL_EVOLUTIONS } from "./kanto-evolutions";
+import {
+  ITEM_EVOLUTIONS,
+  itemEvolutionOf,
+  LEVEL_EVOLUTIONS,
+  levelEvolutionOf,
+} from "./kanto-evolutions";
 
 const generationOf = new Map(
   (pokemonReference as unknown as { id: string; generation: number }[]).map((entry) => [
@@ -25,12 +30,28 @@ describe("Kanto evolutions of the Adventure", () => {
   });
 
   it("evolves trade evolutions with the Linking Cord", () => {
-    expect(itemEvolutionOf("kadabra", "linking-cord")?.to).toBe("alakazam");
-    expect(itemEvolutionOf("kadabra", "moon-stone")).toBeUndefined();
+    expect(itemEvolutionOf({ species: "kadabra" }, "linking-cord")?.to).toBe("alakazam");
+    expect(itemEvolutionOf({ species: "kadabra" }, "moon-stone")).toBeUndefined();
   });
 
   it("lets Slowpoke and Golbat evolve by level", () => {
     expect(LEVEL_EVOLUTIONS).toContainEqual({ from: "slowpoke", to: "slowbro", level: 37 });
     expect(LEVEL_EVOLUTIONS.some((entry) => entry.from === "golbat")).toBe(true);
+  });
+
+  it("splits Wurmple and Clamperl in two halves, by personality", () => {
+    const wurmple = (personality: number) =>
+      levelEvolutionOf({ species: "wurmple", personality }, 7)?.to;
+    const clamperl = (personality: number) =>
+      itemEvolutionOf({ species: "clamperl", personality }, "linking-cord")?.to;
+
+    expect([wurmple(0), wurmple(4), wurmple(5), wurmple(9)]).toEqual([
+      "silcoon",
+      "silcoon",
+      "cascoon",
+      "cascoon",
+    ]);
+    expect([clamperl(4), clamperl(5)]).toEqual(["huntail", "gorebyss"]);
+    expect(levelEvolutionOf({ species: "wurmple" }, 7)?.to).toBe("silcoon");
   });
 });
