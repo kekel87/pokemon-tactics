@@ -158,7 +158,7 @@ describe("adventure panels and the Pokédex", () => {
 
     panels.main({ exportSave: () => undefined, evolve: () => undefined });
     click("adv-menu-team");
-    const carried = () => root.byTestId("adv-mega-stone")[0]?.textContent;
+    const carried = () => root.byTestId("adv-mega-stone")[0]?.textContent.trim();
     expect(carried()).toMatch(new RegExp(`^${itemName("charizardite-x")}`));
     click("adv-team-stone");
     expect(carried()).toMatch(new RegExp(`^${itemName("charizardite-y")}`));
