@@ -99,7 +99,7 @@ const CLASSES: TrainerClasses = {
   "Office Worker": ["office-worker", "Employé", "Employée"],
   "Poké Maniac": ["pokemaniac", "Pokémaniac"],
   Scientist: ["scientist", "Scientifique"],
-  Student: ["school-kid", "Étudiant", "Étudiante"],
+  Student: ["school-kid", "Étudiant", "Étudiante", "schoolgirl"],
   Waiter: ["waiter", "Serveur"],
   Waitress: ["waitress", "Serveuse"],
   Worker: ["worker", "Ouvrier"],
