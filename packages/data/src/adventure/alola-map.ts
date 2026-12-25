@@ -1,7 +1,7 @@
 // Généré par scripts/build-world-map.ts, ne pas éditer.
 import type { WorldMap } from "@pokemon-tactic/core";
 
-/** La carte du monde de Alola, posée sur son terrain (`build-unova-terrain`). */
+/** La carte du monde de Alola, posée sur son terrain peint. */
 export const alolaMap = {
   frame: { width: 2800, height: 2400 },
   start: "iki-town",
@@ -637,6 +637,12 @@ export const alolaMap = {
         [870, 364],
         [870, 236],
       ],
+      landings: [
+        [
+          [870, 364],
+          [870, 324],
+        ],
+      ],
     },
     {
       from: "hauoli-city",
@@ -647,6 +653,12 @@ export const alolaMap = {
       points: [
         [524, 704],
         [380, 704],
+      ],
+      landings: [
+        [
+          [524, 704],
+          [446, 704],
+        ],
       ],
     },
     {
@@ -1223,6 +1235,16 @@ export const alolaMap = {
         [1850, 1970],
         [1724, 1970],
       ],
+      landings: [
+        [
+          [1850, 1970],
+          [1836, 1970],
+        ],
+        [
+          [1724, 1970],
+          [1784, 1970],
+        ],
+      ],
     },
     {
       from: "alola-route-15-1",
@@ -1246,6 +1268,16 @@ export const alolaMap = {
         [1724, 1970],
         [1724, 1892],
       ],
+      landings: [
+        [
+          [1724, 1970],
+          [1724, 1944],
+        ],
+        [
+          [1724, 1892],
+          [1724, 1912],
+        ],
+      ],
     },
     {
       from: "alola-route-15-2",
@@ -1256,6 +1288,16 @@ export const alolaMap = {
       points: [
         [1724, 1892],
         [1724, 1810],
+      ],
+      landings: [
+        [
+          [1724, 1892],
+          [1724, 1874],
+        ],
+        [
+          [1724, 1810],
+          [1724, 1850],
+        ],
       ],
     },
     {
@@ -1494,6 +1536,16 @@ export const alolaMap = {
         [460, 1844],
         [460, 1760],
       ],
+      landings: [
+        [
+          [660, 1844],
+          [588, 1844],
+        ],
+        [
+          [460, 1760],
+          [460, 1786],
+        ],
+      ],
     },
     {
       from: "hauoli-city",
@@ -1507,6 +1559,16 @@ export const alolaMap = {
         [1570, 1060],
         [1570, 836],
         [1744, 836],
+      ],
+      landings: [
+        [
+          [524, 704],
+          [524, 792],
+        ],
+        [
+          [1744, 836],
+          [1686, 836],
+        ],
       ],
     },
     {
@@ -1522,6 +1584,16 @@ export const alolaMap = {
         [1400, 1220],
         [1400, 1320],
       ],
+      landings: [
+        [
+          [1744, 836],
+          [1686, 836],
+        ],
+        [
+          [1400, 1320],
+          [1400, 1234],
+        ],
+      ],
     },
     {
       from: "aether-paradise",
@@ -1536,6 +1608,16 @@ export const alolaMap = {
         [2400, 1700],
         [2260, 1700],
       ],
+      landings: [
+        [
+          [1400, 1320],
+          [1400, 1234],
+        ],
+        [
+          [2260, 1700],
+          [2308, 1700],
+        ],
+      ],
     },
     {
       from: "malie-city",
@@ -1549,6 +1631,16 @@ export const alolaMap = {
         [2400, 2240],
         [660, 2240],
         [660, 1844],
+      ],
+      landings: [
+        [
+          [2260, 1700],
+          [2308, 1700],
+        ],
+        [
+          [660, 1844],
+          [660, 1904],
+        ],
       ],
     },
     {

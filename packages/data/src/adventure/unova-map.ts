@@ -1,7 +1,7 @@
 // Généré par scripts/build-world-map.ts, ne pas éditer.
 import type { WorldMap } from "@pokemon-tactic/core";
 
-/** La carte du monde de Unys, posée sur son terrain (`build-unova-terrain`). */
+/** La carte du monde de Unys, posée sur son terrain peint. */
 export const unovaMap = {
   frame: { width: 2600, height: 1920 },
   start: "nuvema-town",
@@ -1233,9 +1233,11 @@ export const unovaMap = {
         [860, 1380],
         [860, 1634],
       ],
-      landing: [
-        [1150, 1380],
-        [922, 1380],
+      landings: [
+        [
+          [1150, 1380],
+          [922, 1380],
+        ],
       ],
     },
     {
@@ -1248,9 +1250,11 @@ export const unovaMap = {
         [2030, 738],
         [2196, 738],
       ],
-      landing: [
-        [2030, 738],
-        [2128, 738],
+      landings: [
+        [
+          [2030, 738],
+          [2128, 738],
+        ],
       ],
     },
     {

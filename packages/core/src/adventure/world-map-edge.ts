@@ -16,6 +16,6 @@ export interface WorldMapEdge {
   readonly bridge?: boolean;
   /** La partie du tracé que porte le pont ; sans elle, tout le tracé. */
   readonly deck?: readonly WorldMapPoint[];
-  /** Sur une liaison d'eau, la partie du tracé qui se fait à pied, de la ville au rivage. */
-  readonly landing?: readonly WorldMapPoint[];
+  /** Sur une liaison d'eau, les parties du tracé qui se font à pied, entre un lieu et son rivage. */
+  readonly landings?: readonly (readonly WorldMapPoint[])[];
 }
