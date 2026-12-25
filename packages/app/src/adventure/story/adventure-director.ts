@@ -66,6 +66,7 @@ import {
   legendAt,
   nextGymOpponents,
   nextSiteOpponents,
+  pendingRival,
   pendingTrainers,
   questGoalAt,
   rematchTrainers,
@@ -290,6 +291,9 @@ export class AdventureDirector {
       if (trainer !== undefined && outcome.won) {
         await this.offerNext(trainer.id, outcome.encounter.nodeId);
       }
+      if (trainer?.kind === "rival") {
+        await this.rivalSteppingIn(outcome.encounter.nodeId, trainer);
+      }
     });
   }
 
@@ -358,6 +362,30 @@ export class AdventureDirector {
     return choice === 0;
   }
 
+  private async rivalChallenge(
+    { trainer, text }: Extract<StoryEvent, { kind: "rival" }>,
+    nodeId: string,
+  ): Promise<void> {
+    updateAdventure((draft) => {
+      draft.flags = draft.flags.filter((flag) => flag !== rivalFacedFlag(nodeId));
+    });
+    await this.host.alert();
+    await this.host.dialogue.say(rivalLine(requireAdventure(), trainer, text));
+    await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [trainer.id] });
+  }
+
+  /**
+   * Un rival que fait venir ce qui vient de se passer ici (une visite, le combat d'un autre rival) : il n'attend pas
+   * que le joueur reparte.
+   */
+  private async rivalSteppingIn(nodeId: string, fought?: AdventureTrainer): Promise<void> {
+    const save = requireAdventure();
+    const event = save.position === nodeId ? pendingRival(save, nodeId) : null;
+    if (event !== null && event.trainer.classId !== fought?.classId) {
+      await this.rivalChallenge(event, nodeId);
+    }
+  }
+
   /** Joue l'évènement d'arrivée décidé par `travelEvent`. */
   play(event: StoryEvent, nodeId: string): void {
     void this.scene(async () => {
@@ -377,12 +405,7 @@ export class AdventureDirector {
           });
           return;
         case "rival":
-          updateAdventure((draft) => {
-            draft.flags = draft.flags.filter((flag) => flag !== rivalFacedFlag(nodeId));
-          });
-          await this.host.alert();
-          await dialogue.say(rivalLine(save, event.trainer, event.text));
-          await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [event.trainer.id] });
+          await this.rivalChallenge(event, nodeId);
           return;
         case "trainers":
           await this.challenge(event.trainers, nodeId, "trainer.spotted");
@@ -673,6 +696,7 @@ export class AdventureDirector {
       await dialogue.sayAll(before);
       updateAdventure((draft) => receiveGain(draft, visit.gives));
       await dialogue.sayAll(after);
+      await this.rivalSteppingIn(visit.nodeId);
     });
   }
 
