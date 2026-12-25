@@ -14,16 +14,16 @@ import { buildOutcomeRewards } from "../campaign/outcome-rewards";
 import type { DialogueBox } from "../dialogue/dialogue-box";
 import { badgeOfLeader, regionOf } from "./regions";
 import {
+  leaderSpeech,
   moveName,
   narrationLine,
   obtainedLine,
   pokemonName,
-  portraitOf,
   rivalLine,
   spokenLine,
   visitLines,
 } from "./story-lines";
-import { badgeName, leaderLine, type StoryKey, story } from "./story-text";
+import { badgeName, type StoryKey, story } from "./story-text";
 import { nextSiteOpponents, siteOfTrainer } from "./storyline";
 
 type AfterBattleDialogue = Pick<DialogueBox, "say" | "sayAll" | "choose" | "close">;
@@ -129,9 +129,9 @@ export class AfterBattle {
       const beaten = (trainer.kind === "champion" ? rival.champion?.won : undefined) ?? rival.won;
       await dialogue.say(rivalLine(save, won ? beaten : rival.lost));
     } else if (won) {
-      const line = leaderLine(trainer.id, "won");
+      const line = leaderSpeech(trainer, "won");
       if (line !== null) {
-        await dialogue.say({ portrait: portraitOf(trainer), name: trainer.name, text: line });
+        await dialogue.say(line);
       }
       const badge = badgeOfLeader(trainer.id);
       if (badge !== undefined) {
