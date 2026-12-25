@@ -43,6 +43,7 @@ import { departuresAt, hasLeft, hasTravelled, travelToRegion } from "../campaign
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
+import { regionalKey, regionalStory } from "./regional-text";
 import { REGIONS, regionOf, rivalPerson } from "./regions";
 import { receiveGain } from "./story-gain";
 import {
@@ -358,6 +359,13 @@ export class AdventureDirector {
 
   /** « Plus loin, un autre dresseur t'attend » : l'affronter tout de suite, ou sortir. */
   private async keepGoing(opponents: readonly AdventureTrainer[]): Promise<boolean> {
+    if (opponents[0]?.kind === "trial") {
+      const choice = await this.host.dialogue.choose(narrationLine("trial.next"), [
+        story("trial.continue"),
+        story("site.leave"),
+      ]);
+      return choice === 0;
+    }
     const several = opponents.length > 1 || opponents.some(isPlural);
     const choice = await this.host.dialogue.choose(
       narrationLine(several ? "site.nextGroup" : "site.next"),
@@ -500,14 +508,14 @@ export class AdventureDirector {
           { label: story("menu.shop"), run: () => openShop(shopItemsAt(save, node.id)) },
         );
       }
-      const opponents = nextGymOpponents(save, node.id);
-      if (opponents.length > 0) {
-        items.push({
-          label: story("menu.gym"),
-          quest: goal?.kind === "badge",
-          run: () => this.gym(opponents, node.id),
-        });
-      }
+    }
+    const opponents = nextGymOpponents(save, node.id);
+    if (opponents.length > 0) {
+      items.push({
+        label: regionalStory(save, "menu.gym"),
+        quest: goal?.kind === "badge",
+        run: () => this.gym(opponents, node.id),
+      });
     }
     for (const site of sitesAt(save, node.id)) {
       if (!siteCleared(save, site)) {
@@ -585,9 +593,14 @@ export class AdventureDirector {
     void this.scene(async () => {
       const back = hasLeft(requireAdventure(), region);
       const choice = await this.host.dialogue.choose(
-        narrationLine(back ? "travel.back" : "travel.first", {
-          region: story(REGIONS[region].name),
-        }),
+        narrationLine(
+          back
+            ? "travel.back"
+            : (REGIONS[region].story.wording?.["travel.first"] ?? "travel.first"),
+          {
+            region: story(REGIONS[region].name),
+          },
+        ),
         [story("travel.go"), story("travel.stay")],
       );
       if (choice !== 0) {
@@ -636,7 +649,7 @@ export class AdventureDirector {
       return;
     }
     if (!chained) {
-      await this.host.dialogue.say(narrationLine("gym.trainer"));
+      await this.host.dialogue.say(narrationLine(regionalKey(requireAdventure(), "gym.trainer")));
     }
     await this.challenge(opponents, nodeId, "trainer.challenge");
   }
@@ -661,6 +674,13 @@ export class AdventureDirector {
     }
     if (opponent.kind === "route" || opponent.kind === "rocket") {
       await this.challenge(opponents, nodeId, "trainer.challenge");
+      return;
+    }
+    if (opponent.kind === "trial") {
+      await this.host.alert();
+      const text = opponent.boosts === undefined ? "trial.appears" : "trial.totem";
+      await this.host.dialogue.say(narrationLine(text, { pokemon: trainerName(opponent) }));
+      await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [opponent.id] });
       return;
     }
     if (opponent.kind !== "rival" && opponent.kind !== "champion") {

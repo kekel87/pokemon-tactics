@@ -97,6 +97,8 @@ export interface AdventureCombatContext {
   trainerIds: string[];
   trainerNames: Record<string, string>;
   catchRates: Record<string, number>;
+  /** Hausses de stats au début du combat : l'aura d'un Pokémon Dominant. */
+  statStages: Record<string, NonNullable<AdventureTrainer["boosts"]>>;
   /** Id d'instance → `uid` du Pokémon du joueur. */
   playerUids: Record<string, string>;
   /**
@@ -221,7 +223,7 @@ function tutorialMoves(moveIds: readonly string[]): string[] {
 /** La musique d'un combat d'Aventure : champion, rival, sinon le thème des dresseurs de la région. */
 function combatMusicFor(save: AdventureSave, trainer: AdventureTrainer | undefined): string {
   const { music } = regionOf(save);
-  if (trainer === undefined) {
+  if (trainer === undefined || (trainer.kind === "trial" && trainer.boosts === undefined)) {
     return "bw-wild";
   }
   if (trainer.kind === "gym-leader" || trainer.kind === "elite-four") {
@@ -262,11 +264,13 @@ export function buildAdventureCombat(
     ...deployed.map((pokemon) => pokemon.species),
     spriteId(PLAYER_SPRITE),
   ];
+  // Une épreuve oppose des Pokémon sans dresseur : personne derrière eux sur la grille.
+  const humans = trainers.filter((trainer) => trainer.kind !== "trial");
   const characterOf = (trainer: AdventureTrainer) =>
     trainerCharacterFor(trainer.classId, trainer.id);
   const foeDefinitions = [
     ...foes.map((foe) => foe.species),
-    ...trainers.map((trainer) => spriteId(characterOf(trainer).sprite)),
+    ...humans.map((trainer) => spriteId(characterOf(trainer).sprite)),
   ];
   const playerIds = combatInstanceIds(0, playerDefinitions);
   const foeIds = combatInstanceIds(1, foeDefinitions);
@@ -288,6 +292,7 @@ export function buildAdventureCombat(
     trainerIds: [],
     trainerNames: {},
     catchRates: {},
+    statStages: {},
     playerUids: {},
     trainerPortraits: {},
     tutorial,
@@ -334,8 +339,12 @@ export function buildAdventureCombat(
       context.catchRates[id] = species.catchRate;
     }
   });
-  const names = battleNames(trainers);
-  trainers.forEach((trainer, index) => {
+  const [totemId] = foeIds;
+  if (lead?.boosts !== undefined && totemId !== undefined) {
+    context.statStages[totemId] = lead.boosts;
+  }
+  const names = battleNames(humans);
+  humans.forEach((trainer, index) => {
     const id = foeIds[foes.length + index];
     if (id === undefined) {
       return;
@@ -604,7 +613,7 @@ export function applyAdventureOutcome(
   }
   save.bag = { ...outcome.bag };
 
-  const fromTrainer = outcome.encounter.kind === "trainer";
+  const fromTrainer = lead !== undefined && lead.kind !== "trial";
   // Une capture rapporte l'XP d'un K.O. (relecture game-designer du plan 255) ; distribuée avant
   // d'ajouter les capturés, qui ne gagnent pas l'XP de leur propre capture.
   const gained = experienceFor([...outcome.defeated, ...outcome.captured], fromTrainer);

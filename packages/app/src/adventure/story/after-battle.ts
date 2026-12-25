@@ -12,6 +12,7 @@ import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { buildOutcomeRewards } from "../campaign/outcome-rewards";
 import type { DialogueBox } from "../dialogue/dialogue-box";
+import { regionalKey } from "./regional-text";
 import { badgeOfLeader, regionOf, rivalPerson } from "./regions";
 import { receiveSiteReward } from "./story-gain";
 import {
@@ -137,7 +138,9 @@ export class AfterBattle {
       }
       const badge = badgeOfLeader(trainer.id);
       if (badge !== undefined) {
-        await dialogue.say(obtainedLine("badge.got", { badge: badgeName(badge) }));
+        await dialogue.say(
+          obtainedLine(regionalKey(save, "badge.got"), { badge: badgeName(badge) }),
+        );
       }
     }
     const site = siteOfTrainer(trainer.id);
