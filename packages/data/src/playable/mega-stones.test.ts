@@ -1,10 +1,11 @@
-import { HeldItemId } from "@pokemon-tactic/core";
+import { HeldItemId, type PokemonInstance } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import itemsReference from "../../reference/items.json" with { type: "json" };
 import pokemonReference from "../../reference/pokemon.json" with { type: "json" };
 import { loadData } from "../load-data";
 import { getSpeciesId } from "../loaders/reference-index";
 import {
+  getCurrentUnitName,
   getMegaName,
   isMegaForm,
   lockedMegaStones,
@@ -25,6 +26,19 @@ const megaIds = new Set(
       .map((form) => form.id),
   ),
 );
+
+describe("getCurrentUnitName", () => {
+  it("follows a mon into its Mega Evolution, and no other form", () => {
+    const nameAs = (start: string, now: string) =>
+      getCurrentUnitName(
+        { definitionId: now, battleForms: [{ definitionId: start }] } as unknown as PokemonInstance,
+        "fr",
+      );
+    expect(nameAs("charizard", "charizard")).toBe("Dracaufeu");
+    expect(nameAs("charizard", "charizard-mega-x")).toBe("Méga-Dracaufeu X");
+    expect(nameAs("aegislash", "aegislash-blade")).toBe("Exagide");
+  });
+});
 
 describe("the table of Mega Stones", () => {
   const stones = readMegaStones(itemsReference);
