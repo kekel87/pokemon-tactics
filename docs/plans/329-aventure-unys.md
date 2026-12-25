@@ -19,7 +19,7 @@
 |---|---|---|
 | Bulbapedia (API MediaWiki) | relevé du 2026-12-25 | dresseurs, équipes, primes, dans l'ordre des pages ; noms espagnols |
 | PokeAPI (CSV) | relevé du 2026-12-25 | rencontres de Noir (version 17), évolutions, noms français des lieux |
-| Poképédia (API MediaWiki) | relevé du 2026-12-25 | noms français des personnages, badges, liens vers l'anglais et l'espagnol |
+| Poképédia (API MediaWiki) | relevé du 2026-12-25 | noms français des personnages, des badges et des classes de dresseurs (une page par classe) ; noms espagnols des lieux, par les liens entre langues |
 | Esquisse P07c (hors git) | 2026-11-10 | côte de la carte |
 | Terrarium (AWS Open Data) | zoom 9 | altitude |
 | MODIS, classes IGBP (NASA GIBS) | 2022 | où poussent les arbres |
@@ -32,7 +32,7 @@ sauvages et les dresseurs. Bulbapedia refuse les demandes page par page : le scr
 appel.
 
 **Trous des sources** : la place exacte des dresseurs (l'ordre des pages en tient lieu) ; les dresseurs de la Route
-Victoire, absents de sa page ; l'espagnol des lieux, absent de PokeAPI, à lire dans les liens de Poképédia.
+Victoire, absents de sa page.
 
 **Noir ou Blanc** : Noir est la base. Blanc change des sauvages, donne Zekrom au joueur et Reshiram à N, remplace la
 Ville Noire par la Forêt Blanche, et Watson par Iris à l'Arène de Janusia.
@@ -57,9 +57,7 @@ montagne au nord de Janusia : le Désert Délassant et la montagne de la Route V
 
 ## Reste à faire pour la tranche 1
 
-1. **Treize espèces des tables n'existent pas dans le jeu** (ni fiche jouable, ni sprite) : amoonguss, blitzle,
-   bouffalant, carracosta, crustle, frillish, shelmet, simipour, simisear, throh, tirtouga, tranquill, zebstrika.
-   Blitzle vit dès la Route 3. Les ajouter au jeu ou les retirer des tables : à trancher.
+1. Fait : les espèces absentes du jeu, plus bas.
 2. Brancher la région : `AdventureRegionId.Unova`, `UNOVA_REGION`, l'allure de la carte, l'atlas (`pack-world-map`).
 3. Écrire `unova-story.ts`, `unova-text.ts`, `unova-evolutions.ts`, les sauvegardes d'essai, et ajouter Unys à
    `ALL_REGIONS`.
@@ -69,6 +67,29 @@ montagne au nord de Janusia : le Désert Délassant et la montagne de la Route V
 5. Donner un personnage aux classes nouvelles (`trainer-characters.ts`) : backpacker, bianca, cheren, dancer, harlequin,
    n, nurse-trainer, nursery-aide, pilot, plasma-grunt, preschooler, unova-clerk, waiter ; vérifier leurs noms français,
    écrits dans `build-unova-data.ts` sans source relevée.
+
+## Treize espèces absentes du jeu
+
+Sans fiche jouable ni sprite, elles laissent leur place, dans `build-unova-data.ts` : au stade présent le plus proche de
+leur lignée ; à égale distance, à l'évolution dès son niveau, au stade d'avant en dessous. Sans lignée présente, l'espèce
+sort des sauvages et de l'équipe du dresseur ; un dresseur à l'équipe vide est écarté. Une lignée à qui il manque le
+stade du milieu évolue d'un coup, au niveau du dernier stade. Quand l'espèce arrive dans le jeu, relancer le
+constructeur suffit ; `unova-evolutions.ts` est à reprendre à la main.
+
+| Absente | Remplacée par |
+|---|---|
+| Colombeau | Poichigeon, ou Déflaisan dès le niveau 32 |
+| Crabaraque | Crabicoque |
+| Gaulet | Trompignon |
+| Viskuse | Moyade |
+| Escargaume | Limaspeed |
+| Flamoutan | Flamajou |
+| Flotoutan | Flotajou |
+| Zébibron, Zéblitz, Judokrak, Frison, Carapagos, Mégapagos | rien |
+
+Sept dresseurs sortent, faute d'équipe : l'Élève Al (Route 3), le Randonneur Waylon (Route 4), le Musicien Preston
+(Route 5), les Richards Cody et Rolan (Arène de Méanville), la Combattante Sharon (Mont Foré), le Motard Morgann (Pont
+Tubulaire). Inezia se bat sans son Zéblitz.
 
 ## Tranches
 

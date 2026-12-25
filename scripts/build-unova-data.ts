@@ -12,6 +12,7 @@ import type {
   AdventureTrainerKind,
 } from "../packages/data/src/adventure/adventure-trainer.js";
 import { unovaMap } from "../packages/data/src/adventure/unova-map.js";
+import { playablePokemon } from "../packages/data/src/playable/playable-pokemon.js";
 import {
   buildEncounters,
   type Draw,
@@ -56,19 +57,84 @@ const speciesNames = new Map(
 );
 const blackEncounters = table("encounters").filter(({ version_id }) => version_id === BLACK);
 
+const playable = new Set(playablePokemon.map(({ id }) => id));
+const species = table("pokemon_species");
+const evolutionLevels = new Map(
+  table("pokemon_evolution").map((entry) => [
+    speciesNames.get(entry.evolved_species_id) ?? "",
+    Number(entry.minimum_level),
+  ]),
+);
+
+/** Le stade d'une espèce dans sa lignée : 0 pour la première. */
+function stageOf({ evolves_from_species_id: parent }: Record<string, string>): number {
+  const before = species.find(({ id }) => id === parent);
+  return before === undefined ? 0 : stageOf(before) + 1;
+}
+
+const replaced = new Map<string, Set<string>>();
+
+/**
+ * L'espèce qui joue celle-ci à ce niveau (plan 329) : elle-même si le jeu l'a, sinon le stade présent le plus proche
+ * de sa lignée ; à égale distance, l'évolution dès son niveau, le stade d'avant en dessous. `null` : aucun stade.
+ */
+function presentStage(wanted: string, level: number): string | null {
+  const own = species.find(({ identifier }) => identifier === wanted);
+  if (playable.has(wanted) || own === undefined) {
+    return wanted;
+  }
+  const stage = stageOf(own);
+  const [closest] = species
+    .filter(
+      (entry) =>
+        entry.evolution_chain_id === own.evolution_chain_id &&
+        playable.has(entry.identifier ?? "") &&
+        stageOf(entry) !== stage,
+    )
+    .map((entry) => {
+      const evolved = stageOf(entry) > stage;
+      const reached = level >= (evolutionLevels.get(entry.identifier ?? "") ?? 0);
+      return {
+        id: entry.identifier ?? "",
+        distance: Math.abs(stageOf(entry) - stage),
+        fits: !evolved || reached,
+        evolved,
+      };
+    })
+    .sort(
+      (first, second) =>
+        first.distance - second.distance ||
+        Number(second.fits) - Number(first.fits) ||
+        Number(second.evolved) - Number(first.evolved),
+    );
+  const result = closest?.id ?? null;
+  replaced.set(wanted, (replaced.get(wanted) ?? new Set()).add(result ?? "écartée"));
+  return result;
+}
+
+const presentTeam = (team: AdventureTrainer["team"]): AdventureTrainer["team"] =>
+  team.flatMap(({ species: wanted, level }) => {
+    const present = presentStage(wanted, level);
+    return present === null ? [] : [{ species: present, level }];
+  });
+
 /** Les tirages d'un lieu de PokeAPI (`lieu` ou `lieu/zone`) ; les saisons s'y mêlent à parts égales. */
 function drawsOf(place: string, medium: Medium): Draw[] {
   return blackEncounters.flatMap((entry) => {
     const area = areas.get(entry.location_area_id) ?? "";
     const slot = slots.get(entry.encounter_slot_id);
     const inPlace = area === place || area.startsWith(`${place}/`);
-    const species = speciesNames.get(entry.pokemon_id);
-    if (!inPlace || slot?.encounter_method_id !== METHODS[medium] || species === undefined) {
+    const wanted = speciesNames.get(entry.pokemon_id);
+    if (!inPlace || slot?.encounter_method_id !== METHODS[medium] || wanted === undefined) {
+      return [];
+    }
+    const present = presentStage(wanted, Number(entry.min_level));
+    if (present === null) {
       return [];
     }
     return [
       {
-        species: speciesId(species),
+        species: speciesId(present),
         min: Number(entry.min_level),
         max: Number(entry.max_level),
         weight: Number(slot.rarity),
@@ -173,9 +239,12 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   "Chargestone_Cave#After defeating Ghetsis": "après la Ligue",
 };
 
-/** Classe → la nôtre (`trainer-characters.ts`), puis son nom français au masculin et au féminin. */
+/**
+ * Classe → la nôtre (`trainer-characters.ts`), puis son nom français au masculin et au féminin : celui de Noir et Blanc
+ * d'après la page de chaque classe sur Poképédia (relevé du 2026-12-25). Une Topdresseuse n'y a pas encore de nom à elle.
+ */
 const CLASSES: Readonly<Record<string, readonly [string, string, string?]>> = {
-  "Ace Trainer": ["cooltrainer", "Topdresseur", "Topdresseuse"],
+  "Ace Trainer": ["cooltrainer", "Topdresseur"],
   Artist: ["artist", "Peintre"],
   Backers: ["young-couple", "Supporters"],
   Backpacker: ["backpacker", "Randonneur", "Randonneuse"],
@@ -187,26 +256,26 @@ const CLASSES: Readonly<Record<string, readonly [string, string, string?]>> = {
   "Clerk ♀": ["unova-clerk", "Employée"],
   Cyclist: ["cyclist", "Cycliste"],
   Dancer: ["dancer", "Danseur"],
-  Doctor: ["scientist", "Docteur"],
+  Doctor: ["scientist", "Infirmier"],
   Fisherman: ["fisherman", "Pêcheur"],
   Gentleman: ["gentleman", "Gentleman"],
   Harlequin: ["harlequin", "Arlequin"],
   Hiker: ["hiker", "Montagnard"],
-  Hooligans: ["roughneck", "Hooligans"],
+  Hooligans: ["roughneck", "Loubards"],
   Janitor: ["worker", "Nettoyeur"],
   Lady: ["lady", "Mademoiselle"],
   Lass: ["lass", "Fillette"],
   Musician: ["guitarist", "Musicien"],
   Nurse: ["nurse-trainer", "Infirmière"],
-  "Nursery Aide": ["nursery-aide", "Institutrice"],
+  "Nursery Aide": ["nursery-aide", "Maîtresse"],
   "Parasol Lady": ["parasol-lady", "Sœur Parasol"],
   Pilot: ["pilot", "Pilote"],
   Pokéfan: ["pokefan", "Pokéfan"],
   "Pokémon Breeder": ["pokemon-breeder", "Éleveur", "Éleveuse"],
   "Pokémon Ranger": ["pokemon-ranger", "Pokémon Ranger"],
-  Policeman: ["policeman", "Policier"],
+  Policeman: ["policeman", "Agent"],
   Preschooler: ["preschooler", "Petit", "Petite"],
-  Psychic: ["psychic", "Psy"],
+  Psychic: ["psychic", "Kinésiste"],
   "Rich Boy": ["rich-boy", "Richard"],
   Roughneck: ["roughneck", "Loubard"],
   "School Kid": ["school-kid", "Élève"],
@@ -276,13 +345,20 @@ function trainersOn(page: string): PageTrainer[] {
       process.stdout.write(`Équipe illisible : ${page}, ${className} ${name}\n`);
       continue;
     }
+    const present = presentTeam(
+      team.map(({ species: wanted, level }) => ({ species: wikiSpecies(wanted), level })),
+    );
+    if (present.length === 0) {
+      process.stdout.write(`Équipe absente du jeu : ${page}, ${className} ${name}\n`);
+      continue;
+    }
     found.push({
       part,
       className,
       name,
       female: / F\.png$/.test(sprite),
       prize: Number(prize.replace(/\D/g, "")),
-      team: team.map(({ species, level }) => ({ species: wikiSpecies(species), level })),
+      team: present,
     });
   }
   return found;
@@ -323,9 +399,11 @@ function partyTrainer(entry: PartyTrainer): AdventureTrainer {
   if (party === undefined || !/\| *game *= *(?:BW|Bl)\s/.test(party)) {
     throw new Error(`fiche introuvable : ${entry.person}, ${entry.page}, ${entry.rank ?? 0}`);
   }
-  const team = [
-    ...party.matchAll(/\| *pokemon *= *([A-Za-z][^\n]*)[\s\S]*?\| *level *= *(\d+)/g),
-  ].map(([, species = "", level]) => ({ species: wikiSpecies(species), level: Number(level) }));
+  const team = presentTeam(
+    [...party.matchAll(/\| *pokemon *= *([A-Za-z][^\n]*)[\s\S]*?\| *level *= *(\d+)/g)].map(
+      ([, wanted = "", level]) => ({ species: wikiSpecies(wanted), level: Number(level) }),
+    ),
+  );
   return {
     id: entry.id,
     kind: entry.kind,
@@ -464,7 +542,7 @@ function buildTrainer(page: string, trainer: PageTrainer): Omit<AdventureTrainer
       id,
       kind: "rocket",
       classId: "plasma-grunt",
-      name: "Sbire de la Team Plasma",
+      name: "Sbire Plasma",
       team,
       reward,
     };
@@ -543,3 +621,6 @@ writeRegion({
   leftOut,
   leftOutReasons: LEFT_OUT,
 });
+for (const [wanted, stages] of replaced) {
+  process.stdout.write(`Absent du jeu : ${wanted} → ${[...stages].join(", ")}\n`);
+}
