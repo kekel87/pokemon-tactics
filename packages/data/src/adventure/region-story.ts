@@ -218,7 +218,8 @@ export type RegionWording =
   | "panel.disobeys"
   | "adventure.saveSummary"
   | "travel.first"
-  | "trial.next";
+  | "trial.next"
+  | "trial.totem";
 
 export interface RegionStory<Text extends string> {
   /** Ce qui remplace un texte commun dans cette région. */

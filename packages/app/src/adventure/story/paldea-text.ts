@@ -110,6 +110,7 @@ export const PALDEA_FR = {
     "Je croyais la piste finie pour moi. Tu m'as rappelé pourquoi j'aimais ça. Prends le badge.",
   "person.rika": "Cayenn",
   "person.sada-ai": "Prof. Olim",
+  "paldea.wording.titan": "{pokemon} surgit ! L'épice le rend plus fort.",
   "paldea.wording.titanBack":
     "Le Dominant a fui vers son épice. Il l'avale et revient, plus fort !",
   "paldea.arven.titans":
@@ -434,6 +435,7 @@ export const PALDEA_EN = {
     "I thought the slopes were over for me. You reminded me why I loved them. Take the Badge.",
   "person.rika": "Rika",
   "person.sada-ai": "Professor Sada",
+  "paldea.wording.titan": "{pokemon} appears! The herb makes it stronger.",
   "paldea.wording.titanBack":
     "The Titan has fled to its herb. It gulps it down and comes back stronger!",
   "paldea.arven.titans":
@@ -750,6 +752,7 @@ export const PALDEA_ES = {
     "Creía que las pistas se habían acabado para mí. Me has recordado por qué me gustaban. Toma la medalla.",
   "person.rika": "Cayena",
   "person.sada-ai": "Prof. Albora",
+  "paldea.wording.titan": "¡Aparece {pokemon}! La especia lo hace más fuerte.",
   "paldea.wording.titanBack":
     "El dominante ha huido hacia su especia. ¡Se la come y vuelve con más fuerza!",
   "paldea.arven.titans":
