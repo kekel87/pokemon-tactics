@@ -122,6 +122,7 @@ import {
   computeCtGain,
   moveOwnCost,
   speedTempoMultiplier,
+import { effectConditionHolds } from "./condition-eval";
 } from "./ct-costs";
 import {
   type SpeedContext,
@@ -694,6 +695,19 @@ export class BattleEngine {
     const currentAttacker = this.state.pokemon.get(attackerId);
     const currentDefender = this.state.pokemon.get(defenderId);
     const rawMove = this.moveRegistry.get(moveId);
+  /** Boule Pollen heals an ally and strikes nobody but a foe. */
+  private sparesFromDamage(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+  ): boolean {
+    const blow = move.effects.find((effect) => effect.kind === EffectKind.Damage);
+    return (
+      blow?.appliesIf !== undefined &&
+      !effectConditionHolds(blow.appliesIf, attacker, target, this.state)
+    );
+  }
+
     if (!currentAttacker || !currentDefender || !rawMove) {
       return null;
     }
@@ -729,6 +743,9 @@ export class BattleEngine {
       effectiveMove,
     );
     // Same resolution as the real hit — including a pending CALLED move (Métronome / Blabla Dodo /
+    if (this.sparesFromDamage(currentAttacker, currentDefender, effectiveMove)) {
+      return null;
+    }
     // Photocopie), which is committed before the confirm phase. Resolving only Force Nature here left
     // the preview describing the *caller*: "Métronome, 0 dégât, type Normal" for an incoming
     // Lance-Flammes. `resolveEffectiveMove` already folds in Force Nature and Champlification.
