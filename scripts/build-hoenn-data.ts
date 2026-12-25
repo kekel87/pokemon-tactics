@@ -9,40 +9,36 @@
  *
  * Usage : pnpm build-hoenn-data --sources <clone de pokeemerald>
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { parseArgs } from "node:util";
+import { existsSync, readdirSync } from "node:fs";
 import type {
   AdventureTrainer,
   AdventureTrainerKind,
 } from "../packages/data/src/adventure/adventure-trainer.js";
 import { hoennMap } from "../packages/data/src/adventure/hoenn-map.js";
-import type { WildEncounterSlot } from "../packages/data/src/adventure/wild-encounter.js";
 import {
+  buildEncounters,
   type Draw,
-  mergeDraws,
+  type EncounterSource,
+  inPlaceOrder,
+  type Medium,
+  openSources,
   type Placement,
   type PostedTrainer,
   placeAlongPath,
-  routePlacement,
+  placementOf,
+  site,
   speciesId,
-  writeModule,
+  writeRegion,
 } from "./region-data.js";
 
 const POKEEMERALD_COMMIT = "d2e25d26edb99e4341377c8c42af1c41e452a635";
 
-const { values: options } = parseArgs({ options: { sources: { type: "string" } } });
-if (options.sources === undefined) {
-  throw new Error("Usage : pnpm build-hoenn-data --sources <clone de pokeemerald>");
-}
-const SOURCES = options.sources;
-const read = (path: string): string => readFileSync(resolve(SOURCES, path), "utf8");
+const { path, read, readJson } = openSources("hoenn");
 
 // Rencontres sauvages
 
-type Medium = "land_mons" | "water_mons";
-const GRASS: Medium = "land_mons";
-const SURF: Medium = "water_mons";
+/** Le nom de chaque milieu dans les fichiers du jeu. */
+const FIELDS = { grass: "land_mons", surf: "water_mons" } as const satisfies Record<Medium, string>;
 
 interface WildMons {
   readonly mons: readonly {
@@ -51,62 +47,62 @@ interface WildMons {
     readonly species: string;
   }[];
 }
-type Encounters = { readonly map: string } & Partial<Readonly<Record<Medium, WildMons>>>;
+type Encounters = { readonly map: string } & Partial<
+  Readonly<Record<(typeof FIELDS)[Medium], WildMons>>
+>;
 
 /** Étape ou lieu → les plans du jeu dont il réunit les rencontres. Les autres routes suivent leur numéro. */
-const ENCOUNTER_SOURCES: Readonly<Record<string, readonly [Medium, ...string[]]>> = {
-  "granite-cave": [GRASS, "GRANITE_CAVE_1F", "GRANITE_CAVE_B1F", "GRANITE_CAVE_B2F"],
-  "petalburg-woods-south": [GRASS, "PETALBURG_WOODS"],
-  "petalburg-woods-2": [GRASS, "PETALBURG_WOODS"],
-  "petalburg-woods-north": [GRASS, "PETALBURG_WOODS"],
-  "rusturf-tunnel-west": [GRASS, "RUSTURF_TUNNEL"],
-  "rusturf-tunnel-2": [GRASS, "RUSTURF_TUNNEL"],
-  "rusturf-tunnel-east": [GRASS, "RUSTURF_TUNNEL"],
-  "meteor-falls-west": [GRASS, "METEOR_FALLS_1F_1R"],
-  "meteor-falls-2": [GRASS, "METEOR_FALLS_1F_1R"],
-  "meteor-falls-east": [GRASS, "METEOR_FALLS_1F_1R"],
-  "fiery-path-south": [GRASS, "FIERY_PATH"],
-  "fiery-path-2": [GRASS, "FIERY_PATH"],
-  "fiery-path-north": [GRASS, "FIERY_PATH"],
-  "victory-road-south": [GRASS, "VICTORY_ROAD_1F"],
-  "victory-road-2": [GRASS, "VICTORY_ROAD_B1F"],
-  "victory-road-north": [GRASS, "VICTORY_ROAD_B2F"],
-  "mt-chimney": [GRASS, "JAGGED_PASS"],
+const ENCOUNTER_SOURCES: Readonly<Record<string, EncounterSource>> = {
+  "granite-cave": ["grass", "GRANITE_CAVE_1F", "GRANITE_CAVE_B1F", "GRANITE_CAVE_B2F"],
+  "petalburg-woods-south": ["grass", "PETALBURG_WOODS"],
+  "petalburg-woods-2": ["grass", "PETALBURG_WOODS"],
+  "petalburg-woods-north": ["grass", "PETALBURG_WOODS"],
+  "rusturf-tunnel-west": ["grass", "RUSTURF_TUNNEL"],
+  "rusturf-tunnel-2": ["grass", "RUSTURF_TUNNEL"],
+  "rusturf-tunnel-east": ["grass", "RUSTURF_TUNNEL"],
+  "meteor-falls-west": ["grass", "METEOR_FALLS_1F_1R"],
+  "meteor-falls-2": ["grass", "METEOR_FALLS_1F_1R"],
+  "meteor-falls-east": ["grass", "METEOR_FALLS_1F_1R"],
+  "fiery-path-south": ["grass", "FIERY_PATH"],
+  "fiery-path-2": ["grass", "FIERY_PATH"],
+  "fiery-path-north": ["grass", "FIERY_PATH"],
+  "victory-road-south": ["grass", "VICTORY_ROAD_1F"],
+  "victory-road-2": ["grass", "VICTORY_ROAD_B1F"],
+  "victory-road-north": ["grass", "VICTORY_ROAD_B2F"],
+  "mt-chimney": ["grass", "JAGGED_PASS"],
   "hoenn-safari-zone": [
-    GRASS,
+    "grass",
     "SAFARI_ZONE_SOUTH",
     "SAFARI_ZONE_SOUTHWEST",
     "SAFARI_ZONE_NORTH",
     "SAFARI_ZONE_NORTHWEST",
   ],
-  "abandoned-ship": [SURF, "ABANDONED_SHIP_ROOMS_B1F"],
-  "new-mauville": [GRASS, "NEW_MAUVILLE_ENTRANCE", "NEW_MAUVILLE_INSIDE"],
-  "mt-pyre": [GRASS, "MT_PYRE_1F", "MT_PYRE_3F", "MT_PYRE_EXTERIOR", "MT_PYRE_SUMMIT"],
-  "shoal-cave": [GRASS, "SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM", "SHOAL_CAVE_LOW_TIDE_ICE_ROOM"],
-  "seafloor-cavern": [GRASS, "SEAFLOOR_CAVERN_ROOM1", "SEAFLOOR_CAVERN_ROOM5"],
-  "cave-of-origin": [GRASS, "CAVE_OF_ORIGIN_ENTRANCE", "CAVE_OF_ORIGIN_1F"],
-  "sky-pillar": [GRASS, "SKY_PILLAR_1F", "SKY_PILLAR_3F", "SKY_PILLAR_5F"],
+  "abandoned-ship": ["surf", "ABANDONED_SHIP_ROOMS_B1F"],
+  "new-mauville": ["grass", "NEW_MAUVILLE_ENTRANCE", "NEW_MAUVILLE_INSIDE"],
+  "mt-pyre": ["grass", "MT_PYRE_1F", "MT_PYRE_3F", "MT_PYRE_EXTERIOR", "MT_PYRE_SUMMIT"],
+  "shoal-cave": ["grass", "SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM", "SHOAL_CAVE_LOW_TIDE_ICE_ROOM"],
+  "seafloor-cavern": ["grass", "SEAFLOOR_CAVERN_ROOM1", "SEAFLOOR_CAVERN_ROOM5"],
+  "cave-of-origin": ["grass", "CAVE_OF_ORIGIN_ENTRANCE", "CAVE_OF_ORIGIN_1F"],
+  "sky-pillar": ["grass", "SKY_PILLAR_1F", "SKY_PILLAR_3F", "SKY_PILLAR_5F"],
   // La rive d'Éternara, au pied de la cascade.
-  "route-128-2": [SURF, "ROUTE128"],
+  "route-128-2": ["surf", "ROUTE128"],
 };
 
-const encounterGroup = (
-  JSON.parse(read("src/data/wild_encounters.json")) as {
-    wild_encounter_groups: {
-      fields: { type: string; encounter_rates: number[] }[];
-      encounters: Encounters[];
-    }[];
-  }
-).wild_encounter_groups[0];
+const encounterGroup = readJson<{
+  wild_encounter_groups: {
+    fields: { type: string; encounter_rates: number[] }[];
+    encounters: Encounters[];
+  }[];
+}>("src/data/wild_encounters.json").wild_encounter_groups[0];
 if (encounterGroup === undefined) {
   throw new Error("wild_encounters.json sans rencontres");
 }
 const encountersByMap = Map.groupBy(encounterGroup.encounters, ({ map }) => map);
 const weightsOf = (medium: Medium): readonly number[] =>
-  encounterGroup.fields.find(({ type }) => type === medium)?.encounter_rates ?? [];
+  encounterGroup.fields.find(({ type }) => type === FIELDS[medium])?.encounter_rates ?? [];
 
 function drawsOf(map: string, medium: Medium): Draw[] {
-  const mons = encountersByMap.get(`MAP_${map}`)?.[0]?.[medium]?.mons;
+  const mons = encountersByMap.get(`MAP_${map}`)?.[0]?.[FIELDS[medium]]?.mons;
   if (mons === undefined) {
     throw new Error(`plan sans rencontres : ${map} (${medium})`);
   }
@@ -119,23 +115,7 @@ function drawsOf(map: string, medium: Medium): Draw[] {
   }));
 }
 
-function buildEncounters(): Record<string, WildEncounterSlot[]> {
-  const result: Record<string, WildEncounterSlot[]> = {};
-  for (const node of hoennMap.nodes) {
-    const known = ENCOUNTER_SOURCES[node.id];
-    const route = "route" in node && !("name" in node) ? node.route : undefined;
-    if (known === undefined && route === undefined) {
-      continue;
-    }
-    const [medium, ...maps] = known ?? ["water" in node ? SURF : GRASS, `ROUTE${route}`];
-    result[node.id] = mergeDraws(maps.flatMap((map) => drawsOf(map, medium)));
-  }
-  return result;
-}
-
 // Dresseurs
-
-const site = (node: string, id: string): Placement => ({ nodes: [node], site: id });
 
 /** Plan du jeu → étapes qui se partagent ses dresseurs, dans l'ordre du chemin. Les routes suivent leur numéro. */
 const TRAINER_PLACES: Readonly<Record<string, Placement>> = {
@@ -527,11 +507,11 @@ interface GameMap {
   readonly script: string;
 }
 
-const gameMaps: readonly GameMap[] = readdirSync(resolve(SOURCES, "data/maps"))
+const gameMaps: readonly GameMap[] = readdirSync(path("data/maps"))
   .filter(
     (name) =>
-      existsSync(resolve(SOURCES, "data/maps", name, "map.json")) &&
-      existsSync(resolve(SOURCES, "data/maps", name, "scripts.inc")),
+      existsSync(path(`data/maps/${name}/map.json`)) &&
+      existsSync(path(`data/maps/${name}/scripts.inc`)),
   )
   .sort((first, second) => first.localeCompare(second, "en", { numeric: true }))
   .map((name) => {
@@ -546,7 +526,7 @@ const gameMaps: readonly GameMap[] = readdirSync(resolve(SOURCES, "data/maps"))
       }),
     );
     return {
-      events: JSON.parse(read(`data/maps/${name}/map.json`)) as MapEvents,
+      events: readJson<MapEvents>(`data/maps/${name}/map.json`),
       battles,
       script,
     };
@@ -571,17 +551,6 @@ function hiddenOn(map: GameMap, posted: readonly PostedTrainer[]): PostedTrainer
     .map((constant) => ({ constant, x: Number.MAX_SAFE_INTEGER, y: Number.MAX_SAFE_INTEGER }));
 }
 
-function placementOf(name: string): Placement | undefined {
-  if (LEAGUE_ROOM.test(name)) {
-    return site("ever-grande-city", "hoenn-elite-four");
-  }
-  const route = /^Route(\d+)$/.exec(name)?.[1];
-  return (
-    TRAINER_PLACES[name] ??
-    (route === undefined ? undefined : routePlacement(hoennMap, Number(route)))
-  );
-}
-
 /** Dans un lieu, les sbires après les autres dresseurs, puis l'Admin, puis le Leader. */
 function chiefRank({ kind, classId }: AdventureTrainer): number {
   if (kind !== "rocket") {
@@ -600,7 +569,9 @@ function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, n
     if (all.length === 0 || /Battle(?!s)/.test(name)) {
       continue;
     }
-    const placement = placementOf(name);
+    const placement = LEAGUE_ROOM.test(name)
+      ? site("ever-grande-city", "hoenn-elite-four")
+      : placementOf(hoennMap, TRAINER_PLACES, /^Route(\d+)$/, name);
     if (placement === undefined) {
       if (LEFT_OUT[name] === undefined) {
         throw new Error(`plan sans place : ${name} (${all.length} dresseurs)`);
@@ -611,15 +582,7 @@ function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, n
     placed.set(
       name,
       placeAlongPath(hoennMap, all, placement, true)
-        .map(({ constant, node }) =>
-          buildTrainer(
-            constant,
-            MOVED[constant] ?? {
-              node,
-              ...(placement.site === undefined ? {} : { site: placement.site }),
-            },
-          ),
-        )
+        .map((trainer) => buildTrainer(trainer.constant, MOVED[trainer.constant] ?? trainer))
         .sort((first, second) => chiefRank(first) - chiefRank(second)),
     );
   }
@@ -630,45 +593,30 @@ function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, n
     }
     return buildTrainer(entry.trainer, entry, entry);
   });
-  const sitesInOrder = Object.keys(TRAINER_PLACES).flatMap((map) => placed.get(map) ?? []);
+  const { onRoutes, inPlaces } = inPlaceOrder(
+    new Map([...placed].filter(([map]) => !LEAGUE_ROOM.test(map))),
+    TRAINER_PLACES,
+  );
   const league = LEAGUE.flatMap((constant) =>
     [...placed.values()].flat().filter(({ id }) => id === PEOPLE[constant]?.[1]),
   );
-  const onRoutes = [...placed]
-    .filter(([map]) => TRAINER_PLACES[map] === undefined && !LEAGUE_ROOM.test(map))
-    .flatMap(([, trainers]) => trainers);
-  return { trainers: [...onRoutes, ...sitesInOrder, ...scripted, ...league], leftOut };
+  return { trainers: [...onRoutes, ...inPlaces, ...scripted, ...league], leftOut };
 }
 
 const source = `Source : pret/pokeemerald, commit ${POKEEMERALD_COMMIT.slice(0, 8)}`;
-const encounters = buildEncounters();
-writeModule(
-  "hoenn-encounters.ts",
-  `// Généré par scripts/build-hoenn-data.ts, ne pas éditer.
-// Rencontres sauvages de Hoenn (herbe, grottes et eau). ${source}, wild_encounters.json.
-// Le poids est en %.
-
-import type { WildEncounterSlot } from "./wild-encounter";
-
-export const HOENN_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlot[]>> = ${JSON.stringify(encounters)};
-`,
-);
 const { trainers, leftOut } = buildTrainers();
-writeModule(
-  "hoenn-trainers.ts",
-  `// Généré par scripts/build-hoenn-data.ts, ne pas éditer.
-// Dresseurs de Hoenn. ${source} : trainers.h, trainer_parties.h, plans et scripts (data/maps).
-// Récompense = 4 x valeur de la classe x niveau du dernier Pokémon, doublée à deux (formule du jeu).
-// Les prénoms des dresseurs de route sont ceux de la décompilation (EN), comme à Kanto.
-
-import type { AdventureTrainer } from "./adventure-trainer";
-
-export const HOENN_TRAINERS: readonly AdventureTrainer[] = ${JSON.stringify(trainers)};
-`,
-);
-process.stdout.write(
-  `${Object.keys(encounters).length} étapes avec des sauvages, ${trainers.length} dresseurs.\n`,
-);
-for (const [map, count] of leftOut) {
-  process.stdout.write(`Écarté : ${map}, ${count} dresseurs (${LEFT_OUT[map]})\n`);
-}
+writeRegion({
+  region: "Hoenn",
+  encounters: buildEncounters(hoennMap, ENCOUNTER_SOURCES, (route) => `ROUTE${route}`, drawsOf),
+  encounterNotes: [
+    `Rencontres sauvages de Hoenn (herbe, grottes et eau). ${source}, wild_encounters.json.`,
+    "Le poids est en %.",
+  ],
+  trainers,
+  trainerNotes: [
+    `Dresseurs de Hoenn. ${source} : trainers.h, trainer_parties.h, plans et scripts (data/maps).`,
+    "Récompense = 4 x valeur de la classe x niveau du dernier Pokémon, doublée à deux (formule du jeu).",
+  ],
+  leftOut,
+  leftOutReasons: LEFT_OUT,
+});
