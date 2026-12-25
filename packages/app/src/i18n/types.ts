@@ -1562,6 +1562,7 @@ export interface Translations {
   "describe.status.confused": string;
   "describe.status.seeded": string;
   "describe.status.trapped": string;
+  "describe.status.flinched": string;
   "describe.status.infatuated": string;
   "describe.status.intimidated": string;
   "describe.status.lockedOn": string;

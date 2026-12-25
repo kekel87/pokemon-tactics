@@ -1603,6 +1603,8 @@ const en: Translations = {
     "Loses 1/8 of its max HP at the end of each turn, restored to the user. Ends when the user faints. Grass-type Pokémon are immune.",
   "describe.status.trapped":
     "Can no longer move, but can still attack. Depending on the cause, lasts 4 to 5 of its turns (with damage each turn) or as long as the Pokémon holding it stays adjacent. Being knocked back frees it.",
+  "describe.status.flinched":
+    "Too scared to act: loses its next turn, with no move and no attack. It can only turn around.",
   "describe.status.infatuated":
     "50% chance each turn to lose its action, as long as the Pokémon that infatuated it stays adjacent.",
   "describe.status.intimidated":
