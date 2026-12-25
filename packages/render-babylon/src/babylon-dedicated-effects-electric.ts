@@ -207,3 +207,48 @@ export function voltSwitchStrike({ context, origin, strength }: DedicatedScene):
     }),
   ];
 }
+
+const DISCHARGE_BOLT_FRAMES = [10, 12] as const;
+
+/** Coup d'Jus: the caster lets go of everything it holds; arcs leap to every tile around it. */
+export function dischargeCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, tiles } = scene;
+  const center = context.worldAt(origin);
+  const burstMs = 130;
+  const arcs = tiles.flatMap((tile, index) =>
+    [0, 1, 2].map((flicker) =>
+      streak("crack", context, center, context.groundAt(tile), {
+        startMs: burstMs + flicker * 130 + (index % 3) * 30,
+        lifeMs: 90,
+        travelMs: flicker === 0 ? 50 : 0,
+        heldFrame: flicker === 1 ? FORK_WIDE_FRAME : FORK_THIN_FRAME,
+        scale: 0.9,
+        mirrored: (index + flicker) % 2 === 0,
+        inFront: true,
+      }),
+    ),
+  );
+  return {
+    particles: [
+      swelling("shock-ball", center, center, 0, burstMs, [0.3, 1.1], { inFront: true }),
+      // Its loose bolts flying off, not the plain disc they leave.
+      picture("discharge", center, burstMs, {
+        scale: 1.2,
+        loop: DISCHARGE_BOLT_FRAMES,
+        frameMs: 60,
+        lifeMs: 180,
+        inFront: true,
+      }),
+      ...arcs,
+      ...tiles.map((tile, index) =>
+        picture(
+          "status-paralyzed",
+          raised(context.groundAt(tile), 0.2),
+          burstMs + 60 + (index % 4) * 70,
+          { scale: 0.5, frameMs: 45 },
+        ),
+      ),
+    ],
+    impactMs: burstMs,
+  };
+}

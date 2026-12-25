@@ -3,7 +3,9 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { Position } from "@pokemon-tactic/core";
 import {
   type DedicatedScene,
+  fall,
   gather,
+  jet,
   looped,
   picture,
   planted,
@@ -18,6 +20,7 @@ import {
 import {
   directionRowForAngle,
   type EffectLayout,
+  pointAlong,
   tileDistance,
 } from "./babylon-move-effect-layouts.js";
 import { type Particle, particle } from "./babylon-move-effect-particle.js";
@@ -36,6 +39,9 @@ const CUDDLE_TINT = new Color4(1, 0.85, 0.93, 1);
 const WATER_TINT = new Color4(0.3, 0.65, 1, 1);
 const STEEL_TINT = new Color4(0.8, 0.86, 0.95, 1);
 const DIVE_TINT = new Color4(0.35, 0.65, 1, 1);
+const SPROUT_TINT = new Color4(0.9, 1, 0.65, 1);
+const LEAF_TINT = new Color4(0.6, 1, 0.3, 1);
+const KISS_TINT = new Color4(1, 0.6, 0.8, 1);
 const SKY_TINT = new Color4(0.75, 0.93, 1, 1);
 
 /** On-screen angle of a blow, from the caster to the Pokémon it strikes. */
@@ -819,5 +825,351 @@ export function braveBirdStrike({ context, origin, strength }: DedicatedScene): 
       scale: 0.9,
       inFront: true,
     }),
+  ];
+}
+
+/** Ombre Portée: the caster's shadow slips away along the ground, ahead of it, to the target. */
+export function shadowSneakCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, target } = scene;
+  const from = context.groundAt(origin);
+  const to = context.groundAt(target);
+  const slideMs = 110 + 60 * tileDistance(origin, target);
+  return {
+    particles: [0, 1, 2, 3, 4].map((echo) =>
+      particle("shadow-pool", from, to, echo * 30, slideMs + 200 - echo * 30, UNTINTED, {
+        travelMs: slideMs,
+        scale: 0.95 - echo * 0.15,
+        squash: 0.8,
+      }),
+    ),
+    impactMs: 0,
+  };
+}
+
+/** The shadow opens under the target, and claws tear up out of it. */
+export function shadowSneakStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  const ground = context.groundAt(origin);
+  const claw = { flipped: true, frameMs: 32, inFront: true };
+  return [
+    swelling("shadow-pool", ground, ground, 0, 420, [1.4 * strength, 0.9], { squash: 0.8 }),
+    picture("shadow-claw", raised(point, 0.25), 20, { ...claw, scale: 1.3 * strength }),
+    picture("shadow-claw", raised(point, 0.3), 130, {
+      ...claw,
+      scale: 1.45 * strength,
+      mirrored: true,
+    }),
+    picture("shadow-stars", point, 40, { scale: 1.1 * strength, frameMs: 24, inFront: true }),
+  ];
+}
+
+/** Aqua-Jet: the runner tears along inside a corkscrew of water. */
+export function aquaJetCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, target } = scene;
+  const to = context.worldAt(target);
+  // Level with the runner, already off when the water shows.
+  const from = Vector3.Lerp(context.worldAt(origin), to, 0.3);
+  const runMs = 180 + 60 * tileDistance(origin, target);
+  const heading = context.screenAngle(from, to);
+  const across = context.screenOffset(-Math.sin(heading), Math.cos(heading));
+  const back = from.subtract(to);
+  const drops = 22;
+  return {
+    particles: [
+      ...jet("water-jet", from, to, {
+        shots: 9,
+        everyMs: 14,
+        flightMs: runMs,
+        scales: [1.2, 1.5],
+        frameMs: 40,
+        angle: pointAlong(heading),
+      }),
+      // The bow wave it pushes ahead of it.
+      ...[0, 1].map((crest) =>
+        swelling("water-burst", from, to, crest * 40, runMs, [1.3, 1.7], {
+          frameMs: 30,
+          angle: pointAlong(heading) + Math.PI,
+          inFront: crest === 0,
+        }),
+      ),
+      ...Array.from({ length: drops }, (_, drop) => {
+        const side = drop % 2 === 0 ? 1 : -1;
+        return particle("water-drop", from, to, drop * 9, runMs, UNTINTED, {
+          track: (progress) => {
+            const turn = Math.sin(progress * Math.PI * 4 + drop * 0.5) * side;
+            return back.scale(1 - progress).addInPlace(across.scale(turn * 0.5));
+          },
+          // Past the strip's first picture, a ball as big as the Pokémon.
+          loop: [1, 4],
+          frameMs: 70,
+          scale: 0.6,
+          inFront: side > 0,
+        });
+      }),
+      ...[origin, ...crossedTiles(scene)].map((tile, index) =>
+        picture("water-ripple", context.groundAt(tile), index * 60, {
+          scale: 1.2,
+          frameMs: 50,
+          inFront: true,
+        }),
+      ),
+    ],
+    impactMs: 0,
+  };
+}
+
+export function aquaJetStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const ground = context.groundAt(origin);
+  return [
+    planted("splash", ground, 0, { scale: 1.2 * strength, frameMs: 45, inFront: true }),
+    ...[0, 100].map((startMs) =>
+      picture("water-ripple", ground, startMs, {
+        scale: 1.6 * strength,
+        frameMs: 45,
+        inFront: true,
+      }),
+    ),
+    ...splash("water-drop", context.worldAt(origin), {
+      count: 9,
+      reach: 1.1,
+      start: 0.3,
+      lifeMs: 340,
+      arc: 0.5,
+      scale: 0.55 * strength,
+      loop: [1, 4],
+      frameMs: 85,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Tacle Lourd: a mass of iron comes down on the target, and the shock rings along the ground. */
+export function heavySlamStrike(scene: DedicatedScene): Particle[] {
+  const { context, origin, strength } = scene;
+  const point = context.worldAt(origin);
+  const ground = context.groundAt(origin);
+  const landsAtMs = 120;
+  const size = 2.6 * strength;
+  return [
+    fall("projectile-steel", point, {
+      landsAtMs,
+      fallMs: landsAtMs,
+      height: 2.2,
+      scale: size,
+      inFront: true,
+    }),
+    // It stays a beat, squashed by its own weight.
+    picture("projectile-steel", raised(point, -0.1), landsAtMs, {
+      scale: size * 1.08,
+      squash: 0.85,
+      lifeMs: 130,
+      inFront: true,
+    }),
+    ...[0, 90].map((delay) =>
+      picture("ring", ground, landsAtMs + delay, {
+        scale: 1.6 * strength,
+        squash: 0.5,
+        frameMs: 42,
+        tint: STEEL_TINT,
+      }),
+    ),
+    picture("iron-ripple", point, landsAtMs + 60, {
+      scale: strength,
+      frameMs: 26,
+      inFront: true,
+    }),
+    ...splash("dust-cloud", raised(ground, 0.12), {
+      count: 8,
+      reach: 1.1,
+      start: 0.4,
+      lifeMs: 400,
+      startMs: landsAtMs,
+      frameMs: 80,
+      scale: 0.5,
+      tint: DUST_TINT,
+    }),
+  ];
+}
+
+/** Mégafouet: a vine lashes round twice, and cracks on the target in a burst of green. */
+export function powerWhipStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  const lash = (startMs: number, scale: number, mirrored: boolean, tint: Color4): Particle =>
+    picture("whip-lash", point, startMs, {
+      scale: scale * strength,
+      frameMs: 26,
+      mirrored,
+      tint,
+      inFront: true,
+    });
+  const crackMs = 180;
+  return [
+    lash(0, 2, false, LEAF_TINT),
+    lash(20, 1.7, false, UNTINTED),
+    lash(110, 2.3, true, LEAF_TINT),
+    lash(130, 2, true, UNTINTED),
+    picture("whip-flash", point, crackMs, {
+      scale: 0.8 * strength,
+      heldFrame: 5,
+      lifeMs: 60,
+      inFront: true,
+    }),
+    picture("whip-hit", point, crackMs, { scale: 1.3 * strength, frameMs: 40, inFront: true }),
+  ];
+}
+
+/** Vampibaiser: a big kiss, and a flutter of hearts. */
+export function drainingKissStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  const lips = { loop: null, heldFrame: 1, inFront: true };
+  return [
+    swelling("lips", point, point, 0, 90, [0.8, 3 * strength], lips),
+    swelling("lips", point, point, 90, 260, [3 * strength, 2.5 * strength], lips),
+    picture("ring", point, 260, { scale: strength, tint: KISS_TINT, inFront: true }),
+    ...splash("heart", point, {
+      count: 5,
+      reach: 1.1,
+      start: 0.6,
+      rise: 0.45,
+      lifeMs: 380,
+      startMs: 200,
+      frameMs: 60,
+      scale: 1.1 * strength,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Its hearts carry the stolen life back to the caster. */
+export function drainingKissReturn({ context, origin, target }: DedicatedScene): Particle[] {
+  const from = context.worldAt(target);
+  const to = context.worldAt(origin);
+  const hearts = 7;
+  const lifeMs = 340;
+  const leavesMs = 220;
+  return [
+    ...Array.from({ length: hearts }, (_, heart) =>
+      particle("heart", from, to, leavesMs + heart * 35, lifeMs, UNTINTED, {
+        heldFrame: 3,
+        scale: 1.2,
+        scaleTo: 0.6,
+        arc: 0.2 + (heart % 3) * 0.35,
+        inFront: true,
+      }),
+    ),
+    picture("ring", to, leavesMs + lifeMs + 60, { scale: 0.8, tint: KISS_TINT, inFront: true }),
+  ];
+}
+
+/** Nœud Herbe: loops of grass tighten around the target's feet and trip it over. */
+export function grassKnotStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const ground = context.groundAt(origin);
+  const knot = { scale: 1.5 * strength, frameMs: 24 };
+  const tripMs = 230;
+  return [
+    planted("grass-knot-back", ground, 0, { ...knot, behind: true }),
+    planted("grass-knot-front", ground, 0, { ...knot, inFront: true }),
+    ...[0, 70].map((startMs, loop) =>
+      picture("whip-lash", raised(ground, 0.2 + loop * 0.15), startMs, {
+        scale: 2.4 * strength,
+        scaleTo: 1.2 * strength,
+        squash: 0.5,
+        frameMs: 28,
+        mirrored: loop === 1,
+        tint: loop === 0 ? SPROUT_TINT : LEAF_TINT,
+        inFront: true,
+      }),
+    ),
+    picture("hit", raised(ground, 0.3), tripMs, {
+      scale: strength,
+      frameMs: 45,
+      tint: LEAF_TINT,
+      inFront: true,
+    }),
+    ...splash("leaf", raised(ground, 0.2), {
+      count: 8,
+      reach: 0.95,
+      start: 0.25,
+      lifeMs: 380,
+      startMs: tripMs,
+      arc: 0.55,
+      loop: looped("leaf"),
+      frameMs: 40,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Triple Axel: one spinning kick of ice; the three blows each play it. */
+export function tripleAxelStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    ...[
+      { startMs: 0, scale: 2.1, tint: FROST_TINT },
+      { startMs: 25, scale: 1.7, tint: UNTINTED },
+    ].map(({ startMs, scale, tint }) =>
+      picture("whip-lash", point, startMs, {
+        scale: scale * strength,
+        frameMs: 28,
+        tint,
+        inFront: true,
+      }),
+    ),
+    picture("ring", point, 60, {
+      scale: 1.2 * strength,
+      squash: 0.4,
+      frameMs: 34,
+      tint: FROST_TINT,
+      inFront: true,
+    }),
+    ...splash("status-frozen", point, {
+      count: 9,
+      reach: 1,
+      start: 0.3,
+      lifeMs: 320,
+      startMs: 70,
+      arc: 0.35,
+      variants: true,
+      scale: strength,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Eau Revoir: a somersault inside a hoop of water, that breaks over the target. */
+export function flipTurnStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  const ground = context.groundAt(origin);
+  const flipMs = 260;
+  const right = context.screenOffset(1, 0);
+  const up = context.screenOffset(0, 1);
+  const drops = 18;
+  return [
+    ...Array.from({ length: drops }, (_, drop) =>
+      particle("water-drop", point, point, drop * 7, flipMs, UNTINTED, {
+        track: (progress) => {
+          const angle = Math.PI * (1 - 2.2 * progress);
+          return right
+            .scale(Math.cos(angle) * 0.85 * strength)
+            .addInPlace(up.scale((Math.sin(angle) * 0.85 + 0.15) * strength));
+        },
+        loop: [1, 4],
+        frameMs: 65,
+        scale: (0.95 - drop * 0.035) * strength,
+        inFront: true,
+      }),
+    ),
+    planted("splash", ground, flipMs - 60, {
+      scale: 1.3 * strength,
+      frameMs: 45,
+      inFront: true,
+    }),
+    ...[0, 100].map((delay) =>
+      picture("water-ripple", ground, flipMs - 60 + delay, {
+        scale: 1.7 * strength,
+        frameMs: 45,
+        inFront: true,
+      }),
+    ),
   ];
 }

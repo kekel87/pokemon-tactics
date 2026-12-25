@@ -8,7 +8,7 @@ import {
   DEDICATED_MOVE_EFFECTS,
   layoutDedicatedMoveEffect,
 } from "./babylon-dedicated-move-effects.js";
-import type { LayoutContext } from "./babylon-move-effect-layouts.js";
+import { flightMs, type LayoutContext } from "./babylon-move-effect-layouts.js";
 import type { Particle } from "./babylon-move-effect-particle.js";
 
 const CASTER: Position = { x: 5, y: 5 };
@@ -255,6 +255,28 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     expect(orbs.length).toBeGreaterThan(0);
     expect(orbs.every((item) => item.from.x === 8 && item.to.x === CASTER.x)).toBe(true);
   });
+
+  it("Vampibaiser ramène ses cœurs de la cible au lanceur", () => {
+    const hearts =
+      layout("draining-kiss", {
+        type: PokemonType.Fairy,
+        form: MoveEffectForm.Drain,
+        targetPosition: { x: 6, y: 5 },
+      })?.particles.filter((item) => item.strip === "heart") ?? [];
+
+    expect(hearts.length).toBeGreaterThan(0);
+    expect(hearts.every((item) => item.from.x === 6 && item.to.x === CASTER.x)).toBe(true);
+  });
+
+  it.each([1, 2, 3])(
+    "Esprit Frappeur ne retarde pas le coup de plus de 400 ms à %i cases",
+    (reach) => {
+      const targetPosition = { x: CASTER.x + reach, y: CASTER.y };
+      const effect = layout("poltergeist", { type: PokemonType.Ghost, targetPosition });
+
+      expect(effect?.impactMs).toBeLessThanOrEqual(flightMs(reach) + 400);
+    },
+  );
 
   it("garde des durées justes, quelle que soit la pose", () => {
     for (const moveId of ALL_CASTS) {
