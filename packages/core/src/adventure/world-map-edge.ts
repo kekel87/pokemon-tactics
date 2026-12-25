@@ -14,4 +14,6 @@ export interface WorldMapEdge {
   readonly points: readonly WorldMapPoint[];
   /** Pont : la route passe au-dessus de l'eau (Routes 17 et 18). */
   readonly bridge?: boolean;
+  /** La partie du tracé que porte le pont ; sans elle, tout le tracé. */
+  readonly deck?: readonly WorldMapPoint[];
 }

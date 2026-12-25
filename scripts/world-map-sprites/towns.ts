@@ -705,15 +705,23 @@ export function buildTowns(): Record<string, Sprite> {
       at(center, 4, 20),
       at(shop, 36, 22),
     ]),
-    // Volucité, la grande ville d'Unys : une rangée de tours de verre au-dessus des quais.
-    "castelia-city": compose(96, [
-      at(silphTower(), 34, 0),
-      at(silphTower(), 8, 10),
-      at(silphTower(), 60, 8),
-      at(departmentStore(), 34, 22),
-      at(center, 0, 46),
-      at(shop, 30, 48),
-      at(harborOffice(), 60, 44),
+    // Volucité, la plus grande ville d'Unys : deux rangs de tours de verre au-dessus des quais.
+    "castelia-city": compose(172, [
+      at(silphTower(), 22, 8),
+      at(silphTower(), 48, 2),
+      at(silphTower(), 74, 0),
+      at(silphTower(), 100, 4),
+      at(silphTower(), 126, 10),
+      at(departmentStore(), 4, 32),
+      at(silphTower(), 34, 24),
+      at(silphTower(), 61, 20),
+      at(silphTower(), 88, 22),
+      at(departmentStore(), 114, 34),
+      at(houseWide("slate"), 142, 48),
+      at(center, 6, 62),
+      at(arena, 44, 62),
+      at(shop, 84, 66),
+      at(harborOffice(), 118, 62),
     ]),
     "nimbasa-city": compose(64, [
       at(danceTheater(), 0, 0),
@@ -757,12 +765,11 @@ export function buildTowns(): Record<string, Sprite> {
       at(center, 2, 19),
       at(shop, 32, 20),
     ]),
-    "black-city": compose(76, [
-      at(silphTower(), 4, 0),
-      at(silphTower(), 28, 4),
-      at(silphTower(), 50, 0),
-      at(center, 8, 36),
-      at(shop, 42, 38),
+    "black-city": compose(64, [
+      at(silphTower(), 6, 0),
+      at(silphTower(), 33, 4),
+      at(center, 2, 36),
+      at(shop, 34, 38),
     ]),
     "jubilife-city": compose(76, [
       at(silphTower(), 25, 0),

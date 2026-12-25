@@ -103,6 +103,8 @@ export interface RegionMap {
   readonly elbows: Readonly<Record<string, readonly (readonly [Coordinate, Coordinate])[]>>;
   /** Liaisons dessinées en pont, en plus de celles du prototype. */
   readonly bridges: ReadonlySet<string>;
+  /** Un pont qui ne porte qu'une partie de sa route : ses deux bouts, au-dessus de l'eau. */
+  readonly bridgeDecks?: Readonly<Record<string, readonly [Point, Point]>>;
   /** Liaisons à pied du prototype qui passent en fait l'eau. */
   readonly surfLinks?: ReadonlySet<string>;
   /** Liaisons du prototype que le jeu n'a pas. */
