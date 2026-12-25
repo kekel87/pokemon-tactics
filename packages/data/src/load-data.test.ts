@@ -104,6 +104,11 @@ describe("loadData", () => {
     });
   });
 
+  it("makes Cri Draconique a sound move, as Pokémon Champions does", () => {
+    const dragonCheer = loadData().moves.find((move) => move.id === "dragon-cheer");
+    expect(dragonCheer?.flags).toMatchObject({ sound: true, bypasssub: true });
+  });
+
   it("keeps reference flags untouched when the tactical override declares no flags", () => {
     const data = loadData();
     const facade = data.moves.find((m) => m.id === "facade");
