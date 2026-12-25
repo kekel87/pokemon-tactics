@@ -520,6 +520,7 @@ export const HOENN_STORY = {
       id: "magma-hideout",
       nodeId: "mt-chimney",
       label: "hoenn.site.magmaHideout",
+      appears: { flag: HoennFlag.ChimneyFreed },
       lock: { needs: { flag: HoennFlag.MagmaEmblem }, reason: "hoenn.lock.magmaHideout" },
       reward: { flag: HoennFlag.MagmaHideoutCleared, text: "hoenn.reward.magmaHideout" },
     },
@@ -528,6 +529,7 @@ export const HOENN_STORY = {
       id: "aqua-hideout",
       nodeId: "lilycove-city",
       label: "hoenn.site.aquaHideout",
+      appears: { flag: HoennFlag.MagmaEmblem },
       lock: { needs: { flag: HoennFlag.SubmarineStolen }, reason: "hoenn.lock.aquaHideout" },
       reward: {
         flag: HoennFlag.AquaHideoutCleared,
@@ -565,7 +567,7 @@ export const HOENN_STORY = {
       id: "wally-rematch",
       nodeId: "victory-road-north",
       label: "hoenn.site.wallyVictoryRoad",
-      lock: { needs: { flag: HoennFlag.HallOfFame }, reason: "hoenn.lock.wallyRematch" },
+      appears: { flag: HoennFlag.HallOfFame },
       reward: { flag: HoennFlag.WallyRematch, text: "hoenn.reward.wallyRematch" },
     },
     {

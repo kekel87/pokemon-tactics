@@ -292,8 +292,6 @@ export const HOENN_FR = {
     "Timmy t'attend, son Gardevoir à ses côtés : « Cette fois, je ne perdrai pas. Pour les Pokémon qui m'ont donné du courage ! »",
   "hoenn.reward.wallyVictoryRoad":
     "Timmy sourit : « Tu es vraiment trop fort ! Mais un jour, je te rattraperai. Va, la Ligue est au bout de la Route Victoire ! »",
-  "hoenn.lock.wallyRematch":
-    "Timmy s'entraîne à la sortie de la grotte : « Va d'abord affronter la Ligue ! On se battra après. »",
   "hoenn.reward.wallyRematch":
     "Timmy sourit : « Encore perdu… Mais un jour, je te rattraperai, et je défierai la Ligue Pokémon ! »",
   "leader.sidney.intro":
@@ -636,8 +634,6 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
     'Wally is waiting, Gardevoir at his side: "This time, I won\'t lose. For the Pokémon that gave me courage!"',
   "hoenn.reward.wallyVictoryRoad":
     'Wally smiles: "You really are strong! But one day, I\'ll catch up to you. Go on, the League is at the end of Victory Road!"',
-  "hoenn.lock.wallyRematch":
-    'Wally is training by the cave exit: "Take on the League first! We can battle after that."',
   "hoenn.reward.wallyRematch":
     "Wally smiles: \"I couldn't beat you this time, too… But one of these days, I'm going to catch up to you, and challenge the Pokémon League!\"",
   "leader.sidney.intro":
@@ -983,8 +979,6 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
     "Blasco te espera, con Gardevoir a su lado: «Esta vez no perderé. ¡Por los Pokémon que me dieron valor!».",
   "hoenn.reward.wallyVictoryRoad":
     "Blasco sonríe: «¡Eres increíble! Pero algún día te alcanzaré. ¡Adelante, la Liga está al final de la Calle Victoria!».",
-  "hoenn.lock.wallyRematch":
-    "Blasco se entrena a la salida de la cueva: «¡Primero ve a por la Liga! Ya lucharemos después».",
   "hoenn.reward.wallyRematch":
     "Blasco sonríe: «Esta vez tampoco he podido… Pero algún día te alcanzaré, ¡y desafiaré a la Liga Pokémon!».",
   "leader.sidney.intro":
