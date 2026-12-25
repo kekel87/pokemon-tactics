@@ -120,7 +120,7 @@ import {
   CT_WAIT,
   computeCtActionCost,
   computeCtGain,
-  computeMoveCost,
+  moveOwnCost,
   speedTempoMultiplier,
 } from "./ct-costs";
 import {
@@ -7524,7 +7524,7 @@ export class BattleEngine {
    * the timeline and the AI.
    */
   moveCtBaseCost(pokemon: PokemonInstance | undefined, move: MoveDefinition): number {
-    const own = move.ctCost ?? computeMoveCost(move.pp, move.power, move.effectTier);
+    const own = moveOwnCost(move);
     if (pokemon === undefined) {
       return own;
     }
