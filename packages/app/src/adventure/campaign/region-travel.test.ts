@@ -1,10 +1,13 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
-import { AdventureRegionId, JohtoFlag } from "@pokemon-tactic/data";
+import { AdventureRegionId, HOENN_REGION, JohtoFlag } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { regionBadgeCount } from "../story/regions";
-import { Flag, rivalAt, starterFlag, starterOf } from "../story/storyline";
+import { receiveGain } from "../story/story-gain";
+import { visitLines } from "../story/story-lines";
+import { story } from "../story/story-text";
+import { Flag, KeyItem, rivalAt, starterFlag, starterOf } from "../story/storyline";
 import { wildSightings } from "../story/wild-sightings";
-import { createOwnedPokemon, maxHpOf, migrateSave } from "./adventure-save";
+import { type AdventureSave, createOwnedPokemon, maxHpOf, migrateSave } from "./adventure-save";
 import { setFlag } from "./adventure-store";
 import { departuresAt, travelToRegion } from "./region-travel";
 import { buildTestSave } from "./test-saves";
@@ -34,6 +37,11 @@ describe("departuresAt", () => {
     expect(departuresAt(buildTestSave("johto-lugia"), "indigo-plateau")).toEqual([Kanto, Hoenn]);
   });
 
+  it("opens Kanto and Johto from Ever Grande City, once the League of Hoenn is won", () => {
+    expect(departuresAt(buildTestSave("hoenn-fini"), "ever-grande-city")).toEqual([Kanto, Johto]);
+    expect(departuresAt(buildTestSave("hoenn-ligue"), "ever-grande-city")).toEqual([]);
+  });
+
   it("leads back from the first town to a region already begun", () => {
     const save = inJohto();
 
@@ -61,6 +69,21 @@ describe("travelToRegion", () => {
     });
     expect(regionBadgeCount(save)).toBe(0);
     expect(starterOf(save)).toBeNull();
+  });
+
+  it("lets Prof. Birch keep the Pokédex of another region, and give one to a beginner", () => {
+    const visit = HOENN_REGION.story.visits.find(({ id }) => id === "hoenn-pokedex");
+    const said = (save: AdventureSave) => visitLines(save, visit?.before).map(({ text }) => text);
+    const arrived = buildTestSave("kanto-fini");
+    travelToRegion(arrived, Hoenn);
+
+    expect(said(arrived)).toEqual([story("hoenn.birch.pokedexOwned", { name: "Red" })]);
+    expect(said(buildTestSave("hoenn-depart"))).toEqual([
+      story("hoenn.birch.pokedex", { name: "Red" }),
+      story("hoenn.pokedex.got"),
+    ]);
+    receiveGain(arrived, visit?.gives ?? {});
+    expect(arrived.keyItems.filter((item) => item === KeyItem.Pokedex)).toHaveLength(1);
   });
 
   it("heals the team on the way", () => {
