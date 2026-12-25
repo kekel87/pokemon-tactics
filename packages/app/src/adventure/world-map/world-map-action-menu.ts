@@ -69,6 +69,9 @@ export class WorldMapActionMenu {
     const active = document.activeElement;
     this.restoreFocus = active instanceof HTMLElement && !menu.contains(active) ? active : null;
     menu.hidden = false;
+    // Mesuré depuis le coin : à la place de la fois d'avant, le bord droit replierait les longs libellés.
+    menu.style.left = "0";
+    menu.style.top = "0";
     const hostBox = this.host.getBoundingClientRect();
     // L'hôte peut être mis à l'échelle (calque de la carte en 4K) : l'ancre arrive en pixels
     // d'écran, la position se pose en pixels de l'hôte.
