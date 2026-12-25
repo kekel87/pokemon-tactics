@@ -2021,7 +2021,7 @@ describe("ability system integration", () => {
     const { state } = buildMoveTestEngine([porygon, pikachu]);
 
     // Then Porygon's ability is now "static" (copied from Pikachu)
-    expect(state.pokemon.get("porygon")?.abilityId).toBe("static");
+    expect(state.pokemon.get("porygon")?.abilityIdOverride).toBe("static");
   });
 
   it("trace emits AbilityActivated at battle start when copying an ability", () => {

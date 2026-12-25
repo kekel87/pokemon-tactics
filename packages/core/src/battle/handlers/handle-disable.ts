@@ -3,6 +3,7 @@ import { StatusType } from "../../enums/status-type";
 import type { BattleEvent } from "../../types/battle-event";
 import { ProtectionReason } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
+import { effectiveMoveIds } from "../effective-move-ids";
 import { tryMentalHerbCure } from "../mental-herb";
 import { hasSubstitute } from "../substitute-system";
 import { statusVeilBlock } from "../veil-system";
@@ -38,7 +39,7 @@ export function handleDisable(context: EffectContext): BattleEvent[] {
     }
 
     const moveId = target.lastUsedMoveId;
-    const knowsMove = moveId !== undefined && target.moveIds.includes(moveId);
+    const knowsMove = moveId !== undefined && effectiveMoveIds(target).includes(moveId);
     const alreadyDisabled = target.volatileStatuses.some((v) => v.type === StatusType.Disabled);
 
     if (moveId === undefined || !knowsMove || alreadyDisabled) {
