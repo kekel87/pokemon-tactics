@@ -8,8 +8,8 @@
  * itch.io 1000-file limit no longer scales with the roster size:
  *
  *   - `sprites-base.bin`       — the Clonage doll (`dummy`) and the trainers, loaded at boot.
- *   - `sprites-gen-<n>.bin`    — one per generation (Pokédex number; a form follows its species),
- *                                loaded when a battle needs it. Each file holds its atlases as
+ *   - `sprites-dex-<n>.bin`    — one per ten Pokédex numbers from <n> on (a form follows its
+ *                                species), loaded when a battle needs it. Each file holds its atlases as
  *                                lossless WebP end to end, then ONE gzip block with the pruned JSON
  *                                (`frame` + `meta`, all the runtime reads) of every atlas in it.
  *   - `sprites-manifest.json`  — light index: file + byte range per atlas, JSON block per file,
@@ -29,7 +29,7 @@ import sharp from "sharp";
 import { HeldItemId } from "../packages/core/src/enums/held-item-id.js";
 import { TRAINER_SPRITE_ID_PREFIX } from "../packages/view-core/src/constants.js";
 import { contentHash } from "./content-hash.js";
-import { generationFileKey } from "./pokedex-generations.js";
+import { pokedexFileKey } from "./pokedex-generations.js";
 import { convertSpriteKilnAtlas, type SpriteKilnAtlas } from "./trainer-atlas.js";
 
 interface SpriteConfig {
@@ -42,7 +42,7 @@ interface SpriteConfig {
 type ByteRange = [number, number];
 
 interface ManifestEntry {
-  /** Sprite file key: `base` or `gen-<n>` (`sprites-<file>.bin`). */
+  /** Sprite file key: `base` or `dex-<n>` (`sprites-<file>.bin`). */
   file: string;
   /** The lossless WebP atlas. */
   image: ByteRange;
@@ -103,9 +103,9 @@ const WEBP_OPTIONS: sharp.WebpOptions = { lossless: true, quality: 100, effort: 
 /** Atlases encoded at once: sharp queues them on its own thread pool. */
 const ENCODE_BATCH = 8;
 
-/** Sprite file of a Pokédex number: `base` for the doll (number 0), else its generation. */
+/** Sprite file of a Pokédex number: `base` for the doll (number 0), else the one of its number. */
 function fileForNumber(pokedexNumber: number): string {
-  return pokedexNumber <= 0 ? BASE_FILE : generationFileKey(pokedexNumber);
+  return pokedexNumber <= 0 ? BASE_FILE : pokedexFileKey(pokedexNumber);
 }
 
 /** Keeps what the runtime reads: each frame's rectangle and the meta (size, animations). */
@@ -349,13 +349,13 @@ async function main(): Promise<void> {
     );
   }
 
-  // sprites-<file>.bin: previous files removed first, so a generation dropped from the sources
+  // sprites-<file>.bin: previous files removed first, so a file no species goes to any more
   // does not linger in `public/`.
   for (const stale of readdirSync(BUNDLE_DIR).filter((entry) => /^sprites.*\.bin$/.test(entry))) {
     rmSync(join(BUNDLE_DIR, stale));
   }
   const files: SpriteManifest["files"] = {};
-  const fileSizes: string[] = [];
+  let largestBytes = 0;
   let totalBytes = 0;
   for (const key of [...spriteFiles.keys()].sort()) {
     const built = spriteFiles.get(key)?.finish();
@@ -364,7 +364,7 @@ async function main(): Promise<void> {
     }
     writeFileSync(join(BUNDLE_DIR, `sprites-${key}.bin`), built.bytes);
     files[key] = { json: built.json, hash: contentHash(built.bytes) };
-    fileSizes.push(`${key} ${(built.bytes.length / 1_048_576).toFixed(1)}`);
+    largestBytes = Math.max(largestBytes, built.bytes.length);
     totalBytes += built.bytes.length;
   }
 
@@ -413,8 +413,8 @@ async function main(): Promise<void> {
 
   const mb = (bytes: number): string => `${(bytes / 1_048_576).toFixed(1)} MB`;
   console.log(
-    `Packed ${names.length} sprites + ${trainerIds.length} trainers → ${fileSizes.length} files ` +
-      `(${mb(totalBytes)}: ${fileSizes.join(", ")} MB), ` +
+    `Packed ${names.length} sprites + ${trainerIds.length} trainers → ${spriteFiles.size} files ` +
+      `(${mb(totalBytes)}, the largest ${mb(largestBytes)}), ` +
       `${portraitIndex} portraits → portraits.png (${PORTRAIT_COLS}×${portraitRows}), ` +
       `${itemIconIndex} item icons → item-icons.png (${ITEM_ICON_COLS}×${itemIconRows}), ` +
       `manifest v${MANIFEST_VERSION}.`,

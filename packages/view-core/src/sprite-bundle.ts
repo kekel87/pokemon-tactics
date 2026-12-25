@@ -5,7 +5,7 @@
  *   - `sprites-manifest.json` — file + byte range per atlas, JSON block per file, PMD offsets,
  *                               portrait cell index.
  *   - `sprites-base.bin`      — the Clonage doll and the trainers, downloaded at boot (splash).
- *   - `sprites-gen-<n>.bin`   — one per generation, downloaded when a battle needs it
+ *   - `sprites-dex-<n>.bin`   — one per ten Pokédex numbers, downloaded when a battle needs it
  *                               (`loadSprites`), once per session.
  *   - `portraits.png`, `item-icons.png` — single sheets.
  *
@@ -26,7 +26,7 @@ import type { AtlasJson } from "./pmd-animation-controller.js";
 type ByteRange = [number, number];
 
 interface SpriteManifestEntry {
-  /** Sprite file key (`base`, `gen-<n>`): the atlas lives in `sprites-<file>.bin`. */
+  /** Sprite file key (`base`, `dex-<n>`): the atlas lives in `sprites-<file>.bin`. */
   file: string;
   /** The lossless WebP atlas. */
   image: ByteRange;
@@ -285,7 +285,7 @@ function loadSpriteFile(
 /**
  * Download the manifest and the base file (doll + trainers) once. Idempotent: concurrent / repeat
  * calls share the same in-flight promise. Rejects on network/parse failure (the splash surfaces a
- * retry). The generation files come later, through `loadSprites`.
+ * retry). The species files come later, through `loadSprites`.
  */
 export function loadSpriteBundle(options: {
   /** The game's version, for the manifest's URL. */
@@ -343,7 +343,7 @@ function drawnId(drawn: Readonly<Record<string, unknown>>, id: string): string {
 }
 
 /**
- * Download the sprite files holding `ids` that are not in memory yet (a battle's generations, a
+ * Download the sprite files holding `ids` that are not in memory yet (a battle's species, a
  * form's). Ids absent from the bundle are skipped, as `hasSprite` reports them.
  */
 export function loadSprites(ids: Iterable<string>): Promise<void> {
