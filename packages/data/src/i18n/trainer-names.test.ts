@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ALOLA_REGION,
+  GALAR_REGION,
   HOENN_REGION,
   JOHTO_REGION,
   KALOS_REGION,
@@ -19,6 +20,7 @@ const trainers: readonly AdventureTrainer[] = [
   UNOVA_REGION,
   KALOS_REGION,
   ALOLA_REGION,
+  GALAR_REGION,
 ]
   .flatMap((region) => region.trainers)
   // Une épreuve porte le nom de son Pokémon.
@@ -62,6 +64,7 @@ describe("getTrainerName", () => {
       "Guzma",
       "Jasmine",
       "Juan",
+      "Kabu",
       "Kahili",
       "Kiawe",
       "Koga",
@@ -93,8 +96,11 @@ describe("getTrainerName", () => {
       "Malva",
       "N",
       "Norman",
+      "Percy",
       "Pokéfan",
       "Pokémon Ranger",
+      "Roy",
+      "Sally",
       "Serena",
       "Silver",
       "Trovato",
@@ -107,6 +113,7 @@ describe("getTrainerName", () => {
     ["hoenn-kim-and-iris", "Sr. and Jr. Kim and Iris", "Estudiantes Kim e Iris"],
     ["leader-tate-and-liza", "Tate and Liza", "Vito y Leti"],
     ["leader-brock", "Brock", "Brock"],
+    ["galar-artist-duncan", "Artist Duncan", "Artista Duncan"],
     ["hoenn-elite-four-steven", "Steven Stone", "Máximo Peñas"],
   ])("%s: %s, %s", (id, english, spanish) => {
     expect(nameOf(id, "en")).toBe(english);

@@ -184,6 +184,7 @@ const TITLES: readonly TrainerTitle[] = [
   { fr: "Intrépides", en: "Daring Couple", es: "Pareja intrépida" },
   { fr: "Cheminot", en: "Rail Staff", es: "Ferroviario" },
   { fr: "Danseuse", en: "Dancer", es: "Bailarina" },
+  { fr: "Artiste", en: "Artist", es: "Artista" },
   { fr: "Sbire de la Team Yell", en: "Team Yell Grunt", es: "Recluta del Team Yell" },
   { fr: "Employé de Macro Cosmos", en: "Macro Cosmos Employee", es: "Empleado de Macrocosmos" },
 ];
