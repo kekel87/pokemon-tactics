@@ -28,6 +28,22 @@ export function spokenLine(
   };
 }
 
+/** Les répliques d'une visite, selon les objets clés déjà en poche quand elle commence. */
+export function visitLines(
+  save: AdventureSave,
+  lines: readonly SpokenLine<StoryKey>[] = [],
+): DialogueLine[] {
+  return lines.flatMap((line) => {
+    const owned = line.ifOwned;
+    if (owned === undefined || !save.keyItems.includes(owned.item)) {
+      return [spokenLine(line, { name: save.playerName })];
+    }
+    return owned.text === undefined
+      ? []
+      : [spokenLine({ ...line, text: owned.text }, { name: save.playerName })];
+  });
+}
+
 /** Une réplique du rival de la région. */
 export function rivalLine(
   save: AdventureSave,
