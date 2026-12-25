@@ -9,6 +9,7 @@ import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
+import { TerrainType } from "../enums/terrain-type";
 import { Weather } from "../enums/weather";
 import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
 import type { AiProfile } from "../types/ai-profile";
@@ -988,6 +989,35 @@ describe("the AI on attacks whose worth depends on the moment", () => {
     expect(score("jaw-lock", { caster: { currentHp: 5 }, foe })).toBeLessThan(
       score("jaw-lock", { caster: { currentHp: 400 }, foe }),
     );
+  });
+
+  it("gives up Interversion when its ally couldn't stand on its tile", () => {
+    const worthOn = (terrain: TerrainType) => {
+      const { engine, state } = setupMove("ally-switch", {
+        caster: { ...dying, typeOverride: [PokemonType.Flying] },
+        foe: { moveIds: ["tackle"] },
+        ally: {},
+      });
+      const tile = state.grid[CASTER_TILE.y]?.[CASTER_TILE.x];
+      if (tile) {
+        tile.terrain = terrain;
+      }
+      return scoreAction(
+        {
+          kind: ActionKind.UseMove,
+          pokemonId: "caster",
+          moveId: "ally-switch",
+          targetPosition: ALLY_TILE,
+        },
+        state,
+        registry,
+        engine,
+        HARD_PROFILE,
+      );
+    };
+
+    expect(worthOn(TerrainType.Normal)).toBeGreaterThan(0);
+    expect(worthOn(TerrainType.Obstacle)).toBeLessThan(0);
   });
 
   it("prefers Fulgurayon when the rain lets it strike at once", () => {

@@ -1397,6 +1397,7 @@ const en: Translations = {
   "battleLog.moveFailed.generic": "But it failed ({name})!",
   "battleLog.magnitude": "Magnitude {level}!",
   "battleLog.allOutAttack": "{name} is going all out for this attack!",
+  "battleLog.moveFailed.noFooting": "They can't: one of them couldn't stand on the other's tile!",
   "battleLog.moveFailed.nothingToGiveBack": "{name} has no blow to give back!",
   "battleLog.moveFailed.trapNotTriggered": "{name}'s trap was not triggered!",
   "battleLog.moveMissed": "{name}'s attack missed!",

@@ -3860,6 +3860,10 @@ function scoreAllySwitch(
   if (!ally || ally.id === caster.id) {
     return -1;
   }
+  // L'un des deux ne tiendrait pas sur la case de l'autre : l'échange échoue.
+  if (engine.isStatusMoveIdleOn(caster.id, action.moveId, ally.id)) {
+    return -1;
+  }
   const threat = highestThreatEnemy(enemies, caster, engine);
   if (!threat) {
     return 0;

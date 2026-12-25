@@ -1368,6 +1368,7 @@ export interface Translations {
   "battleLog.moveFailed.generic": string;
   "battleLog.magnitude": string;
   "battleLog.allOutAttack": string;
+  "battleLog.moveFailed.noFooting": string;
   "battleLog.moveFailed.nothingToGiveBack": string;
   "battleLog.moveFailed.trapNotTriggered": string;
   "battleLog.moveMissed": string;
