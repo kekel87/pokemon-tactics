@@ -361,12 +361,32 @@ describe("createBattleAudio", () => {
   });
 
   it("never plays a sound timed at or past the attack's ceiling", async () => {
-    bank.moves[MOVE_ID] = [[ATTACK_SOUND_MAX_MS, "move:late", 1, 1]];
+    bank.moves[MOVE_ID] = [
+      [0, "move:zap", 1, 1],
+      [ATTACK_SOUND_MAX_MS, "move:late", 1, 1],
+    ];
 
     audio.onCue(ATTACK_START);
     await advance(ATTACK_SOUND_MAX_MS + 1000);
 
-    expect(voices.play).not.toHaveBeenCalled();
+    expect(voices.play.mock.calls.map(([soundId]) => soundId)).toEqual(["move:zap"]);
+  });
+
+  it("starts with the attack a move whose sounds all come past the ceiling", async () => {
+    bank.moves[MOVE_ID] = [
+      [ATTACK_SOUND_MAX_MS + 50, "move:zap", 1, 1],
+      [ATTACK_SOUND_MAX_MS + 350, "move:crackle", 1, 1],
+    ];
+
+    audio.onCue(ATTACK_START);
+    await advance(0);
+    expect(voices.play.mock.calls.map(([soundId]) => soundId)).toEqual(["move:zap"]);
+
+    await advance(300);
+    expect(voices.play.mock.calls.map(([soundId]) => soundId)).toEqual([
+      "move:zap",
+      "move:crackle",
+    ]);
   });
 
   it("lends the user's cry to a sound-based move with no sound of its own", async () => {
