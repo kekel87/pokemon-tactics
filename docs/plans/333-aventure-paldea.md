@@ -52,6 +52,25 @@ Socle ajouté, utile aux autres régions :
 
 Sauvegardes d'essai : `paldea-depart`, `paldea-chasse`, `paldea-mashynn` (Arène du milieu).
 
+## Niveaux face aux champions
+
+Le robot joue tous les combats d'une étape avant de suivre la trame. Six parties (trois starters, graines 1 et 2), toutes
+menées au huitième badge.
+
+| Champion | Son plus haut niveau | Équipe du robot en sortant |
+|---|---|---|
+| Éra | 15 | 13 à 21 |
+| Colza | 17 | 18 à 25 |
+| Mashynn | 24 | 24 à 35 |
+| Kombu | 30 | 42 à 56 |
+| Okuba | 36 | 43 à 57 |
+| Laïm | 42 | 51 à 65 |
+| Tully | 45 | 56 à 72 |
+| Grusha | 48 | 57 à 72 |
+
+**À régler** : face à Kombu, l'équipe a de 12 à 26 niveaux d'avance, puis de 7 à 27 jusqu'à Grusha. Le chemin de Levalendura à Porto Marinada, pour le
+portefeuille, traverse 27 à 29 combats de dresseurs.
+
 ## Espèces absentes du jeu
 
 | Absente | Remplacée par |
