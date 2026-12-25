@@ -17,7 +17,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-zahira",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Zahira",
     nodeId: "south-one-1",
     team: [{ species: "lechonk", level: 5 }],
@@ -26,7 +26,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-carlota",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Carlota",
     nodeId: "south-one-1",
     team: [{ species: "bounsweet", level: 5 }],
@@ -158,7 +158,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-noa",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Noa",
     nodeId: "south-two-3",
     team: [
@@ -230,7 +230,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-martina",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Martina",
     nodeId: "south-three-1",
     team: [{ species: "arrokuda", level: 11 }],
@@ -260,7 +260,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-clara",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Clara",
     nodeId: "south-three-2",
     team: [
@@ -273,7 +273,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-nora",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Nora",
     nodeId: "south-three-2",
     team: [{ species: "luvdisc", level: 14 }],
@@ -306,7 +306,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-amaia",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Amaia",
     nodeId: "south-three-3",
     team: [{ species: "happiny", level: 13 }],
@@ -451,7 +451,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-isona",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Isona",
     nodeId: "south-four-2",
     team: [
@@ -463,7 +463,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-patricia",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Patricia",
     nodeId: "south-four-3",
     team: [{ species: "skwovet", level: 18 }],
@@ -594,7 +594,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-adriana",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Adriana",
     nodeId: "south-five-3",
     team: [
@@ -606,7 +606,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-lorena",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Lorena",
     nodeId: "south-five-3",
     team: [{ species: "hatenna", level: 17 }],
@@ -615,7 +615,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-elia",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Elia",
     nodeId: "south-five-3",
     team: [{ species: "ralts", level: 18 }],
@@ -872,7 +872,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-maren",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Maren",
     nodeId: "west-one-3",
     team: [
@@ -884,7 +884,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-yasmin",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Yasmin",
     nodeId: "west-one-3",
     team: [
@@ -896,7 +896,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-elena",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Elena",
     nodeId: "west-one-4",
     team: [{ species: "mareep", level: 14 }],
@@ -905,7 +905,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-aroa",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Aroa",
     nodeId: "west-one-4",
     team: [{ species: "shuppet", level: 14 }],
@@ -914,7 +914,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-maya",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Maya",
     nodeId: "west-one-4",
     team: [{ species: "fomantis", level: 14 }],
@@ -923,7 +923,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-nuria",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Nuria",
     nodeId: "west-one-4",
     team: [{ species: "dunsparce", level: 16 }],
@@ -932,7 +932,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-isabel",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Isabel",
     nodeId: "west-one-4",
     team: [{ species: "sinistea", level: 15 }],
@@ -1070,7 +1070,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-aurora",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Aurora",
     nodeId: "west-two-2",
     team: [{ species: "cetoddle", level: 23 }],
@@ -1158,7 +1158,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-coral",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Coral",
     nodeId: "west-three-2",
     team: [{ species: "dedenne", level: 29 }],
@@ -1275,7 +1275,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-petra",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Petra",
     nodeId: "east-one-2",
     team: [
@@ -1287,7 +1287,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-mercedes",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Mercedes",
     nodeId: "east-one-2",
     team: [{ species: "rellor", level: 18 }],
@@ -1401,7 +1401,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-monica",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Monica",
     nodeId: "east-two-2",
     team: [{ species: "shellos", level: 20 }],
@@ -1410,7 +1410,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-lina",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Lina",
     nodeId: "east-two-2",
     team: [{ species: "cubchoo", level: 21 }],
@@ -1419,7 +1419,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-beatriz",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Beatriz",
     nodeId: "east-two-2",
     team: [{ species: "alomomola", level: 20 }],
@@ -1603,7 +1603,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-esther",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Esther",
     nodeId: "east-three-4",
     team: [
@@ -1616,7 +1616,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-aitana",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Aitana",
     nodeId: "east-three-4",
     team: [
@@ -1628,7 +1628,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-veronica",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Veronica",
     nodeId: "east-three-5",
     team: [
@@ -1640,7 +1640,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-lea",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Lea",
     nodeId: "east-three-5",
     team: [{ species: "snover", level: 24 }],
@@ -1649,7 +1649,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-judith",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Judith",
     nodeId: "east-three-5",
     team: [{ species: "finizen", level: 24 }],
@@ -1716,7 +1716,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-naia",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Naia",
     nodeId: "north-one-2",
     team: [{ species: "lurantis", level: 50 }],
@@ -1725,7 +1725,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-victoria",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Victoria",
     nodeId: "north-one-3",
     team: [{ species: "tsareena", level: 51 }],
@@ -1782,7 +1782,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-ana-maria",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Ana Maria",
     nodeId: "north-two-2",
     team: [
@@ -1876,7 +1876,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-jimena",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Jimena",
     nodeId: "north-three-3",
     team: [
@@ -2098,7 +2098,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-maria",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Maria",
     nodeId: "casseroya-lake-6",
     team: [
@@ -2122,7 +2122,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-dolores",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Dolores",
     nodeId: "casseroya-lake-7",
     team: [{ species: "chansey", level: 53 }],
@@ -2200,7 +2200,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-sandra",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Sandra",
     nodeId: "dalizapa-passage-5",
     team: [{ species: "blissey", level: 39 }],
@@ -2398,7 +2398,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-jana",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Jana",
     nodeId: "glaseado-mountain-4",
     team: [
@@ -2410,7 +2410,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-alma",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Alma",
     nodeId: "glaseado-mountain-5",
     team: [
@@ -2422,7 +2422,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-triana",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Triana",
     nodeId: "glaseado-mountain-5",
     team: [{ species: "gothorita", level: 38 }],
@@ -2600,7 +2600,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-alexis",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Alexis",
     nodeId: "alfornada-cavern-west",
     team: [{ species: "rellor", level: 39 }],
@@ -2609,7 +2609,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-yolanda",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Yolanda",
     nodeId: "alfornada-cavern-west",
     team: [
@@ -2621,7 +2621,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-eloisa",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Eloisa",
     nodeId: "alfornada-cavern-west",
     team: [
@@ -2744,7 +2744,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-gisela",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Gisela",
     nodeId: "medali",
     team: [{ species: "ursaring", level: 34 }],
@@ -2753,7 +2753,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "paldea-student-adara",
     kind: "route",
-    classId: "school-kid",
+    classId: "schoolgirl",
     name: "Étudiante Adara",
     nodeId: "medali",
     team: [
