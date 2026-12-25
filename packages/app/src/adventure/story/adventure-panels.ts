@@ -126,16 +126,6 @@ export class AdventurePanels {
       const megaStones = carriedMegaStones(save);
       save.team.forEach((pokemon, index) => {
         const actions: HTMLButtonElement[] = [];
-        const otherStone = otherMegaStone(save, pokemon);
-        if (otherStone !== undefined) {
-          actions.push(
-            this.button(
-              story("panel.takeStone", { item: itemName(otherStone) }),
-              () => this.change((draft) => giveMegaStone(draft, pokemon.uid, otherStone)),
-              "adv-team-stone",
-            ),
-          );
-        }
         if (index > 0) {
           actions.push(
             this.button(
@@ -163,7 +153,21 @@ export class AdventurePanels {
             ),
           );
         }
-        teamGrid.append(pokemonCard(pokemon, actions, megaStones.get(pokemon.uid)));
+        const stone = megaStones.get(pokemon.uid);
+        const otherStone = otherMegaStone(save, pokemon);
+        const swaps =
+          otherStone === undefined
+            ? []
+            : [
+                this.button(
+                  story("panel.takeStone", { item: itemName(otherStone) }),
+                  () => this.change((draft) => giveMegaStone(draft, pokemon.uid, otherStone)),
+                  "adv-team-stone",
+                ),
+              ];
+        teamGrid.append(
+          pokemonCard(pokemon, actions, stone === undefined ? undefined : stoneRow(stone, swaps)),
+        );
       });
       nodes.push(this.subtitle(story("panel.box")));
       if (save.box.length === 0) {
@@ -410,11 +414,22 @@ function portraitImage(species: string): HTMLImageElement {
   return portrait;
 }
 
-/** `megaStone` : celle qu'il porte. */
+/** La Méga-Gemme portée, et de quoi en changer. */
+function stoneRow(stone: HeldItemId, swaps: readonly HTMLButtonElement[]): HTMLElement {
+  const row = el("small", "adv-mega-stone", "adv-mega-stone");
+  const icon = el("img");
+  icon.src = getItemIconUrl(stone);
+  icon.alt = "";
+  const name = el("span");
+  name.textContent = itemName(stone);
+  row.append(icon, name, ...swaps);
+  return row;
+}
+
 function pokemonCard(
   pokemon: OwnedPokemon,
   actions: readonly HTMLButtonElement[],
-  megaStone?: HeldItemId,
+  stone?: HTMLElement,
 ): HTMLElement {
   const card = el("div", "adv-card");
   const maxHp = maxHpOf(pokemon);
@@ -473,13 +488,8 @@ function pokemonCard(
 
   const body = el("div", "adv-grow");
   body.append(head, hp, xpBar, moves);
-  if (megaStone !== undefined) {
-    const held = el("small", "adv-mega-stone", "adv-mega-stone");
-    const icon = el("img");
-    icon.src = getItemIconUrl(megaStone);
-    icon.alt = "";
-    held.append(icon, itemName(megaStone));
-    body.append(held);
+  if (stone !== undefined) {
+    body.append(stone);
   }
   const missing = missingObedience(requireAdventure(), pokemon);
   if (missing !== null) {
