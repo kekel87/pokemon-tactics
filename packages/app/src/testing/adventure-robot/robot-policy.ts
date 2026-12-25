@@ -49,7 +49,8 @@ export function teamLevel(team: readonly OwnedPokemon[]): number {
   return strongest.reduce((sum, level) => sum + level, 0) / Math.max(1, strongest.length);
 }
 
-function healthOf(team: readonly OwnedPokemon[]): number {
+/** Part des PV qui reste à l'équipe, de 0 à 1. */
+export function healthOf(team: readonly OwnedPokemon[]): number {
   const total = team.reduce((sum, pokemon) => sum + maxHpOf(pokemon), 0);
   return team.reduce((sum, pokemon) => sum + pokemon.currentHp, 0) / Math.max(1, total);
 }
