@@ -52,6 +52,8 @@ export {
   legendFlag,
   type ObedienceStep,
   type OtherRival,
+  onRoute,
+  openQuestSteps,
   type QuestGoal,
   type QuestStep,
   type RegionRival,
