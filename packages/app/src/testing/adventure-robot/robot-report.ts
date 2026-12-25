@@ -123,6 +123,8 @@ export function goalLabel(region: AdventureRegion<StoryKey>, goal: QuestGoal): s
       return itemName(goal.item);
     case "flag":
       return flagLabel(region, goal.flag);
+    case "rival":
+      return "Combat du rival";
   }
 }
 

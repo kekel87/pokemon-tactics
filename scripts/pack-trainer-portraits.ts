@@ -27,6 +27,7 @@ const PORTRAIT_ARTISTS: Readonly<Record<string, string>> = {
   clerk: "kyledove (via Pokémon Showdown, sprite de Beni)",
   elm: "kyledove (via Pokémon Showdown)",
   mom: "kyledove (via Pokémon Showdown)",
+  "mr-briney": "kyledove (via Pokémon Showdown)",
   nurse: "kyledove (via Pokémon Showdown)",
 };
 const ITEM_CREDIT = "PokeAPI/sprites";

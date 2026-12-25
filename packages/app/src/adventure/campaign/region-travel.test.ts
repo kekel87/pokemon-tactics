@@ -9,7 +9,7 @@ import { setFlag } from "./adventure-store";
 import { departuresAt, travelToRegion } from "./region-travel";
 import { buildTestSave } from "./test-saves";
 
-const { Johto, Kanto } = AdventureRegionId;
+const { Hoenn, Johto, Kanto } = AdventureRegionId;
 
 /** Kanto fini, puis Johto commencé avec Héricendre. */
 function inJohto() {
@@ -21,17 +21,17 @@ function inJohto() {
 }
 
 describe("departuresAt", () => {
-  it("opens the other region from Indigo Plateau once the League is won, not before", () => {
+  it("opens the other regions from Indigo Plateau once the League is won, not before", () => {
     const save = buildTestSave("kanto-fini");
 
-    expect(departuresAt(save, "indigo-plateau")).toEqual([Johto]);
+    expect(departuresAt(save, "indigo-plateau")).toEqual([Johto, Hoenn]);
     expect(departuresAt(save, "pallet-town")).toEqual([]);
     save.flags = save.flags.filter((flag) => flag !== Flag.HallOfFame);
     expect(departuresAt(save, "indigo-plateau")).toEqual([]);
   });
 
-  it("opens Kanto from Johto's Indigo Plateau too", () => {
-    expect(departuresAt(buildTestSave("johto-lugia"), "indigo-plateau")).toEqual([Kanto]);
+  it("opens Kanto and Hoenn from Johto's Indigo Plateau too", () => {
+    expect(departuresAt(buildTestSave("johto-lugia"), "indigo-plateau")).toEqual([Kanto, Hoenn]);
   });
 
   it("leads back from the first town to a region already begun", () => {
@@ -120,7 +120,7 @@ describe("the save of a player who travelled", () => {
   });
 
   it("refuses a left region that does not exist or has no place", () => {
-    expect(() => migrateSave({ ...inJohto(), leftRegions: { hoenn: {} } })).toThrow("hoenn");
+    expect(() => migrateSave({ ...inJohto(), leftRegions: { sinnoh: {} } })).toThrow("sinnoh");
     expect(() => migrateSave({ ...inJohto(), leftRegions: { kanto: {} } })).toThrow("position");
   });
 
@@ -130,6 +130,21 @@ describe("the save of a player who travelled", () => {
     const opened = migrateSave(JSON.parse(JSON.stringify(old)));
 
     expect(opened).toEqual({ ...old, region: Kanto });
-    expect(departuresAt(opened, "indigo-plateau")).toEqual([Johto]);
+    expect(departuresAt(opened, "indigo-plateau")).toEqual([Johto, Hoenn]);
+  });
+
+  it("keeps three regions apart: each one is found as it was left", () => {
+    const save = inJohto();
+    const kantoBadges = [...save.badges].length;
+    travelToRegion(save, Hoenn);
+
+    expect(save.position).toBe("littleroot-town");
+    expect(departuresAt(save, "littleroot-town")).toEqual([Kanto, Johto]);
+    expect(migrateSave(JSON.parse(JSON.stringify(save)))).toEqual(save);
+    travelToRegion(save, Johto);
+    expect(save.position).toBe("new-bark-town");
+    travelToRegion(save, Kanto);
+    expect(save.position).toBe("indigo-plateau");
+    expect(save.badges).toHaveLength(kantoBadges);
   });
 });

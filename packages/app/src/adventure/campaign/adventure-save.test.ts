@@ -62,7 +62,7 @@ describe("the stored save", () => {
 
     expect(migrateSave(JSON.parse(JSON.stringify(save)))).toEqual(save);
     expect(save.position).toBe("new-bark-town");
-    expect(() => migrateSave({ ...save, region: "hoenn" })).toThrow("unknown region");
+    expect(() => migrateSave({ ...save, region: "sinnoh" })).toThrow("unknown region");
   });
 
   it("is absent on a first visit", () => {

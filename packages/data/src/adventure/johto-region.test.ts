@@ -15,6 +15,7 @@ import locationsEn from "../i18n/locations.en.json";
 import locationsEs from "../i18n/locations.es.json";
 import locationsFr from "../i18n/locations.fr.json";
 import { loadData } from "../load-data";
+import { RegionProgress } from "../testing/region-progress";
 import { adventureSpecies } from "./adventure-species";
 import { JOHTO_ENCOUNTERS } from "./johto-encounters";
 import { JOHTO_LEVEL_EVOLUTIONS } from "./johto-evolutions";
@@ -24,7 +25,7 @@ import { JOHTO_TRAINERS } from "./johto-trainers";
 import { kantoMap } from "./kanto-map";
 import { KANTO_STORY } from "./kanto-story";
 import { KANTO_TRAINERS } from "./kanto-trainers";
-import type { RegionStory, StoryCondition } from "./region-story";
+import type { RegionStory } from "./region-story";
 import { TRAINER_CHARACTERS, trainerCharacterFor } from "./trainer-characters";
 
 const map: WorldMap = johtoMap;
@@ -33,49 +34,6 @@ const graph = new WorldMapGraph(map);
 const nodeIds = new Set(map.nodes.map((node) => node.id));
 const everywhere = new Set([WorldMapUnlock.Start, WorldMapUnlock.Surf]);
 const moveIds = new Set((movesReference as unknown as { id: string }[]).map((move) => move.id));
-
-/** Ce que la trame a déjà fait gagner. */
-class Progress {
-  private readonly badges = new Set<string>();
-  private readonly flags = new Set<string>();
-
-  reach(goal: RegionStory<string>["questSteps"][number]["goal"]): void {
-    if (goal.kind === "badge") {
-      this.badges.add(story.badgeOfLeader[goal.leaderId] ?? "");
-    } else if (goal.kind === "flag") {
-      this.flags.add(goal.flag);
-    }
-  }
-
-  meets(needs: StoryCondition | undefined): boolean {
-    return (
-      (needs?.badge === undefined || this.badges.has(needs.badge)) &&
-      (needs?.badgeCount === undefined || this.badges.size >= needs.badgeCount) &&
-      (needs?.flag === undefined || this.flags.has(needs.flag)) &&
-      needs?.keyItem === undefined
-    );
-  }
-
-  /** Les étapes où l'on peut aller depuis le départ, verrous compris. */
-  reachable(): Set<string> {
-    const seen = new Set([map.start]);
-    const queue = [map.start];
-    for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
-      for (const edge of map.edges) {
-        const next = edge.from === id ? edge.to : edge.to === id ? edge.from : undefined;
-        const lock = story.edgeLocks.find(
-          ({ between }) => between.includes(edge.from) && between.includes(edge.to),
-        );
-        const open = lock === undefined || (lock.sleeper === undefined && this.meets(lock.needs));
-        if (next !== undefined && open && !seen.has(next)) {
-          seen.add(next);
-          queue.push(next);
-        }
-      }
-    }
-    return seen;
-  }
-}
 
 describe("Johto world map", () => {
   it("keeps its towns, routes and places", () => {
@@ -326,7 +284,7 @@ describe("Johto story", () => {
   });
 
   it("opens each step of the quest with the steps before it", () => {
-    const progress = new Progress();
+    const progress = new RegionProgress(map, story);
     for (const { goal, nodeId } of story.questSteps) {
       const label = goal.kind === "badge" ? goal.leaderId : goal.kind === "flag" ? goal.flag : "";
       expect(progress.reachable().has(nodeId), `${label} : ${nodeId}`).toBe(true);
@@ -348,8 +306,10 @@ describe("Johto story", () => {
   });
 
   it("keeps the player in the first towns until the errand is done", () => {
-    expect([...new Progress().reachable()].filter((id) => !id.startsWith("route-")).sort()).toEqual(
-      ["cherrygrove-city", "new-bark-town"],
-    );
+    expect(
+      [...new RegionProgress(map, story).reachable()]
+        .filter((id) => !id.startsWith("route-"))
+        .sort(),
+    ).toEqual(["cherrygrove-city", "new-bark-town"]);
   });
 });

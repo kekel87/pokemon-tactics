@@ -74,6 +74,14 @@ describe("test saves", () => {
     expect(pendingTrainers(save, "route-30-1")).toEqual([]);
   });
 
+  it("start of Hoenn: at home with the starter, the quest goes to May", () => {
+    const save = buildTestSave("hoenn-depart", "mudkip");
+    expect(save.region).toBe(AdventureRegionId.Hoenn);
+    expect(save.team.map((pokemon) => pokemon.species)).toEqual(["mudkip"]);
+    expect(nextQuestNode(save)).toBe("route-103-1");
+    expect(arrivalEvent(save, "route-103-1", null)?.kind).toBe("rival");
+  });
+
   it("before Falkner: only the leader is left in the gym, the egg is back at the lab", () => {
     const save = buildTestSave("johto-albert");
     expect(nextQuestNode(save)).toBe("violet-city");
@@ -84,6 +92,8 @@ describe("test saves", () => {
   });
 
   it.each([
+    ["hoenn-roxanne", "rustboro-city", "leader-roxanne"],
+    ["hoenn-bastien", "dewford-town", "leader-brawly"],
     ["johto-blanche", "goldenrod-city", "leader-whitney"],
     ["johto-mortimer", "ecruteak-city", "leader-morty"],
     ["johto-jasmine", "olivine-city", "leader-jasmine"],

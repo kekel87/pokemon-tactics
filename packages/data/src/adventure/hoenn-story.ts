@@ -1,6 +1,6 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
 import { KantoKeyItem } from "./kanto-story";
-import { badgeStep, flagStep, type RegionStory, type StoryPerson } from "./region-story";
+import { badgeStep, flagStep, type RegionStory, rivalStep, type StoryPerson } from "./region-story";
 import { EVOLUTION_ITEMS, LATE_ITEMS, SHOP_ITEMS } from "./shop-items";
 import { TRAINER_CHARACTERS } from "./trainer-characters";
 
@@ -21,8 +21,7 @@ export const HoennFlag = {
 
 const SURF = { flag: HoennFlag.Surf, badge: "balance-badge" } as const;
 const NEEDS_SURF = { needs: SURF, reason: "hoenn.lock.surf" } as const;
-/** Posé par le moteur dès que Flora a été affrontée sur la Route 103, gagné ou perdu. */
-const RIVAL_FACED = "rival-faced:route-103-1";
+const ROUTE_103_RIVAL = "hoenn-rival-route-103";
 const STEVEN_LETTER = "steven-letter";
 const DEVON_PARTS = "devon-parts";
 
@@ -32,13 +31,13 @@ const MAY = {
   name: "person.may",
 } as const satisfies StoryPerson<string>;
 const STEVEN = { portrait: "steven", name: "person.steven" } as const satisfies StoryPerson<string>;
-// Showdown n'a ni M. Rochard ni M. Marco : les portraits du gentleman et du marin.
+// Showdown n'a pas M. Rochard : le portrait du gentleman.
 const MR_STONE = {
   portrait: "gentleman",
   name: "person.mrStone",
 } as const satisfies StoryPerson<string>;
 const MR_BRINEY = {
-  portrait: "sailor",
+  portrait: "mr-briney",
   name: "person.mrBriney",
 } as const satisfies StoryPerson<string>;
 
@@ -66,7 +65,7 @@ export const HOENN_STORY = {
       end: [{ by: BIRCH, text: "hoenn.birch.go" }],
     },
   },
-  tutorialTrainer: "hoenn-rival-route-103",
+  tutorialTrainer: ROUTE_103_RIVAL,
   // À bord du bateau de M. Marco, on passe les nageurs (niveau 26) et les sauvages (jusqu'au 35) sans s'arrêter.
   trainersWaitFor: { "route-105-1": SURF, "route-106-1": SURF },
   wildsWaitFor: { "route-105-1": SURF, "route-106-1": SURF },
@@ -100,7 +99,7 @@ export const HOENN_STORY = {
       id: "hoenn-pokedex",
       nodeId: "littleroot-town",
       label: "hoenn.visit.birchLab",
-      needs: { flag: RIVAL_FACED },
+      needs: { rivalFought: ROUTE_103_RIVAL },
       before: [
         {
           by: BIRCH,
@@ -164,7 +163,7 @@ export const HOENN_STORY = {
   rivalStages: [
     {
       nodeId: "route-103-1",
-      trainerPrefix: "hoenn-rival-route-103",
+      trainerPrefix: ROUTE_103_RIVAL,
       text: "hoenn.rival.route103",
     },
     {
@@ -224,7 +223,7 @@ export const HOENN_STORY = {
     reason: "hoenn.lock.unfinished",
   },
   questSteps: [
-    flagStep(RIVAL_FACED, "route-103-1"),
+    rivalStep(ROUTE_103_RIVAL, "route-103-1"),
     flagStep(HoennFlag.PokedexReceived, "littleroot-town"),
     badgeStep("leader-roxanne", "rustboro-city"),
     flagStep(HoennFlag.DevonPartsSaved, "rusturf-tunnel-west"),

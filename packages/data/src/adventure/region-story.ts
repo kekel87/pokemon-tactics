@@ -12,6 +12,8 @@ export interface StoryCondition {
   readonly badgeCount?: number;
   readonly keyItem?: string;
   readonly flag?: string;
+  /** Début de l'id des dresseurs d'un combat du rival, gagné ou perdu (`RivalStage.trainerPrefix`). */
+  readonly rivalFought?: string;
 }
 
 /** Une condition et ce qu'on dit au joueur tant qu'elle manque. */
@@ -167,11 +169,12 @@ export interface RegionShops {
   readonly inTown: Readonly<Record<string, readonly AdventureItemId[]>>;
 }
 
-/** Ce que demande une étape de la trame : un badge, un objet clé ou un drapeau. */
+/** Ce que demande une étape de la trame : un badge, un objet clé, un drapeau ou un combat du rival. */
 export type QuestGoal =
   | { readonly kind: "badge"; readonly leaderId: string }
   | { readonly kind: "key"; readonly item: string }
-  | { readonly kind: "flag"; readonly flag: string };
+  | { readonly kind: "flag"; readonly flag: string }
+  | { readonly kind: "rival"; readonly trainerPrefix: string };
 
 export interface QuestStep {
   readonly goal: QuestGoal;
@@ -245,5 +248,10 @@ export const keyStep = (item: string, nodeId: string): QuestStep => ({
 
 export const flagStep = (flag: string, nodeId: string): QuestStep => ({
   goal: { kind: "flag", flag },
+  nodeId,
+});
+
+export const rivalStep = (trainerPrefix: string, nodeId: string): QuestStep => ({
+  goal: { kind: "rival", trainerPrefix },
   nodeId,
 });

@@ -35,13 +35,19 @@ export function hasKeyItem(save: AdventureSave, item: string): boolean {
 
 /** Tout ce que demande `condition` est-il rempli ? */
 function meets(save: AdventureSave, condition: StoryCondition | undefined): boolean {
-  const { badge, badgeCount, keyItem, flag } = condition ?? {};
+  const { badge, badgeCount, keyItem, flag, rivalFought } = condition ?? {};
   return (
     (badge === undefined || save.badges.includes(badge)) &&
     (badgeCount === undefined || regionBadgeCount(save) >= badgeCount) &&
     (keyItem === undefined || hasKeyItem(save, keyItem)) &&
-    (flag === undefined || hasFlag(save, flag))
+    (flag === undefined || hasFlag(save, flag)) &&
+    (rivalFought === undefined || hasFoughtRival(save, rivalFought))
   );
+}
+
+/** Le combat du rival a-t-il eu lieu ? Le perdre compte aussi. */
+function hasFoughtRival(save: AdventureSave, trainerPrefix: string): boolean {
+  return save.defeatedTrainers.some((id) => id.startsWith(trainerPrefix));
 }
 
 const STARTER_FLAG = "starter:";
@@ -320,6 +326,8 @@ function questDone(save: AdventureSave, goal: QuestGoal): boolean {
       return hasKeyItem(save, goal.item);
     case "flag":
       return hasFlag(save, goal.flag);
+    case "rival":
+      return hasFoughtRival(save, goal.trainerPrefix);
   }
 }
 
