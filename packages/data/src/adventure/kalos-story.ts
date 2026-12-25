@@ -472,6 +472,7 @@ export const KALOS_STORY = {
       text: "kalos.gift.lapras.text",
       choices: ["lapras"],
       level: 30,
+      needs: { badge: "rumble-badge" },
     },
   ],
   edgeLocks: [
