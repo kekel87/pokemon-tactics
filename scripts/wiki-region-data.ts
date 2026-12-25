@@ -73,7 +73,7 @@ export interface PartyTrainer {
 const shown = (text: string): string =>
   text
     .replace(/\{\{color2\|[^|{}]*\|([^|{}]*)[^{}]*\}\}/g, "$1")
-    .replace(/\{\{(?:tt|m|p)\|([^|{}]*)[^{}]*\}\}/g, "$1")
+    .replace(/\{\{(?:tt|m|p|kal)\|([^|{}]*)[^{}]*\}\}/g, "$1")
     .replace(/<small>.*?<\/small>/g, "")
     .replace(/\{\{[^{}]*\}\}/g, "")
     .replace(/\{\{[^{}]*\}\}/g, "")
@@ -329,6 +329,9 @@ export function openWikiRegion({
         team,
         reward,
       };
+    }
+    if (name.trim() === "") {
+      throw new Error(`dresseur sans prénom : ${className} (${page})`);
     }
     const known = classes[className];
     if (known === undefined) {
