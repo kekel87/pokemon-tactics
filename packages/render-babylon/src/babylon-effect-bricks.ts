@@ -147,6 +147,54 @@ export function streak(
   });
 }
 
+/** One ray of a beam: how far beside its axis, how wide, and how long it peels down to a thread. */
+export interface RayLane {
+  side: number;
+  width: number;
+  tint: Color4;
+  lingerMs: number;
+}
+
+/** The ray's pictures at its widest: it throbs without ever thinning. */
+const RAY_WIDE_FRAMES = [3, 9] as const;
+
+/**
+ * A thick beam of several rays side by side, not one over the other: nothing orders sprites that
+ * share a place. It grows to its end, holds (`holdMs`, growth included), then peels away.
+ */
+export function rays(
+  context: LayoutContext,
+  from: Vector3,
+  to: Vector3,
+  lanes: readonly RayLane[],
+  { startMs, growMs, holdMs }: { startMs: number; growMs: number; holdMs: number },
+): Particle[] {
+  const heading = context.screenAngle(from, to) + Math.PI / 2;
+  return lanes.flatMap(({ side, width, tint, lingerMs }) => {
+    const lane = context.screenOffset(Math.cos(heading) * side, Math.sin(heading) * side);
+    const start = from.add(lane);
+    const end = to.add(lane);
+    const ray = { tint, scale: width, inFront: true };
+    const body = streak("beam-body", context, start, end, {
+      ...ray,
+      startMs,
+      lifeMs: holdMs,
+      travelMs: growMs,
+      loop: RAY_WIDE_FRAMES,
+      frameMs: 40,
+    });
+    const thread = streak("beam-body", context, start, end, {
+      ...ray,
+      startMs: startMs + holdMs,
+      lifeMs: lingerMs,
+      travelMs: 0,
+      heldFrame: RAY_WIDE_FRAMES[0],
+      scaleTo: 0.02,
+    });
+    return lingerMs > 0 ? [body, thread] : [body];
+  });
+}
+
 /** The row of a Dir5 strip that faces a screen angle: its left half, turned over for the right. */
 export function ringFacing(angle: number): { row: number; mirrored: boolean } {
   const row = directionRowForAngle(angle);
