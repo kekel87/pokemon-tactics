@@ -101,7 +101,7 @@ import {
   WORLD_MAP_UNDERGROUND_TINT,
   WORLD_MAP_WALK_FPS,
 } from "./constants";
-import { leastCovering } from "./label-choice";
+import { clearOfSteps, leastCovering } from "./label-choice";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
 import { QUEST_BUBBLE_HEIGHT, QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
 import type { RegionMapLook } from "./region-map-look";
@@ -1710,9 +1710,10 @@ export class WorldMapRenderer {
 
   /**
    * Les places d'une étiquette autour d'un nœud : dessous, dessus, à droite, à gauche. Le nom d'un lieu traversé
-   * se place autour de son point à lui, ou centré dessus.
+   * se place autour de son point à lui, ou centré dessus. Au-dessus de Red quand il se tient là : sa casquette
+   * dépasse de l'icône d'un ou deux pixels, et interdisait cette place.
    */
-  private labelOptions(node: WorldMapNode, width: number, height: number): Box[] {
+  private labelOptions(node: WorldMapNode, width: number, height: number, red: Box): Box[] {
     const site = this.siteLabels.get(node.id);
     const [screenX, screenY] = this.screen(site?.x ?? node.x, site?.y ?? node.y);
     if (site?.centered) {
@@ -1721,9 +1722,13 @@ export class WorldMapRenderer {
     const { above, below } = this.nodeExtent(node);
     const gap = WORLD_MAP_LABEL_GAP * this.spriteScale;
     const side = Math.max(6 * this.spriteScale, above / 2);
+    const iconTop = screenY - above;
+    const redStandsHere =
+      red[0] < screenX && red[2] > screenX && red[1] < iconTop && red[3] > iconTop;
+    const top = redStandsHere ? red[1] : iconTop;
     return [
       labelBox(screenX, screenY + below + gap, width, height),
-      labelBox(screenX, screenY - above - gap - height, width, height),
+      labelBox(screenX, top - gap - height, width, height),
       labelBox(screenX + width / 2 + side + gap, screenY - height / 2, width, height),
       labelBox(screenX - width / 2 - side - gap, screenY - height / 2, width, height),
     ];
@@ -1756,6 +1761,10 @@ export class WorldMapRenderer {
     const free = (box: Box, node: WorldMapNode): boolean =>
       [...scenery, ...names].every((other) => !overlaps(box, other)) &&
       icons.every((icon) => icon.node === node || !overlaps(box, icon.box));
+    // Les étapes sans icône : `free` écarte déjà les autres.
+    const steps = this.map.nodes
+      .filter((node) => node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id))
+      .map((node) => this.screen(node.x, node.y));
     const sceneryAround = (node: WorldMapNode): Box[] => [
       ...scenery,
       ...icons.filter((icon) => icon.node !== node).map((icon) => icon.box),
@@ -1782,10 +1791,12 @@ export class WorldMapRenderer {
           ? nodeLabel(node)
           : `${nodeLabel(node)} · ${getPokemonName(sighting.species, getLanguage())}`;
       const { width, height, baseline } = this.labelSize(text, size);
-      const options = this.labelOptions(node, width, height);
+      const options = this.labelOptions(node, width, height, red);
       const chosen =
-        options.find((box) => free(box, node)) ??
-        (always ? leastCovering(options, names, sceneryAround(node)) : undefined);
+        clearOfSteps(
+          options.filter((box) => free(box, node)),
+          steps,
+        ) ?? (always ? leastCovering(options, names, sceneryAround(node)) : undefined);
       if (!chosen) {
         return;
       }

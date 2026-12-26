@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leastCovering } from "./label-choice";
+import { clearOfSteps, leastCovering } from "./label-choice";
 import type { Box } from "./world-map-picking";
 
 const below: Box = [0, 20, 40, 30];
@@ -24,5 +24,20 @@ describe("leastCovering", () => {
 
   it("keeps the usual order between places that cover as much", () => {
     expect(leastCovering([below, above, right], [], [])).toBe(below);
+  });
+});
+
+describe("clearOfSteps", () => {
+  it("skips a place that hides a step of the route", () => {
+    expect(clearOfSteps([right, above], [[50, 5]])).toBe(above);
+  });
+
+  it("keeps the usual order when no step is hidden", () => {
+    expect(clearOfSteps([below, above], [[50, 5]])).toBe(below);
+  });
+
+  it("still names the town when every free place hides a step", () => {
+    expect(clearOfSteps([right], [[50, 5]])).toBe(right);
+    expect(clearOfSteps([], [[50, 5]])).toBeUndefined();
   });
 });
