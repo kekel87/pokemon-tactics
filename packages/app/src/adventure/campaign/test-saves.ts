@@ -147,8 +147,12 @@ export const TEST_SAVE_NAMES = [
   "marc-troisieme-region",
   "kanto-fini-bas",
   "johto-apres-kanto-bas",
+  "unys-cinquieme-region-bas",
+  "paldea-derniere-ligue-bas",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
+
+type LongGameName = "unys-cinquieme-region-bas" | "paldea-derniere-ligue-bas";
 
 export function isTestSaveName(name: string): name is TestSaveName {
   return TEST_SAVE_NAMES.some((entry) => entry === name);
@@ -159,6 +163,10 @@ interface Checkpoint {
   region?: AdventureRegionId;
   /** La partie vient de cette autre région, finie : son équipe et ses badges ont fait le voyage. */
   after?: TestSaveName;
+  /** Ou de plusieurs, finies dans cet ordre. */
+  journey?: readonly TestSaveName[];
+  /** L'équipe arrivée jusqu'ici : elle remplace celle du voyage, qui attend au PC. */
+  veterans?: readonly { species: string; level: number }[];
   /** L'équipe d'une partie vraiment jouée : ni niveaux en plus, ni attaques choisies. */
   asPlayed?: true;
   position: string;
@@ -1521,7 +1529,7 @@ const STORY_CHECKPOINTS = {
  * Les points d'étape, et des sauvegardes posées devant le dernier dresseur d'un lieu, pour tester sa
  * fin sans tout rejouer.
  */
-const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
+const CHECKPOINTS: Readonly<Record<Exclude<TestSaveName, LongGameName>, Checkpoint>> = {
   ...STORY_CHECKPOINTS,
   // Devant Giovanni, à la Sylphe SARL.
   sylphe: {
@@ -2995,6 +3003,47 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   "johto-apres-kanto-bas": { ...STORY_CHECKPOINTS["johto-depart"], after: "kanto-fini-bas" },
 };
 
+/** Huit régions finies dans l'ordre des générations. */
+const JOURNEY = [
+  "kanto-fini-bas",
+  "johto-lugia",
+  "hoenn-fini",
+  "sinnoh-mont-abrupt",
+  "unova-goyah",
+  "kalos-maitre",
+  "alola-maitre",
+  "galar-maitre",
+] as const satisfies readonly TestSaveName[];
+
+const LONG_GAMES: Readonly<Record<LongGameName, Checkpoint>> = {
+  // Les niveaux du robot avec `essai-cout-bas-pouce`, quatre régions finies, puis huit.
+  "unys-cinquieme-region-bas": {
+    ...CHECKPOINTS["unova-depart"],
+    journey: JOURNEY.slice(0, 4),
+    veterans: [
+      { species: "charizard", level: 80 },
+      { species: "typhlosion", level: 80 },
+      { species: "flareon", level: 79 },
+      { species: "sceptile", level: 79 },
+      { species: "fearow", level: 78 },
+    ],
+    money: 100000,
+    potions: 12,
+  },
+  "paldea-derniere-ligue-bas": {
+    ...CHECKPOINTS["paldea-ligue"],
+    journey: JOURNEY,
+    veterans: [
+      { species: "charizard", level: 99 },
+      { species: "typhlosion", level: 98 },
+      { species: "sceptile", level: 98 },
+      { species: "torterra", level: 98 },
+      { species: "flareon", level: 97 },
+    ],
+    team: [{ species: "starter", level: 90 }],
+  },
+};
+
 /** L'espèce à `level` : un Pokémon de test a déjà fait ses évolutions par niveau. */
 function evolvedAt(species: string, level: number): string {
   let current = species;
@@ -3054,20 +3103,32 @@ function strongestMoves(species: string): string[] {
  * Une partie au point d'étape `name`, PV pleins, natures fixes (même graine à chaque appel). Un starter
  * absent ou d'une autre région laisse la place à celui de type Feu.
  */
-export function buildTestSave(name: TestSaveName, requested: string | null = null): AdventureSave {
-  const checkpoint: Checkpoint = CHECKPOINTS[name];
+export function buildTestSave(
+  name: TestSaveName,
+  requested: string | null = null,
+  travelled?: AdventureSave,
+): AdventureSave {
+  const checkpoint: Checkpoint = { ...CHECKPOINTS, ...LONG_GAMES }[name];
   const { id: region, story, trainers } = REGIONS[checkpoint.region ?? AdventureRegionId.Kanto];
   const starter = story.starters.find((entry) => entry === requested) ?? story.starters[1] ?? "";
+  const journey = checkpoint.journey ?? (checkpoint.after === undefined ? [] : [checkpoint.after]);
   const save =
-    checkpoint.after === undefined
-      ? newAdventureSave("Red", region)
-      : buildTestSave(checkpoint.after);
+    journey.reduce<AdventureSave | undefined>(
+      (before, step) => buildTestSave(step, null, before),
+      travelled,
+    ) ?? newAdventureSave("Red", region);
   if (save.region !== region) {
     travelToRegion(save, region);
   }
   save.createdAt = "2026-12-08T00:00:00.000Z";
   save.flags.push(story.intro.doneFlag, starterFlag(starter));
   const fixedNature = (): number => 0.5;
+  if (checkpoint.veterans !== undefined) {
+    save.box.push(...save.team);
+    save.team = checkpoint.veterans.map(({ species, level }) =>
+      createOwnedPokemon(save, species, level, fixedNature),
+    );
+  }
   for (const member of checkpoint.team) {
     const species = member.species === "starter" ? starter : member.species;
     const bonus = checkpoint.asPlayed === true ? 0 : TEST_LEVEL_BONUS;
