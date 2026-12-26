@@ -171,15 +171,15 @@ Helpers réutilisés par plusieurs heuristiques (ring-out, OHKO, Malédiction, T
 
 | Fonction | Rôle |
 |----------|------|
-| `bestEnemyDamageAgainst(enemy, self, engine)` | Meilleur dégât estimé qu'un ennemi peut infliger à `self` (boucle ses moves) |
-| `highestThreatEnemy(enemies, self, engine)` | L'ennemi le plus menaçant = celui qui maximise `bestEnemyDamageAgainst` |
-| `wouldKoUs(enemies, self, engine)` | Vrai si un move d'un ennemi peut mettre `self` KO (`bestEnemyDamageAgainst ≥ currentHp`) |
+| `bestEnemyDamageAgainst(enemy, self, engine, capabilities)` | Meilleur dégât estimé qu'un ennemi peut infliger à `self` (boucle ses moves) |
+| `highestThreatEnemy(enemies, self, engine, capabilities)` | L'ennemi le plus menaçant = celui qui maximise `bestEnemyDamageAgainst` |
+| `wouldKoUs(enemies, self, engine, capabilities)` | Vrai si un move d'un ennemi peut mettre `self` KO (`bestEnemyDamageAgainst ≥ currentHp`) |
 | `isHealthyTarget(mon, ratio?)` | Cible « en forme » : `currentHp / maxHp ≥ ratio` (défaut 0.7) |
 | `anyEnemyCanStrike(enemies, self, moveRegistry, engine)` | Un ennemi a-t-il un move offensif à portée de nous (portage sans calcul de dégâts, pour les charges Mitra-Poing/Bec-Canon) |
 | `anyEnemyPhysicalStriker(enemies, self, moveRegistry, engine)` | Idem filtré `Category.Physical` (pour Carapiège, qui ne s'arme que sur un coup physique) |
 | `abilityNeutralizeValue(abilityId?)` | Valeur de neutralisation d'un talent défensif (table curée) — Suc Digestif/Soucigraine |
 | `abilityCopyValue(abilityId?)` | Valeur d'un talent offensif/vitesse continu à copier (table curée, 0 pour les talents battle-start-only) — Imitation/Échange |
-| `bestGroundThreatFraction(enemies, self, engine, moveRegistry)` | Meilleure fraction de PV qu'un move Sol adverse peut infliger — Vol Magnétik (fuite de menace) |
+| `bestGroundThreatFraction(enemies, self, engine, moveRegistry, capabilities)` | Meilleure fraction de PV qu'un move Sol adverse peut infliger — Vol Magnétik (fuite de menace) |
 | `survivesLethalHit(target)` | Vrai si la cible porte Ceinture Force/Fermeté à PV pleins, Bandeau, ou Baie Sitrus non consommée (faux-KO à déjouer) |
 | `isImmuneToMoveType(target, move, engine)` | Immunité de type non vue par `estimateDamage` (Sol vs Lévitation/Ballon/volant effectif) |
 | `occupantAt(state, position)` | Occupant d'une case : vivant prioritaire sinon KO — seule primitive qui doit voir les KO (Vœu Soin, ciblage tuile) |
@@ -279,6 +279,13 @@ qu'ils ne sont pas révélés (`revealedItem` / `revealedAbility`, `ai/hidden-in
 règle du panneau d'info du joueur (plan 176). Les PV exacts restent volontairement HORS périmètre : la
 prévisualisation des dégâts affiche le verdict « K.O. » au joueur, donc l'aveugler là-dessus mettrait
 l'IA EN DESSOUS de lui.
+
+**Force d'un adversaire** : la même règle vaut pour les coups qu'il nous porterait. Les primitives de menace
+(`highestThreatEnemy`, `wouldKoUs`, `worstBlowAgainst`, `bestEnemyDamageAgainst`, `bestGroundThreatFraction`) prennent les
+capacités du palier et lisent le plateau par `withFoesAsKnown` : Protéen, Sans Limite ou Orbe Vie ne comptent en Facile et en
+Moyenne qu'une fois vus. Un talent caché compte comme aucun talent, il n'est pas deviné. Mesuré contre l'ancienne lecture,
+Moyenne contre Moyenne, camps échangés : 480 duels ordinaires à 240 partout, et 50,2 % (± 0,7) sur 300 duels dont les équipes
+portent des capacités qui lisent cette menace. La force du palier n'en dépend pas.
 
 **Talents qui annulent un coup** : `isKnownToBeWasted` demande au moteur (`isMoveWastedOn`) si la
 cible renvoie, absorbe ou ignore la capacité ; son talent ne compte que s'il est connu du palier.
