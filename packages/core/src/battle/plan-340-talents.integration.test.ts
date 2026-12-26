@@ -1,14 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { Direction } from "../enums/direction";
+import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
+import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
-import { buildMoveTestEngine, damageTo, MockPokemon } from "../testing";
+import { buildItemTestEngine, damageTo, MockPokemon } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 
 function build(player: Partial<PokemonInstance>, foe: Partial<PokemonInstance>) {
-  return buildMoveTestEngine([
+  return buildItemTestEngine([
     MockPokemon.fresh(MockPokemon.base, {
       id: "player",
       playerId: PlayerId.Player1,
@@ -143,5 +145,71 @@ describe("absorbed status moves", () => {
     expect(
       moveId === "charge" ? isAfflicted(player, StatusType.Charged) : player?.currentHp === 250,
     ).toBe(true);
+  });
+});
+
+describe("Magnépiège (magnet-pull)", () => {
+  it.each([
+    [[PokemonType.Steel], undefined, true],
+    [[PokemonType.Steel, PokemonType.Ghost], undefined, false],
+    [[PokemonType.Steel], HeldItemId.ShedShell, false],
+  ])("on %s holding %s, traps: %s", (typeOverride, heldItemId, isTrapped) => {
+    const { state } = build({ abilityId: "magnet-pull" }, { typeOverride, heldItemId });
+
+    expect(isAfflicted(state.pokemon.get("foe"), StatusType.Trapped)).toBe(isTrapped);
+  });
+});
+
+describe("a talent that forbids a status cures it", () => {
+  it.each([
+    ["immunity", StatusType.BadlyPoisoned],
+    ["limber", StatusType.Paralyzed],
+    ["insomnia", StatusType.Asleep],
+    ["vital-spirit", StatusType.Asleep],
+    ["magma-armor", StatusType.Frozen],
+    ["water-veil", StatusType.Burned],
+    ["water-bubble", StatusType.Burned],
+    ["thermal-exchange", StatusType.Burned],
+  ])("%s", (abilityId, type) => {
+    // Nobody thaws or wakes up by luck.
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    const statusEffects = [{ type, remainingTurns: 3 }];
+
+    expect(build({}, { statusEffects }).state.pokemon.get("foe")?.statusEffects).toHaveLength(1);
+    expect(
+      build({}, { abilityId, statusEffects }).state.pokemon.get("foe")?.statusEffects,
+    ).toHaveLength(0);
+  });
+
+  it.each([
+    ["own-tempo", StatusType.Confused],
+    ["oblivious", StatusType.Taunted],
+    ["oblivious", StatusType.Infatuated],
+  ])("%s, %s", (abilityId, type) => {
+    const volatileStatuses = [{ type, remainingTurns: 3, sourceId: "player" }];
+
+    const { state } = build({}, { abilityId, volatileStatuses });
+
+    expect(isAfflicted(state.pokemon.get("foe"), type)).toBe(false);
+  });
+
+  it("Vaccin poisoned through Brise Moule is cured right away", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const { engine, state } = build(
+      { moveIds: ["toxic"], abilityId: "mold-breaker" },
+      { abilityId: "immunity" },
+    );
+
+    const [player, foe] = ["player", "foe"].map((id) => state.pokemon.get(id));
+    const move = engine.getEffectiveMove("player", "toxic");
+    if (!player || !foe || !move) {
+      throw new Error("missing mon or move");
+    }
+    expect(engine.canReceiveStatus(player, foe, move, StatusType.BadlyPoisoned, true)).toBe(false);
+
+    const events = cast(engine, "toxic");
+
+    expect(events.some((event) => event.type === "status_applied")).toBe(true);
+    expect(state.pokemon.get("foe")?.statusEffects).toHaveLength(0);
   });
 });
