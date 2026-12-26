@@ -6,10 +6,11 @@ import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import { FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
+import type { AiProfile } from "../types/ai-profile";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { scoreAction } from "./action-scorer";
-import { HARD_PROFILE } from "./ai-profiles";
+import { HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
 
 const registry = new Map(loadData().moves.map((move) => [move.id, move]));
 
@@ -18,6 +19,7 @@ function score(
   foe: Partial<PokemonInstance>,
   caster: Partial<PokemonInstance> = {},
   at: Position = FOE_TILE,
+  profile: AiProfile = HARD_PROFILE,
 ): number {
   const { engine, state } = setupMove(moveId, { foe: { position: at, ...foe }, caster });
   return scoreAction(
@@ -25,7 +27,7 @@ function score(
     state,
     registry,
     engine,
-    HARD_PROFILE,
+    profile,
   );
 }
 
@@ -96,4 +98,21 @@ describe("the AI and the states that last", () => {
       0,
     );
   });
+
+  it.each(["disguise", "ice-face"])(
+    "expects %s to save the foe it rushes only as far as the profile knows",
+    (abilityId) => {
+      const rush = (profile: AiProfile, foe: Partial<PokemonInstance>) => {
+        const striker = { moveIds: ["earthquake"], maxHp: 20, currentHp: 20, ...foe };
+        return score("glaive-rush", striker, { currentHp: 60 }, FOE_TILE, profile);
+      };
+      const seen = { abilityId, revealedAbility: true };
+
+      expect(rush(MEDIUM_PROFILE, {})).toBeGreaterThan(0);
+      expect(rush(MEDIUM_PROFILE, { abilityId })).toBe(rush(MEDIUM_PROFILE, {}));
+      expect(rush(MEDIUM_PROFILE, seen)).toBeLessThan(rush(MEDIUM_PROFILE, {}));
+      expect(rush(HARD_PROFILE, { abilityId })).toBe(rush(HARD_PROFILE, seen));
+      expect(rush(HARD_PROFILE, seen)).toBeLessThan(rush(HARD_PROFILE, {}));
+    },
+  );
 });
