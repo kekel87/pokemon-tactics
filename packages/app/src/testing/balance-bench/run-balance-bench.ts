@@ -1,11 +1,13 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { MapDefinition } from "@pokemon-tactic/core";
+import { AiDifficulty, type MapDefinition, profileForDifficulty } from "@pokemon-tactic/core";
+import { AiTeamController } from "@pokemon-tactic/view-core";
 import { loadTiledMap } from "../../maps/load-tiled-map";
 import { MAPS_REGISTRY } from "../../maps/maps-registry";
 import { fetchPublicFile } from "../adventure-robot/run-adventure-robot";
-import { type BattleRecord, playBattle } from "./balance-battle";
-import { dealDeck, dealTrial, type Pairing, type Trial } from "./balance-teams";
+import { type AiModule, type BattleRecord, playBattle } from "./balance-battle";
+import { dealDeck, dealStatusDeck, dealTrial, type Pairing, type Trial } from "./balance-teams";
 
 async function loadMaps(): Promise<Map<string, MapDefinition>> {
   globalThis.fetch = (url) => fetchPublicFile(String(url));
@@ -26,8 +28,8 @@ function keysPlayed(file: string): Set<string> {
       .split("\n")
       .filter((line) => line !== "")
       .map((line) => {
-        const { key, firstTeam } = JSON.parse(line) as BattleRecord;
-        return `${key}/${firstTeam}`;
+        const { key, firstTeam, ownTeam } = JSON.parse(line) as BattleRecord;
+        return `${key}/${ownTeam ?? firstTeam}`;
       }),
   );
 }
@@ -44,6 +46,8 @@ export async function runBalanceBench(args: readonly string[]): Promise<void> {
       seconds: { type: "string", default: "60" },
       out: { type: "string" },
       replay: { type: "string" },
+      rival: { type: "string" },
+      difficulty: { type: "string", default: AiDifficulty.Hard },
     },
   });
   const [from = 1, to = from] = values.rounds.split("-").map(Number);
@@ -56,10 +60,12 @@ export async function runBalanceBench(args: readonly string[]): Promise<void> {
       case "roster":
       case "varied":
         return dealDeck(round, values.series === "varied");
+      case "status":
+        return dealStatusDeck(round);
       case "trials":
         return trials.flatMap((trial) => dealTrial(trial, round));
       default:
-        throw new Error("Usage : --series roster|varied|trials");
+        throw new Error("Usage : --series roster|varied|status|trials");
     }
   };
   const maps = await loadMaps();
@@ -70,6 +76,27 @@ export async function runBalanceBench(args: readonly string[]): Promise<void> {
     }
     return map;
   };
+  const difficulty = Object.values(AiDifficulty).find((level) => level === values.difficulty);
+  if (difficulty === undefined) {
+    throw new Error("Usage : --difficulty easy|medium|hard");
+  }
+  const rival: AiModule | undefined =
+    values.rival === undefined ? undefined : await import(pathToFileURL(values.rival).href);
+  const own: AiModule = { AiTeamController, profileForDifficulty };
+  /** Against a rival, the teams keep their sides and the AIs swap teams: ours plays `team`. */
+  const play = (pairing: Pairing, team: 0 | 1, onPlay?: (line: string) => void): BattleRecord => {
+    const map = mapOf(pairing);
+    const options = { difficulty, ...(onPlay === undefined ? {} : { onPlay }) };
+    return rival === undefined
+      ? playBattle(pairing, team, map, options)
+      : {
+          ...playBattle(pairing, pairing.seed % 2 === 0 ? 0 : 1, map, {
+            ...options,
+            ais: team === 0 ? [own, rival] : [rival, own],
+          }),
+          ownTeam: team,
+        };
+  };
   const rounds = Array.from({ length: to - from + 1 }, (_, index) => from + index);
 
   if (values.replay !== undefined) {
@@ -78,7 +105,7 @@ export async function runBalanceBench(args: readonly string[]): Promise<void> {
     if (pairing === undefined) {
       throw new Error(`No battle ${values.replay} in these rounds`);
     }
-    const { mons, ...rest } = playBattle(pairing, side === "1" ? 1 : 0, mapOf(pairing), print);
+    const { mons, ...rest } = play(pairing, side === "1" ? 1 : 0, print);
     print(JSON.stringify(rest));
     return;
   }
@@ -101,7 +128,7 @@ export async function runBalanceBench(args: readonly string[]): Promise<void> {
           print(`${count} combats, à reprendre au tour ${round}`);
           return;
         }
-        appendFileSync(out, `${JSON.stringify(playBattle(pairing, firstTeam, mapOf(pairing)))}\n`);
+        appendFileSync(out, `${JSON.stringify(play(pairing, firstTeam))}\n`);
         count += 1;
       }
     }
