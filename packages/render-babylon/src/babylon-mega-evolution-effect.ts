@@ -145,7 +145,7 @@ export function layoutMegaReveal(
       BABYLON_MEGA_SIGN.startMs,
       stripLifeMs("mega-sign", BABYLON_MEGA_SIGN.frameMs),
       UNTINTED,
-      { frameMs: BABYLON_MEGA_SIGN.frameMs, ...ABOVE_ALL },
+      { scale: BABYLON_MEGA_SIGN.scale, frameMs: BABYLON_MEGA_SIGN.frameMs, ...ABOVE_ALL },
     ),
   ];
 }
