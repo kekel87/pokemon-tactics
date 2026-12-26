@@ -161,6 +161,7 @@ function startSandboxBattle(options: {
               id,
               new DummyAiController(
                 built.engine,
+                playerId,
                 id,
                 member.defensiveMove ?? null,
                 member.direction ?? Direction.South,
