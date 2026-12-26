@@ -7,7 +7,7 @@ export * from "./progression/index";
 export { isSiteStep, type RouteStepNode, type SiteStepNode, type StepNode } from "./step-node";
 export type { TownNode } from "./town-node";
 export { TownSize } from "./town-size";
-export { TRAVEL_COST, TRAVEL_SPEED } from "./travel-rules";
+export { RIDE_SPEED_FACTOR, TRAVEL_COST, TRAVEL_SPEED, travelSpeedFactor } from "./travel-rules";
 export type { WorldMap } from "./world-map";
 export type { WorldMapEdge } from "./world-map-edge";
 export { WorldMapEdgeKind } from "./world-map-edge-kind";

@@ -97,6 +97,14 @@ const PAN_ACTIONS: readonly RemappableAction[] = [
  */
 export function createWorldMapLegend(): HTMLElement {
   const legend = el("div", "wm-legend", "world-map-legend");
+  const ride = row(
+    {
+      keyboard: keyboardOf(LogicalAction.CycleTargetPrevious),
+      gamepad: gamepadOf(LogicalAction.CycleTargetPrevious),
+    },
+    "worldMap.legend.ride",
+  );
+  ride.classList.add("wm-legend-ride");
   legend.append(
     group("pointer", [
       row(null, "worldMap.legend.click"),
@@ -124,6 +132,7 @@ export function createWorldMapLegend(): HTMLElement {
         },
         "worldMap.legend.actions",
       ),
+      ride,
       row(
         {
           keyboard: keyboardOf(LogicalAction.OpenCombatMenu),

@@ -9,6 +9,7 @@ function harness(state: { busy?: boolean; menu?: boolean; panels?: boolean } = {
     busy: () => state.busy ?? false,
     openMainMenu: vi.fn(),
     openPlaceActions: vi.fn(() => true),
+    toggleRide: vi.fn(() => true),
   } satisfies WorldMapCommandsOptions;
   return { options, commands: createWorldMapCommands(options) };
 }
@@ -34,6 +35,18 @@ describe("world map commands", () => {
       expect(options.openMainMenu).not.toHaveBeenCalled();
     },
   );
+
+  it("gets on and off the bike with the previous target, unless something covers the map", () => {
+    const { options, commands } = harness();
+
+    expect(commands.cycleTarget(-1)).toBe(true);
+    expect(options.toggleRide).toHaveBeenCalledOnce();
+    expect(options.openPlaceActions).not.toHaveBeenCalled();
+
+    const covered = harness({ panels: true });
+    expect(covered.commands.cycleTarget(-1)).toBe(false);
+    expect(covered.options.toggleRide).not.toHaveBeenCalled();
+  });
 
   it("hands the directions to the open panel", () => {
     const { options, commands } = harness({ panels: true });

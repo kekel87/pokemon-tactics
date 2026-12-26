@@ -1,4 +1,4 @@
-import type { AdventureTrainer, StorySite } from "@pokemon-tactic/data";
+import { type AdventureTrainer, BICYCLE, type StorySite } from "@pokemon-tactic/data";
 import type { BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
 import {
   type AdventureBattleOutcome,
@@ -228,4 +228,7 @@ export async function giveSiteReward(
     return;
   }
   await dialogue.say(obtainedLine(site.reward.text));
+  if (site.reward.keyItem === BICYCLE) {
+    await dialogue.say(narrationLine("ride.howTo"));
+  }
 }

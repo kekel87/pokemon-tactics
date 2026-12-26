@@ -35,3 +35,24 @@ describe("a new destination for Red", () => {
     expect(traveller.moving).toBe(false);
   });
 });
+
+describe("Red on his bike", () => {
+  function secondsTo(from: string, to: string, rides: (from: string, to: string) => boolean) {
+    const { traveller } = setOut(from, to);
+    traveller.rides = rides;
+    let seconds = 0;
+    while (traveller.moving) {
+      traveller.update(0.001);
+      seconds += 0.001;
+    }
+    return seconds;
+  }
+
+  it("takes half the time on land, and none off at sea", () => {
+    const onLand = secondsTo("pallet-town", "viridian-city", () => false);
+    const atSea = secondsTo("route-20-1", "route-20-2", () => false);
+
+    expect(secondsTo("pallet-town", "viridian-city", () => true) / onLand).toBeCloseTo(0.5, 1);
+    expect(secondsTo("route-20-1", "route-20-2", () => true)).toBe(atSea);
+  });
+});

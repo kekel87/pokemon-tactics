@@ -53,6 +53,7 @@ export { loadKantoWorldMap } from "./adventure/kanto-world-map";
 export { PaldeaFlag } from "./adventure/paldea-story";
 export { loadPaldeaWorldMap } from "./adventure/paldea-world-map";
 export {
+  BICYCLE,
   badgesOf,
   type EdgeLock,
   facesStarter,
