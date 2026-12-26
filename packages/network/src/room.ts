@@ -426,25 +426,31 @@ export class Room {
      *
      * Demandé AVANT de reprendre l'adresse : dès qu'elle est prise, un pair qui rappelle ouvre son
      * canal, et rien ne doit plus nous faire attendre avant `listenIncoming`, sinon ce canal se perd
-     * et le combat reste figé des deux côtés.
+     * et le combat reste figé des deux côtés. Redemandé avant chaque nouvel essai : pendant que notre
+     * fantôme tient l'adresse, un autre a pu prendre la main.
      */
     let hostingSeat = HOST_SEAT;
     let hostingEpoch = 0;
-    if (deps.rendezvous !== undefined) {
+    const askWhoHosts = async (): Promise<void> => {
       try {
-        const known = await deps.rendezvous.lookup(code);
-        if (known !== null) {
+        const known = await deps.rendezvous?.lookup(code);
+        if (known) {
           hostingSeat = known.seat;
           hostingEpoch = known.epoch;
         }
       } catch {
-        // Repli : la place 1, comme avant le plan 209.
+        // Repli : ce qu'on sait déjà, la place 1 au départ, comme avant le plan 209.
       }
-    }
+    };
+    const sleep = deps.sleep ?? defaultSleep;
+    await askWhoHosts();
     await claimOwnIdentity(
       deps.transport,
       peerIdForSeat(code, seat),
-      deps.sleep ?? defaultSleep,
+      async (delayMs) => {
+        await sleep(delayMs);
+        await askWhoHosts();
+      },
       // Bien plus patient qu'à la création : sur une reconnexion, « occupé » ne peut être que notre
       // propre fantôme, et l'annuaire met plusieurs secondes à le constater (voir la constante).
       REJOIN_RETRY_DELAYS_MS,

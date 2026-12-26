@@ -1709,6 +1709,42 @@ describe("Room — retour de l'hôte (Lot B3)", () => {
     expect(received).toHaveLength(1);
   });
 
+  it("l'hôte dont l'adresse tarde à se libérer redemande qui héberge avant chaque essai", async () => {
+    const { host, guest } = await launchedPair();
+    let hostingSeat = HOST_SEAT;
+    const dialled: string[] = [];
+    const deps = depsFor(directory);
+    const connect = deps.transport.connect.bind(deps.transport);
+    vi.spyOn(deps.transport, "connect").mockImplementation((peerId) => {
+      dialled.push(peerId);
+      return connect(peerId);
+    });
+
+    const rejoining = Room.rejoin(
+      {
+        ...deps,
+        // Son fantôme tient encore l'adresse au premier essai ; le temps d'attendre, la place 2 a pris la main.
+        sleep: async () => {
+          host.leave();
+          hostingSeat = guest.seat;
+        },
+        rendezvous: {
+          claim: async (_code, seat) => ({ ok: true, seat, epoch: 1 }),
+          lookup: async () => ({ seat: hostingSeat, epoch: 1 }),
+          takeOver: async (_code, seat, epoch) => ({ ok: false, seat, epoch }),
+        },
+      },
+      ROOM_CODE,
+      HOST_SEAT,
+      [2],
+    );
+    rejoining.catch(() => undefined);
+    await flush();
+
+    // Il se présente à la place qui héberge, au lieu de se croire seul hôte.
+    expect(dialled).toEqual([peerIdForSeat(ROOM_CODE, guest.seat)]);
+  });
+
   it("l'hôte revenu forfait l'invité qui ne revient jamais", async () => {
     const { host, guest } = await launchedPair();
     host.leave();
