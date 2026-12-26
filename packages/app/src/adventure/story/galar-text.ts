@@ -1,7 +1,7 @@
 /** Les textes de Galar (plan 332), dans les trois langues ; `story-text.ts` les ajoute au script commun. */
 export const GALAR_FR = {
   "region.galar": "Galar",
-  "galar.wording.leagueLost": "Tu as perdu… Ce tour reprendra depuis son premier combat.",
+  "galar.wording.leagueLost": "Ce tour reprendra depuis son premier combat.",
   "person.magnolia": "Prof. Magnolia",
   "person.sonia": "Sonya",
   "person.leon": "Tarak",
@@ -259,7 +259,7 @@ export const GALAR_FR = {
 
 export const GALAR_EN: Record<keyof typeof GALAR_FR, string> = {
   "region.galar": "Galar",
-  "galar.wording.leagueLost": "You lost… This round will start over from its first battle.",
+  "galar.wording.leagueLost": "This round will start over from its first battle.",
   "person.magnolia": "Prof. Magnolia",
   "person.sonia": "Sonia",
   "person.leon": "Leon",
@@ -516,7 +516,7 @@ export const GALAR_EN: Record<keyof typeof GALAR_FR, string> = {
 
 export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
   "region.galar": "Galar",
-  "galar.wording.leagueLost": "Has perdido… Esta ronda volverá a empezar desde el primer combate.",
+  "galar.wording.leagueLost": "Esta ronda volverá a empezar desde el primer combate.",
   "person.magnolia": "Prof.ª Magnolia",
   "person.sonia": "Sonia",
   "person.leon": "Lionel",

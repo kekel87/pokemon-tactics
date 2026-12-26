@@ -170,7 +170,7 @@ const FR = {
   "challenge.elite-four.agatha": "Hé hé… Chen n'en croirait pas ses yeux. En garde !",
   "challenge.elite-four.won":
     "Tous les quatre, et tu tiens encore debout… Reviens quand tu veux : nous nous entraînerons.",
-  "league.lost": "Tu as perdu… La Ligue reprendra depuis le premier membre du Conseil des 4.",
+  "league.lost": "La Ligue reprendra depuis le premier membre du Conseil des 4.",
   "rival.route22Late":
     "{name} ! Toi aussi, tu as les 8 badges ? Voyons qui de nous deux ira à la Ligue !",
   "rival.site": "{name} ! Encore toi ? Pousse-toi, j'ai à faire ici !",
@@ -525,7 +525,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   "challenge.elite-four.agatha": "Heh heh… Oak wouldn't believe his eyes. En garde!",
   "challenge.elite-four.won":
     "All four of us, and you're still standing… Come back anytime: we'll be training.",
-  "league.lost": "You lost… The League will start over from the first Elite Four member.",
+  "league.lost": "The League will start over from the first Elite Four member.",
   "rival.route22Late":
     "{name}! You've got all 8 badges too? Let's see which of us goes to the League!",
   "rival.site": "{name}! You again? Out of my way, I've got business here!",
@@ -959,7 +959,7 @@ const ES: Record<StoryKey, string> = {
   "challenge.elite-four.agatha": "Je, je… Oak no se lo creería. ¡En guardia!",
   "challenge.elite-four.won":
     "Los cuatro a la vez, y sigues en pie… Vuelve cuando quieras: estaremos entrenando.",
-  "league.lost": "Has perdido… La Liga volverá a empezar desde el primer miembro del Alto Mando.",
+  "league.lost": "La Liga volverá a empezar desde el primer miembro del Alto Mando.",
   "rival.route22Late":
     "¡{name}! ¿Tú también tienes las 8 medallas? ¡A ver quién de los dos va a la Liga!",
   "rival.site": "¡{name}! ¿Otra vez tú? ¡Aparta, que tengo cosas que hacer aquí!",
