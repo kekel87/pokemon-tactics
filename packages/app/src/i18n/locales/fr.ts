@@ -1331,7 +1331,7 @@ const fr: Translations = {
   "battleLog.statBoostsStolen": "{casterName} vole les hausses de stats de {targetName} !",
   "battleLog.batonPassed": "{casterName} passe le relais à {targetName} !",
   "battleLog.battleEnded.draw": "Double K.O. — match nul !",
-  "battleLog.battleEnded.winner": "{winnerId} remporte le combat !",
+  "battleLog.battleEnded.winner": "Le Joueur {winnerId} remporte le combat !",
   "battleLog.beakBlastBurn": "{targetName} se brûle sur le bec brûlant !",
   "battleLog.bellyDrumUsed": "{name} se tape le bidon ! (-{hpLost} PV)",
   "battleLog.berryEaten": "{eaterName} dévore la {itemName} !",

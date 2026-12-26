@@ -503,10 +503,10 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
   describe("BattleEnded", () => {
     it("formats in French", () => {
       const result = formatBattleEvent(
-        { type: BattleEventType.BattleEnded, winnerId: "Joueur 1" },
+        { type: BattleEventType.BattleEnded, winnerId: "player-1" },
         frContext,
       ) as BattleLogEntry;
-      expect(result.message).toBe("Joueur 1 remporte le combat !");
+      expect(result.message).toBe("Le Joueur 1 remporte le combat !");
       expect(result.color).toBe(BattleLogColors.battleEnded);
     });
   });
