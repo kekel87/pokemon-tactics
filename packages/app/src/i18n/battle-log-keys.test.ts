@@ -63,6 +63,7 @@ describe("clés i18n composées du journal de combat", () => {
 
   it.each(Object.values(EntryHazardKind))("piège d'entrée %s a sa clé", (kind) => {
     expectKeyInEveryLocale(`battleLog.entryHazard.${kind}`);
+    expectKeyInEveryLocale(`battleLog.entryHazardPosted.${kind}`);
   });
 
   it.each(Object.values(FieldGlobalKind))("zone globale %s a sa clé", (kind) => {

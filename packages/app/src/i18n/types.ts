@@ -1335,7 +1335,10 @@ export interface Translations {
   "battleLog.entryHazard.sticky-web": string;
   "battleLog.entryHazard.toxic-spikes": string;
   "battleLog.entryHazardAbsorbed": string;
-  "battleLog.entryHazardPosted": string;
+  "battleLog.entryHazardPosted.spikes": string;
+  "battleLog.entryHazardPosted.stealth-rock": string;
+  "battleLog.entryHazardPosted.sticky-web": string;
+  "battleLog.entryHazardPosted.toxic-spikes": string;
   "battleLog.entryHazardRemoved": string;
   "battleLog.entryHazardTriggered.badlyPoisoned": string;
   "battleLog.entryHazardTriggered.damage": string;
