@@ -18,6 +18,7 @@ import {
 import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
+import type { MapCharacter } from "./map-characters";
 import { badgeOfLeader, findTrainer, REGIONS, regionBadgeCount, regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
 import { trainerGroups } from "./trainer-groups";
@@ -465,6 +466,8 @@ export type StoryEvent =
   | { kind: "trainers"; trainers: readonly AdventureTrainer[] }
   /** Un sauvage visible, là où Red s'arrête. */
   | { kind: "wild"; foes: WildFoe[] }
+  /** Quelqu'un en balade, là où Red s'arrête. */
+  | { kind: "character"; character: MapCharacter }
   /** Des sauvages surprennent Red en chemin. */
   | { kind: "ambush"; foes: WildFoe[] };
 

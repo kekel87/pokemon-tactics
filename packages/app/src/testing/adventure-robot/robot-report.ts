@@ -33,6 +33,16 @@ import {
   visitDone,
 } from "../../adventure/story/storyline";
 
+/** Ce que le robot a vu de quelqu'un posé sur la carte (plan 337). */
+export interface CharacterRecord {
+  /** Fois où il était posé à trois étapes ou moins. */
+  near: number;
+  /** Fois où Red a atteint son étape. */
+  met: number;
+  battles: number;
+  losses: number;
+}
+
 /** Ce que coûte une étape de la trame. */
 export interface StageRecord {
   readonly label: string;
@@ -67,6 +77,8 @@ export interface RunReport {
   stop: string | null;
   /** Constat → nombre de fois. */
   readonly findings: Map<string, number>;
+  /** Par `MapCharacter.id`. */
+  readonly characters: Map<string, CharacterRecord>;
   /** Ce que la partie n'a jamais donné, une fois la trame finie. */
   missing: string[];
   team: string;
@@ -371,6 +383,11 @@ export function formatRun(run: RunReport): string {
   if (megas.size > 0) {
     const named = [...megas].map(([id, count]) => `${getMegaName(id, "fr") ?? id} ×${count}`);
     lines.push(`Méga-Évolutions : ${named.join(", ")}`);
+  }
+  for (const [id, { near, met, battles, losses }] of run.characters) {
+    lines.push(
+      `Sur la carte, ${id} : ${near} fois à portée, ${met} sur la route, ${battles} combats, ${losses} défaites`,
+    );
   }
   lines.push(`Équipe : ${run.team}`);
   if (run.missing.length > 0) {

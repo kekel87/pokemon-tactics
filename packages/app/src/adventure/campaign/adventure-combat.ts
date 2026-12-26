@@ -37,6 +37,7 @@ import {
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { mapUrlFromId } from "../../maps/map-identity";
+import { awayFromStory, rivalLeaves } from "../story/map-characters";
 import { ALL_REGIONS, badgeOfLeader, findTrainer, regionOf } from "../story/regions";
 import {
   pendingRival,
@@ -82,8 +83,15 @@ export type AdventureEncounter =
   /**
    * Un dresseur, ou plusieurs du même lieu alliés dans un seul camp (plan 313).
    * `rematch` : la revanche d'après la Ligue, leurs équipes relevées de niveau.
+   * `wanderingLevel` : croisé en balade (plan 337), l'équipe de son dernier combat montée jusqu'à ce niveau.
    */
-  | { kind: "trainer"; nodeId: string; trainerIds: readonly string[]; rematch?: boolean };
+  | {
+      kind: "trainer";
+      nodeId: string;
+      trainerIds: readonly string[];
+      rematch?: boolean;
+      wanderingLevel?: number;
+    };
 
 /** Ce que l'Aventure fait voyager jusqu'au combat (`CombatSetup.adventure`, plan 255). */
 export interface AdventureCombatContext {
@@ -160,6 +168,11 @@ function spriteId(sprite: string): string {
   return `${TRAINER_DEFINITION_PREFIX}${PACKED_TRAINER_SPRITES.has(sprite) ? sprite : "gamin"}`;
 }
 
+/** Le sprite de ce dresseur, sur la grille comme sur la carte. */
+export function trainerSpriteId({ classId, id }: AdventureTrainer): string {
+  return spriteId(trainerCharacterFor(classId, id).sprite);
+}
+
 const portraitId = (portrait: string): string => `${TRAINER_PORTRAIT_PREFIX}${portrait}`;
 
 function trainerById(trainerId: string): AdventureTrainer {
@@ -172,7 +185,14 @@ function trainerById(trainerId: string): AdventureTrainer {
 
 /** Les dresseurs d'une rencontre, dans l'ordre où ils se présentent ; vide contre des sauvages. */
 export function encounterTrainers(encounter: AdventureEncounter): AdventureTrainer[] {
-  return encounter.kind === "trainer" ? encounter.trainerIds.map(trainerById) : [];
+  if (encounter.kind === "wild") {
+    return [];
+  }
+  const { trainerIds, wanderingLevel } = encounter;
+  const trainers = trainerIds.map(trainerById);
+  return wanderingLevel === undefined
+    ? trainers
+    : trainers.map((trainer) => awayFromStory(trainer, wanderingLevel));
 }
 
 /** Le combat qui sert de tutoriel : le premier que la région impose, dans la première région jouée. */
@@ -563,20 +583,23 @@ export function beginEncounter(encounter: AdventureEncounter): void {
   }
 }
 
-/** Chaque dresseur battu paie sa récompense et compte pour battu ; le bilan montre la somme. */
+/**
+ * Chaque dresseur battu paie sa récompense et compte pour battu ; le bilan montre la somme. `again` : la trame
+ * l'a déjà compté, il ne fait que payer.
+ */
 function collectVictory(
   save: AdventureSave,
   trainers: readonly AdventureTrainer[],
-  rematch: boolean,
+  again: boolean,
   lines: OutcomeLine[],
 ): void {
   let money = 0;
   for (const trainer of trainers) {
-    const firstWin = !save.defeatedTrainers.includes(trainer.id);
+    const firstWin = !again && !save.defeatedTrainers.includes(trainer.id);
     if (firstWin) {
       save.defeatedTrainers.push(trainer.id);
     }
-    if (firstWin || rematch) {
+    if (firstWin || again) {
       money += trainer.reward;
     }
     // Le badge s'écrit avec la victoire : un bilan interrompu ne doit pas fermer la Route 3.
@@ -648,13 +671,19 @@ export function applyAdventureOutcome(
     healTeam(save);
   }
   const rival = trainers.find((trainer) => trainer.kind === "rival");
+  const wandering =
+    outcome.encounter.kind === "trainer" && outcome.encounter.wanderingLevel !== undefined;
+  if (rival !== undefined || lead?.kind === "champion") {
+    rivalLeaves(save);
+  }
   if (outcome.won) {
     if (outcome.encounter.kind === "trainer") {
-      collectVictory(save, trainers, outcome.encounter.rematch === true, lines);
+      const { rematch = false } = outcome.encounter;
+      collectVictory(save, trainers, rematch || wandering, lines);
     }
   } else if (rival !== undefined && (!outcome.quit || introBattle)) {
     // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255).
-    if (!save.defeatedTrainers.includes(rival.id)) {
+    if (!wandering && !save.defeatedTrainers.includes(rival.id)) {
       save.defeatedTrainers.push(rival.id);
     }
     healTeam(save);

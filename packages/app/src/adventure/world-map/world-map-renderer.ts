@@ -47,6 +47,7 @@ import {
   WORLD_MAP_BRIDGE_DECK_COLOR,
   WORLD_MAP_BRIDGE_PILE_COLOR,
   WORLD_MAP_BRIDGE_SHADOW_COLOR,
+  WORLD_MAP_CHARACTER_GROUP_STEP,
   WORLD_MAP_CITY_GLOW_EDGE_RGB,
   WORLD_MAP_CITY_GLOW_RGB,
   WORLD_MAP_CITY_WINDOW_ALPHA,
@@ -103,9 +104,10 @@ import {
 } from "./constants";
 import { clearOfSteps, hidesStep, labelHitBox, leastCovering } from "./label-choice";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
+import type { MapWalker } from "./map-walkers";
 import { QUEST_BUBBLE_HEIGHT, QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
 import type { RegionMapLook } from "./region-map-look";
-import { restingSprite } from "./resting-sprite";
+import { type MapSprite, restingSprite, walkingSprite } from "./resting-sprite";
 import { SiteLabelPlacement } from "./site-label-placement";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapCamera, WorldMapOrigin, WorldMapView } from "./world-map-camera";
@@ -136,6 +138,8 @@ interface WorldMapFrame {
   readonly sleepers: readonly SleepingSnorlax[];
   /** Les rencontres sauvages visibles, chacune à côté du rond de son étape (plan 310). */
   readonly sightings: readonly WildSighting[];
+  /** Les personnages de la carte, sur leur étape ou en marche vers elle (plan 337). */
+  readonly walkers: readonly MapWalker[];
 }
 
 /** Images de la bande `red` (9 images 16 × 32) : marche puis arrêt, par direction (la droite est la gauche retournée). */
@@ -383,7 +387,7 @@ export class WorldMapRenderer {
   /** Icônes et cartouches de l'image précédente, dans l'ordre du dessin : le dernier est au premier plan. */
   siteHits: readonly HitBox[] = [];
   private drawnBoxes: HitBox[] = [];
-  /** Les sauvages visibles : aucun nom ne les couvre, et ils se visent après les ronds (`pickNode`). */
+  /** Les sauvages visibles et les personnages : aucun nom ne les couvre, et ils se visent après les ronds (`pickNode`). */
   sightingHits: readonly HitBox[] = [];
   private readonly tintCanvas = document.createElement("canvas");
   /** Copies grisées des icônes et des ronds verrouillés, faites une fois : un filtre par image coûte cher. */
@@ -1140,16 +1144,48 @@ export class WorldMapRenderer {
     }
   }
 
+  /** Pixels de canvas par pixel de sprite d'un sauvage visible. */
+  private sightingScale(sprite: MapSprite): number {
+    const unit = Math.min(
+      Math.round(this.origin.scale * WORLD_MAP_SIGHTING_MIN_SCALE),
+      Math.max(WORLD_MAP_SIGHTING_MIN_SCALE * this.devicePixelRatio, this.spriteScale),
+    );
+    const shrink = Math.min(1, WORLD_MAP_SIGHTING_MAX_HEIGHT / sprite.height);
+    return Math.max(1, Math.round(unit * shrink));
+  }
+
+  /** Un sprite et son ombre, le pied en (`left`, `foot`) ; rend sa boîte à l'écran. */
+  private drawMapSprite(
+    sprite: MapSprite,
+    scale: number,
+    left: number,
+    foot: number,
+    time: number,
+  ): Box {
+    const context = this.context;
+    const width = sprite.width * scale;
+    const height = sprite.height * scale;
+    const top = foot - height;
+    context.fillStyle = WORLD_MAP_RED_SHADOW_COLOR;
+    context.beginPath();
+    context.ellipse(left + width / 2, foot, width / 2, 2.5 * scale, 0, 0, Math.PI * 2);
+    context.fill();
+    context.drawImage(
+      sprite.strip,
+      sprite.frameAt(time) * sprite.width,
+      0,
+      sprite.width,
+      sprite.height,
+      left,
+      top,
+      width,
+      height,
+    );
+    return [left, top, left + width, foot];
+  }
+
   /** Un sauvage visible, au repos à côté du rond de son étape ; le viser, c'est viser l'étape. */
   private drawSightings(frame: WorldMapFrame): void {
-    const context = this.context;
-    const unit = Math.max(
-      1,
-      Math.min(
-        Math.round(this.origin.scale * WORLD_MAP_SIGHTING_MIN_SCALE),
-        Math.max(WORLD_MAP_SIGHTING_MIN_SCALE * this.devicePixelRatio, this.spriteScale),
-      ),
-    );
     const hits: HitBox[] = [];
     for (const sighting of frame.sightings) {
       const node = this.graph.node(sighting.node);
@@ -1157,35 +1193,60 @@ export class WorldMapRenderer {
       if (sprite === null) {
         continue;
       }
-      const shrink = Math.min(1, WORLD_MAP_SIGHTING_MAX_HEIGHT / sprite.height);
-      const scale = Math.max(1, Math.round(unit * shrink));
+      const scale = this.sightingScale(sprite);
       const [screenX, screenY] = this.screen(node.x, node.y);
       const width = sprite.width * scale;
-      const height = sprite.height * scale;
       const gap = WORLD_MAP_SIGHTING_GAP * this.spriteScale;
       const left = Math.round(
         sightingOnLeft(node, this.map.nodes) ? screenX - gap - width : screenX + gap,
       );
       const foot = Math.round(screenY + 2 * scale);
-      const top = foot - height;
-      context.fillStyle = WORLD_MAP_RED_SHADOW_COLOR;
-      context.beginPath();
-      context.ellipse(left + width / 2, foot, width / 2, 2.5 * scale, 0, 0, Math.PI * 2);
-      context.fill();
-      context.drawImage(
-        sprite.strip,
-        sprite.frameAt(frame.time) * sprite.width,
-        0,
-        sprite.width,
-        sprite.height,
-        left,
-        top,
-        width,
-        height,
-      );
-      hits.push({ id: node.id, box: [left, top, left + width, foot] });
+      hits.push({ id: node.id, box: this.drawMapSprite(sprite, scale, left, foot, frame.time) });
     }
-    this.sightingHits = hits;
+    this.sightingHits = [
+      ...hits,
+      ...frame.walkers.flatMap((walker) => this.drawWalker(walker, frame)),
+    ];
+  }
+
+  /** Un personnage à côté de son étape, ou sur la route quand il marche ; un groupe se tient côte à côte. */
+  private drawWalker(walker: MapWalker, { time }: WorldMapFrame): HitBox[] {
+    const { mark, direction, moving, aside } = walker;
+    if (!this.inView(walker.x, walker.y, 60)) {
+      return [];
+    }
+    const sprites = mark.sprites.flatMap(
+      (id) => (moving ? walkingSprite(id, direction) : null) ?? restingSprite(id) ?? [],
+    );
+    const [first] = sprites;
+    if (first === undefined) {
+      return [];
+    }
+    const node = this.graph.node(mark.node);
+    // À l'échelle de Red : un dresseur se reconnaît sans être doublé comme un sauvage visible.
+    const scale = this.spriteScale;
+    const stride = first.width * scale * WORLD_MAP_CHARACTER_GROUP_STEP;
+    const half = (first.width * scale + stride * (sprites.length - 1)) / 2;
+    // L'icône d'une ville tient plus de place que le rond d'une étape.
+    const icon = ((this.siteRects.get(mark.node)?.w ?? 0) / 2) * WORLD_MAP_SITE_ICON_SCALE;
+    const gap = Math.max(WORLD_MAP_SIGHTING_GAP, icon) * this.spriteScale;
+    const side = sightingOnLeft(node, this.map.nodes) ? -1 : 1;
+    const [screenX, screenY] = this.screen(walker.x, walker.y);
+    const left = screenX + side * (gap + half) * aside - half;
+    this.context.save();
+    this.context.globalAlpha = walker.opacity;
+    const boxes = sprites.map((sprite, index) =>
+      this.drawMapSprite(
+        sprite,
+        scale,
+        Math.round(left + stride * index),
+        Math.round(screenY + 2 * scale),
+        time,
+      ),
+    );
+    this.context.restore();
+    // En marche, il n'est pas encore à l'étape : le viser ne désigne rien.
+    return moving ? [] : boxes.map((box) => ({ id: mark.node, box }));
   }
 
   /** Un saut : les images du bond, et une gerbe d'écume au départ et à l'arrivée. */
@@ -1711,7 +1772,7 @@ export class WorldMapRenderer {
   /**
    * Les places d'une étiquette autour d'un nœud : dessous, dessus, à droite, à gauche. Le nom d'un lieu traversé
    * se place autour de son point à lui, ou centré dessus. Au-dessus de Red quand il se tient là : sa casquette
-   * dépasse de l'icône d'un ou deux pixels, et interdisait cette place.
+   * dépasse de l'icône d'un ou deux pixels, et interdisait cette place. En dernier, au-dessus de qui s'y tient.
    */
   private labelOptions(node: WorldMapNode, width: number, height: number, red: Box): Box[] {
     const site = this.siteLabels.get(node.id);
@@ -1731,6 +1792,11 @@ export class WorldMapRenderer {
       labelBox(screenX, top - gap - height, width, height),
       labelBox(screenX + width / 2 + side + gap, screenY - height / 2, width, height),
       labelBox(screenX - width / 2 - side - gap, screenY - height / 2, width, height),
+      ...this.sightingHits
+        .filter(({ id }) => id === node.id)
+        .map(({ box: [left, head, right] }) =>
+          labelBox((left + right) / 2, head - gap - height, width, height),
+        ),
     ];
   }
 
@@ -1783,12 +1849,16 @@ export class WorldMapRenderer {
     const place = (node: WorldMapNode, always: boolean): void => {
       const size = fontSize(node);
       const sighting = frame.sightings.find((entry) => entry.node === node.id);
+      const occupant =
+        sighting === undefined
+          ? frame.walkers.find(({ mark }) => mark.node === node.id)?.mark.name
+          : getPokemonName(sighting.species, getLanguage());
       // Le nom d'une étape n'apparaît qu'au survol ou au curseur : il dit aussi qui s'y trouve.
       const text = labelled(node)
         ? siteLabel(node)
-        : sighting === undefined
+        : occupant === undefined
           ? nodeLabel(node)
-          : `${nodeLabel(node)} · ${getPokemonName(sighting.species, getLanguage())}`;
+          : `${nodeLabel(node)} · ${occupant}`;
       const { width, height, baseline } = this.labelSize(text, size);
       const options = this.labelOptions(node, width, height, red);
       const chosen =

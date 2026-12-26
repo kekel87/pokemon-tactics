@@ -47,6 +47,7 @@ import {
 } from "../../adventure/story/adventure-director";
 import { AfterBattle } from "../../adventure/story/after-battle";
 import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../adventure/story/journey";
+import { challengerAt, mapCharacters } from "../../adventure/story/map-characters";
 import { findTrainer, REGIONS, regionOf } from "../../adventure/story/regions";
 import { pokemonName } from "../../adventure/story/story-lines";
 import { type StoryKey, story } from "../../adventure/story/story-text";
@@ -82,7 +83,14 @@ import {
   wantsRecruit,
   wantsSpecies,
 } from "./robot-policy";
-import { goalLabel, neverGiven, newStage, type RunReport, type StageRecord } from "./robot-report";
+import {
+  type CharacterRecord,
+  goalLabel,
+  neverGiven,
+  newStage,
+  type RunReport,
+  type StageRecord,
+} from "./robot-report";
 
 export interface RobotOptions {
   readonly region: AdventureRegionId;
@@ -105,6 +113,8 @@ export interface RobotOptions {
 
 /** Défaites contre le même adversaire avant de déclarer la partie bloquée. */
 const MAX_LOSSES_PER_FOE = 12;
+/** Un personnage de la carte se voit venir de là. */
+const NEARBY_STEPS = 3;
 /** Niveaux gagnés à l'entraînement après une défaite. */
 const LEVELS_PER_LOSS = 2;
 /** Pas de suite sans combat ni rien de neuf dans la partie, trajets non compris. */
@@ -151,12 +161,16 @@ export class AdventureRobot {
   private readonly options: RobotOptions;
   private pendingFight: AdventureEncounter | null = null;
   private lastLines: string[] = [];
+  /** Là où chaque personnage de la carte a déjà été vu de près, pour ne le compter qu'une fois. */
+  private readonly seenAt = new Map<string, string>();
   private stageKey = "";
   private targetLevel = 0;
   private recruitSearches = 0;
   private training = false;
   /** Le jeu a demandé d'ouvrir la carte d'une autre région. */
   private arriving = false;
+  /** Le personnage de la carte que Red vient d'aborder. */
+  private challenged: CharacterRecord | null = null;
 
   constructor(map: WorldMap, options: RobotOptions) {
     this.map = map;
@@ -172,6 +186,7 @@ export class AdventureRobot {
       finished: false,
       stop: null,
       findings: new Map(),
+      characters: new Map(),
       missing: [],
       team: "",
       battles: 0,
@@ -399,9 +414,15 @@ export class AdventureRobot {
     return group !== undefined && this.actLabelled(trainersActionLabel("menu.challenge", group));
   }
 
-  /** Là où les dresseurs attendent qu'on les défie, le robot prend ceux qui valent son équipe et laisse les autres. */
+  /**
+   * Quelqu'un en balade se prend si l'équipe est en forme. Là où les dresseurs attendent qu'on les défie, le robot prend
+   * ceux qui valent son équipe et laisse les autres.
+   */
   private worthFighting(nodeId: string): boolean {
     const save = requireAdventure();
+    if (challengerAt(save, nodeId) !== null) {
+      return isFit(save);
+    }
     if (regionOf(save).story.trainersOnRequest !== true) {
       return false;
     }
@@ -530,6 +551,11 @@ export class AdventureRobot {
     } else {
       stage.wildBattles++;
     }
+    if (this.challenged !== null && encounter.kind === "trainer") {
+      this.challenged.battles++;
+      this.challenged.losses += outcome.won ? 0 : 1;
+    }
+    this.challenged = null;
     stage.captures += outcome.captured.length;
     stage.ignoredOrders += battle.ignoredOrders;
     for (const mega of battle.megas) {
@@ -543,7 +569,8 @@ export class AdventureRobot {
     if (encounter.kind === "wild") {
       return;
     }
-    const [opponent = ""] = encounter.trainerIds;
+    // Le rival en balade porte son propre id : ses défaites ne comptent pas pour son combat de la trame.
+    const [{ id: opponent } = { id: "" }] = encounterTrainers(encounter);
     const losses = (this.lossesByFoe.get(opponent) ?? 0) + 1;
     this.lossesByFoe.set(opponent, losses);
     this.options.log(`    défaite ${losses} contre ${foe}`);
@@ -624,10 +651,17 @@ export class AdventureRobot {
     this.lastLines = [];
     const traveller = new WorldMapTraveller(this.graph, save.position);
     traveller.arrivalGuard = (node, next) => {
-      const event = arriveAt(node, next, false);
+      const event = arriveAt(this.graph, {
+        node,
+        next,
+        destination: traveller.destination,
+        actionChosen: false,
+      });
+      this.watchCharacters(node);
       if (event === null) {
         return false;
       }
+      this.challenged = event.kind === "character" ? this.recordOf(event.character.id) : null;
       this.director.play(event, node);
       return true;
     };
@@ -637,6 +671,30 @@ export class AdventureRobot {
       traveller.update(ONE_HOP_SECONDS);
     }
     await this.settle();
+  }
+
+  private recordOf(id: string): CharacterRecord {
+    const known = this.report.characters.get(id) ?? { near: 0, met: 0, battles: 0, losses: 0 };
+    this.report.characters.set(id, known);
+    return known;
+  }
+
+  private watchCharacters(node: string): void {
+    const save = requireAdventure();
+    for (const { id, node: place } of mapCharacters(save)) {
+      const path = findWorldMapPath(this.graph, node, place, TRAVEL_UNLOCKS);
+      if (challengerAt(save, place) === null || path === null || path.length > NEARBY_STEPS) {
+        continue;
+      }
+      const record = this.recordOf(id);
+      if (this.seenAt.get(id) !== place) {
+        record.near++;
+        this.seenAt.set(id, place);
+      }
+      if (node === place) {
+        record.met++;
+      }
+    }
   }
 
   /** Le lieu est fermé : réveiller un Ronflex à portée, sinon la trame est bloquée. */

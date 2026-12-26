@@ -68,6 +68,23 @@ export interface WildRecord {
   crossings?: number;
 }
 
+/** Là où se tient quelqu'un qui se balade (plan 337). */
+export interface WandererPlace {
+  /** `null` : parti se reposer, on ne le voit nulle part. */
+  node: string | null;
+  /** Le compte d'étapes de Red (`WandererRecord.steps`) quand il y est arrivé ou qu'il est parti. */
+  since: number;
+  /** Le niveau de son meilleur Pokémon s'il se bat là ; absent à un rendez-vous de la trame. */
+  level?: number;
+}
+
+export interface WandererRecord {
+  /** Étapes que Red a atteintes depuis que quelqu'un se balade. */
+  steps: number;
+  /** Par `Wanderer.id`. */
+  places: Record<string, WandererPlace>;
+}
+
 /**
  * Où en était Red dans une région : ce que deux régions ne peuvent pas partager. Le reste (badges,
  * drapeaux, objets clés, dresseurs battus) porte des ids propres à sa région et reste dans la sauvegarde.
@@ -81,6 +98,8 @@ export interface RegionPlace {
   wilds?: WildRecord;
   /** Étapes déjà atteintes : on y roule. Absent d'une partie d'avant le vélo jusqu'à sa prochaine carte ouverte. */
   visited?: string[] | undefined;
+  /** Ceux qui se baladent sur la carte ; absent d'une région sans eux, ou d'une partie d'avant eux. */
+  wanderers?: WandererRecord | undefined;
 }
 
 export interface AdventureSave extends RegionPlace {
@@ -464,6 +483,21 @@ function assertPlaceShape(place: RegionPlace): void {
       !(wilds.crossings === undefined || typeof wilds.crossings === "number"))
   ) {
     throw new Error("save wild sightings are malformed");
+  }
+  assertWanderersShape(place.wanderers);
+}
+
+function assertWanderersShape(wanderers: WandererRecord | undefined): void {
+  if (wanderers === undefined) {
+    return;
+  }
+  const places = Object.values(wanderers?.places ?? { missing: null });
+  const wellFormed = places.every(
+    (place) =>
+      (place?.node === null || typeof place?.node === "string") && typeof place.since === "number",
+  );
+  if (typeof wanderers?.steps !== "number" || !wellFormed) {
+    throw new Error("save wanderers are malformed");
   }
 }
 

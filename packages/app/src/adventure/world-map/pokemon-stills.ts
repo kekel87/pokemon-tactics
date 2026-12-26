@@ -15,15 +15,24 @@ export function restingAnimation(frames: Readonly<Record<string, AtlasFrame>>): 
   readonly frames: readonly AtlasFrame[];
 } {
   const name = RESTING.find((animation) => frames[`${animation}-South-0`] !== undefined) ?? "Idle";
-  const resting: AtlasFrame[] = [];
+  return { name, frames: animationFrames(frames, name, "South") };
+}
+
+/** Les images d'une animation dans une direction, dans l'ordre ; vide si l'atlas ne l'a pas. */
+export function animationFrames(
+  frames: Readonly<Record<string, AtlasFrame>>,
+  name: string,
+  facing: string,
+): AtlasFrame[] {
+  const sequence: AtlasFrame[] = [];
   for (
-    let frame = frames[`${name}-South-0`];
+    let frame = frames[`${name}-${facing}-0`];
     frame !== undefined;
-    frame = frames[`${name}-South-${resting.length}`]
+    frame = frames[`${name}-${facing}-${sequence.length}`]
   ) {
-    resting.push(frame);
+    sequence.push(frame);
   }
-  return { name, frames: resting };
+  return sequence;
 }
 
 /**

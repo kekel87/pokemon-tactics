@@ -43,6 +43,7 @@ import { departuresAt, hasLeft, hasTravelled, travelToRegion } from "../campaign
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
+import { challengerAt, type MapCharacter } from "./map-characters";
 import { regionalKey, regionalStory } from "./regional-text";
 import { REGIONS, regionOf, rivalPerson } from "./regions";
 import { receiveGain } from "./story-gain";
@@ -424,6 +425,11 @@ export class AdventureDirector {
         case "trainers":
           await this.challenge(event.trainers, nodeId, "trainer.spotted");
           return;
+        case "character":
+          if (canFight(save)) {
+            await this.meet(event.character);
+          }
+          return;
         case "ambush": {
           const choice = await dialogue.choose(narrationLine("wild.appears"), [
             story("wild.fight"),
@@ -491,6 +497,29 @@ export class AdventureDirector {
     } else {
       await this.host.dialogue.say(narrationLine("team.fainted"));
     }
+  }
+
+  /** Quelqu'un en balade se tient là : il parle, le joueur choisit. */
+  private async meet(character: MapCharacter): Promise<void> {
+    const [trainer] = character.trainers;
+    if (trainer === undefined) {
+      return;
+    }
+    await this.host.alert();
+    const line = rivalLine(requireAdventure(), trainer, character.line);
+    const choice = await this.host.dialogue.choose(line, [story("wild.fight"), story("wild.pass")]);
+    if (choice === 0) {
+      await this.fightCharacter(character);
+    }
+  }
+
+  private fightCharacter({ node, trainers, level }: MapCharacter): Promise<void> {
+    return this.fightIfAble({
+      kind: "trainer",
+      nodeId: node,
+      trainerIds: trainers.map(({ id }) => id),
+      wanderingLevel: level,
+    });
   }
 
   /** Les actions de l'Aventure pour le nœud où Red se tient. */
@@ -561,6 +590,13 @@ export class AdventureDirector {
       items.push({
         label: story("snorlax.action"),
         run: () => this.play({ kind: "snorlax", flag: snorlax }, node.id),
+      });
+    }
+    const challenger = challengerAt(save, node.id);
+    if (challenger !== null) {
+      items.push({
+        label: trainersActionLabel("menu.challenge", challenger.trainers),
+        run: () => void this.scene(() => this.fightCharacter(challenger)),
       });
     }
     const sighted = wildSightingAt(save, node.id);

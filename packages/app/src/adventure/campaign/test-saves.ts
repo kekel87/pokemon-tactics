@@ -24,6 +24,7 @@ import {
   createOwnedPokemon,
   isPlayableMove,
   newAdventureSave,
+  type WandererRecord,
   withLateKeyItems,
 } from "./adventure-save";
 
@@ -39,6 +40,7 @@ export const TEST_SAVE_NAMES = [
   "azuria",
   "carmin",
   "celadopole",
+  "rival-balade",
   "ronflex",
   "parmanie",
   "sylphe",
@@ -174,6 +176,8 @@ interface Checkpoint {
   /** Drapeaux et objets clés en plus de ceux des lieux faits. */
   flags?: readonly string[];
   keyItems?: readonly string[];
+  /** Ceux qui se baladent déjà sur la carte (plan 337). */
+  wanderers?: WandererRecord;
 }
 
 const PARCEL_VISITS = ["parcel", "parcel-delivery"];
@@ -861,6 +865,26 @@ const STORY_CHECKPOINTS = {
     potions: 8,
     keyItems: ["ss-ticket"],
     sites: ["ss-anne"],
+  },
+  // Le rival se balade Route 6 : au premier pas de Red vers l'ouest, il passe Safrania et l'attend Route 8 (plan 337).
+  "rival-balade": {
+    position: "lavender-town",
+    lastCenter: "lavender-town",
+    team: [
+      { species: "starter", level: 30 },
+      { species: "pidgey", level: 27 },
+      { species: "pikachu", level: 26 },
+      { species: "geodude", level: 26 },
+    ],
+    clearedPrefixes: UNTIL_CELADON,
+    gyms: 3,
+    rivals: ["pallet-town", "route-22-1", "cerulean-city"],
+    visits: PARCEL_VISITS,
+    money: 12000,
+    potions: 8,
+    keyItems: ["ss-ticket"],
+    sites: ["ss-anne"],
+    wanderers: { steps: 2, places: { rival: { node: "route-6-1", since: 0, level: 20 } } },
   },
   // Après la Tour Pokémon : la Pokéflûte en poche, les deux Ronflex dorment encore.
   ronflex: {
@@ -3090,5 +3114,8 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
   // Sans étapes notées, comme une partie d'avant le vélo : la carte compte la zone ouverte comme parcourue.
   save.visited = undefined;
   save.keyItems = withLateKeyItems(save);
+  if (checkpoint.wanderers !== undefined) {
+    save.wanderers = structuredClone(checkpoint.wanderers);
+  }
   return save;
 }

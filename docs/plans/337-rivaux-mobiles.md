@@ -1,0 +1,53 @@
+# Plan 337 : Aventure, des personnages qui se déplacent sur la carte (essai)
+
+**Statut : essai codé, pas validé, à ne pas réunir sans l'accord de l'humain** · Branche `rivaux-mobiles` · Kanto
+seulement · Répond à DRAFT-5 (le rival), prépare DRAFT-6 (les légendaires).
+
+## Ce que tu verras à l'écran
+
+- Blue est dessiné sur la carte. Quand la trame l'attend quelque part (Azuria, Route 22), il est déjà là-bas.
+- Le reste du temps il se balade : quand Red avance, il marche d'une étape à l'autre, sur la route.
+- À trois étapes de Red ou moins, il s'arrête et l'attend. On le voit donc toujours venir.
+- Passer devant lui ne lance rien. S'arrêter sur son étape ouvre un choix : Combattre ou Passer son chemin. Le menu de
+  l'étape propose aussi « Défier Blue ».
+- Après un combat, gagné ou perdu, il disparaît quelques étapes, puis reparaît ailleurs.
+- Ses 8 combats de la trame ne changent pas. Les autres régions non plus.
+
+## Règles
+
+- **Le mécanisme commun** (`packages/app/src/adventure/story/wanderers.ts`) : un nœud courant par personnage, et de quoi
+  choisir le suivant parmi les étapes voisines. Il ne se déclenche que dans `arriveAt`, quand Red atteint une étape.
+- **Déterminisme** : chaque tirage sort de la date de création de la partie, de l'id du personnage et du nombre d'étapes de
+  Red. Recharger ne déplace personne.
+- **Sauvegarde** : `wanderers`, facultatif, rangé par région comme `wilds`. Une partie d'avant lui trouve sa place à
+  la prochaine carte ouverte ; une région sans personnage n'écrit rien.
+- **Ce qu'il ne fait jamais** : fermer un passage, se poser sur une étape de la trame, chez un dresseur debout, un
+  légendaire, un Ronflex, à côté d'un sauvage visible, dans une ville ou une grotte, ni aller où Red ne peut pas aller.
+
+## Choix pris par défaut
+
+| Choix | Défaut | Où le changer |
+|---|---|---|
+| Quand il bouge | une étape pour deux de Red, deux fois plus souvent vers lui | `pace` (`kanto-story.ts`), `nextStop` |
+| Quand il attend | à 3 étapes de Red ou moins | `sight` |
+| Semé, à plus de 10 étapes | il reparaît à 4 à 10 étapes de Red | `RETURN_DISTANCE` |
+| Première balade | après son premier combat qui suit le labo | `lastRivalBattle` |
+| Équipe | celle de son dernier combat de la trame, évolutions comprises | `awayFromStory` |
+| Niveau | son meilleur Pokémon monte à celui des dresseurs postés à 3 étapes, jamais plus bas que dans la trame | `levelAround` |
+| Récompense | l'argent de son dernier combat, à chaque victoire, et l'expérience | `collectVictory` |
+| Défaite | comme dans la trame : équipe soignée, rien de perdu | `applyAdventureOutcome` |
+| Après un combat | absent 12 étapes | `rest` |
+
+## Ajouter quelqu'un
+
+1. Un `kind` de plus dans `Wanderer` (`packages/data/src/adventure/wanderer.ts`) et une entrée dans `wanderers` de la
+   région.
+2. Sa politique à côté de `rivalPlace` : pour un légendaire qui fuit, le poids de `nextStop` s'inverse.
+3. Ce qu'on affronte dans `mapCharacters` : aujourd'hui des dresseurs, donc un combat sauvage unique y demande sa forme.
+
+L'écran, la marche, le nom au survol, la sauvegarde et le compte du robot suivent sans rien changer.
+
+## Parties d'essai
+
+- `?aventure=1&sauvegarde=rival-balade` : Red à Lavanville, Blue Route 6. Au premier pas vers l'ouest, il passe Safrania
+  et attend Route 8.

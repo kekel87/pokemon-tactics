@@ -1,4 +1,11 @@
-import { AdventureRegionId, BICYCLE, KantoFlag, PaldeaFlag } from "@pokemon-tactic/data";
+import { WorldMapGraph } from "@pokemon-tactic/core";
+import {
+  AdventureRegionId,
+  BICYCLE,
+  KantoFlag,
+  loadKantoWorldMap,
+  PaldeaFlag,
+} from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import { type AdventureSave, migrateSave, newAdventureSave } from "../campaign/adventure-save";
@@ -71,9 +78,14 @@ describe("getting the bicycle", () => {
 });
 
 describe("riding", () => {
-  it("starts and stops at will, on the paths already walked", () => {
+  it("starts and stops at will, on the paths already walked", async () => {
     startAdventure({ ...newAdventureSave("Red"), keyItems: [BICYCLE] });
-    arriveAt("route-1-1", null, false);
+    arriveAt(new WorldMapGraph(await loadKantoWorldMap()), {
+      node: "route-1-1",
+      next: null,
+      destination: "route-1-1",
+      actionChosen: false,
+    });
     const rides = (from: string, to: string) => ridesBetween(requireAdventure(), from, to);
 
     expect(rides("pallet-town", "route-1-1")).toBe(false);

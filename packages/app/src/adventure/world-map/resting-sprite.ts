@@ -1,13 +1,19 @@
-import { getResolvedAtlas, hasSprite, loadSprites } from "@pokemon-tactic/view-core";
+import {
+  type AtlasFrame,
+  getResolvedAtlas,
+  hasSprite,
+  loadSprites,
+} from "@pokemon-tactic/view-core";
+import { ScreenDirection } from "../../input/input-router";
 import { loadImage } from "./load-world-map-atlas";
-import { restingAnimation } from "./pokemon-stills";
+import { animationFrames, restingAnimation } from "./pokemon-stills";
 
 /** Cadence des durées PMD, en unités par seconde. */
 const TICKS_PER_SECOND = 60;
 const DEFAULT_TICKS = 8;
 
-/** Le sprite de combat d'une espèce au repos, de face, ses images côte à côte et rognées à son contour. */
-export interface RestingSprite {
+/** Une animation du sprite de combat d'une espèce ou d'un dresseur, ses images côte à côte et rognées à son contour. */
+export interface MapSprite {
   readonly strip: HTMLCanvasElement;
   /** Taille d'une image. */
   readonly width: number;
@@ -20,31 +26,57 @@ export interface RestingSprite {
 const RETRY_MS = 5000;
 
 /** `null` : en cours de chargement, espèce sans sprite, ou échec récent. */
-const sprites = new Map<string, RestingSprite | null>();
+const sprites = new Map<string, MapSprite | null>();
 
-/** Rend le sprite s'il est prêt ; sinon lance son chargement et rend `null`. */
-export function restingSprite(species: string): RestingSprite | null {
-  const known = sprites.get(species);
+/** Les directions des sprites PMD. */
+const FACING: Readonly<Record<ScreenDirection, string>> = {
+  [ScreenDirection.Down]: "South",
+  [ScreenDirection.Up]: "North",
+  [ScreenDirection.Left]: "West",
+  [ScreenDirection.Right]: "East",
+};
+
+/** Le sprite au repos, de face, s'il est prêt ; sinon lance son chargement et rend `null`. */
+export function restingSprite(id: string): MapSprite | null {
+  return cached(id, id, restingAnimation);
+}
+
+/** Le sprite qui marche dans cette direction, comme `restingSprite`. */
+export function walkingSprite(id: string, direction: ScreenDirection): MapSprite | null {
+  const facing = FACING[direction];
+  return cached(`${id} ${facing}`, id, (frames) => ({
+    name: "Walk",
+    frames: animationFrames(frames, "Walk", facing),
+  }));
+}
+
+type Pose = (frames: Readonly<Record<string, AtlasFrame>>) => {
+  readonly name: string;
+  readonly frames: readonly AtlasFrame[];
+};
+
+function cached(key: string, id: string, pose: Pose): MapSprite | null {
+  const known = sprites.get(key);
   if (known === undefined) {
-    sprites.set(species, null);
-    loadRestingSprite(species)
-      .then((sprite) => sprites.set(species, sprite))
+    sprites.set(key, null);
+    loadMapSprite(id, pose)
+      .then((sprite) => sprites.set(key, sprite))
       .catch((error: unknown) => {
         // biome-ignore lint/suspicious/noConsole: un sauvage invisible sur la carte doit laisser une trace
-        console.error(`world map: sprite of ${species} failed to load`, error);
-        setTimeout(() => sprites.delete(species), RETRY_MS);
+        console.error(`world map: sprite of ${id} failed to load`, error);
+        setTimeout(() => sprites.delete(key), RETRY_MS);
       });
   }
   return known ?? null;
 }
 
-async function loadRestingSprite(species: string): Promise<RestingSprite | null> {
-  if (!hasSprite(species)) {
+async function loadMapSprite(id: string, pose: Pose): Promise<MapSprite | null> {
+  if (!hasSprite(id)) {
     return null;
   }
-  await loadSprites([species]);
-  const { atlasBlobUrl, atlasJson } = getResolvedAtlas(species);
-  const { name, frames } = restingAnimation(atlasJson.frames);
+  await loadSprites([id]);
+  const { atlasBlobUrl, atlasJson } = getResolvedAtlas(id);
+  const { name, frames } = pose(atlasJson.frames);
   const first = frames[0];
   if (first === undefined) {
     return null;

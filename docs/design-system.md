@@ -609,6 +609,10 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   2 pixels CSS par pixel dès le zoom ×1 (`WORLD_MAP_SIGHTING_MIN_SCALE`), réduit au-delà de 36 pixels de haut
   (`WORLD_MAP_SIGHTING_MAX_HEIGHT`), même ombre que Red ; aucun nom ne le couvre, et il se vise après les icônes, les
   noms et les ronds.
+- **Personnages de la carte** (plan 337) : sprite de combat à l'échelle de Red, posé comme un sauvage visible ; à côté
+  d'une ville, son icône lui sert d'écart. D'une étape à l'autre il marche sur la route à 170 pixels de carte par
+  seconde (`WORLD_MAP_CHARACTER_SPEED`) ; il apparaît et s'écarte du tracé en 0,4 s (`WORLD_MAP_CHARACTER_FADE_SECONDS`).
+  Le nom de l'étape, au survol, dit qui s'y tient ; faute de place ailleurs, il se met au-dessus de sa tête.
 - **Par région** (`region-map-look.ts`, plan 322) : atlas, noms des lieux traversés, coutures, décor posé ; le reste
   est commun. Johto (cadre de 1320 × 1000 pixels de zone P10) a deux coutures : à l'ouest, et au-dessus de la presqu'île du sud.
 - **Brume des coutures** (`mistSeams`) : taches floues `rgb(236, 242, 248)` à 0,4 et quelques nuages

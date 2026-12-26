@@ -1,5 +1,6 @@
 import type { AdventureItemId } from "@pokemon-tactic/core";
 import type { AdventureTrainer } from "./adventure-trainer";
+import type { Wanderer } from "./wanderer";
 
 /**
  * La trame d'une région en données (plan 322) : le moteur (`packages/app/src/adventure/story/storyline.ts`)
@@ -268,6 +269,8 @@ export interface RegionStory<Text extends string> {
   /** Le moment où une région sans bicyclette prête une monture terrestre (Alola, Paldea). */
   readonly mount?: StoryCondition;
   readonly rivalStages: readonly RivalStage<Text>[];
+  /** Ceux qui se baladent sur la carte (plan 337). */
+  readonly wanderers?: readonly Wanderer<Text>[];
   /** Ce qui ferme l'Arène d'une ville, ou la grande épreuve d'un lieu. */
   readonly gymLocks: Readonly<Record<string, StoryLock<Text>>>;
   readonly sites: readonly StorySite<Text>[];

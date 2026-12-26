@@ -30,6 +30,7 @@ describe("report of the simulated player", () => {
       stages: [newStage("Labo")],
       finished: true,
       stop: "limite de 3 combats atteinte",
+      characters: new Map(),
       findings: new Map(),
       missing: ["rencontre de Mew"],
       team: "",

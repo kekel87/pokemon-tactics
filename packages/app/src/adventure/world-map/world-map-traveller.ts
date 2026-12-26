@@ -9,14 +9,14 @@ import {
 import { ScreenDirection } from "../../input/input-router";
 
 /** Un point le long d'un tracé, avec la direction du segment où il tombe. */
-interface PointAlong {
+export interface PointAlong {
   readonly x: number;
   readonly y: number;
   readonly dx: number;
   readonly dy: number;
 }
 
-function pointAlong(points: readonly WorldMapPoint[], distance: number): PointAlong {
+export function pointAlong(points: readonly WorldMapPoint[], distance: number): PointAlong {
   let rest = distance;
   for (let i = 1; i < points.length; i++) {
     const [startX, startY] = points[i - 1] ?? [0, 0];
@@ -36,6 +36,17 @@ function pointAlong(points: readonly WorldMapPoint[], distance: number): PointAl
   const [startX, startY] = points[Math.max(0, points.length - 2)] ?? [0, 0];
   const [endX, endY] = points[points.length - 1] ?? [0, 0];
   return { x: endX, y: endY, dx: endX - startX, dy: endY - startY };
+}
+
+/** La direction d'un pas, ou la précédente si le tracé est trop court ou trop près de la diagonale. */
+export function directionOf({ dx, dy }: PointAlong, previous: ScreenDirection): ScreenDirection {
+  if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+    return dx > 0 ? ScreenDirection.Right : ScreenDirection.Left;
+  }
+  if (Math.abs(dy) > 0.01) {
+    return dy > 0 ? ScreenDirection.Down : ScreenDirection.Up;
+  }
+  return previous;
 }
 
 /** Red sur la carte du monde : son nœud, sa position, le trajet en cours le long des `WorldMapStep`. */
@@ -151,11 +162,7 @@ export class WorldMapTraveller {
     const point = pointAlong(segment.points, this.progress);
     this.x = point.x;
     this.y = point.y;
-    if (Math.abs(point.dx) > Math.abs(point.dy) * 1.15) {
-      this.direction = point.dx > 0 ? ScreenDirection.Right : ScreenDirection.Left;
-    } else if (Math.abs(point.dy) > 0.01) {
-      this.direction = point.dy > 0 ? ScreenDirection.Down : ScreenDirection.Up;
-    }
+    this.direction = directionOf(point, this.direction);
     return false;
   }
 

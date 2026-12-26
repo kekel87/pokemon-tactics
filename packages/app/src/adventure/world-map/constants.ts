@@ -168,6 +168,12 @@ export const WORLD_MAP_SIGHTING_CLEARANCE = { side: 80, above: 70, below: 30 } a
 export const WORLD_MAP_SIGHTING_MIN_SCALE = 2;
 /** Au-delà de cette hauteur, en pixels de sprite, un sauvage visible est réduit (Onix). */
 export const WORLD_MAP_SIGHTING_MAX_HEIGHT = 36;
+/** Pas de quelqu'un qui se balade, en pixels de carte par seconde : plus vite que Red, il arrive avant l'étape suivante. */
+export const WORLD_MAP_CHARACTER_SPEED = 170;
+/** Temps d'apparition d'un personnage, et de son écart du rond à la route, en secondes. */
+export const WORLD_MAP_CHARACTER_FADE_SECONDS = 0.4;
+/** Écart entre deux personnages d'un même groupe, en part de la largeur de l'un. */
+export const WORLD_MAP_CHARACTER_GROUP_STEP = 0.7;
 /** Altitude apparente d'un oiseau : son ombre tombe là, en pixels de carte. */
 export const WORLD_MAP_BIRD_SHADOW_OFFSET = { x: 14, y: 34 } as const;
 /**
