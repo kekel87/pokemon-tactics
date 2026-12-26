@@ -1,8 +1,12 @@
 import {
+  Category,
   createPrng,
+  EffectKind,
+  EffectTarget,
   type HeldItemId,
   type MoveDefinition,
   type RandomFn,
+  StatusType,
   type TeamSlot,
   validateTeamSet,
 } from "@pokemon-tactic/core";
@@ -175,6 +179,31 @@ function vary(card: Card, team: readonly Card[], random: RandomFn): Card {
       };
 }
 
+const FOE_STATUSES: ReadonlySet<StatusType> = new Set([
+  StatusType.Asleep,
+  StatusType.Burned,
+  StatusType.Paralyzed,
+  StatusType.Poisoned,
+  StatusType.BadlyPoisoned,
+  StatusType.Confused,
+  StatusType.Seeded,
+]);
+
+/** Feu Follet, Hypnose, Vampigraine and the like: a status on a foe and nothing else. */
+function isStatusMove({ category, effects }: MoveDefinition): boolean {
+  return (
+    category === Category.Status &&
+    effects.some(
+      (effect) =>
+        effect.kind === EffectKind.Yawn ||
+        (effect.kind === EffectKind.Status &&
+          effect.target !== EffectTarget.Self &&
+          "status" in effect &&
+          FOE_STATUSES.has(effect.status)),
+    )
+  );
+}
+
 const mapOf = (index: number): string => MAPS_REGISTRY[index % MAPS_REGISTRY.length]?.id ?? "";
 
 /** Every species of the pool once: about fifty pairings. `isVaried` changes one thing in each build. */
@@ -188,14 +217,51 @@ export function dealDeck(deck: number, isVaried: boolean): Pairing[] {
       }
     }
   }
+  return pairUp(teams, isVaried ? "varied" : "roster", deck, random);
+}
+
+function pairUp(teams: Card[][], series: string, deck: number, random: RandomFn): Pairing[] {
   teams.forEach(assertLegal);
-  const series = isVaried ? "varied" : "roster";
   return Array.from({ length: Math.floor(teams.length / 2) }, (_, index) => ({
     key: `${series}-${deck}-${index}`,
     mapId: mapOf(deck + index),
     seed: Math.floor(random() * 0x7fffffff),
     teams: [teams[index * 2] ?? [], teams[index * 2 + 1] ?? []] as const,
   }));
+}
+
+/**
+ * Teams of the roster series where one Pokémon of each, at least, knows a status move: a build that
+ * has one stays as it is, another trades one of its moves for one it may learn.
+ */
+export function dealStatusDeck(deck: number): Pairing[] {
+  const random = createPrng(deck * 1_000_003 + 250_007);
+  const teams = dealTeams(random);
+  for (const team of teams) {
+    if (team.some(({ slot }) => movesOf(slot).some(isStatusMove))) {
+      continue;
+    }
+    for (const index of shuffled([...team.keys()], random)) {
+      const card = team[index];
+      const moveId =
+        card &&
+        pick(
+          [...getLegalMoves(card.slot.pokemonId)].filter((id) => {
+            const move = moveById.get(id);
+            return validator.moveIds.has(id) && move !== undefined && isStatusMove(move);
+          }),
+          random,
+        );
+      if (card === undefined || moveId === undefined) {
+        continue;
+      }
+      const place = Math.floor(random() * card.slot.moveIds.length);
+      const moveIds = card.slot.moveIds.map((id, slot) => (slot === place ? moveId : id));
+      team[index] = { ...card, slot: { ...card.slot, moveIds }, variation: Variation.Move };
+      break;
+    }
+  }
+  return pairUp(teams, "status", deck, random);
 }
 
 /** The same teams with the build left alone, then with the change. */
