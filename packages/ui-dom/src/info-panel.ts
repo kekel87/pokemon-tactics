@@ -11,6 +11,7 @@
 
 import type { InfoPanelData } from "@pokemon-tactic/render-ports";
 import { createChip } from "./chip.js";
+import type { UiDomConfig } from "./config.js";
 import { el } from "./dom-helpers.js";
 import { setDescription } from "./info-tooltip.js";
 import { createMegaSign, setMegaSignLabel } from "./mega-sign.js";
@@ -42,7 +43,10 @@ export const GENDER_SYMBOL: Record<"male" | "female", string> = {
  * card, plan 175); the two roots must be distinguishable or every e2e locator matches both. Inner
  * testids stay identical on purpose — a test scopes them under the root it means.
  */
-export function createInfoPanel(testId = "info-panel"): InfoPanel {
+export function createInfoPanel(
+  config: Pick<UiDomConfig, "translate">,
+  testId = "info-panel",
+): InfoPanel {
   const panel = el("div", "ip-panel", testId);
   panel.dataset.team = "1";
   panel.hidden = true;
@@ -185,7 +189,7 @@ export function createInfoPanel(testId = "info-panel"): InfoPanel {
     panel.dataset.mega = String(data.megaLabel !== undefined);
     formEl.textContent = data.form ?? "";
     formEl.hidden = data.form === undefined;
-    levelEl.textContent = `Lv.${data.level}`;
+    levelEl.textContent = config.translate("infoPanel.level", { level: data.level });
     levelEl.hidden = data.trainerHits === true;
     if (data.gender) {
       genderEl.textContent = GENDER_SYMBOL[data.gender];

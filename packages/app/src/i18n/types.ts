@@ -777,6 +777,7 @@ export interface Translations {
   "perish.count": string;
   "painSplit.applied": string;
   "helpingHand.posted": string;
+  "infoPanel.level": string;
   "infoPanel.aura.caster": string;
   "infoPanel.aura.protected": string;
   "substitute.posted": string;
