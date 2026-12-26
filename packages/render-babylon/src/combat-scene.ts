@@ -22,6 +22,7 @@ import {
   getFlyingAnimationMode,
   getResolvedAtlas,
   isFlyoverTerrain,
+  isInstantCombat,
   isLiquidGroup,
   loadSprites,
   loadTiledMap,
@@ -59,8 +60,10 @@ import {
   BABYLON_LIQUID_FOAM_COLOR_BY_GROUP,
   BABYLON_LIQUID_FOAM_COLOR_DEFAULT,
   BABYLON_LIQUID_SURFACE_RATIO,
+  BABYLON_MEGA_BURST_MS,
   BABYLON_MEGA_LIGHT_FALL_MS,
   BABYLON_MEGA_LIGHT_RISE_MS,
+  BABYLON_MEGA_REVEAL_MS,
   BABYLON_SPRITE_HEAD_LIFT_FALLBACK,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
 } from "./babylon-constants.js";
@@ -1246,6 +1249,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
             created.spawn,
             spec,
             created.billboard.attackHeadWorldPosition() ?? undefined,
+            created.billboard.spriteTopOffsetY || undefined,
           ) ?? SETTLED_MOVE_EFFECT,
         setAfterImages: (active) => created.billboard.setAfterImages(active),
         currentTile: () => ({ ...created.spawn }),
@@ -1300,12 +1304,27 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
           void showSpecies(definitionId);
         },
         playMegaEvolution: (definitionId) => {
-          const impact = created.billboard
+          // Fetched while the shell closes: it is there when the shell bursts. A failure is told by
+          // `showSpecies`, which asks again.
+          void loadSprites([definitionId]).catch(() => undefined);
+          // Instant shows no effect: no shell to hide in, the light alone covers the change.
+          const hasShell = !isInstantCombat();
+          void created.billboard
             .rampLight(1, BABYLON_MEGA_LIGHT_RISE_MS)
-            .then(() => showSpecies(definitionId));
+            .then(() => created.billboard.setEnclosed(hasShell));
+          const burstMs = hasShell ? BABYLON_MEGA_BURST_MS : BABYLON_MEGA_LIGHT_RISE_MS;
+          const impact = combatClock.wait(burstMs).then(() => {
+            created.billboard.setEnclosed(false);
+            return showSpecies(definitionId);
+          });
           return {
             impact,
-            done: impact.then(() => created.billboard.rampLight(0, BABYLON_MEGA_LIGHT_FALL_MS)),
+            done: impact.then(async () => {
+              void created.billboard.rampLight(0, BABYLON_MEGA_LIGHT_FALL_MS);
+              await combatClock.wait(
+                hasShell ? BABYLON_MEGA_REVEAL_MS : BABYLON_MEGA_LIGHT_FALL_MS,
+              );
+            }),
           };
         },
         setHudVisible: (visible) => created.overlay.setVisible(visible),

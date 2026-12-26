@@ -11,7 +11,7 @@ export interface MoveEffectStrip {
   rows: number;
 }
 
-export const MOVE_EFFECT_SHEET_URL = "assets/effects/move-effects.png?v=46a2ffb7";
+export const MOVE_EFFECT_SHEET_URL = "assets/effects/move-effects.png?v=b2f87a02";
 export const MOVE_EFFECT_SHEET_WIDTH = 2048;
 export const MOVE_EFFECT_SHEET_HEIGHT = 3786;
 
@@ -82,7 +82,8 @@ export const MOVE_EFFECT_STRIPS = {
   "mark-kick": { x: 17, y: 3753, frameWidth: 16, frameHeight: 16, frames: 1, rows: 1 },
   "mark-punch": { x: 0, y: 3753, frameWidth: 16, frameHeight: 16, frames: 1, rows: 1 },
   "mark-slash": { x: 1652, y: 3580, frameWidth: 32, frameHeight: 32, frames: 4, rows: 1 },
-  "mega-ribbons": { x: 1217, y: 3050, frameWidth: 64, frameHeight: 64, frames: 8, rows: 1 },
+  "mega-flash": { x: 1217, y: 3050, frameWidth: 64, frameHeight: 64, frames: 4, rows: 1 },
+  "mega-ribbons": { x: 1474, y: 3050, frameWidth: 64, frameHeight: 64, frames: 8, rows: 1 },
   "mega-shard": { x: 258, y: 3770, frameWidth: 16, frameHeight: 16, frames: 6, rows: 1 },
   "mega-shell": { x: 0, y: 3115, frameWidth: 64, frameHeight: 64, frames: 14, rows: 1 },
   "mega-sign": { x: 0, y: 3490, frameWidth: 48, frameHeight: 48, frames: 10, rows: 1 },
