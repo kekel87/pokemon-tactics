@@ -51,10 +51,10 @@ test("§5.47 le niveau demandé dans la config s'affiche sur la carte d'info", a
   bootSandbox,
 }) => {
   const low = await bootSandbox(BATTLE_LEVEL_TEN);
-  await expect((await hoverCard(low, page, 2, 3, "Florizarre")).level).toHaveText("Lv.10");
+  await expect((await hoverCard(low, page, 2, 3, "Florizarre")).level).toHaveText("N.10");
 
   const full = await bootSandbox(BATTLE_LEVEL_FIFTY);
-  await expect((await hoverCard(full, page, 2, 3, "Florizarre")).level).toHaveText("Lv.50");
+  await expect((await hoverCard(full, page, 2, 3, "Florizarre")).level).toHaveText("N.50");
 });
 
 // §5.47 LE scénario du lot : même graine, même attaquant, même move, même cible — seul le niveau
@@ -88,8 +88,8 @@ test("§5.47 à graine fixe, le niveau 10 retire bien moins de PV que le niveau 
 test("§5.47 deux Pokemon du même camp gardent chacun son niveau", async ({ page, bootSandbox }) => {
   const scene = await bootSandbox(BATTLE_LEVEL_MIXED);
 
-  await expect((await hoverCard(scene, page, 2, 3, "Florizarre")).level).toHaveText("Lv.10");
-  await expect((await hoverCard(scene, page, 3, 3, "Dracaufeu")).level).toHaveText("Lv.80");
+  await expect((await hoverCard(scene, page, 2, 3, "Florizarre")).level).toHaveText("N.10");
+  await expect((await hoverCard(scene, page, 3, 3, "Dracaufeu")).level).toHaveText("N.80");
 });
 
 // §5.47 Le garde-fou du REMONTAGE, et c'est le plus sournois des trois. `SandboxPanel.readConfig()`
@@ -105,7 +105,7 @@ test("§5.47 changer un réglage du studio ne perd pas le niveau du Pokemon", as
   bootSandbox,
 }) => {
   const scene = await bootSandbox(BATTLE_LEVEL_TEN);
-  await expect((await hoverCard(scene, page, 2, 3, "Florizarre")).level).toHaveText("Lv.10");
+  await expect((await hoverCard(scene, page, 2, 3, "Florizarre")).level).toHaveText("N.10");
 
   // La MÉTÉO, et pas « le premier select venu » : le premier est celui de la carte, et en changer
   // rejoue un autre combat où le Florizarre n'est plus sur la même case — le test échouait alors
@@ -119,5 +119,5 @@ test("§5.47 changer un réglage du studio ne perd pas le niveau du Pokemon", as
     .filter({ has: page.locator('option[value="rain"]') })
     .selectOption("rain");
 
-  await expect((await hoverCard(scene, page, 2, 3, "Florizarre")).level).toHaveText("Lv.10");
+  await expect((await hoverCard(scene, page, 2, 3, "Florizarre")).level).toHaveText("N.10");
 });

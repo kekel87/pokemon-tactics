@@ -784,6 +784,7 @@ const en: Translations = {
   "perish.count": "🎵 {turns}",
   "painSplit.applied": "Pain Split",
   "helpingHand.posted": "Helping Hand!",
+  "infoPanel.level": "Lv.{level}",
   "infoPanel.aura.caster": "{kind} {turns}t",
   "infoPanel.aura.protected": "{kind}",
   "substitute.posted": "{name} created a Substitute!",
