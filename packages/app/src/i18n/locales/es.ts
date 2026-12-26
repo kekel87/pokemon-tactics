@@ -100,7 +100,7 @@ const es: Translations = {
   "placement.adventure.instruction": "Coloca a tus Pokémon",
   "placement.auto": "Auto",
   "placement.waiting.title": "Esperando a los demás jugadores",
-  "placement.waiting.placing": "está colocando sus Pokémon",
+  "placement.waiting.placing": "colocando",
   "placement.waiting.ready": "Listo",
   "placement.waiting.lost": "se ha ido",
   "placement.waiting.aborted": "Un jugador se ha ido — el combate no puede empezar.",
