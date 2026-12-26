@@ -31,7 +31,13 @@ function skipToDummyTurn(result: ReturnType<typeof createSandboxBattle>): void {
 describe("DummyAiController", () => {
   it("plays EndTurn when no move assigned (passive mode)", () => {
     const result = createSandboxBattle(DEFAULT_SANDBOX_CONFIG);
-    const dummy = new DummyAiController(result.engine, DUMMY, null, Direction.South);
+    const dummy = new DummyAiController(
+      result.engine,
+      PlayerId.Player2,
+      DUMMY,
+      null,
+      Direction.South,
+    );
 
     if (result.state.activePokemonId !== DUMMY) {
       const endTurnAction = result.engine
@@ -49,7 +55,13 @@ describe("DummyAiController", () => {
 
   it("plays assigned move when legal then ends turn", () => {
     const result = createSandboxBattle(DEFAULT_SANDBOX_CONFIG);
-    const dummy = new DummyAiController(result.engine, DUMMY, "protect", Direction.South);
+    const dummy = new DummyAiController(
+      result.engine,
+      PlayerId.Player2,
+      DUMMY,
+      "protect",
+      Direction.South,
+    );
 
     skipToDummyTurn(result);
     const events = dummy.playTurn();
@@ -59,7 +71,13 @@ describe("DummyAiController", () => {
 
   it("falls back to EndTurn when assigned move is not legal", () => {
     const result = createSandboxBattle(DEFAULT_SANDBOX_CONFIG);
-    const dummy = new DummyAiController(result.engine, DUMMY, "fake-move-id", Direction.South);
+    const dummy = new DummyAiController(
+      result.engine,
+      PlayerId.Player2,
+      DUMMY,
+      "fake-move-id",
+      Direction.South,
+    );
 
     skipToDummyTurn(result);
     const events = dummy.playTurn();
@@ -69,7 +87,13 @@ describe("DummyAiController", () => {
 
   it("does nothing when it is not the dummy turn", () => {
     const result = createSandboxBattle(DEFAULT_SANDBOX_CONFIG);
-    const dummy = new DummyAiController(result.engine, DUMMY, null, Direction.South);
+    const dummy = new DummyAiController(
+      result.engine,
+      PlayerId.Player2,
+      DUMMY,
+      null,
+      Direction.South,
+    );
 
     skipToDummyTurn(result);
     dummy.playTurn();
@@ -78,6 +102,7 @@ describe("DummyAiController", () => {
     const activeBefore = result.state.activePokemonId;
     const wrongDummy = new DummyAiController(
       result.engine,
+      PlayerId.Player2,
       "p2-nonexistent",
       null,
       Direction.South,
@@ -85,5 +110,28 @@ describe("DummyAiController", () => {
     const events = wrongDummy.playTurn();
     expect(events).toEqual([]);
     expect(result.state.activePokemonId).toBe(activeBefore);
+  });
+
+  it("ends the turn of a passive team 1 that acts first", () => {
+    const result = createSandboxBattle({
+      ...DEFAULT_SANDBOX_CONFIG,
+      teams: [
+        { control: "passive", members: [{ pokemon: "electrode", moves: ["protect"] }] },
+        { control: "player", members: [{ pokemon: "snorlax" }] },
+      ],
+    });
+    const first = sandboxInstanceId(0, 0, "electrode");
+    expect(result.state.activePokemonId).toBe(first);
+
+    const events = new DummyAiController(
+      result.engine,
+      PlayerId.Player1,
+      first,
+      "protect",
+      Direction.South,
+    ).playTurn();
+
+    expect(events.length).toBeGreaterThan(0);
+    expect(result.state.activePokemonId).not.toBe(first);
   });
 });
