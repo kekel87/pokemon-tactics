@@ -6,7 +6,7 @@ import {
   PlayerId,
   type TeamSet,
 } from "@pokemon-tactic/core";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { generateRandomTeamSlots } from "../../team/team-generator";
 
 vi.hoisted(() => {
@@ -19,9 +19,31 @@ vi.mock("../../team/last-selection", () => ({
   saveLastSelectionEntry: () => undefined,
 }));
 
-const { assignTeamToSlot, buildTeamSelections, setSlotController, teamSelectionOf } = await import(
-  "./slot-state"
-);
+const {
+  assignTeamToSlot,
+  buildTeamSelections,
+  playerShortLabel,
+  setSlotController,
+  teamSelectionOf,
+} = await import("./slot-state");
+const { Language, setLanguage } = await import("../../i18n");
+
+describe("abrégé d'un joueur", () => {
+  beforeAll(() => vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined }));
+  afterAll(() => {
+    setLanguage(Language.French);
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    [Language.French, "J2"],
+    [Language.English, "P2"],
+    [Language.Spanish, "J2"],
+  ])("en %s : %s", (language, expected) => {
+    setLanguage(language);
+    expect(playerShortLabel(1)).toBe(expected);
+  });
+});
 
 function aiSlot(aiDifficulty = DEFAULT_AI_DIFFICULTY) {
   return {

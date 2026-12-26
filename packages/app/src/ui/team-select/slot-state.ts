@@ -129,7 +129,7 @@ export function playerLabel(slotIndex: number): string {
 }
 
 export function playerShortLabel(slotIndex: number): string {
-  return `J${slotIndex + 1}`;
+  return t("teamSelect.playerShort", { number: slotIndex + 1 });
 }
 
 /**

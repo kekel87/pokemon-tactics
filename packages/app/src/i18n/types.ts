@@ -329,6 +329,7 @@ export interface Translations {
   "battle.trapped": string;
   "battle.released": string;
   "teamSelect.title": string;
+  "teamSelect.playerShort": string;
   "teamSelect.player1": string;
   "teamSelect.player2": string;
   "teamSelect.player3": string;
