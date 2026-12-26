@@ -449,13 +449,12 @@ Plan 071. Caractères Unicode `♂` / `♀` rendus dans le panneau info (DOM, `u
 
 ### Méga sans sprite et transformation (plan 318)
 
-Une Méga prend son atlas s'il est dans le paquet, sinon le sprite de son porteur agrandi et entouré d'une aura : l'aura
-marque un sprite provisoire. Ajouter l'atlas suffit à les faire disparaître, sans ligne de code. La case, la zone de clic
+Une Méga prend son atlas s'il est dans le paquet, sinon le sprite de son porteur, à sa taille, entouré d'un contour
+lumineux qui marque un sprite provisoire. Ajouter l'atlas suffit à le faire disparaître, sans ligne de code. La case, la zone de clic
 et l'ombre ne changent pas.
 
 | Constante (`render-babylon`) | Valeur | Usage |
 |---|---|---|
-| `BABYLON_MEGA_STAND_IN_SCALE` | 1,25 | Agrandissement du sprite de l'espèce |
 | `BABYLON_MEGA_AURA` | 16 % autour, alpha 0,65 à 1, 1,8 s | Aura, en couleur unie derrière le sprite |
 | `BABYLON_MEGA_LIGHT_RISE_MS` / `_FALL_MS` | 900 / 700 ms | Le sprite devient lumière, change dedans, en ressort |
 | `BABYLON_MEGA_GATHER_*`, `BABYLON_MEGA_WAVE_*` | 3 salves ; 3 anneaux, 8 étincelles | Lumière qui se rassemble, puis onde |
