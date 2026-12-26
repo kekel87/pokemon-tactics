@@ -85,3 +85,27 @@ test("§6.2 Aventure Céladopole : le Manoir Céladon donne Évoli puis dispara�
   await expect(adventureMap.placeEntry("Boutique")).toBeVisible();
   await expect(adventureMap.placeEntry("Manoir Céladon")).toHaveCount(0);
 });
+
+test.describe("§6.2 Aventure sur un petit téléphone", () => {
+  test.use({ viewport: { width: 568, height: 320 }, hasTouch: true });
+
+  test("les quatre fossiles de Galar tiennent dans l'écran, sans couvrir la question", async ({
+    adventureMap,
+  }) => {
+    await adventureMap.openSave("galar-maitre");
+    await adventureMap.continueFrom("galar-route-6-3");
+    await adventureMap.openPlaceMenu();
+    await adventureMap.placeEntry("Parler à la chercheuse").click();
+
+    const cards = adventureMap.choiceCards;
+    await expect(cards).toHaveCount(4);
+    for (const card of await cards.all()) {
+      await expect(card).toBeInViewport({ ratio: 1 });
+      const [cardBox, dialogueBox] = [
+        await card.boundingBox(),
+        await adventureMap.dialogue.boundingBox(),
+      ];
+      expect((cardBox?.y ?? 0) + (cardBox?.height ?? 0)).toBeLessThanOrEqual(dialogueBox?.y ?? 0);
+    }
+  });
+});
