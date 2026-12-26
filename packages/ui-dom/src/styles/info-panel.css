@@ -116,9 +116,10 @@
     & .ip-level { font-size: calc(22 * var(--ip-px)); }
   }
 
-  /* « Méga-Dracaufeu X » est deux fois plus long que l'espèce : même taille réduite que les formes. */
+  /* « Méga-Dracaufeu X » est deux fois plus long que l'espèce. À 20, aucun nom de Méga n'est coupé, dans
+     aucune langue ; à 23, la police en pixels, arrondie au 1280 × 720, en coupait 22 avec le « ♂ ». */
   .ip-panel[data-mega="true"] {
-    & .ip-name { font-size: calc(23 * var(--ip-px)); }
+    & .ip-name { font-size: calc(20 * var(--ip-px)); }
     & .ip-gender,
     & .ip-level { font-size: calc(22 * var(--ip-px)); }
     & .mega-sign { font-size: calc(26 * var(--ip-px)); align-self: center; }
