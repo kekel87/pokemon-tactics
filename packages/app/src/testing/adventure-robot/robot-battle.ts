@@ -9,7 +9,6 @@ import {
   type BattleState,
   ballCaptureChance,
   countsForSide,
-  createPrng,
   HARD_PROFILE,
   ITEM_RANGE,
   isAdventureItemId,
@@ -103,12 +102,12 @@ export async function playRobotBattle(options: RobotBattleOptions): Promise<Robo
       megas.push(event.definitionId);
     }
   });
-  const player = new RobotSide(battle, options, createPrng(seed + 1));
+  const player = new RobotSide(battle, options, seed + 1);
   const foe = new AiTeamController(
     battle.engine,
     PlayerId.Player2,
     foeAiProfile(context),
-    createPrng(seed + 2),
+    seed + 2,
     battle.moveDefinitions,
   );
 
@@ -156,14 +155,14 @@ class RobotSide {
   private readonly options: RobotBattleOptions;
   private heldTurns = 0;
 
-  constructor(battle: BattleSetupResult, options: RobotBattleOptions, random: () => number) {
+  constructor(battle: BattleSetupResult, options: RobotBattleOptions, seed: number) {
     this.battle = battle;
     this.options = options;
     this.controller = new AiTeamController(
       battle.engine,
       PlayerId.Player1,
       HARD_PROFILE,
-      random,
+      seed,
       battle.moveDefinitions,
     );
   }

@@ -1,6 +1,7 @@
 import {
   ActionKind,
   type BattleState,
+  EASY_PROFILE,
   ForfeitReason,
   HeldItemId,
   type MapDefinition,
@@ -8,6 +9,7 @@ import {
   PlayerId,
 } from "@pokemon-tactic/core";
 import { pocArena } from "@pokemon-tactic/data";
+import { AiTeamController, AiTeamMemory } from "@pokemon-tactic/view-core";
 import { describe, expect, it } from "vitest";
 import { MockBattleResume } from "../testing/mock-battle-resume";
 import {
@@ -169,6 +171,47 @@ describe("battle resume", () => {
     const resumed = resumeBattle(INPUTS, live.engine.exportReplay(), MAP);
 
     expect(resumed.battle.engine.consumeStartupEvents()).toEqual([]);
+  });
+
+  it("hands each AI its memory back, so a peer that reloaded plays the same battle", () => {
+    const sides = [PlayerId.Player1, PlayerId.Player2];
+    const controllersOf = (
+      battle: ReturnType<typeof buildBattle>,
+      memories?: readonly AiTeamMemory[],
+    ) =>
+      sides.map(
+        (playerId, index) =>
+          new AiTeamController(
+            battle.engine,
+            playerId,
+            EASY_PROFILE,
+            7 + index,
+            battle.moveDefinitions,
+            memories?.[index],
+          ),
+      );
+    const playTurns = (controllers: readonly AiTeamController[], count: number): void => {
+      for (let turn = 0; turn < count; turn++) {
+        controllers.find((controller) => controller.isAiTurn())?.playTurn();
+        for (const controller of controllers) {
+          controller.observe();
+        }
+      }
+    };
+    const stayed = buildBattle(INPUTS, MAP);
+    const stayedControllers = controllersOf(stayed);
+    playTurns(stayedControllers, 6);
+
+    const memories = sides.map((playerId) => new AiTeamMemory(playerId));
+    const back = resumeBattle(INPUTS, stayed.engine.exportReplay(), MAP, (state, actionCount) => {
+      for (const memory of memories) {
+        memory.observe(state, actionCount);
+      }
+    });
+    playTurns(stayedControllers, 6);
+    playTurns(controllersOf(back.battle, memories), 6);
+
+    expect(back.battle.engine.exportReplay().actions).toEqual(stayed.engine.exportReplay().actions);
   });
 
   it("refuses a log it cannot replay instead of restoring half a battle", () => {

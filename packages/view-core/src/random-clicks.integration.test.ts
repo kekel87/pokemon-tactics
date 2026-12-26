@@ -211,13 +211,7 @@ function setUp(seed: number, camps: 2 | 3) {
       getPokemonTypes: () => [],
     }),
   );
-  const ai = new AiTeamController(
-    engine,
-    PlayerId.Player2,
-    HARD_PROFILE,
-    createPrng(seed),
-    moveRegistry,
-  );
+  const ai = new AiTeamController(engine, PlayerId.Player2, HARD_PROFILE, seed, moveRegistry);
   /** The second camp is the AI's: its whole turn comes to the screen in one batch. */
   const letAiPlay = (): void => {
     orchestrator.onTurnReady = () => {

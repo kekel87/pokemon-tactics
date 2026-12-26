@@ -1,6 +1,5 @@
 import {
   AiDifficulty,
-  createPrng,
   Direction,
   type MapDefinition,
   PlayerId,
@@ -187,7 +186,7 @@ function startSandboxBattle(options: {
               built.engine,
               playerId,
               profileForKey(team.aiProfile),
-              createPrng(seed),
+              seed,
               built.moveDefinitions,
             ),
           );
