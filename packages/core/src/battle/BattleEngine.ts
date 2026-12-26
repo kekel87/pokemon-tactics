@@ -3797,6 +3797,7 @@ export class BattleEngine {
     ) {
       const actor = this.state.pokemon.get(currentPokemonId);
       if (actor && actor.currentHp <= 0) {
+        this.rememberTeamAction(actor);
         this.advanceTurn(result.events);
       }
     }
@@ -6680,6 +6681,12 @@ export class BattleEngine {
     }
   }
 
+  /** The team's last action, a move or not, for the moves that follow up on it (the pledges, Echoed Voice). */
+  private rememberTeamAction({ playerId }: PokemonInstance): void {
+    this.state.lastTeamActionMoveId ??= {};
+    this.state.lastTeamActionMoveId[playerId] = this.turnState.lastMoveId ?? undefined;
+  }
+
   private endCurrentTurn(pokemonId: string, events: BattleEvent[]): void {
     // Action clock (B3): stamp this actor's completed action and record the team's last move so
     // "since my last action" / "team previous action" conditions resolve on later turns.
@@ -6701,11 +6708,7 @@ export class BattleEngine {
       if (this.critArmedAtActionStart && actingPokemon.guaranteedCritArmed === true) {
         actingPokemon.guaranteedCritArmed = undefined;
       }
-      if (this.state.lastTeamActionMoveId === undefined) {
-        this.state.lastTeamActionMoveId = {};
-      }
-      this.state.lastTeamActionMoveId[actingPokemon.playerId] =
-        this.turnState.lastMoveId ?? undefined;
+      this.rememberTeamAction(actingPokemon);
     }
 
     const turnEnded: BattleEvent = { type: BattleEventType.TurnEnded, pokemonId };
