@@ -1224,6 +1224,14 @@ export interface Translations {
   "teamBuilder.showdownCopied": string;
   "teamBuilder.showdownErrorsTitle": string;
   "teamBuilder.showdownWarningsTitle": string;
+  "teamBuilder.showdownWarning.unknown-pokemon": string;
+  "teamBuilder.showdownWarning.unknown-move": string;
+  "teamBuilder.showdownWarning.unknown-ability": string;
+  "teamBuilder.showdownWarning.unknown-item": string;
+  "teamBuilder.showdownWarning.unknown-nature": string;
+  "teamBuilder.showdownWarning.ev-total-exceeded": string;
+  "teamBuilder.showdownWarning.ev-stat-exceeded": string;
+  "teamBuilder.showdownWarning.unknown-line": string;
   "teamBuilder.nature.filterAll": string;
   "teamBuilder.nature.filterNeutral": string;
   "teamBuilder.nature.adamant": string;
