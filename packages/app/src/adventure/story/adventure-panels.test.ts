@@ -1,6 +1,6 @@
 import { getPokemonName, MEGA_RING } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getLanguage } from "../../i18n";
+import { getLanguage, setLanguage } from "../../i18n";
 import { ScreenDirection } from "../../input/input-router";
 import { createDocumentStub, ElementStub } from "../../testing/dom-stub";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
@@ -162,5 +162,16 @@ describe("adventure panels and the Pokédex", () => {
     expect(carried()).toMatch(new RegExp(`^${itemName("charizardite-x")}`));
     click("adv-team-stone");
     expect(carried()).toMatch(new RegExp(`^${itemName("charizardite-y")}`));
+  });
+
+  it("separates the thousands of the money so that the game font shows the gap", () => {
+    setLanguage("fr");
+    const { root, click } = openPanels((save) => {
+      save.money = 70000;
+    });
+
+    click("adv-menu-bag");
+
+    expect(root.textContent).toContain("70\u00a0000");
   });
 });
