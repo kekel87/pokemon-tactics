@@ -4,12 +4,13 @@
  * En placement simultané, un joueur qui a fini de poser n'a plus rien qui bouge à l'écran. Sans ce
  * panneau, il ne sait pas s'il attend quelqu'un, combien de monde, ni si le jeu est planté.
  *
- * Il dit l'ÉTAT, jamais le contenu : « place ses Pokemon » ou « Prêt », jamais une position ni un
+ * Il dit l'ÉTAT, jamais le contenu : « se place » ou « Prêt », jamais une position ni un
  * nombre de Pokemon posés — le placement est caché jusqu'au lancement.
  */
 @layer components {
   .placement-waiting {
     --pw-dot-size: 10px;
+    --pw-width: 420px;
     /* Largeur minimale d'une colonne de camps : `auto-fit` en déduit combien en tiennent. */
     --pw-col-min: 160px;
     --pw-seats-max-height: 40vh;
@@ -17,7 +18,7 @@
     inset-inline: 0;
     bottom: var(--spacing-lg);
     margin-inline: auto;
-    width: min(420px, calc(100% - 2 * var(--spacing-lg)));
+    width: min(var(--pw-width), calc(100% - 2 * var(--spacing-lg)));
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
@@ -54,10 +55,12 @@
   /* Téléphone en paysage : douze camps doivent tenir SANS défilement, et la mesure commande.
      En 568 × 320, deux colonnes donnent six rangées (144 px) pour une liste plafonnée à 40 vh
      (128 px) — elle défilait. Trois colonnes font quatre rangées, et le plafond relevé laisse la
-     marge : mesuré à 96 px de liste pour 160 disponibles. */
+     marge : mesuré à 96 px de liste pour 160 disponibles. Le panneau s'élargit pour qu'une colonne
+     porte « Joueur 12 (vous) » et son état, sans couper le nom. */
   @media (height < 500px) {
     .placement-waiting {
-      --pw-col-min: 118px;
+      --pw-width: 540px;
+      --pw-col-min: 150px;
       --pw-seats-max-height: 50vh;
     }
   }

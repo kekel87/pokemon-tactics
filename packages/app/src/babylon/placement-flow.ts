@@ -733,7 +733,7 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
    * Un joueur qui a fini de poser n'a plus rien qui bouge à l'écran ; sans ce panneau il ne sait pas
    * s'il attend quelqu'un, combien de monde, ni si le jeu est planté.
    *
-   * Il dit l'ÉTAT, jamais le contenu : « place ses Pokemon » ou « Prêt », jamais une position ni un
+   * Il dit l'ÉTAT, jamais le contenu : « se place » ou « Prêt », jamais une position ni un
    * nombre de Pokemon posés. « Il en est à 4 sur 6 » dirait déjà quelque chose du rythme d'en face,
    * et à douze camps ce serait une grille d'information gratuite.
    */
