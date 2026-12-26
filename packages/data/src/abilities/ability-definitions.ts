@@ -588,8 +588,11 @@ const magnetPull: AbilityHandler = {
         continue;
       }
 
-      const types = context.pokemonTypesMap.get(pokemon.definitionId) ?? [];
-      if (!types.includes(PokemonType.Steel)) {
+      const types = resolveBaseTypes(pokemon, context.pokemonTypesMap);
+      const escapes =
+        types.includes(PokemonType.Ghost) ||
+        effectiveHeldItem(context.state, pokemon, context.itemRegistry)?.immuneToTrapping === true;
+      if (!types.includes(PokemonType.Steel) || escapes) {
         continue;
       }
 
@@ -3970,6 +3973,38 @@ const gorillaTactics: AbilityHandler = {
 // Œil Révélateur (minds-eye): Regard Vif, blind to evasion, and Querelleur (`ghost-immunity-bypass`).
 const mindsEye: AbilityHandler = accuracyGuard("minds-eye");
 
+/**
+ * A holder that already carries a status its talent forbids gets rid of it at once: the talent has just come
+ * (Échange, Imitation), or Brise Moule struck through it.
+ */
+function shedsStatuses(
+  handler: AbilityHandler,
+  statuses: readonly StatusTypeAlias[],
+): AbilityHandler {
+  return {
+    ...handler,
+    shedsStatuses: statuses,
+    onAuraCheck: ({ self }) => {
+      const carried = [...self.statusEffects, ...self.volatileStatuses].filter(({ type }) =>
+        statuses.includes(type),
+      );
+      if (self.currentHp <= 0 || carried.length === 0) {
+        return [];
+      }
+      self.statusEffects = self.statusEffects.filter(({ type }) => !statuses.includes(type));
+      self.volatileStatuses = self.volatileStatuses.filter(({ type }) => !statuses.includes(type));
+      return [
+        abilityEvent(self, handler.id, [self.id]),
+        ...carried.map(({ type }) => ({
+          type: BattleEventType.StatusRemoved,
+          targetId: self.id,
+          status: type,
+        })),
+      ];
+    },
+  };
+}
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -3989,7 +4024,7 @@ export const abilityHandlers: AbilityHandler[] = [
   technician,
   magnetPull,
   sandVeil,
-  ownTempo,
+  shedsStatuses(ownTempo, [StatusType.Confused]),
   earlyBird,
   stickyHold,
   lightningRod,
@@ -4000,11 +4035,11 @@ export const abilityHandlers: AbilityHandler[] = [
   waterAbsorb,
   flashFire,
   voltAbsorb,
-  vitalSpirit,
-  insomnia,
+  shedsStatuses(vitalSpirit, [StatusType.Asleep]),
+  shedsStatuses(insomnia, [StatusType.Asleep]),
   cursedBody,
   rockHead,
-  limber,
+  shedsStatuses(limber, [StatusType.Paralyzed]),
   ironFist,
   naturalCure,
   battleArmor,
@@ -4012,7 +4047,7 @@ export const abilityHandlers: AbilityHandler[] = [
   cloudNine,
   shellArmor,
   hyperCutter,
-  oblivious,
+  shedsStatuses(oblivious, [StatusType.Infatuated, StatusType.Taunted]),
   flameBody,
   trace,
   swiftSwim,
@@ -4020,7 +4055,7 @@ export const abilityHandlers: AbilityHandler[] = [
   filter,
   compoundEyes,
   swarm,
-  waterVeil,
+  shedsStatuses(waterVeil, [StatusType.Burned]),
   pressure,
   shieldDust,
   innerFocus,
@@ -4038,7 +4073,7 @@ export const abilityHandlers: AbilityHandler[] = [
   skillLink,
   bigPecks,
   illuminate,
-  immunity,
+  shedsStatuses(immunity, [StatusType.Poisoned, StatusType.BadlyPoisoned]),
   sandRush,
   snowCloak,
   rattled,
@@ -4082,7 +4117,7 @@ export const abilityHandlers: AbilityHandler[] = [
   unburden,
   arenaTrap,
   sandStream,
-  magmaArmor,
+  shedsStatuses(magmaArmor, [StatusType.Frozen]),
   speedBoost,
   shadowTag,
   suctionCups,
@@ -4172,7 +4207,7 @@ export const abilityHandlers: AbilityHandler[] = [
   aromaVeil,
   grassPelt,
   symbiosis,
-  waterBubble,
+  shedsStatuses(waterBubble, [StatusType.Burned]),
   fluffy,
   steelworker,
   prismArmor,
@@ -4241,7 +4276,7 @@ export const abilityHandlers: AbilityHandler[] = [
   beadsOfRuin,
   toxicChain,
   purifyingSalt,
-  thermalExchange,
+  shedsStatuses(thermalExchange, [StatusType.Burned]),
   toxicDebris,
   supersweetSyrup,
   windPower,
