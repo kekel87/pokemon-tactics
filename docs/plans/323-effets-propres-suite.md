@@ -108,16 +108,16 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Lame Feuille | deux grandes entailles vertes en croix sur la cible, et des feuilles arrachées |
 | Luminocanon | la lumière s'amasse, puis un rayon d'argent court et droit traverse la ligne |
 | Vent Violent | trois tornades descendent le cône, feuilles et plumes prises dedans |
-| Cradovague | une vague de boue violette se lève autour du lanceur, case après case |
+| Cradovague | une vague de boue violette passe case après case, une bulle de poison sur chaque touché |
 | Canicule | des nappes d'air brûlant ondulent sur tout le cône, les cibles prennent feu |
 | Draco-Griffe | trois entailles d'énergie dragon, blanches bordées de violet |
 | Blizzard | des flocons chassés par le vent sur tout le cône, de la glace sur les cibles |
 | Lance-Soleil | des étincelles de soleil s'amassent, puis un large rayon blanc et or, bordé de vert |
-| Surchauffe | le lanceur devient incandescent, et tout s'embrase autour de lui |
-| Colère | le lanceur s'enflamme de rage et frappe trois fois |
-| Explosion | un éclair blanc, des boules de feu sur toute la zone, puis la fumée |
+| Surchauffe | le lanceur devient incandescent, puis une flamme brève jaillit de chaque case autour de lui |
+| Colère | le lanceur bondit en flammes et frappe trois fois avant de rentrer |
+| Explosion | un éclair blanc, une gerbe de feu par case, puis un voile de fumée |
 | Vampigraine | trois graines lancées aux pieds de la cible, qui germent |
-| Tranch'Herbe | des feuilles tournoyantes partent vers les trois cases de devant et les entaillent |
+| Tranch'Herbe | des feuilles claires cernées de vert partent en tournoyant vers les trois cases de devant et les entaillent |
 | Fouet Lianes | deux lianes sortent du lanceur et fouettent la cible, l'une après l'autre |
 | Pistolet à O | un jet d'eau fin et serré, qui éclabousse la cible |
 | Flammèche | une poignée de petites flammes sautent jusqu'à la cible, qui prend feu |
@@ -153,7 +153,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 - Une attaque de contact et une attaque qui draine portent maintenant leur nom jusqu'au rendu ; avant, elles
   ne pouvaient pas avoir d'effet à elles.
 - Particules : PMD Origins, la source déjà créditée. Aucune image générée par IA.
-- `scripts/move-effect-art.ts` : douze images dessinées par code (perceuse, poing, entailles, tornade, boue, liane, graine…),
+- `scripts/move-effect-art.ts` : treize images dessinées par code (perceuse, poing, entailles, tornade, boue, liane, graine…),
   pour ce que la planche ne montre pas bien ; `pnpm build-move-effects` les range avec les autres.
 
 ## Choix faits sans réponse
@@ -194,7 +194,8 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 - Bec Vrille et Fouet Lianes ne font plus bondir le lanceur : son sprite cachait la pointe et les lianes.
 - Lot 8 : ce que montre chaque attaque vient du texte officiel des jeux (PokéAPI), des fiches publiques de PMD Origins
   (`audinowho/DumpAsset`, `Data/Skill`) et du code public de Pokémon Showdown (`battle-animations-moves.ts`).
-- Colère frappe trois fois en 430 ms environ, sans attendre son troisième bruit : le lanceur serait déjà rentré.
+- Colère : la flamme suit le bond, et le troisième coup part 320 ms environ après le premier, avant son troisième bruit : le lanceur serait déjà rentré.
+- Zones (Surchauffe, Cradovague, Explosion) : une image par case à la fois, 240 ms au plus, les Pokémon restent lisibles.
 - Les anneaux au sol sont découpés sur les cases (`laid`) : ils suivent le relief et s'arrêtent au bord.
 - Clonage : la poupée remplace le Pokémon à l'instant où l'effet démarre. La fumée part donc tout de suite, la
   chronologie du combat ne change pas. L'atelier gardait la poupée d'une lecture à l'autre, c'est corrigé.
