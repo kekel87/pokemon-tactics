@@ -550,6 +550,22 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
     });
   });
 
+  describe("StatStagesSwapped", () => {
+    it("énumère les stats échangées comme une phrase", () => {
+      const swapped = (stats: StatName[]) =>
+        formatBattleEvent(
+          { type: BattleEventType.StatStagesSwapped, casterId: "pika", targetId: "bulba", stats },
+          frContext,
+        ) as BattleLogEntry;
+      expect(swapped([StatName.Attack, StatName.Defense, StatName.Speed]).message).toBe(
+        "Pikachu et Bulbizarre échangent leur Attaque, Défense et Vitesse !",
+      );
+      expect(swapped([StatName.Attack, StatName.SpAttack]).message).toBe(
+        "Pikachu et Bulbizarre échangent leur Attaque et Atq. Spé. !",
+      );
+    });
+  });
+
   describe("ignored events", () => {
     it("returns null for TurnEnded", () => {
       expect(
