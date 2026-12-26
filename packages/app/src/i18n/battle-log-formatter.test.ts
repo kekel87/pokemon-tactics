@@ -3,6 +3,7 @@ import {
   BattleEventType,
   DefensiveKind,
   Direction,
+  EntryHazardKind,
   StatName,
   StatusType,
   TerrainType,
@@ -508,6 +509,29 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       ) as BattleLogEntry;
       expect(result.message).toBe("Le Joueur 1 remporte le combat !");
       expect(result.color).toBe(BattleLogColors.battleEnded);
+    });
+  });
+
+  describe("EntryHazardPosted", () => {
+    const posted = (kind: EntryHazardKind, layers: number, context: BattleLogContext) =>
+      formatBattleEvent(
+        { type: BattleEventType.EntryHazardPosted, kind, layers, tile: { x: 0, y: 0 } },
+        context,
+      ) as BattleLogEntry;
+
+    it("accorde la phrase au piège", () => {
+      expect(posted(EntryHazardKind.StickyWeb, 1, frContext).message).toBe(
+        "Une Toile Gluante est posée au sol",
+      );
+      expect(posted(EntryHazardKind.Spikes, 1, frContext).message).toBe(
+        "Des Picots sont posés au sol",
+      );
+      expect(posted(EntryHazardKind.ToxicSpikes, 2, frContext).message).toBe(
+        "Des Pics Toxik ×2 sont posés au sol",
+      );
+      expect(posted(EntryHazardKind.StealthRock, 1, enContext).message).toBe(
+        "Stealth Rock was set on the ground",
+      );
     });
   });
 

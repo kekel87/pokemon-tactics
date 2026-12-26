@@ -1238,7 +1238,7 @@ export function formatBattleEvent(
     case BattleEventType.EntryHazardPosted: {
       const label = entryHazardLabel(event.kind, translate);
       const layerSuffix = event.layers > 1 ? ` ×${event.layers}` : "";
-      const message = translate("battleLog.entryHazardPosted", {
+      const message = translate(`battleLog.entryHazardPosted.${event.kind}`, {
         label,
         layerSuffix,
       });
