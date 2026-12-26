@@ -221,9 +221,10 @@ import {
   createFieldTerrainHealHandler,
   fieldTerrainDecrementHandler,
 } from "./handlers/field-terrain-tick-handler";
+import { healByTargetStatAmount } from "./handlers/handle-heal-by-target-stat";
 import { corrodesTypeImmunity, isImmuneToStatusByType } from "./handlers/handle-status";
 import { stealStatBoosts } from "./handlers/handle-steal-stat-boosts";
-import { hotTickHandler } from "./handlers/hot-tick-handler";
+import { createHotTickHandler } from "./handlers/hot-tick-handler";
 import { createInfatuationTickHandler } from "./handlers/infatuation-tick-handler";
 import { magnetRiseTickHandler } from "./handlers/magnet-rise-tick-handler";
 import { perishTickHandler } from "./handlers/perish-tick-handler";
@@ -532,10 +533,10 @@ export class BattleEngine {
     );
     this.turnPipeline.registerEndTurn(createAurasTickHandler(), 160);
     this.turnPipeline.registerEndTurn(
-      createSeededTickHandler(this.abilityRegistry ?? undefined),
+      createSeededTickHandler(this.abilityRegistry ?? undefined, this.itemRegistry ?? undefined),
       200,
     );
-    this.turnPipeline.registerEndTurn(hotTickHandler, 250);
+    this.turnPipeline.registerEndTurn(createHotTickHandler(this.itemRegistry ?? undefined), 250);
     this.turnPipeline.registerEndTurn(createFieldTerrainHealHandler(this.pokemonTypesMap), 260);
     this.turnPipeline.registerEndTurn(fieldTerrainDecrementHandler, 265);
     this.turnPipeline.registerEndTurn(distortionDecrementHandler, 268);
@@ -2710,6 +2711,11 @@ export class BattleEngine {
 
   resistsWeatherDamage(abilityId: string | undefined): boolean {
     return abilityId !== undefined && resistsWeatherDamage(this.abilityRegistry?.get(abilityId));
+  }
+
+  /** What Vole-Force would give its caster back, Grosse Racine included. */
+  healFromTargetStat(caster: PokemonInstance, target: PokemonInstance, stat: StatName): number {
+    return healByTargetStatAmount(this.state, caster, target, stat, this.itemRegistry);
   }
 
   /** False for Garde Magik: only a direct hit hurts it. */
@@ -5878,12 +5884,16 @@ export class BattleEngine {
     }
   }
 
+  private ignoresEntryHazards(pokemon: PokemonInstance): boolean {
+    return effectiveHeldItem(this.state, pokemon, this.itemRegistry)?.ignoresEntryHazards === true;
+  }
+
   private entryHazardDamage(
     pokemon: PokemonInstance,
     cell: EntryHazardCell,
     types: PokemonType[],
   ): number {
-    if (!this.suffersIndirectDamage(pokemon)) {
+    if (!this.suffersIndirectDamage(pokemon) || this.ignoresEntryHazards(pokemon)) {
       return 0;
     }
     switch (cell.kind) {
@@ -5931,7 +5941,7 @@ export class BattleEngine {
           return;
         }
         const status = cell.layers >= 2 ? StatusType.BadlyPoisoned : StatusType.Poisoned;
-        if (isImmuneToStatusByType(types, status)) {
+        if (isImmuneToStatusByType(types, status) || this.ignoresEntryHazards(pokemon)) {
           return;
         }
         if (pokemon.statusEffects.some((s) => isMajorStatus(s.type))) {
@@ -5964,7 +5974,9 @@ export class BattleEngine {
         return;
       }
       case EntryHazardKind.StickyWeb: {
-        this.applyStickyWeb(pokemon, cell, types, events);
+        if (!this.ignoresEntryHazards(pokemon)) {
+          this.applyStickyWeb(pokemon, cell, types, events);
+        }
         return;
       }
     }

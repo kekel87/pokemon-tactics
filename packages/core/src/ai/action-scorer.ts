@@ -29,7 +29,6 @@ import {
 import { FIELD_TERRAIN_RADIUS, getFieldTerrainAt } from "../battle/field-terrain-system";
 import { hasStrikeOnTile } from "../battle/future-sight-system";
 import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
-import { healByTargetStatAmount } from "../battle/handlers/handle-heal-by-target-stat";
 import { MAX_STOCKPILE_LAYERS } from "../battle/handlers/stockpile/handle-stockpile";
 import { swallowHealPercent } from "../battle/handlers/stockpile/handle-swallow-heal";
 import { happenedSinceLastAction } from "../battle/happened-since-last-action";
@@ -1363,7 +1362,7 @@ function scoreUseMove(
   const siphon = move.effects.find((effect) => effect.kind === EffectKind.HealByTargetStat);
   const [siphoned] = targetsHit;
   if (siphon !== undefined && siphoned !== undefined && !isHealBlocked(currentPokemon)) {
-    const healed = healByTargetStatAmount(currentPokemon, siphoned, siphon.stat);
+    const healed = engine.healFromTargetStat(currentPokemon, siphoned, siphon.stat);
     score += landing * (healed / currentPokemon.maxHp) * weights.killPotential * 0.9;
   }
 

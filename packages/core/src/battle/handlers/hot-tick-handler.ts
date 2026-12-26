@@ -2,6 +2,8 @@ import { BattleEventType } from "../../enums/battle-event-type";
 import { StatusType } from "../../enums/status-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { BattleState } from "../../types/battle-state";
+import { boostDrainedHp } from "../drained-hp";
+import type { HeldItemHandlerRegistry } from "../held-item-handler-registry";
 import { restoreHp } from "../restore-hp";
 import type { PhaseHandler, PhaseResult } from "../turn-pipeline";
 
@@ -15,21 +17,28 @@ const INGRAIN_FRACTION = 8;
  * Anti-Soin (heal-block) suspends both heals, the volatiles stay.
  * Runs after Leech Seed (200), before traps (300).
  */
-export const hotTickHandler: PhaseHandler = (
+export function createHotTickHandler(itemRegistry?: HeldItemHandlerRegistry): PhaseHandler {
+  return (pokemonId, state) => hotTickHandler(pokemonId, state, itemRegistry);
+}
+
+function hotTickHandler(
   pokemonId: string,
   state: BattleState,
-): PhaseResult => {
+  itemRegistry?: HeldItemHandlerRegistry,
+): PhaseResult {
   const events: BattleEvent[] = [];
   const pokemon = state.pokemon.get(pokemonId);
   if (!pokemon || pokemon.currentHp <= 0) {
     return { events, skipAction: false, restrictActions: false, pokemonFainted: false };
   }
 
+  const heal = (fraction: number) =>
+    restoreHp(pokemon, boostDrainedHp(state, pokemon, itemRegistry, pokemon.maxHp / fraction));
   const hasAquaRing = pokemon.volatileStatuses.some((v) => v.type === StatusType.AquaRing);
   const ingrainIndex = pokemon.volatileStatuses.findIndex((v) => v.type === StatusType.Ingrain);
 
   if (hasAquaRing) {
-    events.push(...restoreHp(pokemon, pokemon.maxHp / AQUA_RING_FRACTION));
+    events.push(...heal(AQUA_RING_FRACTION));
   }
 
   if (ingrainIndex !== -1) {
@@ -42,7 +51,7 @@ export const hotTickHandler: PhaseHandler = (
         status: StatusType.Ingrain,
       });
     } else {
-      events.push(...restoreHp(pokemon, pokemon.maxHp / INGRAIN_FRACTION));
+      events.push(...heal(INGRAIN_FRACTION));
     }
   }
 
@@ -50,4 +59,4 @@ export const hotTickHandler: PhaseHandler = (
   pokemon.movedThisTurn = false;
 
   return { events, skipAction: false, restrictActions: false, pokemonFainted: false };
-};
+}

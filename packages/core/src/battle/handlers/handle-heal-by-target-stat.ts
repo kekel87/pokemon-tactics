@@ -2,11 +2,14 @@ import { BattleEventType } from "../../enums/battle-event-type";
 import type { EffectKind } from "../../enums/effect-kind";
 import { StatName } from "../../enums/stat-name";
 import type { BattleEvent } from "../../types/battle-event";
+import type { BattleState } from "../../types/battle-state";
 import type { Effect } from "../../types/effect";
 import type { PokemonInstance } from "../../types/pokemon-instance";
+import { boostDrainedHp } from "../drained-hp";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveCombatStats } from "../effective-combat-stats";
 import { isHealBlocked } from "../heal-block-system";
+import type { HeldItemHandlerRegistry } from "../held-item-handler-registry";
 import { getEffectiveStat } from "../stat-modifier";
 
 const BASE_STAT_KEYS = new Set<string>([
@@ -30,11 +33,16 @@ function effectiveStatValue(pokemon: PokemonInstance, stat: StatName): number {
 
 /** HP the caster would get back from the target's stat (Vole-Force), missing HP being the ceiling. */
 export function healByTargetStatAmount(
+  state: BattleState,
   caster: PokemonInstance,
   target: PokemonInstance,
   stat: StatName,
+  itemRegistry: HeldItemHandlerRegistry | null | undefined,
 ): number {
-  return Math.min(caster.maxHp - caster.currentHp, effectiveStatValue(target, stat));
+  return Math.min(
+    caster.maxHp - caster.currentHp,
+    boostDrainedHp(state, caster, itemRegistry, effectiveStatValue(target, stat)),
+  );
 }
 
 /**
@@ -52,7 +60,13 @@ export function handleHealByTargetStat(context: EffectContext): BattleEvent[] {
   if (isHealBlocked(caster)) {
     return [{ type: BattleEventType.HealPrevented, pokemonId: caster.id }];
   }
-  const healed = healByTargetStatAmount(caster, target, effect.stat);
+  const healed = healByTargetStatAmount(
+    context.state,
+    caster,
+    target,
+    effect.stat,
+    context.itemRegistry,
+  );
   if (healed <= 0) {
     return [];
   }

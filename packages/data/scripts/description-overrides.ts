@@ -643,6 +643,17 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
  * weather rocks, Lumargile and Champ'Duit keep their official wording.
  */
 export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOverride>> = {
+  // Grid ground included, and all that Grosse Racine feeds (plan 340).
+  "big-root": {
+    en: "The holder recovers 30% more HP from draining moves, Leech Seed, Ingrain, Aqua Ring and Strength Sap.",
+    fr: "Le porteur récupère 30 % de PV en plus avec les capacités qui drainent, Vampigraine, Racines, Anneau Hydro et Vole-Force.",
+    es: "El portador recupera un 30 % más de PS con los movimientos que drenan, Drenadoras, Arraigo, Acua Aro y Absorbefuerza.",
+  },
+  "heavy-duty-boots": {
+    en: "The holder is unaffected by entry hazards and by harmful ground.",
+    fr: "Le porteur ne craint ni les pièges posés au sol, ni les terrains dangereux.",
+    es: "Al portador no le afectan ni las trampas del suelo ni los terrenos peligrosos.",
+  },
   // No bench: the spawn-zone teleport is the analogue of the canonical switch-out.
   "eject-button": {
     en: "When the holder takes damage from a move, it is teleported to a free tile of its starting zone, then the item is consumed.",

@@ -802,7 +802,7 @@ Chaque Pokemon peut porter **1 objet tenu** enregistré dans `HeldItemHandlerReg
 | `weakness-policy` | Vulné-Assurance | +2 Atk ET +2 SpAtk si super-efficace reçu — consumé |
 | `scope-lens` | Lentilscope | +1 stage critique |
 | `sitrus-berry` | Baie Sitrus | +1/4 HP max si ≤1/2 HP — consumé |
-| `heavy-duty-boots` | Grosses Bottes | Immunité effets terrain (pas la traversabilité) |
+| `heavy-duty-boots` | Grosses Bottes | Immunité aux effets du terrain (pas la traversabilité) et aux pièges d'entrée |
 | `light-ball` | Balle Lumière | ×2 Atk ET ×2 SpAtk — Pikachu uniquement |
 
 **Évoluroc (`eviolite`, plan 226)** : suit la règle officielle — tout Pokemon dont **une autre espèce évolue** (dérivé de `evolvesFrom` dans les données), sans liste d'espèces écrite à la main. **Textes officiels d'abord** : les descriptions de talents, objets et attaques reprennent le texte officiel ; une surcharge n'existe que si le gameplay diffère (une simple unité de durée « tours du lanceur » n'en est pas une).
