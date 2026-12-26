@@ -13,16 +13,16 @@ type StatKey = keyof BaseStats;
 
 interface StatRowConfig {
   key: StatKey;
-  shortLabel: string;
+  labelKey: TranslationKey;
 }
 
-const STAT_ROWS: StatRowConfig[] = [
-  { key: "hp", shortLabel: "HP" },
-  { key: "attack", shortLabel: "Atk" },
-  { key: "defense", shortLabel: "Def" },
-  { key: "spAttack", shortLabel: "SpA" },
-  { key: "spDefense", shortLabel: "SpD" },
-  { key: "speed", shortLabel: "Spe" },
+export const STAT_ROWS: StatRowConfig[] = [
+  { key: "hp", labelKey: "battleLog.stat.hp" },
+  { key: "attack", labelKey: "stat.atk" },
+  { key: "defense", labelKey: "stat.def" },
+  { key: "spAttack", labelKey: "stat.spA" },
+  { key: "spDefense", labelKey: "stat.spD" },
+  { key: "speed", labelKey: "stat.spd" },
 ];
 
 const STAT_MAX_DISPLAY = 200;
@@ -118,7 +118,7 @@ export class EditRightPanel {
       row.dataset.stat = cfg.key;
       const label = document.createElement("span");
       label.className = "tb-stat-label";
-      label.textContent = cfg.shortLabel;
+      label.textContent = t(cfg.labelKey);
       row.appendChild(label);
       const bar = document.createElement("div");
       bar.className = "tb-stat-bar";
@@ -151,7 +151,7 @@ export class EditRightPanel {
       row.className = "tb-sp-row";
       const label = document.createElement("span");
       label.className = "tb-stat-label";
-      label.textContent = cfg.shortLabel;
+      label.textContent = t(cfg.labelKey);
       row.appendChild(label);
       const slider = document.createElement("input");
       slider.type = "range";
