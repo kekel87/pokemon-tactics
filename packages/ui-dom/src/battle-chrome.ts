@@ -325,6 +325,12 @@ function buildRewards(rewards: BattleOutcomeRewards, config: UiDomConfig): HTMLE
     );
     bar.append(fill);
     body.append(head, bar);
+    if (growth.catchUp !== undefined) {
+      const note = el("p", "bc-rewards-note", "victory-catch-up");
+      const factor = growth.catchUp.toLocaleString(language, { maximumFractionDigits: 1 });
+      note.textContent = config.translate("battle.rewardCatchUp", { factor });
+      body.append(note);
+    }
     for (const move of growth.learnedMoves) {
       const note = el("p", "bc-rewards-note");
       note.textContent = config.translate("battle.rewardLearned", { move });

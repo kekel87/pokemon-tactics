@@ -62,7 +62,14 @@ import {
   trainerMoves,
 } from "./adventure-save";
 import { setFlag, updateAdventure } from "./adventure-store";
-import { experienceCatchingUp, experienceFor, risenFoe, teamLevel } from "./balance";
+import {
+  catchUpFactor,
+  experienceAfter,
+  experienceCatchingUp,
+  experienceFor,
+  risenFoe,
+  teamLevel,
+} from "./balance";
 import { battleMapFor } from "./battle-map";
 import { deployedTeam } from "./deployment";
 import { carriedMegaStones } from "./mega-stones";
@@ -430,6 +437,8 @@ export interface EvolvedLine {
 /** Une ligne du bilan d'après-combat, déjà traduite par l'appelant. */
 export type OutcomeLine =
   | { kind: "experience"; amount: number }
+  /** En retard sur l'équipe, il a reçu `factor` fois son gain (`campaign/balance.ts`). */
+  | { kind: "catchUp"; uid: string; factor: number }
   | { kind: "level"; uid: string; species: string; level: number }
   | { kind: "learned"; species: string; moveId: string }
   /** Quatre capacités déjà connues : l'après-combat demande laquelle oublier. */
@@ -455,13 +464,22 @@ function grow(
   const species = adventureSpecies(pokemon.species);
   const before = pokemon.level;
   const maxBefore = maxHpOf(pokemon);
+  const experienceBefore = pokemon.experience;
   pokemon.experience = experienceCatchingUp(
     save,
     species.growthRate,
-    pokemon.experience,
+    experienceBefore,
     gained,
     reference,
   );
+  if (pokemon.experience > experienceAfter(save, species.growthRate, experienceBefore, gained)) {
+    const factor = catchUpFactor(save, species.growthRate, {
+      before: experienceBefore,
+      after: pokemon.experience,
+      gained,
+    });
+    lines.push({ kind: "catchUp", uid: pokemon.uid, factor });
+  }
   const after = levelForExperience(species.growthRate, pokemon.experience);
   if (after <= before) {
     return;

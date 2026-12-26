@@ -437,6 +437,8 @@ export interface BattleOutcomeGrowth {
   /** Part de la barre d'XP remplie dans son niveau, de 0 à 1. */
   readonly progressBefore: number;
   readonly progressAfter: number;
+  /** En retard sur l'équipe, il a reçu tant de fois l'expérience annoncée. */
+  readonly catchUp?: number;
   readonly learnedMoves: readonly string[];
   /** Capacités à placer sur quatre déjà connues : le choix se fait en quittant le panneau. */
   readonly wantsToLearn: readonly string[];

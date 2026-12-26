@@ -21,6 +21,9 @@ export function experienceProgress(species: string, level: number, experience: n
   return Math.min(1, Math.max(0, (experience - floor) / Math.max(1, ceiling - floor)));
 }
 
+/** En dessous, « ×1 » ne dirait rien. */
+const SHOWN_CATCH_UP = 1.05;
+
 /**
  * Le Pokémon qui se nomme au bilan : un Dominant, dès son premier combat, avant qu'il ne mange l'herbe ;
  * ou celui qui se bat à côté de lui (Oyacata pour Nigirigon). Les étapes d'une épreuve d'Alola restent des sauvages.
@@ -67,12 +70,16 @@ export function buildOutcomeRewards(
         line.kind === "evolved" && line.uid === grown.uid ? line.learned : [],
       ),
     ]);
+    const factor = lines.find((line) => line.kind === "catchUp" && line.uid === grown.uid);
     pokemon.push({
       definitionId: old.species,
       levelBefore: old.level,
       levelAfter: grown.level,
       progressBefore: experienceProgress(old.species, old.level, old.experience),
       progressAfter: experienceProgress(grown.species, grown.level, grown.experience),
+      ...(factor?.kind === "catchUp" && factor.factor >= SHOWN_CATCH_UP
+        ? { catchUp: factor.factor }
+        : {}),
       learnedMoves: grown.moveIds.filter((id) => !known.has(id)).map(moveName),
       wantsToLearn: lines.flatMap((line) =>
         line.kind === "wantsToLearn" && line.uid === grown.uid ? [moveName(line.moveId)] : [],

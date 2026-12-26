@@ -4,7 +4,9 @@ import { setLanguage } from "../../i18n";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import type { AdventureBattleOutcome } from "./adventure-combat";
 import { createOwnedPokemon, newAdventureSave } from "./adventure-save";
+import { useBalance } from "./balance";
 import { buildOutcomeRewards } from "./outcome-rewards";
+import { buildTestSave } from "./test-saves";
 
 function wildWin(defeatedLevel: number): AdventureBattleOutcome {
   return {
@@ -49,6 +51,24 @@ describe("buildOutcomeRewards", () => {
         name.startsWith("move:"),
       ),
     ).toBe(true);
+  });
+
+  it("says how much more a late Pokemon received, and nothing about the others", () => {
+    const save = buildTestSave("johto-apres-kanto");
+    const newcomer = createOwnedPokemon(save, "cyndaquil", 5, () => 0.5);
+    save.team = [...save.team.slice(0, 5), newcomer];
+    const catchUps = () =>
+      buildOutcomeRewards(save, wildWin(20), (moveId) => moveId)?.pokemon.map(
+        ({ definitionId, catchUp }) => [definitionId, catchUp],
+      );
+    expect(catchUps()?.every(([, catchUp]) => catchUp === undefined)).toBe(true);
+
+    useBalance("essai-cout-bas-pouce");
+    const helped = catchUps()?.filter(([, catchUp]) => catchUp !== undefined);
+    useBalance("actuel");
+
+    expect(helped?.map(([species]) => species)).toContain("cyndaquil");
+    expect(helped?.length).toBeLessThan(6);
   });
 
   it("leaves out a fainted Pokemon, which gains nothing", () => {

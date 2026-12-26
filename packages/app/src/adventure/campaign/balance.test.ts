@@ -7,6 +7,7 @@ import { createOwnedPokemon } from "./adventure-save";
 import {
   BALANCES,
   type BalanceName,
+  catchUpFactor,
   experienceAfter,
   experienceCatchingUp,
   experienceDivisor,
@@ -163,6 +164,28 @@ describe("balance under trial", () => {
       const helped = after(5, 1000, save);
       useBalance("essai-cout-bas");
       expect(helped).toBe(after(5, 1000, save));
+    });
+
+    it("asks a late one the price of the games: the better of the two helps, or both", () => {
+      const start = experienceForLevel(rate, 38);
+      useBalance("essai-cout-bas-prix");
+      expect(after(38, 1000)).toBe(start + 1000);
+      expect(after(5, 100)).toBe(normal(5, 800));
+      useBalance("essai-cout-bas-pouce-prix");
+      expect(after(38, 1000)).toBe(start + 1400);
+      expect(levelForExperience(rate, after(38, 30_000))).toBe(40);
+      expect(after(40, 1000)).toBe(normal(40, 1000));
+    });
+
+    it("tells how many times its gain a late one received", () => {
+      const save = buildTestSave("johto-apres-kanto");
+      const before = experienceForLevel(rate, 30);
+      expect(
+        catchUpFactor(save, rate, { before, after: after(30, 1000), gained: 1000 }),
+      ).toBeCloseTo(3, 1);
+      expect(
+        catchUpFactor(save, rate, { before, after: normal(30, 1000), gained: 1000 }),
+      ).toBeCloseTo(1, 1);
     });
 
     it("lifts a newcomer after a real battle and leaves the leaders their gain", () => {
