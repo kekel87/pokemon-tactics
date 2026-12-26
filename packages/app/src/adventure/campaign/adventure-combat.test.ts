@@ -6,10 +6,12 @@ import {
   loadKantoWorldMap,
 } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
+import { t } from "../../i18n";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { gymLineup, nextSiteOpponents } from "../story/storyline";
 import {
   type AdventureCombatContext,
+  abandonLabels,
   applyAdventureOutcome,
   buildAdventureCombat,
   evolveWithItem,
@@ -309,5 +311,21 @@ describe("a trial of Alola (plan 331)", () => {
 
   it("raises nothing for the fights before it", async () => {
     expect((await trial("alola-trial-ilima-1")).stages).toEqual([]);
+  });
+});
+
+describe("leaving a battle from its menu", () => {
+  it("runs from wild Pokémon, and never says that the game is lost", () => {
+    const labels = abandonLabels({ kind: "wild", nodeId: "route-1-1", foes: [] });
+
+    expect(t(labels.entry)).toBe("Fuir");
+    expect(t(labels.confirm)).toBe("Fuir ce combat ?");
+  });
+
+  it("counts as a defeat against a trainer", () => {
+    const labels = abandonLabels({ kind: "trainer", nodeId: "pewter-city", trainerIds: [] });
+
+    expect(t(labels.entry)).toBe("Abandonner");
+    expect(t(labels.confirm)).toBe("Abandonner ce combat ? Il comptera comme une défaite.");
   });
 });

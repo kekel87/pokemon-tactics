@@ -57,6 +57,8 @@ export interface CombatMenuOptions {
    * de reprise part avec elle). Derrière une confirmation.
    */
   readonly onAbandon: () => void;
+  /** Ce que dit cette sortie là où elle ne coûte pas la partie : l'Aventure. */
+  readonly abandonLabels?: AbandonLabels;
   /**
    * RECOMMENCER : abandonner et relancer le même combat depuis le placement (le `onReplay` du chrome).
    *
@@ -100,6 +102,12 @@ export interface CombatMenuOptions {
    * remplace ; ce menu, non.
    */
   readonly onFocusOrphaned?: (lost: HTMLElement) => void;
+}
+
+/** L'entrée du menu, et la question qui la confirme. */
+export interface AbandonLabels {
+  readonly entry: TranslationKey;
+  readonly confirm: TranslationKey;
 }
 
 export interface CombatMenu {
@@ -155,6 +163,7 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
   const {
     host,
     onAbandon,
+    abandonLabels = { entry: "combatMenu.abandon", confirm: "combatMenu.confirmAbandon" },
     onRestart,
     onQuitKeepingSave,
     variant = CombatMenuVariant.Battle,
@@ -230,7 +239,7 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
         ? entry("combatMenu.quit", "combat-menu-quit", () =>
             push({ kind: "confirm", action: ConfirmAction.Abandon, run: onAbandon }),
           )
-        : entry("combatMenu.abandon", "combat-menu-abandon", () =>
+        : entry(abandonLabels.entry, "combat-menu-abandon", () =>
             push({ kind: "confirm", action: ConfirmAction.Abandon, run: onAbandon }),
           ),
     );
@@ -261,7 +270,7 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
           : "combatMenu.confirmRestart"
         : isPlacement
           ? "combatMenu.confirmQuitPlacement"
-          : "combatMenu.confirmAbandon",
+          : abandonLabels.confirm,
     );
     const confirm = menuButton(t("combatMenu.confirm"), () => {
       // Compté à la CONFIRMATION et non à l'ouverture de la question : ce qu'on veut savoir est par
