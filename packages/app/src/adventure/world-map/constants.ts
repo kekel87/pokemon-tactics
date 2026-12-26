@@ -187,6 +187,11 @@ export const WORLD_MAP_WALK_FPS = 8;
 /** Appui long du tactile qui ouvre le menu d'actions. */
 export const WORLD_MAP_LONG_PRESS_MS = 500;
 /**
+ * Cœur d'un rond, en pixels CSS : il passe avant l'icône voisine qui déborde dessus (la Tour Chétiflor sous
+ * Mauville), sinon ce lieu ne se toucherait que par son bord.
+ */
+export const WORLD_MAP_PICK_HEART_PX = 6;
+/**
  * Rayon de saisie d'un nœud, en pixels CSS, testé après les icônes et les noms dessinés, avant les
  * sauvages visibles : une étape se vise large sans jamais passer devant eux.
  */
