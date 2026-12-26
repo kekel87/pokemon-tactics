@@ -32,7 +32,30 @@ function choiceOf(isGoingNowhere: boolean) {
   );
 }
 
+/** Suicune ne peut rien contre Munja (Garde Mystik) : ses Restes repaient chaque Clonage. */
+function choiceOfHarmless(isGoingNowhere: boolean) {
+  const { engine, state } = setupMove("substitute", {
+    caster: { definitionId: "suicune", moveIds: ["substitute", "ice-beam"] },
+    foe: { definitionId: "shedinja", abilityId: "wonder-guard", moveIds: ["shadow-sneak"] },
+  });
+  return pickScoredAction(
+    engine.getLegalActions(PlayerId.Player1),
+    state,
+    moveRegistry,
+    engine,
+    { ...HARD_PROFILE, randomWeight: 0 },
+    () => 0,
+    0,
+    isGoingNowhere,
+  );
+}
+
 describe("un combat qui n'avance plus", () => {
+  it("fait renoncer l'IA au Clonage, qui le ferait durer sans fin", () => {
+    expect(choiceOfHarmless(false)).toMatchObject({ moveId: "substitute" });
+    expect(choiceOfHarmless(true)).not.toMatchObject({ moveId: "substitute" });
+  });
+
   it("pousse l'IA à frapper avec Colère, qu'elle juge d'ordinaire trop coûteuse", () => {
     expect(choiceOf(false)).not.toMatchObject({ kind: ActionKind.UseMove });
     expect(choiceOf(true)).toMatchObject({
