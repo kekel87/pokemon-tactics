@@ -12,6 +12,8 @@ export interface StoryCondition {
   /** Nombre de badges de la région. */
   readonly badgeCount?: number;
   readonly keyItem?: string;
+  /** Un objet clé que le joueur ne doit pas avoir encore. */
+  readonly lacks?: string;
   readonly flag?: string;
   /** Plusieurs moments de la trame, dans n'importe quel ordre. */
   readonly flags?: readonly string[];
@@ -263,6 +265,8 @@ export interface RegionStory<Text extends string> {
   readonly otherRivals?: Readonly<Record<string, OtherRival<Text>>>;
   readonly visits: readonly StoryVisit<Text>[];
   readonly shops: RegionShops;
+  /** Le moment où une région sans bicyclette prête une monture terrestre (Alola, Paldea). */
+  readonly mount?: StoryCondition;
   readonly rivalStages: readonly RivalStage<Text>[];
   /** Ce qui ferme l'Arène d'une ville, ou la grande épreuve d'un lieu. */
   readonly gymLocks: Readonly<Record<string, StoryLock<Text>>>;
@@ -365,6 +369,38 @@ export const POKEDEX = "pokedex";
 
 /** L'objet clé qui permet de méga-évoluer, dans toutes les régions (plan 334). */
 export const MEGA_RING = "mega-ring";
+
+/** L'objet clé qui fait rouler Red sur la carte, dans toutes les régions (plan 336). */
+export const BICYCLE = "bicycle";
+
+/** Ce qu'on dit à qui reçoit la Bicyclette. */
+export const BICYCLE_LINES = [
+  { text: "ride.got", obtained: true },
+  { text: "ride.howTo" },
+] as const;
+
+/** Le magasin de vélos d'une ville ; il n'a plus rien à offrir à qui roule déjà. */
+export const bikeShop = <const Text extends string>({
+  id,
+  nodeId,
+  text,
+  needs,
+}: {
+  readonly id: string;
+  readonly nodeId: string;
+  /** Pourquoi le patron la donne. */
+  readonly text: Text;
+  readonly needs?: StoryCondition;
+}) =>
+  ({
+    id,
+    nodeId,
+    label: "menu.bikeShop",
+    ...(needs === undefined ? {} : { needs }),
+    before: [{ text }],
+    gives: { keyItems: [BICYCLE] },
+    after: BICYCLE_LINES,
+  }) as const;
 
 /** Le professeur remet le Pokédex ; à qui l'a déjà, `owned` et pas de jingle. */
 export const pokedexLines = <const Text extends string>(

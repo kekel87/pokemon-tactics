@@ -36,11 +36,12 @@ export function hasKeyItem(save: AdventureSave, item: string): boolean {
 }
 
 /** Tout ce que demande `condition` est-il rempli ? */
-function meets(save: AdventureSave, condition: StoryCondition | undefined): boolean {
+export function meets(save: AdventureSave, condition: StoryCondition | undefined): boolean {
   const {
     badge,
     badgeCount,
     keyItem,
+    lacks,
     flag,
     flags = [],
     rivalFought,
@@ -51,6 +52,7 @@ function meets(save: AdventureSave, condition: StoryCondition | undefined): bool
     (badge === undefined || save.badges.includes(badge)) &&
     (badgeCount === undefined || regionBadgeCount(save) >= badgeCount) &&
     (keyItem === undefined || hasKeyItem(save, keyItem)) &&
+    (lacks === undefined || !hasKeyItem(save, lacks)) &&
     (flag === undefined || hasFlag(save, flag)) &&
     flags.every((each) => hasFlag(save, each)) &&
     (rivalFought === undefined || hasFoughtRival(save, rivalFought)) &&

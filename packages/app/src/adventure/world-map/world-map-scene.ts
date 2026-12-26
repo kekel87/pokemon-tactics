@@ -162,7 +162,12 @@ export class WorldMapScene {
         const node = this.graph.node(this.cursor);
         this.camera.approach(node.x, node.y, deltaSeconds);
       } else {
-        this.camera.approach(this.traveller.x, this.traveller.y - RED_CAMERA_LIFT, deltaSeconds);
+        // À vélo, elle rattrape Red deux fois plus vite : il reste au même endroit de l'écran qu'à pied.
+        this.camera.approach(
+          this.traveller.x,
+          this.traveller.y - RED_CAMERA_LIFT,
+          deltaSeconds * this.traveller.speedFactor,
+        );
       }
     }
   }

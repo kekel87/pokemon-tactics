@@ -16,11 +16,15 @@ import {
 import {
   AdventureRegionId,
   adventureSpecies,
+  BICYCLE,
+  GalarFlag,
   hasPersonality,
   KalosFlag,
+  KantoKeyItem,
   loadData,
   MEGA_RING,
   PERSONALITY_VALUES,
+  SinnohFlag,
 } from "@pokemon-tactic/data";
 import { downloadTextFile } from "../../app/download-file";
 import { readStored, unreadableCopies, writeStored } from "../../app/unreadable-copies";
@@ -75,6 +79,8 @@ export interface RegionPlace {
   lastCenter: string;
   /** Absent d'une partie d'avant les rencontres visibles ou qui commence. */
   wilds?: WildRecord;
+  /** Étapes déjà atteintes : on y roule. Absent d'une partie d'avant le vélo jusqu'à sa prochaine carte ouverte. */
+  visited?: string[] | undefined;
 }
 
 export interface AdventureSave extends RegionPlace {
@@ -103,6 +109,8 @@ export interface AdventureSave extends RegionPlace {
   pendingMoves: PendingMove[];
   /** Les régions déjà commencées et quittées ; absent d'une partie qui n'a jamais voyagé. */
   leftRegions?: Partial<Record<AdventureRegionId, RegionPlace>>;
+  /** À vélo ou sur sa monture (plan 336). */
+  riding?: boolean;
 }
 
 function addSpecies(list: string[], species: string): void {
@@ -312,6 +320,7 @@ export function newAdventureSave(
     seen: [],
     caught: [],
     pendingMoves: [],
+    visited: [home],
   };
 }
 
@@ -324,11 +333,31 @@ const MIGRATIONS: Readonly<
 > = {};
 
 /** Moment de la trame → l'objet clé qu'il donne depuis peu : une partie qui l'a déjà vécu le reçoit en s'ouvrant. */
-const LATE_KEY_ITEMS: Readonly<Record<string, string>> = { [KalosFlag.MegaScene]: MEGA_RING };
+const LATE_KEY_ITEMS: Readonly<Record<string, string>> = {
+  [KalosFlag.MegaScene]: MEGA_RING,
+  [SinnohFlag.EternaBuildingFreed]: BICYCLE,
+  [GalarFlag.Bike]: BICYCLE,
+};
 
-function withLateKeyItems({ flags, keyItems }: AdventureSave): string[] {
-  const late = flags.flatMap((flag) => LATE_KEY_ITEMS[flag] ?? []);
-  return [...keyItems, ...late.filter((item) => !keyItems.includes(item))];
+/**
+ * Ce que gagne un joueur dans la ville du magasin de vélos ou juste après : une partie d'avant le vélo qui l'a déjà
+ * reçoit la Bicyclette sans y revenir.
+ */
+const PAST_BIKE_SHOP: ReadonlySet<string> = new Set([
+  KantoKeyItem.Cut,
+  "plain-badge",
+  "dynamo-badge",
+  "bolt-badge",
+  "cliff-badge",
+]);
+
+/** Les objets clés de la partie, avec ceux que son avancée lui vaut depuis peu. */
+export function withLateKeyItems({ flags, keyItems, badges, visited }: AdventureSave): string[] {
+  const late = new Set(flags.flatMap((flag) => LATE_KEY_ITEMS[flag] ?? []));
+  if (visited === undefined && [...keyItems, ...badges].some((id) => PAST_BIKE_SHOP.has(id))) {
+    late.add(BICYCLE);
+  }
+  return [...keyItems, ...[...late].filter((item) => !keyItems.includes(item))];
 }
 
 export function migrateSave(raw: unknown): AdventureSave {
@@ -349,7 +378,7 @@ export function migrateSave(raw: unknown): AdventureSave {
     version++;
     save.version = version;
   }
-  const defaults = newAdventureSave("");
+  const { visited: _, ...defaults } = newAdventureSave("");
   const merged = { ...defaults, ...(save as Partial<AdventureSave>) } as AdventureSave;
   assertSaveShape(merged);
   // Une partie d'avant la règle peut garder deux fois la même question.
@@ -423,7 +452,10 @@ function assertPlaceShape(place: RegionPlace): void {
   if (typeof place?.position !== "string" || typeof place.lastCenter !== "string") {
     throw new Error("save position is malformed");
   }
-  const { wilds } = place;
+  const { wilds, visited } = place;
+  if (visited !== undefined && !Array.isArray(visited)) {
+    throw new Error("save visited steps are malformed");
+  }
   if (
     wilds !== undefined &&
     (typeof wilds?.wins !== "number" ||

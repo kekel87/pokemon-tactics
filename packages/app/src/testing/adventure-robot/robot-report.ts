@@ -92,6 +92,7 @@ export function newStage(label: string): StageRecord {
 const FLAG_LABELS: Readonly<Record<string, string>> = {
   [Flag.ParcelReceived]: "Colis reçu",
   [Flag.ParcelDelivered]: "Colis livré",
+  [Flag.BikeVoucher]: "Bon pour une Bicyclette",
   [Flag.SafariExplored]: "Parc Safari",
   [Flag.SilphFreed]: "Sylphe SARL",
   [Flag.HallOfFame]: "Ligue Pokémon",

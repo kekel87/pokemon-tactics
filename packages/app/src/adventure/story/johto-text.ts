@@ -29,6 +29,8 @@ export const JOHTO_FR = {
     "{name} ! C'est moi, le Prof. Chen. M. Pokémon est un ami. Et ton Pokédex t'a suivi jusqu'à Johto ? Parfait, continue de le remplir.",
   "johto.mrPokemon.rest":
     "Tes Pokémon se sont reposés pendant que nous parlions. Rapporte vite cet œuf au Prof. Orme !",
+  "johto.ride.shop":
+    "Le patron n'a presque pas de clients. Si tu roules partout avec un de ses vélos, tout le monde connaîtra son magasin !",
   "johto.visit.elmLab": "Labo du Prof. Orme",
   "johto.elm.egg":
     "{name}, quelle histoire ! Un garçon aux cheveux rouges m'a volé un Pokémon… Tu l'as affronté ? Il s'appelle donc Silver. Et cet œuf, c'est la découverte de M. Pokémon ? Je vais l'étudier.",
@@ -229,6 +231,8 @@ export const JOHTO_EN: JohtoTexts = {
     "{name}! It's me, Prof. Oak. Mr. Pokémon is a friend of mine. And you brought your Pokédex all the way to Johto? Perfect, keep filling it.",
   "johto.mrPokemon.rest":
     "Your Pokémon rested while we were talking. Hurry and take that egg back to Prof. Elm!",
+  "johto.ride.shop":
+    "The owner has hardly any customers. If you ride one of his bikes everywhere, everyone will know his shop!",
   "johto.visit.elmLab": "Prof. Elm's Lab",
   "johto.elm.egg":
     "{name}, it's terrible! A red-haired boy stole one of my Pokémon… You battled him? So his name is Silver. And this egg is Mr. Pokémon's discovery? I'll study it.",
@@ -425,6 +429,8 @@ export const JOHTO_ES: JohtoTexts = {
     "¡{name}! Soy yo, el Prof. Oak. El Sr. Pokémon es amigo mío. ¿Y te has traído la Pokédex hasta Johto? Perfecto, sigue completándola.",
   "johto.mrPokemon.rest":
     "Tus Pokémon han descansado mientras hablábamos. ¡Lleva pronto ese huevo al Prof. Elm!",
+  "johto.ride.shop":
+    "El dueño casi no tiene clientes. Si vas a todas partes con una de sus bicis, ¡todo el mundo conocerá su tienda!",
   "johto.visit.elmLab": "Laboratorio del Prof. Elm",
   "johto.elm.egg":
     "¡{name}, qué desastre! Un chico pelirrojo me ha robado un Pokémon… ¿Has luchado contra él? Así que se llama Silver. ¿Y este huevo es el descubrimiento del Sr. Pokémon? Voy a estudiarlo.",

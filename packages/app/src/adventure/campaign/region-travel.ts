@@ -32,16 +32,20 @@ export function travelToRegion(save: AdventureSave, region: AdventureRegionId): 
   const { home } = REGIONS[region].story;
   const {
     region: left,
-    leftRegions: { [region]: there = { position: home, lastCenter: home }, ...others } = {},
+    leftRegions: {
+      [region]: there = { position: home, lastCenter: home, visited: [home] },
+      ...others
+    } = {},
   } = save;
   save.leftRegions = { ...others, [left]: placeOf(save) };
   save.region = region;
   save.position = there.position;
   save.lastCenter = there.lastCenter;
   save.wilds = there.wilds ?? { wins: 0, gone: {} };
+  save.visited = there.visited;
   healTeam(save);
 }
 
-function placeOf({ position, lastCenter, wilds }: RegionPlace): RegionPlace {
-  return { position, lastCenter, ...(wilds === undefined ? {} : { wilds }) };
+function placeOf({ position, lastCenter, wilds, visited }: RegionPlace): RegionPlace {
+  return { position, lastCenter, visited, ...(wilds === undefined ? {} : { wilds }) };
 }

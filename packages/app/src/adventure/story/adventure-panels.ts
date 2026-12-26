@@ -11,6 +11,7 @@ import {
 } from "@pokemon-tactic/core";
 import {
   adventureSpecies,
+  BICYCLE,
   badgesOf,
   getMoveName,
   getPokemonName,
@@ -205,8 +206,10 @@ export class AdventurePanels {
         (entry): entry is [AdventureItemId, number] =>
           isAdventureItemId(entry[0]) && (entry[1] ?? 0) > 0,
       );
-      // Le Pokédex a son entrée au menu : il n'est pas rangé au Sac.
-      const keyItems = save.keyItems.filter((key) => key !== KeyItem.Pokedex && !isMegaStone(key));
+      // Le Pokédex a son entrée au menu, la Bicyclette son bouton sur la carte : ils ne sont pas rangés au Sac.
+      const keyItems = save.keyItems.filter(
+        (key) => key !== KeyItem.Pokedex && key !== BICYCLE && !isMegaStone(key),
+      );
       const megaStones = save.keyItems.filter(isMegaStone);
       if (owned.length === 0 && keyItems.length === 0) {
         nodes.push(this.note(story("panel.empty")));
