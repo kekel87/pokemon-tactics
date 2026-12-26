@@ -15,6 +15,7 @@ import {
   BABYLON_SPRITE_RENDERING_GROUP,
 } from "./babylon-constants.js";
 import { layoutDedicatedMoveEffect } from "./babylon-dedicated-move-effects.js";
+import { createLaidPictures, type LaidPicture } from "./babylon-laid-pictures.js";
 import { type LayoutContext, layoutMoveEffect } from "./babylon-move-effect-layouts.js";
 import { type Particle, particleFrame } from "./babylon-move-effect-particle.js";
 import type { TileHeightLookup } from "./babylon-tile-highlights.js";
@@ -91,11 +92,13 @@ interface RunningEffect {
  * effect is a timeline of particles laid out up front (`layoutMoveEffect`) — so its impact and end
  * are known in advance (the workshop's sequence shows them) — and advanced by the combat clock,
  * which gives speed, pause and scrub for free. Drawn in the sprite group so the terrain in front
- * still hides them.
+ * still hides them. What lies on the ground is cut on the tiles instead (`createLaidPictures`), at
+ * `groundHeightAt`: the terrain itself, whatever stands on it.
  */
 export function createMoveEffects(
   scene: Scene,
   heightAt: TileHeightLookup,
+  groundHeightAt: TileHeightLookup,
   mapWidth: number,
   mapHeight: number,
 ): MoveEffects {
@@ -114,6 +117,15 @@ export function createMoveEffects(
   manager.renderingGroupId = BABYLON_SPRITE_RENDERING_GROUP;
   manager.disableDepthWrite = true;
   manager.isPickable = false;
+  const laidPictures = createLaidPictures(
+    scene,
+    manager.texture,
+    Array.from({ length: mapWidth * mapHeight }, (_, index) => {
+      const x = index % mapWidth;
+      const y = Math.floor(index / mapWidth);
+      return tileTopCenter(x, y, groundHeightAt(x, y), mapWidth, mapHeight);
+    }),
+  );
   let running: RunningEffect[] = [];
   /** Hidden sprites waiting for their next particle (disposing one walks the manager's list). */
   const idleSprites: Sprite[] = [];
@@ -235,6 +247,22 @@ export function createMoveEffects(
     }
   };
 
+  const layPicture = (item: Particle, ageMs: number): LaidPicture => {
+    const strip = MOVE_EFFECT_STRIPS[item.strip];
+    const scale = item.scale + ((item.scaleTo ?? item.scale) - item.scale) * (ageMs / item.lifeMs);
+    return {
+      center: item.to,
+      half: (strip.frameWidth / BABYLON_SPRITE_PIXELS_PER_UNIT / 2) * scale,
+      tint: item.tint,
+      cell: {
+        u: (strip.x + particleFrame(item, ageMs) * strip.frameWidth) / MOVE_EFFECT_SHEET_WIDTH,
+        v: strip.y / MOVE_EFFECT_SHEET_HEIGHT,
+        width: strip.frameWidth / MOVE_EFFECT_SHEET_WIDTH,
+        height: strip.frameHeight / MOVE_EFFECT_SHEET_HEIGHT,
+      },
+    };
+  };
+
   const settle = (effect: RunningEffect): void => {
     for (const item of effect.particles) {
       releaseSprite(item);
@@ -248,6 +276,7 @@ export function createMoveEffects(
       settle(effect);
     }
     running = [];
+    laidPictures.show([]);
   };
 
   return {
@@ -285,12 +314,15 @@ export function createMoveEffects(
       }
       refreshCamera();
       let kept = 0;
+      const laid: LaidPicture[] = [];
       for (const effect of running) {
         effect.elapsedMs += combatDeltaMs;
         for (const item of effect.particles) {
           const ageMs = effect.elapsedMs - item.startMs;
           if (ageMs >= item.lifeMs) {
             releaseSprite(item);
+          } else if (ageMs >= 0 && item.laid) {
+            laid.push(layPicture(item, ageMs));
           } else if (ageMs >= 0) {
             placeParticle(item, ageMs);
           }
@@ -305,10 +337,12 @@ export function createMoveEffects(
         }
       }
       running.length = kept;
+      laidPictures.show(laid);
     },
     clear,
     dispose: () => {
       clear();
+      laidPictures.dispose();
       manager.dispose();
     },
   };
