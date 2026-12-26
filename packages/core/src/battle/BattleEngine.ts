@@ -872,10 +872,8 @@ export class BattleEngine {
         },
       );
     // Sabotage strikes harder on an item it can take: not seen yet, it may be one or not.
-    const isItemGuessed =
-      move.knockOffBoost === true &&
-      this.foeGuessedAt === defender.id &&
-      defender.revealedItem !== true;
+    const isItemUnseen = this.foeGuessedAt === defender.id && defender.revealedItem !== true;
+    const isItemGuessed = move.knockOffBoost === true && isItemUnseen;
     const estimateHit = (power: number, target: PokemonInstance, share = 1): DamageEstimate => {
       const estimate = isItemGuessed
         ? {
@@ -957,13 +955,17 @@ export class BattleEngine {
     }
     // Armurouillée, Endurance, once seen: each hit finds another Defense than the one before.
     const takers: PokemonInstance[] = [exposed];
+    // A shell makes the first hit neutral: the berry kept for a super effective one waits for the next.
+    const isBerrySpared =
+      shell !== null && !isItemUnseen && defenderItem?.softensHit?.(move.type, false) === false;
     let statStages = defender.statStages;
-    for (const _hit of powers.best.slice(1)) {
+    for (const laterHit of powers.best.slice(1).keys()) {
       if (this.isAbilitySeenBy(attacker, defender)) {
         const reaction = this.reactionOnCopies(striker, { ...wounded, statStages }, move);
         statStages = reaction?.victim.statStages ?? statStages;
       }
-      takers.push({ ...wounded, statStages });
+      const heldItemId = isBerrySpared && laterHit === 0 ? defender.heldItemId : wounded.heldItemId;
+      takers.push({ ...wounded, heldItemId, statStages });
     }
     const total = (hits: readonly number[], bound: "min" | "max") => {
       let cloneLeft = cloneHp ?? 0;
