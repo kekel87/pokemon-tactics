@@ -26,6 +26,7 @@ export interface ShowdownImportWarning {
     | "ev-total-exceeded"
     | "ev-stat-exceeded"
     | "unknown-line";
+  /** The offending text or value as pasted, raw: the screen words the sentence and must escape it. */
   detail: string;
 }
 
@@ -142,7 +143,7 @@ function parseSlot(
     warnings.push({
       slotIndex,
       kind: "unknown-pokemon",
-      detail: `Unknown species: "${speciesRaw}"`,
+      detail: speciesRaw,
     });
     return null;
   }
@@ -159,7 +160,7 @@ function parseSlot(
       warnings.push({
         slotIndex,
         kind: "unknown-item",
-        detail: `Unknown item: "${itemRaw}"`,
+        detail: itemRaw,
       });
     } else {
       heldItemId = itemId;
@@ -177,7 +178,7 @@ function parseSlot(
         warnings.push({
           slotIndex,
           kind: "unknown-ability",
-          detail: `Unknown ability: "${raw}"`,
+          detail: raw,
         });
       } else {
         ability = abilityId;
@@ -205,7 +206,7 @@ function parseSlot(
         warnings.push({
           slotIndex,
           kind: "unknown-nature",
-          detail: `Unknown nature: "${raw}"`,
+          detail: raw,
         });
       } else {
         nature = natureValue;
@@ -220,7 +221,7 @@ function parseSlot(
         warnings.push({
           slotIndex,
           kind: "unknown-move",
-          detail: `Unknown move: "${moveRaw}"`,
+          detail: moveRaw,
         });
       } else {
         moveIds.push(moveId);
@@ -231,7 +232,7 @@ function parseSlot(
     warnings.push({
       slotIndex,
       kind: "unknown-line",
-      detail: `Ignored line: "${line}"`,
+      detail: line,
     });
   }
 
@@ -256,14 +257,14 @@ function parseSlot(
     warnings.push({
       slotIndex,
       kind: "ev-stat-exceeded",
-      detail: `EV ${overStat} > 252 (clamped)`,
+      detail: overStat,
     });
   }
   if (evTotal > 510) {
     warnings.push({
       slotIndex,
       kind: "ev-total-exceeded",
-      detail: `EV total ${evTotal} > 510 (clamped)`,
+      detail: String(evTotal),
     });
   }
 
