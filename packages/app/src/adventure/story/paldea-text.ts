@@ -216,7 +216,8 @@ export const PALDEA_FR = {
     "Cassiopée t'a donné rendez-vous ici, je le sais. J'ai mené mon enquête, moi aussi. Avant de juger ces élèves, je veux comprendre pourquoi tu te bats.",
   "paldea.clavell.won":
     "Je vois. Tu as écouté ces élèves mieux que nous. Quelqu'un d'autre t'attend, dans l'ombre.",
-  "paldea.clavell.lost": "Prends le temps de souffler. Je reste ici, la nuit est encore longue.",
+  "paldea.clavell.lost":
+    "Prends le temps de souffler. J'en ai vu assez. Quelqu'un d'autre t'attend, dans l'ombre.",
   "leader.paldea-penny.intro":
     "Cassiopée… c'est moi. La Team Star, c'était mon idée. Je veux protéger les autres du renvoi. Alors bats-moi, qu'on en finisse.",
   "leader.paldea-penny.won":
@@ -540,7 +541,7 @@ export const PALDEA_EN = {
   "paldea.clavell.won":
     "I see. You listened to these students better than we did. Someone else is waiting for you in the shadows.",
   "paldea.clavell.lost":
-    "Take time to catch your breath. I'll stay here, the night is still young.",
+    "Take time to catch your breath. I've seen enough. Someone else is waiting for you in the shadows.",
   "leader.paldea-penny.intro":
     "I'm… Cassiopeia. Team Star was my idea. I want to keep the others from being expelled. So beat me, and let's end this.",
   "leader.paldea-penny.won": "It's over, then. They were the most precious thing I had, you know.",
@@ -862,7 +863,8 @@ export const PALDEA_ES = {
     "Casiopea te ha citado aquí, lo sé. Yo también he investigado. Antes de juzgar a estos estudiantes, quiero entender por qué luchas.",
   "paldea.clavell.won":
     "Ya veo. Has escuchado a estos estudiantes mejor que nosotros. Alguien más te espera en la sombra.",
-  "paldea.clavell.lost": "Tómate un respiro. Me quedo aquí, la noche aún es larga.",
+  "paldea.clavell.lost":
+    "Tómate un respiro. Ya he visto bastante. Alguien más te espera en la sombra.",
   "leader.paldea-penny.intro":
     "Casiopea… soy yo. El Team Star fue idea mía. Quiero evitar que expulsen a los demás. Así que vénceme y acabemos con esto.",
   "leader.paldea-penny.won": "Entonces se acabó. Eran lo más valioso que tenía, ¿sabes?",
