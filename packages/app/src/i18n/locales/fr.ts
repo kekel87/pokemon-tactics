@@ -1183,6 +1183,7 @@ const fr: Translations = {
   "move.charging.solar-beam": "Rayonne !",
   "sandbox.weather": "Météo",
   "sandbox.map": "Carte",
+  "sandbox.gameMaps": "— Cartes de jeu —",
   "sandbox.rng": "Hasard",
   "sandbox.rng.random": "Aléatoire",
   "sandbox.rng.deterministic": "Déterministe",

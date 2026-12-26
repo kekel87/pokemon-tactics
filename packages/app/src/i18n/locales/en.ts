@@ -1170,6 +1170,7 @@ const en: Translations = {
   "move.charging.solar-beam": "Glows!",
   "sandbox.weather": "Weather",
   "sandbox.map": "Map",
+  "sandbox.gameMaps": "— Game maps —",
   "sandbox.rng": "Randomness",
   "sandbox.rng.random": "Random",
   "sandbox.rng.deterministic": "Deterministic",
