@@ -15,7 +15,7 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import type { SemiInvulnerableState } from "../types/semi-invulnerable-state";
 import { manhattanDistance } from "../utils/manhattan-distance";
-import { knownAbilityId, knownHeldItemId } from "./hidden-info";
+import { knownAbilityId, knownHeldItemId, withFoesAsKnown } from "./hidden-info";
 import { getMoveMaxReach } from "./move-reach";
 import type { DamageReading } from "./naive-damage";
 
@@ -171,12 +171,20 @@ export function bestEnemyDamageAgainst(
   enemy: PokemonInstance,
   self: PokemonInstance,
   engine: BattleEngine,
-  bound: "max" | "likely" = "max",
+  capabilities: AiCapabilities,
 ): number {
-  return threatOf(enemy, self, engine, bound).dealt;
+  return withFoesAsKnown(
+    self,
+    engine,
+    capabilities,
+    () => threatOf(enemy, self, engine, "max").dealt,
+  );
 }
 
-/** Les meilleurs dégâts de `enemy` : en tout, sur le Clone de `self`, et sur `self` derrière lui. */
+/**
+ * Les meilleurs dégâts de `enemy` : en tout, sur le Clone de `self`, et sur `self` derrière lui. Lit le
+ * plateau tel quel : l'appelant y cache d'abord ce que son palier ignore (`withFoesAsKnown`).
+ */
 function threatOf(
   enemy: PokemonInstance,
   self: PokemonInstance,
@@ -206,11 +214,14 @@ export function worstBlowAgainst(
   enemies: readonly PokemonInstance[],
   self: PokemonInstance,
   engine: BattleEngine,
+  capabilities: AiCapabilities,
   bound: "max" | "likely",
 ): number {
-  const threats = enemies
-    .filter(({ currentHp }) => currentHp > 0)
-    .map((enemy) => threatOf(enemy, self, engine, bound));
+  const threats = withFoesAsKnown(self, engine, capabilities, () =>
+    enemies
+      .filter(({ currentHp }) => currentHp > 0)
+      .map((enemy) => threatOf(enemy, self, engine, bound)),
+  );
   const wear = threats.reduce((total, { onClone }) => total + onClone, 0);
   return Math.max(
     0,
@@ -228,20 +239,23 @@ export function highestThreatEnemy(
   enemies: readonly PokemonInstance[],
   self: PokemonInstance,
   engine: BattleEngine,
+  capabilities: AiCapabilities,
 ): PokemonInstance | null {
-  let best: PokemonInstance | null = null;
-  let bestDamage = -1;
-  for (const enemy of enemies) {
-    if (enemy.currentHp <= 0) {
-      continue;
+  return withFoesAsKnown(self, engine, capabilities, () => {
+    let best: PokemonInstance | null = null;
+    let bestDamage = -1;
+    for (const enemy of enemies) {
+      if (enemy.currentHp <= 0) {
+        continue;
+      }
+      const damage = threatOf(enemy, self, engine, "likely").dealt;
+      if (damage > bestDamage) {
+        bestDamage = damage;
+        best = enemy;
+      }
     }
-    const damage = bestEnemyDamageAgainst(enemy, self, engine, "likely");
-    if (damage > bestDamage) {
-      bestDamage = damage;
-      best = enemy;
-    }
-  }
-  return best;
+    return best;
+  });
 }
 
 /** Un ennemi vivant peut-il nous mettre KO d'un de ses moves ? O(N×M). */
@@ -249,8 +263,9 @@ export function wouldKoUs(
   enemies: readonly PokemonInstance[],
   self: PokemonInstance,
   engine: BattleEngine,
+  capabilities: AiCapabilities,
 ): boolean {
-  return worstBlowAgainst(enemies, self, engine, "max") >= self.currentHp;
+  return worstBlowAgainst(enemies, self, engine, capabilities, "max") >= self.currentHp;
 }
 
 /** Cible « en forme » : PV ratio ≥ `ratio` (défaut 0.7). */
@@ -449,27 +464,27 @@ export function bestGroundThreatFraction(
   self: PokemonInstance,
   engine: BattleEngine,
   moveRegistry: Map<string, MoveDefinition>,
+  capabilities: AiCapabilities,
 ): number {
-  let best = 0;
-  for (const enemy of enemies) {
-    if (enemy.currentHp <= 0) {
-      continue;
-    }
-    for (const moveId of effectiveMoveIds(enemy)) {
-      const move = moveRegistry.get(moveId);
-      if (!move || move.type !== PokemonType.Ground || getEffectivePowerFloor(move) === 0) {
+  return withFoesAsKnown(self, engine, capabilities, () => {
+    let best = 0;
+    for (const enemy of enemies) {
+      if (enemy.currentHp <= 0) {
         continue;
       }
-      const estimate = engine.estimateDamage(enemy.id, moveId, self.id);
-      if (estimate) {
-        const fraction = estimate.max / self.maxHp;
-        if (fraction > best) {
-          best = fraction;
+      for (const moveId of effectiveMoveIds(enemy)) {
+        const move = moveRegistry.get(moveId);
+        if (!move || move.type !== PokemonType.Ground || getEffectivePowerFloor(move) === 0) {
+          continue;
+        }
+        const estimate = engine.estimateDamage(enemy.id, moveId, self.id);
+        if (estimate) {
+          best = Math.max(best, estimate.max / self.maxHp);
         }
       }
     }
-  }
-  return best;
+    return best;
+  });
 }
 
 /**
