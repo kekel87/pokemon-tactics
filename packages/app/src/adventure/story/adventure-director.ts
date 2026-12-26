@@ -540,7 +540,8 @@ export class AdventureDirector {
   private fightCharacter(character: MapCharacter): Promise<void> {
     if (character.kind === "legend") {
       const { node, foe } = character;
-      return this.fightIfAble({ kind: "wild", nodeId: node, foes: [foe], roaming: true });
+      const foes = [risenFoe(requireAdventure(), foe)];
+      return this.fightIfAble({ kind: "wild", nodeId: node, foes, roaming: true });
     }
     const { node, trainers, level } = character;
     const [group = []] = trainerGroups(requireAdventure(), trainers);
