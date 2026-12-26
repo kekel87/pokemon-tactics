@@ -40,6 +40,8 @@ export interface Pairing {
   mapId: string;
   seed: number;
   teams: readonly [readonly Card[], readonly Card[]];
+  /** See `Trial.insistsOn`: the first team's Pokémon that plays it. */
+  insistence?: { pokemonId: string; moveId: string };
 }
 
 /** One thing to try on one Pokémon: the same teams are played with and without it. */
@@ -47,6 +49,11 @@ export interface Trial {
   id: string;
   buildId: string;
   change: Partial<Pick<TeamSlot, "ability" | "heldItemId" | "moveIds">>;
+  /**
+   * Status move the AI must play as soon as it reaches a foe without any major status: tells a move the
+   * AI misjudges from one that is seldom worth its turn.
+   */
+  insistsOn?: string;
 }
 
 const { validator } = getTeamBuilderRegistry();
@@ -202,8 +209,11 @@ export function dealTrial(trial: Trial, round: number): Pairing[] {
   if (build === undefined) {
     throw new Error(`Unknown build: ${trial.buildId}`);
   }
-  const plain: Card = { slot: slotFromOpSet(build, undefined, random), buildId: build.id };
-  const changed: Card = { ...plain, slot: { ...plain.slot, ...trial.change } };
+  const builtSlot = slotFromOpSet(build, undefined, random);
+  const changed: Card = { slot: { ...builtSlot, ...trial.change }, buildId: build.id };
+  // An insistence compares two ways to play the same build.
+  const plain: Card =
+    trial.insistsOn === undefined ? { slot: builtSlot, buildId: build.id } : changed;
   const seed = Math.floor(random() * 0x7fffffff);
   // Nobody else holds either item, so both teams differ by that one card only.
   const mates = dealTeams(random)
@@ -228,6 +238,9 @@ export function dealTrial(trial: Trial, round: number): Pairing[] {
       mapId: mapOf(round),
       seed,
       teams: [mine, foes] as const,
+      ...(index === 0 || trial.insistsOn === undefined
+        ? {}
+        : { insistence: { pokemonId: card.slot.pokemonId, moveId: trial.insistsOn } }),
     };
   });
 }

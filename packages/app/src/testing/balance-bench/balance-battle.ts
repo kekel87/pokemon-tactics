@@ -303,6 +303,39 @@ export function playBattle(
     }
   };
 
+  const { insistence } = pairing;
+  if (insistence !== undefined) {
+    const holderId = `p${firstTeam + 1}-${insistence.pokemonId}`;
+    const legalActions = engine.getLegalActions.bind(engine);
+    // The scorer asks for the legal actions too: it must get them all.
+    let isScoring = false;
+    engine.getLegalActions = (playerId) => {
+      const legal = legalActions(playerId);
+      const state = engine.getGameState(playerId);
+      const { activePokemonId, pokemon } = state;
+      if (isScoring || activePokemonId !== holderId) {
+        return legal;
+      }
+      isScoring = true;
+      const healthyFoes = [...pokemon.values()].filter(
+        (mon) => mon.playerId !== playerId && mon.currentHp > 0 && mon.statusEffects.length === 0,
+      );
+      const wanted = legal.filter(
+        (action) =>
+          action.kind === ActionKind.UseMove &&
+          action.moveId === insistence.moveId &&
+          engine
+            .tilesHitBy(holderId, action.moveId, action.targetPosition)
+            .some((tile) =>
+              healthyFoes.some(({ position }) => position.x === tile.x && position.y === tile.y),
+            ) &&
+          scoreAction(action, state, moveDefinitions, engine, profile) > 0,
+      );
+      isScoring = false;
+      return wanted.length > 0 ? wanted : legal;
+    };
+  }
+
   const offered = new Set<string>();
   const liked = new Set<string>();
   const submit = engine.submitAction.bind(engine);
