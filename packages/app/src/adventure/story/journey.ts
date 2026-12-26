@@ -18,6 +18,9 @@ export function arriveAt(
 ): StoryEvent | null {
   const save = updateAdventure((draft) => {
     draft.position = node;
+    if (draft.visited?.includes(node) === false) {
+      draft.visited.push(node);
+    }
     if (next !== null) {
       recordCrossing(draft);
     }

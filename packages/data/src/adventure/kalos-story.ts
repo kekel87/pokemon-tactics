@@ -3,6 +3,7 @@ import { kalosStoneVisits } from "./kalos-mega-stones";
 import {
   BADGE_COUNT_FOR_LEAGUE,
   badgeStep,
+  bikeShop,
   flagStep,
   keyStep,
   leagueSite,
@@ -324,6 +325,11 @@ export const KALOS_STORY = {
       megaScene: KalosFlag.MegaScene,
       frostCavernFreed: KalosFlag.FrostCavernFreed,
       champion: KalosFlag.HallOfFame,
+    }),
+    bikeShop({
+      id: "kalos-bicycle",
+      nodeId: "cyllage-city",
+      text: "kalos.ride.shop",
     }),
   ],
   shops: {

@@ -171,6 +171,9 @@ export const UNOVA_FR = {
     "Le pont mobile est levé. Inezia, la championne de Méanville, le fait baisser pour ceux qui ont le Badge Volt.",
   "unova.cheren.route5":
     "Quatre badges chacun. Voyons qui est le plus fort, {name} ! Pourquoi devenir fort ? Pour battre le Maître, bien sûr.",
+  "unova.visit.dayCare": "Voir le vieil homme de la Pension",
+  "unova.ride.dayCare":
+    "Le vieil homme de la Pension te remercie de l'avoir sauvé de la Team Plasma.",
   "unova.visit.clay": "Parler à Bardane",
   "unova.clay.welcome":
     "C'est toi qu'Inezia m'envoie ? Je suis Bardane, le patron du coin. J'ai fait baisser le pont, et la Team Plasma en a profité pour filer en ville !",
@@ -466,6 +469,8 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "The drawbridge is up. Elesa, the Nimbasa Gym Leader, has it lowered for those who have the Bolt Badge.",
   "unova.cheren.route5":
     "Four Badges each. Let's see who's stronger, {name}! Why get strong? To beat the Champion, of course.",
+  "unova.visit.dayCare": "See the Day-Care Man",
+  "unova.ride.dayCare": "The Day-Care Man thanks you for saving him from Team Plasma.",
   "unova.visit.clay": "Talk to Clay",
   "unova.clay.welcome":
     "You the one Elesa sent? I'm Clay, the boss around here. I had the bridge lowered, and Team Plasma used it to slip into town!",
@@ -757,6 +762,9 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
     "El puente levadizo está alzado. Camila, la líder de Ciudad Mayólica, manda bajarlo para quien tiene la Medalla Voltio.",
   "unova.cheren.route5":
     "Cuatro medallas cada uno. ¡Veamos quién es más fuerte, {name}! ¿Para qué ser fuerte? Para vencer al Campeón, claro.",
+  "unova.visit.dayCare": "Ver al anciano de la Guardería",
+  "unova.ride.dayCare":
+    "El anciano de la Guardería te da las gracias por salvarlo del Equipo Plasma.",
   "unova.visit.clay": "Hablar con Yakón",
   "unova.clay.welcome":
     "¿Tú eres quien me manda Camila? Soy Yakón, el que manda aquí. Hice bajar el puente ¡y el Equipo Plasma aprovechó para colarse!",

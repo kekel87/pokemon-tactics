@@ -1,6 +1,7 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   BADGE_COUNT_FOR_LEAGUE,
+  BICYCLE,
   badgeStep,
   flagStep,
   legendFlag,
@@ -231,8 +232,8 @@ export const GALAR_STORY = {
       label: "galar.visit.bike",
       busy: "galar.bike.busy",
       before: [{ text: "galar.bike.thanks" }],
-      gives: { flag: GalarFlag.Bike },
-      after: [{ text: "galar.bike.got", obtained: true }],
+      gives: { keyItems: [BICYCLE], flag: GalarFlag.Bike },
+      after: [{ text: "galar.bike.got", obtained: true }, { text: "ride.howTo" }],
     },
     {
       id: "galar-rose",

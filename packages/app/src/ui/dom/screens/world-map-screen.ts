@@ -15,6 +15,12 @@ import { AdventureDirector } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
 import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../../adventure/story/journey";
 import { regionOf } from "../../../adventure/story/regions";
+import {
+  rideActionLabel,
+  ridesBetween,
+  settleVisited,
+  toggleRide,
+} from "../../../adventure/story/ride";
 import { story } from "../../../adventure/story/story-text";
 import {
   departureEvent,
@@ -183,7 +189,17 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           exportSave: () => exportAdventureSave(requireAdventure()),
           evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
         });
-      hud.append(hudButton(story("menu.main"), openMainMenu), zoomBadge);
+      const rideButton = hudButton("", () => toggleRide(requireAdventure()));
+      rideButton.dataset.testid = "world-map-ride";
+      const refreshRide = (save = requireAdventure()): void => {
+        const label = rideActionLabel(save);
+        rideButton.hidden = label === null;
+        rideButton.textContent = label === null ? "" : story(label);
+        legend.toggleAttribute("data-ride", label !== null);
+      };
+      refreshRide();
+      cleanups.push(onAdventureChanged(refreshRide));
+      hud.append(rideButton, hudButton(story("menu.main"), openMainMenu), zoomBadge);
       if (params !== undefined && "loadFailure" in params) {
         director.resumeAfterLoadFailure(t(LOAD_FAILURE_KEYS[params.loadFailure]), goBack);
       } else if (params !== undefined) {
@@ -242,6 +258,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         current.sightings = wildSightings(save).filter(({ node }) => !current.locked.has(node));
       };
       refreshLocks();
+      settleVisited(
+        map.nodes.map(({ id }) => id),
+        current.locked,
+      );
+      current.traveller.rides = (from, to) => ridesBetween(requireAdventure(), from, to);
       cleanups.push(onAdventureChanged(refreshLocks));
       current.isPassageOpen = (from, to) => lockBetween(requireAdventure(), from, to) === null;
       current.lockedGuard = (target) => {
@@ -408,6 +429,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         busy: () => entering || director.busy,
         openMainMenu,
         openPlaceActions: openActionsAtCursor,
+        toggleRide: () => toggleRide(requireAdventure()),
       });
       const system = getInputSystem();
       if (system) {

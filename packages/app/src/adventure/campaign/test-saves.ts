@@ -24,6 +24,7 @@ import {
   createOwnedPokemon,
   isPlayableMove,
   newAdventureSave,
+  withLateKeyItems,
 } from "./adventure-save";
 
 /**
@@ -3086,5 +3087,8 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
   save.position = checkpoint.position;
   save.lastCenter = checkpoint.lastCenter;
   save.money = checkpoint.money;
+  // Sans étapes notées, comme une partie d'avant le vélo : la carte compte la zone ouverte comme parcourue.
+  save.visited = undefined;
+  save.keyItems = withLateKeyItems(save);
   return save;
 }

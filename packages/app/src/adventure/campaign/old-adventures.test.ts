@@ -1,3 +1,4 @@
+import { BICYCLE } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStorageStub, type LocalStorageStub } from "../../testing/local-storage-stub";
 import johtoGame from "../../testing/old-saves/adventure-aventure-johto.json";
@@ -25,7 +26,8 @@ describe("adventures saved by older versions", () => {
     stub.entries.set(STORAGE_KEY, JSON.stringify(game));
 
     const loaded = loadAdventureSave();
-    expect(loaded).toMatchObject(game);
+    // Toutes deux ont passé la ville du magasin de vélos avant que la Bicyclette existe.
+    expect(loaded).toMatchObject({ ...game, keyItems: [...game.keyItems, BICYCLE] });
     if (loaded !== null) {
       writeAdventureSave(loaded);
     }

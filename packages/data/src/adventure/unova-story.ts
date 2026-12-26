@@ -1,5 +1,7 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
+  BICYCLE,
+  BICYCLE_LINES,
   badgeStep,
   flagStep,
   leagueSite,
@@ -313,6 +315,15 @@ export const UNOVA_STORY = {
       before: [{ by: JUNIPER, text: "unova.juniper.masterBall" }],
       gives: { flag: UnovaFlag.MasterBall, items: { "master-ball": 1 } },
       after: [{ text: "unova.masterBall.got", obtained: true }],
+    },
+    {
+      id: "unova-bicycle",
+      nodeId: "nimbasa-city",
+      label: "unova.visit.dayCare",
+      needs: { flag: UnovaFlag.NimbasaFreed },
+      before: [{ text: "unova.ride.dayCare" }],
+      gives: { keyItems: [BICYCLE] },
+      after: BICYCLE_LINES,
     },
   ],
   shops: {

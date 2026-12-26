@@ -58,6 +58,8 @@ export const KALOS_FR = {
   "kalos.az.won":
     "C'est donc cela, être dresseur… Merci. Trois mille ans que je n'avais pas senti cela.",
   "kalos.az.lost": "Tu te bats le cœur léger. Je comprends, maintenant.",
+  "kalos.ride.shop":
+    "Ici, tout le monde roule. Le patron tient à ce que tu aies ton vélo, toi aussi.",
   "kalos.visit.friends": "Retrouver les amis",
   "kalos.trevor.pokedex":
     "Le Professeur te confie aussi ceci. Chaque Pokémon que tu croises s'y inscrit… J'espère remplir le mien.",
@@ -353,6 +355,8 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "kalos.az.won":
     "So this is what it is to be a Trainer… Thank you. I hadn't felt this in three thousand years.",
   "kalos.az.lost": "You battle with a light heart. I understand now.",
+  "kalos.ride.shop":
+    "Everyone rides here. The owner insists that you have a bike of your own, too.",
   "kalos.visit.friends": "Meet your friends",
   "kalos.trevor.pokedex":
     "The Professor entrusts you with this too. Every Pokémon you meet gets recorded… I hope to fill mine.",
@@ -642,6 +646,8 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.korrina.lost": "¡Vamos sobre ruedas! Vuelve a retarnos cuando quieras.",
   "kalos.az.won": "Así que esto es ser Entrenador… Gracias. Hacía tres mil años que no lo sentía.",
   "kalos.az.lost": "Combates con el corazón ligero. Ahora lo entiendo.",
+  "kalos.ride.shop":
+    "Aquí todo el mundo va en bici. El dueño insiste en que tú también tengas la tuya.",
   "kalos.visit.friends": "Reunirte con los amigos",
   "kalos.trevor.pokedex":
     "El Profesor también te confía esto. Cada Pokémon que veas queda anotado… Espero completar la mía.",

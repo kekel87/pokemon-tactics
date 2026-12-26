@@ -2,6 +2,7 @@ import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   BADGE_COUNT_FOR_LEAGUE,
   badgeStep,
+  bikeShop,
   flagStep,
   leagueSite,
   legendFlag,
@@ -162,6 +163,11 @@ export const JOHTO_STORY = {
         { by: ELM, text: "johto.elm.gyms" },
       ],
     },
+    bikeShop({
+      id: "johto-bicycle",
+      nodeId: "goldenrod-city",
+      text: "johto.ride.shop",
+    }),
   ],
   // Le Centre Commercial de Doublonville tient lieu de celui de Céladopole ; la suite après le Repaire Rocket.
   shops: {

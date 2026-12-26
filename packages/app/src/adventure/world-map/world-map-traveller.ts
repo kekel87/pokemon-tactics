@@ -1,5 +1,6 @@
 import {
   TRAVEL_SPEED,
+  travelSpeedFactor,
   WorldMapEdgeKind,
   type WorldMapGraph,
   type WorldMapPoint,
@@ -53,6 +54,8 @@ export class WorldMapTraveller {
    * passage fermé par la trame). `next` est le nœud suivant du trajet, `null` à l'arrivée.
    */
   arrivalGuard: ((node: string, next: string | null) => boolean) | null = null;
+  /** Red roule-t-il de cette étape à la suivante ? */
+  rides: (from: string, to: string) => boolean = () => false;
 
   constructor(
     private readonly graph: WorldMapGraph,
@@ -93,6 +96,13 @@ export class WorldMapTraveller {
     return this.segment !== null;
   }
 
+  /** Combien de fois plus vite qu'à pied Red avance : ses pas et la caméra suivent. */
+  get speedFactor(): number {
+    return this.segment === null
+      ? 1
+      : travelSpeedFactor(this.segment.edge.kind, this.rides(this.node, this.segment.to));
+  }
+
   /** Le nœud où le trajet en cours s'arrête, `null` à l'arrêt. */
   get destination(): string | null {
     return (this.queue.at(-1) ?? this.segment)?.to ?? null;
@@ -124,8 +134,9 @@ export class WorldMapTraveller {
     if (!segment) {
       return false;
     }
-    this.progress += TRAVEL_SPEED[segment.edge.kind] * deltaSeconds;
-    this.walkTime += deltaSeconds;
+    const strideSeconds = deltaSeconds * this.speedFactor;
+    this.progress += TRAVEL_SPEED[segment.edge.kind] * strideSeconds;
+    this.walkTime += strideSeconds;
     if (this.progress >= segment.edge.length) {
       const arrived = this.graph.node(segment.to);
       this.node = segment.to;
