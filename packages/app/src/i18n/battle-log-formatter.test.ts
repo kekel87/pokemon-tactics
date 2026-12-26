@@ -535,6 +535,21 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
     });
   });
 
+  describe("TailwindSet", () => {
+    it.each([
+      [Direction.North, "vers le Nord"],
+      [Direction.East, "vers l'Est"],
+      [Direction.South, "vers le Sud"],
+      [Direction.West, "vers l'Ouest"],
+    ])("élide l'article devant %s", (direction, expected) => {
+      const { message } = formatBattleEvent(
+        { type: BattleEventType.TailwindSet, casterId: "pika", direction, turns: 5 },
+        frContext,
+      ) as BattleLogEntry;
+      expect(message).toBe(`Pikachu lève le Vent Arrière ${expected} (5 tours)`);
+    });
+  });
+
   describe("ignored events", () => {
     it("returns null for TurnEnded", () => {
       expect(
