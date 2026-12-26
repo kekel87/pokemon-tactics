@@ -310,6 +310,8 @@ export interface AbilityHandler {
   copiesFoeStatRises?: boolean;
   /** Speed (CT) multiplier applied while the holder carries a major status (Pied Véloce). */
   statusSpeedBoost?: { multiplier: number };
+  /** Vaccin, Insomnia…: statuses its `onAuraCheck` cures as soon as the holder carries them. */
+  shedsStatuses?: readonly StatusType[];
   suppressesWeatherEffects?: boolean;
   /** Envelocape, Voile Sable, Baigne Sable, Force Sable: the sandstorm does not hurt the holder. */
   immuneToWeatherDamage?: boolean;

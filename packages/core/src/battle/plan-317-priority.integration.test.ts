@@ -213,7 +213,10 @@ describe("Force Fongique (mycelium-might)", () => {
   });
 
   it("sees through the ability of the target with a status move", () => {
-    const spored = playMove("spore", { caster: { abilityId }, foe: { abilityId: "insomnia" } });
+    const spored = playMove("spore", {
+      caster: { abilityId },
+      foe: { abilityId: "purifying-salt" },
+    });
     const growled = playMove("growl", { caster: { abilityId }, foe: { abilityId: "clear-body" } });
 
     expect(spored.foe.statusEffects.map(({ type }) => type)).toEqual([StatusType.Asleep]);
@@ -223,7 +226,7 @@ describe("Force Fongique (mycelium-might)", () => {
   it("leaves Garde-Talent and damaging moves alone", () => {
     const shielded = playMove("spore", {
       caster: { abilityId },
-      foe: { abilityId: "insomnia", heldItemId: HeldItemId.AbilityShield },
+      foe: { abilityId: "purifying-salt", heldItemId: HeldItemId.AbilityShield },
     });
     expect(shielded.foe.statusEffects).toEqual([]);
     expect(
@@ -237,7 +240,7 @@ describe("Force Fongique (mycelium-might)", () => {
   it("is known to the dry runs", () => {
     const { engine, state } = setupMove("spore", {
       caster: { abilityId },
-      foe: { abilityId: "insomnia" },
+      foe: { abilityId: "purifying-salt" },
     });
     const caster = state.pokemon.get("caster");
     const foe = state.pokemon.get("foe");
