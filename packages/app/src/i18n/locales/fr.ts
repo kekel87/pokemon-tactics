@@ -1512,7 +1512,6 @@ const fr: Translations = {
   "battleLog.statStagesCopied": "{casterName} copie les changements de stats de {targetName} !",
   "battleLog.statStagesInverted": "Les changements de stats de {name} sont inversés !",
   "battleLog.statStagesReset": "Les changements de stats de tous les Pokémon sont annulés !",
-  "battleLog.statStagesSwapped.statSeparator": " et ",
   "battleLog.statStagesSwapped.swapped":
     "{casterName} et {targetName} échangent leur {statLabels} !",
   "battleLog.status.aqua-ring.applied": "{name} s'entoure d'un voile d'eau !",

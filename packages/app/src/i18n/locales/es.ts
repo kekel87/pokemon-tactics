@@ -1531,7 +1531,6 @@ const es: Translations = {
     "¡{casterName} ha copiado los cambios de características de {targetName}!",
   "battleLog.statStagesInverted": "¡Los cambios de características de {name} se han invertido!",
   "battleLog.statStagesReset": "¡Se han eliminado todos los cambios de características!",
-  "battleLog.statStagesSwapped.statSeparator": " y ",
   "battleLog.statStagesSwapped.swapped":
     "¡{casterName} y {targetName} han intercambiado {statLabels}!",
   "battleLog.status.aqua-ring.applied": "¡{name} se ha rodeado de un velo de agua!",

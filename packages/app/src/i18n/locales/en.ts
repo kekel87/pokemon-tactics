@@ -1493,7 +1493,6 @@ const en: Translations = {
   "battleLog.statStagesCopied": "{casterName} copied {targetName}'s stat changes!",
   "battleLog.statStagesInverted": "{name}'s stat changes were inverted!",
   "battleLog.statStagesReset": "All stat changes were eliminated!",
-  "battleLog.statStagesSwapped.statSeparator": " and ",
   "battleLog.statStagesSwapped.swapped":
     "{casterName} and {targetName} swapped their {statLabels}!",
   "battleLog.status.aqua-ring.applied": "{name} surrounded itself with a veil of water!",
