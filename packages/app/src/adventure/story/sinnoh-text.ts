@@ -277,6 +277,44 @@ export const SINNOH_FR = {
   "badge.mine-badge": "Badge Mine",
   "badge.icicle-badge": "Badge Glaçon",
   "badge.beacon-badge": "Badge Phare",
+  "leader.sinnoh-commander-mars-valley-windworks.intro":
+    "Je suis Mars, Commandante de la Team Galaxie. Nous créons un monde meilleur, et personne ne veut comprendre. Réglons ça par un combat !",
+  "leader.sinnoh-commander-mars-valley-windworks.won": "Quoi ?! J'ai perdu ?! Sale gosse !",
+  "leader.sinnoh-commander-jupiter-team-galactic-eterna-building.intro":
+    "Tu voulais quelque chose ? Libérer les Pokémon, bien sûr. Soit : moi, Jupiter, je m'occupe de toi !",
+  "leader.sinnoh-commander-jupiter-team-galactic-eterna-building.won":
+    "Perdre contre quelqu'un de ton âge… Ma négligence me coûte cher.",
+  "leader.sinnoh-commander-saturn-valor-cavern.intro":
+    "Je te reconnais : c'est toi, l'immeuble de Vestigion ! Jupiter devrait avoir honte. Qui s'oppose à la Team Galaxie doit être écrasé !",
+  "leader.sinnoh-commander-saturn-valor-cavern.won":
+    "… Tu as du talent. Je comprends que tu oses nous défier.",
+  "leader.sinnoh-commander-mars-lake-verity.intro":
+    "Encore toi ? Depuis le Parc Éolien, j'attends ma revanche ! Créfollet part avec nous, que ça te plaise ou non !",
+  "leader.sinnoh-commander-mars-lake-verity.won": "… ! Encore, et encore…",
+  "leader.sinnoh-galactic-boss-cyrus-celestic-town-ruins.won":
+    "Impressionnant. Ton talent mérite qu'on le note.",
+  "leader.sinnoh-galactic-boss-cyrus-galactic-hq.won": "Intéressant. Et fort curieux.",
+  "leader.sinnoh-galactic-boss-cyrus-distortion-world.won":
+    "Non ! Après tant de sacrifices ! Mon nouveau monde, ma nouvelle galaxie… Ce n'était donc qu'un rêve ?!",
+  "leader.sinnoh-commander-saturn-galactic-hq.intro":
+    "Tout ce chemin pour sauver des Pokémon ? Je ne comprends pas toujours notre Boss, qui te laisse aller et venir. Moi, je ne te laisserai pas passer !",
+  "leader.sinnoh-commander-saturn-galactic-hq.won":
+    "Tu as de la force, mais je te plains quand même.",
+  "leader.sinnoh-commander-mars-spear-pillar.intro":
+    "Où crois-tu aller ? Personne ne dérange notre Boss ! Tu m'as assez ridiculisée : il faudra d'abord me battre !",
+  "leader.sinnoh-commander-mars-spear-pillar.won": "Pff… J'aurais dû m'en charger moi-même.",
+  "leader.sinnoh-commander-jupiter-spear-pillar.intro":
+    "À mon tour ! Tu as peut-être battu Mars, mais cette fois, je ne retiens plus mes coups !",
+  "leader.sinnoh-commander-jupiter-spear-pillar.won":
+    "Hmpf ! Tu as pris de la force, mais tu ne fais pas le poids face à notre Boss.",
+  "leader.sinnoh-commander-mars-stark-mountain.intro":
+    "Hé, toi ! Où est passé Maître Hélio ? Le Monde Distorsion ? Ça n'a aucun sens ! Tu ne veux rien dire ? Je vais te faire parler !",
+  "leader.sinnoh-commander-mars-stark-mountain.won":
+    "Mais qu'est-ce que tu as contre moi, à la fin ?!",
+  "leader.sinnoh-commander-jupiter-stark-mountain.intro":
+    "Mars, tu es d'une faiblesse affligeante. À moi, alors : je veux savoir, moi aussi, ce qu'est devenu Maître Hélio !",
+  "leader.sinnoh-commander-jupiter-stark-mountain.won":
+    "Hmpf ! Arrête d'étaler ta force, ça n'a rien de mignon !",
 };
 
 export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
@@ -553,6 +591,42 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "badge.mine-badge": "Mine Badge",
   "badge.icicle-badge": "Icicle Badge",
   "badge.beacon-badge": "Beacon Badge",
+  "leader.sinnoh-commander-mars-valley-windworks.intro":
+    "I'm Mars, one of Team Galactic's Commanders. We're creating a better world, and nobody will understand. Let's settle this with a battle!",
+  "leader.sinnoh-commander-mars-valley-windworks.won": "What?! I lost?! You little brat!",
+  "leader.sinnoh-commander-jupiter-team-galactic-eterna-building.intro":
+    "Did you want something? To free the Pokémon, of course. Fine: I, Jupiter, will deal with you!",
+  "leader.sinnoh-commander-jupiter-team-galactic-eterna-building.won":
+    "Losing to a kid… I pay dearly for being careless.",
+  "leader.sinnoh-commander-saturn-valor-cavern.intro":
+    "I know your face: you raided our building in Eterna! Jupiter should be ashamed. Whoever opposes Team Galactic must be crushed!",
+  "leader.sinnoh-commander-saturn-valor-cavern.won":
+    "… You're good. I see why you dare to defy us.",
+  "leader.sinnoh-commander-mars-lake-verity.intro":
+    "You again? I've wanted a rematch since the Valley Windworks! Mesprit is coming with us, like it or not!",
+  "leader.sinnoh-commander-mars-lake-verity.won": "…! Again and again…",
+  "leader.sinnoh-galactic-boss-cyrus-celestic-town-ruins.won":
+    "Impressive. Your skill is worth noting.",
+  "leader.sinnoh-galactic-boss-cyrus-galactic-hq.won": "Interesting. And most curious.",
+  "leader.sinnoh-galactic-boss-cyrus-distortion-world.won":
+    "No! After so many sacrifices! My new world, my new galaxy… Was it all just a dream?!",
+  "leader.sinnoh-commander-saturn-galactic-hq.intro":
+    "All this way just to save some Pokémon? I don't always understand our boss, letting you come and go. I won't let you pass!",
+  "leader.sinnoh-commander-saturn-galactic-hq.won": "You're tough, but I pity you all the same.",
+  "leader.sinnoh-commander-mars-spear-pillar.intro":
+    "Where do you think you're going? Nobody disturbs our boss! You've made me look bad often enough: you'll have to get through me first!",
+  "leader.sinnoh-commander-mars-spear-pillar.won": "Tch… I should have fought you myself.",
+  "leader.sinnoh-commander-jupiter-spear-pillar.intro":
+    "My turn! You may have beaten Mars, but this time the gloves are off!",
+  "leader.sinnoh-commander-jupiter-spear-pillar.won":
+    "Hmph! You've toughened up, but you're no match for our boss.",
+  "leader.sinnoh-commander-mars-stark-mountain.intro":
+    "Hey, you! Where did Master Cyrus go? The Distortion World? That makes no sense! Won't talk? I'll make you!",
+  "leader.sinnoh-commander-mars-stark-mountain.won": "What do you have against me, anyway?!",
+  "leader.sinnoh-commander-jupiter-stark-mountain.intro":
+    "Mars, you are pitifully weak. My turn, then: I want to know what became of Master Cyrus, too!",
+  "leader.sinnoh-commander-jupiter-stark-mountain.won":
+    "Hmph! Stop flaunting your strength. It isn't cute at all!",
 };
 
 export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
@@ -828,4 +902,40 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "badge.mine-badge": "Medalla Mina",
   "badge.icicle-badge": "Medalla Carámbano",
   "badge.beacon-badge": "Medalla Faro",
+  "leader.sinnoh-commander-mars-valley-windworks.intro":
+    "Soy Venus, Comandante del Equipo Galaxia. Creamos un mundo mejor y nadie quiere entenderlo. ¡Arreglémoslo con un combate!",
+  "leader.sinnoh-commander-mars-valley-windworks.won": "¡¿Qué?! ¡¿He perdido?! ¡Qué insolencia!",
+  "leader.sinnoh-commander-jupiter-team-galactic-eterna-building.intro":
+    "¿Querías algo? Liberar a los Pokémon, claro. Muy bien: ¡yo, Ceres, me ocuparé de ti!",
+  "leader.sinnoh-commander-jupiter-team-galactic-eterna-building.won":
+    "Perder contra alguien de tu edad… Mi descuido me sale caro.",
+  "leader.sinnoh-commander-saturn-valor-cavern.intro":
+    "Te reconozco: ¡el edificio de Ciudad Vetusta! Ceres debería avergonzarse. ¡Quien se oponga al Equipo Galaxia será aplastado!",
+  "leader.sinnoh-commander-saturn-valor-cavern.won":
+    "… Tienes talento. Ahora entiendo que te atrevas a desafiarnos.",
+  "leader.sinnoh-commander-mars-lake-verity.intro":
+    "¿Otra vez tú? ¡Espero la revancha desde el Valle Eólico! Mesprit se viene con nosotros, ¡te guste o no!",
+  "leader.sinnoh-commander-mars-lake-verity.won": "¡…! Otra vez, y otra…",
+  "leader.sinnoh-galactic-boss-cyrus-celestic-town-ruins.won":
+    "Impresionante. Tu talento merece atención.",
+  "leader.sinnoh-galactic-boss-cyrus-galactic-hq.won": "Interesante. Y muy curioso.",
+  "leader.sinnoh-galactic-boss-cyrus-distortion-world.won":
+    "¡No! ¡Después de tantos sacrificios! Mi nuevo mundo, mi nueva galaxia… ¡¿Solo era un sueño?!",
+  "leader.sinnoh-commander-saturn-galactic-hq.intro":
+    "¿Tanto camino para salvar a unos Pokémon? No siempre entiendo a nuestro jefe, que te deja ir y venir. ¡Yo no te dejaré pasar!",
+  "leader.sinnoh-commander-saturn-galactic-hq.won": "Tienes fuerza, pero aun así me das pena.",
+  "leader.sinnoh-commander-mars-spear-pillar.intro":
+    "¿Adónde crees que vas? ¡Nadie molesta a nuestro jefe! Ya me has dejado en ridículo bastantes veces: ¡primero tendrás que vencerme!",
+  "leader.sinnoh-commander-mars-spear-pillar.won": "Bah… Debí encargarme yo misma.",
+  "leader.sinnoh-commander-jupiter-spear-pillar.intro":
+    "¡Me toca! Quizá hayas vencido a Venus, ¡pero esta vez no me contendré!",
+  "leader.sinnoh-commander-jupiter-spear-pillar.won":
+    "¡Hum! Has ganado fuerza, pero no eres rival para nuestro jefe.",
+  "leader.sinnoh-commander-mars-stark-mountain.intro":
+    "¡Eh, tú! ¿Dónde está el maestro Helio? ¿El Mundo Distorsión? ¡Eso no tiene sentido! ¿No quieres hablar? ¡Yo te haré hablar!",
+  "leader.sinnoh-commander-mars-stark-mountain.won": "¡¿Pero qué tienes contra mí?!",
+  "leader.sinnoh-commander-jupiter-stark-mountain.intro":
+    "Venus, das pena de lo débil que eres. Me toca: ¡yo también quiero saber qué ha sido del maestro Helio!",
+  "leader.sinnoh-commander-jupiter-stark-mountain.won":
+    "¡Hum! Deja de presumir de fuerza, ¡no tiene ninguna gracia!",
 };
