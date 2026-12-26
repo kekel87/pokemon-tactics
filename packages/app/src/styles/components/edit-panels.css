@@ -167,10 +167,9 @@
       color: var(--color-text-faint);
     }
     .tb-move-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
       min-width: 0;
+      /* À la ligne plutôt que coupé : à 568 px la colonne ne tient pas « Danse Éveil ». */
+      overflow-wrap: anywhere;
     }
     .tb-move-power, .tb-move-acc {
       color: var(--color-text-muted);
