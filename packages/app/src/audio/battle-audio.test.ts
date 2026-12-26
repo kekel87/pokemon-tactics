@@ -411,6 +411,16 @@ describe("createBattleAudio", () => {
     expect(voices.play.mock.calls).toEqual([["cry:bulbasaur", { volume: 1 }]]);
   });
 
+  it("plays a Mega's own cry as it is revealed, and as it faints", () => {
+    audio.onCue({ kind: PresentationCueKind.MegaCry, megaId: "venusaur-mega" });
+    audio.onCue({ ...FAINT, megaId: "venusaur-mega" });
+
+    expect(voices.play.mock.calls).toEqual([
+      ["cry:venusaur-mega", { volume: 1 }],
+      ["cry:venusaur-mega", { volume: 1 }],
+    ]);
+  });
+
   it("plays no cry for a Pokémon whose species is unknown", async () => {
     audio.onCue({ kind: PresentationCueKind.Faint, pokemonId: "ghost" });
     audio.onCue({ kind: PresentationCueKind.TurnStart, pokemonId: "ghost", local: true });
@@ -587,6 +597,14 @@ describe("createBattleAudio", () => {
     bank.durations = { "cry:bulbasaur": 900 };
 
     audio.onCue(FAINT);
+
+    await expectSettlesAt(900);
+  });
+
+  it("settles once the cry of a Mega has been heard whole", async () => {
+    bank.durations = { "cry:venusaur-mega": 900 };
+
+    audio.onCue({ kind: PresentationCueKind.MegaCry, megaId: "venusaur-mega" });
 
     await expectSettlesAt(900);
   });

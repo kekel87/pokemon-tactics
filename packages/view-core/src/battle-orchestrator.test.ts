@@ -2592,6 +2592,48 @@ describe("BattleOrchestrator — les repères du son (plan 238)", () => {
     ]);
   });
 
+  it("cues the cry of a Mega once it stands revealed, and waits for it", async () => {
+    const revealed = deferred();
+    const settled = deferred();
+    const megaId = "charizard-mega-y";
+    const staging = stageEvents(
+      [{ type: BattleEventType.MegaEvolved, pokemonId: TARGET_ID, definitionId: megaId }],
+      {
+        board: {
+          playMegaEvolution: () => ({ impact: Promise.resolve(), done: revealed.promise }),
+        },
+        presentationSettled: () => settled.promise,
+      },
+    );
+    const menusBefore = staging.harness.actionMenuShownCount;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(cuesOfKind(staging.cues, PresentationCueKind.MegaCry)).toEqual([]);
+
+    revealed.resolve();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(cuesOfKind(staging.cues, PresentationCueKind.MegaCry)).toEqual([
+      { kind: PresentationCueKind.MegaCry, megaId },
+    ]);
+    expect(staging.harness.actionMenuShownCount).toBe(menusBefore);
+
+    settled.resolve();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(staging.harness.actionMenuShownCount).toBe(menusBefore + 1);
+  });
+
+  it("cues the faint of a Mega as the Mega it was", async () => {
+    const megaId = "charizard-mega-y";
+    const staging = stageEvents([
+      { type: BattleEventType.MegaEvolved, pokemonId: TARGET_ID, definitionId: megaId },
+      KO,
+    ]);
+    await vi.advanceTimersByTimeAsync(20000);
+
+    expect(cuesOfKind(staging.cues, PresentationCueKind.Faint)).toEqual([
+      { kind: PresentationCueKind.Faint, pokemonId: TARGET_ID, megaId },
+    ]);
+  });
+
   it("cues a faint again for a Pokémon knocked out after a revival", async () => {
     const staging = stageEvents([KO, ELIMINATED, REVIVED, KO]);
     await vi.advanceTimersByTimeAsync(20000);
