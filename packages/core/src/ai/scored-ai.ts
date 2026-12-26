@@ -42,13 +42,13 @@ export function pickScoredAction(
    * l'optimum qui l'a ramenée ici. Omis : aucun filet, comportement d'avant le plan 214.
    */
   repetitions = 0,
-  /** Verdict of `HealingGuard.observe`: nobody weakens any more, so stop healing, strike or walk to the foe. */
+  /** Verdict of `HealingGuard.observe`: nobody weakens any more, so stop healing or hiding, strike or walk to the foe. */
   isGoingNowhere = false,
 ): Action {
   // Taking a step back is for a player who thinks aloud: the AI would step out again, forever.
   const choices = legalActions.filter(
     (action) =>
-      action.kind !== ActionKind.UndoMove && !(isGoingNowhere && isHealing(action, moveRegistry)),
+      action.kind !== ActionKind.UndoMove && !(isGoingNowhere && isStalling(action, moveRegistry)),
   );
   const first = choices[0];
   if (!first) {
@@ -151,9 +151,14 @@ function growsGrass(move: MoveDefinition): boolean {
   );
 }
 
-function isHealing(action: Action, moveRegistry: Map<string, MoveDefinition>): boolean {
+/** Leftovers pay back a Clonage that soaks up every blow, as well as a heal would. */
+function postsSubstitute(move: MoveDefinition): boolean {
+  return move.effects.some((effect) => effect.kind === EffectKind.PostSubstitute);
+}
+
+function isStalling(action: Action, moveRegistry: Map<string, MoveDefinition>): boolean {
   const move = action.kind === ActionKind.UseMove ? moveRegistry.get(action.moveId) : undefined;
-  return move !== undefined && (isHealingMove(move) || growsGrass(move));
+  return move !== undefined && (isHealingMove(move) || growsGrass(move) || postsSubstitute(move));
 }
 
 /** Passing whichever way it faces, the same move wherever it aims, the same step. */
