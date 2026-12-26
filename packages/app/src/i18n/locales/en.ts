@@ -979,6 +979,8 @@ const en: Translations = {
   "moveTooltip.tag.typeFromDrive": "🔌 Takes the held Drive's type",
   "moveTooltip.tag.typeFromBerry": "🍓 Type and power set by the held Berry, used up",
   "moveTooltip.tag.afterTwinMove": "✖️ Double damage right after {move}",
+  "moveTooltip.tag.afterTeamPartnerMove":
+    "⚡ Power {power} if the team's last action was {first} or {second}",
   "moveTooltip.tag.craftyShield": "🧿 Blocks enemy status moves until the next turn",
   "moveTooltip.tag.splashDamage": "🔥 The target's allies 1 tile away lose 1/16 of their HP",
   "moveTooltip.tag.linkedTrap": "⛓ Roots the target while the user stays within {radius} tiles",

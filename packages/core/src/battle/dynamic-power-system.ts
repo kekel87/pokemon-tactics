@@ -307,6 +307,15 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
         : move.power,
   ],
   [
+    DynamicPowerKind.AfterTeamPartnerMove,
+    ({ move, attacker, battleState }) => {
+      const previous = battleState?.lastTeamActionMoveId?.[attacker.playerId];
+      const isCombined =
+        previous !== undefined && move.dynamicPower?.partnerMoveIds?.includes(previous) === true;
+      return isCombined ? (move.dynamicPower?.maxPower ?? move.power) : move.power;
+    },
+  ],
+  [
     DynamicPowerKind.RolloutStreak,
     ({ move, attacker }) => rolloutEffectivePower(attacker, move.id),
   ],
