@@ -143,10 +143,13 @@ const EFFECT_SOUNDS: Readonly<Record<string, string>> = {
   "stat-down": "stat_down.wav",
 };
 
-/** Effect key → PokeRogue `audio/battle_anims/` file: the two halves of a Mega Evolution. */
-const EFFECT_MOVE_SOUNDS: Readonly<Record<string, string>> = {
-  "mega-gather": "PRSFX- Mega Evolution1.wav",
-  "mega-burst": "PRSFX- Mega Evolution2.wav",
+/**
+ * Effect key → PokeRogue `audio/battle_anims/` file and its rate: the two halves of a Mega Evolution,
+ * played faster than recorded, to end with our shorter animation.
+ */
+const EFFECT_MOVE_SOUNDS: Readonly<Record<string, readonly [file: string, rate: number]>> = {
+  "mega-gather": ["PRSFX- Mega Evolution1.wav", 1.2],
+  "mega-burst": ["PRSFX- Mega Evolution2.wav", 1.2],
 };
 
 /**
@@ -403,8 +406,8 @@ async function main(): Promise<void> {
     sources.set(`effect:${effect}`, raw);
     effectEvents[effect] = [[0, `effect:${effect}`, 1, 1]];
   });
-  for (const [effect, file] of Object.entries(EFFECT_MOVE_SOUNDS)) {
-    effectEvents[effect] = [[0, `move:${file}`, 1, 1]];
+  for (const [effect, [file, rate]] of Object.entries(EFFECT_MOVE_SOUNDS)) {
+    effectEvents[effect] = [[0, `move:${file}`, 1, rate]];
   }
   const soundIds = [
     ...new Set(
