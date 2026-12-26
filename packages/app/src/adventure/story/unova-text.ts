@@ -40,7 +40,7 @@ export const UNOVA_FR = {
     "Je connais la théorie par cœur. Voyons ce que donne mon premier combat, {name} !",
   "unova.cheren.won":
     "J'ai perdu… mais j'ai compris pourquoi. Je serai le Maître, et cette défaite m'y aidera.",
-  "unova.cheren.lost": "Mon plan a marché. Soigne tes Pokémon et réfléchis à leurs types.",
+  "unova.cheren.lost": "Mon plan a marché. Réfléchis aux types de tes Pokémon, {name}.",
   "unova.cheren.site": "{name} ! Voyons lequel de nous deux a le plus progressé.",
   "unova.bianca.won": "Tes Pokémon sont si bien élevés ! Je vais m'occuper encore mieux des miens.",
   "unova.bianca.lost": "Youpi ! Tu as vu, {name} ? On a fait des progrès, tous les deux !",
@@ -341,7 +341,7 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "unova.cheren.nuvema": "I know all the theory. Let's see how my first battle goes, {name}!",
   "unova.cheren.won":
     "I lost… but I understand why. I will be the Champion, and this defeat will help me.",
-  "unova.cheren.lost": "My plan worked. Heal your Pokémon and think about their types.",
+  "unova.cheren.lost": "My plan worked. Think about your Pokémon's types, {name}.",
   "unova.cheren.site": "{name}! Let's see which of us has improved more.",
   "unova.bianca.won": "Your Pokémon are raised so well! I'll take even better care of mine.",
   "unova.bianca.lost": "Yay! Did you see that, {name}? We've both gotten better!",
@@ -633,7 +633,7 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
     "Mirad cómo ha quedado la habitación… Curaré a tu Pokémon, {name}. Luego me toca a mí.",
   "unova.cheren.nuvema": "Me sé la teoría de memoria. ¡A ver cómo va mi primer combate, {name}!",
   "unova.cheren.won": "He perdido… pero ya sé por qué. Seré el Campeón, y esta derrota me ayudará.",
-  "unova.cheren.lost": "Mi plan ha funcionado. Cura a tus Pokémon y piensa en sus tipos.",
+  "unova.cheren.lost": "Mi plan ha funcionado. Piensa en los tipos de tus Pokémon, {name}.",
   "unova.cheren.site": "¡{name}! Veamos quién de los dos ha mejorado más.",
   "unova.bianca.won": "¡Qué bien criados están tus Pokémon! Voy a cuidar aún mejor de los míos.",
   "unova.bianca.lost": "¡Yupi! ¿Has visto, {name}? ¡Hemos mejorado!",
