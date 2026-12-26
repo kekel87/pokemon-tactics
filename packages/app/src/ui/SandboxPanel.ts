@@ -13,6 +13,7 @@ import {
   getPokemonAbilities,
   getPokemonName,
   loadData,
+  localizedText,
   resolveHeldItemForm,
 } from "@pokemon-tactic/data";
 import {
@@ -114,7 +115,7 @@ const DIRECTION_ENTRIES: [Direction, TranslationKey][] = [
   [Direction.West, "direction.west"],
 ];
 
-const SANDBOX_MAPS: SelectOption[] = [
+const TEST_MAPS: SelectOption[] = [
   { value: "assets/maps/dev/sandbox-flat.tmj", label: "Sandbox Flat" },
   { value: "assets/maps/dev/sandbox-slopes.tmj", label: "Sandbox Slopes" },
   { value: "assets/maps/dev/sandbox-melee-block.tmj", label: "Sandbox Melee Block (+2)" },
@@ -124,10 +125,19 @@ const SANDBOX_MAPS: SelectOption[] = [
   { value: "assets/maps/dev/sandbox-fall-4.tmj", label: "Sandbox Fall 4 (lethal)" },
   { value: "assets/maps/dev/sandbox-los.tmj", label: "Sandbox LoS (2 pillars)" },
   { value: "assets/maps/dev/decorations-demo.tmj", label: "Decorations Demo (rocks/tree/grass)" },
-  { value: "__game_maps__", label: "— Maps de jeu —", disabled: true },
-  // The real battle maps (relief, terrain, hazards) — derived from the registry so this stays in sync.
-  ...ALL_MAPS.map((entry) => ({ value: entry.url, label: entry.displayName.fr })),
 ];
+
+/** The test maps, then the real battle maps (relief, terrain, hazards), straight from the registry. */
+function mapOptions(): SelectOption[] {
+  return [
+    ...TEST_MAPS,
+    { value: "__game_maps__", label: t("sandbox.gameMaps"), disabled: true },
+    ...ALL_MAPS.map((entry) => ({
+      value: entry.url,
+      label: localizedText(entry.displayName, getLanguage()),
+    })),
+  ];
+}
 
 /** A trainer's name as the games print it (Red keeps his name in every language). */
 const TRAINER_LABELS: Readonly<Record<SandboxTrainerId, string>> = { red: "Red" };
@@ -722,7 +732,7 @@ export class SandboxPanel {
 
     const mapField = createLabeledSelect({
       label: t("sandbox.map"),
-      options: SANDBOX_MAPS,
+      options: mapOptions(),
       selected: config.mapUrl ?? "",
       layout: "inline",
       onChange: () => this.emit(),

@@ -1201,6 +1201,7 @@ const es: Translations = {
   "move.charging.solar-beam": "¡Brilla!",
   "sandbox.weather": "Clima",
   "sandbox.map": "Mapa",
+  "sandbox.gameMaps": "— Mapas del juego —",
   "sandbox.rng": "Azar",
   "sandbox.rng.random": "Aleatorio",
   "sandbox.rng.deterministic": "Determinista",

@@ -1139,6 +1139,7 @@ export interface Translations {
   "move.charging.solar-beam": string;
   "sandbox.weather": string;
   "sandbox.map": string;
+  "sandbox.gameMaps": string;
   "sandbox.rng": string;
   "sandbox.rng.random": string;
   "sandbox.rng.deterministic": string;
