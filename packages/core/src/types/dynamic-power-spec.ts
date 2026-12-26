@@ -8,8 +8,13 @@ import type { DynamicPowerKind } from "../enums/dynamic-power-kind";
  */
 export interface DynamicPowerSpec {
   kind: DynamicPowerKind;
-  /** Power at full target HP for `TargetHpScaled` (Presse Lourde 100, Presse and Essorage 120). */
+  /**
+   * The highest power: at full target HP for `TargetHpScaled` (Presse Lourde 100, Presse and Essorage
+   * 120), at the end of the streak for `SuccessStreakDouble`, once combined for `AfterTeamPartnerMove`.
+   */
   maxPower?: number;
   /** The move that must have come just before, for `AfterTwinMove`. */
   twinMoveId?: string;
+  /** The moves that combine with this one, for `AfterTeamPartnerMove`. */
+  partnerMoveIds?: readonly [string, string];
 }

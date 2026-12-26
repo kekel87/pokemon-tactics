@@ -1078,6 +1078,22 @@ Move `taunt` (Ténèbres, Statut, Single r3, acc 100, PP 20). Pendant **3 tours*
 
 ---
 
+## 8i. Aires combinées (à l'essai, pas validé)
+
+Aire d'Eau, Aire de Feu et Aire d'Herbe passent de **80 à 150 de puissance** quand la dernière action de leur équipe était
+une **autre** Aire. Même mémoire que Chant Canon (`lastTeamActionMoveId`) : l'action d'une autre équipe entre les deux ne
+casse rien, toute autre action de l'équipe (même attendre) si. Un tour perdu (sommeil, gel) ne compte pas.
+
+- Dans les jeux, les deux Aires fusionnent en une seule attaque de 150, avec un effet de terrain de 4 tours. Ici chacune
+  frappe à son tour, et il n'y a ni arc-en-ciel, ni mer de feu, ni marécage.
+- La combinaison se poursuit tant que l'équipe change d'Aire à chaque action. Un même Pokémon peut l'enchaîner seul.
+- Une Aire ratée ou bloquée compte quand même comme la dernière action, comme pour Chant Canon.
+- Le bonus de type (STAB) reste celui du lanceur ; dans les jeux, l'attaque combinée l'a toujours.
+- Valeurs : 80 et 150, celles de la neuvième génération. Ces trois capacités n'existent pas dans Pokémon Champions.
+- L'IA lit la puissance du moment : elle préfère une Aire quand la combinaison est prête, sans jouer pour la préparer.
+
+---
+
 ## 9. KO & élimination
 
 **0 PV = KO définitif :**
