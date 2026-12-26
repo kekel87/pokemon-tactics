@@ -5,7 +5,16 @@ import { regionBadgeCount } from "../story/regions";
 import { receiveGain } from "../story/story-gain";
 import { visitLines } from "../story/story-lines";
 import { story } from "../story/story-text";
-import { Flag, KeyItem, rivalAt, starterFlag, starterOf } from "../story/storyline";
+import {
+  Flag,
+  KeyItem,
+  rivalAt,
+  siteCleared,
+  siteLock,
+  sitesAt,
+  starterFlag,
+  starterOf,
+} from "../story/storyline";
 import { wildSightings } from "../story/wild-sightings";
 import { type AdventureSave, createOwnedPokemon, maxHpOf, migrateSave } from "./adventure-save";
 import { setFlag } from "./adventure-store";
@@ -96,6 +105,17 @@ describe("travelToRegion", () => {
     });
     expect(regionBadgeCount(save)).toBe(0);
     expect(starterOf(save)).toBeNull();
+  });
+
+  it("leaves the Pokémon Tower to climb when the Poké Flute comes from Kalos", () => {
+    const save = buildTestSave("kalos-maitre");
+    expect(save.keyItems).toContain(KeyItem.PokeFlute);
+    travelToRegion(save, Kanto);
+
+    expect(sitesAt(save, "pokemon-tower").map((site) => siteCleared(save, site))).toEqual([false]);
+    expect(sitesAt(save, "saffron-city").map((site) => siteLock(save, site))).toEqual([
+      "lock.silph",
+    ]);
   });
 
   it("lets Prof. Birch keep the Pokédex of another region, and give one to a beginner", () => {
