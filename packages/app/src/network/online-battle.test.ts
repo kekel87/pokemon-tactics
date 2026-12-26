@@ -715,11 +715,31 @@ describe("createWiring — bandeau d'état du réseau (plan 202)", () => {
   it("préfère l'attente de reconnexion à l'avertissement de tours manqués", () => {
     const { room, notices } = noticeHarness();
 
+    // Un seul tour manqué : à trois camps, le second élimine déjà.
     room.emitAction({ type: "action", seat: 2, actionIndex: 0, action, timedOut: true });
-    room.emitAction({ type: "action", seat: 2, actionIndex: 1, action, timedOut: true });
+    expect(notices.at(-1)?.kind).toBe("missed-turns");
     room.emitPeerAwaited(2, BATTLE_GRACE_AFTER_SILENCE_MS);
 
     expect(notices.at(-1)?.kind).toBe("awaiting-reconnect");
+  });
+
+  // Ses K.O. s'animent plusieurs secondes : le combat n'est pas fini à l'écran quand son canal tombe.
+  it("n'attend pas le retour d'un joueur qui vient d'abandonner", () => {
+    const { room, notices } = noticeHarness();
+
+    room.emitPeerHealth(2, ChannelHealth.Uncertain);
+    room.emitForfeit({
+      type: "forfeit",
+      seat: 2,
+      forfeitedSeat: 2,
+      reason: NetworkForfeitReason.Abandon,
+    });
+    expect(notices.at(-1)).toBeNull();
+
+    const published = notices.length;
+    room.emitPeerHealth(2, ChannelHealth.Uncertain);
+    room.emitPeerAwaited(2, 30_000);
+    expect(notices.slice(published)).toEqual([]);
   });
 
   it("efface le bandeau au retour du revenant", () => {
