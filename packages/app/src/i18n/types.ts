@@ -1241,6 +1241,8 @@ export interface Translations {
   "teamBuilder.showdownWarning.unknown-nature": string;
   "teamBuilder.showdownWarning.ev-total-exceeded": string;
   "teamBuilder.showdownWarning.ev-stat-exceeded": string;
+  "teamBuilder.showdownWarning.too-many-pokemon": string;
+  "teamBuilder.showdownWarning.too-many-moves": string;
   "teamBuilder.showdownWarning.unknown-line": string;
   "teamBuilder.nature.filterAll": string;
   "teamBuilder.nature.filterNeutral": string;

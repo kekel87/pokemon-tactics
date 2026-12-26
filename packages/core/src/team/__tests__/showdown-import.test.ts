@@ -194,3 +194,31 @@ Timid Nature
     expect(team!.slots[0]!.pokemonId).toBe("mr-mime");
   });
 });
+
+describe("importShowdownTeam — more than a team holds", () => {
+  it("skips the title Showdown writes above a team", () => {
+    const { team, warnings } = importShowdownTeam(
+      "=== [gen9ou] My team ===\n\nSnorlax\n- Body Slam",
+      registry,
+    );
+    expect(team?.slots.map((slot) => slot.pokemonId)).toEqual(["snorlax"]);
+    expect(warnings).toEqual([]);
+  });
+
+  it("keeps the first six Pokemon and names the others", () => {
+    const text = [...Array(6).fill("Snorlax"), "Charizard"].join("\n\n");
+    const { team, warnings } = importShowdownTeam(text, registry);
+    expect(team?.slots.map((slot) => slot.pokemonId)).toEqual(Array(6).fill("snorlax"));
+    expect(warnings).toEqual([{ slotIndex: 6, kind: "too-many-pokemon", detail: "Charizard" }]);
+  });
+
+  it("keeps the first four moves, once each, and names the others", () => {
+    const moves = ["Roost", "Roost", "Flamethrower", "Aerial Ace", "Dragon Claw", "Body Slam"];
+    const { team, warnings } = importShowdownTeam(
+      ["Charizard", ...moves.map((move) => `- ${move}`)].join("\n"),
+      registry,
+    );
+    expect(team?.slots[0]?.moveIds).toEqual(["roost", "flamethrower", "aerial-ace", "dragon-claw"]);
+    expect(warnings).toEqual([{ slotIndex: 0, kind: "too-many-moves", detail: "Body Slam" }]);
+  });
+});

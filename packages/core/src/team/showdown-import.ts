@@ -5,6 +5,7 @@ import type { BaseStats } from "../types/base-stats";
 import { type EvSpread, evToSp } from "./sp-ev-conversion";
 import type { TeamSet } from "./team-set";
 import type { TeamSlot } from "./team-slot";
+import { DEFAULT_MAX_SLOTS, MAX_MOVES_PER_SLOT } from "./team-validator";
 
 export interface ShowdownImportRegistry {
   pokemonByShowdownId: ReadonlyMap<string, string>;
@@ -25,6 +26,8 @@ export interface ShowdownImportWarning {
     | "unknown-nature"
     | "ev-total-exceeded"
     | "ev-stat-exceeded"
+    | "too-many-pokemon"
+    | "too-many-moves"
     | "unknown-line";
   /** The offending text or value as pasted, raw: the screen words the sentence and must escape it. */
   detail: string;
@@ -54,6 +57,9 @@ const IGNORED_PREFIXES = [
   "dynamax level:",
   "gigantamax:",
 ];
+
+/** The title Showdown writes above a team in a backup: `=== [gen9ou] My team ===`. */
+const TEAM_TITLE = /^===.*===$/;
 
 function toCompressed(raw: string): string {
   return raw.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
@@ -123,20 +129,21 @@ function resolvePokemonId(
   return null;
 }
 
+function readBlockLines(block: string): string[] {
+  return block
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(
+      (l) => l.length > 0 && !l.startsWith("#") && !l.startsWith("//") && !TEAM_TITLE.test(l),
+    );
+}
+
 function parseSlot(
-  block: string,
+  lines: readonly string[],
   slotIndex: number,
   registry: ShowdownImportRegistry,
   warnings: ShowdownImportWarning[],
 ): TeamSlot | null {
-  const lines = block
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0 && !l.startsWith("#") && !l.startsWith("//"));
-  if (lines.length === 0) {
-    return null;
-  }
-
   const { speciesRaw, gender, itemRaw } = parseSpeciesLine(lines[0] ?? "");
   const resolved = resolvePokemonId(speciesRaw, registry);
   if (resolved === null) {
@@ -223,6 +230,14 @@ function parseSlot(
           kind: "unknown-move",
           detail: moveRaw,
         });
+      } else if (moveIds.includes(moveId)) {
+        continue;
+      } else if (moveIds.length === MAX_MOVES_PER_SLOT) {
+        warnings.push({
+          slotIndex,
+          kind: "too-many-moves",
+          detail: moveRaw,
+        });
       } else {
         moveIds.push(moveId);
       }
@@ -285,9 +300,20 @@ export function importShowdownTeam(
   teamName = "Imported",
 ): ShowdownImportResult {
   const warnings: ShowdownImportWarning[] = [];
-  const blocks = text.split(/\n\s*\n/).filter((b) => b.trim().length > 0);
+  const blocks = text
+    .split(/\n\s*\n/)
+    .map(readBlockLines)
+    .filter((lines) => lines.length > 0);
   const slots: TeamSlot[] = [];
   for (const [index, block] of blocks.entries()) {
+    if (slots.length === DEFAULT_MAX_SLOTS) {
+      warnings.push({
+        slotIndex: index,
+        kind: "too-many-pokemon",
+        detail: parseSpeciesLine(block[0] ?? "").speciesRaw,
+      });
+      continue;
+    }
     const slot = parseSlot(block, index, registry, warnings);
     if (slot !== null) {
       slots.push(slot);
