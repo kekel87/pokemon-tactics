@@ -1431,6 +1431,16 @@ export const PASSIVE_AI_STATIC = {
   ],
 } as const;
 
+/** Les deux équipes passives : personne n'anime rien, les tours s'enchaînent sans fin. La page doit
+ *  rester vivante. Électrode (équipe 1) joue en premier. */
+export const BOTH_TEAMS_PASSIVE = {
+  seed: 20250722,
+  teams: [
+    { control: "passive", members: [{ pokemon: "electrode", position: { x: 2, y: 4 } }] },
+    { control: "passive", members: [{ pokemon: "snorlax", position: { x: 2, y: 1 } }] },
+  ],
+} as const;
+
 /** Équipe 1 = Florizarre + un allié Dracaufeu KO au spawn (`hp:0`). Le membre KO n'est jamais actif
  *  et ne bloque pas le tour (le joueur pilote directement Florizarre). Florizarre porte Vœu Soin
  *  (healing-wish) : ciblé sur la tuile de l'allié KO adjacent (3,4), il se sacrifie et le réanime.
