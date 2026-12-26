@@ -26,7 +26,16 @@ const {
   setSlotController,
   teamSelectionOf,
 } = await import("./slot-state");
-const { Language, setLanguage } = await import("../../i18n");
+const { Language, setLanguage, translateIn } = await import("../../i18n");
+
+describe("titre du choix d'équipe", () => {
+  it("dit « du Joueur 1 »", () => {
+    const player = translateIn(Language.French, "teamSelect.player1");
+    expect(translateIn(Language.French, "teamSelect.teams.pickerTitle", { player })).toBe(
+      "Équipe du Joueur 1",
+    );
+  });
+});
 
 describe("abrégé d'un joueur", () => {
   beforeAll(() => vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined }));
