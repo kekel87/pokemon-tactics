@@ -35,13 +35,14 @@ describe("the villains' chiefs, and Wally", () => {
     vi.unstubAllGlobals();
   });
 
-  it.each<AdventureRegionId>([AdventureRegionId.Hoenn])(
-    "speak before and after each battle in %s",
-    (regionId) => {
-      expect(REGIONS[regionId].trainers.some(hasStory)).toBe(true);
-      for (const language of ["fr", "en", "es"] as const) {
-        expect(silentIn(regionId, language)).toEqual([]);
-      }
-    },
-  );
+  it.each<AdventureRegionId>([
+    AdventureRegionId.Hoenn,
+    AdventureRegionId.Sinnoh,
+    AdventureRegionId.Kalos,
+  ])("speak before and after each battle in %s", (regionId) => {
+    expect(REGIONS[regionId].trainers.some(hasStory)).toBe(true);
+    for (const language of ["fr", "en", "es"] as const) {
+      expect(silentIn(regionId, language)).toEqual([]);
+    }
+  });
 });
