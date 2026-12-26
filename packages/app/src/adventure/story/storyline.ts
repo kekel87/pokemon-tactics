@@ -13,6 +13,7 @@ import {
   type StoryCondition,
   type StorySite,
   type StoryVisit,
+  type VillainCamp,
   type WildEncounterSlot,
 } from "@pokemon-tactic/data";
 import type { WildFoe } from "../campaign/adventure-combat";
@@ -318,10 +319,31 @@ function lockOn(save: AdventureSave, from: string, to: string): EdgeLock<StoryKe
   );
 }
 
+/** Le camp de méchants installé en ce moment, sans ceux déjà battus ; `null` une fois délogé. */
+export function villainCamp(save: AdventureSave): VillainCamp | null {
+  const { villains } = regionOf(save).story;
+  const camp = villains?.camps.filter(({ needs }) => meets(save, needs)).at(-1);
+  if (villains === undefined || camp === undefined || meets(save, villains.over)) {
+    return null;
+  }
+  const trainers = camp.trainers.filter(({ id }) => !save.defeatedTrainers.includes(id));
+  return trainers.length === 0 ? null : { ...camp, trainers };
+}
+
+/** Des méchants barrent-ils le départ de `from` vers `to` ? On revient toujours par où l'on est venu. */
+export function villainsHold(save: AdventureSave, from: string, to: string): boolean {
+  const camp = villainCamp(save);
+  return camp !== null && camp.nodeId === from && camp.holds === to;
+}
+
 /** La raison qui empêche d'aller de `from` à `to`, ou `null` si la voie est libre. */
 export function lockBetween(save: AdventureSave, from: string, to: string): StoryKey | null {
   const lock = lockOn(save, from, to);
-  return lock === undefined ? null : lockReason(save, lock);
+  const reason = lock === undefined ? null : lockReason(save, lock);
+  return (
+    reason ??
+    (villainsHold(save, from, to) ? (regionOf(save).story.villains?.reason ?? null) : null)
+  );
 }
 
 /** Le rival que Red doit affronter pour passer de `from` à `to` l'attend-il à `from` ? */

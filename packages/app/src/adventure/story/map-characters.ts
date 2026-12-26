@@ -2,19 +2,19 @@ import { type AdventureTrainer, levelEvolutionOf, type Wanderer } from "@pokemon
 import type { AdventureSave } from "../campaign/adventure-save";
 import { regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
-import { facesPlayer, meets, pendingRival } from "./storyline";
+import { facesPlayer, meets, pendingRival, villainCamp } from "./storyline";
 
 /**
  * Les personnages posés sur la carte (plan 337), lus dans la sauvegarde sans jamais l'écrire : ceux qui se baladent
- * (`wanderers.ts` les déplace). Aucun n'arrête un trajet : on les voit, et on se bat si l'on s'arrête chez eux.
+ * (`wanderers.ts` les déplace) et les méchants installés quelque part. Aucun n'arrête un trajet : on les voit, et on se bat si l'on s'arrête chez eux.
  */
 export interface MapCharacter {
   readonly id: string;
   readonly node: string;
   /** Qui l'on voit et qui l'on affronte. */
   readonly trainers: readonly AdventureTrainer[];
-  /** Le niveau de son meilleur Pokémon : il n'est pas du lieu, son équipe se met à celui du coin. */
-  readonly level: number;
+  /** Pour qui n'est pas du lieu : le niveau où monte son meilleur Pokémon. */
+  readonly level?: number;
   /** Ce qu'on lit quand Red s'arrête chez lui. */
   readonly line: StoryKey;
 }
@@ -100,9 +100,21 @@ function wandererOnMap(save: AdventureSave, { id, line }: Wanderer<StoryKey>): M
 }
 
 export function mapCharacters(save: AdventureSave): MapCharacter[] {
-  return (regionOf(save).story.wanderers ?? []).flatMap((wanderer) =>
-    wandererOnMap(save, wanderer),
-  );
+  const { wanderers = [], villains } = regionOf(save).story;
+  const camp = villainCamp(save);
+  return [
+    ...(villains === undefined || camp === null
+      ? []
+      : [
+          {
+            id: camp.id,
+            node: camp.nodeId,
+            trainers: camp.trainers,
+            line: camp.holds === undefined ? villains.line : villains.reason,
+          },
+        ]),
+    ...wanderers.flatMap((wanderer) => wandererOnMap(save, wanderer)),
+  ];
 }
 
 export function characterAt(save: AdventureSave, nodeId: string): MapCharacter | null {

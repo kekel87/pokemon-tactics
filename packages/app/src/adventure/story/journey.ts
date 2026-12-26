@@ -1,8 +1,9 @@
-import { type WorldMapGraph, WorldMapUnlock } from "@pokemon-tactic/core";
+import { findWorldMapPath, type WorldMapGraph, WorldMapUnlock } from "@pokemon-tactic/core";
 import type { CombatSetup } from "../../app/screens";
 import { type AdventureEncounter, buildAdventureCombat } from "../campaign/adventure-combat";
+import type { AdventureSave } from "../campaign/adventure-save";
 import { updateAdventure } from "../campaign/adventure-store";
-import type { StoryEvent } from "./storyline";
+import { lockBetween, type StoryEvent, villainsHold } from "./storyline";
 import { moveWanderers } from "./wanderers";
 import { recordCrossing, travelEvent } from "./wild-sightings";
 
@@ -10,6 +11,24 @@ import { recordCrossing, travelEvent } from "./wild-sightings";
 
 /** Les trajets ignorent les verrous : ceux de la trame arrêtent Red en route (`arriveAt`). */
 export const TRAVEL_UNLOCKS: ReadonlySet<WorldMapUnlock> = new Set(Object.values(WorldMapUnlock));
+
+/** Des méchants barrent la route à ce nombre d'étapes ou moins : Red va les voir plutôt que de faire un détour. */
+const ROADBLOCK_SIGHT = 3;
+
+/** Le camp qui barre tout près le plus court chemin de `from` à `target`, ou `null` : de plus loin, on le contourne. */
+export function roadblockAhead(
+  save: AdventureSave,
+  graph: WorldMapGraph,
+  from: string,
+  target: string,
+): string | null {
+  const isOpen = (start: string, end: string): boolean =>
+    villainsHold(save, start, end) || lockBetween(save, start, end) === null;
+  const path = findWorldMapPath(graph, from, target, TRAVEL_UNLOCKS, isOpen) ?? [];
+  const nodes = [from, ...path.map(({ to }) => to)];
+  const camp = nodes.findIndex((node, index) => villainsHold(save, node, nodes[index + 1] ?? ""));
+  return camp < 0 || camp > ROADBLOCK_SIGHT ? null : (nodes[camp] ?? null);
+}
 
 interface Arrival {
   readonly node: string;

@@ -39,8 +39,9 @@ export function regionOf(save: AdventureSave): AdventureRegion<StoryKey> {
 
 /** Le dresseur de cet id : ils sont uniques d'une région à l'autre. */
 export function findTrainer(trainerId: string): AdventureTrainer | undefined {
-  for (const { trainers } of ALL_REGIONS) {
-    const found = trainers.find((trainer) => trainer.id === trainerId);
+  for (const { trainers, story } of ALL_REGIONS) {
+    const camps = story.villains?.camps.flatMap((camp) => camp.trainers) ?? [];
+    const found = [...trainers, ...camps].find((trainer) => trainer.id === trainerId);
     if (found !== undefined) {
       return found;
     }

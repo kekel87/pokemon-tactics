@@ -41,6 +41,8 @@ export const TEST_SAVE_NAMES = [
   "carmin",
   "celadopole",
   "rival-balade",
+  "team-rocket",
+  "team-rocket-barrage",
   "ronflex",
   "parmanie",
   "sylphe",
@@ -866,7 +868,7 @@ const STORY_CHECKPOINTS = {
     keyItems: ["ss-ticket"],
     sites: ["ss-anne"],
   },
-  // Le rival se balade Route 6 : au premier pas de Red vers l'ouest, il passe Safrania et l'attend Route 8 (plan 337).
+  // Le rival se balade Route 7 : au premier pas de Red vers l'ouest, il passe Safrania et l'attend Route 8 (plan 337).
   "rival-balade": {
     position: "lavender-town",
     lastCenter: "lavender-town",
@@ -884,7 +886,46 @@ const STORY_CHECKPOINTS = {
     potions: 8,
     keyItems: ["ss-ticket"],
     sites: ["ss-anne"],
-    wanderers: { steps: 2, places: { rival: { node: "route-6-1", since: 0, level: 20 } } },
+    wanderers: { steps: 2, places: { rival: { node: "route-7-1", since: 0, level: 29 } } },
+  },
+  // Un sbire tient le Pont Pépite ; Léo, deux étapes plus loin, donne le Passe Bateau, et d'autres s'installent au
+  // sud d'Azuria (plan 337).
+  "team-rocket": {
+    position: "cerulean-city",
+    lastCenter: "cerulean-city",
+    team: [
+      { species: "starter", level: 21 },
+      { species: "pidgey", level: 19 },
+      { species: "pikachu", level: 18 },
+      { species: "geodude", level: 18 },
+    ],
+    clearedPrefixes: [...UNTIL_CERULEAN, "route-24-", "route-25-"],
+    gyms: 2,
+    rivals: ["pallet-town", "route-22-1", "cerulean-city"],
+    visits: PARCEL_VISITS,
+    money: 6500,
+    potions: 5,
+  },
+  // Quatre sbires barrent le bas de la Piste Cyclable ; Parmanie reste ouverte par l'est (plan 337).
+  "team-rocket-barrage": {
+    position: "route-18-2",
+    lastCenter: "celadon-city",
+    team: [
+      { species: "starter", level: 38 },
+      { species: "pidgey", level: 35 },
+      { species: "pikachu", level: 33 },
+      { species: "geodude", level: 34 },
+      { species: "magikarp", level: 32 },
+    ],
+    clearedPrefixes: UNTIL_FUCHSIA,
+    gyms: 4,
+    rivals: ["pallet-town", "route-22-1", "cerulean-city"],
+    visits: PARCEL_VISITS,
+    money: 25000,
+    potions: 10,
+    keyItems: ["ss-ticket"],
+    sites: ["ss-anne", "rocket-hideout", "pokemon-tower"],
+    flags: [Flag.SnorlaxRoute12, Flag.SnorlaxRoute16],
   },
   // Après la Tour Pokémon : la Pokéflûte en poche, les deux Ronflex dorment encore.
   ronflex: {

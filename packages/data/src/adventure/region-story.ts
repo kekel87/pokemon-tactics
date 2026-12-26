@@ -185,6 +185,30 @@ export interface OtherRival<Text extends string> extends RegionRival<Text> {
   readonly starters?: Readonly<Record<string, readonly string[]>>;
 }
 
+/** Un groupe de méchants posé sur une étape (plan 337) : on l'affronte si l'on s'y arrête, jamais en passant. */
+export interface VillainCamp {
+  readonly id: string;
+  readonly nodeId: string;
+  /** Le moment de la trame où il s'installe. */
+  readonly needs: StoryCondition;
+  /** L'étape voisine vers laquelle il barre la route ; un autre chemin y mène toujours. */
+  readonly holds?: string;
+  readonly trainers: readonly AdventureTrainer[];
+}
+
+/** Les méchants de la région : des camps qui se suivent, le dernier installé remplace les autres, battus ou non. */
+export interface VillainPlan<Text extends string> {
+  readonly camps: readonly VillainCamp[];
+  /** Ils ne reviennent plus. */
+  readonly over: StoryCondition;
+  /** Dit à Red qui s'arrête chez eux. */
+  readonly line: Text;
+  /** Pourquoi la route est barrée. */
+  readonly reason: Text;
+  /** Dit quand le dernier du camp est battu. */
+  readonly gone: Text;
+}
+
 /** Ce que vendent les Boutiques. */
 export interface RegionShops {
   readonly everywhere: readonly AdventureItemId[];
@@ -271,6 +295,7 @@ export interface RegionStory<Text extends string> {
   readonly rivalStages: readonly RivalStage<Text>[];
   /** Ceux qui se baladent sur la carte (plan 337). */
   readonly wanderers?: readonly Wanderer<Text>[];
+  readonly villains?: VillainPlan<Text>;
   /** Ce qui ferme l'Arène d'une ville, ou la grande épreuve d'un lieu. */
   readonly gymLocks: Readonly<Record<string, StoryLock<Text>>>;
   readonly sites: readonly StorySite<Text>[];

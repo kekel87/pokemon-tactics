@@ -13,8 +13,13 @@ import { DialogueBox } from "../../../adventure/dialogue/dialogue-box";
 import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
 import { AdventureDirector } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
-import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../../adventure/story/journey";
-import { mapCharacters } from "../../../adventure/story/map-characters";
+import {
+  arriveAt,
+  enterCombat,
+  roadblockAhead,
+  TRAVEL_UNLOCKS,
+} from "../../../adventure/story/journey";
+import { characterAt, mapCharacters } from "../../../adventure/story/map-characters";
 import { regionOf } from "../../../adventure/story/regions";
 import {
   rideActionLabel,
@@ -306,7 +311,14 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       let arrivalAction: { readonly node: string; readonly label: string } | null = null;
       const travel = (id: string): void => {
         arrivalAction = null;
-        current.travelTo(id);
+        const save = requireAdventure();
+        const camp = roadblockAhead(save, current.graph, current.traveller.origin, id);
+        const holding = camp !== null && current.isHere(camp) ? characterAt(save, camp) : null;
+        if (holding !== null) {
+          director.play({ kind: "character", character: holding }, holding.node);
+          return;
+        }
+        current.travelTo(camp ?? id);
       };
       current.traveller.arrivalGuard = (node, next) => {
         const pending = arrivalAction;

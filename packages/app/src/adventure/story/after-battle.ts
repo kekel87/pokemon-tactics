@@ -26,7 +26,7 @@ import {
   visitLines,
 } from "./story-lines";
 import { badgeName, type StoryKey, story } from "./story-text";
-import { nextSiteOpponents, siteOfTrainer } from "./storyline";
+import { nextSiteOpponents, siteOfTrainer, villainCamp } from "./storyline";
 
 type AfterBattleDialogue = Pick<DialogueBox, "say" | "sayAll" | "choose" | "close">;
 
@@ -142,6 +142,13 @@ export class AfterBattle {
           obtainedLine(regionalKey(save, "badge.got"), { badge: badgeName(badge) }),
         );
       }
+    }
+    const { villains } = regionOf(save).story;
+    const camp = villains?.camps.find(({ trainers }) =>
+      trainers.some(({ id }) => id === trainer.id),
+    );
+    if (villains !== undefined && camp !== undefined && villainCamp(save)?.id !== camp.id) {
+      await dialogue.say(narrationLine(villains.gone));
     }
     const site = siteOfTrainer(trainer.id);
     if (site === undefined) {
