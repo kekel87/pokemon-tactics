@@ -233,6 +233,8 @@ export const KANTO_STORY = {
       needs: { flag: KantoFlag.ParcelDelivered, badgeCount: BADGE_COUNT_FOR_LEAGUE },
     },
   ],
+  // Il change d'étape une fois sur deux, donc Red le rattrape toujours s'il le veut.
+  wanderers: [{ id: "rival", kind: "rival", line: "rival.wandering", pace: 2, sight: 3, rest: 12 }],
   gymLocks: {
     "vermilion-city": { needs: { keyItem: KantoKeyItem.Cut }, reason: "lock.gymTree" },
     "saffron-city": { needs: { flag: KantoFlag.SilphFreed }, reason: "lock.gymRocket" },

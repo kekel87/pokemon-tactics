@@ -10,6 +10,7 @@ import { ScreenDirection } from "../../input/input-router";
 import type { SleepingSnorlax } from "../story/storyline";
 import type { WildSighting } from "../story/wild-sightings";
 import type { LoadedWorldMapAtlas } from "./load-world-map-atlas";
+import { type CharacterMark, MapWalkers } from "./map-walkers";
 import type { RegionMapLook } from "./region-map-look";
 import { WorldMapCamera } from "./world-map-camera";
 import { worldMapDaylight } from "./world-map-daylight";
@@ -46,6 +47,8 @@ export class WorldMapScene {
   hovered: string | null = null;
   /** Curseur clavier / manette ; `null` tant que le joueur ne s'en sert pas. */
   cursor: string | null = null;
+  /** Les personnages de la carte (plan 337). */
+  private readonly walkers: MapWalkers;
   private readonly scenery: WorldMapScenery;
   private readonly renderer: WorldMapRenderer;
   private readonly resizeObserver: ResizeObserver;
@@ -86,6 +89,7 @@ export class WorldMapScene {
   ) {
     this.graph = new WorldMapGraph(map);
     this.traveller = new WorldMapTraveller(this.graph, start);
+    this.walkers = new MapWalkers(this.graph, unlocked);
     this.camera = new WorldMapCamera(map.frame.width, map.frame.height);
     this.camera.x = this.traveller.x;
     this.camera.y = this.traveller.y - RED_CAMERA_LIFT;
@@ -129,6 +133,7 @@ export class WorldMapScene {
         alerted: this.alerted,
         sleepers: this.sleepers,
         sightings: this.sightings,
+        walkers: this.walkers.all,
       });
     };
     this.frameRequest = requestAnimationFrame(loop);
@@ -151,6 +156,7 @@ export class WorldMapScene {
       this.refreshReachable();
       this.onTravellerChanged();
     }
+    this.walkers.update(deltaSeconds);
     this.scenery.update(
       deltaSeconds,
       this.traveller,
@@ -240,6 +246,11 @@ export class WorldMapScene {
       findWorldMapPath(this.graph, origin, target, this.unlocked, this.isPassageOpen) ??
       findWorldMapPath(this.graph, origin, target, this.unlocked)
     );
+  }
+
+  /** Pose les personnages de la carte ; ceux qui ont changé d'étape y vont à pied, sauf quand elle s'ouvre. */
+  showCharacters(marks: readonly CharacterMark[], settled: boolean): void {
+    this.walkers.show(marks, settled);
   }
 
   /** Red est-il arrêté sur ce nœud ? */

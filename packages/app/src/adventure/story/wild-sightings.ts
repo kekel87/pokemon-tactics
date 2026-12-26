@@ -1,6 +1,7 @@
 import { createPrng } from "@pokemon-tactic/core";
 import type { AdventureBattleOutcome, WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
+import { challengerAt, characterAt } from "./map-characters";
 import { regionOf } from "./regions";
 import {
   arrivalEvent,
@@ -43,7 +44,7 @@ export interface WildSighting {
 }
 
 /** FNV-1a : une graine de 32 bits par texte. */
-function seedOf(text: string): number {
+export function seedOf(text: string): number {
   let hash = 0x811c9dc5;
   for (const character of text) {
     hash = Math.imul(hash ^ (character.codePointAt(0) ?? 0), 0x01000193);
@@ -57,13 +58,18 @@ function renewalOf(save: AdventureSave, nodeId: string, wins: number): number {
   return Math.floor((wins + Math.floor(shift)) / WINS_PER_RENEWAL);
 }
 
-/** Un dresseur, un rival, un légendaire ou un Ronflex tient cette étape : aucun sauvage n'y vient. */
-function isHeld(save: AdventureSave, nodeId: string): boolean {
+/** Un dresseur, un rendez-vous du rival, un légendaire ou un Ronflex tient cette étape. */
+export function isHeldByStory(save: AdventureSave, nodeId: string): boolean {
   return (
     arrivalEvent(save, nodeId, null) !== null ||
     legendAt(save, nodeId) !== null ||
     sleepingSnorlaxes(save).some((sleeper) => sleeper.node === nodeId)
   );
+}
+
+/** Quelqu'un tient cette étape, de la trame ou en balade : aucun sauvage n'y vient. */
+export function isHeld(save: AdventureSave, nodeId: string): boolean {
+  return isHeldByStory(save, nodeId) || characterAt(save, nodeId) !== null;
 }
 
 /** Les sauvages visibles sur cette étape, ou `null`. */
@@ -121,8 +127,8 @@ export function wildSightings(save: AdventureSave): WildSighting[] {
 
 /**
  * Ce qui arrête Red sur `nodeId` : la trame d'abord. En chemin, des sauvages peuvent le surprendre. Un
- * sauvage visible ne se propose que si Red s'arrête là (`next` vaut `null`) sans action déjà choisie ; il
- * ne retient jamais un trajet.
+ * sauvage visible ou quelqu'un en balade ne se propose que si Red s'arrête là (`next` vaut `null`) sans action
+ * déjà choisie ; il ne retient jamais un trajet.
  */
 export function travelEvent(
   save: AdventureSave,
@@ -140,6 +146,10 @@ export function travelEvent(
   }
   if (actionChosen) {
     return null;
+  }
+  const character = challengerAt(save, nodeId);
+  if (character !== null) {
+    return { kind: "character", character };
   }
   const foes = wildSightingAt(save, nodeId);
   return foes === null ? null : { kind: "wild", foes };

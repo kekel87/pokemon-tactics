@@ -14,6 +14,7 @@ import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
 import { AdventureDirector } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
 import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../../adventure/story/journey";
+import { mapCharacters } from "../../../adventure/story/map-characters";
 import { regionOf } from "../../../adventure/story/regions";
 import {
   rideActionLabel,
@@ -30,6 +31,7 @@ import {
   rivalGuards,
   sleepingSnorlaxes,
 } from "../../../adventure/story/storyline";
+import { settleWanderers } from "../../../adventure/story/wanderers";
 import { wildSightings } from "../../../adventure/story/wild-sightings";
 import { playEncounterIntro, playTrainerAlert } from "../../../adventure/world-map/encounter-intro";
 import { playEvolution } from "../../../adventure/world-map/evolution-scene";
@@ -37,6 +39,7 @@ import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
 } from "../../../adventure/world-map/load-world-map-atlas";
+import { characterMark } from "../../../adventure/world-map/map-walkers";
 import { REGION_MAP_LOOKS } from "../../../adventure/world-map/region-map-look";
 import {
   type WorldMapActionItem,
@@ -247,7 +250,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       // quand Red se retrouve hors de la zone ouverte (défaite, sauvegarde chargée) ; un pas sur une
       // voie ouverte ne change rien, et la partie s'écrit à chaque nœud traversé.
       let lockStamp = "";
-      const refreshLocks = (save = requireAdventure()): void => {
+      const refreshLocks = (save = requireAdventure(), settled = false): void => {
         // Red part pour une autre région : cette carte ne connaît pas ses lieux.
         if (save.region !== region.id) {
           return;
@@ -260,14 +263,16 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         current.questNodes = nextQuestNodes(save);
         current.sleepers = sleepingSnorlaxes(save);
         current.sightings = wildSightings(save).filter(({ node }) => !current.locked.has(node));
+        current.showCharacters(mapCharacters(save).map(characterMark), settled);
       };
-      refreshLocks();
+      settleWanderers(current.graph);
+      refreshLocks(requireAdventure(), true);
       settleVisited(
         map.nodes.map(({ id }) => id),
         current.locked,
       );
       current.traveller.rides = (from, to) => ridesBetween(requireAdventure(), from, to);
-      cleanups.push(onAdventureChanged(refreshLocks));
+      cleanups.push(onAdventureChanged((save) => refreshLocks(save)));
       current.isPassageOpen = (from, to) => lockBetween(requireAdventure(), from, to) === null;
       current.lockedGuard = (target) => {
         const save = requireAdventure();
@@ -305,7 +310,12 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       };
       current.traveller.arrivalGuard = (node, next) => {
         const pending = arrivalAction;
-        const event = arriveAt(node, next, pending?.node === node);
+        const event = arriveAt(current.graph, {
+          node,
+          next,
+          destination: current.traveller.destination,
+          actionChosen: pending?.node === node,
+        });
         if (event !== null) {
           arrivalAction = null;
           director.play(event, node);
