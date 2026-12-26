@@ -10,6 +10,8 @@ export class AdventureMap {
   readonly placeMenu: Locator;
   readonly dialogue: Locator;
   readonly panel: Locator;
+  /** Les cartes d'un choix entre Pokémon : starters, fossiles. */
+  readonly choiceCards: Locator;
   /** Un combat monté : la file des tours n'existe que dans l'écran de combat. */
   readonly combatTimeline: Locator;
 
@@ -18,6 +20,7 @@ export class AdventureMap {
     this.placeMenu = page.getByRole("menu");
     this.dialogue = page.getByTestId("adventure-dialogue");
     this.panel = page.getByTestId("adventure-panel");
+    this.choiceCards = page.locator(".adv-choice-card");
     this.combatTimeline = page.getByTestId("timeline");
   }
 
@@ -26,6 +29,22 @@ export class AdventureMap {
     const menu = new MainMenu(this.page);
     await menu.goto(`?aventure=1&sauvegarde=${save}`);
     await menu.adventure.click();
+    await this.worldMap.waitFor();
+  }
+
+  /** Pose Red à l'étape `node` de la partie ouverte, puis la rouvre par « Continuer ». */
+  async continueFrom(node: string): Promise<void> {
+    const menu = new MainMenu(this.page);
+    // Carte refermée d'abord : à son ouverture, elle réécrit la partie par-dessus la retouche.
+    await menu.goto("?aventure=1");
+    await this.page.evaluate((position) => {
+      const key = "pt-adventure-save";
+      const save = JSON.parse(localStorage.getItem(key) ?? "{}");
+      localStorage.setItem(key, JSON.stringify({ ...save, position }));
+    }, node);
+    await menu.goto("?aventure=1");
+    await menu.adventure.click();
+    await this.page.getByRole("button", { name: /^Continuer/ }).click();
     await this.worldMap.waitFor();
   }
 
