@@ -907,3 +907,38 @@ describe("the AI and Distorsion", () => {
     ).toBeGreaterThan(0);
   });
 });
+
+describe("the AI and Force Nature", () => {
+  const onSand = (state: BattleState) => {
+    for (const tile of state.grid.flat()) {
+      tile.terrain = TerrainType.Sand;
+    }
+  };
+
+  it("is worth the attack it turns into, which here costs less Charge Time", () => {
+    expect(score("nature-power", FOE_TILE)).toBeGreaterThan(score("tri-attack", FOE_TILE));
+    expect(score("nature-power", FOE_TILE, { foe: { currentHp: 1 } })).toBeGreaterThan(10);
+  });
+
+  it("knows the attack changes with the ground", () => {
+    const flying = { foe: { typeOverride: [PokemonType.Flying] } };
+
+    expect(score("nature-power", FOE_TILE, {}, HARD_PROFILE, onSand)).toBeGreaterThan(0);
+    expect(score("nature-power", FOE_TILE, flying, HARD_PROFILE, onSand)).toBeLessThanOrEqual(0);
+  });
+
+  it("walks up to a foe to use it", () => {
+    const path = [
+      { x: 3, y: 2 },
+      { x: 4, y: 2 },
+      { x: 4, y: 3 },
+    ];
+    const walkingWith = (moveId: string) => {
+      const { engine, state } = setupMove(moveId, { foe: { position: { x: 5, y: 5 } } });
+      const action = { kind: ActionKind.Move, pokemonId: "caster", path };
+      return scoreAction(action, state, MOVES, engine, HARD_PROFILE);
+    };
+
+    expect(walkingWith("nature-power")).toBeGreaterThan(walkingWith("splash"));
+  });
+});
