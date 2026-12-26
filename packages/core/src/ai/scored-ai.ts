@@ -65,13 +65,15 @@ export function pickScoredAction(
     );
   }
 
-  const rank = (isAtStandstill: boolean) => {
-    const scored = choices
+  const scoreAll = (isAtStandstill: boolean) =>
+    choices
       .map((action) => ({
         action,
         score: scoreAction(action, state, moveRegistry, engine, profile, isAtStandstill),
       }))
       .sort((a, b) => b.score - a.score);
+  const rank = (isAtStandstill: boolean) => {
+    const scored = scoreAll(isAtStandstill);
     const viable = scored.filter((entry) => entry.score >= 0);
     return viable.length > 0 ? viable : scored;
   };
@@ -104,8 +106,10 @@ export function pickScoredAction(
 
   const isIdle = picked.kind === ActionKind.EndTurn || picked.kind === ActionKind.Move;
   if (isGoingNowhere && isIdle) {
+    const attacks = scoreAll(true).filter(({ action }) => isAttack(action, moveRegistry));
     picked =
-      rank(true).find((entry) => entry.score > 0 && isAttack(entry.action, moveRegistry))?.action ??
+      attacks.find(({ score }) => score > 0)?.action ??
+      attacks.find(({ action }) => weakensOnlyFoes(action, state, engine))?.action ??
       stepTowardsTheFoe(choices, state, moveRegistry, engine, profile) ??
       picked;
   }
@@ -141,6 +145,27 @@ function stepTowardsTheFoe(
 function isAttack(action: Action, moveRegistry: Map<string, MoveDefinition>): boolean {
   const move = action.kind === ActionKind.UseMove ? moveRegistry.get(action.moveId) : undefined;
   return move !== undefined && getEffectivePowerFloor(move) > 0;
+}
+
+/** Even a blow that costs its user everything ends a battle that would last forever. */
+function weakensOnlyFoes(action: Action, state: BattleState, engine: BattleEngine): boolean {
+  const user = state.pokemon.get(state.activePokemonId);
+  if (user === undefined || action.kind !== ActionKind.UseMove) {
+    return false;
+  }
+  const { moveId, targetPosition } = action;
+  const struck = engine
+    .tilesHitBy(user.id, moveId, targetPosition)
+    .map((tile) => state.pokemon.get(engine.getGrid().getOccupant(tile) ?? ""))
+    .filter((mon) => mon !== undefined && mon.id !== user.id && mon.currentHp > 0);
+  return (
+    struck.every((mon) => mon?.playerId !== user.playerId) &&
+    struck.some(
+      (mon) =>
+        mon !== undefined &&
+        (engine.estimateDamage(user.id, moveId, mon.id, targetPosition)?.max ?? 0) > 0,
+    )
+  );
 }
 
 /** Champ Herbu heals whoever stands on it, foe included. */

@@ -338,7 +338,10 @@ les capacités de soin (`isHealingMove`) et le Clonage, que les Restes repaient,
 Une attaque qui draine reste permise. En Aventure, un dresseur frappé, à terre ou de retour ne compte pas comme un
 progrès, car il revient toujours ; une capture, si.
 
-Le même signal fait **marcher vers l'adversaire** (`stepTowardsTheFoe`, `BattleEngine.firstStopTowards`). La note d'un
+Le même signal fait **frapper même à perte** (`weakensOnlyFoes`) : si aucune attaque n'a de note positive, l'IA porte
+celle qui blesse un adversaire sans toucher un allié, quitte à y laisser son dernier Pokémon.
+
+Il fait aussi **marcher vers l'adversaire** (`stepTowardsTheFoe`, `BattleEngine.firstStopTowards`). La note d'un
 déplacement compte les pas jusqu'à l'adversaire, à travers les corps. Or on ne s'arrête pas sur un Pokémon K.O., et le
 marais réduit le déplacement de moitié : une rangée de corps au bord du marais, ou sur le pont du volcan, ne laisse aucun
 pas qui rapproche, et les deux camps passaient leur tour. Une fois le signal donné, l'IA qui allait passer ou se déplacer
@@ -468,6 +471,7 @@ Comme le filet, un exemplaire par camp, sans hasard, et sans fin de partie forc�
 | `core/src/types/ai-profile.ts` | Interfaces `AiProfile`, `ScoringWeights` |
 | `core/src/types/ai-capabilities.ts` | Interface `AiCapabilities` (extrait de `ai-profile.ts`, plan 214) |
 | `scripts/ai-bench.ts` | **Banc de mesure** — `pnpm ai:bench [N]`, hors suite de tests (des minutes) |
+| `scripts/balance-bench.ts` | **Banc d'équilibre** : `pnpm balance:bench`, méthode au plan 341 |
 | `core/src/enums/ai-difficulty.ts` | Enum `AiDifficulty` |
 | `core/src/battle/knockback-prediction.ts` | Prédicteur pur du recul (déplacement/glissade/chute/terrain létal), source unique partagée avec `handle-knockback.ts` |
 | `core/src/battle/BattleEngine.ts` | `getTileAt`, `getPokemonTypes`, `computePathDistances`, `estimateDamage` (param `attackerPosition?`), `canHitFrom`, `predictKnockback` (API publique pour le scorer) |
