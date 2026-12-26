@@ -113,7 +113,7 @@ describe("storyline", () => {
 
   it("ends the quest marker once Mewtwo has been met", () => {
     const save = saveWith([Flag.ParcelReceived, Flag.ParcelDelivered, Flag.SafariExplored]);
-    save.flags.push(Flag.SilphFreed, Flag.HallOfFame, legendFlag("mewtwo"));
+    save.flags.push(Flag.TowerFreed, Flag.SilphFreed, Flag.HallOfFame, legendFlag("mewtwo"));
     save.badges.push(...Object.values(KANTO_REGION.story.badgeOfLeader));
     save.keyItems.push(...Object.values(KeyItem));
     expect(nextQuestNode(save)).toBeNull();
@@ -144,7 +144,7 @@ describe("storyline", () => {
     },
   );
 
-  it("the S.S. Anne waits for the ticket, Silph Co. for the Poké Flute", () => {
+  it("the S.S. Anne waits for the ticket, Silph Co. for the Pokémon Tower", () => {
     const save = saveWith();
     const lockOf = (siteId: string) => {
       const site = siteById(siteId);
@@ -152,7 +152,8 @@ describe("storyline", () => {
     };
     expect(lockOf("ss-anne")).toBe("lock.ssTicket");
     expect(lockOf("silph-co")).toBe("lock.silph");
-    save.keyItems.push(KeyItem.SsTicket, KeyItem.PokeFlute);
+    save.keyItems.push(KeyItem.SsTicket);
+    save.flags.push(Flag.TowerFreed);
     expect(lockOf("ss-anne")).toBeNull();
     expect(lockOf("silph-co")).toBeNull();
   });
