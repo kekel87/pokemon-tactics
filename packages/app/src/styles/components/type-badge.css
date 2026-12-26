@@ -26,15 +26,15 @@
   }
 
   .tb-type-icon {
-    width: 22px;
-    height: 22px;
+    width: calc(22 * var(--ui-px));
+    height: calc(22 * var(--ui-px));
     image-rendering: pixelated;
     flex: 0 0 auto;
   }
 
   .tb-category-icon {
-    width: 24px;
-    height: 20px;
+    width: calc(24 * var(--ui-px));
+    height: calc(20 * var(--ui-px));
     image-rendering: pixelated;
     flex: 0 0 auto;
   }

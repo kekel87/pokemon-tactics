@@ -24,7 +24,7 @@
     /* Fill the grid cell (stretched to the tallest filled card) so empty + filled
        slots share one height — min-height is the all-empty floor. */
     height: 100%;
-    min-height: var(--tb-slot-min-h, 110px);
+    min-height: var(--tb-slot-min-h, calc(110 * var(--ui-px)));
     padding: var(--spacing-sm);
     background: var(--color-bg-elevated);
     border: 1px dashed var(--gray-700);
@@ -52,8 +52,8 @@
       color: var(--color-text-dim);
     }
     .tb-slot-card-portrait {
-      width: var(--tb-portrait-sm, 56px);
-      height: var(--tb-portrait-sm, 56px);
+      width: var(--tb-portrait-sm, calc(56 * var(--ui-px)));
+      height: var(--tb-portrait-sm, calc(56 * var(--ui-px)));
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center;
@@ -104,14 +104,14 @@
     justify-content: center;
     /* `--tb-clear-size` descend à 22 px sur écran étroit ; le plancher tactile reprend la main au
        doigt, et sur pointeur fin il vaut 24 px, donc la taille resserrée gagne (plan 206). */
-    width: max(var(--tb-clear-size, 28px), var(--target-min));
-    height: max(var(--tb-clear-size, 28px), var(--target-min));
+    width: max(var(--tb-clear-size, calc(28 * var(--ui-px))), var(--target-min));
+    height: max(var(--tb-clear-size, calc(28 * var(--ui-px))), var(--target-min));
     cursor: pointer;
     border-radius: var(--radius-sm);
     background: rgb(0 0 0 / 0.3);
     border: none;
     color: var(--red-400);
-    font-size: var(--tb-clear-font, 24px);
+    font-size: var(--tb-clear-font, calc(24 * var(--ui-px)));
     line-height: 1;
     /* Recalage du DESSIN dans le carré, `align-items: center` ne centrant que la boîte de ligne
        (retour de recette, plan 206). Démonstration complète sur `--glyph-cross-nudge`, tokens.css. */

@@ -31,7 +31,7 @@
     .tb-team-notice { flex: 1 0 100%; }
     .tb-team-card-name {
       flex: 1;
-      min-width: 160px;
+      min-width: calc(160 * var(--ui-px));
       color: var(--color-text-primary);
     }
     .tb-team-card-date {
@@ -44,8 +44,8 @@
       flex: 0 0 auto;
     }
     .tb-team-card-portrait {
-      width: 40px;
-      height: 40px;
+      width: calc(40 * var(--ui-px));
+      height: calc(40 * var(--ui-px));
       background: var(--color-bg-surface);
       border: 1px solid var(--color-border-surface);
       border-radius: var(--radius-sm);
@@ -63,12 +63,20 @@
     }
   }
 
+  .tb-confirm-message { margin-block-end: calc(12 * var(--ui-px)); }
+
+  .tb-confirm-actions {
+    display: flex;
+    gap: calc(8 * var(--ui-px));
+    justify-content: flex-end;
+  }
+
   .tb-empty-state {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--spacing-lg);
-    padding: 48px var(--spacing-xl);
+    padding: calc(48 * var(--ui-px)) var(--spacing-xl);
     color: var(--color-text-dim);
     text-align: center;
     .tb-empty-state-title {
