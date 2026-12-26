@@ -92,6 +92,7 @@ import {
 } from "./constants.js";
 import { hpShownAfter, pendingDisplay } from "./event-playback.js";
 import { forecastAsShown } from "./forecast-as-shown.js";
+import { hpShareRange } from "./hp-share-range.js";
 import { buildMoveContextualView } from "./move-contextual-view.js";
 import {
   CastPose,
@@ -2261,7 +2262,7 @@ export class BattleOrchestrator {
         ? this.context.translate("battle.immune")
         : `${clone}${
             fogged
-              ? formatDamagePercentRange(estimate.min, estimate.max, pokemon.maxHp)
+              ? `${hpShareRange(estimate, pokemon.maxHp, "-")}%`
               : formatDamageRange(estimate.min, estimate.max)
           }${formatFacingSuffix(estimate.facingModifier)}`;
       estimates.push({
@@ -4060,20 +4061,6 @@ export class BattleOrchestrator {
 /** "12" when min===max, else "8-12" (port of GameController.showDamageText range). */
 export function formatDamageRange(min: number, max: number): string {
   return min === max ? `${min}` : `${min}-${max}`;
-}
-
-/**
- * Same range as {@link formatDamageRange}, expressed as a share of the target's max HP — the only
- * form the fog allows over an enemy's head (plan 176). Mirrors the percent the forecast card prints,
- * so the two readouts never disagree.
- */
-export function formatDamagePercentRange(min: number, max: number, maxHp: number): string {
-  if (maxHp <= 0) {
-    return "0%";
-  }
-  const low = Math.round((min / maxHp) * 100);
-  const high = Math.round((max / maxHp) * 100);
-  return low === high ? `${low}%` : `${low}-${high}%`;
 }
 
 /** " (+25%)" / " (-25%)" facing modifier suffix, or "" when neutral. */
