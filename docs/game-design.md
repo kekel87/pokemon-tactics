@@ -1074,7 +1074,7 @@ Move `taunt` (Ténèbres, Statut, Single r3, acc 100, PP 20). Pendant **3 tours*
 - Streak suivi via `lastUsedMoveId` (déjà posé par Encore/Disable — réutilisé).
 - Détection générique (`dynamicPower.kind === RolloutStreak`), pas l'ID `rollout` en dur.
 - Portée rampée s'affiche en live dans la preview Dash.
-- Tooltip : tag « Puissance variable » existant couvre Roulade.
+- Bulle d'aide : la ligne « ⚡ » dit la règle, comme pour toute capacité à puissance variable (`DYNAMIC_POWER_TAG_KEY`).
 
 ---
 

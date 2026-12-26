@@ -837,7 +837,46 @@ const fr: Translations = {
   "infoPanel.unknown": "???",
   "moveTooltip.tag.sound": "Sonore (ignore Clone)",
   "moveTooltip.tag.bypasssub": "Ignore Clone",
-  "moveTooltip.tag.dynamicPower": "⚡ Puissance variable",
+  "moveTooltip.tag.power.selfStatus": "⚡ ×2 si le lanceur est brûlé, paralysé ou empoisonné",
+  "moveTooltip.tag.power.targetStatus":
+    "⚡ ×2 si la cible est brûlée, gelée, paralysée, empoisonnée ou endormie",
+  "moveTooltip.tag.power.targetAsleep": "⚡ ×2 si la cible dort",
+  "moveTooltip.tag.power.targetPoisoned": "⚡ ×2 si la cible est empoisonnée",
+  "moveTooltip.tag.power.targetActed":
+    "⚡ ×2 si la cible a eu un tour depuis le dernier du lanceur",
+  "moveTooltip.tag.power.targetIdle":
+    "⚡ ×2 si la cible n'a pas eu de tour depuis le dernier du lanceur",
+  "moveTooltip.tag.power.noItem": "⚡ ×2 si le lanceur ne tient pas d'objet",
+  "moveTooltip.tag.power.raisedStages": "⚡ 20, et +20 par cran de stat gagné par le lanceur",
+  "moveTooltip.tag.power.fasterUser":
+    "⚡ 40 à 150 : monte si le lanceur est plus rapide que la cible",
+  "moveTooltip.tag.power.slowerUser":
+    "⚡ 150 au plus : monte si le lanceur est plus lent que la cible",
+  "moveTooltip.tag.power.lowHpUser": "⚡ 20 à 200 : monte quand les PV du lanceur baissent",
+  "moveTooltip.tag.power.halfHpTarget": "⚡ ×2 si la cible a la moitié de ses PV ou moins",
+  "moveTooltip.tag.power.targetHp": "⚡ {max} au plus : baisse avec les PV de la cible",
+  "moveTooltip.tag.power.userHp": "⚡ 150 au plus : baisse avec les PV du lanceur",
+  "moveTooltip.tag.power.targetWeight": "⚡ 20 à 120 : monte avec le poids de la cible",
+  "moveTooltip.tag.power.heavierUser":
+    "⚡ 40 à 120 : monte si le lanceur pèse au moins 2 fois la cible",
+  "moveTooltip.tag.power.woundedUser":
+    "⚡ ×2 si un ennemi a blessé le lanceur depuis son dernier tour",
+  "moveTooltip.tag.power.struckTarget": "⚡ ×2 si la cible a été frappée depuis son dernier tour",
+  "moveTooltip.tag.power.hitsTaken": "⚡ +50 par coup reçu pendant le combat, 350 au plus",
+  "moveTooltip.tag.power.fallenAlly":
+    "⚡ ×2 si un allié est tombé K.O. depuis le dernier tour du lanceur",
+  "moveTooltip.tag.power.previousFailed":
+    "⚡ ×2 si la dernière capacité du lanceur était une attaque restée sans effet",
+  "moveTooltip.tag.power.teamStreak":
+    "⚡ 40, et +40 à chaque fois d'affilée dans l'équipe, 200 au plus",
+  "moveTooltip.tag.power.teamRepeat": "⚡ ×2 si la dernière action de l'équipe était déjà {move}",
+  "moveTooltip.tag.power.rollout":
+    "⚡ 30, doublée à chaque lancer tant que le lanceur ne change pas de capacité (480 au plus) · ×2 après Boul'Armure",
+  "moveTooltip.tag.power.successStreak": "⚡ Doublée à chaque réussite d'affilée, {max} au plus",
+  "moveTooltip.tag.power.loweredUser":
+    "⚡ ×2 si une stat du lanceur a baissé depuis son dernier tour",
+  "moveTooltip.tag.power.fallenTeam": "⚡ +{power} par coéquipier K.O.",
+  "moveTooltip.tag.power.stockpiled": "⚡ 100 par Stockage accumulé",
   "moveTooltip.tag.statSourceDefense": "🛡️ Dégâts basés sur la Défense",
   "moveTooltip.tag.statSourceTargetAttack": "🔄 Dégâts basés sur l'Attaque de la cible",
   "moveTooltip.tag.hitsPhysicalDefense": "🛡️ Vise la Défense physique",
