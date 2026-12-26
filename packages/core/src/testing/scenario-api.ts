@@ -1,3 +1,4 @@
+export { scoreAction } from "../ai/action-scorer";
 export { buildChargeTimeSystem } from "./build-charge-time-system";
 export { buildCtTestEngine } from "./build-ct-test-engine";
 export { buildFallTestEngine } from "./build-fall-test-engine";
