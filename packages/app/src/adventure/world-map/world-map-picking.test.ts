@@ -52,12 +52,28 @@ describe("picking a node of the world map", () => {
     expect(pickOn(away, zoom, {})).toBeNull();
   });
 
-  it("puts icons and names before the circles and the Pokémon", () => {
+  it("puts names before the circles and the Pokémon", () => {
     const step = nodeOf("route-4-1");
-    const sites = [boxAround("cerulean-city", step.x, step.y, 1)];
+    const sites = [{ ...boxAround("cerulean-city", step.x, step.y, 1), isName: true }];
     const sightings = [boxAround("mt-moon-west", step.x, step.y, 1)];
 
     expect(pickOn(step, 1, { sites, sightings })).toBe("cerulean-city");
+  });
+
+  it("puts icons before the Pokémon and the edge of the circles", () => {
+    const step = nodeOf("route-4-1");
+    const edge = { x: step.x + 10, y: step.y };
+    const sites = [boxAround("cerulean-city", edge.x, edge.y, 1)];
+    const sightings = [boxAround("mt-moon-west", edge.x, edge.y, 1)];
+
+    expect(pickOn(edge, 1, { sites, sightings })).toBe("cerulean-city");
+  });
+
+  it.each([0.5, 1, 2])("keeps the heart of a circle under its neighbour's icon at ×%d", (zoom) => {
+    const step = nodeOf("route-4-1");
+    const sites = [boxAround("cerulean-city", step.x, step.y, zoom)];
+
+    expect(pickOn(step, zoom, { sites })).toBe("route-4-1");
   });
 });
 

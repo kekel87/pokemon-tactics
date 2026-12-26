@@ -1,5 +1,9 @@
 import type { WorldMapNode } from "@pokemon-tactic/core";
-import { WORLD_MAP_PICK_RADIUS_PX, WORLD_MAP_SIGHTING_CLEARANCE } from "./constants";
+import {
+  WORLD_MAP_PICK_HEART_PX,
+  WORLD_MAP_PICK_RADIUS_PX,
+  WORLD_MAP_SIGHTING_CLEARANCE,
+} from "./constants";
 import { siteIconKey } from "./world-map-atlas";
 
 /** Gauche, haut, droite, bas, en pixels de canvas. */
@@ -12,27 +16,29 @@ export const overlaps = (first: Box, second: Box): boolean =>
 export interface HitBox {
   readonly id: string;
   readonly box: Box;
+  /** Un nom : il cache le rond qu'il couvre, donc il garde le clic. */
+  readonly isName?: boolean;
 }
 
-/** Le nœud de la boîte sous ce point, le premier plan (la dernière dessinée) d'abord. */
-export function boxAt(boxes: readonly HitBox[], x: number, y: number): string | null {
-  return (
-    [...boxes].reverse().find(({ box }) => x >= box[0] && x < box[2] && y >= box[1] && y < box[3])
-      ?.id ?? null
-  );
+/** La boîte sous ce point, le premier plan (la dernière dessinée) d'abord. */
+function boxAt(boxes: readonly HitBox[], x: number, y: number): HitBox | undefined {
+  return [...boxes]
+    .reverse()
+    .find(({ box }) => x >= box[0] && x < box[2] && y >= box[1] && y < box[3]);
 }
 
-/** L'étape, la ville ou le lieu le plus proche de ce point de carte, dans son rayon de saisie. */
+const pickRadius = (node: WorldMapNode): number => WORLD_MAP_PICK_RADIUS_PX[node.kind];
+const heartRadius = (): number => WORLD_MAP_PICK_HEART_PX;
+
+/** L'étape, la ville ou le lieu le plus proche de ce point de carte, dans le rayon donné en pixels CSS. */
 function nearestNode(
-  nodes: readonly WorldMapNode[],
-  x: number,
-  y: number,
-  zoom: number,
+  { nodes, map: { x, y }, zoom }: PickOptions,
+  radiusOf: (node: WorldMapNode) => number,
 ): string | null {
   let best: string | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (const node of nodes) {
-    const radius = WORLD_MAP_PICK_RADIUS_PX[node.kind] / zoom;
+    const radius = radiusOf(node) / zoom;
     const distance = Math.hypot(node.x - x, node.y - y);
     if (distance < radius && distance < bestDistance) {
       best = node.id;
@@ -55,21 +61,21 @@ export interface PickOptions {
 }
 
 /**
- * Le nœud visé : une icône ou un nom, sinon le rond le plus proche, sinon le sauvage qui se tient là. Un sauvage
- * qui déborde sur l'étape voisine ne prend donc jamais le clic de celle-ci.
+ * Le nœud visé : un nom, sinon le cœur d'un rond, sinon une icône, sinon le rond le plus proche, sinon le
+ * sauvage qui se tient là. Un sauvage qui déborde sur l'étape voisine ne prend donc jamais le clic de celle-ci.
  */
-export function pickNode({
-  nodes,
-  canvas,
-  map,
-  zoom,
-  sites,
-  sightings,
-}: PickOptions): string | null {
+export function pickNode(options: PickOptions): string | null {
+  const { canvas, sites, sightings } = options;
+  const site = boxAt(sites, canvas.x, canvas.y);
+  if (site?.isName) {
+    return site.id;
+  }
   return (
-    boxAt(sites, canvas.x, canvas.y) ??
-    nearestNode(nodes, map.x, map.y, zoom) ??
-    boxAt(sightings, canvas.x, canvas.y)
+    nearestNode(options, heartRadius) ??
+    site?.id ??
+    nearestNode(options, pickRadius) ??
+    boxAt(sightings, canvas.x, canvas.y)?.id ??
+    null
   );
 }
 

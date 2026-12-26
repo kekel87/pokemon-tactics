@@ -1740,7 +1740,7 @@ export class WorldMapRenderer {
    */
   private labelHit(node: WorldMapNode, box: Box): void {
     const gap = WORLD_MAP_LABEL_GAP * this.spriteScale;
-    this.drawnBoxes.push({ id: node.id, box: labelHitBox(box, gap) });
+    this.drawnBoxes.push({ id: node.id, box: labelHitBox(box, gap), isName: true });
   }
 
   /**
