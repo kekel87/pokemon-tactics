@@ -311,6 +311,8 @@ export interface AbilityHandler {
   /** Speed (CT) multiplier applied while the holder carries a major status (Pied Véloce). */
   statusSpeedBoost?: { multiplier: number };
   suppressesWeatherEffects?: boolean;
+  /** Envelocape, Voile Sable, Baigne Sable, Force Sable: the sandstorm does not hurt the holder. */
+  immuneToWeatherDamage?: boolean;
   /**
    * Only super-effective damaging moves can hit the holder (Garde Mystik). Read by the type-immunity
    * pass of `effect-processor`. Indirect damage (status, weather, terrain) still applies.
