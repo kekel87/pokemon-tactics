@@ -223,7 +223,7 @@ export async function giveSiteReward(
       narrationLine(site.reward.text, {
         team: save.team.map((pokemon) => pokemonName(pokemon.species)).join(", "),
       }),
-      narrationLine("travel.open"),
+      narrationLine(regionalKey(save, "travel.open")),
     ]);
     return;
   }
