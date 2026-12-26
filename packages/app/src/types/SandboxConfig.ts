@@ -9,6 +9,7 @@ export {
   isSandboxTrainerId,
   normalizeSandboxConfig,
   type Position2D,
+  parseSandboxConfig,
   SANDBOX_TRAINER_IDS,
   type SandboxConfig,
   type SandboxMemberConfig,
