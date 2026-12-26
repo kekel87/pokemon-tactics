@@ -78,3 +78,19 @@ L'écran, la marche, le nom au survol, la sauvegarde et le compte du robot suive
 - `?aventure=1&sauvegarde=team-rocket` : un sbire sur le Pont Pépite, au nord d'Azuria. Une fois le Passe Bateau reçu de
   Léo, au bout de la Route 25, deux autres s'installent Route 5.
 - `?aventure=1&sauvegarde=team-rocket-barrage` : quatre sbires barrent la route de Parmanie, à deux étapes de Red.
+
+## Mesures du robot
+
+Kanto entier, graines 1 et 2, trois starters, soit 6 parties avant et 6 après : 6 sur 6 jusqu'à Mewtwo des deux côtés, aucun
+lieu fermé à la fin.
+
+| | Sans | Avec |
+|---|---|---|
+| Combats | 1835 | 1726 |
+| Défaites | 51 | 48 |
+| Rival en balade | | 134 fois à trois étapes ou moins, 67 sur la route, 32 combats, 4 défaites |
+
+- Six parties ne départagent pas ces écarts : le robot varie de 244 à 378 combats d'une partie à l'autre.
+- Le robot n'a jamais croisé le camp de la Cave Taupiqueur, ni atteint ceux des Routes 7 et 18 : barrages et détours ne
+  sont couverts que par `villains.test.ts` et la partie `team-rocket-barrage`.
+- Johto (3 starters) et Hoenn (Gobou), graine 1 : rapports identiques avant et après.
