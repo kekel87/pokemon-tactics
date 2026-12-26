@@ -66,6 +66,7 @@ import {
 import { createWaterFoamMaterial, type WaterFoamMaterial } from "./shaders/water-foam-material.js";
 import { SpriteDepthPlugin } from "./sprite-depth-plugin.js";
 import { SpriteFlashPlugin } from "./sprite-flash-plugin.js";
+import { SpriteOutlinePlugin } from "./sprite-outline-plugin.js";
 
 /** Waterline foam band width relative to the shadow diameter (the mon's footprint, ≈ body width). */
 const WATER_FOAM_WIDTH_FACTOR = 1.8;
@@ -187,8 +188,12 @@ export class DirectionalBillboard {
   }[] = [];
   private isStandIn = false;
   /** The Mega aura, made the first time it shows: few Pokémon ever need it. */
-  private aura: { mesh: Mesh; material: StandardMaterial; depthPlugin: SpriteDepthPlugin } | null =
-    null;
+  private aura: {
+    mesh: Mesh;
+    material: StandardMaterial;
+    depthPlugin: SpriteDepthPlugin;
+    outlinePlugin: SpriteOutlinePlugin;
+  } | null = null;
   private auraElapsedMs = 0;
   /** How much of the Mega Evolution's light covers the sprite (1 = solid white), and its change. */
   private lightLevel = 0;
@@ -659,8 +664,8 @@ export class DirectionalBillboard {
       return;
     }
     this.aura ??= this.createAura();
-    const { mesh, material } = this.aura;
-    const { spread, minAlpha, maxAlpha, pulsePeriodMs } = BABYLON_MEGA_AURA;
+    const { mesh, material, outlinePlugin } = this.aura;
+    const { minAlpha, maxAlpha, pulsePeriodMs } = BABYLON_MEGA_AURA;
     this.auraElapsedMs = (this.auraElapsedMs + deltaMs) % pulsePeriodMs;
     const wave = 0.5 + 0.5 * Math.sin((2 * Math.PI * this.auraElapsedMs) / pulsePeriodMs);
     const resting = this.isStandIn ? minAlpha + (maxAlpha - minAlpha) * wave : 0;
@@ -668,7 +673,12 @@ export class DirectionalBillboard {
     mesh.setEnabled(true);
     mesh.position.copyFrom(this.plane.position);
     mesh.rotation.z = this.plane.rotation.z;
-    mesh.scaling.copyFrom(this.plane.scaling).scaleInPlace(1 + spread);
+    const { uOffset, vOffset, uScale, vScale } = this.activeTexture;
+    const { width, height } = this.activeTexture.getSize();
+    const texel = { texelU: 1 / width, texelV: 1 / height };
+    outlinePlugin.frame = { uOffset, vOffset, uScale, vScale, ...texel };
+    const margin = outlinePlugin.planeScale();
+    mesh.scaling.set(this.plane.scaling.x * margin.x, this.plane.scaling.y * margin.y, 1);
   }
 
   /** The sprite's own outline in a flat colour, like the X-ray silhouette, drawn just behind it. */
@@ -690,7 +700,12 @@ export class DirectionalBillboard {
     mesh.parent = this.spritePivot;
     mesh.renderingGroupId = BABYLON_SPRITE_RENDERING_GROUP;
     mesh.isPickable = false;
-    return { mesh, material, depthPlugin: new SpriteDepthPlugin(material) };
+    return {
+      mesh,
+      material,
+      depthPlugin: new SpriteDepthPlugin(material),
+      outlinePlugin: new SpriteOutlinePlugin(material),
+    };
   }
 
   /** Back to the resting pose with no transient effect (move workshop replays). */
