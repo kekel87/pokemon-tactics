@@ -788,6 +788,10 @@ export class BattleOrchestrator {
      * de la phase ne peut être oubliée — et il y en a plusieurs (action reçue, forfait, fin de
      * partie). Un chien de garde qu'on oublie d'éteindre est pire que pas de chien de garde.
      */
+    // Here for the same reason: the Mega preview is left by a cancel, an action, a forfeit…
+    if (previousPhase === "confirm_mega_evolution" && next.phase !== previousPhase) {
+      this.board.setPreviewFlash([]);
+    }
     const waitedBefore = previousPhase === "waiting_remote";
     const waitsNow = next.phase === "waiting_remote";
     if (waitsNow && !waitedBefore) {
@@ -1561,8 +1565,10 @@ export class BattleOrchestrator {
   }
 
   private enterMegaPreview(): void {
-    if (this.showMegaPreview()) {
+    const active = this.activePokemon();
+    if (active && this.showMegaPreview()) {
       this.setInputState({ phase: "confirm_mega_evolution" });
+      this.board.setPreviewFlash([active.id]);
     }
   }
 

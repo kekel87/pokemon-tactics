@@ -494,6 +494,26 @@ describe("BattleOrchestrator", () => {
       previews.at(-1)?.onConfirm();
       expect(harness.submitted).toEqual([{ kind: ActionKind.MegaEvolve, pokemonId: ACTIVE_ID }]);
     });
+
+    it("flashes the mon under its preview, until it is confirmed or cancelled", () => {
+      const previews: MegaPreviewView[] = [];
+      const harness = setup([moveAction({ x: 5, y: 4 })], undefined, {
+        engineOverrides: { megaOfferOf: () => offer },
+        chrome: { showMegaPreview: (view) => previews.push(view) },
+      });
+      withStone(harness.state);
+      harness.orchestrator.start();
+
+      harness.lastActionMenu().mega?.onSelect();
+      expect(harness.previewFlash.at(-1)).toEqual([ACTIVE_ID]);
+      previews.at(-1)?.onCancel();
+      expect(harness.previewFlash.at(-1)).toEqual([]);
+
+      harness.lastActionMenu().mega?.onSelect();
+      expect(harness.previewFlash.at(-1)).toEqual([ACTIVE_ID]);
+      previews.at(-1)?.onConfirm();
+      expect(harness.previewFlash.at(-1)).toEqual([]);
+    });
   });
 
   it("opens the attack list on a lone move barred this turn, to say why", () => {
