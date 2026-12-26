@@ -152,6 +152,12 @@ export const SINNOH_FR = {
     "Le sbire n'en peut plus et file rejoindre son chef. Cynthia, qui étudiait les légendes du lac, te donne une Potion Secrète : « Elle soignera les Psykokwak de la Route 210. Porte aussi ce Vieux Grigri à ma grand-mère, à Célestia. »",
   "sinnoh.lock.psyduck":
     "Quatre Psykokwak se tiennent la tête et bouchent le passage. Il leur faudrait un remède.",
+  "leader.sinnoh-galactic-boss-cyrus-celestic-town-ruins.intro":
+    "Cette fresque montre les Pokémon du lac. Leur pouvoir me revient. Tu t'opposes à la Team Galaxie ? Alors, je t'écarte ici.",
+  "leader.sinnoh-galactic-boss-cyrus-galactic-hq.intro":
+    "Tu viens pour les trois Pokémon du lac ? Ils ne me servent plus. Ta pitié pour eux n'est qu'une faiblesse. Je vais te le prouver.",
+  "leader.sinnoh-galactic-boss-cyrus-distortion-world.intro":
+    "Un monde sans esprit, sans colère ni chagrin : voilà ce que j'allais créer ! Et tu voudrais tout sauver, au nom de tes émotions ? Je vais les faire taire, une fois pour toutes !",
   "sinnoh.site.celesticRuins": "Ruines de Célestia",
   "sinnoh.reward.celesticRuins":
     "Hélio s'en va : « Remarquable. Mais si le temps et l'espace sont réunis, rien ne pourra les arrêter… » La doyenne, la grand-mère de Cynthia, garde le Vieux Grigri et te donne la CS Surf.",
@@ -423,6 +429,12 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     'The worn-out Grunt runs off to find the Commander. Cynthia, who was studying the lake\'s folklore, gives you a Secret Potion: "It will cure the Psyduck on Route 210. And take this Old Charm to my grandma in Celestic Town."',
   "sinnoh.lock.psyduck":
     "Four Psyduck are clutching their heads and blocking the way. They need some medicine.",
+  "leader.sinnoh-galactic-boss-cyrus-celestic-town-ruins.intro":
+    "This mural shows the Pokémon of the lakes. Their power should be mine. You stand against Team Galactic? Then I'll sweep you aside here.",
+  "leader.sinnoh-galactic-boss-cyrus-galactic-hq.intro":
+    "You came for the three Pokémon of the lakes? I have no more use for them. Your pity for them is nothing but weakness. Let me prove it.",
+  "leader.sinnoh-galactic-boss-cyrus-distortion-world.intro":
+    "A world without spirit, without anger or sorrow: that is what I was about to create! And you would save it all, in the name of your emotions? I will silence them, once and for all!",
   "sinnoh.site.celesticRuins": "Celestic Ruins",
   "sinnoh.reward.celesticRuins":
     "Cyrus leaves: \"Remarkable. But if time and space are brought together, they can't be stopped…\" The elder, Cynthia's grandmother, keeps the Old Charm and gives you HM Surf.",
@@ -692,6 +704,12 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
     "El recluta, agotado, corre a buscar a su jefe. Cintia, que estudiaba las leyendas del lago, te da una Poción Secreta: «Curará a los Psyduck de la Ruta 210. Y lleva este Talismán a mi abuela, en Pueblo Caelestis».",
   "sinnoh.lock.psyduck":
     "Cuatro Psyduck se agarran la cabeza y bloquean el paso. Necesitan una medicina.",
+  "leader.sinnoh-galactic-boss-cyrus-celestic-town-ruins.intro":
+    "Este mural muestra a los Pokémon de los lagos. Su poder debe ser mío. ¿Te opones al Equipo Galaxia? Entonces te apartaré aquí mismo.",
+  "leader.sinnoh-galactic-boss-cyrus-galactic-hq.intro":
+    "¿Vienes a por los tres Pokémon de los lagos? Ya no me sirven. Tu compasión por ellos no es más que debilidad. Te lo voy a demostrar.",
+  "leader.sinnoh-galactic-boss-cyrus-distortion-world.intro":
+    "Un mundo sin espíritu, sin ira ni tristeza: ¡eso iba a crear! ¿Y tú quieres salvarlo todo en nombre de tus emociones? ¡Voy a acallarlas de una vez por todas!",
   "sinnoh.site.celesticRuins": "Ruinas de Caelestis",
   "sinnoh.reward.celesticRuins":
     "Helio se marcha: «Extraordinario. Pero si el tiempo y el espacio se unen, nada podrá detenerlos…». La anciana del pueblo, la abuela de Cintia, se queda el Talismán y te da la MO Surf.",
