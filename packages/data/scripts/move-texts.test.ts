@@ -102,3 +102,17 @@ describe("committed reference moves.json — English descriptions", () => {
     },
   );
 });
+
+it("no move of the game says it cannot be used", () => {
+  const moves: { id: string; shortDescription: Record<"fr" | "es", string> }[] = JSON.parse(
+    readFileSync(join(PACKAGE_ROOT, "reference/moves.json"), "utf8"),
+  );
+  const refused = moves.filter(
+    ({ id, shortDescription }) =>
+      Object.hasOwn(tacticalOverrides, id) &&
+      /mieux l’oublier|recommandé de l’oublier|sería mejor olvidarlo/.test(
+        `${shortDescription.fr} ${shortDescription.es}`,
+      ),
+  );
+  expect(refused.map(({ id }) => id)).toEqual([]);
+});

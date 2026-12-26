@@ -1935,6 +1935,19 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       },
     ],
   },
+  "mirror-shot": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Accuracy,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 30,
+      },
+    ],
+  },
   "solar-beam": {
     targeting: { kind: TargetingKind.Line, length: 5 },
     effects: [{ kind: EffectKind.Damage }],
