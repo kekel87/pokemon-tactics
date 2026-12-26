@@ -1433,7 +1433,7 @@ export function toxicCast(scene: DedicatedScene): EffectLayout {
           heldFrame: 9,
           scale: 0.2 * share,
           scaleTo: 0.48 * share,
-          squash: 0.5,
+          laid: true,
         }),
       ),
       // One batch per sound of its bubbling.
