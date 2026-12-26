@@ -10,6 +10,7 @@ import {
   openQuestSteps,
   type QuestGoal,
   type QuestStep,
+  type StoryChallenge,
   type StoryCondition,
   type StorySite,
   type StoryVisit,
@@ -247,6 +248,34 @@ export function nextSiteOpponents(save: AdventureSave, siteId: string): Adventur
 export function siteOfTrainer(trainerId: string): StorySite<StoryKey> | undefined {
   const site = findTrainer(trainerId)?.site;
   return site === undefined ? undefined : siteById(site);
+}
+
+/** Les défis ouverts à ce nœud ; ils le restent une fois gagnés. */
+export function challengesAt(save: AdventureSave, nodeId: string): StoryChallenge<StoryKey>[] {
+  return (regionOf(save).story.challenges ?? []).filter(
+    (challenge) => challenge.nodeId === nodeId && meets(save, challenge.needs),
+  );
+}
+
+export function challengeById(challengeId: string): StoryChallenge<StoryKey> | undefined {
+  return Object.values(REGIONS)
+    .flatMap(({ story }) => story.challenges ?? [])
+    .find((challenge) => challenge.id === challengeId);
+}
+
+/** Les dresseurs du défi, chacun avec ses Pokémon les plus forts, dans l'ordre de son équipe. */
+export function challengeTrainers({
+  trainerIds,
+  strongest,
+}: StoryChallenge<StoryKey>): AdventureTrainer[] {
+  return trainerIds.flatMap((trainerId) => {
+    const trainer = findTrainer(trainerId);
+    if (trainer === undefined) {
+      return [];
+    }
+    const chosen = new Set([...trainer.team].sort((a, b) => b.level - a.level).slice(0, strongest));
+    return [{ ...trainer, team: trainer.team.filter((member) => chosen.has(member)) }];
+  });
 }
 
 /** La rencontre légendaire encore possible à ce nœud. */

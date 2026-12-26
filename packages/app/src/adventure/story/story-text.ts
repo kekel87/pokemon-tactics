@@ -154,6 +154,16 @@ const FR = {
   "gift.amber.text":
     "Le scientifique ranime le Vieil Ambre du Musée d'Argenta : c'est un {pokemon} !",
   "gift.received": "{pokemon} rejoint ton équipe !",
+  "challenge.elite-four": "Défi : le Conseil des 4 réuni",
+  "challenge.elite-four.offer":
+    "Olga, Aldo, Agatha et Peter t'attendent ensemble : {count} Pokémon en un seul combat. Ton titre n'est pas en jeu.",
+  "challenge.elite-four.lance":
+    "{name} ! Un par un, nous ne t'arrêtons plus. Alors aujourd'hui, le Conseil se bat au complet !",
+  "challenge.elite-four.lorelei": "La glace d'abord. Garde ton sang-froid… si tu peux.",
+  "challenge.elite-four.bruno": "Quatre maîtres, une seule volonté ! Hoo hah !",
+  "challenge.elite-four.agatha": "Hé hé… Chen n'en croirait pas ses yeux. En garde !",
+  "challenge.elite-four.won":
+    "Tous les quatre, et tu tiens encore debout… Reviens quand tu veux : nous nous entraînerons.",
   "league.lost": "Tu as perdu… La Ligue reprendra depuis le premier membre du Conseil des 4.",
   "rival.route22Late":
     "{name} ! Toi aussi, tu as les 8 badges ? Voyons qui de nous deux ira à la Ligue !",
@@ -491,6 +501,16 @@ const EN: Partial<Record<StoryKey, string>> = {
   "gift.amber.text":
     "The scientist revives the Old Amber from the Pewter Museum: it's an {pokemon}!",
   "gift.received": "{pokemon} joins your team!",
+  "challenge.elite-four": "Challenge: the Elite Four together",
+  "challenge.elite-four.offer":
+    "Lorelei, Bruno, Agatha and Lance are waiting together: {count} Pokémon in a single battle. Your title is not at stake.",
+  "challenge.elite-four.lance":
+    "{name}! One by one, we can't stop you anymore. So today, the Elite Four fights as one!",
+  "challenge.elite-four.lorelei": "Ice comes first. Keep your cool… if you can.",
+  "challenge.elite-four.bruno": "Four masters, a single will! Hoo hah!",
+  "challenge.elite-four.agatha": "Heh heh… Oak wouldn't believe his eyes. En garde!",
+  "challenge.elite-four.won":
+    "All four of us, and you're still standing… Come back anytime: we'll be training.",
   "league.lost": "You lost… The League will start over from the first Elite Four member.",
   "rival.route22Late":
     "{name}! You've got all 8 badges too? Let's see which of us goes to the League!",
@@ -904,6 +924,16 @@ const ES: Record<StoryKey, string> = {
   "gift.amber.text":
     "El científico revive el Ámbar Viejo del Museo de la Ciencia de Ciudad Plateada: ¡es un {pokemon}!",
   "gift.received": "¡{pokemon} se une a tu equipo!",
+  "challenge.elite-four": "Desafío: el Alto Mando al completo",
+  "challenge.elite-four.offer":
+    "Lorelei, Bruno, Agatha y Lance te esperan juntos: {count} Pokémon en un solo combate. Tu título no está en juego.",
+  "challenge.elite-four.lance":
+    "¡{name}! De uno en uno ya no podemos contigo. ¡Hoy el Alto Mando lucha al completo!",
+  "challenge.elite-four.lorelei": "Primero, el hielo. Mantén la sangre fría… si puedes.",
+  "challenge.elite-four.bruno": "¡Cuatro maestros, una sola voluntad! ¡Uh, ja!",
+  "challenge.elite-four.agatha": "Je, je… Oak no se lo creería. ¡En guardia!",
+  "challenge.elite-four.won":
+    "Los cuatro a la vez, y sigues en pie… Vuelve cuando quieras: estaremos entrenando.",
   "league.lost": "Has perdido… La Liga volverá a empezar desde el primer miembro del Alto Mando.",
   "rival.route22Late":
     "¡{name}! ¿Tú también tienes las 8 medallas? ¡A ver quién de los dos va a la Liga!",

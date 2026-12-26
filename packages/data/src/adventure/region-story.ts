@@ -72,6 +72,31 @@ export interface StorySite<Text extends string> {
   };
 }
 
+/** Une réplique d'un dresseur du défi. */
+export interface ChallengeLine<Text extends string> {
+  readonly trainerId: string;
+  readonly text: Text;
+}
+
+/**
+ * Un défi facultatif (plan 338) : des dresseurs de la région, d'ordinaire seuls, réunis dans un seul camp.
+ * Il se rejoue à volonté et ne change rien au lieu où ils se battent d'habitude.
+ */
+export interface StoryChallenge<Text extends string> {
+  readonly id: string;
+  readonly nodeId: string;
+  readonly label: Text;
+  readonly needs: StoryCondition;
+  /** Dit avant de choisir ; `{count}` : les Pokémon d'en face. */
+  readonly offer: Text;
+  /** Le premier donne sa musique au combat. */
+  readonly trainerIds: readonly string[];
+  /** Combien de Pokémon chacun aligne : ses plus hauts niveaux. */
+  readonly strongest: number;
+  readonly intro: readonly ChallengeLine<Text>[];
+  readonly won: readonly ChallengeLine<Text>[];
+}
+
 /** Les Pokémon légendaires (plan 259) : un sauvage seul, une seule chance par lieu. */
 export interface Legend {
   readonly species: string;
@@ -271,6 +296,8 @@ export interface RegionStory<Text extends string> {
   /** Ce qui ferme l'Arène d'une ville, ou la grande épreuve d'un lieu. */
   readonly gymLocks: Readonly<Record<string, StoryLock<Text>>>;
   readonly sites: readonly StorySite<Text>[];
+  /** Sans eux, la région n'a pas de défi. */
+  readonly challenges?: readonly StoryChallenge<Text>[];
   readonly legends: readonly Legend[];
   readonly gifts: readonly Gift<Text>[];
   /** Les dresseurs des routes n'arrêtent personne : ils se battent si le joueur les défie, comme à Paldea. */

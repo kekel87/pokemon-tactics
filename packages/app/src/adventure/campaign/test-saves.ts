@@ -48,6 +48,7 @@ export const TEST_SAVE_NAMES = [
   "champion",
   "apres-ligue",
   "kanto-fini",
+  "conseil-reuni",
   "johto-depart",
   "johto-albert",
   "johto-blanche",
@@ -1526,6 +1527,21 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   },
   // Le Conseil des 4 battu, devant le Maître.
   champion: { ...STORY_CHECKPOINTS.ligue, siteBeforeLast: "elite-four" },
+  // Au Plateau Indigo, la Ligue gagnée, avec une équipe choisie pour le Conseil des 4 réuni.
+  "conseil-reuni": {
+    ...STORY_CHECKPOINTS["apres-ligue"],
+    position: "indigo-plateau",
+    lastCenter: "indigo-plateau",
+    team: [
+      { species: "starter", level: 65 },
+      { species: "magikarp", level: 65 },
+      { species: "snorlax", level: 65 },
+      { species: "alakazam", level: 65 },
+      { species: "raichu", level: 65 },
+      { species: "lapras", level: 65 },
+    ],
+    items: { [AdventureItemId.HyperPotion]: 10 },
+  },
   "hoenn-marc": { ...STORY_CHECKPOINTS["hoenn-ligue"], siteBeforeLast: "hoenn-elite-four" },
   // Devant Groudon : le Centre Météo a dit où il se cache, et Kyogre aussi.
   "hoenn-groudon": {
