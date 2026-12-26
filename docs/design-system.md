@@ -891,6 +891,27 @@ navigateur — `font-size: 1.5em`, `margin-block: 0.83em` — donc des marges en
 à l'échelle : 84px de titre et ~70px de marge de chaque côté en 4K. Désormais explicite dans
 `battle-chrome.css` (`.bc-victory h2`).
 
+### Écrans pleins et modales sur grand écran : `--ui-px`
+
+`--ui-scale` n'existe que dans `#game-stage`. Les écrans pleins (`.scr-root` : constructeur d'équipe,
+sélection d'équipe, « Jouer en ligne ») et les modales (`.tb-dialog`) vivent dehors ; leur unité est
+`--ui-px` (`tokens.css`), un pixel de maquette 1920×1080 obtenu par la **même formule** que `uiScaleFor`.
+
+| Écran | `--ui-px` | Texte courant (`--font-size-md`) |
+|---|---|---|
+| jusqu'à 1920×1080 (une des deux dimensions suffit) | 1px | 22px |
+| 2560×1440 | 1,33px | 29,3px |
+| 3840×2160 | 2px | 44px |
+
+- **Jamais sous 1px** : les petits écrans gardent leur jeu compact (`@media (height < 500px), (width < 900px)`).
+- Au-delà de 1920×1080, un bloc de `tokens.css` redéfinit les jetons de police, d'espacement, de rayon
+  et de largeur de modale sur ces deux hôtes, pas sur `:root` : les panneaux du combat en héritent et
+  portent déjà leur échelle (décision #849).
+- **Règle** : dans ces écrans, une taille écrite en dur s'écrit `calc(N * var(--ui-px))`, et le plafond
+  d'un `clamp(…, vmin, …)` aussi, sinon il fige la taille en 4K.
+- Un écran qui s'agrandit lui-même remet `--ui-px: 1px` sur sa racine (carte du monde, `--wm-scale`).
+- Les cases natives prennent une taille, les curseurs natifs un `zoom` : leur dessin ne suit pas la police.
+
 ### Second référentiel de design mobile (plan 179)
 
 Sous un petit stage, `--ui-scale` ne se calcule plus contre 1920×1080 mais contre **1280×720** (même ratio 16:9) : le *point zéro* du calcul bascule, rien ne cesse de scaler — ce n'est PAS le plancher de font-size par élément refusé le 2026-07-23 (la maquette reste homothétique). Contrepartie honnête : ça introduit un **palier discret** (le chrome grossit d'un coup au franchissement du seuil, pas continûment). Décision #733.
@@ -1045,7 +1066,7 @@ Source : `packages/renderer/src/styles/sandbox-studio.css` + tokens `tokens.css`
 - **Canvas plein viewport, pas de letterbox** (décision #472) : `#game-stage` remplit 100% du viewport ; la caméra orthographique dimetric « comble » selon le ratio (montre plus/moins de scène). Zéro bande noire, tout ratio (ultrawide, mobile portrait). Révise les décisions 2a/2b #464-468 (qui partaient d'un stage letterboxé 16:9).
 - **Structure** : `#game-root > #game-stage (container-type:size, container-name:stage) > (canvas + #game-overlay > .ui-world + .ui-screen)`. `.ui-world` = UI ancrée-monde (barres PV, curseur), reprojetée par frame. `.ui-screen` = panneaux ancrés-écran (InfoPanel, menus, Team Builder).
 - **Scaling chrome (cat. B) via container-query units** : chaque métrique = `calc(N * --px)` avec `--px = calc(100cqw / 1920)` (1px design @ ref 1920), résolu contre `#game-stage`. 100% CSS, scale proportionnel à la taille du jeu sans JS. **Second référentiel mobile (plan 179, décisions #733–#734)** : sous `height < 500px` ou `width < 900px`, la référence bascule à 1280×720 (chrome ×1,5) — remplace l'ancien seuil `width < 768px` (jamais déclenché en paysage téléphone, exclusivement largeur). Voir § Second référentiel de design mobile ci-dessus pour la convention complète. `--ui-scale` (publié par `ResizeObserver`, même bascule côté JS via `MOBILE_DESIGN_REFERENCE_*`) reste un fallback pour le chrome hors container-query (journal, timeline, tooltip, chips).
-- ~~**Adapter Team Builder prod-safe** (décisions #470-471) : overrides cqw cloisonnés dans `@container stage`, raw px wrappés `var(--tb-*, <px-original>)` → l'app prod (hors stage) garde son rendu d'origine.~~ **PURGÉ (2026-08-27, plan 190, décision #850)** : cet adaptateur était **toujours inerte en production** (`.tb-root` monté sur `#game-root`, pas `#game-stage` — reconfirmé 2026-08-06) depuis la suppression de `team-edit-harness.ts` (2026-07-20), et il n'a jamais été ressuscité — l'humain a préféré purger le code mort plutôt que rescaler l'écran en effet de bord (`team-builder-overlay.css` 216 → 78 lignes). Le Team Builder mobile passe par une media query classique scopée `.tb-root` (`@media (height < 500px), (width < 900px)`, plan 179), qui reste en place et n'est pas affectée. Le retour « l'app est trop petite en 4K » reste non traité pour cet écran — c'est le chantier à ouvrir si besoin (consigné dans le graphe, entités `agenda`).
+- ~~**Adapter Team Builder prod-safe** (décisions #470-471) : overrides cqw cloisonnés dans `@container stage`, raw px wrappés `var(--tb-*, <px-original>)` → l'app prod (hors stage) garde son rendu d'origine.~~ **PURGÉ (2026-08-27, plan 190, décision #850)** : cet adaptateur était **toujours inerte en production** (`.tb-root` monté sur `#game-root`, pas `#game-stage` — reconfirmé 2026-08-06) depuis la suppression de `team-edit-harness.ts` (2026-07-20), et il n'a jamais été ressuscité — l'humain a préféré purger le code mort plutôt que rescaler l'écran en effet de bord (`team-builder-overlay.css` 216 → 78 lignes). Le Team Builder mobile passe par une media query classique scopée `.tb-root` (`@media (height < 500px), (width < 900px)`, plan 179), qui reste en place et n'est pas affectée. Le retour « l'app est trop petite en 4K » est traité par `--ui-px`, voir § Écrans pleins et modales sur grand écran.
 - **Pistes différées best-practices** (validées agent, marché 2026) : ~~plancher font-size `max(calc(N·--px), Xpx)` pour 480-767px~~ **écarté sciemment (2026-07-23)** — au refacto CSS chrome rem→`px × --ui-scale`, l'humain a tranché « tout scaler sans plancher » (le plancher de **hit-area tactile**, lui, est retenu — 24-30px, décision #735) ; `--stage-scale` sur `:root` pour les modales `<dialog>` top-layer (qui échappent au container) ; cap ultrawide `min(100cqw/1920, 100cqh/1080)` ; `--ui-scale` barres PV monde pour 4K. ~~(2 éléments — indicateur de tour, pastille d'instruction — et la dialog de victoire scalent leur texte sans leur padding en 4K, point ouvert non tranché)~~ **RÉSOLU le 2026-08-27, décision #849** : voir § Garniture et arrondis mis à l'échelle ci-dessous. L'indicateur de tour n'était en réalité **pas** concerné (ses marges étaient déjà mises à l'échelle depuis le plan 179).
 
 ### Nom d'une forme dans la carte de combat
