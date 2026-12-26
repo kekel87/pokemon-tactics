@@ -59,7 +59,7 @@ const findRival = (save: AdventureSave) => mapCharacters(save).find(({ id }) => 
 
 function rivalNow(save: AdventureSave) {
   const rival = findRival(save);
-  if (rival === undefined) {
+  if (rival?.kind !== "trainers") {
     throw new Error("the rival is nowhere");
   }
   return rival;

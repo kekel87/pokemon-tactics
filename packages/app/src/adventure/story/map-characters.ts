@@ -1,14 +1,25 @@
-import { type AdventureTrainer, levelEvolutionOf, type Wanderer } from "@pokemon-tactic/data";
+import {
+  type AdventureTrainer,
+  legendFlag,
+  levelEvolutionOf,
+  type Wanderer,
+  type WanderingLegend,
+} from "@pokemon-tactic/data";
+import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
+import { hasFlag, setFlag } from "../campaign/adventure-store";
 import { regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
-import { facesPlayer, meets, pendingRival, villainCamp } from "./storyline";
+import { facesPlayer, meets, pendingRival, starterOf, villainCamp } from "./storyline";
 
 /**
  * Les personnages posés sur la carte (plan 337), lus dans la sauvegarde sans jamais l'écrire : ceux qui se baladent
  * (`wanderers.ts` les déplace) et les méchants installés quelque part. Aucun n'arrête un trajet : on les voit, et on se bat si l'on s'arrête chez eux.
  */
-export interface MapCharacter {
+export type MapCharacter = MapTrainers | MapLegend;
+
+export interface MapTrainers {
+  readonly kind: "trainers";
   readonly id: string;
   readonly node: string;
   /** Qui l'on voit et qui l'on affronte. */
@@ -17,6 +28,14 @@ export interface MapCharacter {
   readonly level?: number;
   /** Ce qu'on lit quand Red s'arrête chez lui. */
   readonly line: StoryKey;
+}
+
+/** Un légendaire en balade (plan 339) : Red ne se tient sur son étape qu'après l'avoir coincé. */
+export interface MapLegend {
+  readonly kind: "legend";
+  readonly id: string;
+  readonly node: string;
+  readonly foe: WildFoe;
 }
 
 const WANDERING_PREFIX = "wandering-";
@@ -87,16 +106,35 @@ export function topLevel({ team }: AdventureTrainer): number {
   return Math.max(...team.map(({ level }) => level));
 }
 
-function wandererOnMap(save: AdventureSave, { id, line }: Wanderer<StoryKey>): MapCharacter[] {
+/** Le drapeau d'un légendaire en balade déjà annoncé à Red. */
+export const announcedFlag = (species: string): string => `roaming:${species}`;
+
+/** Le légendaire qui se balade en ce moment ; `null` avant son heure, ou une fois battu ou capturé. */
+export function roamingFoe(
+  save: AdventureSave,
+  { speciesByStarter, level, needs }: WanderingLegend,
+): WildFoe | null {
+  const species = speciesByStarter[starterOf(save) ?? ""] ?? speciesByStarter.default;
+  return meets(save, needs) && !hasFlag(save, legendFlag(species)) ? { species, level } : null;
+}
+
+function wandererOnMap(save: AdventureSave, wanderer: Wanderer<StoryKey>): MapCharacter[] {
+  const { id } = wanderer;
   const place = save.wanderers?.places[id];
   if (place === undefined || place.node === null) {
     return [];
   }
   const { node, level = 0 } = place;
+  if (wanderer.kind === "legend") {
+    const foe = roamingFoe(save, wanderer);
+    return foe === null ? [] : [{ kind: "legend", id, node, foe }];
+  }
   const [meeting] = rivalMeetings(save).filter((nodeId) => nodeId === node);
   const trainer =
     meeting === undefined ? lastRivalBattle(save) : (pendingRival(save, meeting)?.trainer ?? null);
-  return trainer === null ? [] : [{ id, node, trainers: [trainer], level, line }];
+  return trainer === null
+    ? []
+    : [{ kind: "trainers", id, node, trainers: [trainer], level, line: wanderer.line }];
 }
 
 export function mapCharacters(save: AdventureSave): MapCharacter[] {
@@ -107,6 +145,7 @@ export function mapCharacters(save: AdventureSave): MapCharacter[] {
       ? []
       : [
           {
+            kind: "trainers" as const,
             id: camp.id,
             node: camp.nodeId,
             trainers: camp.trainers,
@@ -115,6 +154,10 @@ export function mapCharacters(save: AdventureSave): MapCharacter[] {
         ]),
     ...wanderers.flatMap((wanderer) => wandererOnMap(save, wanderer)),
   ];
+}
+
+export function roamingLegend(save: AdventureSave): MapLegend | null {
+  return mapCharacters(save).find((character) => character.kind === "legend") ?? null;
 }
 
 export function characterAt(save: AdventureSave, nodeId: string): MapCharacter | null {
@@ -126,11 +169,23 @@ export function challengerAt(save: AdventureSave, nodeId: string): MapCharacter 
   return pendingRival(save, nodeId) === null ? characterAt(save, nodeId) : null;
 }
 
-/** Le rival vient de se battre : il s'en va, et reviendra (`Wanderer.rest`). */
-export function rivalLeaves(save: AdventureSave): void {
+/** Il s'en va, et reviendra (`rest`). */
+function leaves(save: AdventureSave, kind: Wanderer<StoryKey>["kind"]): void {
   const { wanderers } = save;
-  const rival = regionOf(save).story.wanderers?.find(({ kind }) => kind === "rival");
-  if (wanderers !== undefined && rival !== undefined) {
-    wanderers.places[rival.id] = { node: null, since: wanderers.steps };
+  const wanderer = regionOf(save).story.wanderers?.find((entry) => entry.kind === kind);
+  if (wanderers !== undefined && wanderer !== undefined) {
+    wanderers.places[wanderer.id] = { node: null, since: wanderers.steps };
   }
+}
+
+/** Le rival vient de se battre. */
+export const rivalLeaves = (save: AdventureSave): void => leaves(save, "rival");
+
+/** Le combat contre le légendaire en balade est fini : battu ou capturé, il ne revient pas. */
+export function roamingLegendLeaves(save: AdventureSave, beaten: boolean): void {
+  const legend = roamingLegend(save);
+  if (beaten && legend !== null) {
+    setFlag(save, legendFlag(legend.foe.species));
+  }
+  leaves(save, "legend");
 }

@@ -38,7 +38,7 @@ import {
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { mapUrlFromId } from "../../maps/map-identity";
-import { awayFromStory, rivalLeaves } from "../story/map-characters";
+import { awayFromStory, rivalLeaves, roamingLegendLeaves } from "../story/map-characters";
 import { ALL_REGIONS, badgeOfLeader, findTrainer, regionOf } from "../story/regions";
 import type { StoryKey } from "../story/story-text";
 import {
@@ -82,8 +82,16 @@ export type AdventureEncounter =
   /**
    * `onceFlag` : la rencontre n'a lieu qu'une fois ; posé quand le combat commence (`beginEncounter`).
    * `sighted` : le groupe visible sur l'étape (plan 310), pas un sauvage cherché.
+   * `roaming` : le légendaire en balade que Red vient de coincer (plan 339).
    */
-  | { kind: "wild"; nodeId: string; foes: WildFoe[]; onceFlag?: string; sighted?: boolean }
+  | {
+      kind: "wild";
+      nodeId: string;
+      foes: WildFoe[];
+      onceFlag?: string;
+      sighted?: boolean;
+      roaming?: boolean;
+    }
   /**
    * Un dresseur, ou plusieurs du même lieu alliés dans un seul camp (plan 313).
    * `rematch` : la revanche d'après la Ligue, leurs équipes relevées de niveau. `challengeId` : le défi
@@ -649,6 +657,9 @@ export function applyAdventureOutcome(
       : trainers.flatMap((trainer) => trainer.team.map((member) => member.species)),
   );
   recordWildSighting(save, outcome);
+  if (outcome.encounter.kind === "wild" && outcome.encounter.roaming === true) {
+    roamingLegendLeaves(save, outcome.won);
+  }
   for (const pokemon of save.team) {
     const hp = outcome.playerHp[pokemon.uid];
     if (hp !== undefined) {

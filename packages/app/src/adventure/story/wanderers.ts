@@ -5,10 +5,10 @@ import {
   type WorldMapGraph,
   WorldMapNodeKind,
 } from "@pokemon-tactic/core";
-import type { Wanderer } from "@pokemon-tactic/data";
+import type { WanderingLegend, WanderingRival } from "@pokemon-tactic/data";
 import type { AdventureSave, WandererPlace } from "../campaign/adventure-save";
 import { updateAdventure } from "../campaign/adventure-store";
-import { lastRivalBattle, rivalMeetings, topLevel } from "./map-characters";
+import { lastRivalBattle, rivalMeetings, roamingFoe, topLevel } from "./map-characters";
 import { regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
 import { lockBetween, nextQuestNodes } from "./storyline";
@@ -67,8 +67,8 @@ function isWanted(save: AdventureSave, id: string): boolean {
   );
 }
 
-/** Peut-on s'y arrêter ? Une étape de route au sec, sans personne ni rien de la trame, ni sauvage visible à côté. */
-function isFree(save: AdventureSave, graph: WorldMapGraph, id: string): boolean {
+/** Peut-on s'y tenir ? Une étape de route au sec, sans personne, ni sauvage visible, ni rien de la trame. */
+function hasRoom(save: AdventureSave, graph: WorldMapGraph, id: string): boolean {
   const node = graph.node(id);
   return (
     node.kind === WorldMapNodeKind.Step &&
@@ -77,9 +77,15 @@ function isFree(save: AdventureSave, graph: WorldMapGraph, id: string): boolean 
     id !== save.position &&
     !isWanted(save, id) &&
     !isHeld(save, id) &&
-    [id, ...graph.neighbours(id).map(({ to }) => to)].every(
-      (near) => wildSightingAt(save, near) === null,
-    )
+    wildSightingAt(save, id) === null
+  );
+}
+
+/** Peut-on s'y arrêter ? Il y a de la place, et aucun sauvage visible à côté. */
+function isFree(save: AdventureSave, graph: WorldMapGraph, id: string): boolean {
+  return (
+    hasRoom(save, graph, id) &&
+    graph.neighbours(id).every(({ to }) => wildSightingAt(save, to) === null)
   );
 }
 
@@ -106,6 +112,17 @@ function entrance(save: AdventureSave, graph: WorldMapGraph, random: () => numbe
     (near.length > 0 ? near : free).map(([node]) => ({ node, weight: 1 })),
     random,
   );
+}
+
+/** Les étapes libres qu'il atteint d'un coup, au sec et sans passer Red. */
+function hopsFrom(save: AdventureSave, graph: WorldMapGraph, from: string): string[] {
+  const hops = distancesFrom(save, graph, from, {
+    through: (node) => node !== save.position && !hasRoom(save, graph, node),
+    dry: true,
+  });
+  return [...hops]
+    .filter(([node, distance]) => distance <= LONGEST_HOP && hasRoom(save, graph, node))
+    .map(([node]) => node);
 }
 
 /** Sa prochaine étape, deux fois plus souvent du côté de Red ; `undefined` s'il ne peut que rester. */
@@ -154,7 +171,7 @@ interface Arrival {
 function rivalPlace(
   save: AdventureSave,
   graph: WorldMapGraph,
-  { id, pace, sight, rest }: Wanderer<StoryKey>,
+  { id, pace, sight, rest }: WanderingRival<StoryKey>,
   arrival: Arrival | null,
 ): WandererPlace {
   const { steps = 0, places = {} } = save.wanderers ?? {};
@@ -194,10 +211,94 @@ function rivalPlace(
     : (goTo(nextStop(save, graph, place.node, toRed, random)) ?? place);
 }
 
+/** Les étapes où le légendaire serait avant Red, s'ils partaient ensemble. */
+function headStart(
+  save: AdventureSave,
+  graph: WorldMapGraph,
+  from: string,
+  toRed: ReadonlyMap<string, number>,
+): number {
+  const own = distancesFrom(save, graph, from, {
+    through: (node) => node !== save.position,
+    dry: true,
+  });
+  return [...own].filter(
+    ([node, distance]) =>
+      graph.node(node).kind === WorldMapNodeKind.Step &&
+      distance < (toRed.get(node) ?? Number.POSITIVE_INFINITY),
+  ).length;
+}
+
+/**
+ * Là où le légendaire peut aller, chaque étape aussi probable que les autres ; vide, il reste. S'il voit Red, toujours
+ * plus loin de lui, du côté qui laisse le plus de route : sans issue, il est coincé. Sinon au hasard, sans venir à portée
+ * de vue.
+ */
+export function legendStops(
+  save: AdventureSave,
+  graph: WorldMapGraph,
+  from: string,
+  { sight }: Pick<WanderingLegend, "sight">,
+): readonly string[] {
+  const toRed = distancesFrom(save, graph, save.position);
+  const away = (node: string): number => toRed.get(node) ?? Number.POSITIVE_INFINITY;
+  const hops = hopsFrom(save, graph, from);
+  if (away(from) > sight) {
+    return hops.filter((node) => away(node) >= sight);
+  }
+  const farther = hops
+    .filter((node) => away(node) > away(from))
+    .map((node) => ({ node, room: headStart(save, graph, node, toRed) }));
+  const best = Math.max(...farther.map(({ room }) => room));
+  return farther.filter(({ room }) => room === best).map(({ node }) => node);
+}
+
+/** Où est le légendaire une fois Red arrivé là, ou à l'ouverture de la carte ; `null` : il n'y en a pas, ou plus. */
+function legendPlace(
+  save: AdventureSave,
+  graph: WorldMapGraph,
+  wanderer: WanderingLegend,
+  arrival: Arrival | null,
+): WandererPlace | null {
+  if (roamingFoe(save, wanderer) === null) {
+    return null;
+  }
+  const { id, pace, sight, rest } = wanderer;
+  const { steps = 0, places = {} } = save.wanderers ?? {};
+  const place = places[id];
+  const random = createPrng(seedOf(`${save.createdAt}|${id}|${steps}`));
+  if (place === undefined || place.node === null) {
+    const rested = place === undefined || steps - place.since >= rest;
+    const node = rested ? entrance(save, graph, random) : undefined;
+    return node === undefined ? (place ?? { node: null, since: steps }) : { node, since: steps };
+  }
+  if (arrival === null || place.node === save.position) {
+    return place;
+  }
+  const seesRed =
+    (distancesFrom(save, graph, save.position).get(place.node) ?? Number.POSITIVE_INFINITY) <=
+    sight;
+  if (!seesRed && steps - place.since < pace) {
+    return place;
+  }
+  const stops = legendStops(save, graph, place.node, wanderer);
+  const node = draw(
+    stops.map((stop) => ({ node: stop, weight: 1 })),
+    random,
+  );
+  return node === undefined ? place : { node, since: steps };
+}
+
 function settle(save: AdventureSave, graph: WorldMapGraph, arrival: Arrival | null): void {
   for (const wanderer of regionOf(save).story.wanderers ?? []) {
-    save.wanderers ??= { steps: 0, places: {} };
-    save.wanderers.places[wanderer.id] = rivalPlace(save, graph, wanderer, arrival);
+    const place =
+      wanderer.kind === "rival"
+        ? rivalPlace(save, graph, wanderer, arrival)
+        : legendPlace(save, graph, wanderer, arrival);
+    if (place !== null) {
+      save.wanderers ??= { steps: 0, places: {} };
+      save.wanderers.places[wanderer.id] = place;
+    }
   }
 }
 
