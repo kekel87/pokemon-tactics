@@ -26,7 +26,7 @@ export class PlacementPhase {
   readonly auto: Locator;
 
   constructor(private readonly page: Page) {
-    this.instruction = page.getByRole("heading", { name: /Placez un Pokemon|Place tes Pokémon/ });
+    this.instruction = page.getByRole("heading", { name: /Placez un Pokémon|Place tes Pokémon/ });
     this.counter = page.getByText(/^Placés : /);
     this.finish = page.getByRole("button", { name: "✓ Terminer" });
     this.auto = page.getByTestId("placement-auto");
