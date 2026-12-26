@@ -28,7 +28,7 @@ import {
 import type { ResolvedSpawn } from "../babylon/sandbox-studio";
 import type { TranslationKey } from "../i18n";
 import { getLanguage, t } from "../i18n";
-import { MAPS_REGISTRY } from "../maps/maps-registry";
+import { ALL_MAPS } from "../maps/maps-registry";
 import { getSandboxStudioDom } from "../sandbox-studio-dom";
 import { getAbilityInfo } from "../team/team-builder-data";
 import {
@@ -125,7 +125,7 @@ const SANDBOX_MAPS: SelectOption[] = [
   { value: "assets/maps/dev/decorations-demo.tmj", label: "Decorations Demo (rocks/tree/grass)" },
   { value: "__game_maps__", label: "— Maps de jeu —", disabled: true },
   // The real battle maps (relief, terrain, hazards) — derived from the registry so this stays in sync.
-  ...MAPS_REGISTRY.map((entry) => ({ value: entry.url, label: entry.displayName.fr })),
+  ...ALL_MAPS.map((entry) => ({ value: entry.url, label: entry.displayName.fr })),
 ];
 
 /** A trainer's name as the games print it (Red keeps his name in every language). */

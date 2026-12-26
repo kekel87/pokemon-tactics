@@ -37,7 +37,7 @@ describe("battleMapFor", () => {
     const mapOf = await mapsOf("kanto");
 
     expect(mapOf("pewter-city")).toBe("simple-arena");
-    expect(mapOf("route-1-1")).toBe("simple-arena");
+    expect(mapOf("route-1-1")).toBe("route");
     expect(mapOf("route-20-1")).toBe("naval-arena");
     expect(mapOf("viridian-forest-south")).toBe("forest");
     expect(mapOf("mt-moon-2")).toBe("cramped-cave");
@@ -50,7 +50,7 @@ describe("battleMapFor", () => {
     const sinnoh = await mapsOf("sinnoh");
 
     expect(hoenn("route-111-4")).toBe("desert");
-    expect(hoenn("route-111-3")).toBe("simple-arena");
+    expect(hoenn("route-111-3")).toBe("route");
     expect(hoenn("mt-chimney")).toBe("volcano");
     expect(sinnoh("route-217-3")).toBe("toundra");
     expect(sinnoh("great-marsh")).toBe("swamp");

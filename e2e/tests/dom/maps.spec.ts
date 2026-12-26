@@ -12,6 +12,7 @@ const MAPS = [
   "naval-arena",
   "toundra",
   "le-mur",
+  "route",
 ];
 
 for (const map of MAPS) {

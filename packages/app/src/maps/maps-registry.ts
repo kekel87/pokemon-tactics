@@ -11,6 +11,7 @@ export interface MapEntry {
   tags: LocalizedText[];
 }
 
+/** Les cartes du choix de terrain et du tirage aléatoire du mode Combat. */
 export const MAPS_REGISTRY: MapEntry[] = [
   {
     id: "simple-arena",
@@ -149,6 +150,26 @@ export const MAPS_REGISTRY: MapEntry[] = [
       { fr: "glace", en: "ice", es: "hielo" },
       { fr: "dénivelé", en: "elevation", es: "desnivel" },
       { fr: "chute", en: "fall", es: "caída" },
+    ],
+  },
+];
+
+/** Toutes les cartes du jeu, y compris celles que seule l'Aventure joue (plan 335). */
+export const ALL_MAPS: readonly MapEntry[] = [
+  ...MAPS_REGISTRY,
+  {
+    id: "route",
+    url: "assets/maps/route.tmj",
+    displayName: { fr: "Route", en: "Route", es: "Ruta" },
+    description: {
+      fr: "Un chemin de terre entre les hautes herbes, une mare et un rebord à sauter.",
+      en: "A dirt path between tall grass, a pond and a ledge to jump down.",
+      es: "Un camino de tierra entre hierba alta, una charca y un desnivel para saltar.",
+    },
+    size: "14×14",
+    tags: [
+      { fr: "herbe haute", en: "tall grass", es: "hierba alta" },
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
     ],
   },
 ];

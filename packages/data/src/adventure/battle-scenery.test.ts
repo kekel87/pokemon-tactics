@@ -53,6 +53,6 @@ describe("battle sceneries", () => {
         .map((node) => battleSceneryException(GALAR_REGION.battleSceneries, node));
 
     expect(sceneryOf("galar-route-10-5")).toEqual([BattleScenery.Snow]);
-    expect(sceneryOf("galar-route-10-6")).toEqual([BattleScenery.Plain]);
+    expect(sceneryOf("galar-route-10-6")).toEqual([BattleScenery.Route]);
   });
 });
