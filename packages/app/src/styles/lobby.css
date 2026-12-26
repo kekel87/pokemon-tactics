@@ -14,11 +14,11 @@
      rend alors atteignable — sans lui, un conteneur centré pousse son contenu hors des DEUX bords et
      `scrollHeight` ne le signale même pas. */
   .lb-body {
-    --lb-slot-block-size: clamp(72px, 14vmin, 132px);
+    --lb-slot-block-size: clamp(72px, 14vmin, calc(132 * var(--ui-px)));
     /* Token PROPRE et non `--mn-gap` : celui-là est défini par `.mn-screen`, que cet écran a quitté
        en passant au patron « écran plein ». L'y référencer encore laissait `gap` invalide, donc nul,
        sur les cartes — trouvé en migrant, pas à l'œil. */
-    --lb-panel-gap: clamp(8px, 1.5vmin, 20px);
+    --lb-panel-gap: clamp(8px, 1.5vmin, calc(20 * var(--ui-px)));
     flex: 1;
     min-height: 0;
     /* Grille à UNE colonne, et non une pile flex : la colonne se dimensionne sur la carte la plus
@@ -30,7 +30,7 @@
     justify-content: center;
     justify-items: stretch;
     align-content: safe center;
-    gap: clamp(12px, 3vmin, 36px);
+    gap: clamp(12px, 3vmin, calc(36 * var(--ui-px)));
     padding: var(--spacing-lg);
     overflow-y: auto;
   }
@@ -61,7 +61,7 @@
        ce plancher, le clamp en vmin retombe à 72 px sur un téléphone en paysage (14 vmin de 320 px
        valent 45 px, rattrapés par le minimum du clamp), soit 24 px par zone — sous le seuil. */
     .lb-body {
-      --lb-slot-block-size: max(90px, clamp(72px, 14vmin, 132px));
+      --lb-slot-block-size: max(90px, clamp(72px, 14vmin, calc(132 * var(--ui-px))));
     }
   }
 
@@ -73,7 +73,7 @@
     flex-direction: column;
     align-items: center;
     gap: var(--lb-panel-gap);
-    padding: clamp(10px, 2vmin, 24px);
+    padding: clamp(10px, 2vmin, calc(24 * var(--ui-px)));
     border: 1px solid var(--color-border-surface);
     border-radius: var(--radius-md);
     background: var(--color-bg-elevated);
@@ -83,8 +83,8 @@
      dit lequel des deux gestes on est en train de regarder. */
   .lb-panel-hint {
     margin: 0;
-    max-inline-size: clamp(220px, 30vmin, 460px);
-    font-size: clamp(13px, 1.8vmin, 24px);
+    max-inline-size: clamp(220px, 30vmin, calc(460 * var(--ui-px)));
+    font-size: clamp(13px, 1.8vmin, calc(24 * var(--ui-px)));
     line-height: var(--line-height-base);
     color: var(--color-text-secondary);
     text-align: center;
@@ -102,7 +102,7 @@
        elle — les deux textes ont d'ailleurs été raccourcis dans le même geste, pour que cet
        élargissement reste modeste. Elle se remet à passer à la ligne sur téléphone, là où la
        largeur manque vraiment ; c'est le seul cas et il est inévitable. */
-    font-size: clamp(12px, 1.7vmin, 23px);
+    font-size: clamp(12px, 1.7vmin, calc(23 * var(--ui-px)));
     font-style: italic;
     line-height: var(--line-height-base);
     color: var(--color-text-faint);
@@ -116,7 +116,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: clamp(6px, 1.2vmin, 16px);
+    gap: clamp(6px, 1.2vmin, calc(16 * var(--ui-px)));
   }
 
   /* Le « Coller » est secondaire devant « Rejoindre » : il aide à remplir la roue, il ne valide
@@ -126,7 +126,7 @@
      mesurant, pas en relisant (`.claude/rules/multi-input.md`). */
   .lb-paste {
     min-width: var(--target-min);
-    font-size: clamp(13px, 1.8vmin, 24px);
+    font-size: clamp(13px, 1.8vmin, calc(24 * var(--ui-px)));
   }
 
   /*
@@ -200,7 +200,7 @@
 
   .lb-wheel {
     display: flex;
-    gap: clamp(6px, 1.2vmin, 16px);
+    gap: clamp(6px, 1.2vmin, calc(16 * var(--ui-px)));
   }
 
   .lb-slot {
@@ -208,9 +208,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    inline-size: clamp(44px, 9vmin, 86px);
+    inline-size: clamp(44px, 9vmin, calc(86 * var(--ui-px)));
     block-size: var(--lb-slot-block-size);
-    padding-block: clamp(4px, 0.8vmin, 10px);
+    padding-block: clamp(4px, 0.8vmin, calc(10 * var(--ui-px)));
     border: 1px solid var(--color-border-surface);
     border-radius: var(--radius-sm);
     background: var(--color-bg-surface);
@@ -260,13 +260,13 @@
      qui dit sans légende que chaque case défile. Estompés pour que le caractère retenu reste le
      seul lisible d'un coup d'œil. */
   .lb-slot-neighbour {
-    font-size: clamp(11px, 1.5vmin, 20px);
+    font-size: clamp(11px, 1.5vmin, calc(20 * var(--ui-px)));
     line-height: 1;
     color: var(--color-text-faint);
   }
 
   .lb-slot-current {
-    font-size: clamp(22px, 4.2vmin, 56px);
+    font-size: clamp(22px, 4.2vmin, calc(56 * var(--ui-px)));
     font-weight: bold;
     line-height: 1;
     color: var(--color-accent);
@@ -280,7 +280,7 @@
   .lb-refusal-message {
     margin: 0;
     padding: var(--spacing-lg);
-    font-size: clamp(14px, 1.9vmin, 26px);
+    font-size: clamp(14px, 1.9vmin, calc(26 * var(--ui-px)));
     line-height: var(--line-height-base);
     color: var(--color-text-secondary);
     text-align: center;
@@ -306,7 +306,7 @@
      même pied. */
   .lb-error {
     margin: 0;
-    font-size: clamp(12px, 1.6vmin, 22px);
+    font-size: clamp(12px, 1.6vmin, calc(22 * var(--ui-px)));
     color: var(--color-feedback-error-text);
     text-align: center;
   }
