@@ -456,12 +456,21 @@ et l'ombre ne changent pas.
 | Constante (`render-babylon`) | Valeur | Usage |
 |---|---|---|
 | `BABYLON_MEGA_AURA` | 2 pixels du sprite tout autour, alpha 0,65 à 1, 1,8 s | Contour en couleur unie (`SpriteOutlinePlugin` : il part des pixels du sprite, pas du cadre) |
-| `BABYLON_MEGA_LIGHT_RISE_MS` / `_FALL_MS` | 900 / 700 ms | Le sprite devient lumière, change dedans, en ressort |
-| `BABYLON_MEGA_GATHER_*`, `BABYLON_MEGA_WAVE_*` | 3 salves ; 3 anneaux, 8 étincelles | Lumière qui se rassemble, puis onde |
+| `BABYLON_MEGA_LIGHT_RISE_MS` / `_FALL_MS` | 700 / 800 ms | Le sprite devient lumière, puis en ressort en Méga |
+| `BABYLON_MEGA_BURST_MS` / `_REVEAL_MS` | 1900 / 1250 ms | Éclatement de la coquille, puis fin de la scène : le cri part alors |
+| `BABYLON_MEGA_SHELL`, `_STREAKS`, `_SHARDS`, `_SIGN` | voir le code | Coquille à la taille du sprite, traits de lumière, éclats, signe au-dessus de la tête |
+| `BABYLON_MEGA_WAVE_*` | 3 anneaux, 8 étincelles | Onde au sol |
 | `MEGA_LIGHT_COLOR` | `0xff9ce8` | Lumière et aura (les étincelles gardent leur couleur) |
 | `MEGA_WAVE_COLOR` | `0x8fe9ff` | Onde (un anneau sur deux) |
 
-Tout suit la vitesse de combat. Sons empruntés à Puissance (rassemblement) et Éclat Magique (onde).
+L'ordre est celui de Pokémon Champions et de Légendes Z-A : rubans et traits de lumière, coquille irisée, pierre,
+fissures, éclatement, signe, cri. Les images sont dessinées par `scripts/mega-evolution-art.ts`, aucune n'est copiée des
+jeux ; le signe reprend `mega-sign.css`, à changer des deux côtés. Tout suit la vitesse de combat ; en Instantanée,
+seule la lumière passe. Une Méga porte aussi le signe à droite de sa barre de PV, avant l'icône de statut.
+
+Une image posée au sol (`laid` d'une particule) est découpée case par case à la hauteur du terrain : un sprite face à la
+caméra passerait à moitié sous le sol. Une image `onTop` se dessine après tout le plateau : la surface d'un liquide,
+translucide, recouvre sinon les effets.
 
 ### Impact d'un coup (plan 233)
 

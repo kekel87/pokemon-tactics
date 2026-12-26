@@ -152,7 +152,7 @@ function drawSignReveal(): DrawnStrip {
       return { color: mix(color, WHITE, whiteness), alpha: frame === frames - 1 ? 0.6 : 1 };
     }
     const turn = (Math.atan2(y, x) / (Math.PI * 2) + 1) * 8 + frame * 0.25;
-    const isRay = Math.abs(turn - Math.round(turn)) < 0.14 && distance > 0.68;
+    const isRay = Math.abs(turn - Math.round(turn)) < 0.1 && distance > 0.68;
     const reach = frame % 2 === 0 ? 0.98 : 0.88;
     return isRay && distance < reach && frame < frames - 1
       ? { color: band(SIGN_COLORS, Math.round(turn) / 4), alpha: 0.9 }
@@ -314,8 +314,29 @@ function drawStreak(): DrawnStrip {
   );
 }
 
+/** The shell gone in a burst of light, its points shorter and thinner until nothing is left. */
+function drawFlash(): DrawnStrip {
+  const frames = 4;
+  return drawStrip(64, frames, (frame) => (x, y) => {
+    const distance = Math.hypot(x, y);
+    const turn = (Math.atan2(y, x) / (Math.PI * 2) + 1) * 12;
+    const point = 1 - Math.abs(turn - Math.round(turn)) * 2;
+    const strength = 1 - frame / frames;
+    const heart = 0.62 * strength;
+    const reach = heart + (0.95 - heart) * point ** 3 * (Math.round(turn) % 2 === 0 ? 1 : 0.7);
+    if (distance > reach || (frame > 1 && distance < heart * 0.6)) {
+      return null;
+    }
+    return {
+      color: distance < heart ? WHITE : distance < reach * 0.8 ? CRACK_LIGHT : RIBBON_COLOR,
+      alpha: 0.6 + 0.4 * strength,
+    };
+  });
+}
+
 /** Sheet entry key → its pictures, among the strips of `build-move-effects.ts`. */
 export const MEGA_EVOLUTION_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
+  "mega-flash": drawFlash,
   "mega-ribbons": drawRibbons,
   "mega-shard": drawShards,
   "mega-shell": drawShell,

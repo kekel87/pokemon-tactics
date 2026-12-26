@@ -641,6 +641,12 @@ export class DirectionalBillboard {
     });
   }
 
+  /** Shut in the shell of its Mega Evolution, nothing of the sprite sticks out; its shadow stays. */
+  setEnclosed(enclosed: boolean): void {
+    this.plane.isVisible = !enclosed;
+    this.silhouettePlane.isVisible = !enclosed;
+  }
+
   private updateLight(combatDeltaMs: number): void {
     const ramp = this.lightRamp;
     if (!ramp) {
@@ -714,6 +720,7 @@ export class DirectionalBillboard {
     this.lightRamp?.finish();
     this.lightRamp = null;
     this.lightLevel = 0;
+    this.setEnclosed(false);
     this.attacking = false;
     this.applyFrame();
     this.applyTint();

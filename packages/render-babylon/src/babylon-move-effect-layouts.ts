@@ -4,8 +4,6 @@ import { PokemonType, type Position, StatusType } from "@pokemon-tactic/core";
 import { MoveEffectForm, type MoveEffectSpec } from "@pokemon-tactic/render-ports";
 import { hexToColor3 } from "./babylon-color.js";
 import {
-  BABYLON_MEGA_GATHER_EVERY_MS,
-  BABYLON_MEGA_GATHER_ROUNDS,
   BABYLON_MEGA_WAVE_EVERY_MS,
   BABYLON_MEGA_WAVE_GROWTH,
   BABYLON_MEGA_WAVE_RINGS,
@@ -47,6 +45,7 @@ import {
   BABYLON_MOVE_EFFECT_STRONG_MARK_SCALE,
   BABYLON_MOVE_EFFECT_TILE_MS,
 } from "./babylon-constants.js";
+import { layoutMegaReveal, layoutMegaShell } from "./babylon-mega-evolution-effect.js";
 import { type Particle, particle, stripLifeMs } from "./babylon-move-effect-particle.js";
 import {
   MEGA_LIGHT_COLOR,
@@ -227,6 +226,8 @@ export function layoutMoveEffect(
   origin: Position,
   spec: MoveEffectSpec,
   launch: Vector3,
+  /** How tall the Pokémon it plays on stands, in world units. */
+  bodyHeight: number,
 ): EffectLayout {
   const tint = EFFECT_TINTS[spec.type];
   const tiles = spec.affectedTiles;
@@ -614,14 +615,16 @@ export function layoutMoveEffect(
       return { particles: [groundRing("blocked-ring", origin, 0, UNTINTED)], impactMs: 0 };
     case MoveEffectForm.MegaGather:
       return {
-        particles: Array.from({ length: BABYLON_MEGA_GATHER_ROUNDS }, (_, round) =>
-          gatherOn(context, origin, MEGA_LIGHT_TINT, round * BABYLON_MEGA_GATHER_EVERY_MS),
-        ).flat(),
+        particles: [
+          ...gatherOn(context, origin, MEGA_LIGHT_TINT),
+          ...layoutMegaShell(context, origin, bodyHeight),
+        ],
         impactMs: 0,
       };
     case MoveEffectForm.MegaBurst:
       return {
         particles: [
+          ...layoutMegaReveal(context, origin, bodyHeight),
           ...Array.from({ length: BABYLON_MEGA_WAVE_RINGS }, (_, index) =>
             groundRing(
               "ring",
@@ -672,7 +675,7 @@ function blastCenter(tiles: readonly Position[], fallback: Position): Position {
 }
 
 /** Power gathering onto a tile: particles converging from all around (PMD Origins' gather emitter). */
-function gatherOn(context: LayoutContext, tile: Position, tint: Color4, startMs = 0): Particle[] {
+function gatherOn(context: LayoutContext, tile: Position, tint: Color4): Particle[] {
   const center = context.worldAt(tile);
   return Array.from({ length: BABYLON_MOVE_EFFECT_GATHER_COUNT }, (_, index) => {
     const angle = (index / BABYLON_MOVE_EFFECT_GATHER_COUNT) * Math.PI * 2;
@@ -687,7 +690,7 @@ function gatherOn(context: LayoutContext, tile: Position, tint: Color4, startMs 
       "orb",
       from,
       center,
-      startMs + index * BABYLON_MOVE_EFFECT_GATHER_EVERY_MS,
+      index * BABYLON_MOVE_EFFECT_GATHER_EVERY_MS,
       BABYLON_MOVE_EFFECT_GATHER_TRAVEL_MS,
       tint,
       {
