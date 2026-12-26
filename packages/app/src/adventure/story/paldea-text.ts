@@ -110,7 +110,7 @@ export const PALDEA_FR = {
     "Je croyais la piste finie pour moi. Tu m'as rappelé pourquoi j'aimais ça. Prends le badge.",
   "person.rika": "Cayenn",
   "person.sada-ai": "Prof. Olim",
-  "paldea.wording.leagueLost": "Tu as perdu… Il faudra reprendre depuis le premier combat.",
+  "paldea.wording.leagueLost": "Il faudra reprendre depuis le premier combat.",
   "paldea.wording.titan": "{pokemon} surgit ! L'épice le rend plus fort.",
   "paldea.wording.titanBack":
     "Le Dominant a fui vers son épice. Il l'avale et revient, plus fort !",
@@ -436,7 +436,7 @@ export const PALDEA_EN = {
     "I thought the slopes were over for me. You reminded me why I loved them. Take the Badge.",
   "person.rika": "Rika",
   "person.sada-ai": "Professor Sada",
-  "paldea.wording.leagueLost": "You lost… You'll have to start again from the first battle.",
+  "paldea.wording.leagueLost": "You'll have to start again from the first battle.",
   "paldea.wording.titan": "{pokemon} appears! The herb makes it stronger.",
   "paldea.wording.titanBack":
     "The Titan has fled to its herb. It gulps it down and comes back stronger!",
@@ -754,7 +754,7 @@ export const PALDEA_ES = {
     "Creía que las pistas se habían acabado para mí. Me has recordado por qué me gustaban. Toma la medalla.",
   "person.rika": "Cayena",
   "person.sada-ai": "Prof. Albora",
-  "paldea.wording.leagueLost": "Has perdido… Habrá que volver a empezar desde el primer combate.",
+  "paldea.wording.leagueLost": "Habrá que volver a empezar desde el primer combate.",
   "paldea.wording.titan": "¡Aparece {pokemon}! La especia lo hace más fuerte.",
   "paldea.wording.titanBack":
     "El dominante ha huido hacia su especia. ¡Se la come y vuelve con más fuerza!",
