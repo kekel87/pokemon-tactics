@@ -16,6 +16,7 @@ const swampPath = resolve(mapsDir, "swamp.tmj");
 const desertPath = resolve(mapsDir, "desert.tmj");
 const navalArenaPath = resolve(mapsDir, "naval-arena.tmj");
 const toundraPath = resolve(mapsDir, "toundra.tmj");
+const routePath = resolve(mapsDir, "route.tmj");
 
 describe("simple-arena.tmj", () => {
   it("parses into a valid MapDefinition", () => {
@@ -319,6 +320,30 @@ describe("toundra.tmj", () => {
   });
 });
 
+describe("route.tmj", () => {
+  it("passes validateTiledMap with requireAllFormats", () => {
+    const parsed = parseTiledMap(loadTiledMapSync(routePath));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) {
+      return;
+    }
+    expect(parsed.map.id).toBe("route");
+    expect(validateTiledMap(parsed.map, { requireAllFormats: true }).errors).toEqual([]);
+  });
+
+  it("gives both camps the same ground: the south half mirrors the north half", () => {
+    const parsed = parseTiledMap(loadTiledMapSync(routePath));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) {
+      return;
+    }
+    const ground = parsed.map.tiles.map((row) =>
+      row.map(({ terrain, height }) => `${terrain} ${height}`),
+    );
+    expect(ground).toEqual([...ground].reverse());
+  });
+});
+
 describe("LoS sandbox map (plan 047)", () => {
   it("sandbox-los has two aligned pillars h3 at (3,3) and (5,3)", () => {
     const result = parseTiledMap(loadTiledMapSync(resolve(mapsDir, "dev/sandbox-los.tmj")));
@@ -357,6 +382,7 @@ describe("zones d'apparition — disjointes sur toutes les cartes livrées", () 
     ["desert", desertPath],
     ["naval-arena", navalArenaPath],
     ["toundra", toundraPath],
+    ["route", routePath],
   ] as const;
 
   it.each(allMaps)("%s : aucun camp ne partage une case avec un autre", (_name, path) => {
