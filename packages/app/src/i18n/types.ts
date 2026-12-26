@@ -624,6 +624,10 @@ export interface Translations {
   "combatMenu.restart": string;
   /** Sortie DESTRUCTRICE : la sauvegarde de reprise part avec la partie. */
   "combatMenu.abandon": string;
+  /** L'Aventure (`abandonLabels`) : on fuit des sauvages, abandonner contre un dresseur vaut défaite. */
+  "combatMenu.flee": string;
+  "combatMenu.confirmFlee": string;
+  "combatMenu.confirmDefeat": string;
   /** Sortie SÛRE : on rend la main au menu principal en gardant la partie reprenable. */
   "combatMenu.quit": string;
   /** Un libellé par action : rien n'est définitivement perdu en recommençant, seule la tentative. */

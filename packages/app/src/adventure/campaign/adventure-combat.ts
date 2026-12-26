@@ -37,6 +37,7 @@ import {
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { mapUrlFromId } from "../../maps/map-identity";
+import type { AbandonLabels } from "../../ui/dom/combat-menu";
 import { ALL_REGIONS, badgeOfLeader, findTrainer, regionOf } from "../story/regions";
 import {
   pendingRival,
@@ -739,4 +740,11 @@ export function readAdventureOutcome(
     captured: capturedMons,
     bag: { ...(state.adventure?.bags[PlayerId.Player1] ?? {}) },
   };
+}
+
+/** Ce que le menu de combat propose pour quitter avant la fin, selon ce que cela coûte (`readAdventureOutcome`). */
+export function abandonLabels({ kind }: AdventureEncounter): AbandonLabels {
+  return kind === "wild"
+    ? { entry: "combatMenu.flee", confirm: "combatMenu.confirmFlee" }
+    : { entry: "combatMenu.abandon", confirm: "combatMenu.confirmDefeat" };
 }

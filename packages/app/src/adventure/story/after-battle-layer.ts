@@ -1,5 +1,6 @@
 import type { AdventureBattleOutcome, AdventureReturn } from "../campaign/adventure-combat";
 import {
+  abandonLabels,
   beginEncounter,
   foeAiProfile,
   readAdventureOutcome,
@@ -8,7 +9,7 @@ import {
 import { DialogueBox } from "../dialogue/dialogue-box";
 import { AfterBattle } from "./after-battle";
 
-export { beginEncounter, foeAiProfile, readAdventureOutcome, victoryMusicOf };
+export { abandonLabels, beginEncounter, foeAiProfile, readAdventureOutcome, victoryMusicOf };
 
 /** Pose la boîte de dialogue de l'Aventure sur l'écran de combat et rend l'après-combat qui la mène. */
 export function mountAfterBattle(options: {

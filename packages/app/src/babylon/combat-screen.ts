@@ -137,7 +137,7 @@ import {
   getWeatherIconUrl,
 } from "../team/asset-paths.js";
 import { getItemIconUrl, getPortraitUrl } from "../team/team-builder-data.js";
-import { CombatMenuVariant, createCombatMenu } from "../ui/dom/combat-menu.js";
+import { type AbandonLabels, CombatMenuVariant, createCombatMenu } from "../ui/dom/combat-menu.js";
 import { mountReplayBar, type ReplayBar } from "../ui/dom/replay-bar.js";
 import { type LoadingOverlayHandle, showLoadingOverlay } from "../ui/LoadingOverlay.js";
 import {
@@ -618,6 +618,8 @@ export function runBattle(options: {
   beforeVictoryPanel?: (showPanel: (rewards: BattleOutcomeRewards | undefined) => void) => void;
   /** Aventure : à qui va un combat abandonné ; le K.O. final peut déjà être tombé, son animation encore en cours. */
   winnerIfAbandoned?: () => string;
+  /** Voir `CombatMenuOptions.abandonLabels`. */
+  abandonLabels?: AbandonLabels;
   /** Une action distante refusée, avec son rang dans le barème (plan 201, décision D1). */
   onRemoteActionRejected?: BattleOrchestratorConfig["onRemoteActionRejected"];
   /** Entrée et sortie de l'attente d'un tour distant — le chien de garde s'y accroche (plan 202). */
@@ -717,6 +719,7 @@ export function runBattle(options: {
     victoryMusicId,
     beforeVictoryPanel,
     winnerIfAbandoned,
+    abandonLabels,
   } = options;
   const board = backend.createBattleBoardView(combat, handles);
   const inputSystem = getInputSystem();
@@ -845,6 +848,7 @@ export function runBattle(options: {
       }
       onExit();
     },
+    ...(abandonLabels === undefined ? {} : { abandonLabels }),
     /*
      * « Recommencer » n'est offert qu'HORS LIGNE, et c'est exactement la garde `canReplay` du
      * dialogue de victoire quelques lignes plus haut. Jusqu'ici elle n'existait que d'un côté : le
@@ -1695,6 +1699,7 @@ function runResolvedBattle(options: {
       : {
           victoryMusicId: adventureLayer.victoryMusicOf(adventure),
           beforeVictoryPanel: (showPanel) => void afterBattle.end(showPanel),
+          abandonLabels: adventureLayer.abandonLabels(adventure.encounter),
           winnerIfAbandoned: () =>
             adventureLayer.readAdventureOutcome(battle.state, adventure).won
               ? PlayerId.Player1
