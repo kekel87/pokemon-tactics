@@ -139,9 +139,10 @@ jusqu'à Heatran. Changer de région :
 - **Une carte vivante** : eau, vent, arbres, ombre des nuages animés ; météo et jour / nuit peut-être. Elle se rend
   donc par calques séparés (fond, routes, villes, étapes, arbres).
 - **Voyager en bateau, en avion, en train** entre les lieux.
-- **Courir ou un vélo sur la carte** : la course du plan 253 (Maj, clavier seul) a été retirée en recette ; à revoir plus tard (2026-12-01).
-- **Se déplacer plus vite sur la carte** : voler d'une ville à l'autre avec un Pokémon Vol ou le badge requis, ou la
-  bicyclette. Le vol remettrait en question le « on ne se téléporte pas » du 2026-09-16.
+- **Se déplacer plus vite sur la carte** : la course du plan 253 (Maj, clavier seul) a été retirée en recette
+  (2026-12-01). La **bicyclette est à l'essai, pas validée** (plan 336, branche `bicyclette`) : reçue là où chaque jeu
+  la donne, elle double la vitesse sur les chemins déjà parcourus, et on en descend d'un bouton. Le vol d'une ville à
+  l'autre reste une idée : il remettrait en question le « on ne se téléporte pas » du 2026-09-16.
 - **Routes bloquées** que le joueur débloque au fur et à mesure, pour sentir la progression.
 - **Niveau des ennemis selon le nombre total de badges**, toutes régions confondues (« sur les 80 badges et quelques »).
   À vérifier : Alola a des épreuves, Hisui n'a pas d'arène.
