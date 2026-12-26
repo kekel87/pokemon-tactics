@@ -279,23 +279,23 @@ export const BABYLON_MEGA_AURA = {
  * `BURST_MS` with the sprite changed inside it, and the light comes off the Mega. Its sounds are as
  * long as its two halves (`mega-gather`, `mega-burst`).
  */
-export const BABYLON_MEGA_LIGHT_RISE_MS = 700;
-export const BABYLON_MEGA_BURST_MS = 1900;
-export const BABYLON_MEGA_LIGHT_FALL_MS = 800;
+export const BABYLON_MEGA_LIGHT_RISE_MS = 600;
+export const BABYLON_MEGA_BURST_MS = 1600;
+export const BABYLON_MEGA_LIGHT_FALL_MS = 680;
 /** From the burst to the end of the scene, the sign gone out: the Mega's cry comes then. */
-export const BABYLON_MEGA_REVEAL_MS = 1250;
+export const BABYLON_MEGA_REVEAL_MS = 1050;
 export const BABYLON_MEGA_SHELL = {
   /** Its height against the sprite's, and the smallest it gets, in world units. */
   heightShare: 1.25,
   minRadius: 0.8,
   /** How high its middle stands, against its radius: under 1, it covers the feet too. */
-  liftShare: 0.8,
+  liftShare: 0.62,
   /** The part of its picture the shell itself fills, light rays left out. */
   drawnShare: 0.8,
-  closesAtMs: 460,
-  closing: { frames: [0, 2], frameMs: 80 },
-  light: { frames: [3, 8], frameMs: 90 },
-  stone: { frames: [9, 13], frameMs: 120 },
+  closesAtMs: 390,
+  closing: { frames: [0, 2], frameMs: 70 },
+  light: { frames: [3, 8], frameMs: 75 },
+  stone: { frames: [9, 13], frameMs: 100 },
   ribbonsScale: 1.35,
   ribbonsFrameMs: 55,
 } as const;
@@ -303,14 +303,14 @@ export const BABYLON_MEGA_SHELL = {
 export const BABYLON_MEGA_STREAKS = {
   count: 22,
   startMs: 0,
-  everyMs: 60,
-  travelMs: 220,
+  everyMs: 50,
+  travelMs: 190,
   reach: 2.1,
 } as const;
 /** The shell's pieces, thrown up to `reach` radii away. */
-export const BABYLON_MEGA_SHARDS = { count: 16, lifeMs: 620, reach: 2.2, arc: 0.45 } as const;
+export const BABYLON_MEGA_SHARDS = { count: 16, lifeMs: 530, reach: 2.2, arc: 0.45 } as const;
 /** The Mega sign above the head, `lift` world units over it on screen. */
-export const BABYLON_MEGA_SIGN = { startMs: 300, frameMs: 90, lift: 0.85 } as const;
+export const BABYLON_MEGA_SIGN = { startMs: 250, frameMs: 75, lift: 0.65, scale: 0.65 } as const;
 /** The wave: rings leaving the feet, one every this long, each this much bigger than the last. */
 export const BABYLON_MEGA_WAVE_RINGS = 3;
 export const BABYLON_MEGA_WAVE_EVERY_MS = 140;
