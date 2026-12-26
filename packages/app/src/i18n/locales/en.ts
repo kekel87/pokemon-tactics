@@ -41,8 +41,6 @@ const en: Translations = {
   "adventureItem.ice-heal": "Ice Heal",
   "adventureItem.awakening": "Awakening",
   "adventureItem.full-heal": "Full Heal",
-  "battle.player1": "Player 1",
-  "battle.player2": "Player 2",
   "battle.wins": "{player} wins!",
   "battle.victory": "Victory!",
   "battle.defeat": "Defeat…",

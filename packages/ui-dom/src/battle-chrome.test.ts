@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBattleDuration, namesOfSide } from "./battle-chrome.js";
+import { formatBattleDuration, namesOfSide, playerLabel } from "./battle-chrome.js";
 import type { UiDomConfig } from "./config.js";
 
 /**
@@ -41,6 +41,12 @@ describe("formatBattleDuration — durée du récapitulatif de victoire (plan 19
 
   it("reste en minutes juste sous l'heure", () => {
     expect(formatBattleDuration(3_540_000, config)).toBe("battle.summaryDurationMinutes(59,00)");
+  });
+});
+
+describe("playerLabel : le nom du vainqueur", () => {
+  it.each([1, 2, 3, 12])("porte le vrai numéro du Joueur %i", (number) => {
+    expect(playerLabel(`player-${number}`, config)).toBe(`battle.turnOwner.player(${number})`);
   });
 });
 

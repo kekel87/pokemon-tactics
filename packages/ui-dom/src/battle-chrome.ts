@@ -70,10 +70,9 @@ const MEGA_BLOCK_KEY: Readonly<Record<MegaBlockReason, string>> = {
   [MegaBlockReason.TooLate]: "mega.blocked.tooLate",
 };
 
-/** "player-2" → "battle.player2" label key. */
-function playerLabel(playerId: string, config: UiDomConfig): string {
+export function playerLabel(playerId: string, config: Pick<UiDomConfig, "translate">): string {
   const number = playerId.match(/player-(\d+)/)?.[1] ?? "1";
-  return config.translate(number === "2" ? "battle.player2" : "battle.player1");
+  return config.translate("battle.turnOwner.player", { player: number });
 }
 
 /**
