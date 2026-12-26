@@ -7,7 +7,14 @@ import { loadTiledMap } from "../../maps/load-tiled-map";
 import { MAPS_REGISTRY } from "../../maps/maps-registry";
 import { fetchPublicFile } from "../adventure-robot/run-adventure-robot";
 import { type AiModule, type BattleRecord, playBattle } from "./balance-battle";
-import { dealDeck, dealStatusDeck, dealTrial, type Pairing, type Trial } from "./balance-teams";
+import {
+  dealCarrierDeck,
+  dealDeck,
+  dealStatusDeck,
+  dealTrial,
+  type Pairing,
+  type Trial,
+} from "./balance-teams";
 
 async function loadMaps(): Promise<Map<string, MapDefinition>> {
   globalThis.fetch = (url) => fetchPublicFile(String(url));
@@ -42,6 +49,7 @@ export async function runBalanceBench(args: readonly string[]): Promise<void> {
       series: { type: "string", default: "roster" },
       rounds: { type: "string", default: "1-1" },
       trials: { type: "string" },
+      moves: { type: "string" },
       share: { type: "string", default: "1/1" },
       seconds: { type: "string", default: "60" },
       out: { type: "string" },
@@ -55,6 +63,8 @@ export async function runBalanceBench(args: readonly string[]): Promise<void> {
   const print = (text: string): void => void process.stdout.write(`${text}\n`);
   const trials: Trial[] =
     values.trials === undefined ? [] : JSON.parse(readFileSync(values.trials, "utf8"));
+  /** `a,b+c`: some carry a, others both b and c. */
+  const moveSets = values.moves?.split(",").map((set) => set.split("+")) ?? [];
   const deal = (round: number): Pairing[] => {
     switch (values.series) {
       case "roster":
@@ -62,10 +72,12 @@ export async function runBalanceBench(args: readonly string[]): Promise<void> {
         return dealDeck(round, values.series === "varied");
       case "status":
         return dealStatusDeck(round);
+      case "carriers":
+        return dealCarrierDeck(round, moveSets);
       case "trials":
         return trials.flatMap((trial) => dealTrial(trial, round));
       default:
-        throw new Error("Usage : --series roster|varied|status|trials");
+        throw new Error("Usage : --series roster|varied|status|carriers|trials");
     }
   };
   const maps = await loadMaps();
