@@ -101,7 +101,7 @@ import {
   WORLD_MAP_UNDERGROUND_TINT,
   WORLD_MAP_WALK_FPS,
 } from "./constants";
-import { clearOfSteps, leastCovering } from "./label-choice";
+import { clearOfSteps, hidesStep, labelHitBox, leastCovering } from "./label-choice";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
 import { QUEST_BUBBLE_HEIGHT, QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
 import type { RegionMapLook } from "./region-map-look";
@@ -1740,10 +1740,7 @@ export class WorldMapRenderer {
    */
   private labelHit(node: WorldMapNode, box: Box): void {
     const gap = WORLD_MAP_LABEL_GAP * this.spriteScale;
-    this.drawnBoxes.push({
-      id: node.id,
-      box: [box[0] - gap, box[1] - gap, box[2] + gap, box[3] + gap],
-    });
+    this.drawnBoxes.push({ id: node.id, box: labelHitBox(box, gap) });
   }
 
   /**
@@ -1765,6 +1762,8 @@ export class WorldMapRenderer {
     const steps = this.map.nodes
       .filter((node) => node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id))
       .map((node) => this.screen(node.x, node.y));
+    const gap = WORLD_MAP_LABEL_GAP * this.spriteScale;
+    const stopped = frame.traveller.moving ? null : frame.traveller.node;
     const sceneryAround = (node: WorldMapNode): Box[] => [
       ...scenery,
       ...icons.filter((icon) => icon.node !== node).map((icon) => icon.box),
@@ -1796,8 +1795,13 @@ export class WorldMapRenderer {
         clearOfSteps(
           options.filter((box) => free(box, node)),
           steps,
+          gap,
         ) ?? (always ? leastCovering(options, names, sceneryAround(node)) : undefined);
       if (!chosen) {
+        return;
+      }
+      // Là où Red s'arrête, le cartouche du coin dit déjà le nom : l'étiquette laisse voir les étapes voisines.
+      if (node.id === stopped && hidesStep(chosen, steps, gap)) {
         return;
       }
       const highlight = node.id === frame.highlighted;
