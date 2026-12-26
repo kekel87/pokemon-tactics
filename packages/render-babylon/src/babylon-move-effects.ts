@@ -267,8 +267,9 @@ export function createMoveEffects(
   const layPicture = (item: Particle, ageMs: number): LaidPicture => {
     const strip = MOVE_EFFECT_STRIPS[item.strip];
     const scale = item.scale + ((item.scaleTo ?? item.scale) - item.scale) * (ageMs / item.lifeMs);
+    const progress = item.travelMs > 0 ? Math.min(1, ageMs / item.travelMs) : 1;
     return {
-      center: item.to,
+      center: Vector3.Lerp(item.from, item.to, progress),
       half: (strip.frameWidth / BABYLON_SPRITE_PIXELS_PER_UNIT / 2) * scale,
       tint: item.tint,
       cell: {

@@ -33,6 +33,7 @@ const JAWS_TINT = new Color4(0.42, 0.3, 0.6, 1);
 const GLOOM_TINT = new Color4(0.08, 0.02, 0.14, 0.5);
 const BEAK_TINT = new Color4(1, 0.95, 0.8, 1);
 const THREAD_TINT = new Color4(0.62, 0.5, 0.38, 1);
+const SHADOW_TINT = new Color4(0.04, 0, 0.07, 0.9);
 const GOLD_TINT = new Color4(1, 0.85, 0.4, 1);
 const DUST_TINT = new Color4(0.93, 0.88, 0.8, 1);
 const FROST_TINT = new Color4(0.6, 0.9, 1, 1);
@@ -167,7 +168,7 @@ export function bodySlamStrike(scene: DedicatedScene): Particle[] {
       inFront: true,
     }),
     ...[0, 110].map((startMs) =>
-      picture("ring", ground, startMs, { scale: 1.1 * strength, squash: 0.5, tint: DUST_TINT }),
+      picture("ring", ground, startMs, { scale: 0.75 * strength, laid: true, tint: DUST_TINT }),
     ),
     ...groundDust(scene, 1.05 * strength, 0.75),
   ];
@@ -852,6 +853,9 @@ export function braveBirdStrike({ context, origin, strength }: DedicatedScene): 
   ];
 }
 
+/** The orb at its widest, a plain disc, lying on the ground: a pool of shadow. */
+const SHADOW_POOL = { heldFrame: 10, loop: null, laid: true } as const;
+
 /** Ombre Portée: the caster's shadow slips away along the ground, ahead of it, to the target. */
 export function shadowSneakCast(scene: DedicatedScene): EffectLayout {
   const { context, origin, target } = scene;
@@ -860,10 +864,10 @@ export function shadowSneakCast(scene: DedicatedScene): EffectLayout {
   const slideMs = 110 + 60 * tileDistance(origin, target);
   return {
     particles: [0, 1, 2, 3, 4].map((echo) =>
-      particle("shadow-pool", from, to, echo * 30, slideMs + 200 - echo * 30, UNTINTED, {
+      particle("orb", from, to, echo * 30, slideMs + 200 - echo * 30, SHADOW_TINT, {
+        ...SHADOW_POOL,
         travelMs: slideMs,
-        scale: 0.95 - echo * 0.15,
-        squash: 0.8,
+        scale: 0.33 - echo * 0.05,
       }),
     ),
     impactMs: 0,
@@ -876,7 +880,10 @@ export function shadowSneakStrike({ context, origin, strength }: DedicatedScene)
   const ground = context.groundAt(origin);
   const claw = { flipped: true, frameMs: 32, inFront: true };
   return [
-    swelling("shadow-pool", ground, ground, 0, 420, [1.4 * strength, 0.9], { squash: 0.8 }),
+    swelling("shadow-pool", ground, ground, 0, 420, [0.49 * strength, 0.31], {
+      ...SHADOW_POOL,
+      tint: SHADOW_TINT,
+    }),
     picture("shadow-claw", raised(point, 0.25), 20, { ...claw, scale: 1.3 * strength }),
     picture("shadow-claw", raised(point, 0.3), 130, {
       ...claw,
@@ -990,8 +997,8 @@ export function heavySlamStrike(scene: DedicatedScene): Particle[] {
     }),
     ...[0, 90].map((delay) =>
       picture("ring", ground, landsAtMs + delay, {
-        scale: 1.6 * strength,
-        squash: 0.5,
+        scale: 0.8 * strength,
+        laid: true,
         frameMs: 42,
         tint: STEEL_TINT,
       }),
