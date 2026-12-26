@@ -1277,6 +1277,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         setConfusionWobble: (active) => created.billboard.setConfusionWobble(active),
         updateHp: (currentHp, maxHp) => created.overlay.setHp(currentHp, maxHp),
         updateStatus: (statusType) => created.overlay.setStatus(statusType),
+        setMegaSign: (shown) => created.overlay.setMegaSign(shown),
         showDamageEstimate: (estimate) => created.overlay.setDamageEstimate(estimate),
         setLeftIndicators: (specs) => created.overlay.setLeftIndicators(specs),
         setKnockedOut: (knockedOut) => {

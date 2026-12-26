@@ -193,6 +193,7 @@ export interface CombatPokemonHandle {
   setConfusionWobble(active: boolean): void;
   updateHp(currentHp: number, maxHp: number): void;
   updateStatus(statusType: string | null): void;
+  setMegaSign(shown: boolean): void;
   showDamageEstimate(estimate: DamageEstimateView | null): void;
   setLeftIndicators(specs: readonly AuraIndicatorSpec[]): void;
   setKnockedOut(knockedOut: boolean): void;

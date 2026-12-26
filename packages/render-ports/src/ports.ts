@@ -292,6 +292,8 @@ export interface BoardView {
   updateHp(pokemonId: string, currentHp: number, maxHp: number): void;
   /** Show a Pokémon's major status icon over its sprite, or clear it when null. */
   updateStatus(pokemonId: string, statusType: string | null): void;
+  /** Show the Mega sign beside a Pokémon's HP bar while it is Mega Evolved. */
+  setMegaSign(pokemonId: string, shown: boolean): void;
   /** Roll a Pokémon's sprite while it is confused (volatile), upright when cleared. */
   setConfusionWobble(pokemonId: string, active: boolean): void;
   setKnockedOut(pokemonId: string, knockedOut: boolean): void;

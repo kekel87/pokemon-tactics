@@ -8,6 +8,9 @@
  * `packages/render-babylon/src/move-effect-atlas.ts`. One file added to the build, whatever the
  * number of effects (itch.io's 1000-file wall, decision-1138).
  *
+ * The Mega Evolution's own strips are drawn by `mega-evolution-art.ts` and packed with the others; the
+ * Mega sign it draws also goes to the icons shown beside the HP bars (`assets/ui/statuses/`).
+ *
  * A RawAsset particle strip is `<Name>.<Mode>.png`: square frames side by side, one row per
  * direction (`None` / `Dir1` = one row, `DirN` = N rows) — the frame size is the row height.
  *
@@ -19,10 +22,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import sharp from "sharp";
 import { contentHash } from "./content-hash.js";
+import { type DrawnStrip, drawMegaSignIcon, MEGA_EVOLUTION_STRIPS } from "./mega-evolution-art.js";
 
 const ROOT_DIR = resolve(import.meta.dirname, "..");
 const CACHE_DIR = join(ROOT_DIR, "assets-src/effects/pmdo");
 const SHEET_PATH = join(ROOT_DIR, "packages/app/public/assets/effects/move-effects.png");
+/** As tall as the status icons it stands beside. */
+const MEGA_ICON_SIZE = 36;
+const MEGA_ICON_PATH = join(ROOT_DIR, "packages/app/public/assets/ui/statuses/icon-mega.png");
 const ATLAS_MODULE_PATH = join(ROOT_DIR, "packages/render-babylon/src/move-effect-atlas.ts");
 const RAW_ASSET_URL = "https://raw.githubusercontent.com/PMDCollab/RawAsset/master";
 const SHEET_WIDTH = 2048;
@@ -237,7 +244,8 @@ function rowsOf(path: string): number {
 
 interface Entry {
   key: string;
-  file: string;
+  /** The strip's PNG: its file in the cache, or its bytes when it is drawn here. */
+  image: string | Buffer;
   width: number;
   height: number;
   rows: number;
@@ -258,6 +266,12 @@ async function ensureCached(key: string, path: string): Promise<string> {
   return file;
 }
 
+function toPng({ pixels, width, height }: DrawnStrip): Promise<Buffer> {
+  return sharp(pixels, { raw: { width, height, channels: 4 } })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
 async function main(): Promise<void> {
   mkdirSync(CACHE_DIR, { recursive: true });
   const entries: Entry[] = [];
@@ -270,8 +284,21 @@ async function main(): Promise<void> {
     const rows = rowsOf(path);
     // Square frames side by side, one row per direction — unless the strip says otherwise (beams).
     const frames = BEAM_FRAMES[key] ?? metadata.width / (metadata.height / rows);
-    entries.push({ key, file, width: metadata.width, height: metadata.height, rows, frames });
+    entries.push({
+      key,
+      image: file,
+      width: metadata.width,
+      height: metadata.height,
+      rows,
+      frames,
+    });
   }
+  for (const [key, draw] of Object.entries(MEGA_EVOLUTION_STRIPS)) {
+    const strip = draw();
+    const { width, height, frames } = strip;
+    entries.push({ key, image: await toPng(strip), width, height, rows: 1, frames });
+  }
+  writeFileSync(MEGA_ICON_PATH, await toPng(drawMegaSignIcon(MEGA_ICON_SIZE)));
 
   // Shelf packing, tallest first: the sheet is small (a few hundred kB), no need for better.
   const placed: { entry: Entry; x: number; y: number }[] = [];
@@ -306,11 +333,11 @@ async function main(): Promise<void> {
       await Promise.all(
         placed.map(async ({ entry, x, y }) => ({
           input: GREYED.has(entry.key)
-            ? await sharp(entry.file)
+            ? await sharp(entry.image)
                 .modulate({ saturation: 0, brightness: KEPT_DARK.has(entry.key) ? 1 : 1.6 })
                 .png()
                 .toBuffer()
-            : entry.file,
+            : entry.image,
           left: x,
           top: y,
         })),

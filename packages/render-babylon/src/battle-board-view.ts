@@ -119,6 +119,7 @@ export function createBattleBoardView(
     },
     updateHp: (pokemonId, currentHp, maxHp) => handles.get(pokemonId)?.updateHp(currentHp, maxHp),
     updateStatus: (pokemonId, statusType) => handles.get(pokemonId)?.updateStatus(statusType),
+    setMegaSign: (pokemonId, shown) => handles.get(pokemonId)?.setMegaSign(shown),
     setConfusionWobble: (pokemonId, active) => handles.get(pokemonId)?.setConfusionWobble(active),
     setKnockedOut: (pokemonId, knockedOut) => handles.get(pokemonId)?.setKnockedOut(knockedOut),
     setRemoved: (pokemonId, removed) => handles.get(pokemonId)?.setRemoved(removed),
