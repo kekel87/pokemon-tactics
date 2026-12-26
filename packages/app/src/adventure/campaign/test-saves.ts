@@ -51,6 +51,8 @@ export const TEST_SAVE_NAMES = [
   "ligue",
   "champion",
   "apres-ligue",
+  "legendaire-errant",
+  "legendaire-coince",
   "kanto-fini",
   "johto-depart",
   "johto-albert",
@@ -764,6 +766,36 @@ const HOENN_SITES_UNTIL_SOOTOPOLIS = [
   "seafloor-cavern",
 ];
 
+const AFTER_LEAGUE: Checkpoint = {
+  position: "cerulean-city",
+  lastCenter: "cerulean-city",
+  team: [
+    { species: "starter", level: 60 },
+    { species: "pidgey", level: 57 },
+    { species: "pikachu", level: 55 },
+    { species: "geodude", level: 56 },
+    { species: "magikarp", level: 55 },
+    { species: "snorlax", level: 55 },
+  ],
+  clearedPrefixes: UNTIL_LEAGUE,
+  gyms: 8,
+  rivals: ["pallet-town", "route-22-1", "cerulean-city", "route-22-1"],
+  visits: PARCEL_VISITS,
+  money: 80000,
+  potions: 20,
+  keyItems: ["ss-ticket", "hm-surf", "hm-strength"],
+  sites: [
+    "ss-anne",
+    "rocket-hideout",
+    "pokemon-tower",
+    "silph-co",
+    "pokemon-mansion",
+    "elite-four",
+  ],
+  flags: [Flag.SnorlaxRoute12, Flag.SnorlaxRoute16, Flag.SafariExplored],
+  items: { [AdventureItemId.GreatBall]: 20 },
+};
+
 const STORY_CHECKPOINTS = {
   "apres-labo": {
     position: "pallet-town",
@@ -1010,34 +1042,18 @@ const STORY_CHECKPOINTS = {
     sites: ["ss-anne", "rocket-hideout", "pokemon-tower", "silph-co", "pokemon-mansion"],
     flags: [Flag.SnorlaxRoute12, Flag.SnorlaxRoute16, Flag.SafariExplored],
   },
-  "apres-ligue": {
-    position: "cerulean-city",
-    lastCenter: "cerulean-city",
-    team: [
-      { species: "starter", level: 60 },
-      { species: "pidgey", level: 57 },
-      { species: "pikachu", level: 55 },
-      { species: "geodude", level: 56 },
-      { species: "magikarp", level: 55 },
-      { species: "snorlax", level: 55 },
-    ],
-    clearedPrefixes: UNTIL_LEAGUE,
-    gyms: 8,
-    rivals: ["pallet-town", "route-22-1", "cerulean-city", "route-22-1"],
-    visits: PARCEL_VISITS,
-    money: 80000,
-    potions: 20,
-    keyItems: ["ss-ticket", "hm-surf", "hm-strength"],
-    sites: [
-      "ss-anne",
-      "rocket-hideout",
-      "pokemon-tower",
-      "silph-co",
-      "pokemon-mansion",
-      "elite-four",
-    ],
-    flags: [Flag.SnorlaxRoute12, Flag.SnorlaxRoute16, Flag.SafariExplored],
-    items: { [AdventureItemId.GreatBall]: 20 },
+  "apres-ligue": AFTER_LEAGUE,
+  // Après la Ligue, le légendaire en balade est Route 9, à trois étapes : il s'éloigne au premier pas vers lui (plan 339).
+  "legendaire-errant": {
+    ...AFTER_LEAGUE,
+    position: "route-5-1",
+    wanderers: { steps: 2, places: { "roaming-legend": { node: "route-9-2", since: 0 } } },
+  },
+  // Le même, engagé Route 24 : par Azuria, il n'a plus que le cul-de-sac de la Route 25.
+  "legendaire-coince": {
+    ...AFTER_LEAGUE,
+    position: "route-5-1",
+    wanderers: { steps: 2, places: { "roaming-legend": { node: "route-24-1", since: 0 } } },
   },
   // Tout Kanto fait, au Plateau Indigo : prêt à partir pour Johto, aux niveaux du robot.
   "kanto-fini": {

@@ -7,6 +7,7 @@ import {
 import { ScreenDirection } from "../../input/input-router";
 import { trainerSpriteId } from "../campaign/adventure-combat";
 import type { MapCharacter } from "../story/map-characters";
+import { pokemonName } from "../story/story-lines";
 import { trainerName } from "../story/trainer-text";
 import { WORLD_MAP_CHARACTER_FADE_SECONDS, WORLD_MAP_CHARACTER_SPEED } from "./constants";
 import { directionOf, pointAlong } from "./world-map-traveller";
@@ -24,7 +25,13 @@ export interface CharacterMark {
 /** Au-delà, un groupe déborderait sur l'étape voisine : son nom dit combien ils sont. */
 const LARGEST_GROUP = 3;
 
-export function characterMark({ id, node, trainers }: MapCharacter): CharacterMark {
+export function characterMark(character: MapCharacter): CharacterMark {
+  const { id, node } = character;
+  if (character.kind === "legend") {
+    const { species } = character.foe;
+    return { id, node, sprites: [species], name: pokemonName(species) };
+  }
+  const { trainers } = character;
   const names = [...new Set(trainers.map(trainerName))].join(", ");
   return {
     id,

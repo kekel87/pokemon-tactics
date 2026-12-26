@@ -43,7 +43,7 @@ import { departuresAt, hasLeft, hasTravelled, travelToRegion } from "../campaign
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
-import { challengerAt, type MapCharacter } from "./map-characters";
+import { announcedFlag, challengerAt, type MapCharacter } from "./map-characters";
 import { regionalKey, regionalStory } from "./regional-text";
 import { REGIONS, regionOf, rivalPerson } from "./regions";
 import { receiveGain } from "./story-gain";
@@ -430,6 +430,12 @@ export class AdventureDirector {
             await this.meet(event.character);
           }
           return;
+        case "roaming":
+          updateAdventure((draft) => setFlag(draft, announcedFlag(event.species)));
+          await dialogue.say(
+            narrationLine("legend.roams", { pokemon: pokemonName(event.species) }),
+          );
+          return;
         case "ambush": {
           const choice = await dialogue.choose(narrationLine("wild.appears"), [
             story("wild.fight"),
@@ -501,6 +507,16 @@ export class AdventureDirector {
 
   /** Quelqu'un en balade se tient là : il parle, le joueur choisit. */
   private async meet(character: MapCharacter): Promise<void> {
+    if (character.kind === "legend") {
+      const line = narrationLine("legend.cornered", {
+        pokemon: pokemonName(character.foe.species),
+      });
+      const answers = [story("wild.fight"), story("wild.pass")];
+      if ((await this.host.dialogue.choose(line, answers)) === 0) {
+        await this.fightCharacter(character);
+      }
+      return;
+    }
     const [trainer] = character.trainers;
     if (trainer === undefined) {
       return;
@@ -516,7 +532,12 @@ export class AdventureDirector {
     }
   }
 
-  private fightCharacter({ node, trainers, level }: MapCharacter): Promise<void> {
+  private fightCharacter(character: MapCharacter): Promise<void> {
+    if (character.kind === "legend") {
+      const { node, foe } = character;
+      return this.fightIfAble({ kind: "wild", nodeId: node, foes: [foe], roaming: true });
+    }
+    const { node, trainers, level } = character;
     const [group = []] = trainerGroups(requireAdventure(), trainers);
     return this.fightIfAble({
       kind: "trainer",
@@ -599,10 +620,13 @@ export class AdventureDirector {
     const challenger = challengerAt(save, node.id);
     if (challenger !== null) {
       items.push({
-        label: trainersActionLabel(
-          "menu.challenge",
-          trainerGroups(save, challenger.trainers)[0] ?? [],
-        ),
+        label:
+          challenger.kind === "legend"
+            ? story("legend.action", { pokemon: pokemonName(challenger.foe.species) })
+            : trainersActionLabel(
+                "menu.challenge",
+                trainerGroups(save, challenger.trainers)[0] ?? [],
+              ),
         run: () => void this.scene(() => this.fightCharacter(challenger)),
       });
     }

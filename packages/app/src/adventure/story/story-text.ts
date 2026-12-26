@@ -140,6 +140,9 @@ const FR = {
   "snorlax.wake": "Tu joues de la Pokéflûte… Ronflex se réveille, de mauvaise humeur !",
   "snorlax.action": "Jouer de la Pokéflûte",
   "legend.action": "S'approcher de {pokemon}",
+  "legend.roams":
+    "{pokemon} parcourt la région et s'éloigne dès qu'il te voit : coupe-lui la route !",
+  "legend.cornered": "{pokemon} n'a plus d'issue !",
   "legend.appears": "{pokemon} apparaît ! C'est ta seule chance.",
   "gift.eevee.place": "Manoir Céladon",
   "gift.eevee.text":
@@ -481,6 +484,8 @@ const EN: Partial<Record<StoryKey, string>> = {
   "snorlax.wake": "You play the Poké Flute… Snorlax wakes up in a bad mood!",
   "snorlax.action": "Play the Poké Flute",
   "legend.action": "Approach {pokemon}",
+  "legend.roams": "{pokemon} is roaming the region and backs away on sight: cut off its path!",
+  "legend.cornered": "{pokemon} has nowhere left to go!",
   "legend.appears": "{pokemon} appears! This is your only chance.",
   "gift.eevee.place": "Celadon Mansion",
   "gift.eevee.text":
@@ -900,6 +905,8 @@ const ES: Record<StoryKey, string> = {
   "snorlax.wake": "Tocas la Pokéflauta… ¡Snorlax se despierta de mal humor!",
   "snorlax.action": "Tocar la Pokéflauta",
   "legend.action": "Acercarse a {pokemon}",
+  "legend.roams": "{pokemon} recorre la región y se aleja en cuanto te ve: ¡córtale el paso!",
+  "legend.cornered": "¡{pokemon} no tiene escapatoria!",
   "legend.appears": "¡Aparece {pokemon}! Es tu única oportunidad.",
   "gift.eevee.place": "Edificio Azulona",
   "gift.eevee.text":

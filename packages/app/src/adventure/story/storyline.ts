@@ -490,6 +490,8 @@ export type StoryEvent =
   | { kind: "wild"; foes: WildFoe[] }
   /** Quelqu'un en balade, là où Red s'arrête. */
   | { kind: "character"; character: MapCharacter }
+  /** Un légendaire vient d'apparaître quelque part sur la carte (plan 339). */
+  | { kind: "roaming"; species: string }
   /** Des sauvages surprennent Red en chemin. */
   | { kind: "ambush"; foes: WildFoe[] };
 

@@ -413,6 +413,9 @@ export class AdventureRobot {
     const save = requireAdventure();
     const character = challengerAt(save, nodeId);
     this.challenged = character === null ? null : this.recordOf(character.id);
+    if (character?.kind === "legend") {
+      return this.act("legend.action", { pokemon: pokemonName(character.foe.species) });
+    }
     const [group] = trainerGroups(save, character?.trainers ?? pendingTrainers(save, nodeId));
     return group !== undefined && this.actLabelled(trainersActionLabel("menu.challenge", group));
   }
@@ -423,8 +426,10 @@ export class AdventureRobot {
    */
   private worthFighting(nodeId: string): boolean {
     const save = requireAdventure();
-    if (challengerAt(save, nodeId) !== null) {
-      return isFit(save);
+    const character = challengerAt(save, nodeId);
+    if (character !== null) {
+      // Le légendaire en balade ne l'attendra pas : coincé en chemin, il arrête le trajet.
+      return character.kind !== "legend" && isFit(save);
     }
     if (regionOf(save).story.trainersOnRequest !== true) {
       return false;

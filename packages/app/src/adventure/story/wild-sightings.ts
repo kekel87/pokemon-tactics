@@ -1,7 +1,8 @@
 import { createPrng } from "@pokemon-tactic/core";
 import type { AdventureBattleOutcome, WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
-import { challengerAt, characterAt } from "./map-characters";
+import { hasFlag } from "../campaign/adventure-store";
+import { announcedFlag, challengerAt, characterAt, roamingLegend } from "./map-characters";
 import { regionOf } from "./regions";
 import {
   arrivalEvent,
@@ -128,7 +129,7 @@ export function wildSightings(save: AdventureSave): WildSighting[] {
 /**
  * Ce qui arrête Red sur `nodeId` : la trame d'abord. En chemin, des sauvages peuvent le surprendre. Un
  * sauvage visible ou quelqu'un en balade ne se propose que si Red s'arrête là (`next` vaut `null`) sans action
- * déjà choisie ; il ne retient jamais un trajet.
+ * déjà choisie ; il ne retient jamais un trajet. Un légendaire coincé, lui, l'arrête : Red l'a poursuivi pour cela.
  */
 export function travelEvent(
   save: AdventureSave,
@@ -139,6 +140,13 @@ export function travelEvent(
   const event = arrivalEvent(save, nodeId, next);
   if (event !== null) {
     return event;
+  }
+  const legend = actionChosen ? null : roamingLegend(save);
+  if (legend?.node === nodeId) {
+    return { kind: "character", character: legend };
+  }
+  if (legend !== null && !hasFlag(save, announcedFlag(legend.foe.species))) {
+    return { kind: "roaming", species: legend.foe.species };
   }
   if (next !== null) {
     const ambush = ambushAt(save, nodeId);

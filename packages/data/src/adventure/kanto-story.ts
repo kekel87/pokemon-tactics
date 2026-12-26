@@ -235,7 +235,20 @@ export const KANTO_STORY = {
     },
   ],
   // Il change d'étape une fois sur deux, donc Red le rattrape toujours s'il le veut.
-  wanderers: [{ id: "rival", kind: "rival", line: "rival.wandering", pace: 2, sight: 3, rest: 12 }],
+  wanderers: [
+    { id: "rival", kind: "rival", line: "rival.wandering", pace: 2, sight: 3, rest: 12 },
+    // Un seul des trois, selon le starter, au niveau 50 et après la Ligue (`roamer.c` de pret/pokefirered).
+    {
+      id: "roaming-legend",
+      kind: "legend",
+      speciesByStarter: { bulbasaur: "entei", charmander: "suicune", default: "raikou" },
+      level: 50,
+      needs: { flag: KantoFlag.HallOfFame },
+      pace: 2,
+      sight: 3,
+      rest: 12,
+    },
+  ],
   villains: {
     camps: [
       { ...KANTO_ROCKET_CAMPS.nuggetBridge, needs: { badge: "boulder-badge" } },

@@ -95,7 +95,7 @@ export {
 } from "./adventure/trainer-characters";
 export { UnovaFlag } from "./adventure/unova-story";
 export { loadUnovaWorldMap } from "./adventure/unova-world-map";
-export type { Wanderer } from "./adventure/wanderer";
+export type { Wanderer, WanderingLegend, WanderingRival } from "./adventure/wanderer";
 export type { WildEncounterSlot } from "./adventure/wild-encounter";
 export {
   getLocationName,
