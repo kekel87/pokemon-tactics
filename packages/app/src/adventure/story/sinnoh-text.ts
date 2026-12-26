@@ -207,7 +207,7 @@ export const SINNOH_FR = {
   "sinnoh.volkner.lighthouse":
     "… Alors c'est toi qui viens me défier ? Mes combats ne me font plus rien. Si tu me déçois, je pars défier la Ligue. Mais le plus fort des champions de Sinnoh va tout donner !",
   "sinnoh.volkner.gone":
-    "Tanguy rentre à son Arène. Son ami Adrien, du Conseil 4, te glisse : « Offre-lui un combat brûlant ! »",
+    "Tanguy rentre à son Arène. Son ami Adrien, du Conseil des 4, te glisse : « Offre-lui un combat brûlant ! »",
   "sinnoh.lock.gymVolkner": "L'Arène est vide. Tanguy contemple la mer depuis le phare.",
   "leader.volkner.intro":
     "… Bon. Je suis Tanguy, le champion de Rivamar. On me dit le meilleur de Sinnoh, mais tout m'ennuie. Fais-moi retrouver la joie de combattre !",
@@ -220,7 +220,7 @@ export const SINNOH_FR = {
   "sinnoh.lock.badges":
     "Le gardien compte tes Badges de Sinnoh : il en faut huit pour défier la Ligue.",
   "leader.aaron.intro":
-    "Bienvenue à la Ligue Pokémon ! Je suis Aaron, du Conseil 4. J'adore les Pokémon Insecte : ils sont redoutables, et si beaux !",
+    "Bienvenue à la Ligue Pokémon ! Je suis Aaron, du Conseil des 4. J'adore les Pokémon Insecte : ils sont redoutables, et si beaux !",
   "leader.aaron.won":
     "J'ai perdu avec les plus beaux des Insectes… C'est moi qui n'étais pas à la hauteur. Allez, à l'entraînement ! Continue, on t'attend.",
   "leader.bertha.intro":
@@ -231,9 +231,9 @@ export const SINNOH_FR = {
     "Yo ! Je comptais les jours ! Tanguy m'a raconté Rivamar : tu as rallumé la flamme. Moi, c'est Adrien, et mon type, c'est le Feu. Fais voir comme tu brûles !",
   "leader.flint.won": "… Ouf. Brûlé jusqu'à la dernière braise !",
   "leader.lucian.intro":
-    "Tu tombes bien, je viens de finir mon livre. Je suis Lucio, et j'emploie le type Psy. On me dit le plus fort du Conseil 4 : j'y mettrai donc tout mon talent.",
+    "Tu tombes bien, je viens de finir mon livre. Je suis Lucio, et j'emploie le type Psy. On me dit le plus fort du Conseil des 4 : j'y mettrai donc tout mon talent.",
   "leader.lucian.won":
-    "Félicitations, tu as vaincu le Conseil 4. Mais il reste le Maître de la Ligue, bien plus fort que nous. Avance.",
+    "Félicitations, tu as vaincu le Conseil des 4. Mais il reste le Maître de la Ligue, bien plus fort que nous. Avance.",
   "leader.cynthia.intro":
     "Te voilà ! Merci pour le Mont Couronné, et pour le Monde Distorsion. Tes Pokémon et toi avez franchi chaque épreuve, et je le sens. Assez parlé : moi, Cynthia, Maître de la Ligue, j'accepte ton défi !",
   "leader.cynthia.won":
