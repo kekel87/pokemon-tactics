@@ -31,7 +31,8 @@ export const UNOVA_FR = {
     "{name}, tu as gagné une Ligue Pokémon ? Quel honneur ! J'ai préparé trois Pokémon d'Unys pour Bianca, Tcheren et toi. Choisis le premier.",
   "unova.bianca.champion":
     "Quelqu'un qui a gagné une Ligue, à Renouet ! Tu vas voir, moi aussi je pars à l'aventure !",
-  "unova.bianca.wonFirst": "Oh, tu es déjà drôlement fort, {name} ! Je n'ai rien vu venir.",
+  "unova.bianca.wonFirst":
+    "Oh, tu te débrouilles déjà drôlement bien, {name} ! Je n'ai rien vu venir.",
   "unova.bianca.lostFirst": "J'ai gagné ? J'ai vraiment gagné ? Bravo, mon Pokémon !",
   "unova.cheren.afterFirst":
     "Regardez-moi cette chambre… Je soigne ton Pokémon, {name}. Ensuite, c'est mon tour.",
