@@ -351,14 +351,29 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "grass-pledge": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: {
+      kind: DynamicPowerKind.AfterTeamPartnerMove,
+      maxPower: 150,
+      partnerMoveIds: ["fire-pledge", "water-pledge"],
+    },
   },
   "fire-pledge": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: {
+      kind: DynamicPowerKind.AfterTeamPartnerMove,
+      maxPower: 150,
+      partnerMoveIds: ["grass-pledge", "water-pledge"],
+    },
   },
   "water-pledge": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: {
+      kind: DynamicPowerKind.AfterTeamPartnerMove,
+      maxPower: 150,
+      partnerMoveIds: ["grass-pledge", "fire-pledge"],
+    },
   },
   "u-turn": {
     targeting: {

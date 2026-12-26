@@ -981,6 +981,8 @@ const fr: Translations = {
   "moveTooltip.tag.typeFromDrive": "🔌 Prend le type du Module tenu",
   "moveTooltip.tag.typeFromBerry": "🍓 Type et puissance selon la Baie tenue, consommée",
   "moveTooltip.tag.afterTwinMove": "✖️ Dégâts doublés juste après {move}",
+  "moveTooltip.tag.afterTeamPartnerMove":
+    "⚡ Puissance {power} si la dernière action de l'équipe était {first} ou {second}",
   "moveTooltip.tag.craftyShield":
     "🧿 Arrête les attaques de statut ennemies jusqu'au prochain tour",
   "moveTooltip.tag.splashDamage": "🔥 Les alliés de la cible à 1 case perdent 1/16 de leurs PV",
