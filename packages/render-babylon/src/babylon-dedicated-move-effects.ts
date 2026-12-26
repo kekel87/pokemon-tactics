@@ -2,6 +2,7 @@ import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { PokemonType, type Position } from "@pokemon-tactic/core";
 import { MoveEffectForm, type MoveEffectSpec } from "@pokemon-tactic/render-ports";
 import { BABYLON_MOVE_EFFECT_STRONG_MARK_SCALE } from "./babylon-constants.js";
+import * as classics from "./babylon-dedicated-effects-classics.js";
 import * as contact from "./babylon-dedicated-effects-contact.js";
 import * as electric from "./babylon-dedicated-effects-electric.js";
 import * as energy from "./babylon-dedicated-effects-energy.js";
@@ -155,6 +156,7 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
   },
   "drill-peck": {
     type: PokemonType.Flying,
+    cast: contact.drillPeckCast,
     strike: contact.drillPeckStrike,
   },
   // Plan 323, fifth lot.
@@ -260,6 +262,75 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     type: PokemonType.Normal,
     cast: energy.hyperBeamCast,
     strike: energy.hyperBeamStrike,
+  },
+  // Plan 323, eighth lot: the most played, then the best known.
+  "drain-punch": {
+    type: PokemonType.Fighting,
+    strike: classics.drainPunchStrike,
+    drain: classics.drainPunchReturn,
+  },
+  "hyper-voice": {
+    type: PokemonType.Normal,
+    cast: classics.hyperVoiceCast,
+    strike: classics.hyperVoiceStrike,
+  },
+  "gunk-shot": {
+    type: PokemonType.Poison,
+    cast: classics.gunkShotCast,
+    strike: classics.gunkShotStrike,
+  },
+  "leaf-blade": { type: PokemonType.Grass, strike: classics.leafBladeStrike },
+  "flash-cannon": {
+    type: PokemonType.Steel,
+    cast: classics.flashCannonCast,
+    strike: classics.flashCannonStrike,
+  },
+  hurricane: {
+    type: PokemonType.Flying,
+    cast: classics.hurricaneCast,
+    strike: classics.hurricaneStrike,
+  },
+  "sludge-wave": {
+    type: PokemonType.Poison,
+    cast: classics.sludgeWaveCast,
+    strike: classics.gunkShotStrike,
+  },
+  "heat-wave": {
+    type: PokemonType.Fire,
+    cast: classics.heatWaveCast,
+    strike: classics.catchFireStrike,
+  },
+  "dragon-claw": { type: PokemonType.Dragon, strike: classics.dragonClawStrike },
+  blizzard: { type: PokemonType.Ice, cast: classics.blizzardCast, strike: classics.blizzardStrike },
+  "solar-beam": {
+    type: PokemonType.Grass,
+    cast: classics.solarBeamCast,
+    strike: classics.solarBeamStrike,
+  },
+  overheat: {
+    type: PokemonType.Fire,
+    cast: classics.overheatCast,
+    strike: classics.catchFireStrike,
+  },
+  outrage: { type: PokemonType.Dragon, cast: classics.outrageCast },
+  explosion: { type: PokemonType.Normal, cast: classics.explosionCast },
+  "leech-seed": { type: PokemonType.Grass, cast: classics.leechSeedCast },
+  "razor-leaf": { type: PokemonType.Grass, cast: classics.razorLeafCast },
+  "vine-whip": {
+    type: PokemonType.Grass,
+    cast: classics.vineWhipCast,
+    strike: classics.vineWhipStrike,
+  },
+  "water-gun": {
+    type: PokemonType.Water,
+    cast: classics.waterGunCast,
+    strike: energy.waterDropsStrike,
+  },
+  ember: { type: PokemonType.Fire, cast: classics.emberCast, strike: classics.catchFireStrike },
+  "thunder-shock": {
+    type: PokemonType.Electric,
+    cast: classics.thunderShockCast,
+    strike: classics.thunderShockStrike,
   },
 };
 

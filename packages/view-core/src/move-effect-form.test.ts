@@ -79,7 +79,9 @@ describe("moveEffectForm", () => {
     ["peck", MoveEffectForm.Jab],
     ["poison-jab", MoveEffectForm.Jab],
     ["poison-sting", MoveEffectForm.Jab],
-    ["drill-peck", MoveEffectForm.Jab],
+    ["vine-whip", MoveEffectForm.Projectile],
+    // One drill for the whole line, not a mark on each target.
+    ["drill-peck", MoveEffectForm.Beam],
   ])("reads the melee family of %s from its flags or lists: %s", (id, form) => {
     expect(formOf(id)).toBe(form);
   });

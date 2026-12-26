@@ -15,7 +15,9 @@ import {
   orbit,
   picture,
   planted,
+  type RayLane,
   raised,
+  rays,
   ringFacing,
   splash,
   stray,
@@ -1460,8 +1462,13 @@ export function toxicCast(scene: DedicatedScene): EffectLayout {
   };
 }
 
-/** The ray's pictures at its widest: it throbs without ever thinning. */
-const BEAM_WIDE_FRAMES = [3, 9] as const;
+const HYPER_BEAM_LANES: readonly RayLane[] = [
+  { side: 0, width: 0.3, tint: UNTINTED, lingerMs: 160 },
+  ...[-1, 1].flatMap((edge) => [
+    { side: edge * 0.25, width: 0.17, tint: BEAM_BODY_TINT, lingerMs: 90 },
+    { side: edge * 0.4, width: 0.13, tint: BEAM_RIM_TINT, lingerMs: 0 },
+  ]),
+];
 
 /** Ultralaser: light drawn into the mouth, then one enormous orange ray, end to end of the line. */
 export function hyperBeamCast(scene: DedicatedScene): EffectLayout {
@@ -1472,15 +1479,6 @@ export function hyperBeamCast(scene: DedicatedScene): EffectLayout {
   const growMs = tileDistance(origin, end) * (BABYLON_MOVE_EFFECT_TILE_MS * 0.4);
   const holdMs = growMs + 320;
   const fadeMs = 160;
-  const heading = context.screenAngle(launch, tip) + Math.PI / 2;
-  // Five rays side by side, not one over the other: nothing orders sprites that share a place.
-  const lanes = [
-    { side: 0, width: 0.3, tint: UNTINTED, fadeMs: 160 },
-    ...[-1, 1].flatMap((edge) => [
-      { side: edge * 0.25, width: 0.17, tint: BEAM_BODY_TINT, fadeMs: 90 },
-      { side: edge * 0.4, width: 0.13, tint: BEAM_RIM_TINT, fadeMs: 0 },
-    ]),
-  ];
   const particles = [
     ...gather("heal-mote", launch, {
       count: 14,
@@ -1496,30 +1494,7 @@ export function hyperBeamCast(scene: DedicatedScene): EffectLayout {
       tint: BEAM_BODY_TINT,
       inFront: true,
     }),
-    ...lanes.flatMap(({ side, width, tint, fadeMs: lingerMs }) => {
-      const lane = context.screenOffset(Math.cos(heading) * side, Math.sin(heading) * side);
-      const from = launch.add(lane);
-      const to = tip.add(lane);
-      const ray = { tint, scale: width, inFront: true };
-      const body = streak("beam-body", context, from, to, {
-        ...ray,
-        startMs: chargeMs,
-        lifeMs: holdMs,
-        travelMs: growMs,
-        loop: BEAM_WIDE_FRAMES,
-        frameMs: 40,
-      });
-      // It peels down to a thread instead of vanishing at once.
-      const thread = streak("beam-body", context, from, to, {
-        ...ray,
-        startMs: chargeMs + holdMs,
-        lifeMs: lingerMs,
-        travelMs: 0,
-        heldFrame: BEAM_WIDE_FRAMES[0],
-        scaleTo: 0.02,
-      });
-      return lingerMs > 0 ? [body, thread] : [body];
-    }),
+    ...rays(context, launch, tip, HYPER_BEAM_LANES, { startMs: chargeMs, growMs, holdMs }),
     // Its two ends: a blaze at the mouth, another where it stops.
     ...[launch, tip].map((point, side) =>
       swelling(

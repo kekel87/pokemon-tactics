@@ -1,6 +1,7 @@
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { Position } from "@pokemon-tactic/core";
+import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "./babylon-constants.js";
 import {
   type DedicatedScene,
   fall,
@@ -25,14 +26,13 @@ import {
   tileDistance,
 } from "./babylon-move-effect-layouts.js";
 import { type Particle, particle } from "./babylon-move-effect-particle.js";
+import { MOVE_EFFECT_STRIPS } from "./move-effect-atlas.js";
 
 /* Dedicated effects of blows struck in person: what each leaves on its target (plan 323). */
 
 const DARK_TINT = new Color4(0.62, 0.45, 0.8, 1);
 const JAWS_TINT = new Color4(0.42, 0.3, 0.6, 1);
 const GLOOM_TINT = new Color4(0.08, 0.02, 0.14, 0.5);
-const BEAK_TINT = new Color4(1, 0.95, 0.8, 1);
-const THREAD_TINT = new Color4(0.62, 0.5, 0.38, 1);
 const SHADOW_TINT = new Color4(0.04, 0, 0.07, 0.9);
 const GOLD_TINT = new Color4(1, 0.85, 0.4, 1);
 const DUST_TINT = new Color4(0.93, 0.88, 0.8, 1);
@@ -521,61 +521,60 @@ export function extremeSpeedStrike({ context, origin, strength }: DedicatedScene
   ];
 }
 
+/** Half the drill's picture, in world units: how far its point is ahead of its middle. */
+const DRILL_HALF_LENGTH = MOVE_EFFECT_STRIPS.drill.frameHeight / BABYLON_SPRITE_PIXELS_PER_UNIT / 2;
+
 /**
- * Bec Vrille: a spinning drill bit that bores through the target. Its dark thread climbs from the
- * shank to the tip, turn after turn: that is what makes it spin.
+ * Bec Vrille: one spinning drill that bores its way from the first Pokémon to the last.
  */
-export function drillPeckStrike(scene: DedicatedScene): Particle[] {
-  const { context, origin, strength } = scene;
-  const point = context.worldAt(origin);
-  const angle = approachAngle(scene);
-  const along = (distance: number): Vector3 =>
-    point.add(context.screenOffset(Math.cos(angle) * distance, Math.sin(angle) * distance));
-  const rings = 9;
-  // Short enough to end before the next tile's: the line strikes two Pokémon at once.
-  const gap = 0.085;
-  const turns = 9;
-  const turnMs = 50;
-  // The tip starts at the target's skin and comes out on its other side.
-  const tipAt = (atMs: number): number => 0.05 + 0.45 * Math.min(1, atMs / 270);
-  const thread = (ring: number, turn: number): Particle => {
-    const startMs = turn * turnMs;
-    return particle(
-      "orb",
-      along(tipAt(startMs) - ring * gap),
-      along(tipAt(startMs + turnMs) - ring * gap),
-      startMs,
-      turnMs,
-      (ring + turn) % 3 === 0 ? THREAD_TINT : BEAK_TINT,
-      {
-        heldFrame: 10,
-        scale: (0.03 + ring * 0.02) * strength,
-        // Blades side by side, thin enough not to cover one another: nothing would order them.
-        squash: 0.12 + 0.6 / (ring + 2),
+export function drillPeckCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, tiles } = scene;
+  const angle = context.screenAngle(context.worldAt(origin), context.worldAt(runEnd(scene)));
+  const scale = 0.8;
+  const half = DRILL_HALF_LENGTH * scale;
+  // Its point bites into the first target, and comes out of the last one's far side.
+  const middle = (tile: Position, pointAhead: number): Vector3 =>
+    context
+      .worldAt(tile)
+      .add(
+        context.screenOffset(
+          Math.cos(angle) * (pointAhead - half),
+          Math.sin(angle) * (pointAhead - half),
+        ),
+      );
+  const from = middle(tiles[0] ?? runEnd(scene), 0.1);
+  const to = middle(runEnd(scene), 0.7);
+  const lifeMs = 480;
+  return {
+    particles: [
+      particle("drill", from, to, 0, lifeMs, UNTINTED, {
+        travelMs: 340,
+        scale,
         angle: pointAlong(angle),
-        inFront: true,
-      },
-    );
-  };
-  return [
-    ...Array.from({ length: turns * rings }, (_, index) =>
-      thread(index % rings, Math.floor(index / rings)),
-    ),
-    ...[0, 130, 260].flatMap((delay, bite) =>
-      splash("glint", point, {
-        count: 3,
-        reach: 0.55 * strength,
-        start: 0.2,
-        lifeMs: 200,
-        startMs: 100 + delay,
-        frameMs: 40,
-        scale: 0.45 * strength,
-        seed: bite * 7,
+        loop: looped("drill"),
+        frameMs: 28,
         inFront: true,
       }),
-    ),
-    picture("hit", point, 100, { scale: 0.8 * strength, frameMs: 40, inFront: true }),
-  ];
+    ],
+    impactMs: 0,
+  };
+}
+
+/** The chips the drill throws out of each Pokémon it goes through. */
+export function drillPeckStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  return [0, 130, 260].flatMap((startMs, bite) =>
+    splash("glint", context.worldAt(origin), {
+      count: 3,
+      reach: 0.7 * strength,
+      start: 0.35,
+      lifeMs: 200,
+      startMs,
+      frameMs: 40,
+      scale: 0.4 * strength,
+      seed: bite * 7,
+      inFront: true,
+    }),
+  );
 }
 
 /** Demi-Tour: in and straight back out, a green stroke each way through a burst of stars. */
@@ -880,7 +879,7 @@ export function shadowSneakStrike({ context, origin, strength }: DedicatedScene)
   const ground = context.groundAt(origin);
   const claw = { flipped: true, frameMs: 32, inFront: true };
   return [
-    swelling("shadow-pool", ground, ground, 0, 420, [0.49 * strength, 0.31], {
+    swelling("orb", ground, ground, 0, 420, [0.49 * strength, 0.31], {
       ...SHADOW_POOL,
       tint: SHADOW_TINT,
     }),
