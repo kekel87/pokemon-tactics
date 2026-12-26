@@ -156,7 +156,7 @@ export class OnlineDuel {
    * toujours le sien, et il ne passe qu'une fois « Attendre » confirmé. Sans cette clôture, le
    * pilote croyait voir un nouveau tour, tentait une seconde action sur un bouton grisé, et
    * s'arrêtait là — pendant que les tours de l'autre camp expiraient au chronomètre les uns après
-   * les autres (« Le Joueur 2 a manqué 2 tours sur 3 »).
+   * les autres (« Tours manqués par le Joueur 2 : 2 sur 3 »).
    *
    * Le plafond de tours n'est pas cosmétique : les deux camps se rapprochent d'au plus 6 cases par
    * tour et les zones de départ de l'Arène Simple sont à une quinzaine de cases, donc une poignée de
