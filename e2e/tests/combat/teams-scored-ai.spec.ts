@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../fixtures";
 import {
+  BOTH_TEAMS_PASSIVE,
   PASSIVE_AI_STATIC,
   SCORED_AI_ATTACKS,
   SPAWN_FAINTED_ALLY_REVIVE,
@@ -37,6 +38,17 @@ test("§5 contraste passif : l'équipe 2 passive n'agit pas", async ({ page, boo
   await expect(log(page, /Dracaufeu utilise/)).toHaveCount(0);
   const charizard = (await scene.spriteStates()).find((state) => state.pokemonId === "charizard");
   expect(charizard?.tile).toEqual({ x: 2, y: 1 });
+});
+
+test("§5 deux équipes passives : les tours passent et la page répond", async ({
+  page,
+  bootSandbox,
+}) => {
+  await bootSandbox(BOTH_TEAMS_PASSIVE);
+
+  const activeName = page.getByTestId("info-panel-name").first();
+  await expect(activeName).toHaveText("Ronflex", { timeout: 15_000 });
+  await expect(activeName).toHaveText("Électrode");
 });
 
 // NOTE déterminisme : le sandbox seede désormais la RNG de COMBAT **et** de CRÉATION

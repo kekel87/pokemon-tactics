@@ -681,8 +681,8 @@ export function runBattle(options: {
   replayExport?: { copy: () => Promise<boolean>; download: () => void };
   /** Les temps forts de la mise en scène (plan 233) — l'atelier des attaques en trace sa séquence. */
   onPresentationCue?: BattleOrchestratorConfig["onPresentationCue"];
-  /** Les sons attendus par la mise en scène sont finis : l'atelier ne reboucle qu'après eux. */
-  onPresentationSettled?: () => void;
+  /** Les sons attendus par la mise en scène sont finis : l'atelier ne reboucle qu'après eux, le bac à sable y marque sa pause. */
+  onPresentationSettled?: () => void | Promise<void>;
   /** Faux dans l'atelier des attaques : il rejoue UNE attaque, le cri du tour suivant y détonne. */
   turnCries?: boolean;
 }): BattleOrchestrator {
@@ -1189,7 +1189,7 @@ export function runBattle(options: {
       },
       presentationSettled: async () => {
         await battleAudio.settled();
-        onPresentationSettled?.();
+        await onPresentationSettled?.();
       },
       ...(getElapsedMs === undefined ? {} : { getElapsedMs }),
     },
