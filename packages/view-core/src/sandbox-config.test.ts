@@ -1,6 +1,10 @@
 import { Direction, StatusType, Weather } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
-import { normalizeSandboxConfig, type SandboxConfig } from "./sandbox-config.js";
+import {
+  normalizeSandboxConfig,
+  parseSandboxConfig,
+  type SandboxConfig,
+} from "./sandbox-config.js";
 
 describe("normalizeSandboxConfig", () => {
   it("defaults an empty input to venusaur (player) vs dummy (passive)", () => {
@@ -200,5 +204,21 @@ describe("normalizeSandboxConfig", () => {
       ],
     });
     expect(config.teams[0].trainer).toBeUndefined();
+  });
+});
+
+describe("parseSandboxConfig", () => {
+  const known = new Set(["venusaur", "dummy"]);
+  const text = (pokemon: string) =>
+    JSON.stringify({ teams: [{ control: "player", members: [{ pokemon }] }] });
+
+  it("reads a pasted config", () => {
+    expect(parseSandboxConfig(text("venusaur"), known).teams[0].members[0]?.pokemon).toBe(
+      "venusaur",
+    );
+  });
+
+  it("refuses a Pokemon the game does not have, before the battle is torn down for it", () => {
+    expect(() => parseSandboxConfig(text("zorglub"), known)).toThrow("zorglub");
   });
 });

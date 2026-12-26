@@ -318,3 +318,17 @@ export function normalizeSandboxConfig(raw: unknown): SandboxConfig {
     debugTiles: rawConfig.debugTiles as SandboxDebugTiles | undefined,
   });
 }
+
+/** Read a config pasted by hand. Throws on invalid JSON and on a Pokemon the game does not have. */
+export function parseSandboxConfig(
+  text: string,
+  knownPokemonIds: ReadonlySet<string>,
+): SandboxConfig {
+  const config = normalizeSandboxConfig(JSON.parse(text));
+  for (const { pokemon } of config.teams.flatMap((team) => team.members)) {
+    if (!knownPokemonIds.has(pokemon)) {
+      throw new Error(`Unknown Pokemon in sandbox config: ${pokemon}`);
+    }
+  }
+  return config;
+}

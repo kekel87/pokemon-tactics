@@ -35,6 +35,7 @@ import {
   type AiProfileKey,
   isSandboxTrainerId,
   normalizeSandboxConfig,
+  parseSandboxConfig,
   SANDBOX_TRAINER_IDS,
   type SandboxConfig,
   type SandboxMemberConfig,
@@ -868,7 +869,8 @@ export class SandboxPanel {
   private async importJson(): Promise<void> {
     try {
       const text = await navigator.clipboard.readText();
-      this.onConfigChanged(normalizeSandboxConfig(JSON.parse(text)));
+      const knownPokemonIds = new Set(this.gameData.pokemon.map((entry) => entry.id));
+      this.onConfigChanged(parseSandboxConfig(text, knownPokemonIds));
     } catch (_err) {
       window.alert(t("sandbox.importJsonError"));
     }
