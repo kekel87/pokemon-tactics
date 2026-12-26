@@ -21,6 +21,7 @@ import {
   visitsAt,
 } from "../story/storyline";
 import { migrateSave } from "./adventure-save";
+import { regionsDone } from "./balance";
 import { carriedMegaStones } from "./mega-stones";
 import { buildTestSave, TEST_SAVE_NAMES } from "./test-saves";
 
@@ -254,6 +255,26 @@ describe("test saves", () => {
 
     expect(buildTestSave(name).team.filter(({ species }) => !playable.has(species))).toEqual([]);
   });
+
+  it.each([
+    ["unys-cinquieme-region-bas", 4, 5],
+    ["paldea-derniere-ligue-bas", 8, 80],
+  ] as const)(
+    "%s: %i regions done, and a new starter late behind the veterans",
+    (name, done, late) => {
+      const save = buildTestSave(name);
+      const levels = save.team.map(({ level }) => level);
+
+      expect(regionsDone(save)).toBe(done);
+      expect(levels.length).toBe(6);
+      expect(Math.min(...levels)).toBe(levels[5]);
+      expect(levels[5]).toBeGreaterThanOrEqual(late);
+      expect(new Set([...save.team, ...save.box].map(({ uid }) => uid)).size).toBe(
+        save.team.length + save.box.length,
+      );
+      expect(new Set(save.badges).size).toBe(save.badges.length);
+    },
+  );
 
   it("builds the same save twice", () => {
     expect(buildTestSave("azuria", "squirtle")).toEqual(buildTestSave("azuria", "squirtle"));
