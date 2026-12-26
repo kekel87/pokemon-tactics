@@ -28,6 +28,8 @@ export interface DedicatedScene {
   type: PokemonType;
   /** The caster's tile; for a blow, the struck Pokémon's. */
   origin: Position;
+  /** The caster's tile, unless the blow is no melee mark: the struck Pokémon's again. */
+  caster: Position;
   /** The caster's mouth; for a blow that is no melee mark, the struck Pokémon's. */
   launch: Vector3;
   /** What the move aims at; for a blow, the struck Pokémon's tile. */
@@ -73,6 +75,15 @@ export function untilSound(scene: DedicatedScene, soundAtMs: number, minMs: numb
 /** The delay of a tile reached at PMD Origins' pace, 0 next to the caster. */
 export function tileDelayMs(scene: DedicatedScene, tile: Position): number {
   return Math.max(0, tileDistance(scene.origin, tile) - 1) * BABYLON_MOVE_EFFECT_TILE_MS;
+}
+
+/** The neighbour a wave comes through on its way from the caster to a tile. */
+export function towardsCaster(origin: Position, tile: Position): Position {
+  const awayX = tile.x - origin.x;
+  const awayY = tile.y - origin.y;
+  return Math.abs(awayX) >= Math.abs(awayY)
+    ? { x: tile.x - Math.sign(awayX), y: tile.y }
+    : { x: tile.x, y: tile.y - Math.sign(awayY) };
 }
 
 export function farthestTile({ origin, tiles }: DedicatedScene): Position {

@@ -87,11 +87,6 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     strike: energy.fireBlastStrike,
   },
   recover: { type: PokemonType.Normal, cast: self.recoverCast },
-  "quick-attack": {
-    type: PokemonType.Normal,
-    cast: contact.quickAttackCast,
-    strike: contact.quickAttackStrike,
-  },
   "giga-drain": {
     type: PokemonType.Grass,
     cast: energy.gigaDrainCast,
@@ -158,7 +153,10 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     cast: energy.weatherBallCast,
     strike: energy.weatherBallStrike,
   },
-  "drill-peck": { type: PokemonType.Flying, strike: contact.drillPeckStrike },
+  "drill-peck": {
+    type: PokemonType.Flying,
+    strike: contact.drillPeckStrike,
+  },
   // Plan 323, fifth lot.
   "u-turn": { type: PokemonType.Bug, strike: contact.uTurnStrike },
   "body-press": { type: PokemonType.Fighting, strike: contact.bodyPressStrike },
@@ -174,7 +172,11 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
   },
   "draco-meteor": { type: PokemonType.Dragon, cast: ground.dracoMeteorCast },
   "play-rough": { type: PokemonType.Fairy, strike: contact.playRoughStrike },
-  liquidation: { type: PokemonType.Water, strike: contact.liquidationStrike },
+  liquidation: {
+    type: PokemonType.Water,
+    cast: contact.liquidationCast,
+    strike: contact.liquidationStrike,
+  },
   "dark-pulse": { type: PokemonType.Dark, cast: energy.darkPulseCast },
   "flare-blitz": {
     type: PokemonType.Fire,
@@ -253,6 +255,12 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     cast: energy.auraSphereCast,
     strike: energy.auraSphereStrike,
   },
+  // Plan 323, after the first viewing.
+  "hyper-beam": {
+    type: PokemonType.Normal,
+    cast: energy.hyperBeamCast,
+    strike: energy.hyperBeamStrike,
+  },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */
@@ -276,6 +284,7 @@ export function layoutDedicatedMoveEffect(
     type: spec.type,
     // A melee mark plays from its caster: its scene is the struck Pokémon's all the same.
     origin: isMark ? spec.targetPosition : origin,
+    caster: origin,
     launch,
     target: spec.targetPosition,
     tiles: spec.affectedTiles.filter((tile) => tileDistance(origin, tile) > 0),
