@@ -66,6 +66,8 @@ export interface FightRecord {
   readonly foeLevels: readonly number[];
   /** Toute l'équipe, à l'entrée du combat. */
   readonly teamLevels: readonly number[];
+  /** Les mêmes, dans le même ordre : qui s'est battu, et qui tenait debout à la fin pour gagner l'expérience. */
+  readonly members: readonly MemberRecord[];
   /** Part des PV de l'équipe à l'entrée du combat, de 0 à 1. */
   readonly health: number;
   readonly won: boolean;
@@ -76,6 +78,12 @@ export interface FightRecord {
   readonly ignoredOrders: number;
   /** Ce que l'équipe y gagne : qui monte, évolue ou se voit proposer des attaques. */
   growth: readonly GrowthRecord[];
+}
+
+export interface MemberRecord {
+  readonly uid: string;
+  readonly fielded: boolean;
+  readonly standing: boolean;
 }
 
 export interface GrowthRecord {

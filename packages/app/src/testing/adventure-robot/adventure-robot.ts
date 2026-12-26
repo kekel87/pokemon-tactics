@@ -43,7 +43,12 @@ import {
   startAdventure,
   updateAdventure,
 } from "../../adventure/campaign/adventure-store";
-import { risenEncounters } from "../../adventure/campaign/balance";
+import {
+  badgesElsewhere,
+  currentBalance,
+  foeLevel,
+  risenEncounters,
+} from "../../adventure/campaign/balance";
 import { isMegaStone } from "../../adventure/campaign/mega-stones";
 import type { DialogueLine } from "../../adventure/dialogue/dialogue-box";
 import {
@@ -455,15 +460,21 @@ export class AdventureRobot {
     return group !== undefined && this.actLabelled(trainersActionLabel("menu.challenge", group));
   }
 
-  /** Là où les dresseurs attendent qu'on les défie, le robot prend ceux qui valent son équipe et laisse les autres. */
+  /**
+   * Là où les dresseurs attendent qu'on les défie, le robot prend ceux qui valent son équipe et laisse les autres.
+   * Quand une règle à l'essai les relève tous, il les prend tous, comme ceux qui barrent la route ailleurs.
+   */
   private worthFighting(nodeId: string): boolean {
     const save = requireAdventure();
     if (regionOf(save).story.trainersOnRequest !== true) {
       return false;
     }
     const [group = []] = trainerGroups(save, pendingTrainers(save, nodeId));
+    if (currentBalance().climb !== undefined && badgesElsewhere(save) > 0) {
+      return group.length > 0;
+    }
     const highest = Math.max(0, ...group.flatMap(({ team }) => team.map(({ level }) => level)));
-    return highest >= teamLevel(save.team);
+    return foeLevel(save, highest) >= teamLevel(save.team);
   }
 
   private actionsHere(openShop: (items: readonly AdventureItemId[]) => void = () => undefined) {
@@ -594,6 +605,7 @@ export class AdventureRobot {
     const potions = Object.values(AdventureItemId)
       .filter((id) => ADVENTURE_ITEMS[id].effect.kind === AdventureItemEffectKind.Heal)
       .reduce((sum, id) => sum + (before.bag[id] ?? 0) - (outcome.bag[id] ?? 0), 0);
+    const fielded = new Set(Object.values(battle.context.playerUids));
     const record: FightRecord = {
       nodeId: encounter.nodeId,
       kind: this.training ? "training" : encounter.kind,
@@ -604,6 +616,11 @@ export class AdventureRobot {
       badges: regionBadgeCount(before),
       foeLevels: foeLevelsOf(battle.state),
       teamLevels: before.team.map(({ level }) => level),
+      members: before.team.map(({ uid, currentHp }) => ({
+        uid,
+        fielded: fielded.has(uid),
+        standing: (outcome.playerHp[uid] ?? currentHp) > 0,
+      })),
       health: healthOf(before.team),
       won: outcome.won,
       stalled: battle.stalled,

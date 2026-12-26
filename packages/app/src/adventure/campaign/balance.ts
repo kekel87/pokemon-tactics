@@ -185,6 +185,7 @@ const FIRST_REGION_END: Readonly<Record<AdventureRegionId, number>> = {
   [AdventureRegionId.Kalos]: 81,
   [AdventureRegionId.Alola]: 73,
   [AdventureRegionId.Galar]: 69,
+  [AdventureRegionId.Paldea]: 76,
 };
 /** Paldea comprise. */
 const PLANNED_REGIONS = 9;
