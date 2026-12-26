@@ -1,4 +1,4 @@
-import type { HeldItemTypeSource, MoveBlockReason, MoveDefinition } from "@pokemon-tactic/core";
+import type { MoveBlockReason, MoveDefinition } from "@pokemon-tactic/core";
 import {
   AttackStatSource,
   breaksScreens,
@@ -13,7 +13,9 @@ import {
   EffectKind,
   EffectTarget,
   FieldTerrain,
+  HeldItemTypeSource,
   StatusType,
+  TARGET_HP_SCALED_DEFAULT_MAX,
   TargetingKind,
   Weather,
 } from "@pokemon-tactic/core";
@@ -168,11 +170,49 @@ const DEFENSE_TAG_KEY: Record<DefensiveKind, string> = {
   [DefensiveKind.Endure]: "moveTooltip.tag.endure",
 };
 
-const ITEM_TYPE_TAG_KEY: Record<HeldItemTypeSource, string> = {
+const ITEM_TYPE_TAG_KEY: Record<Exclude<HeldItemTypeSource, "berry">, string> = {
   plate: "moveTooltip.tag.typeFromPlate",
   drive: "moveTooltip.tag.typeFromDrive",
   memory: "moveTooltip.tag.typeFromMemory",
-  berry: "moveTooltip.tag.typeFromBerry",
+};
+
+/**
+ * What each variable power depends on, as `dynamic-power-system` resolves it. A kind left out has to
+ * write its own line: `dynamic-power-wording.test.ts` (app) fails for a move that has none.
+ */
+const DYNAMIC_POWER_TAG_KEY: Partial<Record<DynamicPowerKind, string>> = {
+  [DynamicPowerKind.SelfStatusDouble]: "moveTooltip.tag.power.selfStatus",
+  [DynamicPowerKind.TargetStatusDouble]: "moveTooltip.tag.power.targetStatus",
+  [DynamicPowerKind.TargetAsleepDouble]: "moveTooltip.tag.power.targetAsleep",
+  [DynamicPowerKind.TargetPoisonedDouble]: "moveTooltip.tag.power.targetPoisoned",
+  [DynamicPowerKind.TargetActedSinceLastAction]: "moveTooltip.tag.power.targetActed",
+  [DynamicPowerKind.TargetIdleSinceLastAction]: "moveTooltip.tag.power.targetIdle",
+  [DynamicPowerKind.NoHeldItemDouble]: "moveTooltip.tag.power.noItem",
+  [DynamicPowerKind.StoredPower]: "moveTooltip.tag.power.raisedStages",
+  [DynamicPowerKind.SpeedRatio]: "moveTooltip.tag.power.fasterUser",
+  [DynamicPowerKind.SpeedRatioInverse]: "moveTooltip.tag.power.slowerUser",
+  [DynamicPowerKind.LowHpSelf]: "moveTooltip.tag.power.lowHpUser",
+  [DynamicPowerKind.TargetHpHalfDouble]: "moveTooltip.tag.power.halfHpTarget",
+  [DynamicPowerKind.TargetHpScaled]: "moveTooltip.tag.power.targetHp",
+  [DynamicPowerKind.SelfHpScaled]: "moveTooltip.tag.power.userHp",
+  [DynamicPowerKind.TargetWeight]: "moveTooltip.tag.power.targetWeight",
+  [DynamicPowerKind.WeightRatio]: "moveTooltip.tag.power.heavierUser",
+  [DynamicPowerKind.DamagedByEnemySinceLastAction]: "moveTooltip.tag.power.woundedUser",
+  [DynamicPowerKind.TargetDamagedSinceLastAction]: "moveTooltip.tag.power.struckTarget",
+  [DynamicPowerKind.TimesHitScaled]: "moveTooltip.tag.power.hitsTaken",
+  [DynamicPowerKind.AllyFaintedSinceLastAction]: "moveTooltip.tag.power.fallenAlly",
+  [DynamicPowerKind.PreviousMoveFailedDouble]: "moveTooltip.tag.power.previousFailed",
+  [DynamicPowerKind.EchoCrescendo]: "moveTooltip.tag.power.teamStreak",
+  [DynamicPowerKind.TeamPreviousMoveDouble]: "moveTooltip.tag.power.teamRepeat",
+  [DynamicPowerKind.RolloutStreak]: "moveTooltip.tag.power.rollout",
+  [DynamicPowerKind.SuccessStreakDouble]: "moveTooltip.tag.power.successStreak",
+  [DynamicPowerKind.SelfLoweredDouble]: "moveTooltip.tag.power.loweredUser",
+  [DynamicPowerKind.AllyFaintCountScaled]: "moveTooltip.tag.power.fallenTeam",
+  [DynamicPowerKind.StockpileLayers]: "moveTooltip.tag.power.stockpiled",
+  [DynamicPowerKind.TargetInGravity]: "moveTooltip.tag.strongerInGravity",
+  [DynamicPowerKind.AfterTwinMove]: "moveTooltip.tag.afterTwinMove",
+  [DynamicPowerKind.HeldItemFling]: "moveTooltip.tag.fling",
+  [DynamicPowerKind.HeldBerryGift]: "moveTooltip.tag.typeFromBerry",
 };
 
 export interface MoveTooltip {
@@ -211,6 +251,18 @@ function rangeLabel(move: MoveDefinition): string | null {
     default:
       return null;
   }
+}
+
+function dynamicPowerLine(move: MoveDefinition, config: UiDomConfig): string | undefined {
+  const key = move.dynamicPower && DYNAMIC_POWER_TAG_KEY[move.dynamicPower.kind];
+  if (move.dynamicPower === undefined || key === undefined) {
+    return undefined;
+  }
+  return config.translate(key, {
+    power: move.power,
+    max: move.dynamicPower.maxPower ?? TARGET_HP_SCALED_DEFAULT_MAX,
+    move: getMoveName(move.dynamicPower.twinMoveId ?? move.id, config.getLanguage()),
+  });
 }
 
 /**
@@ -403,9 +455,6 @@ export function tagLines(
   if (move.ignoresDefensiveStages === true) {
     keys.push("moveTooltip.tag.ignoresDefensiveStages");
   }
-  if (move.dynamicPower !== undefined) {
-    keys.push("moveTooltip.tag.dynamicPower");
-  }
   if (move.attackStatSource !== undefined) {
     keys.push(
       move.attackStatSource === AttackStatSource.UserDefense
@@ -496,9 +545,6 @@ export function tagLines(
   if (move.effects.some((effect) => effect.kind === EffectKind.SwapItems)) {
     keys.push("moveTooltip.tag.swapsItem");
   }
-  if (move.effects.some((effect) => effect.kind === EffectKind.FlingItem)) {
-    keys.push("moveTooltip.tag.fling");
-  }
   if (move.effects.some((effect) => effect.kind === EffectKind.EatTargetBerry)) {
     keys.push("moveTooltip.tag.eatsBerry");
   }
@@ -508,7 +554,8 @@ export function tagLines(
   if (move.effects.some((effect) => effect.kind === EffectKind.RecycleItem)) {
     keys.push("moveTooltip.tag.recycleItem");
   }
-  if (move.typeFromHeldItem !== undefined) {
+  // Don Naturel takes its power from the Berry too: one line says both, with the variable powers.
+  if (move.typeFromHeldItem !== undefined && move.typeFromHeldItem !== HeldItemTypeSource.Berry) {
     keys.push(ITEM_TYPE_TAG_KEY[move.typeFromHeldItem]);
   }
   if (move.typeFromUser === true) {
@@ -522,9 +569,6 @@ export function tagLines(
   }
   if (move.splitsHits === true) {
     keys.push("moveTooltip.tag.splitsHits");
-  }
-  if (move.dynamicPower?.kind === DynamicPowerKind.TargetInGravity) {
-    keys.push("moveTooltip.tag.strongerInGravity");
   }
   if (move.requiresEatenBerry === true) {
     keys.push("moveTooltip.tag.requiresBerry");
@@ -641,18 +685,15 @@ export function tagLines(
     keys.push("moveTooltip.tag.bypasssub");
   }
 
+  const powerLine = dynamicPowerLine(move, config);
   const lines = keys.map((key) => config.translate(key));
+  if (powerLine !== undefined) {
+    lines.unshift(powerLine);
+  }
   if (move.requiresSpecies !== undefined) {
     lines.push(
       config.translate("moveTooltip.tag.requiresSpecies", {
         pokemon: getPokemonName(move.requiresSpecies, config.getLanguage()),
-      }),
-    );
-  }
-  if (move.dynamicPower?.twinMoveId !== undefined) {
-    lines.push(
-      config.translate("moveTooltip.tag.afterTwinMove", {
-        move: getMoveName(move.dynamicPower.twinMoveId, config.getLanguage()),
       }),
     );
   }

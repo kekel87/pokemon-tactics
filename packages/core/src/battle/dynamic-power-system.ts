@@ -31,7 +31,8 @@ interface DynamicPowerInput {
   speedContext?: SpeedContext;
 }
 
-const TARGET_HP_SCALED_DEFAULT_MAX = 100;
+/** `TargetHpScaled` at full HP when the move sets no `maxPower` (Pression Extrême). */
+export const TARGET_HP_SCALED_DEFAULT_MAX = 100;
 
 const ECHO_STREAK_MAX = 5;
 

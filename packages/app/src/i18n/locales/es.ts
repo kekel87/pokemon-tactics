@@ -839,7 +839,50 @@ const es: Translations = {
   "infoPanel.unknown": "???",
   "moveTooltip.tag.sound": "Sonido (ignora Sustituto)",
   "moveTooltip.tag.bypasssub": "Ignora Sustituto",
-  "moveTooltip.tag.dynamicPower": "⚡ Potencia variable",
+  "moveTooltip.tag.power.selfStatus": "⚡ ×2 si el usuario está quemado, paralizado o envenenado",
+  "moveTooltip.tag.power.targetStatus":
+    "⚡ ×2 si el objetivo está quemado, congelado, paralizado, envenenado o dormido",
+  "moveTooltip.tag.power.targetAsleep": "⚡ ×2 si el objetivo está dormido",
+  "moveTooltip.tag.power.targetPoisoned": "⚡ ×2 si el objetivo está envenenado",
+  "moveTooltip.tag.power.targetActed":
+    "⚡ ×2 si el objetivo ha tenido un turno desde el último del usuario",
+  "moveTooltip.tag.power.targetIdle":
+    "⚡ ×2 si el objetivo no ha tenido ningún turno desde el último del usuario",
+  "moveTooltip.tag.power.noItem": "⚡ ×2 si el usuario no lleva ningún objeto",
+  "moveTooltip.tag.power.raisedStages":
+    "⚡ 20, y +20 por cada nivel de característica que haya subido el usuario",
+  "moveTooltip.tag.power.fasterUser":
+    "⚡ De 40 a 150: sube si el usuario es más rápido que el objetivo",
+  "moveTooltip.tag.power.slowerUser":
+    "⚡ 150 como máximo: sube si el usuario es más lento que el objetivo",
+  "moveTooltip.tag.power.lowHpUser": "⚡ De 20 a 200: sube al bajar los PS del usuario",
+  "moveTooltip.tag.power.halfHpTarget": "⚡ ×2 si al objetivo le queda la mitad de los PS o menos",
+  "moveTooltip.tag.power.targetHp": "⚡ {max} como máximo: baja con los PS del objetivo",
+  "moveTooltip.tag.power.userHp": "⚡ 150 como máximo: baja con los PS del usuario",
+  "moveTooltip.tag.power.targetWeight": "⚡ De 20 a 120: sube con el peso del objetivo",
+  "moveTooltip.tag.power.heavierUser":
+    "⚡ De 40 a 120: sube si el usuario pesa al menos el doble que el objetivo",
+  "moveTooltip.tag.power.woundedUser":
+    "⚡ ×2 si un rival ha herido al usuario desde su último turno",
+  "moveTooltip.tag.power.struckTarget":
+    "⚡ ×2 si el objetivo ha recibido un golpe desde su último turno",
+  "moveTooltip.tag.power.hitsTaken":
+    "⚡ +50 por cada golpe recibido en el combate, 350 como máximo",
+  "moveTooltip.tag.power.fallenAlly":
+    "⚡ ×2 si un aliado se ha debilitado desde el último turno del usuario",
+  "moveTooltip.tag.power.previousFailed":
+    "⚡ ×2 si el último movimiento del usuario fue un ataque que no alcanzó a nadie",
+  "moveTooltip.tag.power.teamStreak":
+    "⚡ 40, y +40 por cada vez seguida en el equipo, 200 como máximo",
+  "moveTooltip.tag.power.teamRepeat": "⚡ ×2 si la última acción del equipo ya fue {move}",
+  "moveTooltip.tag.power.rollout":
+    "⚡ 30, se duplica cada vez mientras el usuario no cambie de movimiento (480 como máximo) · ×2 tras Rizo Defensa",
+  "moveTooltip.tag.power.successStreak":
+    "⚡ Se duplica con cada acierto seguido, {max} como máximo",
+  "moveTooltip.tag.power.loweredUser":
+    "⚡ ×2 si ha bajado una característica del usuario desde su último turno",
+  "moveTooltip.tag.power.fallenTeam": "⚡ +{power} por cada compañero debilitado",
+  "moveTooltip.tag.power.stockpiled": "⚡ 100 por cada Reserva acumulada",
   "moveTooltip.tag.statSourceDefense": "🛡️ Daño basado en la Defensa",
   "moveTooltip.tag.statSourceTargetAttack": "🔄 Daño basado en el Ataque del objetivo",
   "moveTooltip.tag.hitsPhysicalDefense": "🛡️ Usa la Defensa física",
