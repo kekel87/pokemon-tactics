@@ -713,7 +713,7 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
   "alola.wording.disobeys": "No siempre obedece: necesitas el {badge}.",
   "alola.wording.saveSummary": "{name} · {badges} medalla(s) y sello(s) · {team} Pokémon",
   "alola.wording.travel":
-    "¿Partir hacia {region}? Tus Pokémon, tu bolsa, tu dinero y tus medallas te acompañan, y allí te espera un nuevo inicial. Sin los sellos de las grandes pruebas, tus Pokémon de nivel alto no siempre obedecerán. Podrás volver.",
+    "¿Partir hacia {region}? Tus Pokémon, tu mochila, tu dinero y tus medallas te acompañan, y allí te espera un nuevo inicial. Sin los sellos de las grandes pruebas, tus Pokémon de nivel alto no siempre obedecerán. Podrás volver.",
   "alola.kukui.hello":
     "¡Alola! Así nos saludamos aquí. Soy el Profesor Kukui y estudio los movimientos de los Pokémon, ¡muy de cerca!",
   "alola.kukui.world":
