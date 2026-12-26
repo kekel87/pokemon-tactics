@@ -361,6 +361,23 @@ describe("buildCombatPreviewView", () => {
     );
   });
 
+  it.each([
+    { label: "both bounds past it", isBetween: false, expected: /^100$/ },
+    { label: "only the highest one", isBetween: true, expected: /^\d{1,2}–100$/ },
+  ])("never announces more than a full hidden HP bar: $label", ({ isBetween, expected }) => {
+    const [min = 0, max = 0] = (build(scenario(), ["defender"])?.attack.damageValue ?? "")
+      .split("–")
+      .map(Number);
+    const maxHp = isBetween ? Math.floor((min + max) / 2) : 1;
+    const weak = scenario({ maxHp, currentHp: maxHp });
+
+    expect(build(weak, ["defender"], 0, TACKLE, foggedContext)?.attack).toMatchObject({
+      damageValue: expect.stringMatching(expected),
+      damageUnitLabel: "combatPreview.damageUnitPercent",
+      outcome: isBetween ? "possible-ko" : "guaranteed-ko",
+    });
+  });
+
   it("keeps absolute HP bounds for an ally under fog", () => {
     const view = build(scenario({}, true), ["defender", "ally"], 1, TACKLE, foggedContext);
 
