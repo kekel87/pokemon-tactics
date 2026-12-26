@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as store from "../campaign/adventure-store";
 import { buildTestSave } from "../campaign/test-saves";
 import { ALOLA_EN, ALOLA_ES, ALOLA_FR } from "./alola-text";
+import { ALL_REGIONS } from "./regions";
 import { leaderSpeech, narrationLine, obtainedLine, rivalLine, spokenLine } from "./story-lines";
 import { rivalAt } from "./storyline";
 
@@ -37,6 +38,12 @@ describe("story lines", () => {
     const brock = KANTO_TRAINERS.find(({ id }) => id === "leader-brock");
 
     expect(brock && leaderSpeech(brock, "intro")).toMatchObject({ name: brock?.name });
+  });
+
+  it("confirms the starter without asking: the choice is made, no answer is possible", () => {
+    const said = ALL_REGIONS.map((region) => spokenLine(region.story.intro.confirm).text);
+
+    expect(said.filter((text) => text.endsWith("?"))).toEqual([]);
   });
 
   it("keeps Akala out of what Dexio says after a battle: he fights again on Poni", () => {
