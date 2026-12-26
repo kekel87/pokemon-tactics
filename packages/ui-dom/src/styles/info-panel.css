@@ -654,5 +654,14 @@
       inset-block-end: calc(12 * var(--ip-px));
       inline-size: auto;
     }
+
+    /*
+     * Pendant la confirmation, deux cartes et le menu partagent la rangée : à 768, la cible sortait
+     * de l'écran et couvrait « Annuler ». À 1200, un écran de 667 garde le texte d'un écran de 844.
+     */
+    .bc-infopanel-row:has(> .ip-panel[data-attack="1"]) > .ip-panel {
+      --ip-px: calc(100cqw / 1200);
+      inset: auto;
+    }
   }
 }
