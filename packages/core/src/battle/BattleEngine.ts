@@ -262,7 +262,7 @@ import {
 import { isStatusMoveImmune, moveEffectiveness } from "./move-effectiveness";
 import { moveFailed } from "./move-failed";
 import { type MultiHitLuck, multiHitLuck } from "./multi-hit-luck";
-import { resolveNaturePowerMove } from "./nature-power-system";
+import { resolveNaturePowerMove, resolveNaturePowerMoveId } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
 import { isDamageRecoil } from "./paid-recoil";
@@ -1476,6 +1476,11 @@ export class BattleEngine {
       return null;
     }
     return this.resolveEffectiveMove(pokemon, move);
+  }
+
+  /** The attack Force Nature becomes for `user`, standing on the tile its instance names. */
+  naturePowerMoveIdOf(user: PokemonInstance): string {
+    return resolveNaturePowerMoveId(this.state, this.grid, user);
   }
 
   /**

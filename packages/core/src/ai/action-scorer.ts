@@ -95,6 +95,7 @@ import {
   withFoesAsKnown,
 } from "./hidden-info";
 import { isWorthMegaEvolving } from "./mega-value";
+import { moveAsPlayed } from "./move-as-played";
 import { getMoveMaxReach } from "./move-reach";
 import { readNaiveDamage } from "./naive-damage";
 import { BATTLE_STAT_STAGE_NAMES } from "./stat-stage-names";
@@ -371,8 +372,9 @@ function scoreUseMove(
   isStriking = !engine.isWindingUp(currentPokemon.id, action.moveId),
   isAtStandstill = false,
 ): number {
-  const move = moveRegistry.get(action.moveId);
-  if (!move) {
+  const listedMove = moveRegistry.get(action.moveId);
+  const move = moveAsPlayed(currentPokemon, action.moveId, moveRegistry, engine);
+  if (!listedMove || !move) {
     return 0;
   }
   if (!isStriking && move.chargeReaction === ChargeReaction.Bide) {
@@ -1403,7 +1405,7 @@ function scoreUseMove(
   if (score === 0 && onlyHinders && getEffectivePowerFloor(move) === 0) {
     return -1;
   }
-  const worth = applyCtWeight(score, securesKo, engine.moveCtBaseCost(currentPokemon, move));
+  const worth = applyCtWeight(score, securesKo, engine.moveCtBaseCost(currentPokemon, listedMove));
   // Only what the type chart took down is raised, never what a cost did: without the malus, the attack
   // must take more than it costs.
   return isRaisable && score + typeMalus > 0 ? abovePassing(worth) : worth;
@@ -2869,7 +2871,7 @@ function canSecureKoNow(
   capabilities: AiProfile["capabilities"],
 ): boolean {
   for (const moveId of effectiveMoveIds(caster)) {
-    const candidate = moveRegistry.get(moveId);
+    const candidate = moveAsPlayed(caster, moveId, moveRegistry, engine);
     if (candidate === undefined || getEffectivePowerFloor(candidate) <= 0) {
       continue;
     }
@@ -5107,7 +5109,7 @@ function evaluateAttacksFromPosition(
   const attacker = { ...pokemon, position: fromPosition };
 
   for (const moveId of effectiveMoveIds(pokemon)) {
-    const move = moveRegistry.get(moveId);
+    const move = moveAsPlayed(attacker, moveId, moveRegistry, engine);
     if (!move || getEffectivePowerFloor(move) === 0) {
       continue;
     }
