@@ -637,6 +637,9 @@ const fr: Translations = {
   "combatMenu.restart": "Recommencer",
   "combatMenu.abandon": "Abandonner",
   "combatMenu.quit": "Quitter",
+  "combatMenu.flee": "Fuir",
+  "combatMenu.confirmFlee": "Fuir ce combat ?",
+  "combatMenu.confirmDefeat": "Abandonner ce combat ? Il comptera comme une défaite.",
   "combatMenu.confirmAbandon": "Abandonner ce combat ? La partie en cours sera perdue.",
   "combatMenu.confirmRestartPlacement":
     "Recommencer le placement ? Les Pokemon déjà posés seront retirés.",

@@ -639,6 +639,9 @@ const es: Translations = {
   "combatMenu.restart": "Reiniciar",
   "combatMenu.abandon": "Rendirse",
   "combatMenu.quit": "Salir",
+  "combatMenu.flee": "Huir",
+  "combatMenu.confirmFlee": "¿Huir de este combate?",
+  "combatMenu.confirmDefeat": "¿Rendirte en este combate? Contará como una derrota.",
   "combatMenu.confirmAbandon": "¿Rendirte en este combate? Se perderá la partida en curso.",
   "combatMenu.confirmRestartPlacement":
     "¿Reiniciar la colocación? Se quitarán los Pokémon ya colocados.",

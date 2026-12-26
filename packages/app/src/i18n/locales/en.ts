@@ -635,6 +635,9 @@ const en: Translations = {
   "combatMenu.restart": "Restart",
   "combatMenu.abandon": "Forfeit",
   "combatMenu.quit": "Quit",
+  "combatMenu.flee": "Run",
+  "combatMenu.confirmFlee": "Run from this battle?",
+  "combatMenu.confirmDefeat": "Forfeit this battle? It will count as a defeat.",
   "combatMenu.confirmAbandon": "Forfeit this battle? The battle in progress will be lost.",
   "combatMenu.confirmRestartPlacement":
     "Restart placement? Pokemon already placed will be removed.",
