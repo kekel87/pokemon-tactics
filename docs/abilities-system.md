@@ -155,6 +155,7 @@ Champ `breakable?: boolean` ajouté à `AbilityHandler`/`AbilityDefinition`. Inj
 | Site | Talents cassables couverts |
 |------|---------------------------|
 | `effect-processor.ts` `onMoveImmunity` | Anti-Bruit, Envelocape |
+| `effect-processor.ts` `onMoveImmunity` | Les mêmes talents d'absorption face à une capacité de statut (`absorbsType`, plan 340), Herbivore, Anti-Bruit, Envelocape. Jamais face à sa propre capacité |
 | `effect-processor.ts` `onTypeImmunity` | Lévitation, Absorbe-Eau/Volt, Torche, Peau Sèche (Eau), Paratonnerre |
 | `effect-processor.ts` shield-dust filtre secondaires | Écran Poudre (décision #554) |
 | `damage-calculator.ts` `defenderAbility` | Isograisse, Filtre, Multiécaille, Écaille Spéciale, Peau Sèche (Feu), Armurbaston/Coque Armure (crit) |
@@ -491,7 +492,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Breuvage Suspect (Curious Medicine)** (plan 314) | Talent d'arrivée (`onArrival`), comme Aux Petits Soins : efface les crans des alliés à 2 cases ou moins. |
 | **Tir Vif (Quick Draw)** (plan 314) | Champ `attackCtHalveChance`, lu par `payCtActionCost` après Vive Griffe, sans cumul : 30 % de moitié moins de CT sur un tour d'attaque. |
 | **Entêtement (Gorilla Tactics)** (plan 314) | Champ `locksMove`, lu par `applyChoiceLock`, et `onDamageModify` ×1,5 sur les capacités physiques, Tricherie comprise. Le verrou tombe avec le talent (`dropLostChoiceLocks`). |
-| **Œil Révélateur (Mind's Eye)** (plan 314) | Garde de Précision de Regard Vif, champ `ignoresEvasion` (crans seulement), et `bypassesGhostImmunity` comme Querelleur. |
+| **Œil Révélateur (Mind's Eye)** (plan 314) | Comme Regard Vif et Lumiattirance (plan 340) : garde de Précision et champ `ignoresEvasion` (crans seulement), et `bypassesGhostImmunity` comme Querelleur. |
 | **Amour Filial (Parental Bond)** (plan 318) | Second coup à 25 % des dégâts, quand la capacité offensive ne vise qu'un Pokémon et ne frappe pas déjà plusieurs fois. Une zone qui vise plusieurs Pokémon frappe une fois chacun, même si l'un d'eux esquive ou lévite (`withStrikesAt`, seule source du compte pour le moteur, la prévision et l'IA). Croc Fatal, Ire de la Nature et Cataclysme mordent deux fois, chaque fois la moitié de ce qui reste. Effets secondaires joués une seule fois, comme pour toutes nos capacités à plusieurs coups (les jeux les tirent à chaque coup) : Poing Boost ne donne qu'un cran. |
 | **Peau Céleste, Peau Draconique (Aerilate, Dragonize)** (plan 318) | Comme Peau Gelée, vers Vol et Dragon (`convertsNormalMovesTo`). |
 | **Aura Protectrice (Aura Guard)** (plan 318) | Dégâts des capacités de contact subis ×0,5 (`onDamageModify`). |
@@ -531,7 +532,7 @@ Voir `packages/core/src/battle/abilities.integration.test.ts`. Couverture par ta
 | Voile Sable | (dormant — Phase 9 météo) | smoke test no-crash |
 | Tempo Perso | Bloque Confusion + Intimidation | Émission via blocage Intimidate aura |
 | Matinal | Halve durée sommeil (ceil) | Émission `early-bird` |
-| Téméraire | Boost ×1.2 sur moves à recul (Rapace, Aquatacle…) | (silencieux, pas de test d'émission) |
+| Téméraire | Boost ×1.2 sur moves à recul ou à chute (Rapace, Pied Voltige…) | (silencieux, pas de test d'émission) |
 | Rivalité | ×1.25 même genre / ×0.75 genre opposé / ×1 genderless | (silencieux, pas de test d'émission) |
 | Lentiteintée | Effectivité < 1 → ×2 (0.5→1.0) | (silencieux, pas de test d'émission) |
 | Régé-Force | Soin `ceil(maxHp/16)` en fin de tour | ✅ émission `AbilityActivated` + `HpRestored` |
