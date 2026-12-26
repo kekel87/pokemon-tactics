@@ -80,6 +80,28 @@ describe("buildOutcomeRewards", () => {
     expect(step?.wildSide).toBeUndefined();
   });
 
+  it("still names it when the whole team is at level 100 and gains nothing", () => {
+    setLanguage("fr");
+    const save = newAdventureSave("Red", AdventureRegionId.Paldea);
+    save.team.push(createOwnedPokemon(save, "sprigatito", 100, () => 0));
+
+    const rewards = buildOutcomeRewards(
+      save,
+      {
+        ...wildWin(16),
+        encounter: {
+          kind: "trainer",
+          nodeId: "south-three-5",
+          trainerIds: ["paldea-titan-cliff-2"],
+        },
+      },
+      (moveId) => moveId,
+    );
+
+    expect(rewards?.experience).toBe(0);
+    expect(rewards?.wildSide).toBe("Crabagarre Dominant");
+  });
+
   it("names a Titan of Paldea from its first battle", () => {
     setLanguage("fr");
     const save = newAdventureSave("Red", AdventureRegionId.Paldea);

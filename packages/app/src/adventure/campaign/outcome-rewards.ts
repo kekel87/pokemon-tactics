@@ -38,7 +38,7 @@ function dominantFaced(save: AdventureSave, lead: AdventureTrainer): AdventureTr
 /**
  * Ce que le combat rapporte (plan 258), pour le panneau de fin : le bilan est appliqué à une copie de
  * la sauvegarde, la vraie s'écrit juste après (`AfterBattle`). Rien à montrer après une fuite ou une
- * victoire sans gain.
+ * victoire sans gain, sauf le nom d'un Dominant.
  */
 export function buildOutcomeRewards(
   save: AdventureSave,
@@ -50,7 +50,9 @@ export function buildOutcomeRewards(
   const experience = lines.find((line) => line.kind === "experience")?.amount ?? 0;
   const money = lines.find((line) => line.kind === "money")?.amount ?? 0;
   const moneyLost = lines.find((line) => line.kind === "defeat")?.lost;
-  if (experience === 0 && money === 0 && moneyLost === undefined) {
+  const [lead] = encounterTrainers(outcome.encounter);
+  const dominant = lead && dominantFaced(save, lead);
+  if (experience === 0 && money === 0 && moneyLost === undefined && dominant === undefined) {
     return undefined;
   }
   const before = new Map(save.team.map((pokemon) => [pokemon.uid, pokemon]));
@@ -79,8 +81,6 @@ export function buildOutcomeRewards(
       ),
     });
   }
-  const [lead] = encounterTrainers(outcome.encounter);
-  const dominant = lead && dominantFaced(save, lead);
   return {
     experience,
     money,
