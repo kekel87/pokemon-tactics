@@ -9,13 +9,14 @@
  *   - the three hit sounds (`audio/se/hit*.wav`);
  *   - the three interface sounds (`audio/ui/`, plan 240), shipped apart as
  *     `public/assets/audio/ui/<key>.mp3`: the menus play them, and must not need the bundle;
- *   - the roster's cries from PokeAPI/cries (`latest`: the current games' cries, by dex number).
+ *   - the cries of the roster and of its Megas from PokeAPI/cries (`latest`: the current games'
+ *     cries, by the number PokeAPI gives a species or a form).
  *
  * Each sound is peak-normalised and encoded as its own small mono mp3 (see `encodingOf`), then
  * concatenated into the shipped files of `packages/app/public/assets/audio/`, split like the sprites
  * (plan 267) so that a battle fetches only its generations:
  *   - `sounds-base.bin`    — everything but the cries (moves, hits, effects), for every battle;
- *   - `sounds-dex-<n>.bin` — the cries of ten species, by Pokédex number from <n> on;
+ *   - `sounds-dex-<n>.bin` — the cries of ten species and their Megas, by Pokédex number from <n> on;
  *   - `sounds-adventure.bin` — what only the Adventure plays: its jingles, the thrown ball.
  * `sounds-manifest.json` indexes them all (file, byte range and duration of each sound, timed sounds
  * of each move) and carries each file's content hash: the runtime puts it in the URL, so a rebuilt
@@ -40,6 +41,7 @@ import {
 import { basename, extname, join, resolve } from "node:path";
 import { getSpeciesId } from "../packages/data/src/loaders/reference-index.js";
 import { tacticalOverrides } from "../packages/data/src/overrides/tactical.js";
+import { MEGA_DEFINITIONS } from "../packages/data/src/playable/mega-stones.js";
 import { playablePokemon } from "../packages/data/src/playable/playable-pokemon.js";
 import { contentHash } from "./content-hash.js";
 import { pokedexFileKey } from "./pokedex-generations.js";
@@ -55,6 +57,13 @@ const POKEROGUE_URL = "https://raw.githubusercontent.com/pagefaultgames/pokerogu
 /** The cries of the current games (PokeAPI/cries `latest`), by national dex number. */
 const POKEAPI_CRIES_URL =
   "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest";
+/** Every Pokémon and form PokeAPI knows, with its number: a Mega's is no Pokédex number. */
+const POKEAPI_INDEX_URL = "https://pokeapi.co/api/v2/pokemon?limit=2000";
+/** The Megas PokeAPI spells otherwise. */
+const POKEAPI_NAMES: Readonly<Record<string, string>> = {
+  "meowstic-m-mega": "meowstic-male-mega",
+  "meowstic-f-mega": "meowstic-female-mega",
+};
 const REFERENCE_POKEMON_PATH = join(ROOT_DIR, "packages/data/reference/pokemon.json");
 /** PokeRogue plays its animations at one frame per 3 ticks of 60 Hz. */
 const POKEROGUE_FRAME_MS = 50;
@@ -464,6 +473,35 @@ async function main(): Promise<void> {
     } else {
       missingCries.push(id);
     }
+  });
+  const pokeapiIndexFile = join(RAW_DIR, "pokeapi-pokemon.json");
+  if (!(await download(POKEAPI_INDEX_URL, pokeapiIndexFile))) {
+    throw new Error(`PokeAPI index not found: ${POKEAPI_INDEX_URL}`);
+  }
+  const pokeapiNumbers = new Map(
+    (
+      JSON.parse(readFileSync(pokeapiIndexFile, "utf8")) as {
+        results: { name: string; url: string }[];
+      }
+    ).results.map(({ name, url }) => [name, /(\d+)\/$/.exec(url)?.[1]]),
+  );
+  // A Mega without a cry of its own keeps its species': the same recording under its id.
+  await inBatches(MEGA_DEFINITIONS, async ({ baseId, formId }) => {
+    const speciesId = getSpeciesId(baseId);
+    const dexNumber = dexNumbers.get(speciesId);
+    const speciesCry = sources.get(`cry:${speciesId}`);
+    if (dexNumber === undefined || speciesCry === undefined) {
+      return;
+    }
+    const number = pokeapiNumbers.get(POKEAPI_NAMES[formId] ?? formId);
+    const raw = join(RAW_DIR, "cries", `${formId}.ogg`);
+    const hasOwnCry =
+      number !== undefined && (await download(`${POKEAPI_CRIES_URL}/${number}.ogg`, raw));
+    if (!hasOwnCry) {
+      missingCries.push(formId);
+    }
+    sources.set(`cry:${formId}`, hasOwnCry ? raw : speciesCry);
+    cryFiles.set(`cry:${formId}`, pokedexFileKey(dexNumber));
   });
 
   const chunksByFile = new Map<string, Buffer[]>();

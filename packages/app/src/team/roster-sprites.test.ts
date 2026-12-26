@@ -70,6 +70,7 @@ describe("sprites of the roster", () => {
     ["mr-mime-galar", "cry:mr-mime"],
     ["tauros-paldea-blaze", "cry:tauros"],
     ["ho-oh", "cry:ho-oh"],
+    ["charizard-mega-x", "cry:charizard-mega-x"],
   ])("%s cries with %s", (id, sound) => {
     expect(cryId(id)).toBe(sound);
   });
@@ -84,6 +85,14 @@ describe("sprites of the roster", () => {
         definitionId,
         ...KEY_ANIMATIONS.filter((name) => !animations.includes(name)),
       ]).toEqual([definitionId, ...(MISSING_ANIMATIONS[definitionId] ?? [])]);
+    }
+  });
+
+  it("every Mega has a cry, in the same file as its species': it is there when the Mega is", () => {
+    const sounds: Record<string, readonly (string | number)[]> = soundManifest.sounds;
+    const fileOf = (id: string) => sounds[cryId(id)]?.[3];
+    for (const { baseId, formId } of MEGA_DEFINITIONS) {
+      expect([formId, fileOf(formId)]).toEqual([formId, fileOf(baseId) ?? "missing"]);
     }
   });
 

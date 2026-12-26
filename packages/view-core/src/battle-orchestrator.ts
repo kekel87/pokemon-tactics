@@ -533,6 +533,8 @@ export class BattleOrchestrator {
   private readonly shownHp = new Map<string, number>();
   /** Full HP on each bar right now: Zygarde's grows with its Complete Forme. */
   private readonly shownMaxHp = new Map<string, number>();
+  /** The Megas on screen, by Pokémon: one that falls has already left its form in the engine. */
+  private readonly shownMegas = new Map<string, string>();
   /** Depuis quand l'animation en cours suspend le compte à rebours (`null` = pas suspendu). */
   private turnClockSuspendedAt: number | null = null;
 
@@ -2986,9 +2988,11 @@ export class BattleOrchestrator {
         if (this.disposed) {
           return;
         }
+        const megaId = this.shownMegas.get(event.pokemonId);
         this.config.onPresentationCue?.({
           kind: PresentationCueKind.Faint,
           pokemonId: event.pokemonId,
+          ...(megaId === undefined ? {} : { megaId }),
         });
         // The cry first, heard whole, then the fall (PokeRogue's order, plan 238).
         await this.config.presentationSettled?.();
@@ -3359,11 +3363,25 @@ export class BattleOrchestrator {
     if (this.disposed) {
       return;
     }
-    this.board.setMegaSign(pokemonId, true);
+    this.showMegaSign(pokemonId, definitionId);
     this.playEffectOn(pokemonId, MoveEffectForm.MegaBurst);
     this.refreshTimeline();
     await done;
+    if (this.disposed) {
+      return;
+    }
+    this.config.onPresentationCue?.({ kind: PresentationCueKind.MegaCry, megaId: definitionId });
+    await this.config.presentationSettled?.();
     await combatBeat(BATTLE_STEP_DELAY_MS);
+  }
+
+  private showMegaSign(pokemonId: string, definitionId: string): void {
+    if (isMegaForm(definitionId)) {
+      this.shownMegas.set(pokemonId, definitionId);
+    } else {
+      this.shownMegas.delete(pokemonId);
+    }
+    this.board.setMegaSign(pokemonId, isMegaForm(definitionId));
   }
 
   private cueEffect(form: MoveEffectForm, playback: MoveEffectPlayback, status?: StatusType): void {
@@ -3655,8 +3673,8 @@ export class BattleOrchestrator {
       if (!pending.statuses.has(id)) {
         this.showStatus(pokemon);
       }
-      if (!pending.megas.has(id)) {
-        this.board.setMegaSign(id, isMegaForm(pokemon.definitionId));
+      if (!(pending.megas.has(id) || pending.faints.has(id))) {
+        this.showMegaSign(id, pokemon.definitionId);
       }
     }
     this.board.setActive(this.activePokemon()?.id ?? null);
