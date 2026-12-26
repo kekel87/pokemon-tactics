@@ -57,7 +57,7 @@ capturé). Notre trame n'a pas les Îles Sevii : il apparaît dès la Ligue gagn
 - Le malin connaît la règle par cœur et calcule la meilleure étape : c'est un plancher, un joueur fera moins bien.
 - Règles essayées et écartées sur un modèle simplifié : s'il ne traverse aucune ville, le naïf le prend en 11 étapes de
   médiane ; s'il fuit sans regarder la place qui reste, en 33.
-- `legend-chase.integration.test.ts` rejoue 4 parties ; `GAMES = 20` redonne le tableau.
+- `legend-chase.integration.test.ts` rejoue 4 parties ; `GAMES = 20`, avec un délai plus long, redonne le tableau.
 
 ## Parties d'essai
 
