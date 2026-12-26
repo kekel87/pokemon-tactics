@@ -16,7 +16,7 @@ import {
   untilSound,
 } from "./babylon-effect-bricks.js";
 import { type EffectLayout, ORB_MIDDLE_FRAMES } from "./babylon-move-effect-layouts.js";
-import { particle } from "./babylon-move-effect-particle.js";
+import { type Particle, particle } from "./babylon-move-effect-particle.js";
 import { MOVE_EFFECT_STRIPS } from "./move-effect-atlas.js";
 
 /* Dedicated effects a Pokémon plays on itself: dances, focus, healing (plan 323). */
@@ -223,26 +223,41 @@ export function dragonDanceCast({ context, origin }: DedicatedScene): EffectLayo
   };
 }
 
-/** Mur de Fer: plates of steel clap shut on the Pokémon, twice, then its body gleams. */
-export function ironDefenseCast({ context, origin }: DedicatedScene): EffectLayout {
+/** How far from the middle a half of the shell sits once closed, at scale 1. */
+const SHELL_HALF_SEAT = 0.17;
+
+/**
+ * The two halves of a shell sliding in from the sides until their rims meet: a closed ball around
+ * the Pokémon. The strip draws the right half, its dome turned outwards; the left one is its mirror.
+ */
+function shellHalves(
+  { context, origin }: DedicatedScene,
+  settings: { apart: number; closeMs: number; lifeMs: number; scale: number; tint: Color4 },
+): Particle[] {
+  const { apart, closeMs, lifeMs, scale, tint } = settings;
   const center = context.worldAt(origin);
-  const plates = [0, 210].flatMap((startMs) =>
-    [-1, 1].map((side) =>
-      particle(
-        "shell",
-        center.add(context.screenOffset(side * 1.15, 0)),
-        center.add(context.screenOffset(side * 0.42, 0)),
-        startMs,
-        startMs === 0 ? 200 : 420,
-        STEEL_TINT,
-        { travelMs: 130, scale: 1.35, mirrored: side > 0, inFront: true },
-      ),
+  return [-1, 1].map((side) =>
+    particle(
+      "shell",
+      center.add(context.screenOffset(side * apart, 0)),
+      center.add(context.screenOffset(side * SHELL_HALF_SEAT * scale, 0)),
+      0,
+      lifeMs,
+      tint,
+      { travelMs: closeMs, scale, mirrored: side < 0, inFront: true },
     ),
   );
+}
+
+/** Mur de Fer: two domes of steel close into a ball around the Pokémon, which then gleams. */
+export function ironDefenseCast(scene: DedicatedScene): EffectLayout {
+  const center = scene.context.worldAt(scene.origin);
+  const closeMs = 200;
   return {
     particles: [
-      ...plates,
-      picture("steel-burst", center, 340, { scale: 0.9, frameMs: 32, inFront: true }),
+      ...shellHalves(scene, { apart: 1, closeMs, lifeMs: 680, scale: 1.3, tint: STEEL_TINT }),
+      picture("ring", center, closeMs, { scale: 0.6, tint: STEEL_TINT, inFront: true }),
+      picture("steel-burst", center, closeMs + 180, { scale: 0.55, frameMs: 32, inFront: true }),
     ],
     impactMs: 0,
   };
@@ -294,18 +309,19 @@ const WING_OUTLINE: readonly (readonly [number, number])[] = [
   [0.2, -0.1],
 ];
 
-/** The outline's points and the ones halfway between them, larger than the Pokémon. */
+/** The outline's points and the ones halfway between them, a little larger than the Pokémon. */
 const WING_MOTES = WING_OUTLINE.flatMap(([outwards, height], index) => {
   const [nextOutwards, nextHeight] = WING_OUTLINE[index + 1] ?? [outwards, height];
   return [
-    [outwards * 1.35, height * 1.25],
-    [(outwards + nextOutwards) * 0.675, (height + nextHeight) * 0.625],
+    [outwards * 0.8, height * 0.72],
+    [(outwards + nextOutwards) * 0.4, (height + nextHeight) * 0.36],
   ] as const;
 });
 
 /** Papillodanse: wings of coloured light open behind the Pokémon and beat, shedding scales. */
 export function quiverDanceCast({ context, origin }: DedicatedScene): EffectLayout {
-  const center = context.worldAt(origin);
+  // High enough for the lower wings to stay clear of the ground behind the Pokémon.
+  const center = raised(context.worldAt(origin), 0.25);
   const right = context.screenOffset(1, 0);
   const up = context.screenOffset(0, 1);
   const lifeMs = 960;
@@ -321,22 +337,24 @@ export function quiverDanceCast({ context, origin }: DedicatedScene): EffectLayo
             .addInPlace(up.scale(height * opening));
         },
         loop: ORB_MIDDLE_FRAMES,
-        scale: 0.17,
-        scaleTo: 0.12,
+        scale: 0.11,
+        scaleTo: 0.08,
         behind: true,
       }),
     ),
   );
-  const scales = Array.from({ length: 12 }, (_, index) => {
-    const from = center.add(context.screenOffset(stray(index) * 1.1, 0.5 + 0.4 * stray(index + 9)));
+  const scales = Array.from({ length: 9 }, (_, index) => {
+    const from = center.add(
+      context.screenOffset(stray(index) * 0.65, 0.25 + 0.25 * stray(index + 9)),
+    );
     return particle(
       "sparkle",
       from,
-      raised(from, -0.8),
+      raised(from, -0.45),
       180 + index * 45,
       420,
       WING_TINTS[index % 3] ?? UNTINTED,
-      { scale: 0.55, frameMs: 84, inFront: true },
+      { scale: 0.35, frameMs: 84, inFront: true },
     );
   });
   return { particles: [...wings, ...scales], impactMs: 0 };
@@ -345,82 +363,75 @@ export function quiverDanceCast({ context, origin }: DedicatedScene): EffectLayo
 /** Half the flare's picture, in world units: it stands on the ground. */
 const RAGE_HALF_HEIGHT = MOVE_EFFECT_STRIPS.rage.frameHeight / BABYLON_SPRITE_PIXELS_PER_UNIT / 2;
 
-/** Gonflette: a red aura flares up behind the Pokémon, higher at each flex. */
+/** Gonflette: one red aura swells up behind the Pokémon, slowly, then dies down. */
 export function bulkUpCast({ context, origin }: DedicatedScene): EffectLayout {
   const ground = context.groundAt(origin);
+  const size = 0.6;
   return {
-    particles: [0.55, 0.75, 1].flatMap((size, flex) => [
-      picture("rage", ground.add(context.screenOffset(0, size * RAGE_HALF_HEIGHT)), flex * 330, {
+    particles: [
+      picture("rage", ground.add(context.screenOffset(0, size * RAGE_HALF_HEIGHT)), 0, {
         scale: size,
-        frameMs: 26,
+        frameMs: 45,
         // At the depth of the feet it burns at: behind the body, not over it.
         embedded: true,
       }),
-      picture("ring", ground, flex * 330, {
-        scale: 1.3 * size,
-        squash: 0.5,
+      picture("ring", ground, 0, {
+        scale: 0.6,
+        laid: true,
+        frameMs: 70,
         tint: MUSCLE_TINT,
       }),
-    ]),
+    ],
     impactMs: 0,
   };
 }
 
-/** Exuviation: the shell closes, cracks at each knock, then flies to pieces. */
-export function shellSmashCast({ context, origin }: DedicatedScene): EffectLayout {
+/** Exuviation: the shell closes into a ball, cracks at each knock, then flies to pieces. */
+export function shellSmashCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin } = scene;
   const center = context.worldAt(origin);
   const burstMs = 720;
-  const halves = [-1, 1].map((side) =>
-    particle(
-      "shell",
-      center.add(context.screenOffset(side * 0.9, 0)),
-      center.add(context.screenOffset(side * 0.42, 0)),
-      0,
-      burstMs,
-      SHELL_TINT,
-      { travelMs: 150, scale: 1.4, mirrored: side > 0, inFront: true },
-    ),
-  );
   return {
     particles: [
-      ...halves,
-      ...[200, 380, 550].flatMap((startMs, knock) => [
-        picture("shell-bits", center.add(context.screenOffset(stray(knock) * 0.4, 0.2)), startMs, {
-          scale: 0.7,
-          frameMs: 28,
-          inFront: true,
-        }),
-        picture("hit", center.add(context.screenOffset(stray(knock) * 0.4, 0.2)), startMs, {
-          scale: 0.6,
-          frameMs: 28,
-          inFront: true,
-        }),
-      ]),
+      ...shellHalves(scene, {
+        apart: 0.9,
+        closeMs: 150,
+        lifeMs: burstMs,
+        scale: 1.3,
+        tint: SHELL_TINT,
+      }),
+      ...[200, 380, 550].flatMap((startMs, knock) => {
+        const spot = center.add(context.screenOffset(stray(knock) * 0.35, 0.15));
+        return [
+          picture("shell-bits", spot, startMs, { scale: 0.4, frameMs: 28, inFront: true }),
+          picture("hit", spot, startMs, { scale: 0.55, frameMs: 28, inFront: true }),
+        ];
+      }),
       ...splash("shell", center, {
-        count: 9,
-        reach: 1.5,
+        count: 8,
+        reach: 0.85,
         start: 0.3,
-        lifeMs: 400,
+        lifeMs: 360,
         startMs: burstMs,
-        arc: 0.5,
-        scale: 0.75,
+        arc: 0.4,
+        scale: 0.4,
         tint: SHELL_TINT,
         inFront: true,
       }),
-      picture("shell-bits", center, burstMs, { scale: 1.6, frameMs: 32, inFront: true }),
-      picture("ring", center, burstMs, { scale: 1.2, frameMs: 40, inFront: true }),
+      picture("shell-bits", center, burstMs, { scale: 0.6, frameMs: 32, inFront: true }),
+      picture("ring", center, burstMs, { scale: 0.65, frameMs: 40, inFront: true }),
     ],
     impactMs: 0,
   };
 }
 
 /**
- * Clonage: smoke swallows the Pokémon at once, as the doll takes its place, and only shows the doll
- * when it lifts.
+ * Clonage: smoke swallows the Pokémon at once, as the doll takes its place, and lifts straight away
+ * on the doll.
  */
 export function substituteCast({ context, origin }: DedicatedScene): EffectLayout {
   const center = context.worldAt(origin);
-  const hideMs = 420;
+  const hideMs = 220;
   const veil = Array.from({ length: 9 }, (_, puff) => {
     const angle = puff * 2.4;
     const reach = 0.36 * Math.sqrt(puff / 9);
@@ -439,32 +450,14 @@ export function substituteCast({ context, origin }: DedicatedScene): EffectLayou
       ...veil,
       ...splash("puff", center, {
         count: 8,
-        reach: 1,
+        reach: 0.8,
         start: 0.3,
-        rise: 0.35,
-        lifeMs: 380,
-        frameMs: 54,
-        startMs: hideMs - 60,
-        scale: 0.85,
+        rise: 0.3,
+        lifeMs: 240,
+        frameMs: 34,
+        startMs: hideMs - 30,
+        scale: 0.8,
         tint: SMOKE_TINT,
-        inFront: true,
-      }),
-      ...splash("heal-mote", center, {
-        count: 10,
-        reach: 1.2,
-        lifeMs: 380,
-        startMs: hideMs - 40,
-        arc: 0.4,
-        scale: 0.8,
-        inFront: true,
-      }),
-      ...splash("glint", center, {
-        count: 5,
-        reach: 1,
-        lifeMs: 300,
-        frameMs: 60,
-        startMs: hideMs + 60,
-        scale: 0.8,
         inFront: true,
       }),
     ],
