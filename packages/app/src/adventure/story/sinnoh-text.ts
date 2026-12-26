@@ -52,7 +52,7 @@ export const SINNOH_FR = {
   "sinnoh.rival.won":
     "Quoi ? C'est déjà fini ? … La prochaine fois, je gagne. Et je ne serai pas en retard !",
   "sinnoh.rival.lost":
-    "J'ai gagné ! Normal, je serai le plus grand dresseur du monde. Va te soigner !",
+    "J'ai gagné ! Normal, je serai le plus grand dresseur du monde. Allez, je file !",
   "sinnoh.rival.site": "{name} ! Tu tombes bien, un combat, vite !",
   "sinnoh.site.trainersSchool": "École des Dresseurs",
   "sinnoh.reward.trainersSchool":
@@ -369,7 +369,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "{name}! Have you improved since Route 201? I have! I'm training for the Oreburgh Gym, and you'll be my warm-up!",
   "sinnoh.rival.won": "What? It's over already? … Next time, I win. And I won't be late!",
   "sinnoh.rival.lost":
-    "I won! Of course, I'm going to be the greatest trainer in the world. Go heal up!",
+    "I won! Of course, I'm going to be the greatest trainer in the world. Okay, gotta run!",
   "sinnoh.rival.site": "{name}! Perfect timing. A battle, quick!",
   "sinnoh.site.trainersSchool": "Trainers' School",
   "sinnoh.reward.trainersSchool":
@@ -680,7 +680,8 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.rival.route203":
     "¡{name}! ¿Has mejorado desde la Ruta 201? ¡Yo sí! Me entreno para el Gimnasio de Pirita, ¡y tú me servirás de calentamiento!",
   "sinnoh.rival.won": "¿Qué? ¿Ya se ha acabado? … La próxima vez ganaré yo. ¡Y no llegaré tarde!",
-  "sinnoh.rival.lost": "¡He ganado! Normal, seré el mejor entrenador del mundo. ¡Ve a curarte!",
+  "sinnoh.rival.lost":
+    "¡He ganado! Normal, seré el mejor entrenador del mundo. ¡Hala, me voy corriendo!",
   "sinnoh.rival.site": "¡{name}! Justo a tiempo. ¡Un combate, rápido!",
   "sinnoh.site.trainersSchool": "Escuela Pokémon",
   "sinnoh.reward.trainersSchool":
