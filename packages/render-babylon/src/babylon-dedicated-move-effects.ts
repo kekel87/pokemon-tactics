@@ -293,7 +293,7 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
   "sludge-wave": {
     type: PokemonType.Poison,
     cast: classics.sludgeWaveCast,
-    strike: classics.gunkShotStrike,
+    strike: classics.sludgeWaveStrike,
   },
   "heat-wave": {
     type: PokemonType.Fire,
@@ -307,11 +307,7 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     cast: classics.solarBeamCast,
     strike: classics.solarBeamStrike,
   },
-  overheat: {
-    type: PokemonType.Fire,
-    cast: classics.overheatCast,
-    strike: classics.catchFireStrike,
-  },
+  overheat: { type: PokemonType.Fire, cast: classics.overheatCast },
   outrage: { type: PokemonType.Dragon, cast: classics.outrageCast },
   explosion: { type: PokemonType.Normal, cast: classics.explosionCast },
   "leech-seed": { type: PokemonType.Grass, cast: classics.leechSeedCast },
