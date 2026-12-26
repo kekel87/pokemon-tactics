@@ -14,9 +14,9 @@ export interface ValidateTeamSetOptions {
   minSlots?: number;
 }
 
-const DEFAULT_MAX_SLOTS = 6;
+export const DEFAULT_MAX_SLOTS = 6;
 const DEFAULT_MIN_SLOTS = 1;
-const MAX_MOVES_PER_SLOT = 4;
+export const MAX_MOVES_PER_SLOT = 4;
 
 const ALL_NATURES: ReadonlySet<string> = new Set(Object.values(Nature));
 

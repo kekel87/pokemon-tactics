@@ -1289,6 +1289,9 @@ const fr: Translations = {
     "{detail} EV au total, plus que les 510 permis : le surplus est retiré.",
   "teamBuilder.showdownWarning.ev-stat-exceeded":
     "Plus de 252 EV sur une stat : le surplus est retiré.",
+  "teamBuilder.showdownWarning.too-many-pokemon": "Équipe complète, laissé de côté : {detail}",
+  "teamBuilder.showdownWarning.too-many-moves":
+    "Quatre capacités au plus, laissée de côté : {detail}",
   "teamBuilder.showdownWarning.unknown-line": "Ligne ignorée : {detail}",
   "teamBuilder.nature.filterAll": "Toutes",
   "teamBuilder.nature.filterNeutral": "Neutres",

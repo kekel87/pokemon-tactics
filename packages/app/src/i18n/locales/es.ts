@@ -1307,6 +1307,9 @@ const es: Translations = {
     "{detail} EV en total, más de los 510 permitidos: se quita el exceso.",
   "teamBuilder.showdownWarning.ev-stat-exceeded":
     "Más de 252 EV en una característica: se quita el exceso.",
+  "teamBuilder.showdownWarning.too-many-pokemon": "Equipo completo, se queda fuera: {detail}",
+  "teamBuilder.showdownWarning.too-many-moves":
+    "Cuatro movimientos como máximo, se queda fuera: {detail}",
   "teamBuilder.showdownWarning.unknown-line": "Línea ignorada: {detail}",
   "teamBuilder.nature.filterAll": "Todas",
   "teamBuilder.nature.filterNeutral": "Neutras",
