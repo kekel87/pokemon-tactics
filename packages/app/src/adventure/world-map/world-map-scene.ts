@@ -208,7 +208,8 @@ export class WorldMapScene {
 
   /**
    * Le nœud sous un point CSS du canvas : le nom dessiné là, sinon le rond visé en plein cœur, sinon la ville ou
-   * le lieu dont l'icône est dessinée là (le premier plan gagne), sinon le nœud le plus proche dans son rayon de saisie (les étapes), sinon le sauvage visible.
+   * le lieu dont l'icône est dessinée là (le premier plan gagne), sinon le nœud le plus proche dans son rayon de
+   * saisie (les étapes), sinon le sauvage visible.
    */
   nodeAt(x: number, y: number): string | null {
     const devicePixelRatio = this.camera.devicePixelRatio;
