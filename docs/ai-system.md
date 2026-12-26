@@ -334,7 +334,7 @@ tour vers la même action.
 Deux camps qui se soignent plus qu'ils ne perdent ne finiraient jamais, et le filet anti-boucle ne le voit pas :
 les dégâts tirés au sort et les pas de côté rendent chaque position nouvelle. La garde regarde donc le progrès :
 un Pokémon qui tombe plus bas que jamais dans ce combat. Après 6 tours sans progrès par Pokémon encore debout,
-les capacités de soin (`isHealingMove`) sortent du choix, à tous les niveaux. Elles reviennent au progrès suivant.
+les capacités de soin (`isHealingMove`) et le Clonage, que les Restes repaient, sortent du choix, à tous les niveaux. Elles reviennent au progrès suivant.
 Une attaque qui draine reste permise. En Aventure, un dresseur frappé, à terre ou de retour ne compte pas comme un
 progrès, car il revient toujours ; une capture, si.
 
