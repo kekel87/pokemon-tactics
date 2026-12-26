@@ -38,7 +38,7 @@ const FR = {
   "panel.disobeysLeague": "Il n'obéit pas toujours : il te faut gagner la Ligue.",
   "travel.open": "Depuis la Ligue Pokémon, tu peux maintenant partir pour une autre région.",
   "starter.choose": "{name}, lequel de ces trois Pokémon choisis-tu ?",
-  "starter.confirm": "{pokemon} ? C'est vraiment ton choix ?",
+  "starter.confirm": "{pokemon} ? Très bon choix !",
   "starter.lesson":
     "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais tu peux aussi être mis K.O. !",
   "pokedex.got": "Tu obtiens le Pokédex !",
@@ -387,7 +387,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   "panel.disobeysLeague": "It won't always obey: you need to win the League.",
   "travel.open": "From the Pokémon League, you can now leave for another region.",
   "starter.choose": "{name}, which of these three Pokémon do you choose?",
-  "starter.confirm": "{pokemon}? Is that your final choice?",
+  "starter.confirm": "{pokemon}? A fine choice!",
   "starter.lesson":
     "You are on the field too: you can move, heal your Pokémon with an item and throw Poké Balls. But you can be knocked out as well!",
   "pokedex.got": "You obtained the Pokédex!",
@@ -713,7 +713,7 @@ const ES: Record<StoryKey, string> = {
   "panel.disobeysLeague": "No siempre obedece: necesitas ganar la Liga.",
   "travel.open": "Desde la Liga Pokémon, ahora puedes partir hacia otra región.",
   "starter.choose": "{name}, ¿cuál de estos tres Pokémon eliges?",
-  "starter.confirm": "¿{pokemon}? ¿Seguro que es tu elección?",
+  "starter.confirm": "¿{pokemon}? ¡Buena elección!",
   "starter.lesson":
     "En el terreno también estás tú: puedes moverte, curar a tus Pokémon con un objeto y lanzar Poké Balls. ¡Pero también pueden dejarte fuera de combate!",
   "pokedex.got": "¡Has obtenido la Pokédex!",
