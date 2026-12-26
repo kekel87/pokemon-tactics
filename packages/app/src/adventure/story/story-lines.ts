@@ -1,5 +1,6 @@
 import {
   type AdventureTrainer,
+  type ChallengeLine,
   getMoveName,
   getPokemonName,
   type SpokenLine,
@@ -9,7 +10,7 @@ import { getLanguage } from "../../i18n";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { requireAdventure } from "../campaign/adventure-store";
 import type { DialogueLine } from "../dialogue/dialogue-box";
-import { rivalPerson } from "./regions";
+import { findTrainer, rivalPerson } from "./regions";
 import { itemName, leaderLine, type StoryKey, story } from "./story-text";
 import { trainerName } from "./trainer-text";
 
@@ -80,6 +81,22 @@ export function leaderSpeech(
 ): DialogueLine | null {
   const text = leaderLine(trainer.id, part, withPlayer({}));
   return text === null ? null : { portrait: portraitOf(trainer), name: trainerName(trainer), text };
+}
+
+/** Ce que disent les dresseurs d'un défi, chacun sous son nom. */
+export function challengeLines(lines: readonly ChallengeLine<StoryKey>[]): DialogueLine[] {
+  return lines.flatMap(({ trainerId, text }) => {
+    const trainer = findTrainer(trainerId);
+    return trainer === undefined
+      ? []
+      : [
+          {
+            portrait: portraitOf(trainer),
+            name: trainerName(trainer),
+            text: story(text, withPlayer({})),
+          },
+        ];
+  });
 }
 
 export function portraitOf(trainer: AdventureTrainer): string {

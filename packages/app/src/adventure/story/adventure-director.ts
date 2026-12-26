@@ -13,6 +13,7 @@ import {
   legendFlag,
   loadData,
   type SpokenLine,
+  type StoryChallenge,
   type StorySite,
   type StoryVisit,
 } from "@pokemon-tactic/data";
@@ -47,6 +48,7 @@ import { regionalKey, regionalStory } from "./regional-text";
 import { REGIONS, regionOf, rivalPerson } from "./regions";
 import { receiveGain } from "./story-gain";
 import {
+  challengeLines,
   leaderSpeech,
   moveName,
   narrationLine,
@@ -59,6 +61,8 @@ import {
 } from "./story-lines";
 import { nameList, type StoryKey, story } from "./story-text";
 import {
+  challengesAt,
+  challengeTrainers,
   giftFlag,
   giftsAt,
   gymLineup,
@@ -528,6 +532,9 @@ export class AdventureDirector {
         });
       }
     }
+    for (const challenge of challengesAt(save, node.id)) {
+      items.push({ label: story(challenge.label), run: () => this.alliedChallenge(challenge) });
+    }
     for (const visit of visitsAt(save, node.id)) {
       const action: WorldMapActionItem = {
         label: story(visit.label),
@@ -712,6 +719,30 @@ export class AdventureDirector {
       },
     );
     await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [leader.id] });
+  }
+
+  /** Un défi (plan 338) : ce qui attend le joueur, sa réponse, puis tous parlent et se battent ensemble. */
+  private alliedChallenge(challenge: StoryChallenge<StoryKey>): void {
+    void this.scene(async () => {
+      const trainers = challengeTrainers(challenge);
+      const choice = await this.host.dialogue.choose(
+        narrationLine(challenge.offer, {
+          count: trainers.reduce((total, { team }) => total + team.length, 0),
+        }),
+        [story("site.fightGroup"), story("site.leave")],
+      );
+      if (choice !== 0) {
+        return;
+      }
+      await this.host.alert();
+      await this.host.dialogue.sayAll(challengeLines(challenge.intro));
+      await this.fightIfAble({
+        kind: "trainer",
+        nodeId: challenge.nodeId,
+        trainerIds: challenge.trainerIds,
+        challengeId: challenge.id,
+      });
+    });
   }
 
   /** Une visite de la trame : ce qu'on y dit, ce qu'elle donne, puis la suite. */

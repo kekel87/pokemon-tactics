@@ -279,6 +279,29 @@ export const KANTO_STORY = {
       reason: "lock.badges",
     }),
   ],
+  challenges: [
+    {
+      id: "elite-four-together",
+      nodeId: "indigo-plateau",
+      label: "challenge.elite-four",
+      needs: { flag: KantoFlag.HallOfFame },
+      offer: "challenge.elite-four.offer",
+      trainerIds: [
+        "elite-four-lorelei",
+        "elite-four-bruno",
+        "elite-four-agatha",
+        "elite-four-lance",
+      ],
+      strongest: 2,
+      intro: [
+        { trainerId: "elite-four-lance", text: "challenge.elite-four.lance" },
+        { trainerId: "elite-four-lorelei", text: "challenge.elite-four.lorelei" },
+        { trainerId: "elite-four-bruno", text: "challenge.elite-four.bruno" },
+        { trainerId: "elite-four-agatha", text: "challenge.elite-four.agatha" },
+      ],
+      won: [{ trainerId: "elite-four-lance", text: "challenge.elite-four.won" }],
+    },
+  ],
   legends: [
     { species: "articuno", level: 50, nodeId: "seafoam-islands-4" },
     { species: "zapdos", level: 50, nodeId: "power-plant" },

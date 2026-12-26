@@ -55,6 +55,7 @@ export { loadPaldeaWorldMap } from "./adventure/paldea-world-map";
 export {
   BICYCLE,
   badgesOf,
+  type ChallengeLine,
   type EdgeLock,
   facesStarter,
   type Gift,
@@ -72,6 +73,7 @@ export {
   type RegionWording,
   type RivalStage,
   type SpokenLine,
+  type StoryChallenge,
   type StoryCondition,
   type StoryGain,
   type StoryLock,

@@ -4,6 +4,7 @@ import {
   type AdventureBattleOutcome,
   type AdventureReturn,
   applyAdventureOutcome,
+  encounterChallenge,
   encounterTrainers,
   isIntroBattle,
   type OutcomeLine,
@@ -16,6 +17,7 @@ import { regionalKey } from "./regional-text";
 import { badgeOfLeader, regionOf, rivalPerson } from "./regions";
 import { receiveSiteReward } from "./story-gain";
 import {
+  challengeLines,
   leaderSpeech,
   moveName,
   narrationLine,
@@ -107,6 +109,11 @@ export class AfterBattle {
       } else if (line.kind === "defeat") {
         await dialogue.say(narrationLine(line.lost > 0 ? "outcome.defeat" : "outcome.defeatRival"));
       }
+    }
+    const challenge = encounterChallenge(outcome.encounter);
+    if (challenge !== undefined) {
+      await dialogue.sayAll(outcome.won ? challengeLines(challenge.won) : []);
+      return;
     }
     // Seuls ceux qui se battent seuls ont une réplique : le premier du groupe suffit.
     const [trainer] = encounterTrainers(outcome.encounter);

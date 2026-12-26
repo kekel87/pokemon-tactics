@@ -204,6 +204,43 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     expect(league.at(-1)?.kind).toBe("champion");
   });
 
+  it("offers the Elite Four together once the League is won, and leaves the League alone", async () => {
+    const challenge = story("challenge.elite-four");
+    start("ligue");
+    await expect(runAction(harness().director, "indigo-plateau", challenge)).rejects.toThrow();
+
+    start("conseil-reuni");
+    const { director, dialogue, said, fights } = harness();
+    const before = structuredClone(requireAdventure());
+    await runAction(director, "indigo-plateau", challenge);
+    expect(said).toEqual([
+      story("challenge.elite-four.lance", { name: "Red" }),
+      story("challenge.elite-four.lorelei"),
+      story("challenge.elite-four.bruno"),
+      story("challenge.elite-four.agatha"),
+    ]);
+    expect(fights).toHaveLength(1);
+
+    await finish({ director, dialogue }, fights.at(-1), false);
+    expect(requireAdventure().defeatedTrainers).toEqual(before.defeatedTrainers);
+    expect(requireAdventure().money).toBe(before.money / 2);
+    expect(said).not.toContain(story("league.lost"));
+
+    await runAction(director, "indigo-plateau", challenge);
+    await finish({ director, dialogue }, fights.at(-1), true);
+    expect(requireAdventure().money).toBe(before.money / 2 + 22_800);
+    expect(requireAdventure().flags).toEqual(before.flags);
+    expect(said.at(-1)).toBe(story("challenge.elite-four.won"));
+    expect(fights).toHaveLength(2);
+  });
+
+  it("goes back to the map when the player declines the Elite Four together", async () => {
+    start("conseil-reuni");
+    const { director, fights } = harness(1);
+    await runAction(director, "indigo-plateau", story("challenge.elite-four"));
+    expect(fights).toEqual([]);
+  });
+
   it("ends the League of Johto with Lance, who speaks as its Champion", async () => {
     start("johto-ligue");
     const { director, dialogue, said, fights } = harness();

@@ -20,6 +20,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { ALL_REGIONS, regionOf } from "../story/regions";
+import { challengeTrainers } from "../story/storyline";
 import { trainerGroups } from "../story/trainer-groups";
 import { type AdventureEncounter, buildAdventureCombat } from "./adventure-combat";
 import { assistedPlacementFor } from "./assisted-placement";
@@ -58,6 +59,11 @@ function loadMap(url: string): MapDefinition {
   maps.set(url, result.map);
   return result.map;
 }
+
+/** Les défis de toutes les régions (plan 338). */
+const CHALLENGES = ALL_REGIONS.flatMap((region) =>
+  (region.story.challenges ?? []).map((challenge) => ({ region, challenge })),
+);
 
 /** Une équipe complète, dans cette région. */
 const fullTeamIn = (region: AdventureRegionId) => ({ ...buildTestSave("ligue"), region });
@@ -186,6 +192,35 @@ describe("adventureFormat, on the real battle maps", () => {
 
     expect(harmed).toEqual([]);
     expect(played.size).toBe(Object.keys(SCENERY_MAPS).length);
+  });
+
+  it("finds a tile for everyone in each challenge, with the trainers' strongest Pokémon", async () => {
+    for (const { region, challenge } of CHALLENGES) {
+      const graph = new WorldMapGraph(await region.loadWorldMap());
+      const { id: challengeId, nodeId, trainerIds, strongest } = challenge;
+      const encounter = { kind: "trainer", nodeId, trainerIds, challengeId } as const;
+      const trainers = challengeTrainers(challenge);
+      expect(trainers.map(({ id }) => id)).toEqual(trainerIds);
+      for (const seed of SEEDS) {
+        const { teams, placed } = placeAuto(encounter, graph, seed, region.id);
+        expect(teams[1]?.availablePokemonIds).toHaveLength(trainerIds.length * (strongest + 1));
+        // Une zone de départ trop petite laisserait des unités dehors, sans erreur.
+        expect(placed.map((entry) => entry.pokemonId).sort()).toEqual(
+          teams.flatMap((team) => team.availablePokemonIds).sort(),
+        );
+      }
+    }
+
+    expect(
+      CHALLENGES.flatMap(({ challenge }) =>
+        challengeTrainers(challenge).map(({ team }) => team.map(({ species }) => species)),
+      ),
+    ).toEqual([
+      ["jynx", "lapras"],
+      ["onix", "machamp"],
+      ["arbok", "gengar"],
+      ["aerodactyl", "dragonite"],
+    ]);
   });
 
   it("draws the same tiles again from the same seed", async () => {

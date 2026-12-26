@@ -29,6 +29,7 @@ import {
   itemEvolutionOf,
   levelEvolutionOf,
   loadData,
+  type StoryChallenge,
   TRAINER_CHARACTERS,
   TRAINER_DEFINITION_PREFIX,
   TRAINER_PORTRAIT_PREFIX,
@@ -38,7 +39,10 @@ import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { mapUrlFromId } from "../../maps/map-identity";
 import { ALL_REGIONS, badgeOfLeader, findTrainer, regionOf } from "../story/regions";
+import type { StoryKey } from "../story/story-text";
 import {
+  challengeById,
+  challengeTrainers,
   pendingRival,
   rematchLevel,
   rivalFacedFlag,
@@ -81,9 +85,16 @@ export type AdventureEncounter =
   | { kind: "wild"; nodeId: string; foes: WildFoe[]; onceFlag?: string; sighted?: boolean }
   /**
    * Un dresseur, ou plusieurs du même lieu alliés dans un seul camp (plan 313).
-   * `rematch` : la revanche d'après la Ligue, leurs équipes relevées de niveau.
+   * `rematch` : la revanche d'après la Ligue, leurs équipes relevées de niveau. `challengeId` : le défi
+   * qui les réunit (plan 338), et qui compose leurs équipes.
    */
-  | { kind: "trainer"; nodeId: string; trainerIds: readonly string[]; rematch?: boolean };
+  | {
+      kind: "trainer";
+      nodeId: string;
+      trainerIds: readonly string[];
+      rematch?: boolean;
+      challengeId?: string;
+    };
 
 /** Ce que l'Aventure fait voyager jusqu'au combat (`CombatSetup.adventure`, plan 255). */
 export interface AdventureCombatContext {
@@ -170,8 +181,21 @@ function trainerById(trainerId: string): AdventureTrainer {
   return trainer;
 }
 
+/** Le défi que cette rencontre joue, ou `undefined`. */
+export function encounterChallenge(
+  encounter: AdventureEncounter,
+): StoryChallenge<StoryKey> | undefined {
+  return encounter.kind === "trainer" && encounter.challengeId !== undefined
+    ? challengeById(encounter.challengeId)
+    : undefined;
+}
+
 /** Les dresseurs d'une rencontre, dans l'ordre où ils se présentent ; vide contre des sauvages. */
 export function encounterTrainers(encounter: AdventureEncounter): AdventureTrainer[] {
+  const challenge = encounterChallenge(encounter);
+  if (challenge !== undefined) {
+    return challengeTrainers(challenge);
+  }
   return encounter.kind === "trainer" ? encounter.trainerIds.map(trainerById) : [];
 }
 
@@ -563,11 +587,14 @@ export function beginEncounter(encounter: AdventureEncounter): void {
   }
 }
 
-/** Chaque dresseur battu paie sa récompense et compte pour battu ; le bilan montre la somme. */
+/**
+ * Chaque dresseur battu paie sa récompense et compte pour battu ; le bilan montre la somme. `again` : déjà
+ * battu, il paie encore (revanche ou défi).
+ */
 function collectVictory(
   save: AdventureSave,
   trainers: readonly AdventureTrainer[],
-  rematch: boolean,
+  again: boolean,
   lines: OutcomeLine[],
 ): void {
   let money = 0;
@@ -576,7 +603,7 @@ function collectVictory(
     if (firstWin) {
       save.defeatedTrainers.push(trainer.id);
     }
-    if (firstWin || rematch) {
+    if (firstWin || again) {
       money += trainer.reward;
     }
     // Le badge s'écrit avec la victoire : un bilan interrompu ne doit pas fermer la Route 3.
@@ -599,6 +626,7 @@ export function applyAdventureOutcome(
   const lines: OutcomeLine[] = [];
   const trainers = encounterTrainers(outcome.encounter);
   const [lead] = trainers;
+  const challenge = encounterChallenge(outcome.encounter);
   registerSeen(
     save,
     outcome.encounter.kind === "wild"
@@ -650,7 +678,8 @@ export function applyAdventureOutcome(
   const rival = trainers.find((trainer) => trainer.kind === "rival");
   if (outcome.won) {
     if (outcome.encounter.kind === "trainer") {
-      collectVictory(save, trainers, outcome.encounter.rematch === true, lines);
+      const again = outcome.encounter.rematch === true || challenge !== undefined;
+      collectVictory(save, trainers, again, lines);
     }
   } else if (rival !== undefined && (!outcome.quit || introBattle)) {
     // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255).
@@ -664,7 +693,8 @@ export function applyAdventureOutcome(
     save.money -= lost;
     save.position = save.lastCenter;
     healTeam(save);
-    const site = lead === undefined ? undefined : siteOfTrainer(lead.id);
+    // Perdre un défi ne rejoue pas la Ligue que ces dresseurs gardent.
+    const site = lead === undefined || challenge !== undefined ? undefined : siteOfTrainer(lead.id);
     if (site?.restartsOnDefeat === true) {
       const league = new Set(siteLineup(save, site.id).map((trainer) => trainer.id));
       save.defeatedTrainers = save.defeatedTrainers.filter((id) => !league.has(id));
