@@ -631,6 +631,7 @@ const magnetPull: AbilityHandler = {
 
 const sandVeil: AbilityHandler = {
   id: "sand-veil",
+  immuneToWeatherDamage: true,
   weatherEvasionBoost: { weather: Weather.Sandstorm, stages: 1 },
 };
 
@@ -1305,6 +1306,7 @@ const immunity: AbilityHandler = {
 // Baigne Sable (sand-rush): doubles speed (CT gain) under Sandstorm.
 const sandRush: AbilityHandler = {
   id: "sand-rush",
+  immuneToWeatherDamage: true,
   weatherSpeedBoost: { weather: Weather.Sandstorm, multiplier: 2 },
 };
 
@@ -1518,6 +1520,7 @@ const SAND_FORCE_TYPES: ReadonlySet<PokemonType> = new Set<PokemonType>([
 ]);
 const sandForce: AbilityHandler = {
   id: "sand-force",
+  immuneToWeatherDamage: true,
   onDamageModify: (context) => {
     if (
       context.isAttacker &&
@@ -1589,6 +1592,7 @@ const leafGuard: AbilityHandler = {
 // Envelocape (overcoat): immune to powder moves and to the sandstorm.
 const overcoat: AbilityHandler = {
   id: "overcoat",
+  immuneToWeatherDamage: true,
   onMoveImmunity: (context) => {
     if (context.move.flags?.powder !== true) {
       return { blocked: false, events: [] };

@@ -2,18 +2,27 @@ import { BattleEventType } from "../../enums/battle-event-type";
 import { StatusType } from "../../enums/status-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { BattleState } from "../../types/battle-state";
-import type { PhaseResult } from "../turn-pipeline";
+import type { AbilityHandlerRegistry } from "../ability-handler-registry";
+import type { PhaseHandler, PhaseResult } from "../turn-pipeline";
 
 /**
  * Malédiction (curse, plan 154): end-turn Cursed DoT. Mirrors `trapped-tick-handler`'s damagePerTurn
  * loop but on the persistent Cursed volatile (`remainingTurns -1`, never expires). The `sourceId`
  * carried on the volatile attributes a resulting KO to the original Ghost caster.
  */
-export function cursedTickHandler(pokemonId: string, state: BattleState): PhaseResult {
+export function createCursedTickHandler(abilityRegistry?: AbilityHandlerRegistry): PhaseHandler {
+  return (pokemonId, state) => cursedTickHandler(pokemonId, state, abilityRegistry);
+}
+
+export function cursedTickHandler(
+  pokemonId: string,
+  state: BattleState,
+  abilityRegistry?: AbilityHandlerRegistry,
+): PhaseResult {
   const events: BattleEvent[] = [];
   const pokemon = state.pokemon.get(pokemonId);
 
-  if (!pokemon) {
+  if (!pokemon || abilityRegistry?.getForPokemon(pokemon)?.blocksIndirectDamage === true) {
     return { events, skipAction: false, restrictActions: false, pokemonFainted: false };
   }
 

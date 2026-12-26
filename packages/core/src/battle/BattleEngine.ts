@@ -212,7 +212,7 @@ import { resistsForcedDisplacement } from "./forced-displacement";
 import { ejectionTile, ejectToSpawn } from "./forced-teleport";
 import { hasStrikeOnTile, tickFutureSightStrikesForCaster } from "./future-sight-system";
 import { createAurasTickHandler } from "./handlers/aura-tick-handler";
-import { cursedTickHandler } from "./handlers/cursed-tick-handler";
+import { createCursedTickHandler } from "./handlers/cursed-tick-handler";
 import { defensiveClearHandler } from "./handlers/defensive-clear-handler";
 import { distortionDecrementHandler } from "./handlers/distortion-tick-handler";
 import { createDrowsyTickHandler } from "./handlers/drowsy-tick-handler";
@@ -324,6 +324,7 @@ import {
   clearWeather,
   decrementWeatherTimer,
   effectiveWeather,
+  resistsWeatherDamage,
   shelteringFliers,
   shouldBlockFreezeInSun,
   weatherOfMoves,
@@ -548,7 +549,10 @@ export class BattleEngine {
     };
     this.turnPipeline.registerEndTurn(createTrappedTickHandler(wearDownDependencies), 300);
     // Malédiction (plan 154): Cursed DoT ticks alongside the other damagePerTurn volatiles.
-    this.turnPipeline.registerEndTurn(cursedTickHandler, 305);
+    this.turnPipeline.registerEndTurn(
+      createCursedTickHandler(this.abilityRegistry ?? undefined),
+      305,
+    );
     this.turnPipeline.registerEndTurn(
       createSaltedTickHandler(this.pokemonTypesMap, this.abilityRegistry ?? undefined),
       306,
@@ -2698,6 +2702,10 @@ export class BattleEngine {
     const attacker = this.state.pokemon.get(attackerId);
     const ability = attacker && this.abilityRegistry?.getForPokemon(attacker);
     return (isPaid || ability?.blocksRecoil !== true) && ability?.blocksIndirectDamage !== true;
+  }
+
+  resistsWeatherDamage(abilityId: string | undefined): boolean {
+    return abilityId !== undefined && resistsWeatherDamage(this.abilityRegistry?.get(abilityId));
   }
 
   /** False for Garde Magik: only a direct hit hurts it. */
@@ -5871,6 +5879,9 @@ export class BattleEngine {
     cell: EntryHazardCell,
     types: PokemonType[],
   ): number {
+    if (!this.suffersIndirectDamage(pokemon)) {
+      return 0;
+    }
     switch (cell.kind) {
       case EntryHazardKind.Spikes:
         return spikesDamage(pokemon.maxHp, cell.layers);

@@ -89,7 +89,11 @@ describe("the Speed behind the turn order", () => {
     expect(speedAndTempo({ caster, weather: other })).toEqual(PLAIN);
     expect(speedAndTempo({ caster })).toEqual(PLAIN);
     expect(forecastTurns({ caster, weather: own })).toBeGreaterThan(forecastTurns({ caster }));
-    expect(playedTurns({ caster, weather: own })).toBeGreaterThan(playedTurns({ caster }));
+    // Nobody falls to the sand before the count is over.
+    const foe = { abilityId: "overcoat" };
+    expect(playedTurns({ caster, foe, weather: own })).toBeGreaterThan(
+      playedTurns({ caster, foe }),
+    );
   });
 
   it("Surf Caudal doubles it on Champ Électrifié only", () => {
