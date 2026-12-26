@@ -27,7 +27,6 @@ import {
   BABYLON_MOVE_EFFECT_GATHER_SCALE,
   BABYLON_MOVE_EFFECT_GATHER_TRAVEL_MS,
   BABYLON_MOVE_EFFECT_GAZE_SCALE,
-  BABYLON_MOVE_EFFECT_GROUND_SQUASH,
   BABYLON_MOVE_EFFECT_HEAL_RINGS,
   BABYLON_MOVE_EFFECT_HEAL_SPARKLES,
   BABYLON_MOVE_EFFECT_MARK_MIN_LIFE_MS,
@@ -238,7 +237,7 @@ export function layoutMoveEffect(
       scale: scaled(strip),
     });
   };
-  /** A ring laid flat on a tile, seen in perspective. */
+  /** A ring laid flat on a tile. */
   const groundRing = (
     strip: MoveEffectStripKey,
     tile: Position,
@@ -249,7 +248,7 @@ export function layoutMoveEffect(
     const point = context.groundAt(tile);
     return particle(strip, point, point, startMs, stripLifeMs(strip), color, {
       scale: scaled(strip, size),
-      squash: BABYLON_MOVE_EFFECT_GROUND_SQUASH,
+      laid: true,
     });
   };
   /** Rings grow outwards at PMD Origins' pace. */
