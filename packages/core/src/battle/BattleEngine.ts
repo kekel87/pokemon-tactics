@@ -2392,6 +2392,10 @@ export class BattleEngine {
     ) {
       return false;
     }
+    // Vaccin and the like: what Brise Moule forces through is cured at once.
+    if (abilities?.getForPokemon(target)?.shedsStatuses?.includes(status) === true) {
+      return false;
+    }
     return (
       resolveDefensiveAbility(abilities, target, attacker, move)?.onStatusBlocked?.({
         self: copy,
