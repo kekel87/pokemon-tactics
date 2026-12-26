@@ -1,5 +1,6 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
+  BICYCLE,
   badgeStep,
   flagStep,
   leagueSite,
@@ -330,7 +331,11 @@ export const SINNOH_STORY = {
       nodeId: "eterna-city",
       label: "sinnoh.site.eternaBuilding",
       lock: { needs: { badge: "forest-badge" }, reason: "sinnoh.lock.eternaBuilding" },
-      reward: { flag: SinnohFlag.EternaBuildingFreed, text: "sinnoh.reward.eternaBuilding" },
+      reward: {
+        keyItem: BICYCLE,
+        flag: SinnohFlag.EternaBuildingFreed,
+        text: "sinnoh.reward.eternaBuilding",
+      },
     },
     {
       id: "cafe-cabin",

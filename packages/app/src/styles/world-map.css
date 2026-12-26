@@ -118,6 +118,11 @@
     gap: var(--spacing-xs);
   }
 
+  /* Red n'a encore ni vélo ni monture. */
+  .wm-legend:not([data-ride]) .wm-legend-ride {
+    display: none;
+  }
+
   :root[data-input-source="keyboard"] .wm-legend-row[data-unbound-keyboard="true"] {
     display: none;
   }

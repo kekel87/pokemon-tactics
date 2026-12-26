@@ -2,7 +2,7 @@ import { WorldMapEdgeKind } from "./world-map-edge-kind";
 
 /**
  * Vitesse de Red sur la carte du monde, en pixels de carte par seconde : la marche du prototype P10, doublée avec
- * l'échelle de la carte (×1,5 de plus jugé trop rapide en recette ; course ou vélo à revoir plus tard).
+ * l'échelle de la carte (×1,5 de plus jugé trop rapide en recette).
  */
 export const TRAVEL_SPEED: Readonly<Record<WorldMapEdgeKind, number>> = {
   [WorldMapEdgeKind.Road]: 110,
@@ -21,3 +21,11 @@ export const TRAVEL_COST: Readonly<Record<WorldMapEdgeKind, number>> = {
   [WorldMapEdgeKind.Surf]: 1.15,
   [WorldMapEdgeKind.Tunnel]: 0.8,
 };
+
+/** À vélo, sur un chemin déjà parcouru. */
+export const RIDE_SPEED_FACTOR = 2;
+
+/** Combien de fois plus vite Red avance sur cette liaison : le vélo ne va pas sur l'eau. */
+export function travelSpeedFactor(kind: WorldMapEdgeKind, riding: boolean): number {
+  return riding && kind !== WorldMapEdgeKind.Surf ? RIDE_SPEED_FACTOR : 1;
+}

@@ -372,6 +372,8 @@ export const PALDEA_STORY = {
       cascarrafa: EVOLUTION_ITEMS,
     },
   },
+  // Le joueur monte Koraidon à Mesaledo, quand s'ouvre la Chasse aux Trésors.
+  mount: { flag: PaldeaFlag.TreasureHunt },
   rivalStages: [
     { nodeId: "poco-path-2", trainerPrefix: ARVEN_LIGHTHOUSE, text: "paldea.arven.lighthouse" },
     { nodeId: "south-one-3", trainerPrefix: NEMONA_MESAGOZA, text: "paldea.nemona.mesagoza" },

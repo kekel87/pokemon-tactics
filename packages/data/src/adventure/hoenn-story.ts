@@ -2,6 +2,7 @@ import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   BADGE_COUNT_FOR_LEAGUE,
   badgeStep,
+  bikeShop,
   flagStep,
   leagueSite,
   legendFlag,
@@ -390,6 +391,11 @@ export const HOENN_STORY = {
       gives: { flag: HoennFlag.SealedChamber },
       after: [{ text: "hoenn.sealed.open" }],
     },
+    bikeShop({
+      id: "hoenn-bicycle",
+      nodeId: "mauville-city",
+      text: "hoenn.ride.shop",
+    }),
   ],
   shops: {
     everywhere: SHOP_ITEMS,

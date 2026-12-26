@@ -396,6 +396,7 @@ const en: Translations = {
   "worldMap.legend.choose": "Pick a place",
   "worldMap.legend.go": "Go there",
   "worldMap.legend.actions": "Actions",
+  "worldMap.legend.ride": "Get on, get off",
   "worldMap.legend.menu": "Menu",
   "worldMap.legend.camera": "Camera",
   "worldMap.legend.zoom": "Zoom",

@@ -37,6 +37,8 @@ export const HOENN_FR = {
   "hoenn.birch.gyms":
     "Hoenn a huit Arènes. Celle de Mérouville, au bout du Bois Clémenti, est parfaite pour commencer.",
   "hoenn.visit.birchLab": "Labo du Prof. Seko",
+  "hoenn.ride.shop":
+    "Le patron apprend que tu viens de Bourg-en-Vol, à pied. C'est bien trop loin : il te faut un vélo !",
   "hoenn.visit.devon": "Devon SARL",
   "hoenn.mrStone.thanks":
     "C'est toi qui as repris le Pack Devon à la Team Aqua ? Garde-le : il est attendu au chantier naval de Poivressel. Et prends aussi cette lettre pour Pierre, à Myokara.",
@@ -383,6 +385,8 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.birch.gyms":
     "Hoenn has eight Gyms. The one in Rustboro City, past Petalburg Woods, is perfect to start with.",
   "hoenn.visit.birchLab": "Prof. Birch's Lab",
+  "hoenn.ride.shop":
+    "The owner hears you walked all the way from Littleroot Town. That's much too far: you need a bike!",
   "hoenn.visit.devon": "Devon Corporation",
   "hoenn.mrStone.thanks":
     "You got the Devon Goods back from Team Aqua? Hold on to them: the shipyard in Slateport City is waiting for them. And take this letter to Steven, in Dewford Town.",
@@ -727,6 +731,8 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "hoenn.birch.gyms":
     "Hoenn tiene ocho Gimnasios. El de Ciudad Férrica, pasado el Bosque Petalia, es perfecto para empezar.",
   "hoenn.visit.birchLab": "Laboratorio del Prof. Abedul",
+  "hoenn.ride.shop":
+    "El dueño se entera de que vienes a pie desde Villa Raíz. Eso está lejísimos: ¡necesitas una bici!",
   "hoenn.visit.devon": "Devon S.A.",
   "hoenn.mrStone.thanks":
     "¿Tú le quitaste las Piezas Devon al Equipo Aqua? Guárdalas: las esperan en el astillero de Ciudad Portual. Y lleva también esta carta a Máximo, en Pueblo Azuliza.",

@@ -1,7 +1,9 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   BADGE_COUNT_FOR_LEAGUE,
+  BICYCLE,
   badgeStep,
+  bikeShop,
   flagStep,
   keyStep,
   leagueSite,
@@ -23,6 +25,7 @@ export const KantoFlag = {
   ParcelDelivered: "parcel-delivered",
   SnorlaxRoute12: "snorlax-route-12",
   SnorlaxRoute16: "snorlax-route-16",
+  BikeVoucher: "bike-voucher",
   SafariExplored: "safari-explored",
   SilphFreed: "silph-freed",
   HallOfFame: "hall-of-fame",
@@ -177,6 +180,21 @@ export const KANTO_STORY = {
       after: [{ by: BILL, text: "bill.thanks", obtained: true }],
       again: { by: BILL, text: "bill.done" },
     },
+    {
+      id: "fan-club",
+      nodeId: "vermilion-city",
+      label: "fanClub.place",
+      needs: { lacks: BICYCLE },
+      before: [{ text: "fanClub.chairman" }],
+      gives: { flag: KantoFlag.BikeVoucher },
+      after: [{ text: "fanClub.voucher", obtained: true }],
+    },
+    bikeShop({
+      id: "kanto-bicycle",
+      nodeId: "cerulean-city",
+      text: "ride.kantoShop",
+      needs: { flag: KantoFlag.BikeVoucher },
+    }),
     {
       id: "safari",
       nodeId: "safari-zone",
