@@ -30,6 +30,8 @@
        et il entraînerait le nom du camp avec lui puisqu'ils partagent une ligne centrée. */
     font-variant-numeric: tabular-nums;
     font-weight: 700;
+    /* Le gras de synthèse colle les deux-points aux chiffres : au téléphone « 0:52 » se lisait mal. */
+    letter-spacing: 0.1em;
     color: var(--color-text-secondary);
 
     &[hidden] { display: none; }
