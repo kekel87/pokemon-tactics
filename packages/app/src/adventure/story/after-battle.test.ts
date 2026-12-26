@@ -15,7 +15,7 @@ import { AdventureDirector } from "./adventure-director";
 import { AfterBattle } from "./after-battle";
 import { moveName, pokemonName } from "./story-lines";
 import { badgeName, leaderLine, story } from "./story-text";
-import { KeyItem, rivalAt, siteLineup } from "./storyline";
+import { KeyItem, nextSiteOpponents, rivalAt, siteLineup } from "./storyline";
 import { wildSightingAt } from "./wild-sightings";
 
 const BROCK = "leader-brock";
@@ -360,6 +360,23 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     expect(panels).toEqual([
       { experience: 0, money: 0, moneyLost: 0, balance: requireAdventure().money, pokemon: [] },
     ]);
+  });
+
+  it("has Clavell point to Penny even after a defeat: the trame goes on to her", async () => {
+    start("paldea-ligue");
+    updateAdventure((draft) => {
+      const yard = siteLineup(draft, "star-finale").map(({ id }) => id);
+      draft.defeatedTrainers = draft.defeatedTrainers.filter((id) => !yard.includes(id));
+    });
+    const [clavell, penny] = siteLineup(requireAdventure(), "star-finale");
+    const { end, steps } = harness(
+      outcomeOf(trainer(clavell?.id ?? "", "mesagoza"), { won: false }),
+    );
+
+    await end();
+
+    expect(nextSiteOpponents(requireAdventure(), "star-finale")).toEqual([penny]);
+    expect(steps.join(" ")).toContain("Quelqu'un d'autre t'attend, dans l'ombre.");
   });
 
   it("sends Red back to the Center after a defeat against a leader, without badge nor reply", async () => {
