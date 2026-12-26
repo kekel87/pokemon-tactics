@@ -1074,7 +1074,7 @@ export function darkPulseCast({ context, origin, tiles }: DedicatedScene): Effec
         }),
         picture("ring", raised(ground, 0.1), startMs + 30, {
           scale: 1.6 * reach,
-          squash: 0.55,
+          laid: true,
           frameMs: 48,
           tint: PULSE_TINT,
         }),

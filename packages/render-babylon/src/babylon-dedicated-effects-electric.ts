@@ -152,7 +152,7 @@ export function thunderCast(scene: DedicatedScene): EffectLayout {
         lifeMs: 200,
         inFront: true,
       }),
-      picture("ring", ground, startMs, { scale: 1.2 * size, squash: 0.5, tint: SPARK_TINT }),
+      picture("ring", ground, startMs, { scale: 0.65 * size, laid: true, tint: SPARK_TINT }),
       ...splash("status-paralyzed", raised(ground, 0.1), {
         count: 6,
         reach: 1.1 * size,
