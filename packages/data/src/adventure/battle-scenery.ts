@@ -2,7 +2,10 @@ import { isSiteStep, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic
 
 /** Le décor d'un combat d'Aventure (plan 335) ; la carte de combat de chacun est choisie par l'application. */
 export const BattleScenery = {
+  /** Une ville, une prairie, un lieu à découvert. */
   Plain: "plain",
+  /** Une route ordinaire : un chemin de terre entre l'herbe et les arbres. */
+  Route: "route",
   Forest: "forest",
   /** Une grotte, ou un terrain rocheux à ciel ouvert. */
   Rock: "rock",
@@ -35,7 +38,7 @@ export function battleSceneryException(
   return sceneries[node.id] ?? sceneries[battleSceneryPlace(node)];
 }
 
-const { Plain, Forest, Rock, Water, Desert, Snow, Volcano, Swamp } = BattleScenery;
+const { Plain, Route, Forest, Rock, Water, Desert, Snow, Volcano, Swamp } = BattleScenery;
 
 // Terrain de chaque lieu : pages de Bulbapedia, relevé du 2026-12-25 (plan 335).
 
@@ -138,7 +141,7 @@ export const GALAR_SCENERIES: BattleSceneries = {
   "galar-route-9-3": Snow,
   "route-10": Snow,
   // La descente vers Winscor n'a plus de neige.
-  "galar-route-10-6": Plain,
+  "galar-route-10-6": Route,
   "dusty-bowl": Desert,
   // Les prairies des Terres Sauvages.
   "rolling-fields": Plain,

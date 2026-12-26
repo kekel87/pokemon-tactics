@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { modeOf } from "../../app/src/analytics/battle-mode";
 import { AbandonSource, TelemetryAction } from "../../app/src/analytics/telemetry-contract";
-import { MAPS_REGISTRY } from "../../app/src/maps/maps-registry";
+import { ALL_MAPS } from "../../app/src/maps/maps-registry";
 import {
   ABANDON_POSTURE_LABELS,
   ABANDON_SOURCE_LABELS,
@@ -23,11 +23,11 @@ import { createEventRow as rowOf } from "./testing/mock-telemetry";
 
 describe("parité des noms de cartes", () => {
   it("🔴 couvre exactement les cartes du registre du jeu", () => {
-    expect(Object.keys(MAP_NAMES).sort()).toEqual(MAPS_REGISTRY.map((entry) => entry.id).sort());
+    expect(Object.keys(MAP_NAMES).sort()).toEqual(ALL_MAPS.map((entry) => entry.id).sort());
   });
 
   it("porte le même nom FR que le registre pour chaque carte", () => {
-    for (const entry of MAPS_REGISTRY) {
+    for (const entry of ALL_MAPS) {
       expect(MAP_NAMES[entry.id]).toBe(entry.displayName.fr);
     }
   });

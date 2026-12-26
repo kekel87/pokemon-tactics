@@ -17,7 +17,7 @@ import { LOAD_FAILURE_KEYS, type LoadFailure } from "../../../app/load-failure";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { getLanguage, nextLanguage, setLanguage, t } from "../../../i18n";
 import type { TranslationKey } from "../../../i18n/types";
-import { MAPS_REGISTRY } from "../../../maps/maps-registry";
+import { ALL_MAPS } from "../../../maps/maps-registry";
 import { networkErrorCodeOf } from "../../../network/network-error";
 import { holdOnlineRoom, onlineRoomDeps, releaseOnlineRoom } from "../../../network/online-room";
 import { bindScreenInput, comingSoonButton, el, menuButton } from "./elements";
@@ -60,7 +60,7 @@ function resumeEntry(
   navigate: Navigate,
   onNetworkFailure: (code: NetworkErrorCode) => void,
 ): HTMLButtonElement {
-  const map = MAPS_REGISTRY.find((entry) => entry.url === save.mapUrl);
+  const map = ALL_MAPS.find((entry) => entry.url === save.mapUrl);
   const mapName = map?.displayName[getLanguage()];
   const label = mapName ? `${t("menu.resumeBattle")} — ${mapName}` : t("menu.resumeBattle");
   const button = menuButton(label, () => {
