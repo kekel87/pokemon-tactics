@@ -1052,6 +1052,38 @@ export function formatBattleEvent(
       return { message, color: BattleLogColors.turn, pokemonIds: [] };
     }
 
+    case BattleEventType.FallDamageDealt: {
+      const name = context.getPokemonName(event.pokemonId);
+      const message = translate("battleLog.fallDamage", { amount: event.amount, name });
+      return { message, color: BattleLogColors.damage, pokemonIds: [event.pokemonId] };
+    }
+
+    case BattleEventType.WallImpactDealt: {
+      const name = context.getPokemonName(event.pokemonId);
+      const message = translate("battleLog.wallImpact", { amount: event.amount, name });
+      return { message, color: BattleLogColors.damage, pokemonIds: [event.pokemonId] };
+    }
+
+    case BattleEventType.TerrainDamageDealt: {
+      const name = context.getPokemonName(event.pokemonId);
+      const message = translate("battleLog.terrainDamage", { amount: event.amount, name });
+      return { message, color: BattleLogColors.damage, pokemonIds: [event.pokemonId] };
+    }
+
+    // The K.O. line comes next: this one says what caused it.
+    case BattleEventType.LethalTerrainKo: {
+      const name = context.getPokemonName(event.pokemonId);
+      const cause = event.terrain === TerrainType.Lava ? "fellInLava" : "drowned";
+      const message = translate(`battleLog.${cause}`, { name });
+      return { message, color: BattleLogColors.damage, pokemonIds: [event.pokemonId] };
+    }
+
+    case BattleEventType.InfatuationTriggered: {
+      const name = context.getPokemonName(event.pokemonId);
+      const message = translate("battleLog.infatuationTriggered", { name });
+      return { message, color: BattleLogColors.status, pokemonIds: [event.pokemonId] };
+    }
+
     case BattleEventType.WeatherDamage: {
       const name = context.getPokemonName(event.pokemonId);
       const message = translate("battleLog.weatherDamage", { amount: event.amount, name });

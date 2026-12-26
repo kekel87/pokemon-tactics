@@ -1597,6 +1597,12 @@ export interface Translations {
   "battleLog.weather.strongWindsSet": string;
   "battleLog.weather.sunCleared": string;
   "battleLog.weather.sunSet": string;
+  "battleLog.fallDamage": string;
+  "battleLog.wallImpact": string;
+  "battleLog.terrainDamage": string;
+  "battleLog.fellInLava": string;
+  "battleLog.drowned": string;
+  "battleLog.infatuationTriggered": string;
   "battleLog.weatherDamage": string;
   "battleLog.weatherWar": string;
   "battleLog.wishHealed": string;
