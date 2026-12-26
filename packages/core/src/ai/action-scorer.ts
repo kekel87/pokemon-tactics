@@ -1510,7 +1510,7 @@ function exposureCost(
       return anyEnemyCanStrike([enemy], caster, moveRegistry);
     }
     // The rush ends beside its target, which can strike back unless it falls.
-    const estimate = engine.estimateDamage(caster.id, move.id, enemy.id);
+    const estimate = estimateKnownDamage(engine, caster.id, move.id, enemy, capabilities);
     return (
       (estimate?.min ?? 0) < enemy.currentHp ||
       survivesLethalHit(enemy, capabilities, { attacker: caster, move })
