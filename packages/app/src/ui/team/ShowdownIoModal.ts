@@ -137,7 +137,9 @@ export function openShowdownIoModal(options: ShowdownIoModalOptions): void {
       });
       countAction(TelemetryAction.ShowdownImportOk);
       options.onImport?.(updated);
-      modal.close();
+      if (result.warnings.length === 0) {
+        modal.close();
+      }
     } catch (err) {
       countAction(TelemetryAction.ShowdownImportFail);
       const errorList = document.createElement("div");
