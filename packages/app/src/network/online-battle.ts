@@ -376,10 +376,13 @@ export function createWiring(
       }
       return;
     }
+    // Une place sortie du combat ne revient pas : la fermeture de son canal n'annonce plus rien,
+    // même si les K.O. de son abandon s'animent encore.
+    const isOut = (seat: number): boolean => forfeitedSeats.has(seat);
     const notice: ConnectionNotice | null =
-      awaitedPeer === null
-        ? uncertainSeat === null
-          ? missedWarning === null
+      awaitedPeer === null || isOut(awaitedPeer.seat)
+        ? uncertainSeat === null || isOut(uncertainSeat)
+          ? missedWarning === null || isOut(missedWarning.seat)
             ? null
             : {
                 kind: ConnectionNoticeKind.MissedTurns,
@@ -964,6 +967,7 @@ export function createWiring(
          * qu'une fois.
          */
         forfeitedSeats.add(message.forfeitedSeat);
+        refreshNotice();
         orchestrator.applyForfeit(playerId, ENGINE_FORFEIT_REASON[message.reason]);
       });
       /*
