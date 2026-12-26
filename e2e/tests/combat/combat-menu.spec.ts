@@ -1,11 +1,16 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../fixtures";
 import { DUEL, DUEL_LETHAL } from "../../fixtures/sandbox-configs";
 import { BattleResumeStore } from "../../pages/battle-resume";
 import { CombatScene } from "../../pages/CombatScene";
 import type { CombatMenuOverlay } from "../../pages/combat-menu";
 import { MainMenu } from "../../pages/MainMenu";
-import { BattleModeScreen, ControlsScreen, TeamSelectScreen } from "../../pages/screens";
+import {
+  BattleModeScreen,
+  ControlsScreen,
+  SettingsScreen,
+  TeamSelectScreen,
+} from "../../pages/screens";
 
 // Cahier §4.20 — menu de combat (plan 187).
 //
@@ -543,4 +548,34 @@ test("§4.20 basculer la langue garde la liste d'attaques ouverte, retraduite", 
   await combatMenu.switchLanguage();
 
   await expect(page.getByTestId("move-name").first()).toHaveText("Scratch");
+});
+
+// Paramètres et Contrôles, plus hauts que la modale au téléphone, y défilent : sans quoi « Retour » et
+// les derniers réglages restent sous le bord, et le doigt n'a plus aucune sortie.
+test.describe("§4.20 menu de combat sur petit téléphone paysage", () => {
+  test.use({ viewport: { width: 568, height: 320 }, hasTouch: true });
+
+  // La molette et non `scrollIntoViewIfNeeded`, qui fait aussi défiler une boîte `overflow: hidden`
+  // où le joueur, lui, est bloqué.
+  test("Paramètres et Contrôles défilent jusqu'à Retour", async ({
+    page,
+    bootSandbox,
+    combatMenu,
+  }) => {
+    await bootSandbox(DUEL);
+    const back = combatMenu.dialog.getByRole("button", { name: "Retour" });
+    const scrollToBack = async (title: Locator) => {
+      await expect(title).toBeInViewport({ ratio: 1 });
+      await title.hover();
+      await page.mouse.wheel(0, 5000);
+      // Pas 1 : l'arrondi des demi-pixels du défilement rogne une fraction de ligne.
+      await expect(back).toBeInViewport({ ratio: 0.95 });
+    };
+    await waitForPlayerTurn(page, combatMenu);
+    await combatMenu.openByButton();
+    await combatMenu.settings.tap();
+    await scrollToBack(combatMenu.settingsTitle);
+    await new SettingsScreen(page).controls.tap();
+    await scrollToBack(combatMenu.controlsTitle);
+  });
 });
