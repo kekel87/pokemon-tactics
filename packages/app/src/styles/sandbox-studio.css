@@ -107,7 +107,10 @@
     display: flex;
     gap: var(--spacing-md);
     align-items: center;
-    flex-wrap: nowrap;
+  }
+
+  .sb-strip-left {
+    flex-wrap: wrap;
   }
 
   .sb-strip-left .sb-form-row,

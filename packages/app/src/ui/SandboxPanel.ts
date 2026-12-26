@@ -572,7 +572,7 @@ export class SandboxPanel {
     colLeft.appendChild(natureCard.row);
 
     const itemCard = createPickerCard({
-      label: "Item",
+      label: t("sandbox.item"),
       text: this.itemName(initialHeldItem),
       onClick: () => {
         openItemPickerModal({
@@ -720,7 +720,7 @@ export class SandboxPanel {
     strip.appendChild(left);
 
     const mapField = createLabeledSelect({
-      label: "Map",
+      label: t("sandbox.map"),
       options: SANDBOX_MAPS,
       selected: config.mapUrl ?? "",
       layout: "inline",
@@ -754,7 +754,7 @@ export class SandboxPanel {
     // Fog ennemi (plan 176): a real battle always has it on, so the studio needs the switch to
     // reproduce what the player sees — and to turn it off when debugging needs exact figures.
     const fogField = createLabeledCheckbox({
-      label: "Fog ennemi",
+      label: t("sandbox.fog"),
       checked: this.fogOfWar,
       onChange: (checked) => {
         this.fogOfWar = checked;
@@ -805,10 +805,10 @@ export class SandboxPanel {
    */
   private buildRngRows(): HTMLDivElement[] {
     const modeField = createLabeledSelect({
-      label: "RNG",
+      label: t("sandbox.rng"),
       options: [
-        { value: "random", label: "Aléatoire" },
-        { value: "deterministic", label: "Déterministe" },
+        { value: "random", label: t("sandbox.rng.random") },
+        { value: "deterministic", label: t("sandbox.rng.deterministic") },
       ],
       selected: this.rngMode,
       layout: "inline",
@@ -831,7 +831,7 @@ export class SandboxPanel {
 
     const seedLabel = document.createElement("span");
     seedLabel.className = "sb-form-label";
-    seedLabel.textContent = "Seed";
+    seedLabel.textContent = t("sandbox.seed");
     seedRow.appendChild(seedLabel);
 
     const input = document.createElement("input");

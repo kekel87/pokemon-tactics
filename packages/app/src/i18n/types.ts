@@ -1138,6 +1138,13 @@ export interface Translations {
   "move.charging.bide": string;
   "move.charging.solar-beam": string;
   "sandbox.weather": string;
+  "sandbox.map": string;
+  "sandbox.rng": string;
+  "sandbox.rng.random": string;
+  "sandbox.rng.deterministic": string;
+  "sandbox.seed": string;
+  "sandbox.fog": string;
+  "sandbox.item": string;
   "menu.teamBuilder": string;
   "teamBuilder.myTeamsTitle": string;
   "teamBuilder.myTeamsCount": string;
