@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { damageTo, endActiveTurn, FOE_TILE, setupMove } from "../testing";
 
@@ -56,5 +57,26 @@ describe("two different pledges in a row", () => {
     expect(dealt).toBeGreaterThanOrEqual(forecast?.min ?? Number.POSITIVE_INFINITY);
     expect(dealt).toBeLessThanOrEqual(forecast?.max ?? 0);
     expect(dealt).toBeGreaterThan(alone?.max ?? Number.POSITIVE_INFINITY);
+  });
+
+  it("counts the action its user fainted on", () => {
+    const memoryAfterFainting = (moveId: string) => {
+      const { engine, state } = setupMove(moveId, {
+        caster: { currentHp: 1, heldItemId: HeldItemId.LifeOrb },
+        ally: { moveIds: ["fire-pledge"] },
+      });
+      state.lastTeamActionMoveId = { [PlayerId.Player1]: "water-pledge" };
+      engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "caster",
+        moveId,
+        targetPosition: FOE_TILE,
+      });
+      expect(state.pokemon.get("caster")?.currentHp).toBe(0);
+      return engine.estimateDamage("ally", "fire-pledge", "foe")?.resolvedPower;
+    };
+
+    expect(memoryAfterFainting("grass-pledge")).toBe(150);
+    expect(memoryAfterFainting("memento")).toBe(80);
   });
 });

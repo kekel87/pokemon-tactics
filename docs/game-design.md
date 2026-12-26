@@ -1088,6 +1088,7 @@ casse rien, toute autre action de l'équipe (même attendre) si. Un tour perdu (
   frappe à son tour, et il n'y a ni arc-en-ciel, ni mer de feu, ni marécage.
 - La combinaison se poursuit tant que l'équipe change d'Aire à chaque action. Un même Pokémon peut l'enchaîner seul.
 - Une Aire ratée ou bloquée compte quand même comme la dernière action, comme pour Chant Canon.
+- L'action compte aussi quand son lanceur tombe en la jouant (Orbe Vie, Explosion).
 - Le bonus de type (STAB) reste celui du lanceur ; dans les jeux, l'attaque combinée l'a toujours.
 - Valeurs : 80 et 150, celles de la neuvième génération. Ces trois capacités n'existent pas dans Pokémon Champions.
 - L'IA lit la puissance du moment : elle préfère une Aire quand la combinaison est prête, sans jouer pour la préparer.
