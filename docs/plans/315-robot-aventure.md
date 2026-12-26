@@ -19,13 +19,13 @@ Options : `--starters bulbasaur,squirtle`, `--seeds 1,2,3` (une partie par start
 `--verbose` (journal des étapes et des défaites). La même graine rejoue la même partie.
 
 Pour les mesures d'équilibre : `--fights <fichier>` ajoute une ligne JSON par partie, avec chaque combat (niveaux des deux
-camps, PV à l'entrée, tours, soins, résultat) ; `--no-potions` interdit les soins en combat ; `--save` reprend une partie
+camps, PV à l'entrée, qui se bat et tient debout, tours, soins, résultat) ; `--no-potions` interdit les soins en combat ; `--save` reprend une partie
 de la même région ou, venue d'une autre, la fait voyager, avec l'ancienne équipe, avec `--fresh-team` (le nouveau starter
 seul) ou `--with-starter` (il remplace le plus faible).
 
 `--equilibre <nom>` joue les règles que la page prend avec `?equilibre=<nom>` (`campaign/balance.ts`) : `actuel`, `essai`,
-`essai-ecart`, `essai-doux`, `essai-doux-ecart`. À l'essai, rien n'est tranché. Sans l'option, le robot joue `actuel` ;
-la page, sur la branche `essai-equilibre`, joue `essai`. Les options `--trial-*` ajoutent des règles que le jeu n'a pas.
+`essai-ecart`, `essai-doux`, `essai-doux-ecart`. À l'essai, rien n'est tranché. Sans l'option, le robot et la page
+jouent `actuel`, les règles du jeu. Les options `--trial-*` ajoutent des règles que le jeu n'a pas.
 `--training-limit <n>` : après une défaite, au plus `n` combats d'entraînement avant de retenter.
 
 Deux réglages gardent entière l'expérience gagnée et rendent les niveaux de plus en plus chers (branche `essai-pente`, à

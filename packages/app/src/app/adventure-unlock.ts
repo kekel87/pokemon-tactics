@@ -10,9 +10,9 @@ import { isBalanceName, useBalance } from "../adventure/campaign/balance";
 const PARAMS = new URLSearchParams(window.location.search);
 const ADVENTURE_UNLOCKED = PARAMS.get("aventure") === "1";
 
-/** `?equilibre=<nom>` : les règles d'équilibre à l'essai ; sans lui, cette branche joue l'essai. */
-const BALANCE = PARAMS.get("equilibre") ?? "essai";
-useBalance(isBalanceName(BALANCE) ? BALANCE : "essai");
+/** `?equilibre=<nom>` : les règles d'équilibre à l'essai ; sans lui, celles du jeu. */
+const BALANCE = PARAMS.get("equilibre") ?? "";
+useBalance(isBalanceName(BALANCE) ? BALANCE : "actuel");
 
 export function isAdventureUnlocked(): boolean {
   return ADVENTURE_UNLOCKED;
