@@ -376,7 +376,14 @@ function scoreUseMove(
     return 0;
   }
   if (!isStriking && move.chargeReaction === ChargeReaction.Bide) {
-    return scoreBide(currentPokemon, enemies, moveRegistry, engine, profile.scoringWeights);
+    return scoreBide(
+      currentPokemon,
+      enemies,
+      moveRegistry,
+      engine,
+      profile.scoringWeights,
+      profile.capabilities,
+    );
   }
   if (!isStriking) {
     const strikes = engine.aimsOnceCharged(currentPokemon.id, move.id).map((targetPosition) =>
@@ -400,7 +407,7 @@ function scoreUseMove(
     const isSheltered =
       move.semiInvulnerableState !== undefined &&
       anyEnemyCanStrike(enemies, currentPokemon, moveRegistry) &&
-      wouldKoUs(enemies, currentPokemon, engine) &&
+      wouldKoUs(enemies, currentPokemon, engine, profile.capabilities) &&
       !anyEnemyCanReachHidden(
         enemies,
         move.semiInvulnerableState,
@@ -450,7 +457,7 @@ function scoreUseMove(
   // valuation (win-condition behind a wall) deferred to the grouped AI pass.
   const bellyDrum = move.effects.find((effect) => effect.kind === EffectKind.BellyDrum);
   if (bellyDrum !== undefined) {
-    return scoreBellyDrum(currentPokemon, enemies, bellyDrum, engine, weights);
+    return scoreBellyDrum(currentPokemon, enemies, bellyDrum, engine, weights, capabilities);
   }
 
   // Par Ici / Poudre Fureur (draw-attention, plan 155): guard-rail only — worthless with no enemy in
@@ -625,6 +632,7 @@ function scoreUseMove(
       moveRegistry,
       engine,
       weights,
+      capabilities,
     );
   }
 
@@ -654,7 +662,7 @@ function scoreUseMove(
     );
   }
   if (move.effects.some((effect) => effect.kind === EffectKind.SwapAllyPositions)) {
-    return scoreAllySwitch(action, currentPokemon, allies, enemies, engine, weights);
+    return scoreAllySwitch(action, currentPokemon, allies, enemies, engine, weights, capabilities);
   }
 
   // Tout ou Rien (final-gambit, plan 147) : dégâts = PV du lanceur, self-KO à la connexion.
@@ -678,13 +686,14 @@ function scoreUseMove(
       reviveOrHeal.revivePercent,
       move,
       weights,
+      capabilities,
     );
   }
 
   // Souvenir (memento, plan 147) : self-KO + Atq/Atq Spé cible −2. Le générique ignore le coût de suicide.
   // (Vœu Soin, aussi selfKo, est déjà intercepté ci-dessus.)
   if (move.selfKo === true) {
-    return scoreMemento(action, currentPokemon, enemies, engine, weights);
+    return scoreMemento(action, currentPokemon, enemies, engine, weights, capabilities);
   }
 
   // Croc Fatal (super-fang → HalveTargetHp, plan 152) : dégâts fixes ⌊PV/2⌋, pas de power floor → 0.
@@ -724,7 +733,7 @@ function scoreUseMove(
 
   // Vol Magnétik (magnet-rise, plan 154) : lévitation temporaire — ne vaut que face à une menace Sol.
   if (move.effects.some((effect) => effect.kind === EffectKind.MagnetRise)) {
-    return scoreMagnetRise(currentPokemon, enemies, engine, moveRegistry, weights);
+    return scoreMagnetRise(currentPokemon, enemies, engine, moveRegistry, weights, capabilities);
   }
 
   // Lien du Destin / Rancune (destiny-bond / grudge, plan 147) : outils de désespoir — ne valent que si
@@ -735,7 +744,7 @@ function scoreUseMove(
         effect.kind === EffectKind.PostDestinyBond || effect.kind === EffectKind.PostGrudge,
     )
   ) {
-    return scoreDestinyBondGrudge(currentPokemon, enemies, engine, weights);
+    return scoreDestinyBondGrudge(currentPokemon, enemies, engine, weights, capabilities);
   }
 
   // Field global (Gravité / Zone Étrange / Zone Magique → PostFieldGlobal, plan 145) : zone diamant r3.
@@ -863,7 +872,7 @@ function scoreUseMove(
       effect.kind === EffectKind.SwapRawSpeed,
   );
   if (hasStatManip) {
-    return scoreStatManip(action, currentPokemon, enemies, move, engine, weights);
+    return scoreStatManip(action, currentPokemon, enemies, move, engine, weights, capabilities);
   }
 
   // OHKO guard-rail (plan 148): one-hit-KO moves carry no power floor → the generic damage path scores
@@ -881,7 +890,14 @@ function scoreUseMove(
   // are deferred.
   const isTransform = move.effects.some((effect) => effect.kind === EffectKind.Transform);
   if (isTransform) {
-    return scoreTransformApplication(action, currentPokemon, enemies, engine, weights);
+    return scoreTransformApplication(
+      action,
+      currentPokemon,
+      enemies,
+      engine,
+      weights,
+      capabilities,
+    );
   }
 
   // Dash into lava or deep water: the engine allows it, the dasher faints at the end of its turn.
@@ -1103,7 +1119,9 @@ function scoreUseMove(
       ),
     );
     if (move.firstActionOnly !== true) {
-      score += flinchOdds * scoreFlinch(targetsHit, enemies, currentPokemon, engine, weights);
+      score +=
+        flinchOdds *
+        scoreFlinch(targetsHit, enemies, currentPokemon, engine, weights, capabilities);
     } else if (!securesKo) {
       score +=
         flinchOdds * scoreDeniedTurn(targetsHit, currentPokemon, engine, weights, capabilities);
@@ -1132,7 +1150,14 @@ function scoreUseMove(
   // Coup Bas (sucker-punch, plan 150) : après le garde-fou de fraîcheur, frapper préemptivement la
   // menace n°1 agressive vaut cher (surtout si elle peut nous mettre KO).
   if (move.failsUnlessTargetAggressive === true) {
-    score += scoreSuckerPunchDenial(targetsHit, enemies, currentPokemon, engine, weights);
+    score += scoreSuckerPunchDenial(
+      targetsHit,
+      enemies,
+      currentPokemon,
+      engine,
+      weights,
+      capabilities,
+    );
   }
 
   // Ruse (feint, plan 152) : bypassProtect ne vaut que contre une cible protégée.
@@ -1199,7 +1224,15 @@ function scoreUseMove(
   // Lock-in multi-tour (plan 149) : le verrou retire la flexibilité (+ auto-confusion sauf Brouhaha).
   // Si plus rien n'avance, mieux vaut se déchaîner que tourner en rond.
   if (move.lockIn !== undefined && !isAtStandstill) {
-    score += scoreLockInCommitment(move, targetsHit, enemies, currentPokemon, engine, weights);
+    score += scoreLockInCommitment(
+      move,
+      targetsHit,
+      enemies,
+      currentPokemon,
+      engine,
+      weights,
+      capabilities,
+    );
   }
 
   // Ball'Glace (rollout streak, plan 149) : bonus de continuité quand la boule de neige est lancée.
@@ -1210,7 +1243,7 @@ function scoreUseMove(
   // Phazing (Cyclone / Hurlement / Projection → PhazeToSpawn, plans 146-147) : éjection vers le spawn =
   // board control + déni de setup (on éloigne un mon boosté / la menace n°1).
   if (move.effects.some((effect) => effect.kind === EffectKind.PhazeToSpawn)) {
-    score += scorePhazing(targetsHit, enemies, currentPokemon, engine, weights);
+    score += scorePhazing(targetsHit, enemies, currentPokemon, engine, weights, capabilities);
   }
 
   // Ring-out (plan 159) : un move à recul peut éjecter la cible dans le vide / le terrain létal
@@ -1280,7 +1313,7 @@ function scoreUseMove(
   // haut. Attract ne porte pas d'effet Status → aucun crédit générique ; on ne valorise que l'infatuation
   // de la menace n°1 (souvent un sweeper), les autres cibles restent à 0 (valorisation différée).
   if (move.effects.some((effect) => effect.kind === EffectKind.Attract)) {
-    const threat = highestThreatEnemy(enemies, currentPokemon, engine);
+    const threat = highestThreatEnemy(enemies, currentPokemon, engine, capabilities);
     if (targetsHit.some((target) => target.id === threat?.id)) {
       score += landing * weights.statChanges * 0.8;
     }
@@ -1298,7 +1331,7 @@ function scoreUseMove(
       effect.positionLinked === true,
   );
   if (isPureTrap) {
-    const threat = highestThreatEnemy(enemies, currentPokemon, engine);
+    const threat = highestThreatEnemy(enemies, currentPokemon, engine, capabilities);
     for (const target of targetsHit) {
       if (target.volatileStatuses.some((volatile) => volatile.type === StatusType.Trapped)) {
         continue;
@@ -1321,7 +1354,7 @@ function scoreUseMove(
   if (
     !securesKo &&
     move.effects.some((effect) => effect.kind === EffectKind.MutualTrap) &&
-    wouldKoUs(enemies, currentPokemon, engine)
+    wouldKoUs(enemies, currentPokemon, engine, capabilities)
   ) {
     score -= landing * weights.statChanges * 2;
   }
@@ -1483,7 +1516,7 @@ function exposureCost(
       survivesLethalHit(enemy, capabilities, { attacker: caster, move })
     );
   });
-  const usual = worstBlowAgainst(threats, caster, engine, "likely");
+  const usual = worstBlowAgainst(threats, caster, engine, capabilities, "likely");
   if (usual < caster.currentHp && usual * 2 >= caster.currentHp) {
     return scoringWeights.killPotential * faintingCost(caster, [], engine);
   }
@@ -1547,7 +1580,7 @@ function scoreKnockbackRingOut(
 ): { score: number; securesLethalKo: boolean } {
   let score = 0;
   let securesLethalKo = false;
-  const threat = highestThreatEnemy(enemies, caster, engine);
+  const threat = highestThreatEnemy(enemies, caster, engine, capabilities);
   for (const target of targetsHit) {
     const outcome = engine.predictKnockback(caster.id, target, distance);
     if (!outcome) {
@@ -1701,8 +1734,8 @@ function scoreOhko(
 
   // Déni de menace (plan 159) : tuer d'un coup la menace n°1 vaut plus que le PV brut ; encore plus si
   // cette menace peut nous mettre KO.
-  const threat = highestThreatEnemy(enemies, currentPokemon, engine);
-  const threatCanKoUs = threat !== null && wouldKoUs(enemies, currentPokemon, engine);
+  const threat = highestThreatEnemy(enemies, currentPokemon, engine, capabilities);
+  const threatCanKoUs = threat !== null && wouldKoUs(enemies, currentPokemon, engine, capabilities);
   let score = 0;
   for (const target of targetsHit) {
     if (engine.ohkoImmunityAgainst(currentPokemon, move, target) !== null) {
@@ -1751,6 +1784,7 @@ function scoreTransformApplication(
   enemies: readonly PokemonInstance[],
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const target = enemies.find(
     (enemy) =>
@@ -1773,7 +1807,7 @@ function scoreTransformApplication(
   }
   // À gap comparable, copier la menace n°1 (le sweeper adverse) vaut mieux qu'un tank équivalent.
   const threatBonus =
-    highestThreatEnemy(enemies, currentPokemon, engine)?.id === target.id ? 1.5 : 1;
+    highestThreatEnemy(enemies, currentPokemon, engine, capabilities)?.id === target.id ? 1.5 : 1;
   return gap * weights.statChanges * threatBonus;
 }
 
@@ -1788,6 +1822,7 @@ function scoreBellyDrum(
   { hpCostFraction, stats, stages }: Extract<Effect, { kind: typeof EffectKind.BellyDrum }>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const hpRatio = currentPokemon.currentHp / currentPokemon.maxHp;
   const gained = stats.reduce(
@@ -1801,7 +1836,7 @@ function scoreBellyDrum(
   }
   // Des PV contre des crans (plan 161) : ne le jouer que si l'on survit au tour
   // pour en profiter — sinon on meurt avant d'avoir frappé, le boost est gâché.
-  if (wouldKoUs(enemies, currentPokemon, engine)) {
+  if (wouldKoUs(enemies, currentPokemon, engine, capabilities)) {
     return -1;
   }
   if (hpRatio < hpCostFraction + 0.2) {
@@ -1830,6 +1865,7 @@ function scoreStatManip(
   move: MoveDefinition,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const target = enemies.find(
     (enemy) =>
@@ -1839,7 +1875,8 @@ function scoreStatManip(
     return -1;
   }
   const penalty = -weights.statChanges;
-  const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
+  const threatMult =
+    highestThreatEnemy(enemies, caster, engine, capabilities)?.id === target.id ? 1.5 : 1;
   const value = (gain: number): number =>
     gain <= 0 ? penalty : gain * weights.statChanges * 0.5 * threatMult;
 
@@ -2398,6 +2435,7 @@ function scoreSelfMove(
           moveRegistry,
           engine,
           weights,
+          capabilities,
         )
       : -1;
     if (worth <= 0 || !capabilities.readsDamage) {
@@ -2426,6 +2464,7 @@ function scoreSelfMove(
           moveRegistry,
           engine,
           weights,
+          capabilities,
         )
       : -1;
   }
@@ -3118,8 +3157,9 @@ function sacrificeCost(
   enemies: readonly PokemonInstance[],
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
-  if (wouldKoUs(enemies, caster, engine)) {
+  if (wouldKoUs(enemies, caster, engine, capabilities)) {
     return 0;
   }
   return weights.killPotential * (caster.currentHp / caster.maxHp);
@@ -3324,7 +3364,7 @@ function scoreAbilityManip(
   ) {
     return -1;
   }
-  const isThreat = highestThreatEnemy(enemies, caster, engine)?.id === target.id;
+  const isThreat = highestThreatEnemy(enemies, caster, engine, capabilities)?.id === target.id;
   const threatMult = isThreat ? 1.5 : 1;
 
   if (kind === EffectKind.SetAbility || kind === EffectKind.SuppressAbility) {
@@ -3540,7 +3580,7 @@ function scoreImposeAbility(
   if (gain <= 0) {
     return -1;
   }
-  const isThreat = highestThreatEnemy(enemies, caster, engine)?.id === target.id;
+  const isThreat = highestThreatEnemy(enemies, caster, engine, capabilities)?.id === target.id;
   const opportunity = hasOpeningToAttack(caster, enemies, moveRegistry) ? SETUP_WITH_OPENING : 1;
   return (
     expectedHitChance(caster, move.id, target, engine, capabilities) *
@@ -3645,7 +3685,7 @@ function scoreActLast(
     return -1;
   }
   const helped = Math.min(2, overtaking);
-  const isThreat = highestThreatEnemy(enemies, caster, engine)?.id === target.id;
+  const isThreat = highestThreatEnemy(enemies, caster, engine, capabilities)?.id === target.id;
   const worth = hasOpeningToAttack(caster, enemies, moveRegistry)
     ? boostWithOpening(weights, helped)
     : weights.statChanges * helped * (isThreat ? 1.5 : 1);
@@ -3665,6 +3705,7 @@ function scoreGiveSubstitute(
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const ally = findAt(allies, action.targetPosition);
   if (ally === undefined || hasSubstitute(ally)) {
@@ -3680,7 +3721,7 @@ function scoreGiveSubstitute(
     boosts < BOOSTS_WORTH_A_SUBSTITUTE ||
     !isNearFoe ||
     hasOpeningToAttack(caster, enemies, moveRegistry) ||
-    wouldKoUs(enemies, outcome.user, engine)
+    wouldKoUs(enemies, outcome.user, engine, capabilities)
   ) {
     return -1;
   }
@@ -3735,7 +3776,7 @@ function scoreYawn(
   }
   let score =
     expectedHitChance(caster, move.id, target, engine, capabilities) * weights.statChanges;
-  if (highestThreatEnemy(enemies, caster, engine)?.id === target.id) {
+  if (highestThreatEnemy(enemies, caster, engine, capabilities)?.id === target.id) {
     score *= 1.8;
   }
   if (target.currentHp / target.maxHp < 0.3) {
@@ -3855,6 +3896,7 @@ function scoreAllySwitch(
   enemies: readonly PokemonInstance[],
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const ally = findAt(allies, action.targetPosition);
   if (!ally || ally.id === caster.id) {
@@ -3868,19 +3910,19 @@ function scoreAllySwitch(
   ) {
     return -1;
   }
-  const threat = highestThreatEnemy(enemies, caster, engine);
+  const threat = highestThreatEnemy(enemies, caster, engine, capabilities);
   if (!threat) {
     return 0;
   }
   // Le lanceur arrive sur la case de l'allié et vice-versa.
-  if (wouldKoUs(enemies, caster, engine)) {
+  if (wouldKoUs(enemies, caster, engine, capabilities)) {
     const before = manhattanDistance(caster.position, threat.position);
     const after = manhattanDistance(ally.position, threat.position);
     if (after > before) {
       return weights.killPotential * 0.5;
     }
   }
-  if (wouldKoUs(enemies, ally, engine)) {
+  if (wouldKoUs(enemies, ally, engine, capabilities)) {
     const before = manhattanDistance(ally.position, threat.position);
     const after = manhattanDistance(caster.position, threat.position);
     if (after > before) {
@@ -3931,8 +3973,9 @@ function scoreFinalGambit(
   if (end === "defeat") {
     return -weights.killPotential;
   }
-  const cost = sacrificeCost(caster, enemies, engine, weights);
-  const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
+  const cost = sacrificeCost(caster, enemies, engine, weights, capabilities);
+  const threatMult =
+    highestThreatEnemy(enemies, caster, engine, capabilities)?.id === target.id ? 1.5 : 1;
   const value = isFatal
     ? weights.killPotential * (end === "draw" ? DRAW_WORTH : threatMult)
     : (predicted / target.maxHp) * weights.killPotential * 0.5;
@@ -3953,6 +3996,7 @@ function scoreReviveOrHeal(
   revivePercent: number,
   move: MoveDefinition,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const occupant = occupantAt(state, action.targetPosition);
   if (
@@ -3963,7 +4007,8 @@ function scoreReviveOrHeal(
   ) {
     return -weights.killPotential;
   }
-  const cost = move.selfKo === true ? sacrificeCost(caster, enemies, engine, weights) : 0;
+  const cost =
+    move.selfKo === true ? sacrificeCost(caster, enemies, engine, weights, capabilities) : 0;
   if (occupant.currentHp <= 0) {
     // Allié KO ressuscité : un mon rendu au combat vaut presque un KO, moins l'attente hors norme de
     // Second Souffle.
@@ -3987,6 +4032,7 @@ function scoreMemento(
   enemies: readonly PokemonInstance[],
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const target = findAt(enemies, action.targetPosition);
   if (!target) {
@@ -3998,11 +4044,13 @@ function scoreMemento(
   if (endByFainting(caster, 0, engine) !== undefined) {
     return -weights.killPotential;
   }
-  const threatFraction = bestEnemyDamageAgainst(target, caster, engine) / Math.max(1, caster.maxHp);
-  const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
+  const threatFraction =
+    bestEnemyDamageAgainst(target, caster, engine, capabilities) / Math.max(1, caster.maxHp);
+  const threatMult =
+    highestThreatEnemy(enemies, caster, engine, capabilities)?.id === target.id ? 1.5 : 1;
   return (
     Math.min(1, threatFraction) * weights.killPotential * threatMult -
-    sacrificeCost(caster, enemies, engine, weights)
+    sacrificeCost(caster, enemies, engine, weights, capabilities)
   );
 }
 
@@ -4033,7 +4081,8 @@ function scoreHalveTargetHp(
     ?.effects.some((effect) => effect.kind === EffectKind.HalveTargetHp && effect.hits === 2);
   const hpLeft = target.currentHp - (isBehindClone ? 0 : firstBite);
   const predicted = firstBite + (strikesTwice === true ? Math.floor(hpLeft / 2) : 0);
-  const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
+  const threatMult =
+    highestThreatEnemy(enemies, caster, engine, capabilities)?.id === target.id ? 1.5 : 1;
   const hitChance = expectedHitChance(caster, action.moveId, target, engine, capabilities);
   return hitChance * (predicted / target.maxHp) * weights.killPotential * threatMult;
 }
@@ -4082,7 +4131,7 @@ function scoreExplosion(
   const targetsHit = enemies.filter(isAffected);
   const alliesHit = allies.filter(isAffected);
 
-  const threat = highestThreatEnemy(enemies, caster, engine);
+  const threat = highestThreatEnemy(enemies, caster, engine, capabilities);
   if (isStifledByDamp(caster, [...enemies, ...allies], move, tiles, capabilities)) {
     return -1;
   }
@@ -4114,7 +4163,7 @@ function scoreExplosion(
     return -weights.killPotential;
   }
   const value = end === "draw" ? weights.killPotential * DRAW_WORTH : koScore;
-  return value - sacrificeCost(caster, enemies, engine, weights);
+  return value - sacrificeCost(caster, enemies, engine, weights, capabilities);
 }
 
 /**
@@ -4127,11 +4176,18 @@ function scoreMagnetRise(
   engine: BattleEngine,
   moveRegistry: Map<string, MoveDefinition>,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   if ((caster.magnetRiseTurns ?? 0) > 0 || caster.smackedDown === true) {
     return -1;
   }
-  const groundThreat = bestGroundThreatFraction(enemies, caster, engine, moveRegistry);
+  const groundThreat = bestGroundThreatFraction(
+    enemies,
+    caster,
+    engine,
+    moveRegistry,
+    capabilities,
+  );
   let score = groundThreat * weights.killPotential * 0.6;
   const tile = engine.getTileAt(caster.position);
   if (tile && DANGEROUS_TERRAINS.has(tile.terrain)) {
@@ -4149,14 +4205,17 @@ function scoreDestinyBondGrudge(
   enemies: readonly PokemonInstance[],
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
-  if (!wouldKoUs(enemies, caster, engine)) {
+  if (!wouldKoUs(enemies, caster, engine, capabilities)) {
     return 0;
   }
   const desperation = 1 - caster.currentHp / caster.maxHp;
-  const threat = highestThreatEnemy(enemies, caster, engine);
+  const threat = highestThreatEnemy(enemies, caster, engine, capabilities);
   const threatMult =
-    threat && bestEnemyDamageAgainst(threat, caster, engine) >= caster.currentHp ? 1.5 : 1;
+    threat && bestEnemyDamageAgainst(threat, caster, engine, capabilities) >= caster.currentHp
+      ? 1.5
+      : 1;
   return desperation * weights.killPotential * 0.6 * threatMult;
 }
 
@@ -4282,11 +4341,12 @@ function scoreFlinch(
   caster: PokemonInstance,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
-  const threat = highestThreatEnemy(enemies, caster, engine);
+  const threat = highestThreatEnemy(enemies, caster, engine, capabilities);
   const hitsThreat = targetsHit.some((target) => target.id === threat?.id);
   if (hitsThreat) {
-    return weights.statChanges * (wouldKoUs(enemies, caster, engine) ? 2.5 : 1.5);
+    return weights.statChanges * (wouldKoUs(enemies, caster, engine, capabilities) ? 2.5 : 1.5);
   }
   return weights.statChanges * 0.8;
 }
@@ -4303,9 +4363,7 @@ function scoreDeniedTurn(
   capabilities: AiProfile["capabilities"],
 ): number {
   const strikers = targetsHit.filter(({ recharging }) => recharging !== true);
-  const blow = withFoesAsKnown(caster, engine, capabilities, () =>
-    worstBlowAgainst(strikers, caster, engine, "likely"),
-  );
+  const blow = worstBlowAgainst(strikers, caster, engine, capabilities, "likely");
   const share = Math.min(1, blow / Math.max(1, caster.currentHp));
   return share * weights.killPotential * 0.5;
 }
@@ -4320,8 +4378,9 @@ function scoreSuckerPunchDenial(
   caster: PokemonInstance,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
-  const threat = highestThreatEnemy(enemies, caster, engine);
+  const threat = highestThreatEnemy(enemies, caster, engine, capabilities);
   const aggressiveThreat = targetsHit.some(
     (target) =>
       target.id === threat?.id &&
@@ -4331,7 +4390,7 @@ function scoreSuckerPunchDenial(
   if (!aggressiveThreat) {
     return 0;
   }
-  return weights.killPotential * (wouldKoUs(enemies, caster, engine) ? 0.8 : 0.4);
+  return weights.killPotential * (wouldKoUs(enemies, caster, engine, capabilities) ? 0.8 : 0.4);
 }
 
 /**
@@ -4369,6 +4428,7 @@ function scoreLockInCommitment(
   caster: PokemonInstance,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const confuses = move.lockIn?.confuseOnEnd === true;
   if (!confuses) {
@@ -4383,7 +4443,9 @@ function scoreLockInCommitment(
     return bonus - weights.statChanges * 0.3;
   }
   // Familles à auto-confusion : malus d'engagement, aggravé si un ennemi peut nous punir.
-  return wouldKoUs(enemies, caster, engine) ? -weights.statChanges * 2 : -weights.statChanges;
+  return wouldKoUs(enemies, caster, engine, capabilities)
+    ? -weights.statChanges * 2
+    : -weights.statChanges;
 }
 
 /**
@@ -4396,9 +4458,10 @@ function scorePhazing(
   caster: PokemonInstance,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   let score = 0;
-  const threat = highestThreatEnemy(enemies, caster, engine);
+  const threat = highestThreatEnemy(enemies, caster, engine, capabilities);
   for (const target of targetsHit) {
     let value = weights.positioning + positiveStatStageSum(target) * weights.statChanges;
     if (target.id === threat?.id) {
@@ -4796,11 +4859,12 @@ function scorePunishingShield(
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   if (currentPokemon.previousTurnMoveId === move.id) {
     return -1;
   }
-  const isInDanger = wouldKoUs(enemies, currentPokemon, engine);
+  const isInDanger = wouldKoUs(enemies, currentPokemon, engine, capabilities);
   const punishes = anyEnemyPhysicalStriker(punishable, currentPokemon, moveRegistry);
   return weights.statChanges * ((isInDanger ? 1 : 0.4) + (punishes ? 0.3 : 0));
 }
@@ -4812,6 +4876,7 @@ function scoreBide(
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const alreadyStored = currentPokemon.chargingMove?.stored?.damage ?? 0;
   if (alreadyStored > 0) {
@@ -4820,7 +4885,7 @@ function scoreBide(
   const isWorthWaiting =
     currentPokemon.currentHp > currentPokemon.maxHp / 2 &&
     anyEnemyCanStrike(enemies, currentPokemon, moveRegistry) &&
-    !wouldKoUs(enemies, currentPokemon, engine);
+    !wouldKoUs(enemies, currentPokemon, engine, capabilities);
   return isWorthWaiting ? weights.killPotential * BIDE_WAIT_SHARE : -1;
 }
 
@@ -4963,7 +5028,14 @@ function scoreMove(
    * sous-pondérerait la panique quand elle est justifiée.
    */
   if (profile.capabilities.riskAwareness && !isAtStandstill) {
-    score -= exposurePenalty(currentPokemon, destination, enemies, engine, weights);
+    score -= exposurePenalty(
+      currentPokemon,
+      destination,
+      enemies,
+      engine,
+      weights,
+      profile.capabilities,
+    );
   }
 
   return score;
@@ -4982,12 +5054,13 @@ function exposurePenalty(
   enemies: readonly PokemonInstance[],
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   // Hors de portée de tout : une menace qui ne peut pas nous atteindre depuis là n'en est pas une.
   const menaces = enemies.filter(
     (enemy) => manhattanDistance(enemy.position, destination) <= EXPOSURE_REACH,
   );
-  const pireDegat = worstBlowAgainst(menaces, pokemon, engine, "likely");
+  const pireDegat = worstBlowAgainst(menaces, pokemon, engine, capabilities, "likely");
   if (pireDegat <= 0) {
     return 0;
   }
@@ -5114,7 +5187,8 @@ function evaluateAttacksFromPosition(
         );
         if (outcome?.lethal) {
           // Asked for here only: it weighs every move of every foe, for each tile the mon may walk to.
-          const isThreat = highestThreatEnemy(enemies, pokemon, engine)?.id === enemy.id;
+          const isThreat =
+            highestThreatEnemy(enemies, pokemon, engine, capabilities)?.id === enemy.id;
           const ringOutScore = weights.killPotential * (isThreat ? 1.5 : 1);
           attackScore = Math.max(attackScore, ringOutScore * hitChance);
         }
