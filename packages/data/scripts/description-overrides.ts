@@ -1168,6 +1168,197 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
 
 /** Same contract, for moves: the official text tells of a mechanic the game does not have. */
 export const MOVE_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOverride>> = {
+  // Moves the recent games dropped: their official French and Spanish texts only say so (plan 340).
+  barrier: {
+    en: "Raises the user's Defense by 2.",
+    fr: "Monte la Défense du lanceur de 2 crans.",
+    es: "Sube 2 niveles la Defensa del usuario.",
+  },
+  flash: {
+    en: "Lowers the accuracy of nearby Pokémon by 1.",
+    fr: "Baisse d'un cran la Précision des Pokémon alentour.",
+    es: "Baja un nivel la Precisión de los Pokémon cercanos.",
+  },
+  "ice-ball": {
+    en: "Power doubles with each hit in a row.",
+    fr: "La puissance double à chaque coup réussi à la suite.",
+    es: "La potencia se duplica con cada golpe acertado seguido.",
+  },
+  "karate-chop": {
+    en: "High critical hit ratio.",
+    fr: "Taux de critique élevé.",
+    es: "Alta probabilidad de golpe crítico.",
+  },
+  magnitude: {
+    en: "Hits nearby Pokémon. Power varies.",
+    fr: "Frappe les Pokémon alentour avec une puissance tirée au hasard.",
+    es: "Golpea a los Pokémon cercanos con una potencia al azar.",
+  },
+  "mud-bomb": {
+    en: "30% chance to lower the target's accuracy by 1.",
+    fr: "30 % de chances de baisser la Précision de la cible d'un cran.",
+    es: "30 % de probabilidad de bajar un nivel la Precisión del objetivo.",
+  },
+  assist: {
+    en: "Uses a random move known by a team member.",
+    fr: "Utilise une capacité au hasard parmi celles des alliés.",
+    es: "Usa al azar un movimiento de sus aliados.",
+  },
+  bide: {
+    en: "Waits 2 turns; deals double the damage taken.",
+    fr: "Attend en encaissant les coups, puis rend le double des dégâts subis.",
+    es: "Espera mientras recibe golpes y luego devuelve el doble del daño recibido.",
+  },
+  camouflage: {
+    en: "Changes user's type by terrain (default Normal).",
+    fr: "Le lanceur prend un type qui dépend du terrain.",
+    es: "El usuario adopta un tipo que depende del terreno.",
+  },
+  captivate: {
+    en: "Lowers the foe(s) Sp. Atk by 2 if opposite gender.",
+    fr: "Baisse de 2 crans l'Attaque Spéciale des cibles du sexe opposé.",
+    es: "Baja 2 niveles el Ataque Especial de los objetivos del sexo opuesto.",
+  },
+  clamp: {
+    en: "Traps and damages the target for 4-5 turns.",
+    fr: "Piège la cible et la blesse à chaque tour.",
+    es: "Atrapa al objetivo y lo daña cada turno.",
+  },
+  "comet-punch": {
+    en: "Hits 2-5 times in one turn.",
+    fr: "Frappe de 2 à 5 fois.",
+    es: "Golpea de 2 a 5 veces.",
+  },
+  "dizzy-punch": {
+    en: "20% chance to confuse the target.",
+    fr: "20 % de chances de rendre la cible confuse.",
+    es: "20 % de probabilidad de confundir al objetivo.",
+  },
+  "double-slap": {
+    en: "Hits 2-5 times in one turn.",
+    fr: "Frappe de 2 à 5 fois.",
+    es: "Golpea de 2 a 5 veces.",
+  },
+  "feint-attack": {
+    en: "This move does not check accuracy.",
+    fr: "Touche toujours sa cible.",
+    es: "Nunca falla.",
+  },
+  "flame-burst": {
+    en: "Damages Pokemon next to the target as well.",
+    fr: "Blesse aussi les Pokémon autour de la cible.",
+    es: "También daña a los Pokémon que rodean al objetivo.",
+  },
+  foresight: {
+    en: "Fighting, Normal hit Ghost. Evasiveness ignored.",
+    fr: "Les capacités Normal et Combat touchent la cible même de type Spectre, et son Esquive augmentée est ignorée.",
+    es: "Los movimientos de tipo Normal y Lucha alcanzan al objetivo aunque sea de tipo Fantasma, y se ignora su Evasión aumentada.",
+  },
+  frustration: {
+    en: "Max 102 power at minimum Happiness.",
+    fr: "Un coup d'autant plus fort que le Pokémon n'aime pas son Dresseur. Puissance maximale : 102.",
+    es: "Un golpe más fuerte cuanto menos quiere el Pokémon a su Entrenador. Potencia máxima: 102.",
+  },
+  "heart-swap": {
+    en: "Swaps all stat changes with target.",
+    fr: "Échange tous les changements de stats avec la cible.",
+    es: "Intercambia todos los cambios de características con el objetivo.",
+  },
+  "mirror-move": {
+    en: "User uses the target's last used move against it.",
+    fr: "Utilise la dernière capacité de la cible.",
+    es: "Usa el último movimiento del objetivo.",
+  },
+  "mirror-shot": {
+    en: "30% chance to lower the target's accuracy by 1.",
+    fr: "30 % de chances de baisser la Précision de la cible d'un cran.",
+    es: "30 % de probabilidad de bajar un nivel la Precisión del objetivo.",
+  },
+  "natural-gift": {
+    en: "Power and type depends on the user's Berry.",
+    fr: "Le type et la puissance dépendent de la Baie tenue, qui est consommée.",
+    es: "El tipo y la potencia dependen de la baya que lleva, que se consume.",
+  },
+  "psycho-boost": {
+    en: "Lowers the user's Sp. Atk by 2.",
+    fr: "Baisse l'Attaque Spéciale du lanceur de 2 crans.",
+    es: "Baja 2 niveles el Ataque Especial del usuario.",
+  },
+  pursuit: {
+    en: "Doubles in power if it hits the target in the back.",
+    fr: "Puissance doublée si le coup touche la cible dans le dos.",
+    es: "La potencia se duplica si golpea al objetivo por la espalda.",
+  },
+  rage: {
+    en: "Raises the user's Attack by one stage when it is hit after using it.",
+    fr: "L'Attaque du lanceur monte d'un cran quand il est touché après l'avoir utilisée.",
+    es: "El Ataque del usuario sube un nivel cuando recibe un golpe tras usarlo.",
+  },
+  "razor-wind": {
+    en: "Charges, then hits foe(s) turn 2. High crit ratio.",
+    fr: "Se charge, puis frappe au tour suivant. Taux de critique élevé.",
+    es: "Se carga y golpea en el turno siguiente. Alta probabilidad de golpe crítico.",
+  },
+  return: {
+    en: "Max 102 power at maximum Happiness.",
+    fr: "Un coup d'autant plus fort que le Pokémon aime son Dresseur. Puissance maximale : 102.",
+    es: "Un golpe más fuerte cuanto más quiere el Pokémon a su Entrenador. Potencia máxima: 102.",
+  },
+  rototiller: {
+    en: "Raises Atk/Sp. Atk of grounded Grass types by 1.",
+    fr: "Monte d'un cran l'Attaque et l'Attaque Spéciale des Pokémon Plante au sol.",
+    es: "Sube un nivel el Ataque y el Ataque Especial de los Pokémon de tipo Planta que estén en el suelo.",
+  },
+  "signal-beam": {
+    en: "10% chance to confuse the target.",
+    fr: "10 % de chances de rendre la cible confuse.",
+    es: "10 % de probabilidad de confundir al objetivo.",
+  },
+  "silver-wind": {
+    en: "10% chance to raise all stats by 1 (not acc/eva).",
+    fr: "10 % de chances de monter d'un cran toutes les stats du lanceur, sauf la Précision et l'Esquive.",
+    es: "10 % de probabilidad de subir un nivel todas las características del usuario, salvo Precisión y Evasión.",
+  },
+  snatch: {
+    en: "User steals certain support moves to use itself.",
+    fr: "Vole la prochaine capacité de soutien d'un autre Pokémon pour en profiter.",
+    es: "Roba el próximo movimiento de apoyo de otro Pokémon para aprovecharlo.",
+  },
+  synchronoise: {
+    en: "Hits adjacent Pokemon sharing the user's type.",
+    fr: "Touche les Pokémon alentour qui partagent un type avec le lanceur.",
+    es: "Alcanza a los Pokémon cercanos que comparten algún tipo con el usuario.",
+  },
+  "tail-glow": {
+    en: "Raises the user's Sp. Atk by 3.",
+    fr: "Monte l'Attaque Spéciale du lanceur de 3 crans.",
+    es: "Sube 3 niveles el Ataque Especial del usuario.",
+  },
+  telekinesis: {
+    en: "For 3 turns, target floats but moves can't miss it.",
+    fr: "Fait flotter la cible : pendant 3 tours, elle ne peut plus esquiver.",
+    es: "Hace flotar al objetivo: durante 3 turnos no puede esquivar.",
+  },
+  twineedle: {
+    en: "Hits 2 times. Each hit has 20% chance to poison.",
+    fr: "Frappe 2 fois, avec 20 % de chances d'empoisonner à chaque coup.",
+    es: "Golpea 2 veces, con un 20 % de probabilidad de envenenar en cada golpe.",
+  },
+  "wake-up-slap": {
+    en: "Power doubles if target is asleep, and wakes it.",
+    fr: "Puissance doublée sur une cible endormie, qui se réveille.",
+    es: "La potencia se duplica si el objetivo está dormido, y lo despierta.",
+  },
+  "water-sport": {
+    en: "For 5 turns, Fire-type attacks have 1/3 power.",
+    fr: "Affaiblit les capacités de type Feu pendant 5 tours.",
+    es: "Debilita los movimientos de tipo Fuego durante 5 turnos.",
+  },
+  "wring-out": {
+    en: "More power the more HP the target has left.",
+    fr: "Plus la cible a de PV, plus le coup est puissant.",
+    es: "Cuantos más PS le quedan al objetivo, más potente es el golpe.",
+  },
   "rock-slide": {
     en: "Large boulders are hurled at the target, with a 20% chance to make it flinch.",
     fr: "Envoie de gros rochers sur la cible, avec 20 % de chances de l'apeurer.",
