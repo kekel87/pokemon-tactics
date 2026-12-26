@@ -60,7 +60,8 @@ export const HOENN_FR = {
     "Te voilà, {name} ! Ton Pokédex avance ? Le mien, oui. Voyons voir comment tes Pokémon ont grandi !",
   "hoenn.rival.site": "{name} ! Un petit combat, pour voir où tu en es ?",
   "hoenn.rival.won": "Waouh, quelle force ! Je comprends pourquoi mon père croit en toi.",
-  "hoenn.rival.lost": "J'ai gagné ! Soigne tes Pokémon, et on recommencera.",
+  "hoenn.rival.lost":
+    "J'ai gagné ! Continue de t'entraîner, {name} : la prochaine fois, ce sera peut-être toi.",
   "hoenn.lock.footprints":
     "Un homme dessine des traces de pas en travers du chemin : « Une découverte ! N'approche pas ! » Flora t'attend sur la Route 103.",
   "hoenn.lock.boat":
@@ -451,7 +452,7 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "There you are, {name}! How's your Pokédex coming along? Mine's going well. Let's see how your Pokémon have grown!",
   "hoenn.rival.site": "{name}! How about a battle, to see how you're doing?",
   "hoenn.rival.won": "Wow, you're strong! I see why my dad believes in you.",
-  "hoenn.rival.lost": "I won! Heal your Pokémon, and we'll do it again.",
+  "hoenn.rival.lost": "I won! Keep training, {name}: next time, it might be you.",
   "hoenn.lock.footprints":
     'A man is sketching footprints across the path: "A discovery! Don\'t come any closer!" May is waiting on Route 103.',
   "hoenn.lock.boat":
@@ -836,7 +837,7 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
     "¡Aquí estás, {name}! ¿Avanza tu Pokédex? La mía sí. ¡Veamos cuánto han crecido tus Pokémon!",
   "hoenn.rival.site": "¡{name}! ¿Un combate, para ver cómo vas?",
   "hoenn.rival.won": "¡Vaya, qué fuerte eres! Ya entiendo por qué mi padre cree en ti.",
-  "hoenn.rival.lost": "¡He ganado! Cura a tus Pokémon, y repetiremos.",
+  "hoenn.rival.lost": "¡He ganado! Sigue entrenando, {name}: la próxima vez quizá ganes tú.",
   "hoenn.lock.footprints":
     "Un hombre dibuja unas huellas en medio del camino: «¡Un descubrimiento! ¡No te acerques!» Aura te espera en la Ruta 103.",
   "hoenn.lock.boat":
