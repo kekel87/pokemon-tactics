@@ -37,9 +37,26 @@ l'essai aussi) ; les ennemis suivent, pour finir vers le niveau 100 avec la neuv
   moyenne des trois plus forts de l'équipe ajoute 20 % au gain (10 niveaux de retard : trois fois plus), sans faire
   gagner plus de 5 niveaux par combat ni dépasser l'équipe. Personne ne gagne moins qu'avant.
 - `essai-cout-bas-pouce-doux` : 15 % par niveau de retard.
+- `essai-cout-bas-prix` : le coup de pouce, ou le prix des jeux si cela aide plus. Sous le niveau de l'équipe, un niveau
+  redemande l'expérience des jeux, sans le surcoût ; arrivé à ce niveau, il paie comme les autres.
+- `essai-cout-bas-pouce-prix` : les deux ensemble. Mesuré le plus sûr (ci-dessous).
 
-Pour y jouer : `?aventure=1&equilibre=essai-cout-bas-pouce&sauvegarde=johto-apres-kanto-bas`, au début de Johto avec
-l'équipe de Kanto aux niveaux 37 à 41 et le nouveau starter au niveau 5.
+Pour y jouer, `?aventure=1&equilibre=<réglage>&sauvegarde=<partie>`, trois parties aux niveaux du robot, avec un nouveau
+starter en retard : `johto-apres-kanto-bas` (2e région), `unys-cinquieme-region-bas` (5e), `paldea-derniere-ligue-bas`
+(neuvième région, veille de la Ligue). Le bilan de combat dit à chaque retardataire « Rattrapage : expérience ×N » : N compte
+ce qu'il a vraiment reçu, donc rien ne s'affiche quand le gain normal suffisait.
+
+Mesure du 2026-12-26 : 18 parties de neuf régions par réglage (6 ordres de régions, 3 starters), nouveau starter niveau 5
+à chaque région. L'équipe finit aux mêmes niveaux partout : 40, 55, 66, 76, 83, 89, 94, 98 et 100.
+
+| Rejoint l'équipe (3 niveaux ou moins), sur 18 | 2e | 3e | 4e | 5e | 6e | 7e | 8e | 9e |
+|---|---|---|---|---|---|---|---|---|
+| `essai-cout-bas` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `essai-cout-bas-pouce` | 18 | 18 | 16 | 9 | 6 | 0 | 0 | 2 |
+| `essai-cout-bas-prix` | 18 | 18 | 18 | 18 | 18 | 18 | 15 | 13 |
+| `essai-cout-bas-pouce-prix` | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 |
+
+Une partie d'`essai-cout-bas` s'arrête en 8e région : 12 défaites contre Popi. Les trois autres réglages finissent leurs 18.
 
 Les autres réglages en pente servent de comparaison : ils réduisent l'expérience gagnée. Ils étalent la montée jusqu'au niveau 100 sur neuf régions. La
 première région ne change pas ; ensuite chaque région tient dans une bande de niveaux, et l'expérience reçue est divisée :
@@ -71,6 +88,7 @@ Les règles qui vivaient dans un écran en sont sorties, sans rien changer au je
 - **Soins** : au Centre le plus proche dès qu'un Pokémon est K.O. ou que l'équipe passe sous les deux tiers des PV,
   y compris entre deux combats d'une Arène ou de la Ligue. Il rentre par un chemin sans dresseur ni rival s'il y en a un.
 - **Achats** : 8 balls tant que l'équipe n'est pas complète, 8 soins, puis l'objet d'évolution utile.
+- **Dresseurs qu'on défie** (Paldea) : ceux qui valent son équipe ; tous, quand un réglage à coût croissant les relève.
 - **Capacités** : il garde les plus puissantes, avec la précision et le bonus de type.
 - **Défaite** : il s'entraîne contre des sauvages jusqu'à gagner 2 niveaux (moyenne des 3 plus forts), puis retente ;
   s'il dépassait déjà l'adversaire de 20 niveaux, il retente aussitôt.
