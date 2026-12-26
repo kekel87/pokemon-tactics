@@ -289,6 +289,7 @@ const es: Translations = {
   "battle.rewardLevel": "Nv. {level}",
   "battle.rewardLevelUp": "Nv. {from} → {to}",
   "battle.rewardLearned": "¡Aprendió {move}!",
+  "battle.rewardCatchUp": "Recupera terreno: experiencia ×{factor}",
   "battle.rewardWantsToLearn": "Quiere aprender {move}…",
   "battle.fall": "Caída",
   "battle.cured": "¡Curado!",

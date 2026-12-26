@@ -290,6 +290,7 @@ const fr: Translations = {
   "battle.rewardLevel": "N. {level}",
   "battle.rewardLevelUp": "N. {from} → {to}",
   "battle.rewardLearned": "Apprend {move} !",
+  "battle.rewardCatchUp": "Rattrapage : expérience ×{factor}",
   "battle.rewardWantsToLearn": "Veut apprendre {move}…",
   "battle.fall": "Chute",
   "battle.cured": "Soigné !",

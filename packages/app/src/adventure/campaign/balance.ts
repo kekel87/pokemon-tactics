@@ -40,6 +40,11 @@ export interface CatchUp {
   readonly bonusPerLevel: number;
   /** Le coup de pouce ne fait pas gagner plus de niveaux que cela en un combat. */
   readonly levelsPerBattle: number;
+  /**
+   * Sous le niveau de l'équipe, un niveau redemande l'expérience des jeux (`requirementFactor` ne compte
+   * plus) : `either`, quand cela aide plus que le gain en plus ; `both`, avec lui.
+   */
+  readonly gamePrice?: "either" | "both";
 }
 
 export interface Climb {
@@ -138,6 +143,20 @@ export const BALANCES = {
     experience: "flat",
     climb: LOW_CLIMB,
     catchUp: { bonusPerLevel: 0.15, levelsPerBattle: 5 },
+  },
+  "essai-cout-bas-prix": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "flat",
+    climb: LOW_CLIMB,
+    catchUp: { bonusPerLevel: 0.2, levelsPerBattle: 5, gamePrice: "either" },
+  },
+  "essai-cout-bas-pouce-prix": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "flat",
+    climb: LOW_CLIMB,
+    catchUp: { bonusPerLevel: 0.2, levelsPerBattle: 5, gamePrice: "both" },
   },
 } as const satisfies Record<string, Balance>;
 
@@ -328,15 +347,32 @@ export function experienceCatchingUp(
   if (catchUp === undefined || badgesElsewhere(save) === 0 || level >= reference) {
     return normal;
   }
-  const factor = 1 + catchUp.bonusPerLevel * (reference - level);
+  const helped = gained * (1 + catchUp.bonusPerLevel * (reference - level));
   const highest = Math.min(level + catchUp.levelsPerBattle, Math.floor(reference));
-  return Math.max(
-    normal,
-    Math.min(
-      experienceForLevel(rate, highest),
-      experienceAfter(save, rate, experience, gained * factor),
-    ),
-  );
+  const reached =
+    catchUp.gamePrice === "both"
+      ? Math.round(experience + helped)
+      : Math.max(
+          experienceAfter(save, rate, experience, helped),
+          catchUp.gamePrice === "either" ? experience + gained : 0,
+        );
+  return Math.max(normal, Math.min(experienceForLevel(rate, highest), reached));
+}
+
+/** Combien de fois son gain un Pokémon aidé a vraiment reçu : ce qu'il aurait fallu gagner sans aide pour monter autant. */
+export function catchUpFactor(
+  save: AdventureSave,
+  rate: GrowthRate,
+  { before, after, gained }: { before: number; after: number; gained: number },
+): number {
+  let worth = 0;
+  for (let level = levelForExperience(rate, before), from = before; from < after; level++) {
+    const next = level < MAX_LEVEL ? experienceForLevel(rate, level + 1) : after;
+    const to = Math.min(after, next);
+    worth += (to - from) * requirementFactor(save, level);
+    from = to;
+  }
+  return gained > 0 ? worth / gained : 1;
 }
 
 /** Le niveau d'un ennemi que le jeu place à `level`. */

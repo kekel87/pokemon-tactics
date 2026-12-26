@@ -291,6 +291,7 @@ export interface Translations {
   "battle.rewardLevel": string;
   "battle.rewardLevelUp": string;
   "battle.rewardLearned": string;
+  "battle.rewardCatchUp": string;
   "battle.rewardWantsToLearn": string;
   "battle.fall": string;
   "battle.cured": string;
