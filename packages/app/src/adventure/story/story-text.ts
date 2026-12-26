@@ -757,9 +757,9 @@ const ES: Record<StoryKey, string> = {
   "region.choose": "¿En qué región empieza tu aventura?",
   "menu.travel": "Partir hacia {region}",
   "travel.first":
-    "¿Partir hacia {region}? Tus Pokémon, tu bolsa, tu dinero y tus medallas te acompañan, y allí te espera un nuevo inicial. Sin las medallas de allí, tus Pokémon de nivel alto no siempre obedecerán. Podrás volver.",
+    "¿Partir hacia {region}? Tus Pokémon, tu mochila, tu dinero y tus medallas te acompañan, y allí te espera un nuevo inicial. Sin las medallas de allí, tus Pokémon de nivel alto no siempre obedecerán. Podrás volver.",
   "travel.firstObedient":
-    "¿Partir hacia {region}? Tus Pokémon, tu bolsa, tu dinero y tus medallas te acompañan, y allí te espera un nuevo inicial. Podrás volver.",
+    "¿Partir hacia {region}? Tus Pokémon, tu mochila, tu dinero y tus medallas te acompañan, y allí te espera un nuevo inicial. Podrás volver.",
   "travel.back": "¿Partir hacia {region}? Retomarás tu aventura donde la dejaste.",
   "travel.go": "Partir",
   "travel.stay": "Quedarse",
