@@ -585,7 +585,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       entryHazards.set(pendingEntryHazards);
       auraRings = createAuraRings(scene, heightAt, width, height);
       auraRings.set(pendingAuraRings);
-      moveEffects = createMoveEffects(scene, surfaceHeightAt, width, height);
+      moveEffects = createMoveEffects(scene, surfaceHeightAt, heightAt, width, height);
       for (const entry of billboards) {
         positionOnTile(entry);
       }

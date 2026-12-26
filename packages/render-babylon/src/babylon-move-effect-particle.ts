@@ -27,8 +27,10 @@ export interface Particle {
   scale: number;
   /** Its size at the end of its life, when it grows or shrinks on the way; null keeps `scale`. */
   scaleTo: number | null;
-  /** Height over width: 0.5 lays a ring flat on the ground, as seen in perspective. */
+  /** Height over width. */
   squash: number;
+  /** Lying on the terrain, following its heights, instead of facing the camera. */
+  laid: boolean;
   /** Screen rotation, radians, counter-clockwise (a Dir1 strip pointing along its blow). */
   angle: number;
   frameMs: number;
@@ -86,6 +88,7 @@ export function particle(
     scale: 1,
     scaleTo: null,
     squash: 1,
+    laid: false,
     angle: 0,
     frameMs: BABYLON_MOVE_EFFECT_FRAME_MS,
     loop: null,

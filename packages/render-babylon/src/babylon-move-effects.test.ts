@@ -15,7 +15,13 @@ describe("createMoveEffects", () => {
   });
 
   it("rend la main tout de suite quand il n'y a rien à dessiner", async () => {
-    const effects = createMoveEffects(scene, () => 0, 9, 9);
+    const effects = createMoveEffects(
+      scene,
+      () => 0,
+      () => 0,
+      9,
+      9,
+    );
     // Séisme sans aucune case autour du lanceur : l'onde a une arrivée, mais aucune particule.
     const { impact, done } = effects.play(
       { x: 4, y: 4 },

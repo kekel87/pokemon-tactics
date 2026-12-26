@@ -384,9 +384,8 @@ export const BABYLON_MOVE_EFFECT_GATHER_COUNT = 8;
 export const BABYLON_MOVE_EFFECT_GATHER_EVERY_MS = 33;
 export const BABYLON_MOVE_EFFECT_GATHER_TRAVEL_MS = 267;
 export const BABYLON_MOVE_EFFECT_GATHER_RADIUS = 1;
-/** Rings laid on the ground: lift above the tile top, and their flattening in perspective. */
+/** Pictures at ground level: lift above the tile top. */
 export const BABYLON_MOVE_EFFECT_GROUND_LIFT = 0.05;
-export const BABYLON_MOVE_EFFECT_GROUND_SQUASH = 0.5;
 /** A song's notes: how many, and how long each takes to drift to its tile. */
 export const BABYLON_MOVE_EFFECT_SONG_NOTES = 6;
 export const BABYLON_MOVE_EFFECT_SONG_TRAVEL_MS = 600;
