@@ -101,7 +101,7 @@ const fr: Translations = {
   "placement.adventure.instruction": "Place tes Pokémon",
   "placement.auto": "Auto",
   "placement.waiting.title": "En attente des autres joueurs",
-  "placement.waiting.placing": "place ses Pokémon",
+  "placement.waiting.placing": "se place",
   "placement.waiting.ready": "Prêt",
   "placement.waiting.lost": "a quitté",
   "placement.waiting.aborted": "Un joueur a quitté — la partie ne peut pas commencer.",
