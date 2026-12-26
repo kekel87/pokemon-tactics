@@ -60,11 +60,11 @@ export const SINNOH_FR = {
   "sinnoh.visit.roark": "Parler au jeune mineur",
   "sinnoh.roark.mine":
     "Attention, je casse un rocher ! Voilà : avec Éclate-Roc, un Pokémon ouvre les passages bouchés. Tu me cherchais ? Je suis Pierrick, le champion de Charbourg.",
-  "sinnoh.roark.back": "Je remonte à l'Arène. Viens me défier quand tu te sens prêt !",
+  "sinnoh.roark.back": "Je remonte à l'Arène. Viens me défier dès que tu le veux !",
   "leader.roark.intro":
     "Bienvenue à l'Arène de Charbourg ! Je suis Pierrick, un champion parmi d'autres. Montre-moi ta force, et le cran de tes Pokémon !",
   "leader.roark.won":
-    "Quoi ? Mes Pokémon ont perdu ? C'est gênant, devant un dresseur sans badge… mais tu étais plus fort. Prends le Badge Charbon !\nAvec lui et Éclate-Roc, tu passeras le Chemin Rocheux, après Féli-Cité.",
+    "Quoi ? Mes Pokémon ont perdu ? C'est gênant, devant quelqu'un sans badge… mais ta force l'emporte. Prends le Badge Charbon !\nAvec lui et Éclate-Roc, tu passeras le Chemin Rocheux, après Féli-Cité.",
   "sinnoh.site.jubilifeGalactic": "Aider le Prof. Sorbier",
   "sinnoh.lock.jubilifeGalactic":
     "Le Prof. Sorbier discute avec deux drôles de types en combinaison. L'Arène de Charbourg d'abord.",
@@ -93,7 +93,7 @@ export const SINNOH_FR = {
   "leader.gardenia.intro":
     "Tu m'as trouvée ! Je suis Flo, la championne de Vestigion, et je connais les Pokémon Plante sur le bout des doigts. On y va ?",
   "leader.gardenia.won":
-    "Waouh ! Tu es vraiment doué ! Ça a dû être dur d'élever tes Pokémon aussi bien. Prends le Badge Forêt : tu l'as mérité !",
+    "Waouh ! Tu as vraiment du talent ! Ça a dû être dur d'élever tes Pokémon aussi bien. Prends le Badge Forêt : tu l'as mérité !",
   "sinnoh.site.eternaBuilding": "Centre Galaxie de Vestigion",
   "sinnoh.lock.eternaBuilding":
     "Un arbuste épineux barre l'entrée de l'immeuble. Avec la CS Coupe et le Badge Forêt, on pourrait passer.",
@@ -146,7 +146,7 @@ export const SINNOH_FR = {
   "leader.wake.won":
     "Ha, ha, ha ! Quel combat ! Prends le Badge Palustre : avec lui, la CS Surf te servira hors des combats.\nUn grand bruit au Grand Marais : la Team Galaxie y a fait sauter une bombe ! Le sbire s'enfuit vers la Route 213.",
   "sinnoh.rival.pastoria":
-    "{name} ! T'as vu ce type de la Team Galaxie détaler ? Avant de lui courir après, montre-moi que tu es prêt !",
+    "{name} ! T'as vu ce type de la Team Galaxie détaler ? Avant de lui courir après, montre-moi ce que tu vaux !",
   "sinnoh.site.valorLakefront": "Rattraper le sbire",
   "sinnoh.reward.valorLakefront":
     "Le sbire n'en peut plus et file rejoindre son chef. Cynthia, qui étudiait les légendes du lac, te donne une Potion Secrète : « Elle soignera les Psykokwak de la Route 210. Porte aussi ce Vieux Grigri à ma grand-mère, à Célestia. »",
@@ -185,10 +185,10 @@ export const SINNOH_FR = {
   "leader.candice.intro":
     "Tu veux défier Gladys ? Avec plaisir, j'attendais quelqu'un de costaud ! Moi, je suis forte parce que je sais me concentrer : Pokémon, mode, amour… tout est là !",
   "leader.candice.won":
-    "Waouh, tu es génial ! Tu as gagné mon respect, et le Badge Glaçon !\nAvec lui et la CS Escalade, tu peux grimper jusqu'au Lac Savoir.",
+    "Waouh, c'était génial ! Tu as gagné mon respect, et le Badge Glaçon !\nAvec lui et la CS Escalade, tu peux grimper jusqu'au Lac Savoir.",
   "sinnoh.visit.lakeAcuity": "Rejoindre René",
   "sinnoh.jupiter.acuity":
-    "Tiens, encore un ! Ton ami croyait sauver le Pokémon du lac, le pauvre. Il fait trop froid ici : je rentre au QG, à Voilaroc.",
+    "Tiens, encore de la visite ! Ton ami croyait sauver le Pokémon du lac, le pauvre. Il fait trop froid ici : je rentre au QG, à Voilaroc.",
   "sinnoh.barry.acuity":
     "… Eh ouais, je n'ai rien pu faire. Ils ont aussi pris Créhelf. Je vais devenir plus fort, tu verras ! Toi, fonce à Voilaroc.",
   "sinnoh.site.galacticHq": "Centre Galaxie de Voilaroc",
@@ -205,7 +205,7 @@ export const SINNOH_FR = {
     "La route de Rivamar est coupée : la ville est en panne de courant. Reviens plus tard.",
   "sinnoh.visit.volkner": "Phare Panorama",
   "sinnoh.volkner.lighthouse":
-    "… Alors c'est toi, le nouveau challenger ? Mes combats ne me font plus rien. Si tu me déçois, je pars défier la Ligue. Mais le plus fort des champions de Sinnoh va tout donner !",
+    "… Alors c'est toi qui viens me défier ? Mes combats ne me font plus rien. Si tu me déçois, je pars défier la Ligue. Mais le plus fort des champions de Sinnoh va tout donner !",
   "sinnoh.volkner.gone":
     "Tanguy rentre à son Arène. Son ami Adrien, du Conseil 4, te glisse : « Offre-lui un combat brûlant ! »",
   "sinnoh.lock.gymVolkner": "L'Arène est vide. Tanguy contemple la mer depuis le phare.",
@@ -224,9 +224,9 @@ export const SINNOH_FR = {
   "leader.aaron.won":
     "J'ai perdu avec les plus beaux des Insectes… C'est moi qui n'étais pas à la hauteur. Allez, à l'entraînement ! Continue, on t'attend.",
   "leader.bertha.intro":
-    "Tiens, tiens ! Quel adorable dresseur, et du cran, avec ça ! Je suis Terry, j'ai un faible pour les Pokémon Sol. Montre donc à une vieille dame ce que tu as appris.",
+    "Tiens, tiens ! Mais que tu es adorable, et du cran, avec ça ! Je suis Terry, j'ai un faible pour les Pokémon Sol. Montre donc à une vieille dame ce que tu as appris.",
   "leader.bertha.won":
-    "Tu es quelqu'un, mon petit ! Tes Pokémon et toi ne faites qu'un, voilà ta force. Tu iras aussi loin que tu voudras.",
+    "Tu es vraiment quelqu'un ! Tes Pokémon et toi ne faites qu'un, voilà ta force. Tu iras aussi loin que tu voudras.",
   "leader.flint.intro":
     "Yo ! Je comptais les jours ! Tanguy m'a raconté Rivamar : tu as rallumé la flamme. Moi, c'est Adrien, et mon type, c'est le Feu. Fais voir comme tu brûles !",
   "leader.flint.won": "… Ouf. Brûlé jusqu'à la dernière braise !",
@@ -252,7 +252,7 @@ export const SINNOH_FR = {
   "sinnoh.reward.starkMountain":
     "Mars et Jupiter rendent leur uniforme, et le vieux Pluton est arrêté. La Pierre Magma est remise à sa place, mais trop tard : au fond du volcan, Heatran s'est réveillé !",
   "sinnoh.rival.survivalArea":
-    "Hé, {name} ! Tu n'es pas le seul à devenir plus fort. Je vais te le prouver, on y va !",
+    "Hé, {name} ! Moi aussi, je deviens plus fort. Je vais te le prouver, on y va !",
   "sinnoh.lock.lake":
     "René t'attrape par le bras : « Pas par là ! Le Lac Vérité d'abord, tu as promis ! »",
   "sinnoh.lock.pokedex": "Aurore te fait signe : « Le professeur t'attend au labo ! »",
@@ -688,11 +688,11 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.visit.roark": "Hablar con el joven minero",
   "sinnoh.roark.mine":
     "¡Cuidado, voy a romper una roca! Listo: con Golpe Roca, un Pokémon abre los pasos bloqueados. ¿Me buscabas? Soy Roco, el líder de Ciudad Pirita.",
-  "sinnoh.roark.back": "Vuelvo al Gimnasio. ¡Ven a desafiarme cuando te sientas listo!",
+  "sinnoh.roark.back": "Vuelvo al Gimnasio. ¡Ven a desafiarme cuando quieras!",
   "leader.roark.intro":
-    "¡Bienvenido al Gimnasio de Ciudad Pirita! Soy Roco, un líder entre otros. ¡Muéstrame tu fuerza y el temple de tus Pokémon!",
+    "¡Te doy la bienvenida al Gimnasio de Ciudad Pirita! Soy Roco, un líder entre otros. ¡Muéstrame tu fuerza y el temple de tus Pokémon!",
   "leader.roark.won":
-    "¿Qué? ¿Mis Pokémon han perdido? Qué vergüenza, ante un entrenador sin medallas… pero has sido más fuerte. ¡Toma la Medalla Lignito!\nCon ella y Golpe Roca, podrás cruzar la Senda Desolada, pasada Ciudad Jubileo.",
+    "¿Qué? ¿Mis Pokémon han perdido? Qué vergüenza, ante alguien sin medallas… pero has sido más fuerte. ¡Toma la Medalla Lignito!\nCon ella y Golpe Roca, podrás cruzar la Senda Desolada, pasada Ciudad Jubileo.",
   "sinnoh.site.jubilifeGalactic": "Ayudar al Prof. Serbal",
   "sinnoh.lock.jubilifeGalactic":
     "El Prof. Serbal habla con dos tipos raros con mono espacial. Primero, el Gimnasio de Ciudad Pirita.",
@@ -768,7 +768,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.site.restaurant": "Restaurante Cinco Tenedores",
   "sinnoh.reward.restaurant": "Los clientes dejan los cubiertos y te aplauden. ¡Menuda cena!",
   "leader.wake.intro":
-    "¡Bienvenido! ¡Tienes delante al líder de Ciudad Pradera, Mananti, el enmascarado! Mis Pokémon se curtieron en aguas bravas: ¡te arrastrarán al fondo! ¡Vamos allá!",
+    "¡Hola! ¡Tienes delante al líder de Ciudad Pradera, Mananti, el enmascarado! Mis Pokémon se curtieron en aguas bravas: ¡te arrastrarán al fondo! ¡Vamos allá!",
   "leader.wake.won":
     "¡Ja, ja, ja! ¡Qué combate! Toma la Medalla Ciénaga: con ella podrás usar la MO Surf fuera de los combates.\nUn estruendo en el Gran Pantano: ¡el Equipo Galaxia ha hecho estallar una bomba! El recluta huye hacia la Ruta 213.",
   "sinnoh.rival.pastoria":
@@ -814,7 +814,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
     "¡Hala, eres genial! ¡Te has ganado mi respeto y la Medalla Carámbano!\nCon ella y la MO Treparrocas podrás subir hasta el Lago Agudeza.",
   "sinnoh.visit.lakeAcuity": "Reunirse con Israel",
   "sinnoh.jupiter.acuity":
-    "¡Vaya, otro más! Tu amigo creía que podía salvar al Pokémon del lago, pobrecillo. Aquí hace demasiado frío: me vuelvo a la base, en Rocavelo.",
+    "¡Vaya, más visitas! Tu amigo creía que podía salvar al Pokémon del lago, pobrecillo. Aquí hace demasiado frío: me vuelvo a la base, en Rocavelo.",
   "sinnoh.barry.acuity":
     "… Pues sí, no he podido hacer nada. También se han llevado a Uxie. ¡Me haré más fuerte, ya verás! Tú corre a Rocavelo.",
   "sinnoh.site.galacticHq": "Edificio Galaxia de Ciudad Rocavelo",
@@ -831,7 +831,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
     "El camino a Ciudad Marina está cortado: la ciudad se ha quedado sin luz. Vuelve más tarde.",
   "sinnoh.visit.volkner": "Faro Visión",
   "sinnoh.volkner.lighthouse":
-    "… ¿Así que eres mi nuevo rival? Los combates ya no me emocionan. Si me decepcionas, me iré a desafiar a la Liga. ¡Pero el líder más fuerte de Sinnoh lo dará todo!",
+    "… ¿Así que vienes a desafiarme? Los combates ya no me emocionan. Si me decepcionas, me iré a desafiar a la Liga. ¡Pero el líder más fuerte de Sinnoh lo dará todo!",
   "sinnoh.volkner.gone":
     "Lectro vuelve a su Gimnasio. Su amigo Fausto, del Alto Mando, te dice: «¡Dale un combate que eche chispas!».",
   "sinnoh.lock.gymVolkner": "El Gimnasio está vacío. Lectro contempla el mar desde el faro.",
@@ -846,13 +846,13 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.lock.badges":
     "El guardia cuenta tus Medallas de Sinnoh: hacen falta ocho para desafiar a la Liga.",
   "leader.aaron.intro":
-    "¡Bienvenido a la Liga Pokémon! Soy Alecrán, del Alto Mando. Adoro los Pokémon de tipo Bicho: ¡son temibles, y muy bellos!",
+    "¡Te doy la bienvenida a la Liga Pokémon! Soy Alecrán, del Alto Mando. Adoro los Pokémon de tipo Bicho: ¡son temibles, y muy bellos!",
   "leader.aaron.won":
     "He perdido con los Bicho más bellos… Soy yo quien no ha estado a la altura. ¡A entrenar! Sigue, te están esperando.",
   "leader.bertha.intro":
-    "¡Vaya, vaya! ¡Qué entrenador tan adorable, y con agallas! Soy Gaia, y tengo debilidad por los Pokémon de tipo Tierra. Enséñale a esta anciana lo que has aprendido.",
+    "¡Vaya, vaya! ¡Qué encanto, y con agallas! Soy Gaia, y tengo debilidad por los Pokémon de tipo Tierra. Enséñale a esta anciana lo que has aprendido.",
   "leader.bertha.won":
-    "¡Eres todo un personaje, jovencito! Tus Pokémon y tú sois uno, esa es tu fuerza. Llegarás tan lejos como quieras.",
+    "¡Eres todo un personaje! Tus Pokémon y tú sois uno, esa es tu fuerza. Llegarás tan lejos como quieras.",
   "leader.flint.intro":
     "¡Eh! ¡Contaba los días! Lectro me contó lo de Marina: has reavivado su llama. Yo soy Fausto, y lo mío es el Fuego. ¡Enséñame cómo ardes!",
   "leader.flint.won": "… Uf. ¡Quemado hasta las cenizas!",
@@ -863,7 +863,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "leader.cynthia.intro":
     "¡Aquí estás! Gracias por lo del Monte Corona, y por lo del Mundo Distorsión. Tus Pokémon y tú habéis superado cada prueba, y lo noto. Basta de charla: ¡yo, Cintia, la campeona, acepto tu desafío!",
   "leader.cynthia.won":
-    "¡Qué combate tan excepcional! Tienes pasión y sangre fría. Juntos lo superaréis todo. Eres el nuevo campeón: ¡ven conmigo!",
+    "¡Qué combate tan excepcional! Tienes pasión y sangre fría. Juntos lo superaréis todo. El título de la Liga es tuyo: ¡ven conmigo!",
   "sinnoh.site.victoryRoadDepths": "Fondo de la Calle Victoria",
   "sinnoh.lock.victoryRoadDepths": "Un entrenador cierra el paso: «Por aquí solo pasa un campeón».",
   "sinnoh.reward.victoryRoadDepths":
@@ -872,12 +872,12 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.lock.boat":
     "El marinero espera en el puerto: «¿Mi barco a la Zona Combate? ¡Solo para un campeón!».",
   "sinnoh.rival.fightArea":
-    "¡{name}! ¡Cuánto has tardado, te pongo cien millones de multa! Bah, olvídalo. ¡A un campeón hay que combatirlo!",
+    "¡{name}! ¡Cuánto has tardado, te pongo cien millones de multa! Bah, olvídalo. ¡Quien gana la Liga merece un combate!",
   "sinnoh.site.starkMountain": "Seguir al Equipo Galaxia",
   "sinnoh.reward.starkMountain":
     "Venus y Ceres dejan el equipo, y el viejo Plutón es detenido. La Piedra Magma vuelve a su sitio, pero demasiado tarde: ¡en el fondo del volcán, Heatran ha despertado!",
   "sinnoh.rival.survivalArea":
-    "¡Eh, {name}! No eres el único que se hace más fuerte. Te lo voy a demostrar, ¡vamos!",
+    "¡Eh, {name}! Yo también me hago más fuerte. Te lo voy a demostrar, ¡vamos!",
   "sinnoh.lock.lake":
     "Israel te agarra del brazo: «¡Por ahí no! Primero el Lago Veraz, ¡lo has prometido!».",
   "sinnoh.lock.pokedex": "Maya te hace señas: «¡El profesor te espera en el laboratorio!».",
