@@ -1133,6 +1133,12 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     fr: "Le porteur gagne ses CT deux fois moins vite.",
     es: "El portador gana CT a la mitad de velocidad.",
   },
+  // The official text tells of the entry hazards, which these boots do not stop here.
+  "heavy-duty-boots": {
+    en: "The holder is unaffected by harmful ground.",
+    fr: "Le porteur ne craint pas les terrains dangereux.",
+    es: "Al portador no le afectan los terrenos peligrosos.",
+  },
   // PokeAPI has no English text for these, and nothing for the last one.
   "blunder-policy": {
     en: "When the holder's move misses, its Speed rises by 2 stages, then the item is consumed.",

@@ -10307,14 +10307,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": "Le porteur ne subit plus les effets des pièges ou autres entraves posés sur le terrain.",
-      "es": "Anula los efectos de aquello que se coloca a los pies del Pokémon para obstaculizarlo, como las trampas."
+      "en": "The holder is unaffected by harmful ground.",
+      "fr": "Le porteur ne craint pas les terrains dangereux.",
+      "es": "Al portador no le afectan los terrenos peligrosos."
     },
     "longDescription": {
-      "en": null,
-      "fr": "Le porteur ne subit plus les effets des pièges ou autres entraves posés sur le terrain.",
-      "es": "Anula los efectos de aquello que se coloca a los pies del Pokémon para obstaculizarlo, como las trampas."
+      "en": "The holder is unaffected by harmful ground.",
+      "fr": "Le porteur ne craint pas les terrains dangereux.",
+      "es": "Al portador no le afectan los terrenos peligrosos."
     },
     "flingPower": 80,
     "flingEffect": null,
