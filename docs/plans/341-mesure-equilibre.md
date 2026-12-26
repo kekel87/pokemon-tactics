@@ -16,6 +16,7 @@ résultats vivent hors du dépôt (ils périment à chaque changement de donnée
 |---|---|---|
 | `roster` | les sets du jeu, chaque espèce une fois par tour | force de chaque Pokémon |
 | `varied` | pareil, avec un talent, un objet ou une capacité légale changé au hasard sur chaque Pokémon | talents, objets et capacités à Pokémon égal |
+| `status` | les sets du jeu, un Pokémon au moins par équipe connaît une capacité de statut | duel de deux IA (plan 342) |
 | `trials` | les mêmes équipes avec et sans un changement écrit dans un fichier | vérifier un cas précis (Méga-Gemme, capacité de statut imposée) |
 
 ## Commande
