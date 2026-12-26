@@ -3,20 +3,26 @@ import { StatusType } from "../../enums/status-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { BattleState } from "../../types/battle-state";
 import type { AbilityHandlerRegistry } from "../ability-handler-registry";
+import { boostDrainedHp } from "../drained-hp";
 import { isHealBlocked } from "../heal-block-system";
+import type { HeldItemHandlerRegistry } from "../held-item-handler-registry";
 import type { PhaseHandler, PhaseResult } from "../turn-pipeline";
 
 const SEED_DRAIN_FRACTION = 1 / 8;
 
-export function createSeededTickHandler(abilityRegistry?: AbilityHandlerRegistry): PhaseHandler {
+export function createSeededTickHandler(
+  abilityRegistry?: AbilityHandlerRegistry,
+  itemRegistry?: HeldItemHandlerRegistry,
+): PhaseHandler {
   return (pokemonId: string, state: BattleState) =>
-    seededTickHandler(pokemonId, state, abilityRegistry);
+    seededTickHandler(pokemonId, state, abilityRegistry, itemRegistry);
 }
 
 export function seededTickHandler(
   pokemonId: string,
   state: BattleState,
   abilityRegistry?: AbilityHandlerRegistry,
+  itemRegistry?: HeldItemHandlerRegistry,
 ): PhaseResult {
   const pokemon = state.pokemon.get(pokemonId);
   const events: BattleEvent[] = [];
@@ -82,7 +88,10 @@ export function seededTickHandler(
         events.push({ type: BattleEventType.PokemonKo, pokemonId: source.id, countdownStart: 0 });
       }
     } else if (source && source.currentHp > 0 && !isHealBlocked(source)) {
-      const healAmount = Math.min(drainAmount, source.maxHp - source.currentHp);
+      const healAmount = Math.min(
+        boostDrainedHp(state, source, itemRegistry, drainAmount),
+        source.maxHp - source.currentHp,
+      );
       if (healAmount > 0) {
         source.currentHp += healAmount;
         events.push({

@@ -131,7 +131,9 @@ export interface HeldItemHandler {
   onAccuracyModify?: (context: ItemAccuracyContext) => number;
   onEvasionModify?: (context: ItemAccuracyContext) => number;
   onFlinchChance?: (context: ItemAccuracyContext) => number;
-  /** Multiplier applied to HP recovered by the holder's draining moves (Big Root). */
+  /** When true, entry hazards do nothing to the holder, who still soaks up Pics Toxik (Grosses Bottes). */
+  ignoresEntryHazards?: boolean;
+  /** Multiplier on what the holder drains or roots up: see `boostDrainedHp` (Big Root). */
   onDrainHealModify?: () => number;
   /** When true, a spent item is gone for good: nothing to recycle nor to pick up (Ballon). */
   leavesNothing?: boolean;
