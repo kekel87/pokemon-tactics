@@ -43,6 +43,8 @@ export const DynamicPowerKind = {
   EchoCrescendo: "echo_crescendo",
   /** ×2 if the team's previous action used this same move (round). */
   TeamPreviousMoveDouble: "team_previous_move_double",
+  /** `maxPower` if the team's previous action was one of `partnerMoveIds` (the pledges). */
+  AfterTeamPartnerMove: "after_team_partner_move",
   /** 30 × 2^(streak-1), capped at 480 — rolls harder each consecutive cast (rollout). */
   RolloutStreak: "rollout_streak",
   /** move.power × 2 per success in a row before this one, capped at `maxPower` (fury-cutter). */

@@ -985,6 +985,8 @@ const es: Translations = {
   "moveTooltip.tag.typeFromDrive": "🔌 Adopta el tipo de la ROM equipada",
   "moveTooltip.tag.typeFromBerry": "🍓 Tipo y potencia según la Baya equipada, que se gasta",
   "moveTooltip.tag.afterTwinMove": "✖️ Daño doble justo después de {move}",
+  "moveTooltip.tag.afterTeamPartnerMove":
+    "⚡ Potencia {power} si la última acción del equipo fue {first} o {second}",
   "moveTooltip.tag.craftyShield":
     "🧿 Detiene los movimientos de estado rivales hasta el próximo turno",
   "moveTooltip.tag.splashDamage": "🔥 Los aliados del objetivo a 1 casilla pierden 1/16 de sus PS",

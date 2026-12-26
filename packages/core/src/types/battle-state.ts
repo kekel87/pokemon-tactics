@@ -43,7 +43,7 @@ export interface BattleState {
   actionCounter?: number;
   /** Per-team `actionCounter` of the last time one of the team's mons fainted (Retaliate). */
   lastAllyFaintAtAction?: Partial<Record<PlayerId, number>>;
-  /** Per-team move id of the team's most recently completed action (Echoed Voice / Round). */
+  /** Per-team move id of the team's most recently completed action (Echoed Voice / Round / pledges). */
   lastTeamActionMoveId?: Partial<Record<PlayerId, string>>;
   /** Per-team Echoed Voice crescendo step (1..5); ramps while the team chains Echoed Voice. */
   echoStreak?: Partial<Record<PlayerId, number>>;

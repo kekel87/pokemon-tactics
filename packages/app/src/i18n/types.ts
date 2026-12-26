@@ -968,6 +968,7 @@ export interface Translations {
   "moveTooltip.tag.typeFromDrive": string;
   "moveTooltip.tag.typeFromBerry": string;
   "moveTooltip.tag.afterTwinMove": string;
+  "moveTooltip.tag.afterTeamPartnerMove": string;
   "moveTooltip.tag.craftyShield": string;
   "moveTooltip.tag.splashDamage": string;
   "moveTooltip.tag.linkedTrap": string;

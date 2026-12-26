@@ -691,6 +691,16 @@ export function tagLines(
       }),
     );
   }
+  if (move.dynamicPower?.partnerMoveIds !== undefined) {
+    const [first, second] = move.dynamicPower.partnerMoveIds;
+    lines.push(
+      config.translate("moveTooltip.tag.afterTeamPartnerMove", {
+        power: String(move.dynamicPower.maxPower ?? move.power),
+        first: getMoveName(first, config.getLanguage()),
+        second: getMoveName(second, config.getLanguage()),
+      }),
+    );
+  }
   // Recoil / drain carry a fraction, so they are built here rather than pushed as bare keys.
   // "Contrecoup" deliberately, not "recul": that word already means the knockback ejection, and
   // `crashOnMiss` ("Recul si échec") can show on the same move (plan 178).
