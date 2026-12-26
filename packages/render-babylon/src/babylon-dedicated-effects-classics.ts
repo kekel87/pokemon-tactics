@@ -39,13 +39,14 @@ const FILTH_TINT = new Color4(0.62, 0.45, 0.62, 1);
 const SILVER_TINT = new Color4(0.78, 0.9, 1, 1);
 const STEEL_TINT = new Color4(0.5, 0.66, 0.85, 0.9);
 const SLUDGE_TINT = new Color4(0.7, 0.3, 0.85, 1);
+const CREST_TINT = new Color4(1, 1, 1, 0.8);
 const DRAGON_TINT = new Color4(0.5, 0.45, 1, 1);
 const SNOW_TINT = new Color4(0.85, 0.95, 1, 0.9);
 const SUN_TINT = new Color4(1, 0.95, 0.45, 1);
 const SUN_LEAF_TINT = new Color4(0.55, 0.95, 0.3, 0.9);
 const BLAZE_TINT = new Color4(1, 0.55, 0.2, 1);
 const FURY_TINT = new Color4(1, 0.35, 0.3, 1);
-const SMOKE_TINT = new Color4(0.55, 0.52, 0.55, 0.9);
+const SMOKE_TINT = new Color4(0.55, 0.52, 0.55, 0.55);
 const SPARK_TINT = new Color4(1, 0.93, 0.35, 1);
 
 /** The ring strip's width in tiles, once lying on the ground at scale 1. */
@@ -377,26 +378,28 @@ export function sludgeWaveCast(scene: DedicatedScene): EffectLayout {
   return {
     particles: [
       ...areaRings(scene, [0, 130], SLUDGE_TINT),
-      ...tiles.flatMap((tile, index) => {
-        const ground = context.groundAt(tile);
-        const delayMs = 40 + tileDelayMs(scene, tile) * 1.4;
-        return [
-          planted("sludge-crest", ground, delayMs, { scale: 0.92, frameMs: 72 }),
-          ...splash("status-poisoned", ground, {
-            count: 2,
-            reach: 0.35,
-            start: 0.2,
-            rise: 0.9,
-            lifeMs: 420,
-            frameMs: 52,
-            startMs: delayMs + 190,
-            seed: index * 5,
-          }),
-        ];
-      }),
+      ...tiles.map((tile) =>
+        planted("sludge-crest", context.groundAt(tile), 40 + tileDelayMs(scene, tile) * 1.4, {
+          scale: 0.7,
+          frameMs: 34,
+          tint: CREST_TINT,
+        }),
+      ),
     ],
     impactMs: 120,
   };
+}
+
+/** Cradovague on a target: one bubble of poison, once the crest has fallen. */
+export function sludgeWaveStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  return [
+    picture("status-poisoned", context.worldAt(origin), 200, {
+      scale: 0.9 * strength,
+      lifeMs: 240,
+      frameMs: 30,
+      inFront: true,
+    }),
+  ];
 }
 
 /** Canicule: sheets of burning air stream down the cone, embers flying in them. */
@@ -592,53 +595,50 @@ export function solarBeamStrike({ context, origin, strength }: DedicatedScene): 
 /** Surchauffe: the caster turns white-hot and lets all its fire go at once, on every side. */
 export function overheatCast(scene: DedicatedScene): EffectLayout {
   const { context, origin, tiles } = scene;
-  const ground = context.groundAt(origin);
   return {
     particles: [
       swelling("sun", context.worldAt(origin), context.worldAt(origin), 0, 170, [0.4, 1.5], {
         frameMs: 28,
         inFront: true,
       }),
-      planted("fire-column", ground, 110, { scale: 0.62, frameMs: 75, inFront: true }),
       ...areaRings(scene, [80, 200], BLAZE_TINT),
-      ...tiles.flatMap((tile, index) => {
-        const foot = context.groundAt(tile);
-        const delayMs = 120 + tileDelayMs(scene, tile) * 1.2;
-        return [
-          ...[-0.3, 0.3, 0].map((side, flame) =>
-            planted(
-              "flame-lick",
-              foot.add(context.screenOffset(side, 0)),
-              delayMs + flame * 40 + (index % 3) * 20,
-              { scale: flame === 2 ? 1.8 : 1.3, lifeMs: 460, loop: [1, 3], frameMs: 65 },
-            ),
-          ),
-          particle(
-            "projectile-fire",
-            context.worldAt(origin),
-            foot,
-            100,
-            200 + tileDistance(origin, tile) * 50,
-            UNTINTED,
-            { arc: 0.5, scale: 0.7, loop: looped("projectile-fire"), inFront: true },
-          ),
-        ];
-      }),
+      ...tiles.map((tile, index) =>
+        planted(
+          "flame-lick",
+          context.groundAt(tile),
+          120 + tileDelayMs(scene, tile) * 1.2 + (index % 3) * 25,
+          { scale: 1.6, frameMs: 48, behind: true },
+        ),
+      ),
     ],
     impactMs: 170,
   };
+}
+
+/** How far Colère's flame has gone with its caster, 0 on its tile to 1 on the target: out, held, back. */
+function rageLunge(progress: number): number {
+  const out = 0.5 + progress / 0.3;
+  const back = (0.95 - progress) / 0.32;
+  return Math.max(0, Math.min(1, out, back));
 }
 
 /** Colère: blind with rage, the dragon rains blows, over before it steps back. */
 export function outrageCast(scene: DedicatedScene): EffectLayout {
   const { context, origin, target } = scene;
   const point = context.worldAt(target);
-  const flare = 0.42;
   const secondMs = untilSound(scene, 400, 180);
+  const from = context.groundAt(origin);
+  const lunge = context.groundAt(target).subtract(from);
   return {
     particles: [
-      planted("rage", context.groundAt(origin), 0, { scale: flare, frameMs: 48, embedded: true }),
-      ...[0, secondMs, secondMs + 210].flatMap((startMs, blow) => {
+      // The flame clings to the caster, lunge and step back included.
+      planted("rage", from, 0, {
+        scale: 0.46,
+        frameMs: 36,
+        behind: true,
+        track: (progress) => lunge.scale(rageLunge(progress)),
+      }),
+      ...[0, secondMs, secondMs + 100].flatMap((startMs, blow) => {
         const spot = point.add(
           context.screenOffset([-0.25, 0.25, 0][blow] ?? 0, [0.15, 0.05, 0.1][blow] ?? 0),
         );
@@ -646,13 +646,13 @@ export function outrageCast(scene: DedicatedScene): EffectLayout {
         return [
           picture("hit-strong", spot, startMs, { scale: size, lifeMs: 180, inFront: true }),
           ...splash("flame-lick", spot, {
-            count: 6,
+            count: 4,
             reach: 0.7 * size,
             start: 0.2,
-            lifeMs: 260,
+            lifeMs: 200,
             startMs: startMs + 30,
-            frameMs: 52,
-            scale: 0.8,
+            frameMs: 40,
+            scale: 0.65,
             seed: blow * 9,
             tint: FURY_TINT,
             inFront: true,
@@ -670,26 +670,21 @@ export function explosionCast(scene: DedicatedScene): EffectLayout {
   const point = context.worldAt(origin);
   return {
     particles: [
-      picture("meteor-blast", point, 0, { scale: 0.85, frameMs: 55, inFront: true }),
+      picture("meteor-blast", point, 0, { scale: 0.75, frameMs: 34, inFront: true }),
       ...areaRings(scene, [60, 170], UNTINTED),
       ...[origin, ...tiles].flatMap((tile, index) => {
         const foot = context.groundAt(tile);
         const delayMs = 80 + tileDistance(origin, tile) * 90 + (index % 3) * 25;
         return [
-          picture("fire-burst", raised(foot, 0.35), delayMs, {
-            scale: 0.55,
-            frameMs: 62,
-            inFront: true,
-          }),
-          particle("smoke", raised(foot, 0.3), raised(foot, 1.1), delayMs + 230, 540, SMOKE_TINT, {
-            scale: 0.95,
-            frameMs: 45,
-            inFront: true,
+          picture("fire-burst", raised(foot, 0.35), delayMs, { scale: 0.45, frameMs: 40 }),
+          particle("smoke", raised(foot, 0.3), raised(foot, 0.9), delayMs + 240, 240, SMOKE_TINT, {
+            scale: 0.7,
+            frameMs: 20,
           }),
         ];
       }),
       ...splash("projectile-rock", point, {
-        count: 12,
+        count: 6,
         reach: 2.1,
         lifeMs: 460,
         startMs: 60,
@@ -741,7 +736,7 @@ export function razorLeafCast(scene: DedicatedScene): EffectLayout {
       return [
         ...[0, 1, 2, 3].map((leaf) =>
           particle(
-            "leaf",
+            "razor-leaf",
             launch,
             point.add(
               context.screenOffset(
@@ -752,7 +747,7 @@ export function razorLeafCast(scene: DedicatedScene): EffectLayout {
             leaf * 55 + index * 20,
             flight,
             UNTINTED,
-            { loop: looped("leaf"), frameMs: 22, scale: 0.75, inFront: true },
+            { loop: looped("razor-leaf"), frameMs: 28, scale: 0.8, inFront: true },
           ),
         ),
         ...[0, 1].map((cut) =>

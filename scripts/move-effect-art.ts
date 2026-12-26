@@ -482,6 +482,32 @@ function drawSprout(): DrawnStrip {
   });
 }
 
+const LEAF_RIM: Rgb = [18, 74, 34];
+const LEAF_VEIN: Rgb = [112, 178, 62];
+const LEAF_LIGHT: Rgb = [242, 255, 184];
+const LEAF_SHADE: Rgb = [200, 244, 116];
+
+/** A pale leaf ringed with dark green, spinning: it reads on a green Pokémon as on the grass. */
+function drawRazorLeaf(): DrawnStrip {
+  const size = 20;
+  const frames = 8;
+  return drawStrip(size, size, frames, (frame) => (x, y) => {
+    const spin = (frame / frames) * Math.PI * 2;
+    const dx = x - size / 2;
+    const dy = y - size / 2;
+    const along = (dx * Math.cos(spin) + dy * Math.sin(spin)) / 9.5;
+    const across = dy * Math.cos(spin) - dx * Math.sin(spin);
+    const half = 5 * (1 - along * along) * (1 - 0.3 * along);
+    if (Math.abs(along) >= 1 || Math.abs(across) > half) {
+      return null;
+    }
+    if (Math.abs(across) > half - 1.4 || Math.abs(along) > 0.88) {
+      return solid(LEAF_RIM);
+    }
+    return solid(Math.abs(across) < 0.6 ? LEAF_VEIN : across < 0 ? LEAF_LIGHT : LEAF_SHADE);
+  });
+}
+
 /** Sheet entry key → its pictures, among the strips of `build-move-effects.ts`. */
 export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
   "dragon-gash": () =>
@@ -501,6 +527,7 @@ export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
   "heat-wave": drawHeatWave,
   "leaf-cut": () =>
     drawGash({ cuts: [[0, 0.48]], width: 7, glow: [178, 246, 96], rim: [40, 150, 56] }),
+  "razor-leaf": drawRazorLeaf,
   rubbish: drawRubbish,
   "sludge-crest": drawSludgeCrest,
   snowflake: drawSnowflakes,
