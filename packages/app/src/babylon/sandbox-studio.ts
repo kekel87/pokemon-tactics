@@ -68,6 +68,15 @@ function resolveSandboxSeed(config: SandboxConfig): number {
 }
 
 /**
+ * Two passive teams animate nothing: their turns would chain without ever handing the page back to
+ * the browser, freezing the tab. This pause between turns is what keeps the panel usable.
+ */
+const PASSIVE_TURN_PAUSE_MS = 500;
+
+const pauseBetweenPassiveTurns = (): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, PASSIVE_TURN_PAUSE_MS));
+
+/**
  * Sandbox boot path (plan 120 step 9, plan 167 teams): spawn every team member's
  * billboard from the sandbox engine state (no placement phase) and run the loop.
  * Per-team control: "player" = human; "passive" = one `DummyAiController` per member
@@ -144,6 +153,9 @@ function startSandboxBattle(options: {
     damagePreview: getSettings().damagePreview,
     getElapsedMs: () => Date.now() - mountedAt,
     onBattleEvent: (event) => trainers.observe(event),
+    ...(config.teams.every((team) => team.control === "passive")
+      ? { onPresentationSettled: pauseBetweenPassiveTurns }
+      : {}),
     // A "player" team is human-driven; hotseat (both teams player) hands the viewpoint over with the
     // turn, exactly like `viewerPlayerId` expects.
     humanPlayerIds: config.teams
