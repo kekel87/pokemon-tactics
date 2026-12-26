@@ -25,6 +25,7 @@ import {
 } from "@pokemon-tactic/render-ports";
 import { buildInfoPanelView } from "./battle-views.js";
 import { forecastAsShown } from "./forecast-as-shown.js";
+import { hpPercent, hpShareRange } from "./hp-share-range.js";
 import { buildSecondaryEffectChip } from "./secondary-effect-chip.js";
 
 /** The two halves of the forecast: the arrow card, and the cursor card showing the victim. */
@@ -128,11 +129,6 @@ function critValueOf(context: PresentationContext, critChance: number): string {
     return context.translate("combatPreview.crit.impossible");
   }
   return `${Math.round(critChance * 100)} %`;
-}
-
-/** Percentage of max HP a damage bound represents, rounded to the nearest whole point. */
-function hpPercent(amount: number, maxHp: number): number {
-  return maxHp <= 0 ? 0 : Math.round((amount / maxHp) * 100);
 }
 
 function buildModifierChips(
@@ -496,7 +492,7 @@ export function buildCombatPreviewView(
           ? context.translate("combatPreview.ohko.headline")
           : hasDamage
             ? fogged
-              ? `${hpPercent(damage.min, target.maxHp)}–${hpPercent(damage.max, target.maxHp)}`
+              ? hpShareRange(damage, target.maxHp, "–")
               : `${damage.min}–${damage.max}`
             : "—",
       damageUnitLabel:
