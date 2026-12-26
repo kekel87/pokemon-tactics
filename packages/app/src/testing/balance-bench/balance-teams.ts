@@ -204,6 +204,21 @@ function isStatusMove({ category, effects }: MoveDefinition): boolean {
   );
 }
 
+/** The card with these moves too, each in place of one it had; undefined when it can't learn them all. */
+function teach(card: Card, moveIds: readonly string[], random: RandomFn): Card | undefined {
+  const { slot } = card;
+  const learnable = new Set(getLegalMoves(slot.pokemonId));
+  if (moveIds.some((id) => !learnable.has(id) || !validator.moveIds.has(id))) {
+    return undefined;
+  }
+  const spare = shuffled(
+    slot.moveIds.filter((id) => !moveIds.includes(id)),
+    random,
+  );
+  const taught = [...moveIds, ...spare].slice(0, Math.max(slot.moveIds.length, moveIds.length));
+  return { ...card, slot: { ...slot, moveIds: taught }, variation: Variation.Move };
+}
+
 const mapOf = (index: number): string => MAPS_REGISTRY[index % MAPS_REGISTRY.length]?.id ?? "";
 
 /** Every species of the pool once: about fifty pairings. `isVaried` changes one thing in each build. */
@@ -262,6 +277,34 @@ export function dealStatusDeck(deck: number): Pairing[] {
     }
   }
   return pairUp(teams, "status", deck, random);
+}
+
+/**
+ * Teams of the roster series where one Pokémon of each, drawn among all that may learn them, is given one
+ * of these sets of moves: for moves too rare to be met by chance.
+ */
+export function dealCarrierDeck(deck: number, moveSets: readonly (readonly string[])[]): Pairing[] {
+  const random = createPrng(deck * 1_000_003 + 750_019);
+  const teams = dealTeams(random).map((team) => {
+    const moveIds = pick(moveSets, random) ?? [];
+    const place = Math.floor(random() * team.length);
+    const mates = team.filter((_, index) => index !== place);
+    for (const builds of shuffled(POOL, random)) {
+      const build = pick(builds, random);
+      const card =
+        build &&
+        teach(
+          { slot: slotFromOpSet(build, undefined, random), buildId: build.id },
+          moveIds,
+          random,
+        );
+      if (card !== undefined && fits(mates, card)) {
+        return mates.toSpliced(place, 0, card);
+      }
+    }
+    throw new Error(`Nobody learns ${moveIds.join(" + ")}`);
+  });
+  return pairUp(teams, "carriers", deck, random);
 }
 
 /** The same teams with the build left alone, then with the change. */
