@@ -3,6 +3,9 @@
 Statut : reprises et lots 1 à 7 codés, à montrer (2026-12-25). Lots 1 à 5 : branche `effets-suite`, partie de
 `combat-suite` ; lot 6 : branche `effets-lot-6`, partie de `grande-reunion` ; lot 7 : branche `effets-lot-7`, partie
 de `reunion-suite`.
+Statut : lots 1 à 6 codés et vus par Michaël (2026-12-26) : 42 gardés, 25 repris sur ses remarques, à lui remontrer.
+Reprises : branche `effets-retouches`. Lots 1 à 5 : branche `effets-suite`, partie de
+`combat-suite` ; lot 6 : branche `effets-lot-6`, partie de `grande-reunion`.
 Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effet ? »
 
 ## Ce que tu verras à l'écran
@@ -10,24 +13,23 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Attaque | Son effet |
 |---|---|
 | Lance-Flammes (repris) | un cône de feu qui s'élargit, puis toute la ligne reste en flammes ; une boule de feu avale chaque touché |
-| Séisme (repris) | le sol se fend de case en case depuis le lanceur, les fissures s'ouvrent au deuxième bruit, des mottes sautent à chacun des trois |
+| Séisme (repris) | le sol se fend de case en case, d'une fissure fine puis d'une large qui se referme aussitôt ; une motte saute de chaque case aux trois bruits |
 | Laser Glace | un rayon fin, des cristaux qui poussent tout le long ; les touchés pris dans un bloc qui éclate |
 | Danse Lames | six épées tournent autour du Pokémon, se resserrent et se croisent au-dessus de lui |
 | Psyko | rien ne vole : des anneaux roses se referment sur la cible, puis éclatent |
-| Sabotage | un revers venu du haut, des éclats d'ombre partent sur le côté |
+| Sabotage | un revers sombre qui pivote autour du lanceur, des éclats d'ombre partent derrière la cible |
 | Bombe Beurk | une grosse bulle violette lancée en cloche, qui éclabousse toute la zone |
 | Ball'Ombre | l'ombre s'amasse devant le lanceur, puis la boule part lentement avec sa traîne |
 | Plénitude | trois anneaux pâles se posent lentement autour du Pokémon |
 | Machination | des nuages de pensée, des points d'interrogation, puis le doigt levé |
-| Mâchouille | une mâchoire entière qui claque deux fois |
+| Mâchouille | une mâchoire violet sombre, ouverte dans le sens de l'attaque, claque deux fois |
 | Plaquage | un choc, deux ondes au sol, un rouleau de poussière |
 | Piège de Roc | des pierres lancées, qui lévitent autour de la case |
 | Close Combat | une grêle de poings et d'éclats rouges |
 | Éboulement | des rochers tombent du ciel en trois vagues et rebondissent |
 | Coup Bas | des ombres se ruent sur la cible, un poing en sort |
-| Déflagration | une boule de feu qui s'ouvre en 大, le signe de la série |
+| Déflagration | une boule de feu qui s'ouvre en 大 juste sur la cible, une seule langue de feu par trait |
 | Soin | des points de lumière rentrent dans le corps, qui s'illumine |
-| Vive-Attaque | de la poussière au départ, trois traits blancs le long de la course |
 | Giga-Sangsue | des anneaux verts pressent la cible, sa vie revient en trois courants |
 | Cage Éclair | des anneaux jaunes filent vers la cible et se referment en étincelles |
 | Hydrocanon | deux jets d'eau pleins, le second plus gros, des gerbes sur chaque case |
@@ -40,38 +42,38 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Danse Draco | deux serpents de feu violet montent en spirale, dans une ronde d'anneaux |
 | Cascade | une vague porte le lanceur, une colonne d'eau se dresse sous la cible |
 | Aéropique | trois traits pâles se croisent sur la cible |
-| Mur de Fer | deux plaques d'acier claquent deux fois sur le Pokémon, puis un éclat |
+| Mur de Fer | deux moitiés de coquille d'acier se ferment en boule sur le Pokémon, puis un éclat |
 | Poing Glace | une étoile de cristaux pousse sur la cible, tient, puis éclate |
-| Poing Feu | une explosion, et des flammes qui montent |
+| Poing Feu | une petite explosion, et des flammes qui montent |
 | Poing Éclair | des arcs électriques partent dans tous les sens, en trois éclats |
 | Atterrissage | un battement d'ailes, puis une pluie de plumes |
-| Exploforce | une grosse boule orange se charge, part, et explose en anneaux |
-| Papillodanse | de grandes ailes de papillon en lumière s'ouvrent et battent derrière le Pokémon |
-| Gonflette | une aura de feu s'élève derrière le Pokémon, plus haut à chacune des trois fois |
+| Exploforce | une boule orange se charge, part, et explose sur la seule case touchée |
+| Papillodanse | des ailes de papillon en lumière s'ouvrent et battent derrière le Pokémon |
+| Gonflette | une aura de feu s'élève une fois, lentement, derrière le Pokémon |
 | Hypnose | des ondes, puis une spirale violet et or tourne devant la cible |
 | Change Éclair | une boule de foudre file du lanceur à la cible, le long d'un arc qui crépite |
-| Bourdon | des anneaux qui tremblent, puis de grands cercles sonores sur la cible |
-| Lame de Roc | des lames de pierre jaillissent du sol sous la cible |
-| Exuviation | une coquille se referme, reçoit trois chocs, et vole en morceaux |
+| Bourdon | des anneaux qui tremblent, puis des cercles sonores serrés sur la cible |
+| Lame de Roc | des lames de pierre percent le sol autour de la cible, tiennent, puis s'y renfoncent |
+| Exuviation | une coquille se ferme en boule, reçoit trois chocs, et vole en morceaux |
 | Poudre Dodo | une pincée éclate au-dessus du lanceur, des spores pleuvent en flottant sur chaque case |
-| Vitesse Extrême | un grand trait blanc, et un anneau d'onde de choc à chaque case franchie |
-| Clonage | la fumée avale le Pokémon d'un coup ; quand elle se lève, le Clone est là |
+| Vitesse Extrême | un trait blanc jusqu'au Pokémon touché, et un anneau d'onde de choc à chaque case franchie |
+| Clonage | la fumée avale le Pokémon d'un coup et se lève aussitôt : le Clone est là |
 | Picots | de grosses pointes d'acier jetées, qui rebondissent et brillent |
-| Éclat Magique | une boule rose enfle, puis des rayons et des étoiles balaient toute la zone |
-| Ball'Météo | la boule monte au ciel et retombe ; sous une météo, elle retombe en feu, eau, glace ou roche |
-| Bec Vrille | des anneaux de vent en vrille, trois coups de bec, des plumes |
+| Éclat Magique | une boule rose enfle, puis un rayon et des étoiles frappent chaque case de la zone |
+| Ball'Météo | la boule monte au ciel et retombe ; sous une météo, elle retombe en soleil, en bombe à eau, en glace ou en roche |
+| Bec Vrille | une vrille couleur de bec, au filet qui tourne, perfore la cible |
 | Demi-Tour | un trait vert à l'aller, un au retour, à travers une gerbe d'étoiles |
-| Big Splash | le sol craque tout autour de la cible, des ondes orange s'en éloignent |
+| Big Splash | le sol craque sous la cible, un choc étoilé, deux ondes orange au sol |
 | Pouvoir Lunaire | une pleine lune rose monte au-dessus du lanceur, grossit, et part sur la cible |
-| Éco-Sphère | une boule verte hérissée se charge, part, et éclate en feuilles |
+| Éco-Sphère | une boule verte hérissée se charge, part, et éclate |
 | Draco-Météore | une lumière monte au ciel, puis des rochers violets en feu s'écrasent sur la zone en trois vagues |
 | Câlinerie | une bagarre dans un nuage de poussière, des cœurs en sortent |
-| Aqua-Brèche | une lame d'eau tranche, des gouttes partent derrière la cible |
+| Aqua-Brèche | un jet d'eau plein part du lanceur et le pousse sur la cible, où il éclate en gerbe |
 | Vibrobscur | des anneaux sombres roulent au sol autour du lanceur, l'un derrière l'autre |
 | Boutefeu | chaque case de la course prend feu, puis un brasier sur la cible |
 | Choc Psy | huit perles roses apparaissent autour de la cible, attendent, puis fondent sur elle |
 | Tête de Fer | un éclat blanc d'acier, des anneaux qui résonnent |
-| Rapace | un oiseau de lumière bleue précède la course, des étoiles et des plumes au choc |
+| Rapace | les ailes repliées, le lanceur plonge dans une aura bleue jusqu'à la cible ; une étoile et deux ondes au choc |
 | Esprit Frappeur | une cuillère, une pomme, une cloche se soulèvent, tournent autour de la cible sous un visage de spectre, puis lui foncent dessus |
 | Ébullition | un jet d'eau qui fume tout du long, la cible disparaît dans la vapeur |
 | Ombre Portée | une ombre file au sol jusqu'à la cible, des griffes violettes en jaillissent |
@@ -85,6 +87,8 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Tempête Verte | un tourbillon vert crache des feuilles qui balaient tout le cône |
 | Triple Axel | à chaque coup, un croissant de glace tourne et des éclats partent |
 | Rayon Gemme | trois gemmes, rose, or et bleue, s'allument puis filent le long de la ligne avec leurs rayons |
+| Surf (repris) | une vague naît autour du lanceur et roule sur la zone, case après case |
+| Ultralaser | la lumière s'amasse à la gueule, puis un énorme rayon orange au cœur blanc traverse la ligne |
 | Eau Revoir | un cerceau d'eau suit la pirouette, puis retombe en gerbe |
 | Surpuissance | le choc soulève des pierres autour de la cible, puis un poing géant s'abat et éclate en étoile rouge |
 | Façade | un premier coup qui ne paie pas de mine, puis un grand éclat rouge et sa poussière |
@@ -96,7 +100,8 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Toxik | une flaque violette s'ouvre sous la cible, des bulles de venin grimpent sur elle et éclatent |
 | Aurasphère | une aura bleue s'amasse en boule tournoyante, part, et éclate en perles bleues |
 
-Tonnerre et Surf ne changent pas. Les sons, les dégâts et les autres attaques non plus.
+Tonnerre ne change pas. Vive-Attaque garde son effet de famille, que Michaël préfère. Les sons, les
+dégâts et les autres attaques non plus.
 
 ## Classement
 
@@ -106,12 +111,13 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 | Lot | Attaques |
 |---|---|
 | 1, fait | Laser Glace, Danse Lames, Psyko, Sabotage, Bombe Beurk, Ball'Ombre, Plénitude, Machination, Mâchouille, Plaquage, Piège de Roc, Close Combat |
-| 2, fait | Éboulement, Coup Bas, Déflagration, Soin, Vive-Attaque, Giga-Sangsue, Cage Éclair, Hydrocanon, Lame d'Air, Hâte, Tranche, Damoclès |
+| 2, fait | Éboulement, Coup Bas, Déflagration, Soin, Giga-Sangsue, Cage Éclair, Hydrocanon, Lame d'Air, Hâte, Tranche, Damoclès |
 | 3, fait | Telluriforce, Danse Draco, Cascade, Aéropique, Mur de Fer, Poing Glace, Poing Feu, Poing Éclair, Atterrissage, Exploforce, Papillodanse, Gonflette ; Fatal-Foudre en plus, jugé moche par Michaël (decision-1282) |
 | 4, fait | Hypnose, Change Éclair, Bourdon, Lame de Roc, Exuviation, Poudre Dodo, Vitesse Extrême, Clonage, Picots, Éclat Magique, Ball'Météo, Bec Vrille |
 | 5, fait | Demi-Tour, Big Splash, Pouvoir Lunaire, Éco-Sphère, Draco-Météore, Câlinerie, Aqua-Brèche, Vibrobscur, Boutefeu, Choc Psy, Tête de Fer, Rapace |
 | 6, fait | Esprit Frappeur, Ébullition, Ombre Portée, Aqua-Jet, Tacle Lourd, Mégafouet, Vampibaiser, Nœud Herbe, Synthèse, Coup d'Jus, Tempête Verte, Triple Axel, Rayon Gemme, Eau Revoir |
 | 7, fait | Surpuissance, Façade, Psykoud'Boul, Queue de Fer, Tour Rapide, Toile Gluante, Chute Glace, Toxik, Aurasphère |
+| Reprises, fait | les 25 attaques refusées par Michaël ; Ultralaser en plus, à sa demande |
 
 ## Comment c'est fait
 
@@ -152,6 +158,13 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 - Aurasphère est bleue, comme dans la série, et non orange comme son type.
 - Deux images à la même profondeur se recouvrent dans un ordre imprévisible : le poing et l'étoile de Surpuissance se
   suivent au lieu de se superposer.
+- Une attaque de contact connaît la case de son lanceur (`caster`) : Sabotage, Mâchouille et Bec Vrille s'orientent
+  dessus, pas sur sa bouche, qui dépasse la cible en fin de charge.
+- Les lianes, le baiser ou la pirouette du lot 6 sont dessinés pareil dans toutes les directions.
+- Une attaque sur une seule case tient dans cette case (72 px à l'écran, 10 px de plus au plus) ; une charge s'arrête
+  sur la case atteinte, pas sur la case visée.
+- Rien n'ordonne deux images posées au même endroit : Ultralaser met ses rayons côte à côte, Bec Vrille ses anneaux.
+- Les anneaux au sol sont découpés sur les cases (`laid`) : ils suivent le relief et s'arrêtent au bord.
 - Clonage : la poupée remplace le Pokémon à l'instant où l'effet démarre. La fumée part donc tout de suite, la
   chronologie du combat ne change pas. L'atelier gardait la poupée d'une lecture à l'autre, c'est corrigé.
 - En vitesse Instantanée, aucun effet ne joue : c'est la règle du plan 234, inchangée.
