@@ -4,7 +4,7 @@ import type { AdventureSave, OwnedPokemon } from "./adventure-save";
 
 /**
  * Les Méga-Gemmes en Aventure (plan 334) : aucun objet n'y est tenu, une gemme du Sac est donc portée d'office par le
- * premier Pokémon de l'équipe qui peut s'en servir.
+ * premier Pokémon de l'équipe qui peut s'en servir, un K.O. après les autres.
  */
 
 type StoneOwner = Pick<AdventureSave, "team" | "keyItems">;
@@ -30,7 +30,12 @@ export function carriedMegaStones(save: StoneOwner): ReadonlyMap<string, HeldIte
       carried.set(pokemon.uid, chosen);
     }
   }
-  for (const pokemon of save.team) {
+  const isFainted = (pokemon: OwnedPokemon): boolean => pokemon.currentHp <= 0;
+  const standingFirst = [
+    ...save.team.filter((pokemon) => !isFainted(pokemon)),
+    ...save.team.filter(isFainted),
+  ];
+  for (const pokemon of standingFirst) {
     const stone = carried.has(pokemon.uid) ? undefined : megaStonesFor(save, pokemon).find(free);
     if (stone !== undefined) {
       carried.set(pokemon.uid, stone);
