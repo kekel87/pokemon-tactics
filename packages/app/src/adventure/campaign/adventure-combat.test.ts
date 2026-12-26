@@ -7,7 +7,7 @@ import {
 } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { adventureOutcome } from "../../testing/adventure-outcome";
-import { gymLineup } from "../story/storyline";
+import { gymLineup, nextSiteOpponents } from "../story/storyline";
 import {
   type AdventureCombatContext,
   applyAdventureOutcome,
@@ -140,6 +140,39 @@ describe("a battle against several trainers (plan 313)", () => {
 
     expect(save.money).toBe(money - Math.floor(money / 2));
     expect(save.defeatedTrainers).toEqual(defeatedTrainers);
+  });
+});
+
+describe("a rival met in a tournament", () => {
+  const lose = (trainerId: string, siteId: string) => {
+    const save = buildTestSave("galar-ligue");
+    const encounter = { kind: "trainer", nodeId: "wyndon", trainerIds: [trainerId] } as const;
+    applyAdventureOutcome(save, adventureOutcome(encounter, { won: false }, save));
+    return nextSiteOpponents(save, siteId)[0]?.id;
+  };
+
+  it("has to be beaten: losing starts the round again", () => {
+    expect(lose("galar-marnie-galar-semifinals", "galar-semifinals")).toBe(
+      "galar-marnie-galar-semifinals",
+    );
+    expect(lose("galar-bede-galar-finals", "galar-finals")).toBe("galar-bede-galar-finals");
+  });
+
+  it("sends the player back to the first rival of the round after losing to the second", () => {
+    const save = buildTestSave("galar-ligue");
+    const [first] = nextSiteOpponents(save, "galar-semifinals");
+    save.defeatedTrainers.push(first?.id ?? "");
+    const [second] = nextSiteOpponents(save, "galar-semifinals");
+    const encounter = {
+      kind: "trainer",
+      nodeId: "wyndon",
+      trainerIds: [second?.id ?? ""],
+    } as const;
+
+    applyAdventureOutcome(save, adventureOutcome(encounter, { won: false }, save));
+
+    expect(second?.kind).toBe("rival");
+    expect(nextSiteOpponents(save, "galar-semifinals")).toEqual([first]);
   });
 });
 
