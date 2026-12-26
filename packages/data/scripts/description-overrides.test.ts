@@ -112,6 +112,15 @@ describe("committed reference items.json — game-specific descriptions", () => 
     expect(items.find((entry) => entry.id === id)?.shortDescription).toEqual({ fr, en, es });
   });
 
+  it("every item a Pokémon can hold says what it does", () => {
+    const { itemRegistry } = loadData();
+    const silent = items.filter(
+      ({ id, shortDescription }) =>
+        itemRegistry.get(id) !== undefined && !(shortDescription.fr && shortDescription.en),
+    );
+    expect(silent.map(({ id }) => id)).toEqual([]);
+  });
+
   it("no two Mega Stones share a text", () => {
     const texts = items
       .filter(({ category }) => category === "mega-stone")
