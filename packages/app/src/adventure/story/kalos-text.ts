@@ -267,7 +267,7 @@ export const KALOS_FR = {
   "leader.olympia.won":
     "Un chemin s'ouvre devant toi, sombre, puis très clair. Prends ce badge, et presse-toi.",
   "leader.wulfric.intro":
-    "Te voilà ! La glace est dure, mais elle casse d'un coup. C'est ce que j'aime en elle. Prêt ?",
+    "Te voilà ! La glace est dure, mais elle casse d'un coup. C'est ce que j'aime en elle. On commence ?",
   "leader.wulfric.won": "Ha ha ! En mille morceaux ! C'est ton huitième badge. La Ligue t'attend.",
   "leader.malva.intro":
     "Malva, journaliste le jour. J'étais de la Team Flare, oui. Et je t'en veux encore : ça va chauffer.",
@@ -280,7 +280,7 @@ export const KALOS_FR = {
   "leader.wikstrom.won": "Vaincu, et sans regret ! Avance, le front haut.",
   "leader.drasna.intro":
     "Oh, bonjour ! Je suis Dracéna. J'aime les dragons depuis toute petite. Tu veux bien jouer avec eux ?",
-  "leader.drasna.won": "Oh, déjà fini ? Pardon, j'espère que tu t'es bien amusé quand même !",
+  "leader.drasna.won": "Oh, déjà fini ? Pardon, j'espère que ça t'a plu quand même !",
   "leader.diantha.intro":
     "Bienvenue, {name}. Je suis Dianthéa, actrice, et Maître de Kalos. J'attendais ce combat, sincèrement.",
   "leader.diantha.won": "Quel beau final. Mes Pokémon et moi te remercions.",
