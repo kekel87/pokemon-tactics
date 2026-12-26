@@ -1,0 +1,510 @@
+/**
+ * Pictures of the moves' own effects that no strip of the sheet shows well, drawn here from scratch,
+ * pixel by pixel: no picture of the games is copied. `build-move-effects.ts` packs them with the rest.
+ */
+
+type Rgb = readonly [number, number, number];
+interface Dot {
+  color: Rgb;
+  alpha: number;
+}
+/** What a picture shows at a point, in pixels from its top left corner; null where it is empty. */
+type Painter = (x: number, y: number) => Dot | null;
+
+export interface DrawnStrip {
+  width: number;
+  height: number;
+  frames: number;
+  /** RGBA, row by row. */
+  pixels: Uint8Array;
+}
+
+const WHITE: Rgb = [255, 255, 255];
+const OUTLINE: Rgb = [58, 42, 44];
+
+/** A repeatable number in 0..1 for a seed: the same pictures at every build. */
+function noise(seed: number): number {
+  const value = Math.sin(seed * 127.1 + 11.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function clamp(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+function solid(color: Rgb, alpha = 1): Dot {
+  return { color, alpha };
+}
+
+/** One of `shades`, darkest first, for a light of 0..1: flat steps, as pixel art has. */
+function shaded(shades: readonly Rgb[], light: number): Rgb {
+  const step = Math.floor(clamp(light) * shades.length);
+  return shades[Math.min(shades.length - 1, step)] ?? WHITE;
+}
+
+/** Paints `frames` pictures side by side, one point a pixel. */
+function drawStrip(
+  frameWidth: number,
+  height: number,
+  frames: number,
+  painterOf: (frame: number) => Painter,
+): DrawnStrip {
+  const width = frameWidth * frames;
+  const pixels = new Uint8Array(width * height * 4);
+  for (let frame = 0; frame < frames; frame += 1) {
+    const paint = painterOf(frame);
+    for (let row = 0; row < height; row += 1) {
+      for (let column = 0; column < frameWidth; column += 1) {
+        const dot = paint(column + 0.5, row + 0.5);
+        if (dot) {
+          pixels.set(
+            [...dot.color, Math.round(dot.alpha * 255)],
+            (row * width + frame * frameWidth + column) * 4,
+          );
+        }
+      }
+    }
+  }
+  return { width, height, frames, pixels };
+}
+
+const BEAK_SHADES: readonly Rgb[] = [
+  [176, 118, 58],
+  [222, 164, 84],
+  [246, 206, 126],
+  [255, 238, 188],
+];
+const GROOVE_SHADES: readonly Rgb[] = [
+  [84, 50, 34],
+  [122, 76, 44],
+];
+
+/** Bec Vrille's drill bit, its point down; the groove runs down to the point as it turns. */
+function drawDrill(): DrawnStrip {
+  const width = 26;
+  const height = 44;
+  const frames = 6;
+  return drawStrip(width, height, frames, (frame) => (x, y) => {
+    const top = 5;
+    const along = (y - top) / (height - 1 - top);
+    const half = 12 * (1 - Math.max(0, along)) + 0.6;
+    const across = (x - width / 2) / half;
+    // The butt of the bit is round, seen a little from behind.
+    const isButt = along < 0 && Math.hypot((x - width / 2) / 12.6, (y - top) / 4.6) <= 1;
+    if (!isButt && (along < 0 || along > 1 || Math.abs(across) > 1)) {
+      return null;
+    }
+    if (isButt) {
+      return solid(Math.hypot((x - width / 2) / 11, (y - top) / 3.2) > 1 ? OUTLINE : [150, 96, 50]);
+    }
+    if (Math.abs(x - width / 2) > half - 1 && along < 0.94) {
+      return solid(OUTLINE);
+    }
+    const light = 0.62 - across * 0.55;
+    const turn = along * 3.4 + (Math.asin(across) / Math.PI) * 0.7 - frame / frames;
+    const groove = turn - Math.floor(turn);
+    return solid(groove < 0.36 ? shaded(GROOVE_SHADES, light) : shaded(BEAK_SHADES, light));
+  });
+}
+
+/** Gashes torn from the top right to the bottom left, their heart white, then thinning out. */
+function drawGash({
+  cuts,
+  width,
+  glow,
+  rim,
+}: {
+  /** Each gash's distance from the diagonal, and its half length (0..0.5 of the diagonal). */
+  cuts: readonly (readonly [number, number])[];
+  width: number;
+  glow: Rgb;
+  rim: Rgb;
+}): DrawnStrip {
+  const size = 48;
+  const frames = 7;
+  return drawStrip(size, size, frames, (frame) => {
+    const drawn = clamp((frame + 1) / 3);
+    const gone = clamp((frame - 3) / 4);
+    return (x, y) => {
+      // Along the gash (0..1, from the top right), then across it.
+      const along = (size - x + y) / (size * 2);
+      const across = (x + y - size) / Math.SQRT2;
+      for (const [aside, reach] of cuts) {
+        const position = (along - (0.5 - reach)) / (reach * 2);
+        if (position < gone * 0.8 || position > drawn) {
+          continue;
+        }
+        const bow = Math.sin(position * Math.PI);
+        const distance = Math.abs(across - aside - (bow - 0.6) * 5);
+        const half = width * bow ** 0.6 * (1 - gone * 0.6);
+        if (distance < half) {
+          const depth = distance / half;
+          return solid(depth < 0.38 ? WHITE : depth < 0.7 ? glow : rim);
+        }
+      }
+      return null;
+    };
+  });
+}
+
+const GLOVE_SHADES: readonly Rgb[] = [
+  [176, 72, 30],
+  [226, 112, 40],
+  [255, 158, 66],
+  [255, 206, 122],
+];
+
+/** A clenched fist seen from the front: four knuckles, and the thumb folded under them. */
+function drawFist(): DrawnStrip {
+  const size = 30;
+  /** How far outside a round-cornered block a point is; negative inside. */
+  const block = (x: number, y: number, half: readonly [number, number], corner: number): number => {
+    const outX = Math.max(0, Math.abs(x) - half[0] + corner);
+    const outY = Math.max(0, Math.abs(y) - half[1] + corner);
+    return Math.hypot(outX, outY) - corner;
+  };
+  return drawStrip(size, size, 1, () => (x, y) => {
+    const dx = x - size / 2;
+    const dy = y - size / 2;
+    const thumb = block(dx + 2, dy - 6.5, [8, 3.4], 3.2);
+    if (thumb < 0) {
+      return solid(thumb > -1.1 ? OUTLINE : shaded(GLOVE_SHADES, 0.7 - (dy - 6.5) / 9));
+    }
+    const finger = Math.min(3, Math.max(0, Math.floor((dx + 12.8) / 6.4)));
+    const middle = finger * 6.4 - 9.6;
+    const top = finger === 0 || finger === 3 ? 1 : 0;
+    const knuckle = block(dx - middle, dy + 3 - top, [3.6, 9.4 - top], 3);
+    const palm = block(dx, dy - 5, [11.5, 7.5], 5);
+    if (knuckle >= 0 && palm >= 0) {
+      return null;
+    }
+    if (knuckle < -1 || (palm < -1 && dy > 3)) {
+      return solid(shaded(GLOVE_SHADES, 0.62 - (dx - middle) / 16 - dy / 22));
+    }
+    return solid(OUTLINE);
+  });
+}
+
+const GRIME_SHADES: readonly Rgb[] = [
+  [66, 40, 74],
+  [98, 62, 104],
+  [134, 88, 130],
+  [170, 126, 158],
+];
+const BONE: Rgb = [240, 234, 214];
+const TIN: Rgb = [176, 188, 200];
+const PEEL: Rgb = [240, 206, 74];
+const MOULD: Rgb = [122, 168, 72];
+
+/** Détricanon's load: a ball of filth stuck with rubbish, tumbling. */
+function drawGarbageBall(): DrawnStrip {
+  const size = 32;
+  const frames = 8;
+  const stuck = [
+    { angle: 0.3, radius: 7, half: [4.4, 1.5], color: BONE },
+    { angle: 2.1, radius: 8, half: [2.8, 3.4], color: TIN },
+    { angle: 3.7, radius: 7.5, half: [4, 1.8], color: PEEL },
+    { angle: 5.2, radius: 8.5, half: [2.6, 2.6], color: MOULD },
+  ] as const;
+  return drawStrip(size, size, frames, (frame) => (x, y) => {
+    const spin = (frame / frames) * Math.PI * 2;
+    const dx = x - size / 2;
+    const dy = y - size / 2;
+    const localX = dx * Math.cos(spin) + dy * Math.sin(spin);
+    const localY = dy * Math.cos(spin) - dx * Math.sin(spin);
+    for (const { angle, radius, half, color } of stuck) {
+      const bitX = localX - Math.cos(angle) * radius;
+      const bitY = localY - Math.sin(angle) * radius;
+      const inside = Math.max(Math.abs(bitX) / half[0], Math.abs(bitY) / half[1]);
+      if (inside <= 1) {
+        return solid(color);
+      }
+      if (Math.max(Math.abs(bitX) - half[0], Math.abs(bitY) - half[1]) < 1) {
+        return solid(OUTLINE);
+      }
+    }
+    const turn = Math.atan2(localY, localX);
+    const edge = 12.4 + 1.3 * Math.sin(turn * 5) + 0.8 * Math.sin(turn * 3 + 1);
+    const distance = Math.hypot(dx, dy);
+    if (distance > edge) {
+      return null;
+    }
+    const light = 0.55 - (dx + dy) / 34 + 0.12 * Math.sin(localX * 0.9) * Math.sin(localY * 0.8);
+    return solid(distance > edge - 1.2 ? OUTLINE : shaded(GRIME_SHADES, light));
+  });
+}
+
+/** Rubbish on its own, one piece a frame: a bone, a tin, a peel, a lump of filth. */
+function drawRubbish(): DrawnStrip {
+  const size = 14;
+  const shapes: readonly { color: Rgb; inside: (x: number, y: number) => number }[] = [
+    {
+      color: BONE,
+      inside: (x, y) =>
+        Math.min(
+          Math.max(Math.abs(x) - 3.6, Math.abs(y) - 1.1),
+          ...[-1, 1].flatMap((side) =>
+            [-1, 1].map((end) => Math.hypot(x - side * 3.8, y - end * 1.5) - 1.6),
+          ),
+        ),
+    },
+    { color: TIN, inside: (x, y) => Math.max(Math.abs(x) - 3, Math.abs(y) - 4) },
+    {
+      color: PEEL,
+      inside: (x, y) => Math.max(Math.hypot(x, y + 2) - 5.6, 3.6 - Math.hypot(x, y + 4)),
+    },
+    { color: [134, 88, 130], inside: (x, y) => Math.hypot(x, y * 1.2) - 3.8 },
+  ];
+  return drawStrip(size, size, shapes.length, (frame) => (x, y) => {
+    const shape = shapes[frame];
+    const gap = shape ? shape.inside(x - size / 2, y - size / 2) : 1;
+    return !shape || gap > 1 ? null : solid(gap > 0 ? OUTLINE : shape.color);
+  });
+}
+
+const WIND_SHADES: readonly Rgb[] = [
+  [112, 142, 188],
+  [160, 188, 222],
+  [208, 226, 244],
+  [255, 255, 255],
+];
+
+/** Vent Violent's funnel, its foot at the bottom: bands of wind running round it. */
+function drawTwister(): DrawnStrip {
+  const width = 48;
+  const height = 64;
+  const frames = 6;
+  return drawStrip(width, height, frames, (frame) => (x, y) => {
+    const up = 1 - y / height;
+    const sway = Math.sin(up * 5 + (frame / frames) * Math.PI * 2) * 2.4 * up;
+    const half = 3.5 + 17 * up ** 1.15;
+    const across = (x - width / 2 - sway) / half;
+    if (Math.abs(across) > 1) {
+      return null;
+    }
+    // Each band sags in the middle: the near side of a ring seen from above.
+    const sag = Math.sqrt(1 - across * across) * (0.9 + 2.4 * up);
+    const turn = (y - sag) / 7.5 + across * 0.35 - (frame / frames) * 2;
+    const band = turn - Math.floor(turn);
+    if (band > 0.72) {
+      return null;
+    }
+    const light = band < 0.16 ? 1 : 0.66 - Math.abs(across + 0.25) * 0.55;
+    return solid(shaded(WIND_SHADES, light), up > 0.93 ? 0.6 : 0.92);
+  });
+}
+
+const SLIME_SHADES: readonly Rgb[] = [
+  [74, 24, 98],
+  [118, 40, 146],
+  [164, 70, 190],
+  [208, 128, 226],
+];
+
+/** A crest of sludge standing on the ground: it swells, curls over, then slumps. */
+function drawSludgeCrest(): DrawnStrip {
+  const width = 44;
+  const height = 32;
+  const heights = [6, 15, 23, 26, 20, 12, 5];
+  return drawStrip(width, height, heights.length, (frame) => (x, y) => {
+    const across = (x - width / 2) / (width / 2 - 1);
+    const body = Math.max(0, 1 - across * across) ** 0.8;
+    // Its foot is round too: a mound, not a wall.
+    const foot = height - 5 * across * across;
+    const tall = heights[frame] ?? 0;
+    const lumps = 2 * Math.sin(x * 0.34 + frame * 1.3) + 0.8 * Math.sin(x * 0.6 - frame);
+    const surface = height - 3 - (tall + lumps) * body;
+    if (!(y > surface) || y > foot || Math.abs(across) > 1) {
+      return null;
+    }
+    const depth = y - surface;
+    const drip = Math.sin(x * 0.8 + frame) * 2.5;
+    if (depth < 1.2) {
+      return solid(SLIME_SHADES[0] ?? WHITE);
+    }
+    const isBubble = noise(Math.floor(x / 4) * 7 + Math.floor((y + frame * 3) / 4) * 13) > 0.9;
+    const light = depth < 4 + drip ? 0.95 : 0.62 - depth / 40 + (isBubble ? 0.35 : 0);
+    return solid(shaded(SLIME_SHADES, light), 0.94);
+  });
+}
+
+const HEAT_SHADES: readonly Rgb[] = [
+  [232, 70, 24],
+  [255, 128, 32],
+  [255, 188, 72],
+  [255, 238, 170],
+];
+
+/** Canicule's breath: tongues of burning air streaming down the picture. */
+function drawHeatWave(): DrawnStrip {
+  const width = 40;
+  const height = 40;
+  const frames = 6;
+  return drawStrip(width, height, frames, (frame) => (x, y) => {
+    const phase = (frame / frames) * Math.PI * 2;
+    const dx = (x - width / 2) / (width / 2);
+    const dy = (y - height / 2) / (height / 2);
+    // Three wavy bands, one behind the other, bulging ahead.
+    const bow = y + dx * dx * 9 + 1.8 * Math.sin(x * 0.45 + phase);
+    const step = bow / 13 - frame / frames;
+    const band = step - Math.floor(step);
+    const fade = 1 - Math.hypot(dx * 0.95, dy * 0.85) ** 3;
+    if (band > 0.52 || fade <= 0) {
+      return null;
+    }
+    return solid(shaded(HEAT_SHADES, 0.15 + band * 1.7), 0.85 * clamp(fade * 1.4));
+  });
+}
+
+/** Snowflakes by size, `#` white and `+` pale blue. */
+const FLAKES: readonly (readonly string[])[] = [
+  [
+    ".....+.....",
+    ".+..+#+..+.",
+    "..#..#..#..",
+    "...#.#.#...",
+    ".+..###..+.",
+    "+#########+",
+    ".+..###..+.",
+    "...#.#.#...",
+    "..#..#..#..",
+    ".+..+#+..+.",
+    ".....+.....",
+  ],
+  [
+    "...........",
+    "...........",
+    "...+.#.+...",
+    "....###....",
+    "...+###+...",
+    "..#######..",
+    "...+###+...",
+    "....###....",
+    "...+.#.+...",
+    "...........",
+    "...........",
+  ],
+  [
+    "...........",
+    "...........",
+    "...........",
+    "....+#+....",
+    "...+###+...",
+    "...#####...",
+    "...+###+...",
+    "....+#+....",
+    "...........",
+    "...........",
+    "...........",
+  ],
+];
+
+function drawSnowflakes(): DrawnStrip {
+  return drawStrip(11, 11, FLAKES.length, (frame) => (x, y) => {
+    const dot = FLAKES[frame]?.[Math.floor(y)]?.[Math.floor(x)];
+    return dot === "#" ? solid(WHITE) : dot === "+" ? solid([176, 220, 255]) : null;
+  });
+}
+
+const VINE_SHADES: readonly Rgb[] = [
+  [30, 96, 44],
+  [58, 146, 58],
+  [116, 196, 78],
+  [176, 232, 122],
+];
+
+/** A vine cracking like a whip, root at the top: the bow it makes runs down to its tip. */
+function drawVine(): DrawnStrip {
+  const width = 24;
+  const height = 64;
+  const frames = 6;
+  return drawStrip(width, height, frames, (frame) => (x, y) => {
+    const along = y / height;
+    const crest = (frame + 0.5) / frames;
+    const bow =
+      8.4 * Math.exp(-(((along - crest) / 0.2) ** 2)) * (frame % 2 === 0 ? 1 : -1) +
+      1.6 * Math.sin(along * 9 + frame);
+    const middle = width / 2 + bow * Math.sin(along * Math.PI) ** 0.5;
+    const half = 2.7 - along * 1.1;
+    const across = (x - middle) / half;
+    if (Math.abs(across) <= 1) {
+      return solid(shaded(VINE_SHADES, 0.6 - across * 0.45));
+    }
+    // A leaf here and there, on one side then the other.
+    const knot = Math.round(along * 5 - 0.5) + 0.5;
+    const side = Math.floor(knot) % 2 === 0 ? 1 : -1;
+    const leafX = (x - middle) * side - 5;
+    const leafY = y - (knot / 5) * height;
+    const isLeaf = Math.hypot(leafX / 3.4, (leafY + leafX * 0.4) / 2) < 1;
+    return isLeaf ? solid(shaded(VINE_SHADES, leafY < 0 ? 0.8 : 0.4)) : null;
+  });
+}
+
+const SEED_SHADES: readonly Rgb[] = [
+  [112, 70, 34],
+  [168, 112, 54],
+  [222, 172, 96],
+];
+
+/** Vampigraine: the seed, then the shoot that opens out of it, its foot at the bottom. */
+function drawSprout(): DrawnStrip {
+  const width = 28;
+  const height = 32;
+  const frames = 7;
+  return drawStrip(width, height, frames, (frame) => (x, y) => {
+    const dx = x - width / 2;
+    const up = height - y;
+    const growth = frame / (frames - 1);
+    const stem = 24 * growth;
+    const curl = Math.sin(up * 0.28) * 2.2 * growth;
+    // Two pairs of leaves, the lower one first.
+    for (const [node, reach] of [
+      [0.5, 9],
+      [0.95, 11],
+    ] as const) {
+      const open = clamp((growth - node * 0.55) / 0.4);
+      const leafUp = up - stem * node - Math.abs(dx - curl) * 0.35;
+      const outwards = Math.abs(dx - curl) / (reach * open + 0.01);
+      const half = 3.4 * open * Math.sqrt(Math.max(0, outwards * (1 - outwards))) * 2;
+      if (outwards < 1 && Math.abs(leafUp) < half) {
+        const isRim = Math.abs(leafUp) > half - 1;
+        return solid(shaded(VINE_SHADES, isRim ? 0 : leafUp > 0 ? 0.95 : 0.6));
+      }
+    }
+    if (up < stem && Math.abs(dx - curl) < 1.5) {
+      return solid(shaded(VINE_SHADES, dx < curl ? 0.6 : 0.3));
+    }
+    const seed = Math.hypot(dx / 5, (up - 4) / 3.9);
+    if (seed <= 1) {
+      return solid(seed > 0.8 ? OUTLINE : shaded(SEED_SHADES, 0.6 - dx / 10 + (up - 4) / 12));
+    }
+    return null;
+  });
+}
+
+/** Sheet entry key → its pictures, among the strips of `build-move-effects.ts`. */
+export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
+  "dragon-gash": () =>
+    drawGash({
+      cuts: [
+        [-11, 0.36],
+        [0, 0.44],
+        [11, 0.36],
+      ],
+      width: 4.6,
+      glow: [90, 200, 255],
+      rim: [86, 60, 220],
+    }),
+  drill: drawDrill,
+  fist: drawFist,
+  "garbage-ball": drawGarbageBall,
+  "heat-wave": drawHeatWave,
+  "leaf-cut": () =>
+    drawGash({ cuts: [[0, 0.48]], width: 7, glow: [178, 246, 96], rim: [40, 150, 56] }),
+  rubbish: drawRubbish,
+  "sludge-crest": drawSludgeCrest,
+  snowflake: drawSnowflakes,
+  sprout: drawSprout,
+  twister: drawTwister,
+  vine: drawVine,
+};

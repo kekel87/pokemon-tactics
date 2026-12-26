@@ -10,6 +10,7 @@
  *
  * The Mega Evolution's own strips are drawn by `mega-evolution-art.ts` and packed with the others; the
  * Mega sign it draws also goes to the icons shown beside the HP bars (`assets/ui/statuses/`).
+ * The strips of `move-effect-art.ts`, drawn by us, are packed with the others.
  *
  * A RawAsset particle strip is `<Name>.<Mode>.png`: square frames side by side, one row per
  * direction (`None` / `Dir1` = one row, `DirN` = N rows) — the frame size is the row height.
@@ -22,7 +23,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import sharp from "sharp";
 import { contentHash } from "./content-hash.js";
-import { type DrawnStrip, drawMegaSignIcon, MEGA_EVOLUTION_STRIPS } from "./mega-evolution-art.js";
+import { drawMegaSignIcon, MEGA_EVOLUTION_STRIPS } from "./mega-evolution-art.js";
+import { DRAWN_MOVE_STRIPS, type DrawnStrip } from "./move-effect-art.js";
 
 const ROOT_DIR = resolve(import.meta.dirname, "..");
 const CACHE_DIR = join(ROOT_DIR, "assets-src/effects/pmdo");
@@ -123,7 +125,6 @@ const SOURCES: Readonly<Record<string, string>> = {
   "fist-barrage": "Particle/Close_Combat.None.png",
   // Second lot.
   "sucker-hit": "Particle/Sucker_Punch_Hit.None.png",
-  "blast-flame": "Particle/Fire_Blast.None.png",
   "heal-mote": "Particle/Circle_Tiny_Yellow.None.png",
   "absorb-mote": "Particle/Absorb.None.png",
   "water-jet": "Particle/Hydro_Pump_RSE.Dir1.png",
@@ -150,16 +151,12 @@ const SOURCES: Readonly<Record<string, string>> = {
   // Fourth lot.
   buzz: "Particle/Bug_Buzz.None.png",
   "shell-bits": "Particle/Rock_Smash_Front.None.png",
-  "stone-spikes": "Particle/Spike_Cannon.Dir8.png",
   spores: "Particle/Spores_RSE_Green.None.png",
   caltrop: "Particle/Spikes_RSE.Flip.png",
   glint: "Particle/Thief_Hit_Light.None.png",
   "weather-ball": "Particle/Weather_Ball.None.png",
-  "weather-water": "Particle/Weather_Ball_Water.None.png",
-  "weather-fire": "Particle/Weather_Ball_Fire.None.png",
   // Fifth lot.
   "bird-flare": "Particle/Brave_Bird.Dir8.png",
-  "star-burst": "Particle/Brave_Bird_Hit.None.png",
   hearts: "Particle/Captivate_Hearts.None.png",
   "crush-hit": "Particle/Crush_Grip_Hit.None.png",
   "dark-ring": "Particle/Dark_Pulse_Ranger.None.png",
@@ -177,7 +174,6 @@ const SOURCES: Readonly<Record<string, string>> = {
   spoon: "Particle/Kinesis_Spoon.None.png",
   apple: "Particle/Apple.None.png",
   bell: "Particle/Heal_Bell_Bell.None.png",
-  "shadow-pool": "Particle/Shadow_Sneak_Shadow.None.png",
   "shadow-claw": "Particle/Shadow_Claw.None.png",
   "shadow-stars": "Particle/Shadow_Sneak_Hit.None.png",
   "iron-ripple": "Particle/Gyro_Ball_Hit.None.png",
@@ -223,7 +219,6 @@ const GREYED = new Set([
   "boulder",
   "shell",
   "caltrop",
-  "stone-spikes",
   "bird-flare",
   "moon",
   "whip-lash",
@@ -293,7 +288,10 @@ async function main(): Promise<void> {
       frames,
     });
   }
-  for (const [key, draw] of Object.entries(MEGA_EVOLUTION_STRIPS)) {
+  for (const [key, draw] of Object.entries({
+    ...DRAWN_MOVE_STRIPS,
+    ...MEGA_EVOLUTION_STRIPS,
+  })) {
     const strip = draw();
     const { width, height, frames } = strip;
     entries.push({ key, image: await toPng(strip), width, height, rows: 1, frames });

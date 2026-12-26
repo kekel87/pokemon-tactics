@@ -283,6 +283,37 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     expect(Math.max(...particles.map((item) => item.to.x))).toBeLessThanOrEqual(6);
   });
 
+  it.each([1, 2])("Bec Vrille : une seule perceuse pour une ligne de %i case(s)", (length) => {
+    const drills = layout("drill-peck", {
+      form: MoveEffectForm.Beam,
+      type: PokemonType.Flying,
+      affectedTiles: line(length, { x: 1, y: 0 }),
+    })?.particles.filter((item) => item.strip === "drill");
+    expect(drills).toHaveLength(1);
+    // Its point goes forward, up to the last tile whatever the length.
+    expect(drills?.[0]?.to.x).toBeGreaterThan(drills?.[0]?.from.x ?? Number.POSITIVE_INFINITY);
+    expect(drills?.[0]?.to.x).toBeGreaterThan(CASTER.x + length - 0.6);
+  });
+
+  it("Vent Violent : un tourbillon par colonne du cône, qui s'éloigne du lanceur", () => {
+    const cone = [1, 2, 3].flatMap((away) =>
+      Array.from({ length: 2 * away - 1 }, (_, index) => ({
+        x: CASTER.x + away,
+        y: CASTER.y + index - away + 1,
+      })),
+    );
+    const twisters = layout("hurricane", {
+      form: MoveEffectForm.Wind,
+      type: PokemonType.Flying,
+      affectedTiles: cone,
+    })?.particles.filter((item) => item.strip === "twister");
+    expect(twisters?.map((item) => [item.from.x, item.to.x, item.to.z])).toEqual([
+      [6, 8, 5],
+      [7, 8, 4],
+      [7, 8, 6],
+    ]);
+  });
+
   it("Giga-Sangsue ramène ses bulles de la cible au lanceur", () => {
     const orbs =
       layout("giga-drain", {

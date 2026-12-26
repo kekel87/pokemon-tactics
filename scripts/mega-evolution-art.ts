@@ -6,17 +6,11 @@
  * it, turns to stone, cracks and bursts, and the Mega sign lights up above the Mega.
  */
 
+import type { DrawnStrip } from "./move-effect-art.js";
+
 type Rgb = readonly [number, number, number];
 /** The colour of a point of a picture, `x` and `y` in -1..1 (`y` down), null where it is empty. */
 type Painter = (x: number, y: number) => { color: Rgb; alpha: number } | null;
-
-export interface DrawnStrip {
-  width: number;
-  height: number;
-  frames: number;
-  /** RGBA, row by row. */
-  pixels: Uint8Array;
-}
 
 const WHITE: Rgb = [255, 255, 255];
 /** The four colours of the `.mega-sign` of `packages/ui-dom/src/styles/mega-sign.css`, in its order. */
