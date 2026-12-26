@@ -358,7 +358,8 @@ export class AdventureRobot {
       return true;
     }
     if (this.worthFighting(save.position)) {
-      return this.challenge(save.position);
+      await this.challenge(save.position);
+      return true;
     }
     await this.advance(target.nodeId);
     return true;
@@ -407,10 +408,12 @@ export class AdventureRobot {
     await this.perform(quest.run);
   }
 
-  /** Défie le premier groupe de dresseurs du lieu ; faux s'il n'y en a plus. */
+  /** Défie celui qui s'est posé là, sinon le premier groupe de dresseurs du lieu ; faux s'il n'y a personne. */
   private async challenge(nodeId: string): Promise<boolean> {
     const save = requireAdventure();
-    const [group] = trainerGroups(save, pendingTrainers(save, nodeId));
+    const character = challengerAt(save, nodeId);
+    this.challenged = character === null ? null : this.recordOf(character.id);
+    const [group] = trainerGroups(save, character?.trainers ?? pendingTrainers(save, nodeId));
     return group !== undefined && this.actLabelled(trainersActionLabel("menu.challenge", group));
   }
 
