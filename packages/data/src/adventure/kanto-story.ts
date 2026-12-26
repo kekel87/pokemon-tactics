@@ -27,6 +27,8 @@ export const KantoFlag = {
   SnorlaxRoute16: "snorlax-route-16",
   BikeVoucher: "bike-voucher",
   SafariExplored: "safari-explored",
+  /** La Tour, pas la Pokéflûte : Kalos en donne une aussi. */
+  TowerFreed: "pokemon-tower",
   SilphFreed: "silph-freed",
   HallOfFame: "hall-of-fame",
 } as const;
@@ -257,13 +259,17 @@ export const KANTO_STORY = {
       id: "pokemon-tower",
       nodeId: "pokemon-tower",
       label: "site.pokemon-tower",
-      reward: { keyItem: KantoKeyItem.PokeFlute, text: "reward.pokeFlute" },
+      reward: {
+        keyItem: KantoKeyItem.PokeFlute,
+        flag: KantoFlag.TowerFreed,
+        text: "reward.pokeFlute",
+      },
     },
     {
       id: "silph-co",
       nodeId: "saffron-city",
       label: "site.silph-co",
-      lock: { needs: { keyItem: KantoKeyItem.PokeFlute }, reason: "lock.silph" },
+      lock: { needs: { flag: KantoFlag.TowerFreed }, reason: "lock.silph" },
       reward: { flag: KantoFlag.SilphFreed, item: "master-ball", text: "reward.silph" },
     },
     {
@@ -407,7 +413,7 @@ export const KANTO_STORY = {
     badgeStep("leader-lt-surge", "vermilion-city"),
     badgeStep("leader-erika", "celadon-city"),
     keyStep(KantoKeyItem.SilphScope, "celadon-city"),
-    keyStep(KantoKeyItem.PokeFlute, "pokemon-tower"),
+    flagStep(KantoFlag.TowerFreed, "pokemon-tower"),
     badgeStep("leader-koga", "fuchsia-city"),
     flagStep(KantoFlag.SafariExplored, "safari-zone"),
     flagStep(KantoFlag.SilphFreed, "saffron-city"),
