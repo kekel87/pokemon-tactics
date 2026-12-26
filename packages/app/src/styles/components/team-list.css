@@ -30,9 +30,9 @@
     &:has(.tb-team-notice) { flex-wrap: wrap; }
     .tb-team-notice { flex: 1 0 100%; }
     .tb-team-card-name {
-      flex: 1;
-      min-width: 160px;
       color: var(--color-text-primary);
+      /* Un nom long passe à la ligne : plus large que sa colonne, il glissait sous les boutons. */
+      overflow-wrap: anywhere;
     }
     .tb-team-card-date {
       color: var(--color-text-dim);
