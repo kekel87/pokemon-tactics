@@ -56,6 +56,7 @@ export const PresentationCueKind = {
   HitStop: "hit-stop",
   AttackEnd: "attack-end",
   Faint: "faint",
+  MegaCry: "mega-cry",
   Effect: "effect",
   TurnStart: "turn-start",
   Ball: "ball",
@@ -113,7 +114,10 @@ export type PresentationCue =
   /** The attacker and its targets hold their frame for `durationMs` of combat time (hit-stop). */
   | { kind: typeof PresentationCueKind.HitStop; durationMs: number }
   | { kind: typeof PresentationCueKind.AttackEnd; attackerId: string; moveId: string }
-  | { kind: typeof PresentationCueKind.Faint; pokemonId: string }
+  /** `megaId`: the Mega it falls as, which the engine has already turned back. */
+  | { kind: typeof PresentationCueKind.Faint; pokemonId: string; megaId?: string }
+  /** A Pokémon has just come out of its Mega Evolution. */
+  | { kind: typeof PresentationCueKind.MegaCry; megaId: string }
   /** A move effect starts (plan 234): it reaches its target `impactMs` in, and lasts `durationMs`. */
   | {
       kind: typeof PresentationCueKind.Effect;

@@ -49,6 +49,8 @@ const TURN_CRY_WAIT_MAX_MS = 2500;
 export const TURN_CRY_DELAY_MS = 350;
 /** The longest a K.O. fall waits for its cry. */
 export const FAINT_CRY_WAIT_MAX_MS = 2500;
+/** The longest the battle waits for the cry that ends a Mega Evolution. */
+export const MEGA_CRY_WAIT_MAX_MS = 2500;
 /**
  * Blows landing on the same beat (an area attack's targets) are spread out a little: one blow per
  * target, not one loud smear.
@@ -315,8 +317,11 @@ export function createBattleAudio(deps: BattleAudioDeps): BattleAudio {
       case PresentationCueKind.Ball:
         playSound(`ball:${cue.moment}`);
         break;
+      case PresentationCueKind.MegaCry:
+        playCry(cryId(cue.megaId), 1, CRY_MUSIC_LEVEL, MEGA_CRY_WAIT_MAX_MS);
+        break;
       case PresentationCueKind.Faint: {
-        const cry = cryOf(cue.pokemonId);
+        const cry = cue.megaId === undefined ? cryOf(cue.pokemonId) : cryId(cue.megaId);
         if (cry !== null) {
           playCry(cry, 1, CRY_MUSIC_LEVEL, FAINT_CRY_WAIT_MAX_MS);
         }
