@@ -39,7 +39,9 @@ function tickTrapped(
       ...wearDown(pokemon, trapped.sourceId, trapped.dropsPerTurn ?? [], state, dependencies),
     );
 
-    if (trapped.damagePerTurn) {
+    const isSpared =
+      dependencies.abilityRegistry?.getForPokemon(pokemon)?.blocksIndirectDamage === true;
+    if (trapped.damagePerTurn && !isSpared) {
       const damage = Math.max(1, Math.floor(pokemon.maxHp * trapped.damagePerTurn));
       pokemon.currentHp = Math.max(0, pokemon.currentHp - damage);
       events.push({

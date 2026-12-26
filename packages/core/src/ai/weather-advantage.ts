@@ -86,7 +86,8 @@ function weatherAffinity(
   if (
     weatherDealsDamage(weather) &&
     heldItemId !== HeldItemId.SafetyGoggles &&
-    !isWeatherDamageImmune(types, weather)
+    !isWeatherDamageImmune(types, weather) &&
+    !engine.resistsWeatherDamage(abilityId)
   ) {
     affinity -= 0.5;
   }
