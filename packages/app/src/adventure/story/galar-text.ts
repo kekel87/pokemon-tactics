@@ -72,7 +72,7 @@ export const GALAR_FR = {
     "Toi et moi, dans le stade de Winscor, devant tout Galar. J'en rêvais. Je ne retiendrai aucun coup !",
   "galar.hop.weald":
     "J'ai rapporté l'épée et le bouclier. Avant de les rendre, un dernier combat, ici, où tout a commencé !",
-  "galar.hop.won": "Encore perdu ! Mais je vois un peu mieux ce qu'il me manque.",
+  "galar.hop.won": "J'ai perdu ! Mais je vois un peu mieux ce qu'il me manque.",
   "galar.hop.lost": "J'ai gagné ! Allez, soigne tes Pokémon, et on remet ça !",
   "galar.site.inn": "Hall de l'hôtel",
   "galar.reward.inn":
@@ -331,7 +331,7 @@ export const GALAR_EN: Record<keyof typeof GALAR_FR, string> = {
     "You and me, in Wyndon Stadium, in front of all Galar. I dreamed of this. I won't hold back!",
   "galar.hop.weald":
     "I've brought back the sword and the shield. Before we return them, one battle, here, where it all began!",
-  "galar.hop.won": "Lost again! But I can see a little better what I'm missing.",
+  "galar.hop.won": "I lost! But I can see a little better what I'm missing.",
   "galar.hop.lost": "I won! Go on, heal your Pokémon, and we'll go again!",
   "galar.site.inn": "Hotel Lobby",
   "galar.reward.inn":
@@ -586,7 +586,7 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
     "Tú y yo, en el estadio de Ciudad Puntera, ante todo Galar. Lo había soñado. ¡No me guardaré nada!",
   "galar.hop.weald":
     "He traído la espada y el escudo. Antes de devolverlos, un combate aquí, ¡donde empezó todo!",
-  "galar.hop.won": "¡He vuelto a perder! Pero ya veo mejor lo que me falta.",
+  "galar.hop.won": "¡He perdido! Pero ya veo mejor lo que me falta.",
   "galar.hop.lost": "¡He ganado! Venga, cura a tus Pokémon y repetimos.",
   "galar.site.inn": "Vestíbulo del hotel",
   "galar.reward.inn":
