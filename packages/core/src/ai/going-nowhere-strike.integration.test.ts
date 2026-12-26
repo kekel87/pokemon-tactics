@@ -1,6 +1,7 @@
 import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { StatName } from "../enums/stat-name";
 import { FOE_TILE, MockPokemon, setupMove } from "../testing";
@@ -50,7 +51,38 @@ function choiceOfHarmless(isGoingNowhere: boolean) {
   );
 }
 
+/** Mastouffe, presque K.O., mourrait sur le Casque Brut de Concombaffe, qui n'a aucune attaque. */
+function choiceOfDoomed(isGoingNowhere: boolean) {
+  const { engine, state } = setupMove("play-rough", {
+    caster: { definitionId: "stoutland", maxHp: 160, currentHp: 15, moveIds: ["play-rough"] },
+    foe: {
+      definitionId: "pyukumuku",
+      heldItemId: HeldItemId.RockyHelmet,
+      moveIds: ["counter"],
+    },
+  });
+  return pickScoredAction(
+    engine.getLegalActions(PlayerId.Player1),
+    state,
+    moveRegistry,
+    engine,
+    { ...HARD_PROFILE, randomWeight: 0 },
+    () => 0,
+    0,
+    isGoingNowhere,
+  );
+}
+
 describe("un combat qui n'avance plus", () => {
+  it("fait frapper l'IA même si le coup doit lui coûter son dernier Pokémon", () => {
+    expect(choiceOfDoomed(false)).not.toMatchObject({ kind: ActionKind.UseMove });
+    expect(choiceOfDoomed(true)).toMatchObject({
+      kind: ActionKind.UseMove,
+      moveId: "play-rough",
+      targetPosition: FOE_TILE,
+    });
+  });
+
   it("fait renoncer l'IA au Clonage, qui le ferait durer sans fin", () => {
     expect(choiceOfHarmless(false)).toMatchObject({ moveId: "substitute" });
     expect(choiceOfHarmless(true)).not.toMatchObject({ moveId: "substitute" });
