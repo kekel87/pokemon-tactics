@@ -54,12 +54,17 @@ neuves n'a pas été lancée.
 
 ## Conclusion
 
-L'IA a raison de ne pas jouer les statuts avec les chiffres actuels du jeu. Pour ces cinq variantes, un gain d'un
+Aucune des cinq façons de juger un statut ne bat l'IA actuelle, avec les chiffres actuels du jeu. Pour elles, un gain d'un
 demi-point est exclu en Difficile, même avec des équipes qui portent un statut. Les rendre utiles serait un choix de règles (coût en CT,
 durée), pas d'IA.
 
 ## Limites
 
+- Même la nouvelle IA pose peu de statuts : en 3 000 combats Difficile, 195 pour la variante prudente et 555 pour la forte,
+  contre 12 pour l'ancienne. Les duels disent que ces variantes ne gagnent pas plus, pas ce que vaudrait une IA qui en
+  jouerait beaucoup.
+- Spore n'est presque pas mesurée : 12 cas seulement. Feu Follet (−0,31 ± 0,14 à la place d'un autre choix, 411 cas) et
+  Hypnose (−0,15 ± 0,20, 236 cas) le sont.
 - Suite jouée par l'IA : un humain qui enchaîne sur une cible endormie peut en tirer plus.
 - Un seul format, 6 contre 6 au niveau 50. En Aventure ou en 1 contre 1, les combats n'ont pas la même longueur.
 - Les autres capacités jamais jouées (Échange, Relâche, Barrage…) n'ont pas été regardées.
