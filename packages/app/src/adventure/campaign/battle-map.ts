@@ -4,6 +4,7 @@ import { type BattleSceneries, BattleScenery, battleSceneryException } from "@po
 /** La carte de combat de chaque décor (`question-ouverte-cartes-de-combat-du-solo` reste ouverte). */
 export const SCENERY_MAPS: Readonly<Record<BattleScenery, string>> = {
   [BattleScenery.Plain]: "simple-arena",
+  [BattleScenery.Route]: "route",
   [BattleScenery.Forest]: "forest",
   [BattleScenery.Rock]: "cramped-cave",
   [BattleScenery.Water]: "naval-arena",
@@ -30,7 +31,7 @@ function defaultScenery(node: WorldMapNode): BattleScenery {
   if (node.kind === WorldMapNodeKind.Place || isSiteStep(node)) {
     return STYLE_SCENERIES[node.style];
   }
-  return node.water === true ? BattleScenery.Water : BattleScenery.Plain;
+  return node.water === true ? BattleScenery.Water : BattleScenery.Route;
 }
 
 /** La carte de combat d'un nœud de la carte du monde (plan 335). */
