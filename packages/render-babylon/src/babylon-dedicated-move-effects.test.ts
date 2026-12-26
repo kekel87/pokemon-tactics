@@ -145,15 +145,14 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     expect(layout("thunderbolt", { sinceAttackStartMs: 900 })?.impactMs).toBe(200);
   });
 
-  it("Surf monte case après case en s'éloignant, sans case du lanceur", () => {
-    const particles = layout("surf")?.particles ?? [];
+  it("Surf roule depuis le lanceur, case après case", () => {
+    const crests = (layout("surf")?.particles ?? []).filter((item) => item.strip === "water-burst");
+    const outwards = ({ from, to }: Particle): number =>
+      Vector3.Distance(to, new Vector3(CASTER.x, to.y, CASTER.y)) -
+      Vector3.Distance(from, new Vector3(CASTER.x, from.y, CASTER.y));
 
-    expect(particles).toHaveLength(12);
-    expect(particles.some((item) => item.from.x === CASTER.x && item.from.z === CASTER.y)).toBe(
-      false,
-    );
-    expect(Math.min(...startsOf(particles, "water-column"))).toBe(0);
-    expect(Math.max(...startsOf(particles, "water-column"))).toBe(100);
+    expect(startsOf(crests, "water-burst")).toEqual(expect.arrayContaining([0, 100]));
+    expect(Math.min(...crests.map(outwards))).toBeGreaterThan(0);
   });
 
   it("Séisme lance ses mottes aux trois bruits", () => {
@@ -194,7 +193,7 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
         (item) => item.strip === "crack",
       ) ?? [];
 
-    expect(cracks.some((item) => item.from.y === 0 && item.to.y > 1)).toBe(true);
+    expect(cracks.some((item) => item.from.y === 0 && item.to.y === 1)).toBe(true);
   });
 
   it("marque plus grand un coup super efficace", () => {
@@ -218,19 +217,22 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
         (item) => item.strip,
       );
 
-    expect(strips(PokemonType.Fire)).toContain("projectile-fire");
+    expect(strips(PokemonType.Fire)).toContain("sun");
+    expect(strips(PokemonType.Water)).toContain("water-drop");
     expect(strips(PokemonType.Ice)).toContain("projectile-ice");
     expect(strips(PokemonType.Dragon)).toBeUndefined();
   });
 
   it("Lame de Roc sort du sol, Éboulement tombe du ciel", () => {
-    const rises = (moveId: string, strip: string): boolean[] =>
-      (layout(moveId, lineCast(moveId))?.particles ?? [])
-        .filter((item) => item.strip === strip && item.from !== item.to)
-        .map((item) => item.to.y >= item.from.y);
+    const risingFirst = (moveId: string, strip: string): boolean | undefined => {
+      const first = (layout(moveId, lineCast(moveId))?.particles ?? []).find(
+        (item) => item.strip === strip && item.from !== item.to,
+      );
+      return first && first.to.y > first.from.y;
+    };
 
-    expect(rises("stone-edge", "stone-spikes")).not.toContain(false);
-    expect(rises("rock-slide", "boulder")).toContain(false);
+    expect(risingFirst("stone-edge", "stone-shard")).toBe(true);
+    expect(risingFirst("rock-slide", "boulder")).toBe(false);
   });
 
   it("pose la marque d'une attaque de contact sur la cible, pas sur le lanceur", () => {
@@ -241,7 +243,44 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
         targetPosition: { x: 6, y: 5 },
       })?.particles ?? [];
 
-    expect(particles[0]?.from.x).toBe(6);
+    expect(particles[0]?.to.x).toBe(6);
+  });
+
+  it("oriente Mâchouille et Sabotage du lanceur vers la cible, bouche déjà au-delà ou non", () => {
+    const facing: LayoutContext = {
+      ...context,
+      screenAngle: (from, to) => Math.atan2(to.z - from.z, to.x - from.x),
+    };
+    const look = (moveId: string, form: MoveEffectForm, mouthX: number) => {
+      const spec: MoveEffectSpec = {
+        form,
+        type: PokemonType.Dark,
+        targetPosition: { x: 6, y: 5 },
+        affectedTiles: [],
+        effectiveness: 1,
+        moveId,
+      };
+      const mouth = new Vector3(mouthX, 1.2, 5);
+      return layoutDedicatedMoveEffect(facing, CASTER, spec, mouth)?.particles.map(
+        ({ row, angle, mirrored }) => ({ row, angle, mirrored }),
+      );
+    };
+
+    expect(look("crunch", MoveEffectForm.Bite, 7)).toEqual(look("crunch", MoveEffectForm.Bite, 5));
+    expect(look("knock-off", MoveEffectForm.Chop, 7)).toEqual(
+      look("knock-off", MoveEffectForm.Chop, 5),
+    );
+  });
+
+  it.each(["extreme-speed", "brave-bird"])("%s s'arrête sur la case atteinte", (moveId) => {
+    const particles =
+      layout(moveId, {
+        ...lineCast(moveId),
+        affectedTiles: [{ x: 6, y: 5 }],
+        targetPosition: { x: 9, y: 5 },
+      })?.particles ?? [];
+
+    expect(Math.max(...particles.map((item) => item.to.x))).toBeLessThanOrEqual(6);
   });
 
   it("Giga-Sangsue ramène ses bulles de la cible au lanceur", () => {

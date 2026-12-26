@@ -29,6 +29,10 @@ import { type Particle, particle } from "./babylon-move-effect-particle.js";
 /* Dedicated effects of blows struck in person: what each leaves on its target (plan 323). */
 
 const DARK_TINT = new Color4(0.62, 0.45, 0.8, 1);
+const JAWS_TINT = new Color4(0.42, 0.3, 0.6, 1);
+const GLOOM_TINT = new Color4(0.08, 0.02, 0.14, 0.5);
+const BEAK_TINT = new Color4(1, 0.95, 0.8, 1);
+const THREAD_TINT = new Color4(0.62, 0.5, 0.38, 1);
 const GOLD_TINT = new Color4(1, 0.85, 0.4, 1);
 const DUST_TINT = new Color4(0.93, 0.88, 0.8, 1);
 const FROST_TINT = new Color4(0.6, 0.9, 1, 1);
@@ -52,9 +56,14 @@ function blowAngle({ context, launch, target }: DedicatedScene): number {
   return context.screenAngle(launch, context.worldAt(target));
 }
 
-/** Whether a blow goes to the left on screen. */
-function goesLeft(scene: DedicatedScene): boolean {
-  return Math.cos(blowAngle(scene)) < 0;
+/** The same, tile to tile: a lunging caster's mouth can already be past its target. */
+function approachAngle({ context, caster, target }: DedicatedScene): number {
+  return context.screenAngle(context.worldAt(caster), context.worldAt(target));
+}
+
+/** Where a dash stops: on the Pokémon it strikes, however far it was aimed. */
+function runEnd({ target, tiles }: DedicatedScene): Position {
+  return tiles.at(-1) ?? target;
 }
 
 /** Dust kicked along the ground all around a body's fall. */
@@ -70,52 +79,70 @@ function groundDust(scene: DedicatedScene, reach: number, scale: number): Partic
   });
 }
 
-/** Sabotage: a dark swat from above, whose splinters fly off to one side. */
+/** Sabotage: a dark swat swung from the caster's side, whose splinters fly off past the target. */
 export function knockOffStrike(scene: DedicatedScene): Particle[] {
-  const point = scene.context.worldAt(scene.origin);
-  const mirrored = !goesLeft(scene);
-  const side = mirrored ? 1 : -1;
+  const { context, origin, strength } = scene;
+  const point = context.worldAt(origin);
+  const angle = approachAngle(scene);
+  const goesLeft = Math.cos(angle) < 0;
+  // The strip swings around its right-hand side, bulging left: its pivot must be the caster.
+  const swing = goesLeft ? angle - Math.PI : angle;
+  const drawnBack = point.subtract(
+    context.screenOffset(Math.cos(angle) * 0.35, Math.sin(angle) * 0.35),
+  );
   return [
     ...[0, 60].map((startMs, echo) =>
-      picture("slap", raised(point, 0.15), startMs, {
-        scale: (echo === 0 ? 1.15 : 0.9) * scene.strength,
+      particle("slap", drawnBack, point, startMs, 5 * 55, echo === 0 ? UNTINTED : DARK_TINT, {
+        travelMs: 2 * 55,
+        scale: (echo === 0 ? 1.1 : 0.85) * strength,
         frameMs: 55,
-        mirrored,
-        tint: echo === 0 ? UNTINTED : DARK_TINT,
+        mirrored: !goesLeft,
+        angle: swing,
         inFront: true,
       }),
     ),
-    ...[0, 1, 2, 3, 4].map((bit) =>
-      particle(
+    ...[0, 1, 2, 3, 4].map((bit) => {
+      const heading = angle + stray(bit) * 0.5;
+      const reach = 0.6 + bit * 0.1;
+      return particle(
         "shadow-puff",
         point,
-        point.add(scene.context.screenOffset(side * (0.7 + bit * 0.16), stray(bit) * 0.35)),
+        point.add(context.screenOffset(Math.cos(heading) * reach, Math.sin(heading) * reach)),
         110,
         380,
         UNTINTED,
-        { arc: 0.4, frameMs: 127, scale: 0.9, inFront: true },
-      ),
-    ),
+        { arc: 0.35, frameMs: 127, scale: 0.9, inFront: true },
+      );
+    }),
   ];
 }
 
-/** Mâchouille: a full set of jaws, twice around the target, bigger than Morsure's. */
+/** Mâchouille: a full set of dark jaws, opened towards the target, snaps shut on it twice. */
 export function crunchStrike(scene: DedicatedScene): Particle[] {
-  const point = scene.context.worldAt(scene.origin);
+  const { context, origin, strength } = scene;
+  const point = context.worldAt(origin);
   const frameMs = 48;
   const biteMs = frameMs * 4;
   return [
+    // A pool of darkness behind the teeth: they read on grass, and the bite reads as dark.
+    swelling("orb", point, point, 0, biteMs * 2, [0.36 * strength, 0.3 * strength], {
+      loop: null,
+      heldFrame: 10,
+      tint: GLOOM_TINT,
+      inFront: true,
+    }),
     picture("jaws", point, 0, {
-      row: directionRowForAngle(blowAngle(scene)),
-      scale: 1.05 * scene.strength,
+      row: directionRowForAngle(approachAngle(scene)),
+      scale: 0.95 * strength,
       frameMs,
       lifeMs: biteMs * 2,
+      tint: JAWS_TINT,
       inFront: true,
     }),
     ...[1, 2].flatMap((bite) =>
       splash("shadow-puff", point, {
         count: 5,
-        reach: 0.95,
+        reach: 0.8,
         start: 0.45,
         lifeMs: 260,
         frameMs: 87,
@@ -184,46 +211,6 @@ export function suckerPunchStrike({ context, origin, strength }: DedicatedScene)
       inFront: true,
     }),
     picture("sucker-hit", point, 230, { scale: 1.15 * strength, frameMs: 60, inFront: true }),
-  ];
-}
-
-/** Vive-Attaque: white streaks drawn along the run, and dust where it leaves. */
-export function quickAttackCast(scene: DedicatedScene): EffectLayout {
-  const { context, origin, target } = scene;
-  const start = context.worldAt(origin);
-  const to = context.worldAt(target);
-  // They start behind the runner and frame it: seen even when it only covers one tile.
-  const from = Vector3.Lerp(start, to, -0.6 / Math.max(1, tileDistance(origin, target)));
-  const across = context.screenAngle(start, to) + Math.PI / 2;
-  const streaks = [-0.42, -0.14, 0.14, 0.42].map((aside, index) => {
-    const lane = context.screenOffset(Math.cos(across) * aside, Math.sin(across) * aside + 0.1);
-    return streak("beam-body", context, from.add(lane), to.add(lane), {
-      startMs: index * 30,
-      lifeMs: 340,
-      travelMs: 130,
-      scale: 0.16,
-      scaleTo: 0.03,
-      tint: new Color4(1, 1, 1, 0.9),
-      // The outer ones pass in front of the runner, the inner ones behind it.
-      inFront: Math.abs(aside) > 0.3,
-    });
-  });
-  return { particles: [...streaks, ...groundDust(scene, 0.55, 0.3)], impactMs: 0 };
-}
-
-export function quickAttackStrike({ context, origin, strength }: DedicatedScene): Particle[] {
-  const point = context.worldAt(origin);
-  return [
-    picture("hit", point, 0, { scale: strength, frameMs: 40, inFront: true }),
-    ...splash("ice-sparkle", point, {
-      count: 6,
-      reach: 0.8,
-      start: 0.25,
-      lifeMs: 280,
-      frameMs: 40,
-      scale: 1.1,
-      inFront: true,
-    }),
   ];
 }
 
@@ -345,19 +332,19 @@ export function firePunchStrike(scene: DedicatedScene): Particle[] {
   const point = context.worldAt(origin);
   return [
     elementalFist(scene, EMBER_TINT),
-    picture("fire-burst", point, 90, { scale: 1.25 * strength, frameMs: 55, inFront: true }),
-    ...[-0.35, 0.05, 0.38, -0.12, 0.22].map((side, flame) => {
+    picture("fire-burst", point, 90, { scale: 0.45 * strength, frameMs: 55, inFront: true }),
+    ...[-0.28, 0.05, 0.3, -0.1, 0.17].map((side, flame) => {
       const foot = point.add(context.screenOffset(side * strength, -0.2));
       return particle(
         "projectile-fire",
         foot,
-        raised(foot, 0.9 * strength),
+        raised(foot, 0.6 * strength),
         120 + flame * 50,
         360,
         UNTINTED,
         {
-          scale: 1.2 * strength,
-          scaleTo: 0.4,
+          scale: 0.8 * strength,
+          scaleTo: 0.3,
           loop: looped("projectile-fire"),
           frameMs: 45,
           inFront: true,
@@ -481,33 +468,36 @@ export function waterfallStrike({ context, origin, strength }: DedicatedScene): 
   ];
 }
 
-/** Vitesse Extrême: the run breaks the sound barrier, ring after ring across its path. */
+/** Vitesse Extrême: the run breaks the sound barrier, up to the Pokémon it strikes and no further. */
 export function extremeSpeedCast(scene: DedicatedScene): EffectLayout {
-  const { context, origin, target } = scene;
+  const { context, origin } = scene;
   const from = context.worldAt(origin);
-  const to = context.worldAt(target);
+  const end = runEnd(scene);
+  const to = context.worldAt(end);
   const facing = ringFacing(context.screenAngle(from, to));
-  const crossed = crossedTiles(scene);
+  const crossed = tileDistance(origin, end);
   return {
     particles: [
       streak("beam-body", context, from, to, {
         startMs: 0,
         lifeMs: 420,
         travelMs: 120,
-        scale: 0.4,
+        scale: 0.45,
         scaleTo: 0.02,
         tint: new Color4(1, 1, 1, 0.75),
+        // Over the runner's afterimages, that hold the whole of its path.
+        inFront: true,
       }),
-      ...crossed.map((tile, index) => {
-        const point = context.worldAt(tile);
-        return swelling("wave", point, point, 40 + index * 45, 300, [0.7, 2.6], {
+      ...Array.from({ length: crossed }, (_, index) => {
+        const point = Vector3.Lerp(from, to, (index + 0.5) / crossed);
+        return swelling("wave", point, point, 40 + index * 45, 300, [0.5, 1.2], {
           ...facing,
           loop: null,
           heldFrame: 8,
           tint: new Color4(1, 0.97, 0.8, 0.9),
         });
       }),
-      ...groundDust(scene, 0.9, 0.55),
+      ...groundDust(scene, 0.6, 0.35),
     ],
     impactMs: 0,
   };
@@ -517,55 +507,73 @@ export function extremeSpeedStrike({ context, origin, strength }: DedicatedScene
   const point = context.worldAt(origin);
   return [
     picture("hit-strong", point, 0, { scale: 1.1 * strength, lifeMs: 200, inFront: true }),
+    picture("ring", point, 0, { scale: 0.53 * strength, frameMs: 35, inFront: true }),
     ...splash("glint", point, {
       count: 6,
-      reach: 1.1,
+      reach: 0.7,
       start: 0.3,
       lifeMs: 300,
       frameMs: 60,
-      scale: 0.8 * strength,
+      scale: 0.6 * strength,
       inFront: true,
     }),
   ];
 }
 
-/** Bec Vrille: a drill of wind, its rings narrowing to the point that bites the target. */
+/**
+ * Bec Vrille: a spinning drill bit that bores through the target. Its dark thread climbs from the
+ * shank to the tip, turn after turn: that is what makes it spin.
+ */
 export function drillPeckStrike(scene: DedicatedScene): Particle[] {
-  const { context, launch, origin, strength } = scene;
+  const { context, origin, strength } = scene;
   const point = context.worldAt(origin);
-  const base = Vector3.Lerp(launch, point, 0.1);
-  const angle = context.screenAngle(launch, point);
-  const facing = ringFacing(angle);
+  const angle = approachAngle(scene);
+  const along = (distance: number): Vector3 =>
+    point.add(context.screenOffset(Math.cos(angle) * distance, Math.sin(angle) * distance));
+  const rings = 9;
+  // Short enough to end before the next tile's: the line strikes two Pokémon at once.
+  const gap = 0.085;
   const turns = 9;
+  const turnMs = 50;
+  // The tip starts at the target's skin and comes out on its other side.
+  const tipAt = (atMs: number): number => 0.05 + 0.45 * Math.min(1, atMs / 270);
+  const thread = (ring: number, turn: number): Particle => {
+    const startMs = turn * turnMs;
+    return particle(
+      "orb",
+      along(tipAt(startMs) - ring * gap),
+      along(tipAt(startMs + turnMs) - ring * gap),
+      startMs,
+      turnMs,
+      (ring + turn) % 3 === 0 ? THREAD_TINT : BEAK_TINT,
+      {
+        heldFrame: 10,
+        scale: (0.03 + ring * 0.02) * strength,
+        // Blades side by side, thin enough not to cover one another: nothing would order them.
+        squash: 0.12 + 0.6 / (ring + 2),
+        angle: pointAlong(angle),
+        inFront: true,
+      },
+    );
+  };
   return [
-    ...Array.from({ length: turns }, (_, turn) =>
-      swelling("wave", base, point, turn * 45, 190, [1.7 * strength, 0.25], {
-        ...facing,
-        loop: null,
-        heldFrame: 8,
-        tint: turn % 2 === 0 ? UNTINTED : SKY_TINT,
+    ...Array.from({ length: turns * rings }, (_, index) =>
+      thread(index % rings, Math.floor(index / rings)),
+    ),
+    ...[0, 130, 260].flatMap((delay, bite) =>
+      splash("glint", point, {
+        count: 3,
+        reach: 0.55 * strength,
+        start: 0.2,
+        lifeMs: 200,
+        startMs: 100 + delay,
+        frameMs: 40,
+        scale: 0.45 * strength,
+        seed: bite * 7,
         inFront: true,
       }),
     ),
-    ...[0, 1, 2].map((stab) =>
-      picture("mark-jab", point, 110 + stab * 130, {
-        row: directionRowForAngle(angle),
-        scale: 1.1 * strength,
-        frameMs: 35,
-        inFront: true,
-      }),
-    ),
-    ...splash("feather", point, {
-      count: 5,
-      reach: 0.8,
-      start: 0.2,
-      lifeMs: 420,
-      startMs: 200,
-      arc: 0.3,
-      frameMs: 70,
-      scale: 0.8,
-      inFront: true,
-    }),
+    picture("hit", point, 100, { scale: 0.8 * strength, frameMs: 40, inFront: true }),
   ];
 }
 
@@ -600,7 +608,7 @@ export function uTurnStrike(scene: DedicatedScene): Particle[] {
   ];
 }
 
-/** Big Splash: a wrestler's drop, whose weight cracks the ground open all around the target. */
+/** Big Splash: a wrestler's drop, whose weight cracks the ground open under the target. */
 export function bodyPressStrike({ context, origin, strength }: DedicatedScene): Particle[] {
   const point = context.worldAt(origin);
   const ground = context.groundAt(origin);
@@ -608,34 +616,34 @@ export function bodyPressStrike({ context, origin, strength }: DedicatedScene): 
   return [
     ...Array.from({ length: cracks }, (_, index) => {
       const angle = (index / cracks) * Math.PI * 2 + 0.2 * stray(index);
-      const out = new Vector3(Math.cos(angle), 0, Math.sin(angle)).scaleInPlace(1.1 * strength);
+      const out = new Vector3(Math.cos(angle), 0, Math.sin(angle)).scaleInPlace(0.5 * strength);
       return streak("crack", context, ground, ground.add(out), {
         startMs: 0,
-        lifeMs: 620,
+        lifeMs: 480,
         travelMs: 90,
         heldFrame: 0,
-        scale: 0.8,
+        scale: 0.45,
         mirrored: index % 2 === 0,
         tint: CRACKED_TINT,
       });
     }),
-    ...[0, 120, 240].map((startMs) =>
-      picture("ring", ground, startMs, { scale: 1.5 * strength, squash: 0.5, tint: EMBER_TINT }),
+    ...[0, 120].map((startMs) =>
+      picture("ring", ground, startMs, { scale: 0.4 * strength, laid: true, tint: EMBER_TINT }),
     ),
     // Its stars only, not the crumbs they leave.
     picture("crush-hit", point, 0, {
-      scale: 1.05 * strength,
+      scale: 0.5 * strength,
       frameMs: 34,
       lifeMs: 340,
       inFront: true,
     }),
     ...splash("projectile-rock", ground, {
-      count: 7,
-      reach: 1.2,
-      start: 0.55,
-      lifeMs: 420,
-      arc: 0.5,
-      scale: 0.75,
+      count: 6,
+      reach: 0.55,
+      start: 0.35,
+      lifeMs: 380,
+      arc: 0.35,
+      scale: 0.5,
       variants: true,
       tint: CRACKED_TINT,
       inFront: true,
@@ -675,42 +683,53 @@ export function playRoughStrike({ context, origin, strength }: DedicatedScene): 
   ];
 }
 
-/** Aqua-Brèche: a blade of water swung through the target, that breaks into spray behind it. */
-export function liquidationStrike(scene: DedicatedScene): Particle[] {
-  const { context, origin, strength } = scene;
-  const point = context.worldAt(origin);
-  const angle = blowAngle(scene);
-  return [
-    ...[0, 70].map((startMs, echo) =>
-      picture("wide-slash", point, startMs, {
-        scale: (echo === 0 ? 1.3 : 0.9) * strength,
-        row: directionRowForAngle(angle),
-        frameMs: 50,
-        tint: echo === 0 ? WATER_TINT : FROST_TINT,
+/** Aqua-Brèche: the caster rams its target behind a full blast of water, shot in its back. */
+export function liquidationCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, target } = scene;
+  const from = context.worldAt(origin);
+  const to = context.worldAt(target);
+  const angle = pointAlong(context.screenAngle(from, to));
+  return {
+    particles: [
+      ...jet("water-jet", from, to, {
+        shots: 12,
+        everyMs: 18,
+        flightMs: 130,
+        scales: [0.7, 1.05],
+        frameMs: 40,
+        angle,
         inFront: true,
       }),
-    ),
-    ...[0, 100].map((startMs) =>
-      picture("ring", context.groundAt(origin), startMs, {
-        scale: 1.2 * strength,
-        squash: 0.5,
+      picture("ring", context.groundAt(origin), 0, { scale: 0.45, laid: true, tint: WATER_TINT }),
+    ],
+    impactMs: 0,
+  };
+}
+
+/** The blast bursts on the target: a crown of water, and drops falling back all around. */
+export function liquidationStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const ground = context.groundAt(origin);
+  const hitMs = 90;
+  return [
+    planted("splash", ground, hitMs, { scale: 0.75 * strength, frameMs: 55, inFront: true }),
+    ...[0, 110].map((delay) =>
+      picture("ring", ground, hitMs + delay, {
+        scale: 0.5 * strength,
+        laid: true,
         tint: WATER_TINT,
       }),
     ),
-    // The spray only flies onwards, past the target.
-    ...Array.from({ length: 9 }, (_, drop) => {
-      const heading = angle + stray(drop) * 0.7;
-      const reach = (0.8 + 0.25 * stray(drop + 9)) * 1.3;
-      const end = point.add(
-        context.screenOffset(Math.cos(heading) * reach, Math.sin(heading) * reach),
-      );
-      return particle("water-drop", point, end, 90 + (drop % 3) * 35, 380, UNTINTED, {
-        arc: 0.35,
-        scale: 0.55 * strength,
-        loop: WATER_DROP_FRAMES,
-        frameMs: 95,
-        inFront: true,
-      });
+    ...splash("water-drop", context.worldAt(origin), {
+      count: 7,
+      reach: 0.75,
+      start: 0.25,
+      lifeMs: 360,
+      startMs: hitMs + 30,
+      arc: 0.5,
+      scale: 0.45 * strength,
+      loop: WATER_DROP_FRAMES,
+      frameMs: 90,
+      inFront: true,
     }),
   ];
 }
@@ -789,24 +808,30 @@ export function flareBlitzStrike({ context, origin, strength }: DedicatedScene):
   ];
 }
 
-/** Rapace: a blue blaze shaped like a diving bird goes ahead of the runner. */
+/** Rapace: wings tucked in, the runner dives inside a blue aura, up to the Pokémon it strikes. */
 export function braveBirdCast(scene: DedicatedScene): EffectLayout {
-  const { context, origin, target } = scene;
+  const { context, origin } = scene;
   const from = context.worldAt(origin);
-  const to = context.worldAt(target);
+  const end = runEnd(scene);
+  const to = context.worldAt(end);
   const row = directionRowForAngle(context.screenAngle(from, to));
-  const diveMs = 130 + 60 * tileDistance(origin, target);
+  const diveMs = 90 + 40 * tileDistance(origin, end);
   return {
     particles: [
-      ...[0, 45, 90].map((startMs, echo) =>
-        swelling("bird-flare", from, to, startMs, diveMs, [1.1, 1.9 - echo * 0.35], {
-          row,
-          frameMs: 40,
-          tint: echo === 0 ? SKY_TINT : DIVE_TINT,
-          inFront: echo === 0,
-        }),
-      ),
-      ...groundDust(scene, 0.7, 0.4),
+      streak("beam-body", context, from, to, {
+        startMs: 30,
+        lifeMs: diveMs + 120,
+        travelMs: diveMs,
+        scale: 0.18,
+        scaleTo: 0.02,
+        tint: DIVE_TINT,
+      }),
+      swelling("bird-flare", from, to, 0, diveMs, [0.8, 1.05], {
+        row,
+        frameMs: 40,
+        tint: DIVE_TINT,
+        inFront: true,
+      }),
     ],
     impactMs: 0,
   };
@@ -815,17 +840,15 @@ export function braveBirdCast(scene: DedicatedScene): EffectLayout {
 export function braveBirdStrike({ context, origin, strength }: DedicatedScene): Particle[] {
   const point = context.worldAt(origin);
   return [
-    picture("star-burst", point, 0, { scale: 1.3 * strength, frameMs: 60, inFront: true }),
-    picture("ring", point, 0, { scale: 1.3 * strength, tint: DIVE_TINT, inFront: true }),
-    ...splash("feather", point, {
-      count: 7,
-      reach: 1.1,
-      start: 0.3,
-      lifeMs: 480,
-      arc: 0.45,
-      scale: 0.9,
-      inFront: true,
-    }),
+    picture("hit-strong", point, 0, { scale: 1.1 * strength, lifeMs: 200, inFront: true }),
+    ...[0, 80].map((startMs) =>
+      picture("ring", point, startMs, {
+        scale: 0.53 * strength,
+        frameMs: 40,
+        tint: DIVE_TINT,
+        inFront: true,
+      }),
+    ),
   ];
 }
 
