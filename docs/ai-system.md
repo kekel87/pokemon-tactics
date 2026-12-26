@@ -434,6 +434,7 @@ Comme le filet, un exemplaire par camp, sans hasard, et sans fin de partie forc�
 ## Limitations actuelles
 
 - **Abri, Détection, Ténacité et les ripostes ne sont jamais joués** : essai mesuré au plan 278, 124 à 114 sur 240 parties, aucun gain démontré.
+- **Les capacités de statut (Feu Follet, Hypnose, Spore…) ne sont presque jamais jouées, et c'est mesuré** : posées à la place d'une attaque elles font perdre, posées à un tour vide elles ne rapportent presque rien. Cinq façons de les juger, 3 000 combats chacune contre l'ancienne IA Difficile : aucun gain (plan 342).
 - **Pas de mémoire** : l'IA n'apprend pas des tours précédents (pas de tracking des moves adverses)
 - **Pas de prédiction** : ne prédit pas les actions du joueur au tour suivant
 - ~~estimateDamage approximatif~~ **résolu (plan 159, 2026-07-14)** : `attackerPosition?` sur `estimateDamage` calcule hauteur/terrain/facing depuis la position candidate (plus depuis `attacker.position`). La forme exacte du ciblage est lue par `canHitFrom` (plan 287) ; la **portée max** (`getMoveMaxReach`) ne sert plus qu'à la détection de menace et aux capacités de préparation.
