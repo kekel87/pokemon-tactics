@@ -44,7 +44,7 @@ export const KALOS_FR = {
   "kalos.serena.lost": "Cette fois, c'est pour moi. À la prochaine, et sans te retenir !",
   "kalos.serena.site":
     "{name}, nous y sommes presque. Mesurons-nous une fois encore, pour savoir où nous en sommes.",
-  "kalos.shauna.won": "Tu es tellement fort ! Quel beau souvenir !",
+  "kalos.shauna.won": "Quelle force ! Quel beau souvenir !",
   "kalos.shauna.lost": "Hi hi ! Tu vois, moi aussi je m'entraîne !",
   "kalos.tierno.won": "Quel rythme ! Tes Pokémon dansent mieux que les miens.",
   "kalos.tierno.lost": "Et voilà le travail ! Mon équipe de danse est au point.",
@@ -247,7 +247,7 @@ export const KALOS_FR = {
   "leader.viola.won": "Quel cliché ! La lumière, l'instant, tout y est. Ce badge est à toi.",
   "leader.grant.intro":
     "Tu as grimpé jusqu'ici ? Bravo. Je suis Lino. Avec mes Pokémon Roche, il reste une paroi à franchir.",
-  "leader.grant.won": "Tu es allé plus haut que moi. Voilà ton badge.",
+  "leader.grant.won": "Tu as grimpé plus haut que moi. Voilà ton badge.",
   "leader.korrina.intro":
     "En piste ! Je suis Cornélia, la championne qui roule vers la victoire. Voyons ton équipe !",
   "leader.korrina.won":
@@ -662,7 +662,7 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.sycamore.hello":
     "¡Hola, te doy la bienvenida a Kalos! Soy el Profesor Ciprés. Estudio a los Pokémon en Ciudad Luminalia, sobre todo sus evoluciones.",
   "kalos.sycamore.world":
-    "Aquí los Entrenadores dirigen a sus Pokémon por el campo, casilla a casilla. He elegido a cinco jóvenes para recorrer la región, y tú eres uno de ellos.",
+    "Aquí los Entrenadores dirigen a sus Pokémon por el campo, casilla a casilla. He elegido a cinco jóvenes para recorrer la región, y estás entre ellos.",
   "kalos.sycamore.askName": "Recuérdame, ¿cómo te llamas?",
   "kalos.serena.neighbour":
     "¡Hola, {name}! Soy Serena, tu vecina. El Profesor tiene algo para nosotros. Ven, los demás ya están aquí.",

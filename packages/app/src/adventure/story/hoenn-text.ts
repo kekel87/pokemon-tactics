@@ -59,7 +59,7 @@ export const HOENN_FR = {
   "hoenn.rival.rustboro":
     "Te voilà, {name} ! Ton Pokédex avance ? Le mien, oui. Voyons voir comment tes Pokémon ont grandi !",
   "hoenn.rival.site": "{name} ! Un petit combat, pour voir où tu en es ?",
-  "hoenn.rival.won": "Waouh, tu es fort ! Je comprends pourquoi mon père croit en toi.",
+  "hoenn.rival.won": "Waouh, quelle force ! Je comprends pourquoi mon père croit en toi.",
   "hoenn.rival.lost": "J'ai gagné ! Soigne tes Pokémon, et on recommencera.",
   "hoenn.lock.footprints":
     "Un homme dessine des traces de pas en travers du chemin : « Une découverte ! N'approche pas ! » Flora t'attend sur la Route 103.",
@@ -159,7 +159,7 @@ export const HOENN_FR = {
   "hoenn.wally.ralts":
     "Tu… tu veux bien venir avec moi dans les hautes herbes ? … Un Tarsal ! Je l'ai attrapé ! Merci, {name} !",
   "hoenn.norman.four":
-    "Si tu veux devenir un grand dresseur, commence par Roxanne, à Mérouville. Je t'affronterai quand tu auras quatre badges.",
+    "Si tu veux aller loin avec tes Pokémon, commence par Roxanne, à Mérouville. Je t'affronterai quand tu auras quatre badges.",
   "hoenn.visit.wallyHouse": "Maison de Timmy",
   "hoenn.wallyFather.surf":
     "Depuis que Timmy est à Vergazon avec son Tarsal, il rit de nouveau. C'est grâce à toi, {name}. Prends ceci, tu en auras plus besoin que moi.",
@@ -176,7 +176,7 @@ export const HOENN_FR = {
   "hoenn.gift.castform.text":
     "Pour te remercier, le chercheur te confie un {pokemon} : il change de forme avec le temps qu'il fait.",
   "hoenn.rival.route119":
-    "{name} ! J'ai vu la Team Aqua filer du Centre Météo : c'était toi ? Montre-moi à quel point tu es devenu fort !",
+    "{name} ! J'ai vu la Team Aqua filer du Centre Météo : c'était toi ? Montre-moi tous les progrès que tu as faits !",
   "hoenn.lock.route119":
     "La Team Aqua occupe le Centre Météo et garde le pont qui mène à Cimetronelle.",
   "hoenn.lock.gymKecleon":
@@ -293,7 +293,7 @@ export const HOENN_FR = {
   "hoenn.lock.wallyVictoryRoad":
     "Timmy t'attend, son Gardevoir à ses côtés : « Cette fois, je ne perdrai pas. Pour les Pokémon qui m'ont donné du courage ! »",
   "hoenn.reward.wallyVictoryRoad":
-    "Timmy sourit : « Tu es vraiment trop fort ! Mais un jour, je te rattraperai. Va, la Ligue est au bout de la Route Victoire ! »",
+    "Timmy sourit : « Ta force est incroyable ! Mais un jour, je te rattraperai. Va, la Ligue est au bout de la Route Victoire ! »",
   "hoenn.reward.wallyRematch":
     "Timmy sourit : « Encore perdu… Mais un jour, je te rattraperai, et je défierai la Ligue Pokémon ! »",
   "leader.sidney.intro":
@@ -314,7 +314,7 @@ export const HOENN_FR = {
   "leader.wallace.intro":
     "Je t'attendais. À Atalanopolis, tu as mis fin au désastre, tes Pokémon et toi d'un même élan. Alors voyons : à Hoenn, qui danse avec le plus d'élégance aux côtés de ses Pokémon ? Montre-le-moi, ici et maintenant !",
   "leader.wallace.won":
-    "Moi, le Maître, je m'incline… C'était élégant, à en être agaçant, et absolument glorieux ! Tu es un grand dresseur.",
+    "Moi, le Maître, je m'incline… C'était élégant, à en être agaçant, et absolument glorieux ! Ton talent est admirable.",
   "hoenn.visit.weatherReport": "Relevés du Centre Météo",
   "hoenn.weather.sun":
     "Le chercheur te montre une carte : « Une sécheresse, au bord de la Route 115. Une grotte s'y est ouverte, et le sol tremble : Groudon, sans doute. »",
@@ -335,7 +335,7 @@ export const HOENN_FR = {
   "leader.steven.intro":
     "Tiens, c'est toi ? Je m'étonne que tu m'aies trouvé ici. Tu me prends peut-être pour un simple fou de pierres… Si tu viens me défier pour de bon, attends-toi au pire !",
   "leader.steven.won":
-    "Je ne pensais pas que tu étais devenu si fort… Dès la Grotte Granite, j'ai senti que tu serais Maître un jour. J'ai souvent raison.",
+    "Je ne pensais pas que tu avais fait autant de progrès… Dès la Grotte Granite, j'ai senti que tu serais Maître un jour. J'ai souvent raison.",
   "hoenn.gift.wynaut.place": "Vieille dame des bains",
   "hoenn.gift.wynaut.text":
     "La vieille dame des sources te confie un œuf… qui éclot aussitôt : c'est un {pokemon} !",
@@ -786,7 +786,7 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "person.mrStone": "Sr. Peñas",
   "person.mrBriney": "Sr. Arenque",
   "hoenn.birch.hello":
-    "¡Hola! Perdona por la espera. ¡Bienvenido a Villa Raíz, en la región de Hoenn!",
+    "¡Hola! Perdona por la espera. ¡Te doy la bienvenida a Villa Raíz, en la región de Hoenn!",
   "hoenn.birch.me":
     "Me llamo Abedul. Para estudiar a los Pokémon, prefiero la hierba alta a mi laboratorio.",
   "hoenn.birch.world":
@@ -920,7 +920,7 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "leader.wattson.won":
     "¡Uajajaja! ¡Eso sí que ha sido un combate! ¡Toma la Medalla Dinamo!\nCon ella, la MO Golpe Roca rompe las rocas de la Ruta 111 y del Túnel Fervergal.",
   "leader.flannery.intro":
-    "Bienvenido… No, espera. ¡Soy Candela, la líder de Pueblo Lavacalda! Soy nueva, pero mi llama arde tanto como este volcán.",
+    "Te doy la… No, espera. ¡Soy Candela, la líder de Pueblo Lavacalda! Soy nueva, pero mi llama arde tanto como este volcán.",
   "leader.flannery.won":
     "He querido hacer demasiado… Debo ser yo misma. Toma la Medalla Calor, te la mereces.",
   "item.devon-scope": "Detector Devon",
@@ -929,11 +929,11 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "person.wallyFather": "Padre de Blasco",
   "hoenn.visit.norman": "Norman",
   "hoenn.norman.welcome":
-    "Bienvenido al Gimnasio de Ciudad Petalia, {name}. Este chico es Blasco: quiere atrapar su primer Pokémon.",
+    "Te doy la bienvenida al Gimnasio de Ciudad Petalia, {name}. Este chico es Blasco: quiere atrapar su primer Pokémon.",
   "hoenn.wally.ralts":
     "¿Me… me acompañas a la hierba alta? … ¡Un Ralts! ¡Lo he atrapado! ¡Gracias, {name}!",
   "hoenn.norman.four":
-    "Si quieres ser un gran entrenador, empieza por Petra, en Ciudad Férrica. Lucharé contigo cuando tengas cuatro medallas.",
+    "Si quieres llegar lejos con tus Pokémon, empieza por Petra, en Ciudad Férrica. Lucharé contigo cuando tengas cuatro medallas.",
   "hoenn.visit.wallyHouse": "Casa de Blasco",
   "hoenn.wallyFather.surf":
     "Desde que Blasco está en Pueblo Verdegal con su Ralts, vuelve a reír. Es gracias a ti, {name}. Toma esto, lo necesitarás más que yo.",
