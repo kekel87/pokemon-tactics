@@ -296,6 +296,31 @@ export const KALOS_FR = {
     "Il ne manque plus rien à l'arme, sinon le temps que tu me fais perdre. Je ne te laisserai pas passer.",
   "leader.kalos-lysandre-flare-hq-2.intro":
     "Je ne céderai pas. Si ce monde doit se faner, que ce soit après ce combat !",
+  "leader.kalos-aliana-power-plant-flare.intro":
+    "Ha ha ha ! Je suis Ancolie, scientifique de la Team Flare. Mes recherches te dépassent, et on m'a chargée de t'éliminer. Quel plaisir !",
+  "leader.kalos-aliana-power-plant-flare.won":
+    "Tu as de la force. Oui, vraiment. J'espère te revoir !",
+  "leader.kalos-aliana-lysandre-labs.intro":
+    "Ha ha ha ! La fascinante petite tête de la Centrale ! Je l'avais dit, qu'on se reverrait !",
+  "leader.kalos-aliana-lysandre-labs.won":
+    "Tu es bien plus capable que nos sbires. Je n'ai pas la clé, mais je te laisse passer.",
+  "leader.kalos-celosia-lysandre-labs.intro":
+    "Hein ? C'est qui, ça ? Pas quelqu'un de la Team Flare, en tout cas. Je frappe la première !",
+  "leader.kalos-celosia-lysandre-labs.won": "Ha ha ha ! Quelle raclée ! On est vraiment nulles.",
+  "leader.kalos-bryony-lysandre-labs.intro":
+    "Quelle brutalité ! Regarde cette pauvre Cyane ! Mais la probabilité que tu gagnes deux fois de suite est infime.",
+  "leader.kalos-bryony-lysandre-labs.won":
+    "Ta force défie toutes les probabilités ! D'où te vient-elle ?",
+  "leader.kalos-mable-frost-flare.intro":
+    "Tu tombes mal : ce Blizzaroi déborde d'énergie, et la Team Flare en a besoin. Je ne laisserai personne gâcher mon travail !",
+  "leader.kalos-mable-frost-flare.won": "Quoi ? Tout ce froid pour rien ?",
+  "leader.kalos-mable-lysandre-labs.intro":
+    "Toi ! Je n'ai pas oublié la Grotte Gelée. Ici, au moins, il fait chaud : je suis en pleine forme !",
+  "leader.kalos-mable-lysandre-labs.won": "Encore ? Le chaud ne me réussit pas mieux que le froid…",
+  "leader.kalos-xerosic-lysandre-labs.intro":
+    "Je suis Xanthin, et l'arme ultime est prête grâce à ma science. Le bouton est juste là : bats-moi, si tu veux l'atteindre !",
+  "leader.kalos-xerosic-lysandre-labs.won":
+    "Mes calculs n'avaient pas prévu ça… Mais une invention n'attend pas son inventeur.",
 };
 
 export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
@@ -587,6 +612,31 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
     "The weapon lacks nothing now but the time you are making me waste. I will not let you through.",
   "leader.kalos-lysandre-flare-hq-2.intro":
     "I will not yield. If this world must wither, let it be after this battle!",
+  "leader.kalos-aliana-power-plant-flare.intro":
+    "Ah ha ha! I'm Aliana, a Team Flare scientist. My research is beyond you, and I've been told to eliminate you. My pleasure!",
+  "leader.kalos-aliana-power-plant-flare.won":
+    "You're strong. Oh yes, very strong. I do hope we meet again!",
+  "leader.kalos-aliana-lysandre-labs.intro":
+    "Ah ha ha! That fascinating Trainer from the Power Plant! I told you we would meet again!",
+  "leader.kalos-aliana-lysandre-labs.won":
+    "You're far more capable than our Grunts. I don't have the key, but I'll let you pass.",
+  "leader.kalos-celosia-lysandre-labs.intro":
+    "Huh? Who's this? Not someone from Team Flare, that's for sure. I'll get in the first blow!",
+  "leader.kalos-celosia-lysandre-labs.won": "Ah ha ha! You beat us good. Wow, we are so lame.",
+  "leader.kalos-bryony-lysandre-labs.intro":
+    "What a brute! Look at poor Celosia! But the probability of you winning twice in a row is tiny.",
+  "leader.kalos-bryony-lysandre-labs.won":
+    "Your strength defies all probability! Where does it come from?",
+  "leader.kalos-mable-frost-flare.intro":
+    "Bad timing: this Abomasnow is brimming with energy, and Team Flare needs it. I won't let anyone spoil my work!",
+  "leader.kalos-mable-frost-flare.won": "What? All this cold for nothing?",
+  "leader.kalos-mable-lysandre-labs.intro":
+    "You! I haven't forgotten Frost Cavern. At least it's warm in here: I'm in top form!",
+  "leader.kalos-mable-lysandre-labs.won": "Again? The warmth does me no more good than the cold…",
+  "leader.kalos-xerosic-lysandre-labs.intro":
+    "I am Xerosic, and the ultimate weapon is ready thanks to my science. The button is right here: beat me if you want to reach it!",
+  "leader.kalos-xerosic-lysandre-labs.won":
+    "My calculations didn't foresee this… But an invention doesn't wait for its inventor.",
 };
 
 export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
@@ -881,4 +931,27 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
     "Al arma ya no le falta nada, salvo el tiempo que me haces perder. No te dejaré pasar.",
   "leader.kalos-lysandre-flare-hq-2.intro":
     "No cederé. Si este mundo ha de marchitarse, ¡que sea después de este combate!",
+  "leader.kalos-aliana-power-plant-flare.intro":
+    "¡Ja, ja, ja! Soy Amapola, científica del Team Flare. Mis investigaciones te superan, y me han encargado eliminarte. ¡Será un placer!",
+  "leader.kalos-aliana-power-plant-flare.won": "Tienes fuerza. Sí, mucha. ¡Espero volver a verte!",
+  "leader.kalos-aliana-lysandre-labs.intro":
+    "¡Ja, ja, ja! ¡La fascinante visita de la Central! ¡Ya dije que volveríamos a vernos!",
+  "leader.kalos-aliana-lysandre-labs.won":
+    "Vales mucho más que nuestros reclutas. No tengo la llave, pero te dejo pasar.",
+  "leader.kalos-celosia-lysandre-labs.intro":
+    "¿Eh? ¿Y esto quién es? Del Team Flare no, desde luego. ¡Yo pego primero!",
+  "leader.kalos-celosia-lysandre-labs.won": "¡Ja, ja, ja! ¡Menuda paliza! Qué malas somos.",
+  "leader.kalos-bryony-lysandre-labs.intro":
+    "¡Qué brutalidad! ¡Mira a la pobre Caléndula! Pero la probabilidad de que ganes dos veces seguidas es ínfima.",
+  "leader.kalos-bryony-lysandre-labs.won": "¡Tu fuerza desafía toda probabilidad! ¿De dónde sale?",
+  "leader.kalos-mable-frost-flare.intro":
+    "Llegas en mal momento: este Abomasnow rebosa energía y el Team Flare la necesita. ¡Nadie echará a perder mi trabajo!",
+  "leader.kalos-mable-frost-flare.won": "¿Qué? ¿Tanto frío para nada?",
+  "leader.kalos-mable-lysandre-labs.intro":
+    "¡Tú! No he olvidado la Gruta Helada. Aquí al menos hace calor: ¡estoy en plena forma!",
+  "leader.kalos-mable-lysandre-labs.won": "¿Otra vez? El calor no me sienta mejor que el frío…",
+  "leader.kalos-xerosic-lysandre-labs.intro":
+    "Soy Xero, y el arma definitiva está lista gracias a mi ciencia. El botón está aquí mismo: ¡vénceme si quieres alcanzarlo!",
+  "leader.kalos-xerosic-lysandre-labs.won":
+    "Mis cálculos no lo habían previsto… Pero un invento no espera a su inventor.",
 };
