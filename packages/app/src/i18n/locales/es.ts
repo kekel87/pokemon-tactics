@@ -304,6 +304,7 @@ const es: Translations = {
   "battle.infatuated": "¡Enamorado!",
   "battle.blocked": "¡Bloqueado!",
   "battle.hits": "¡{count} golpes!",
+  "battle.hitsOne": "¡1 golpe!",
   "battle.recharge": "Debe recuperarse...",
   "battle.statUp": "{stat} +{stages}",
   "battle.statDown": "{stat} {stages}",

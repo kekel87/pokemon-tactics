@@ -379,7 +379,10 @@ export function floatingTextsFor(
       return [
         {
           pokemonId: event.targetId,
-          text: context.translate("battle.hits", { count: String(event.totalHits) }),
+          text:
+            event.totalHits === 1
+              ? context.translate("battle.hitsOne")
+              : context.translate("battle.hits", { count: String(event.totalHits) }),
           color: BATTLE_TEXT_COLOR_INFO,
         },
       ];
