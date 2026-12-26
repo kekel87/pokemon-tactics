@@ -188,6 +188,16 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
     distanceFromBottom(list) - Math.max(0, measuredHeight - list.clientHeight) <=
     BOTTOM_STICK_TOLERANCE_PX;
 
+  /**
+   * Va à la dernière ligne. L'indice s'affiche d'abord, il prend sa place à la liste ; la hauteur se note
+   * tout de suite, la liste peut raccourcir avant l'observateur.
+   */
+  const stickToBottom = (): void => {
+    refreshScrollHint();
+    list.scrollTop = list.scrollHeight;
+    measuredHeight = list.clientHeight;
+  };
+
   /*
    * L'indice aussi a besoin de cet observateur : il resterait masqué au premier dépliage, moment où il
    * est le plus utile.
@@ -197,7 +207,7 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
       ? null
       : new ResizeObserver(() => {
           if (followsBottom()) {
-            list.scrollTop = list.scrollHeight;
+            stickToBottom();
           }
           measuredHeight = list.clientHeight;
           refreshScrollHint();
@@ -211,7 +221,7 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
     header.setAttribute("aria-expanded", String(!collapsed));
     if (!collapsed) {
       // Repliée, la liste n'a pas de hauteur : aucune ligne écrite entre-temps n'a pu la recoller en bas.
-      list.scrollTop = list.scrollHeight;
+      stickToBottom();
     }
   };
   setCollapsed(!startExpanded);
@@ -289,7 +299,7 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
     const wasAtBottom = followsBottom();
     list.append(item);
     if (wasAtBottom) {
-      list.scrollTop = list.scrollHeight;
+      stickToBottom();
     }
     refreshScrollHint();
   }
@@ -317,9 +327,11 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
       formIds.clear();
       list.replaceChildren(...events.flatMap(entriesOf).map(buildEntry));
       requestAnimationFrame(() => list.setAttribute("aria-live", "polite"));
-      list.scrollTop = wasAtBottom
-        ? list.scrollHeight
-        : list.scrollHeight - list.clientHeight - distance;
+      if (wasAtBottom) {
+        stickToBottom();
+      } else {
+        list.scrollTop = list.scrollHeight - list.clientHeight - distance;
+      }
       refreshScrollHint();
     },
     destroy: () => {
