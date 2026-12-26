@@ -628,4 +628,38 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       ).toBeNull();
     });
   });
+
+  describe("what costs HP or a turn without a move", () => {
+    const line = (event: BattleEvent, context = frContext) =>
+      (formatBattleEvent(event, context) as BattleLogEntry | null)?.message;
+
+    it("tells the fall, the shock and the ground", () => {
+      const hurt = { pokemonId: "pika", amount: 12 };
+      expect(line({ type: BattleEventType.FallDamageDealt, ...hurt, heightDiff: 2 })).toBe(
+        "Pikachu se blesse en tombant ! (-12 PV)",
+      );
+      expect(line({ type: BattleEventType.WallImpactDealt, ...hurt, heightDiff: 2 })).toBe(
+        "Pikachu se blesse en heurtant un obstacle ! (-12 PV)",
+      );
+      expect(
+        line({ type: BattleEventType.TerrainDamageDealt, ...hurt, terrain: TerrainType.Magma }),
+      ).toBe("Pikachu est blessé par le terrain ! (-12 PV)");
+    });
+
+    it("tells why a Pokemon is knocked out by the ground it lands on", () => {
+      const lethal = { type: BattleEventType.LethalTerrainKo, pokemonId: "pika" } as const;
+      expect(line({ ...lethal, terrain: TerrainType.Lava })).toBe("Pikachu tombe dans la lave !");
+      expect(line({ ...lethal, terrain: TerrainType.DeepWater })).toBe("Pikachu se noie !");
+    });
+
+    it("tells that love cost the turn", () => {
+      const event = {
+        type: BattleEventType.InfatuationTriggered,
+        pokemonId: "pika",
+        sourceId: "bulba",
+      } as const;
+      expect(line(event)).toBe("L'amour empêche Pikachu d'agir !");
+      expect(line(event, enContext)).toBe("Pikachu is immobilized by love!");
+    });
+  });
 });
