@@ -351,6 +351,49 @@ export const HOENN_FR = {
   "badge.feather-badge": "Badge Plume",
   "badge.mind-badge": "Badge Esprit",
   "badge.rain-badge": "Badge Pluie",
+  "leader.hoenn-wally-mauville.intro":
+    "{name} ! J'ai beaucoup progressé depuis notre rencontre. Je veux que mon oncle le voie, et toi aussi. S'il te plaît, un combat !",
+  "leader.hoenn-wally-mauville.won": "… J'ai perdu…",
+  "leader.hoenn-wally-victory-road.intro":
+    "{name} ! Tu ne m'attendais pas ici, hein ? Si j'ai fait tout ce chemin, c'est grâce à toi et à mes Pokémon. Allez, à nous !",
+  "leader.hoenn-wally-victory-road.won": "Oh ! Tu as toujours une longueur d'avance, {name} !",
+  "leader.hoenn-wally-vr-2.intro":
+    "Te revoilà, {name} ! Je n'ai pas cessé de m'entraîner depuis la dernière fois. Regarde !",
+  "leader.hoenn-wally-vr-2.won": "Oh ! Ta force est bien celle de mes souvenirs !",
+  "leader.hoenn-tabitha-mt-chimney.intro":
+    "Hé hé hé ! Tout ce chemin pour rien ! La Météorite du Site Météore est déjà entre les mains du chef !",
+  "leader.hoenn-tabitha-mt-chimney.won":
+    "Hé hé… J'ai perdu, mais si notre chef réveille cette chose…",
+  "leader.hoenn-maxie-mt-chimney.intro":
+    "Arthur se plaignait qu'on se mêle de ses affaires : c'est donc toi. La terre a porté toute vie, et la Team Magma l'agrandira. Écarte-toi !",
+  "leader.hoenn-maxie-mt-chimney.won": "Quoi ?! Moi, Max, pris de court ?!",
+  "leader.hoenn-tabitha-magma-hideout.intro":
+    "Puisque tu es là, autant te le dire : Groudon dort juste derrière moi, et Max est parti le réveiller ! Hé hé hé !",
+  "leader.hoenn-tabitha-magma-hideout.won":
+    "Encore perdu… Hé hé… Mais pendant ce temps, Max a dû finir.",
+  "leader.hoenn-maxie-magma-hideout.intro":
+    "Encore toi ! Tu fouines partout sans qu'on t'invite. Si Groudon ne m'obéit pas, c'est que tu as triché !",
+  "leader.hoenn-maxie-magma-hideout.won": "D'où te vient ce don avec les Pokémon ?",
+  "leader.hoenn-tabitha-mossdeep.intro":
+    "Hé hé ! Le chef veut ce carburant, il l'aura. Tu ne passeras pas !",
+  "leader.hoenn-tabitha-mossdeep.won": "Tant pis… Je reste avec notre chef…",
+  "leader.hoenn-maxie-mossdeep.intro":
+    "Hors de mon chemin ! Avec le carburant de cette fusée, nous ferons entrer le Mont Chimnée en éruption !",
+  "leader.hoenn-maxie-mossdeep.won": "Le volcan, Groudon… Tout nous échappe donc…",
+  "leader.hoenn-shelly-weather-institute.intro":
+    "Ha ha ha ! Tu te mêles des affaires de la Team Aqua ? C'est du courage, ou de l'inconscience ? Je vais te calmer !",
+  "leader.hoenn-shelly-weather-institute.won": "Ha ha ha ! Ta force m'écœure !",
+  "leader.hoenn-shelly-seafloor-cavern.intro":
+    "Ha ha ha ! Jusqu'ici, au fond de la mer ? Bravo ! Mais je n'ai pas oublié le Centre Météo : tu vas me le payer !",
+  "leader.hoenn-shelly-seafloor-cavern.won":
+    "Ha ha ha ! Aïe ! Quel dommage que tu ne sois pas des nôtres…",
+  "leader.hoenn-matt.intro":
+    "Hé hé… Déjà là ? On te sous-estimait, mais ça s'arrête ici. Je ne cherche pas à gagner du temps : je vais t'écraser !",
+  "leader.hoenn-matt.won": "Hé hé… Moi aussi, j'ai perdu…",
+  "leader.hoenn-archie.intro":
+    "C'était donc toi… Admire Kyogre endormi : j'ai tant attendu ce jour ! Pour que mon rêve se réalise, tu dois disparaître !",
+  "leader.hoenn-archie.won":
+    "Quoi ?! Perdre contre toi, à ton âge ?! Peu importe : j'ai toujours l'Orbe Rouge…",
 };
 
 export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
@@ -695,6 +738,45 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "badge.feather-badge": "Feather Badge",
   "badge.mind-badge": "Mind Badge",
   "badge.rain-badge": "Rain Badge",
+  "leader.hoenn-wally-mauville.intro":
+    "{name}! I've gotten a lot better since we met. I want my uncle to see it, and you too. Please, battle me!",
+  "leader.hoenn-wally-mauville.won": "… I lost…",
+  "leader.hoenn-wally-victory-road.intro":
+    "{name}! Bet you didn't expect me here! I came all this way thanks to you and my Pokémon. Here we go!",
+  "leader.hoenn-wally-victory-road.won": "Wow! You're still one step ahead of me, {name}!",
+  "leader.hoenn-wally-vr-2.intro":
+    "You're back, {name}! I haven't stopped training since last time. Watch this!",
+  "leader.hoenn-wally-vr-2.won": "Wow! You're every bit as strong as I remember!",
+  "leader.hoenn-tabitha-mt-chimney.intro":
+    "Heh heh heh! All this way for nothing! The boss already has the Meteorite from Meteor Falls!",
+  "leader.hoenn-tabitha-mt-chimney.won": "Heh heh… I lost, but if our leader wakes that thing up…",
+  "leader.hoenn-maxie-mt-chimney.intro":
+    "Archie was grumbling about a kid who meddles in everything. So it's you. All life grew on land, and Team Magma will expand it. Step aside!",
+  "leader.hoenn-maxie-mt-chimney.won": "What?! I, Maxie, caught off guard?!",
+  "leader.hoenn-tabitha-magma-hideout.intro":
+    "Since you made it here, I might as well tell you: Groudon sleeps just ahead, and Maxie went to wake it! Heh heh heh!",
+  "leader.hoenn-tabitha-magma-hideout.won": "Beaten again… Heh heh… But Maxie must be done by now.",
+  "leader.hoenn-maxie-magma-hideout.intro":
+    "You again! Always poking around uninvited. If Groudon won't obey me, you must have pulled some trick!",
+  "leader.hoenn-maxie-magma-hideout.won": "Where does this gift of yours with Pokémon come from?",
+  "leader.hoenn-tabitha-mossdeep.intro":
+    "Heh heh! The boss wants this fuel, and he'll have it. You're not getting through!",
+  "leader.hoenn-tabitha-mossdeep.won": "Oh well… I'm staying with our leader…",
+  "leader.hoenn-maxie-mossdeep.intro":
+    "Out of my way! With this rocket's fuel, we will make Mt. Chimney erupt!",
+  "leader.hoenn-maxie-mossdeep.won": "The volcano, Groudon… So it all slips through our fingers…",
+  "leader.hoenn-shelly-weather-institute.intro":
+    "Ha ha ha! Meddling in Team Aqua's affairs? Is that courage or foolishness? I'll put you in your place!",
+  "leader.hoenn-shelly-weather-institute.won": "Ha ha ha! Your strength is sickening!",
+  "leader.hoenn-shelly-seafloor-cavern.intro":
+    "Ha ha ha! All the way down here, under the sea? Bravo! But I haven't forgotten the Weather Institute. Time for payback!",
+  "leader.hoenn-shelly-seafloor-cavern.won": "Ha ha ha! Ouch! What a shame you're not one of us…",
+  "leader.hoenn-matt.intro":
+    "Heh heh… Here already? We underestimated you, but it ends now. I'm not stalling for time: I'm going to crush you!",
+  "leader.hoenn-matt.won": "Heh heh… So I lost, too…",
+  "leader.hoenn-archie.intro":
+    "So it was you… Behold Kyogre, asleep: I've waited so long for this day! For my dream to come true, you must disappear!",
+  "leader.hoenn-archie.won": "What?! Beaten by a child?! No matter: I still have the Red Orb…",
 };
 
 export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
@@ -1041,4 +1123,46 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "badge.feather-badge": "Medalla Pluma",
   "badge.mind-badge": "Medalla Mente",
   "badge.rain-badge": "Medalla Lluvia",
+  "leader.hoenn-wally-mauville.intro":
+    "¡{name}! He mejorado mucho desde que nos conocimos. Quiero que mi tío lo vea, y tú también. Por favor, ¡un combate!",
+  "leader.hoenn-wally-mauville.won": "… He perdido…",
+  "leader.hoenn-wally-victory-road.intro":
+    "¡{name}! No me esperabas aquí, ¿eh? Si he llegado tan lejos, es gracias a ti y a mis Pokémon. ¡Vamos allá!",
+  "leader.hoenn-wally-victory-road.won": "¡Vaya! ¡Sigues un paso por delante, {name}!",
+  "leader.hoenn-wally-vr-2.intro":
+    "¡Has vuelto, {name}! No he parado de entrenar desde la última vez. ¡Mira!",
+  "leader.hoenn-wally-vr-2.won": "¡Vaya! ¡Tu fuerza es la que yo recordaba!",
+  "leader.hoenn-tabitha-mt-chimney.intro":
+    "¡Je, je, je! ¡Tanto camino para nada! ¡El jefe ya tiene el Meteorito de la Cascada Meteoro!",
+  "leader.hoenn-tabitha-mt-chimney.won":
+    "Je, je… He perdido, pero si nuestro líder despierta a esa cosa…",
+  "leader.hoenn-maxie-mt-chimney.intro":
+    "Aquiles se quejaba de alguien que se mete en todo: así que eres tú. Toda vida creció en la tierra, y el Equipo Magma la ampliará. ¡Aparta!",
+  "leader.hoenn-maxie-mt-chimney.won": "¡¿Qué?! ¡¿Yo, Magno, con la guardia baja?!",
+  "leader.hoenn-tabitha-magma-hideout.intro":
+    "Ya que has llegado, te lo diré: Groudon duerme ahí detrás, ¡y Magno ha ido a despertarlo! ¡Je, je, je!",
+  "leader.hoenn-tabitha-magma-hideout.won": "Otra derrota… Je, je… Pero Magno ya habrá terminado.",
+  "leader.hoenn-maxie-magma-hideout.intro":
+    "¡Otra vez tú! Siempre husmeando donde nadie te llama. Si Groudon no me obedece, ¡es por algún truco tuyo!",
+  "leader.hoenn-maxie-magma-hideout.won": "¿De dónde sale ese don tuyo con los Pokémon?",
+  "leader.hoenn-tabitha-mossdeep.intro":
+    "¡Je, je! El jefe quiere este combustible, y lo tendrá. ¡No pasarás!",
+  "leader.hoenn-tabitha-mossdeep.won": "Qué le vamos a hacer… Yo sigo con nuestro líder…",
+  "leader.hoenn-maxie-mossdeep.intro":
+    "¡Fuera de mi camino! ¡Con el combustible de este cohete, haremos que el Monte Cenizo entre en erupción!",
+  "leader.hoenn-maxie-mossdeep.won": "El volcán, Groudon… Todo se nos escapa…",
+  "leader.hoenn-shelly-weather-institute.intro":
+    "¡Ja, ja, ja! ¿Te metes en los asuntos del Equipo Aqua? ¿Es valor o insensatez? ¡Ya te calmaré yo!",
+  "leader.hoenn-shelly-weather-institute.won": "¡Ja, ja, ja! ¡Tu fuerza me da asco!",
+  "leader.hoenn-shelly-seafloor-cavern.intro":
+    "¡Ja, ja, ja! ¿Hasta aquí, al fondo del mar? ¡Bravo! Pero no he olvidado el Instituto Meteorológico: ¡me las pagarás!",
+  "leader.hoenn-shelly-seafloor-cavern.won":
+    "¡Ja, ja, ja! ¡Ay! Qué pena que no estés de nuestro lado…",
+  "leader.hoenn-matt.intro":
+    "Je, je… ¿Ya estás aquí? Te subestimamos, pero esto se acaba. No intento ganar tiempo: ¡voy a aplastarte!",
+  "leader.hoenn-matt.won": "Je, je… Yo también he perdido…",
+  "leader.hoenn-archie.intro":
+    "Así que eras tú… Mira a Kyogre, dormido: ¡cuánto he esperado este día! Para que mi sueño se cumpla, ¡debes desaparecer!",
+  "leader.hoenn-archie.won":
+    "¡¿Qué?! ¡¿Perder contra alguien de tu edad?! Da igual: aún tengo el Orbe Rojo…",
 };
