@@ -1,5 +1,6 @@
 import type { HeldItemId } from "@pokemon-tactic/core";
 import { loadData, personIdOf } from "@pokemon-tactic/data";
+import { readableNumber } from "@pokemon-tactic/ui-dom";
 import { getLanguage, Language } from "../../i18n";
 import { elideBeforeParam } from "../../i18n/french-elision";
 import { ALOLA_EN, ALOLA_ES, ALOLA_FR } from "./alola-text";
@@ -1048,7 +1049,7 @@ export function story(key: StoryKey, params: Record<string, string | number> = {
     FR[key];
   // Les nombres suivent la langue : « 15 000 ₽ », « 15,000 ₽ ».
   const format = (value: string | number): string =>
-    typeof value === "number" ? value.toLocaleString(language) : value;
+    typeof value === "number" ? readableNumber(value, language) : value;
   const elided =
     language === Language.French
       ? Object.entries(params).reduce(

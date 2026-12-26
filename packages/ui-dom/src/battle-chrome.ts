@@ -43,6 +43,7 @@ import { createInputPromptGlyph, INSTRUCTION_GLYPH } from "./input-prompt-glyph.
 import { createMegaSign } from "./mega-sign.js";
 import { createMoveTooltip } from "./move-tooltip.js";
 import { guardPress } from "./press-guard.js";
+import { readableNumber } from "./readable-number.js";
 import { createTailwindHud } from "./tailwind-hud.js";
 import { createTileInfoPanel } from "./tile-info-panel.js";
 import { createTurnClockHud } from "./turn-clock-hud.js";
@@ -266,15 +267,15 @@ function buildRewards(rewards: BattleOutcomeRewards, config: UiDomConfig): HTMLE
   const section = el("section", "bc-rewards", "victory-rewards");
   if (rewards.experience > 0) {
     const title = el("h3", "bc-rewards-title");
-    title.textContent = config.translate("battle.rewardExperience", { amount: rewards.experience });
+    title.textContent = config.translate("battle.rewardExperience", {
+      amount: readableNumber(rewards.experience, language),
+    });
     section.append(title);
   }
   const { money, moneyLost, balance } = rewards;
   const sentences: string[] = [];
   const say = (key: string, amount: number): void => {
-    // L'espace fine des milliers se voit à peine dans la police du jeu.
-    const readable = amount.toLocaleString(language).replaceAll("\u202f", "\u00a0");
-    sentences.push(config.translate(key, { amount: readable }));
+    sentences.push(config.translate(key, { amount: readableNumber(amount, language) }));
   };
   if (money > 0) {
     say("battle.rewardMoney", money);

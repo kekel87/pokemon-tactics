@@ -29,6 +29,7 @@ export * from "./move-tooltip.js";
 export * from "./pattern-preview.js";
 export * from "./placement-roster.js";
 export * from "./press-guard.js";
+export * from "./readable-number.js";
 export * from "./Stepper.js";
 export * from "./tile-info-panel.js";
 export * from "./turn-clock-hud.js";
