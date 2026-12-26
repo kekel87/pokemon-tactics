@@ -305,6 +305,7 @@ export interface Translations {
   "battle.infatuated": string;
   "battle.blocked": string;
   "battle.hits": string;
+  "battle.hitsOne": string;
   "battle.recharge": string;
   "battle.statUp": string;
   "battle.statDown": string;

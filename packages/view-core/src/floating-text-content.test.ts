@@ -154,6 +154,13 @@ describe("floatingTextsFor", () => {
     expect(texts[0]?.text).toBe("Intimidate!");
   });
 
+  it("counts a single hit without a plural, when the first one was enough", () => {
+    const hits = (totalHits: number) =>
+      map({ type: BattleEventType.MultiHitComplete, targetId: "p2-x", totalHits })[0]?.text;
+    expect(hits(1)).toBe("battle.hitsOne");
+    expect(hits(3)).toBe("battle.hits");
+  });
+
   it("returns nothing for events without a float", () => {
     expect(map({ type: BattleEventType.TurnStarted, pokemonId: "p1-a" })).toEqual([]);
   });
