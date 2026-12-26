@@ -1,4 +1,10 @@
-import { type HeldItemId, Nature, PokemonGender, type TeamSlot } from "@pokemon-tactic/core";
+import {
+  DEFAULT_BATTLE_LEVEL,
+  type HeldItemId,
+  Nature,
+  PokemonGender,
+  type TeamSlot,
+} from "@pokemon-tactic/core";
 import {
   getBattleAbility,
   getPokemonAbilities,
@@ -201,7 +207,7 @@ export class EditLeftPanel {
     info.appendChild(sub);
     const lvl = document.createElement("div");
     lvl.className = "tb-edit-sub";
-    lvl.textContent = "Lv.50";
+    lvl.textContent = t("infoPanel.level", { level: DEFAULT_BATTLE_LEVEL });
     info.appendChild(lvl);
     header.appendChild(info);
 

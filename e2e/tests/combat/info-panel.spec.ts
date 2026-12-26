@@ -17,7 +17,7 @@ test("info panel : identité du Pokemon actif (Florizarre, Niv. 50, PV pleins)",
   await expect(info.panel).toBeVisible();
   // Nom FR officiel (jamais l'ID anglais) — le joueur incarne Florizarre dans ce duel.
   await expect(info.name).toHaveText("Florizarre");
-  await expect(info.level).toHaveText("Lv.50");
+  await expect(info.level).toHaveText("N.50");
   // PV pleins au boot : "155 / 155" (les deux nombres égaux ; le % vit dans un span frère, cf. plan 174).
   await expect(info.hpNumbers).toHaveText(/^(\d+) \/ \1$/);
   await expect(info.portrait).toBeVisible();

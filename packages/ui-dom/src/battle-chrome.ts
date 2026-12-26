@@ -576,7 +576,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
   const controlLegend = createControlLegend(config, insets);
   host.append(controlLegend.element);
 
-  const infoPanel = createInfoPanel();
+  const infoPanel = createInfoPanel(config);
   // Second, narrower panel (plan 177) to the right of the Pokémon panel: terrain + tile modifiers.
   // Both sit in a bottom-pinned row so the tile panel stretches to the InfoPanel's height.
   const tileInfoPanel = createTileInfoPanel();
@@ -585,7 +585,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
   // FFT triptych [attacker InfoPanel] ▷ [attack] ▷ [target]. Never both at once.
   // Cursor card: the SAME component as the left panel (human 2026-07-25), showing whatever the
   // cursor is over — and, during a confirm, the focused target with its forecast layered in.
-  const cursorPanel = createInfoPanel("cursor-panel");
+  const cursorPanel = createInfoPanel(config, "cursor-panel");
   const infoPanelRow = el("div", "bc-infopanel-row");
   infoPanelRow.append(infoPanel.element, tileInfoPanel.element, cursorPanel.element);
   if (options.inspectKeyHint) {
