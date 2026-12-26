@@ -250,7 +250,7 @@ export class OnlineDuel {
    */
   private async refuseMissedTurn(): Promise<void> {
     for (const peer of [this.attacker, this.defender]) {
-      const missed = peer.logEntries.filter({ hasText: /a manqué \d+ tours? sur/ });
+      const missed = peer.logEntries.filter({ hasText: /Tours manqués par/ });
       if ((await missed.count()) > 0) {
         throw new Error(
           "un tour est parti AU CHRONOMÈTRE pendant un duel piloté : le pilote n'a pas joué à " +

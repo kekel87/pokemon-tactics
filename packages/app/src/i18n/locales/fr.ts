@@ -1622,7 +1622,7 @@ const fr: Translations = {
   "combatMenu.timeKeepsRunning": "Le temps de votre tour continue de s'écouler.",
   "battle.network.uncertain": "Connexion instable avec le Joueur {player}…",
   "battle.network.awaitingReconnect": "En attente de reconnexion du Joueur {player}…",
-  "battle.network.missedTurns": "Le Joueur {player} a manqué {missed} tours sur {limit}",
+  "battle.network.missedTurns": "Tours manqués par le Joueur {player} : {missed} sur {limit}",
   "battle.network.countdown": "{seconds} s",
   "battleLog.turnStarted": "Tour de {name}",
   "battleLog.playerForfeited": "Le Joueur {player} quitte la partie.",
