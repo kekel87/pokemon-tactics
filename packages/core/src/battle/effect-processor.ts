@@ -346,6 +346,10 @@ export function processEffects(
   // does (damage OR status), so it gates targets before the type-immunity pass below.
   const moveImmuneIds = new Set<string>();
   for (const target of context.targets) {
+    // Nobody is immune to its own move (Vie Goutte with Lavabo, Requiem with Anti-Bruit).
+    if (target.id === context.attacker.id) {
+      continue;
+    }
     // Grass-type immunity to Poudre moves (canon Gen 6+). Envelocape / Lunettes Filtre are covered by
     // the onMoveImmunity hooks below; a Grass-type target shrugs off powder with no ability/item.
     if (context.move.flags?.powder === true) {

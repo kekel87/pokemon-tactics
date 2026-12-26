@@ -159,9 +159,10 @@ const overgrow = pinchBooster("overgrow", PokemonType.Grass);
 const blaze = pinchBooster("blaze", PokemonType.Fire);
 const torrent = pinchBooster("torrent", PokemonType.Water);
 
-/** Regard Vif, Œil Révélateur: nobody lowers the Accuracy of the holder. */
+/** Regard Vif, Lumiattirance, Œil Révélateur: blind to evasion, and nobody lowers its Accuracy. */
 const accuracyGuard = (id: string): AbilityHandler => ({
   id,
+  ignoresEvasion: true,
   onStatChangeBlocked: (context) => {
     if (context.stat !== StatName.Accuracy || context.stages >= 0) {
       return { blocked: false, events: [] };
@@ -386,6 +387,14 @@ function intimidateTarget(
   });
   events.push(...dropEvents);
   intimidationItemReaction(context, target, events);
+  // Phobique: its fright leaves with the aura, like Acharné's boost.
+  if (actualChange !== 0 && effectiveAbilityId(target) === "rattled") {
+    const fright = raiseOwnStat(target, StatName.Speed, 1, "rattled");
+    events.push(...fright);
+    if (fright.length > 0) {
+      retaliation.push({ stat: StatName.Speed, stages: 1 });
+    }
+  }
   return { statChangeApplied: actualChange !== 0, appliedStages: actualChange, retaliation };
 }
 
@@ -646,34 +655,37 @@ const stickyHold: AbilityHandler = {
   id: "sticky-hold",
 };
 
+/**
+ * The holder takes every move of `type` for itself, damaging or status, and `react` tells what it gains.
+ * Damaging moves come through `onTypeImmunity`, status ones (Cage Éclair, Feu Follet) through `onMoveImmunity`.
+ */
+function absorbsType(
+  abilityId: string,
+  type: PokemonType,
+  react: (self: PokemonInstance) => BattleEvent[],
+): Pick<AbilityHandler, "id" | "onTypeImmunity" | "onMoveImmunity"> {
+  const absorb = (self: PokemonInstance) => ({
+    blocked: true,
+    events: [abilityEvent(self, abilityId, [self.id]), ...react(self)],
+  });
+  const letThrough = { blocked: false, events: [] };
+  return {
+    id: abilityId,
+    onTypeImmunity: ({ self, moveType }) => (moveType === type ? absorb(self) : letThrough),
+    onMoveImmunity: ({ self, move }) =>
+      move.category === Category.Status && move.type === type ? absorb(self) : letThrough,
+  };
+}
+
+const healQuarter = (self: PokemonInstance): BattleEvent[] => restoreHp(self, self.maxHp / 4);
+
 // Paratonnerre and Lavabo (storm-drain): absorb one type, heal 1/4 and raise Sp. Atk by one stage
 // (no redirection on the grid).
 function typeAbsorbSpAttack(abilityId: string, absorbedType: PokemonType): AbilityHandler {
-  return {
-    id: abilityId,
-    onTypeImmunity: (context) => {
-      if (context.moveType !== absorbedType) {
-        return { blocked: false, events: [] };
-      }
-      const events: BattleEvent[] = [
-        {
-          type: BattleEventType.AbilityActivated,
-          pokemonId: context.self.id,
-          abilityId,
-          targetIds: [context.self.id],
-        },
-      ];
-      events.push(...restoreHp(context.self, context.self.maxHp / 4));
-      events.push(
-        ...applyStageWrite(
-          context.self,
-          StatName.SpAttack,
-          context.self.statStages[StatName.SpAttack] + 1,
-        ),
-      );
-      return { blocked: true, events };
-    },
-  };
+  return absorbsType(abilityId, absorbedType, (self) => [
+    ...healQuarter(self),
+    ...applyStageWrite(self, StatName.SpAttack, self.statStages[StatName.SpAttack] + 1),
+  ]);
 }
 
 const lightningRod = typeAbsorbSpAttack("lightning-rod", PokemonType.Electric);
@@ -703,65 +715,15 @@ const multiscale: AbilityHandler = {
   },
 };
 
-const waterAbsorb: AbilityHandler = {
-  id: "water-absorb",
-  onTypeImmunity: (context) => {
-    if (context.moveType !== PokemonType.Water) {
-      return { blocked: false, events: [] };
-    }
-    const events: BattleEvent[] = [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "water-absorb",
-        targetIds: [context.self.id],
-      },
-    ];
-    events.push(...restoreHp(context.self, context.self.maxHp / 4));
-    return { blocked: true, events };
-  },
-};
+const waterAbsorb: AbilityHandler = absorbsType("water-absorb", PokemonType.Water, healQuarter);
 
 // Torche (flash-fire): the boost outlives the ability (Champions), so the damage calculator applies it.
-const flashFire: AbilityHandler = {
-  id: "flash-fire",
-  onTypeImmunity: (context) => {
-    if (context.moveType !== PokemonType.Fire) {
-      return { blocked: false, events: [] };
-    }
-    context.self.hasAbsorbedFire = true;
-    return {
-      blocked: true,
-      events: [
-        {
-          type: BattleEventType.AbilityActivated,
-          pokemonId: context.self.id,
-          abilityId: "flash-fire",
-          targetIds: [context.self.id],
-        },
-      ],
-    };
-  },
-};
+const flashFire: AbilityHandler = absorbsType("flash-fire", PokemonType.Fire, (self) => {
+  self.hasAbsorbedFire = true;
+  return [];
+});
 
-const voltAbsorb: AbilityHandler = {
-  id: "volt-absorb",
-  onTypeImmunity: (context) => {
-    if (context.moveType !== PokemonType.Electric) {
-      return { blocked: false, events: [] };
-    }
-    const events: BattleEvent[] = [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "volt-absorb",
-        targetIds: [context.self.id],
-      },
-    ];
-    events.push(...restoreHp(context.self, context.self.maxHp / 4));
-    return { blocked: true, events };
-  },
-};
+const voltAbsorb: AbilityHandler = absorbsType("volt-absorb", PokemonType.Electric, healQuarter);
 
 // Batch B abilities
 
@@ -950,7 +912,11 @@ const hyperCutter: AbilityHandler = {
 
 const oblivious: AbilityHandler = {
   id: "oblivious",
-  onStatusBlocked: blocksStatuses("oblivious", [StatusType.Infatuated, StatusType.Intimidated]),
+  onStatusBlocked: blocksStatuses("oblivious", [
+    StatusType.Infatuated,
+    StatusType.Intimidated,
+    StatusType.Taunted,
+  ]),
   onMoveImmunity: (context) => {
     if (context.move.id !== "captivate") {
       return { blocked: false, events: [] };
@@ -1142,15 +1108,17 @@ const chlorophyll: AbilityHandler = {
   weatherSpeedBoost: { weather: Weather.Sun, multiplier: 2 },
 };
 
-// Téméraire (reckless): +20% damage on moves that inflict recoil. Silent (damage modifier).
+// Téméraire (reckless): +20% damage on moves that inflict recoil or crash damage. Silent (damage modifier).
 const reckless: AbilityHandler = {
   id: "reckless",
   onDamageModify: (context) => {
     if (!context.isAttacker) {
       return 1.0;
     }
-    const hasRecoil = context.move.effects.some((effect) => effect.kind === EffectKind.Recoil);
-    return hasRecoil ? 1.2 : 1.0;
+    const risksItsUser =
+      context.move.crashOnMiss !== undefined ||
+      context.move.effects.some((effect) => effect.kind === EffectKind.Recoil);
+    return risksItsUser ? 1.2 : 1.0;
   },
 };
 
@@ -1310,26 +1278,8 @@ const bigPecks: AbilityHandler = {
   },
 };
 
-// Lumiattirance (illuminate): blocks Accuracy drops (Gen 9 effect).
-const illuminate: AbilityHandler = {
-  id: "illuminate",
-  onStatChangeBlocked: (context) => {
-    if (context.stat !== StatName.Accuracy || context.stages >= 0) {
-      return { blocked: false, events: [] };
-    }
-    return {
-      blocked: true,
-      events: [
-        {
-          type: BattleEventType.AbilityActivated,
-          pokemonId: context.self.id,
-          abilityId: "illuminate",
-          targetIds: [context.self.id],
-        },
-      ],
-    };
-  },
-};
+// Lumiattirance (illuminate): same effect as Regard Vif (Gen 9).
+const illuminate = accuracyGuard("illuminate");
 
 // Vaccin (immunity): immune to poison (Poisoned + BadlyPoisoned).
 const immunity: AbilityHandler = {
@@ -1582,22 +1532,7 @@ const sandForce: AbilityHandler = {
 
 // Peau Sèche (dry-skin): Rain heals 1/8, Sun burns 1/8; Fire hits ×1.25; Water is absorbed as heal.
 const drySkin: AbilityHandler = {
-  id: "dry-skin",
-  onTypeImmunity: (context) => {
-    if (context.moveType !== PokemonType.Water) {
-      return { blocked: false, events: [] };
-    }
-    const events: BattleEvent[] = [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "dry-skin",
-        targetIds: [context.self.id],
-      },
-    ];
-    events.push(...restoreHp(context.self, context.self.maxHp / 4));
-    return { blocked: true, events };
-  },
+  ...absorbsType("dry-skin", PokemonType.Water, healQuarter),
   onDamageModify: (context) => {
     if (!context.isAttacker && context.move.type === PokemonType.Fire) {
       return 1.25;
@@ -1651,7 +1586,7 @@ const leafGuard: AbilityHandler = {
   },
 };
 
-// Envelocape (overcoat): immune to powder moves.
+// Envelocape (overcoat): immune to powder moves and to the sandstorm.
 const overcoat: AbilityHandler = {
   id: "overcoat",
   onMoveImmunity: (context) => {
@@ -3761,17 +3696,7 @@ const electromorphosis: AbilityHandler = {
 };
 
 // Absorbe-Terre (earth-eater): Ground moves heal a quarter of max HP instead, like Absorbe-Eau.
-const earthEater: AbilityHandler = {
-  id: "earth-eater",
-  onTypeImmunity: (context) => {
-    if (context.moveType !== PokemonType.Ground) {
-      return { blocked: false, events: [] };
-    }
-    const events: BattleEvent[] = [abilityEvent(context.self, "earth-eater", [context.self.id])];
-    events.push(...restoreHp(context.self, context.self.maxHp / 4));
-    return { blocked: true, events };
-  },
-};
+const earthEater: AbilityHandler = absorbsType("earth-eater", PokemonType.Ground, healQuarter);
 
 // Bien Cuit (well-baked-body): Fire moves have no effect and raise Defense two stages.
 const wellBakedBody: AbilityHandler = {
@@ -4039,7 +3964,7 @@ const gorillaTactics: AbilityHandler = {
 };
 
 // Œil Révélateur (minds-eye): Regard Vif, blind to evasion, and Querelleur (`ghost-immunity-bypass`).
-const mindsEye: AbilityHandler = { ...accuracyGuard("minds-eye"), ignoresEvasion: true };
+const mindsEye: AbilityHandler = accuracyGuard("minds-eye");
 
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
