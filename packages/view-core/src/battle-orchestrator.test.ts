@@ -269,6 +269,7 @@ function setup(
     },
     updateHp: () => undefined,
     updateStatus: () => undefined,
+    setMegaSign: () => undefined,
     setKnockedOut: () => undefined,
     setRemoved: () => undefined,
     throwBall: () => SETTLED_BALL_THROW,
@@ -493,6 +494,22 @@ describe("BattleOrchestrator", () => {
       harness.lastActionMenu().mega?.onSelect();
       previews.at(-1)?.onConfirm();
       expect(harness.submitted).toEqual([{ kind: ActionKind.MegaEvolve, pokemonId: ACTIVE_ID }]);
+    });
+
+    it.each([
+      ["charizard", false],
+      [offer.definitionId, true],
+    ])("shows the sign beside the HP bar of a Mega only: %s", (definitionId, expected) => {
+      const signs: [string, boolean][] = [];
+      const harness = setup([moveAction({ x: 5, y: 4 })], undefined, {
+        board: { setMegaSign: (id, shown) => signs.push([id, shown]) },
+      });
+      const mon = harness.state.pokemon.get(ACTIVE_ID);
+      if (mon) {
+        mon.definitionId = definitionId;
+      }
+      harness.orchestrator.start();
+      expect(signs.at(-1)).toEqual([ACTIVE_ID, expected]);
     });
 
     it("flashes the mon under its preview, until it is confirmed or cancelled", () => {
