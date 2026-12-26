@@ -327,6 +327,7 @@ const es: Translations = {
   "battle.trapped": "¡Atrapado!",
   "battle.released": "¡Liberado!",
   "teamSelect.title": "Selección de equipo",
+  "teamSelect.playerShort": "J{number}",
   "teamSelect.player1": "Jugador 1",
   "teamSelect.player2": "Jugador 2",
   "teamSelect.player3": "Jugador 3",
