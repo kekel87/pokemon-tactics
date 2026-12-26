@@ -466,7 +466,8 @@ et l'ombre ne changent pas.
 L'ordre est celui de Pokémon Champions et de Légendes Z-A : rubans et traits de lumière, coquille irisée, pierre,
 fissures, éclatement, signe, cri. Les images sont dessinées par `scripts/mega-evolution-art.ts`, aucune n'est copiée des
 jeux ; le signe reprend `mega-sign.css`, à changer des deux côtés. Tout suit la vitesse de combat ; en Instantanée,
-seule la lumière passe. Une Méga porte aussi le signe à droite de sa barre de PV, avant l'icône de statut.
+seule la lumière passe. Ses deux sons (`EFFECT_MOVE_SOUNDS` de `build-audio.ts`, 1,9 s puis 1,4 s) couvrent la montée puis
+l'éclatement : changer `BABYLON_MEGA_BURST_MS` les décale. Une Méga porte aussi le signe à droite de sa barre de PV, avant l'icône de statut.
 
 Une image posée au sol (`laid` d'une particule) est découpée case par case à la hauteur du terrain : un sprite face à la
 caméra passerait à moitié sous le sol. Une image `onTop` se dessine après tout le plateau : la surface d'un liquide,

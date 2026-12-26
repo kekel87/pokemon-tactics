@@ -75,7 +75,8 @@ The 24×24 item icons are sliced from Pokémon Showdown's sheet, itself derived 
 **Move sounds:** [Pokémon Reborn](https://www.rebornevo.com)'s sound effects (`PRSFX`), plus a few
 RPG Maker XP library sounds, as used and timed by
 [PokeRogue](https://github.com/pagefaultgames/pokerogue-assets)'s move animations. The Reborn sounds
-are fan-edited rips of the official games (© Nintendo, Creatures, GAME FREAK).
+are fan-edited rips of the official games (© Nintendo, Creatures, GAME FREAK). The two sounds of a Mega
+Evolution are Reborn's as well.
 
 **Hit sounds:** [PokeRogue](https://github.com/pagefaultgames/pokerogue-assets) (`audio/se/`), from
 the official games.

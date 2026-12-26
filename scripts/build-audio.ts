@@ -143,10 +143,10 @@ const EFFECT_SOUNDS: Readonly<Record<string, string>> = {
   "stat-down": "stat_down.wav",
 };
 
-/** Effect key → the move whose sounds it borrows: a Mega Evolution has none in our sources. */
-const EFFECT_SOUND_BORROWS: Readonly<Record<string, string>> = {
-  "mega-gather": "focus-energy",
-  "mega-burst": "dazzling-gleam",
+/** Effect key → PokeRogue `audio/battle_anims/` file: the two halves of a Mega Evolution. */
+const EFFECT_MOVE_SOUNDS: Readonly<Record<string, string>> = {
+  "mega-gather": "PRSFX- Mega Evolution1.wav",
+  "mega-burst": "PRSFX- Mega Evolution2.wav",
 };
 
 /**
@@ -403,12 +403,8 @@ async function main(): Promise<void> {
     sources.set(`effect:${effect}`, raw);
     effectEvents[effect] = [[0, `effect:${effect}`, 1, 1]];
   });
-  for (const [effect, donorId] of Object.entries(EFFECT_SOUND_BORROWS)) {
-    const donorEvents = moveEvents[donorId];
-    if (donorEvents === undefined) {
-      throw new Error(`Sound borrow ${effect} ← ${donorId}: the donor has no sound`);
-    }
-    effectEvents[effect] = donorEvents;
+  for (const [effect, file] of Object.entries(EFFECT_MOVE_SOUNDS)) {
+    effectEvents[effect] = [[0, `move:${file}`, 1, 1]];
   }
   const soundIds = [
     ...new Set(
