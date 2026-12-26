@@ -31,8 +31,8 @@
     .tb-edit-portrait {
       /* Un nom long (`Tauros de Paldea, Race Flamboyante`) passe à la ligne au lieu d'écraser le portrait. */
       flex: none;
-      width: var(--tb-portrait-lg, 80px);
-      height: var(--tb-portrait-lg, 80px);
+      width: var(--tb-portrait-lg, calc(80 * var(--ui-px)));
+      height: var(--tb-portrait-lg, calc(80 * var(--ui-px)));
       background-color: var(--color-bg-surface);
       background-size: contain;
       background-repeat: no-repeat;
@@ -151,7 +151,7 @@
   .tb-move-row {
     display: grid;
     grid-template-columns:
-      24px 28px minmax(0, 1fr) 50px 60px;
+      calc(24 * var(--ui-px)) calc(28 * var(--ui-px)) minmax(0, 1fr) calc(50 * var(--ui-px)) calc(60 * var(--ui-px));
     align-items: center;
     gap: var(--spacing-md);
     padding: var(--pad-control-y) var(--pad-control-x);

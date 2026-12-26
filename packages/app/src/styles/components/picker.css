@@ -48,7 +48,7 @@
       cursor: not-allowed;
       filter: none;
     }
-    img { width: 22px; height: 22px; image-rendering: pixelated; }
+    img { width: calc(22 * var(--ui-px)); height: calc(22 * var(--ui-px)); image-rendering: pixelated; }
     &[data-variant="reset"] {
       background: var(--color-btn-danger-bg);
       border-color: var(--color-btn-danger-border);
@@ -74,7 +74,7 @@
 
   .tb-pokemon-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(calc(96 * var(--ui-px)), 1fr));
     /* Un nom de forme peut tenir sur trois lignes : la rangée grandit, la vignette garde sa taille.
        `max-content` et non `auto`, qui ne grandit plus dès que la grille défile. */
     grid-auto-rows: max-content;
@@ -91,7 +91,7 @@
     flex-direction: column;
     position: relative;
     align-items: center;
-    min-block-size: 100px;
+    min-block-size: calc(100 * var(--ui-px));
     padding: var(--spacing-xs);
     background: var(--color-bg-elevated);
     border: 1px solid var(--color-border-surface);
@@ -117,8 +117,8 @@
     }
     .tb-pokemon-cell-portrait {
       flex-shrink: 0;
-      width: 56px;
-      height: 56px;
+      width: calc(56 * var(--ui-px));
+      height: calc(56 * var(--ui-px));
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center;
@@ -143,7 +143,7 @@
 
   .tb-list-row {
     display: grid;
-    grid-template-columns: 80px minmax(0, 1fr) 60px 60px 60px;
+    grid-template-columns: calc(80 * var(--ui-px)) minmax(0, 1fr) repeat(3, calc(60 * var(--ui-px)));
     align-items: center;
     gap: var(--spacing-md);
     padding: var(--pad-control-y) var(--pad-control-x);
@@ -170,7 +170,7 @@
   }
 
   .tb-move-list-row {
-    grid-template-columns: 24px 28px minmax(0, 1fr) 60px 60px 80px;
+    grid-template-columns: calc(24 * var(--ui-px)) calc(28 * var(--ui-px)) minmax(0, 1fr) calc(60 * var(--ui-px)) calc(60 * var(--ui-px)) calc(80 * var(--ui-px));
   }
 
   /* Sélecteur d'objet : icône / nom+description / étiquette « non implémenté ». */
@@ -198,8 +198,8 @@
      panneau d'édition (`.tb-input-clickable`, en flex — d'où le `flex: 0 0 auto`). */
   .tb-item-icon {
     flex: 0 0 auto;
-    width: 24px;
-    height: 24px;
+    width: calc(24 * var(--ui-px));
+    height: calc(24 * var(--ui-px));
     image-rendering: pixelated;
   }
 
@@ -284,7 +284,7 @@
    * `packages/ui-dom/src/styles/info-panel.css` : un `+Atk` doit se lire pareil dans les deux écrans.
    */
   .tb-nature-row {
-    grid-template-columns: minmax(0, 1fr) 4.5rem 4.5rem;
+    grid-template-columns: minmax(0, 1fr) calc(72 * var(--ui-px)) calc(72 * var(--ui-px));
   }
 
   .tb-nature-mod {

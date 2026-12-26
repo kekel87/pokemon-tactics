@@ -58,11 +58,10 @@ export function openShowdownIoModal(options: ShowdownIoModalOptions): void {
   exportView.appendChild(exportTextarea);
 
   const copyBtn = document.createElement("button");
-  copyBtn.className = "tb-btn";
+  copyBtn.className = "tb-btn tb-showdown-submit";
   copyBtn.dataset.variant = "primary";
   copyBtn.type = "button";
   copyBtn.textContent = t("teamBuilder.showdownCopy");
-  copyBtn.style.marginTop = "8px";
   copyBtn.addEventListener("click", () => {
     void navigator.clipboard
       .writeText(exportTextarea.value)
@@ -85,11 +84,10 @@ export function openShowdownIoModal(options: ShowdownIoModalOptions): void {
   importView.appendChild(importTextarea);
 
   const importBtn = document.createElement("button");
-  importBtn.className = "tb-btn";
+  importBtn.className = "tb-btn tb-showdown-submit";
   importBtn.dataset.variant = "primary";
   importBtn.type = "button";
   importBtn.textContent = t("teamBuilder.showdownImportButton");
-  importBtn.style.marginTop = "8px";
   importView.appendChild(importBtn);
 
   const importFeedback = document.createElement("div");

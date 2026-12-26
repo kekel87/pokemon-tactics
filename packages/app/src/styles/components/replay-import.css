@@ -17,7 +17,7 @@
   }
 
   .rp-import .tb-showdown-textarea {
-    min-height: 120px;
+    min-height: calc(120 * var(--ui-px));
     word-break: break-all;
   }
 

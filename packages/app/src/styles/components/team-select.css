@@ -24,7 +24,7 @@
      `[data-state="active"]` et non `.active` — cf. `.claude/rules/css.md`. */
   .ts-segments {
     /* Liseré interne du groupe : assez fin pour lire les segments comme UN contrôle, pas trois. */
-    --ts-segment-gutter: 2px;
+    --ts-segment-gutter: calc(2 * var(--ui-px));
 
     display: inline-flex;
     gap: var(--ts-segment-gutter);
@@ -112,14 +112,14 @@
     overflow-y: auto;
     min-width: 0;
     width: 100%;
-    max-width: 420px;
+    max-width: calc(420 * var(--ui-px));
 
     /* Deux colonnes au-delà de 6 camps : les cartes portent maintenant un segment sur sa propre
        rangée et une rangée de portraits, donc à 12 camps une colonne unique ne montrerait que deux
        ou trois camps à la fois (retour humain 2026-08-25). */
     &[data-layout="two"] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      max-width: 860px;
+      max-width: calc(860 * var(--ui-px));
     }
   }
 
@@ -145,8 +145,8 @@
     align-items: center;
     gap: var(--spacing-xs);
     .ts-player-cell-dot {
-      width: 10px;
-      height: 10px;
+      width: calc(10 * var(--ui-px));
+      height: calc(10 * var(--ui-px));
       border-radius: 50%;
       background: var(--ts-player-color);
     }
@@ -179,7 +179,7 @@
        propriété acquise à la recette du 2026-09-04 — la puce d'état d'une place tenue (« 👑 Joueur
        hôte », « 🌐 Joueur distant ») occupe toujours TOUTE la largeur, au lieu de s'arrêter au
        milieu et de faire chercher un bouton manquant. */
-    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(calc(88 * var(--ui-px)), 1fr));
     width: 100%;
 
     /* `width: 100%` compte la LARGEUR DE CONTENU par défaut, et `.ts-segments` ajoute par-dessus son
@@ -240,7 +240,7 @@
   .ts-player-cell-team-edit {
     aspect-ratio: 1;
     height: 100%;
-    max-height: 3rem;
+    max-height: calc(48 * var(--ui-px));
     align-self: center;
   }
 
@@ -314,7 +314,7 @@
   }
 
   .ts-team-row-name {
-    min-width: 160px;
+    min-width: calc(160 * var(--ui-px));
     color: var(--color-text-primary);
     font-size: var(--font-size-md);
   }
@@ -325,7 +325,7 @@
    * (dans un `<dialog>` monté sur `<body>`). Déclaré sur l'un des deux, il manquerait à l'autre.
    */
   .ts-portraits {
-    --ts-portrait-size: 40px;
+    --ts-portrait-size: calc(40 * var(--ui-px));
 
     display: flex;
     flex-wrap: wrap;
@@ -334,7 +334,7 @@
     /* Sur une carte de camp les portraits sont une vignette, pas la donnée principale : plus petits
        que dans la liste, où c'est ce qu'on vient comparer. */
     .ts-player-cell-team & {
-      --ts-portrait-size: 26px;
+      --ts-portrait-size: calc(26 * var(--ui-px));
     }
 
     @media (height < 500px), (width < 900px) {
@@ -369,7 +369,7 @@
 
   .ts-team-row-badge {
     --ts-badge-color: var(--color-accent);
-    padding: 2px 6px;
+    padding: calc(2 * var(--ui-px)) calc(6 * var(--ui-px));
     background: var(--ts-badge-color);
     color: var(--color-text-dark);
     border-radius: var(--radius-sm);
@@ -456,7 +456,7 @@
      l'encart — c'est ce que l'hôte vient chercher — mais sans écraser son étiquette. */
   .ts-game-code-value {
     font-family: var(--font-family-mono);
-    font-size: clamp(20px, 2.6vmin, 34px);
+    font-size: clamp(20px, 2.6vmin, calc(34 * var(--ui-px)));
     font-weight: bold;
     letter-spacing: 0.18em;
     color: var(--color-accent);

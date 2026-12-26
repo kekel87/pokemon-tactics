@@ -13,9 +13,9 @@
 
 @layer components {
   .ms-screen {
-    --ms-gap: clamp(8px, 1.5vmin, 20px);
+    --ms-gap: clamp(8px, 1.5vmin, calc(20 * var(--ui-px)));
     display: grid;
-    grid-template-columns: clamp(180px, 24vw, 420px) 1fr;
+    grid-template-columns: clamp(180px, 24vw, calc(420 * var(--ui-px))) 1fr;
     /* The implicit row is `auto`-sized, whose minimum is the columns' min-content — so on a
        short viewport the row grew past the 393px box and both columns' bottom buttons fell off
        the screen. `minmax(0, 1fr)` pins the row to the grid height and lets the children
@@ -74,7 +74,7 @@
     min-block-size: var(--target-min);
     padding: var(--pad-control-y) var(--pad-control-x);
     text-align: start;
-    font-size: clamp(16px, 1.8vmin, 30px);
+    font-size: clamp(16px, 1.8vmin, calc(30 * var(--ui-px)));
     background: var(--color-bg-elevated);
     color: var(--color-text-primary);
     border: 1px solid transparent;
@@ -123,7 +123,7 @@
 
     &::after {
       content: "";
-      inline-size: clamp(20px, 4vmin, 44px);
+      inline-size: clamp(20px, 4vmin, calc(44 * var(--ui-px)));
       aspect-ratio: 1;
       border: 3px solid color-mix(in oklch, var(--color-accent) 30%, transparent);
       border-block-start-color: var(--color-accent);
@@ -183,14 +183,14 @@
   }
 
   .ms-random-die {
-    font-size: clamp(40px, 8vmin, 96px);
+    font-size: clamp(40px, 8vmin, calc(96 * var(--ui-px)));
     line-height: 1;
   }
 
   .ms-random-text {
     margin: 0;
     max-inline-size: 40ch;
-    font-size: clamp(13px, 1.5vmin, 24px);
+    font-size: clamp(13px, 1.5vmin, calc(24 * var(--ui-px)));
     color: var(--color-text-secondary);
   }
 
@@ -208,19 +208,19 @@
 
   .ms-details-name {
     margin: 0;
-    font-size: clamp(18px, 2.2vmin, 36px);
+    font-size: clamp(18px, 2.2vmin, calc(36 * var(--ui-px)));
     color: var(--color-accent);
   }
 
   .ms-details-meta {
     margin: var(--spacing-xxs) 0;
-    font-size: clamp(13px, 1.4vmin, 24px);
+    font-size: clamp(13px, 1.4vmin, calc(24 * var(--ui-px)));
     color: var(--color-text-muted);
   }
 
   .ms-details-description {
     margin: 0;
-    font-size: clamp(15px, 1.7vmin, 28px);
+    font-size: clamp(15px, 1.7vmin, calc(28 * var(--ui-px)));
     color: var(--color-text-secondary);
   }
 

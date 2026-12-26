@@ -258,6 +258,11 @@
   --z-encounter: 5500;
   --z-orientation-prompt: 7000;
 
+  /* Un pixel de maquette 1920×1080 : le pendant en longueur de `--ui-scale`, pour ce qui vit hors de
+     `#game-stage` (écrans pleins, modales). Agrandi par le bloc « grands écrans » en fin de fichier,
+     jamais réduit sous 1 px. */
+  --ui-px: 1px;
+
   /* Modales */
   --modal-width-default: min(80vw, 960px);
   --modal-width-picker: min(85vw, 1200px);
@@ -303,5 +308,55 @@
      * le glyphe par un dessin qui remplit son cadratin déborderait.
      */
     --glyph-cross-size: calc(var(--target-min) * 1.1);
+  }
+}
+
+/*
+ * Grands écrans : au-delà de 1920×1080, les écrans pleins et les modales suivent la formule de
+ * `--ui-scale` (`uiScaleFor`, ui-dom/game-stage.ts), comme le combat : ×1,33 en 1440p, ×2 en 4K.
+ *
+ * Les jetons sont redéfinis sur ces deux hôtes et non sur `:root` : les panneaux du combat les
+ * héritent alors qu'ils portent déjà leur propre échelle (décision #849). Un écran qui s'agrandit
+ * lui-même remet `--ui-px` à 1 px sur sa racine.
+ */
+@media (width > 1920px) and (height > 1080px) {
+  :root {
+    --ui-px: min(100vw / 1920, 100vh / 1080);
+  }
+
+  .scr-root,
+  .tb-dialog {
+    --font-size-xs: calc(16 * var(--ui-px));
+    --font-size-sm: calc(18 * var(--ui-px));
+    --font-size-md: calc(22 * var(--ui-px));
+    --font-size-lg: calc(28 * var(--ui-px));
+    --spacing-xxs: calc(2 * var(--ui-px));
+    --spacing-xs: calc(4 * var(--ui-px));
+    --spacing-sm: calc(6 * var(--ui-px));
+    --spacing-md: calc(8 * var(--ui-px));
+    --spacing-lg: calc(12 * var(--ui-px));
+    --spacing-xl: calc(16 * var(--ui-px));
+    --pad-control-y: calc(8 * var(--ui-px));
+    --pad-control-x: calc(14 * var(--ui-px));
+    --pad-icon-btn: calc(6 * var(--ui-px));
+    --pad-chip-y: calc(6 * var(--ui-px));
+    --pad-chip-x: calc(14 * var(--ui-px));
+    --glyph-cross-size: calc(33 * var(--ui-px));
+    --radius-sm: calc(4 * var(--ui-px));
+    --radius-md: calc(6 * var(--ui-px));
+    --radius-pill: calc(16 * var(--ui-px));
+    --modal-width-default: min(80vw, calc(960 * var(--ui-px)));
+    --modal-width-picker: min(85vw, calc(1200 * var(--ui-px)));
+
+    /* Cases et curseurs natifs : leur dessin ne suit pas la police. Une case accepte une taille, le
+       curseur (rail et poignée) seulement un `zoom` ; `tan(atan2())` rend le rapport sans unité. */
+    & :is(input[type="checkbox"], input[type="radio"]) {
+      inline-size: calc(13 * var(--ui-px));
+      block-size: calc(13 * var(--ui-px));
+    }
+
+    & input[type="range"] {
+      zoom: tan(atan2(var(--ui-px), 1px));
+    }
   }
 }
