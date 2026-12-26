@@ -1999,14 +1999,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": "Si un Pokémon manque sa cible parce qu’une capacité a peu de Précision, sa Vitesse augmente beaucoup.",
-      "es": "Aumenta mucho la Velocidad cuando el Pokémon yerra el movimiento debido a la precisión."
+      "en": "When the holder's move misses, its Speed rises by 2 stages, then the item is consumed.",
+      "fr": "Quand une capacité du porteur rate, sa Vitesse monte de 2 crans, puis l'objet est consommé.",
+      "es": "Cuando falla un movimiento del portador, su Velocidad sube 2 niveles y el objeto se consume."
     },
     "longDescription": {
-      "en": null,
-      "fr": "Si un Pokémon manque sa cible parce qu’une capacité a peu de Précision, sa Vitesse augmente beaucoup.",
-      "es": "Aumenta mucho la Velocidad cuando el Pokémon yerra el movimiento debido a la precisión."
+      "en": "When the holder's move misses, its Speed rises by 2 stages, then the item is consumed.",
+      "fr": "Quand une capacité du porteur rate, sa Vitesse monte de 2 crans, puis l'objet est consommé.",
+      "es": "Cuando falla un movimiento del portador, su Velocidad sube 2 niveles y el objeto se consume."
     },
     "flingPower": 80,
     "flingEffect": null,
@@ -2174,14 +2174,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "Keeps the holder's Protosynthesis or Quark Drive active, without sun or Electric Terrain.",
+      "fr": "Garde actif le talent Paléosynthèse ou Charge Quantique du porteur, sans soleil ni Champ Électrifié.",
+      "es": "Mantiene activa la habilidad Paleosíntesis o Carga Cuark del portador, sin sol ni Campo Eléctrico."
     },
     "longDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "Keeps the holder's Protosynthesis or Quark Drive active, without sun or Electric Terrain.",
+      "fr": "Garde actif le talent Paléosynthèse ou Charge Quantique du porteur, sans soleil ni Champ Électrifié.",
+      "es": "Mantiene activa la habilidad Paleosíntesis o Carga Cuark del portador, sin sol ni Campo Eléctrico."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -22926,14 +22926,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": "Augmente l’Attaque Spéciale du porteur lorsqu’il utilise une capacité basée sur le son.",
-      "es": "Aumenta el Ataque Especial al emplear un movimiento que se sirva del sonido."
+      "en": "When the holder uses a sound move, its Sp. Atk rises by 1 stage, then the item is consumed.",
+      "fr": "Quand le porteur utilise une capacité sonore, son Attaque Spéciale monte d'un cran, puis l'objet est consommé.",
+      "es": "Cuando el portador usa un movimiento de sonido, su Ataque Especial sube 1 nivel y el objeto se consume."
     },
     "longDescription": {
-      "en": null,
-      "fr": "Augmente l’Attaque Spéciale du porteur lorsqu’il utilise une capacité basée sur le son.",
-      "es": "Aumenta el Ataque Especial al emplear un movimiento que se sirva del sonido."
+      "en": "When the holder uses a sound move, its Sp. Atk rises by 1 stage, then the item is consumed.",
+      "fr": "Quand le porteur utilise une capacité sonore, son Attaque Spéciale monte d'un cran, puis l'objet est consommé.",
+      "es": "Cuando el portador usa un movimiento de sonido, su Ataque Especial sube 1 nivel y el objeto se consume."
     },
     "flingPower": 30,
     "flingEffect": null,
@@ -23532,14 +23532,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": "Objet à tenir. Protège le porteur des effets de la pluie et des rayons du soleil.",
-      "es": "El portador se vuelve invulnerable a los efectos de la lluvia y del sol."
+      "en": "The holder is unaffected by the effects of sun and rain.",
+      "fr": "Le porteur ne subit pas les effets du soleil ni de la pluie.",
+      "es": "Al portador no le afectan ni el sol ni la lluvia."
     },
     "longDescription": {
-      "en": null,
-      "fr": "Objet à tenir. Protège le porteur des effets de la pluie et des rayons du soleil.",
-      "es": "El portador se vuelve invulnerable a los efectos de la lluvia y del sol."
+      "en": "The holder is unaffected by the effects of sun and rain.",
+      "fr": "Le porteur ne subit pas les effets du soleil ni de la pluie.",
+      "es": "Al portador no le afectan ni el sol ni la lluvia."
     },
     "flingPower": 60,
     "flingEffect": null,

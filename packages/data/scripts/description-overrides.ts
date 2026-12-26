@@ -1133,6 +1133,27 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     fr: "Le porteur gagne ses CT deux fois moins vite.",
     es: "El portador gana CT a la mitad de velocidad.",
   },
+  // PokeAPI has no English text for these, and nothing for the last one.
+  "blunder-policy": {
+    en: "When the holder's move misses, its Speed rises by 2 stages, then the item is consumed.",
+    fr: "Quand une capacité du porteur rate, sa Vitesse monte de 2 crans, puis l'objet est consommé.",
+    es: "Cuando falla un movimiento del portador, su Velocidad sube 2 niveles y el objeto se consume.",
+  },
+  "throat-spray": {
+    en: "When the holder uses a sound move, its Sp. Atk rises by 1 stage, then the item is consumed.",
+    fr: "Quand le porteur utilise une capacité sonore, son Attaque Spéciale monte d'un cran, puis l'objet est consommé.",
+    es: "Cuando el portador usa un movimiento de sonido, su Ataque Especial sube 1 nivel y el objeto se consume.",
+  },
+  "utility-umbrella": {
+    en: "The holder is unaffected by the effects of sun and rain.",
+    fr: "Le porteur ne subit pas les effets du soleil ni de la pluie.",
+    es: "Al portador no le afectan ni el sol ni la lluvia.",
+  },
+  "booster-energy": {
+    en: "Keeps the holder's Protosynthesis or Quark Drive active, without sun or Electric Terrain.",
+    fr: "Garde actif le talent Paléosynthèse ou Charge Quantique du porteur, sans soleil ni Champ Électrifié.",
+    es: "Mantiene activa la habilidad Paleosíntesis o Carga Cuark del portador, sin sol ni Campo Eléctrico.",
+  },
 };
 
 /** Same contract, for moves: the official text tells of a mechanic the game does not have. */
