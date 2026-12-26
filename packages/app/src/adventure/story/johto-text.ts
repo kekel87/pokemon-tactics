@@ -190,6 +190,34 @@ export const JOHTO_FR = {
     "Je t'attendais. Je savais que ton talent te mènerait jusqu'ici. Les mots sont inutiles : moi, Peter, maître des dragons et Maître de la Ligue, j'accepte ton défi !",
   "leader.johto-elite-four-lance.won":
     "… C'est fini. Tu as acquis une force admirable, et tes Pokémon ont répondu à ta droiture. Vous grandirez encore ensemble.",
+  "leader.johto-executive-proton-proton.intro":
+    "Qu'avons-nous là ? On me dit le plus effrayant et le plus cruel de la Team Rocket… Je te déconseille de te mêler de nos affaires !",
+  "leader.johto-executive-proton-proton.won":
+    "Humpf… On nous croyait dissous depuis trois ans, mais nous agissions dans l'ombre. Un si petit obstacle ne nous arrêtera pas. Crains la suite !",
+  "leader.johto-executive-petrel-petrel-2.intro":
+    "Mouhahaha ! Tu ne me reconnais pas ? C'est moi, le grand Giovanni ! … Hein ? Je ne lui ressemble pas ? J'ai pourtant tant travaillé mon imitation !",
+  "leader.johto-executive-petrel-petrel-2.won":
+    "Wahahaha ! Notre Giovanni reste introuvable depuis trois ans, mais il attend l'heure de notre retour, c'est certain !",
+  "leader.johto-executive-ariana-ariana-2.intro":
+    "Halte ! On ne peut pas te laisser faire à ta guise : la fierté de la Team Rocket en souffre. En l'absence de Giovanni, c'est moi qui commande. Prépare-toi à prendre une raclée !",
+  "leader.johto-executive-ariana-ariana-2.won":
+    "Tss, quelle force… Dommage : chez nous, tu pourrais devenir Admin. Mais l'essai de l'émetteur est une réussite, et nous voyons bien plus grand. Hi hi hi…",
+  "leader.johto-executive-petrel-petrel.intro":
+    "Non, non, non ! Je me faisais passer pour le directeur, pour rallier toute la région à la Team Rocket ! Cette fois, je ne me retiens plus !",
+  "leader.johto-executive-petrel-petrel.won":
+    "Bon, écoute bien, je vais tout te dire. Je suis un brave type, moi ! Prends ceci, et dis-moi merci !",
+  "leader.johto-executive-proton-proton-2.intro":
+    "Une seconde ! C'est toi qui nous as gênés au Puits Ramoloss ? Tu cherches à me mettre en colère… Tu vas voir ce qu'est la fureur d'un Admin de la Team Rocket !",
+  "leader.johto-executive-proton-proton-2.won":
+    "Tu gagnes cette fois… mais tu n'as fait qu'attiser la fureur de la Team Rocket.",
+  "leader.johto-executive-ariana-ariana.intro":
+    "Hé, toi… Tu te souviens de moi, au repaire d'Acajou ? Cette fois, hi hi hi… personne ne viendra t'aider. Finissons-en !",
+  "leader.johto-executive-ariana-ariana.won":
+    "Impossible… Je me suis battue de toutes mes forces, et j'ai encore perdu…",
+  "leader.johto-executive-archer-archer.intro":
+    "Oh ? Tu as réussi à venir jusqu'ici ? De cette Tour Radio, nous annoncerons notre retour, et notre chef Giovanni reviendra. Tu ne gêneras pas un plan aussi minutieux !",
+  "leader.johto-executive-archer-archer.won":
+    "Comment est-ce possible… Nos rêves s'écroulent. Je n'étais pas à la hauteur. Comme Giovanni avant moi, je dissous la Team Rocket. Adieu…",
   "item.mystery-egg": "Œuf Mystère",
   "badge.zephyr-badge": "Badge Zéphyr",
   "badge.hive-badge": "Badge Essaim",
@@ -390,6 +418,34 @@ export const JOHTO_EN: JohtoTexts = {
     "I've been waiting for you. I knew your skills would bring you here. There's no need for words: I, Lance, the dragon master and League Champion, accept your challenge!",
   "leader.johto-elite-four-lance.won":
     "… It's over. You have become truly powerful, and your Pokémon have responded to your upstanding nature. You will keep growing strong together.",
+  "leader.johto-executive-proton-proton.intro":
+    "What do we have here? They call me the scariest and cruelest guy in Team Rocket… I strongly urge you not to interfere with our business!",
+  "leader.johto-executive-proton-proton.won":
+    "Humph… We were broken up three years ago, but we carried on underground. A small obstacle like you won't stop us. Fear what is to come!",
+  "leader.johto-executive-petrel-petrel-2.intro":
+    "Muhahaha! Don't you know who I am? It's me, the majestic Giovanni! … Huh? I don't look like him? But I worked so hard on my impression!",
+  "leader.johto-executive-petrel-petrel-2.won":
+    "Wahahaha! Our Giovanni has been missing for three years, but he's waiting for the right time for our revival, I'm certain of it!",
+  "leader.johto-executive-ariana-ariana-2.intro":
+    "Hold it right there! We can't let you do as you please: it hurts Team Rocket's pride. While Giovanni is away, I'm in charge. Get ready to be thrashed!",
+  "leader.johto-executive-ariana-ariana-2.won":
+    "Tch, you really are strong… Too bad: with us, you could become an Executive. But the broadcast test was a success, and we have much bigger plans. Hee hee hee…",
+  "leader.johto-executive-petrel-petrel.intro":
+    "No, no, no! I was pretending to be the Director, to win the whole region over to Team Rocket! This time, I won't hold back!",
+  "leader.johto-executive-petrel-petrel.won":
+    "Fine, listen carefully, I'll tell you everything. I'm a nice guy, you know! Take this, and be grateful!",
+  "leader.johto-executive-proton-proton-2.intro":
+    "Now, wait just one second! Aren't you the one who got in our way at Slowpoke Well? You want to make me angry… I'll show you the wrath of a Team Rocket Executive!",
+  "leader.johto-executive-proton-proton-2.won":
+    "You may have won this time… But all you did was make Team Rocket's wrath grow.",
+  "leader.johto-executive-ariana-ariana.intro":
+    "Hey, you… Remember me from the hideout in Mahogany Town? This time, hee hee hee… you're all alone. Let's finish this!",
+  "leader.johto-executive-ariana-ariana.won":
+    "This can't be happening… I fought hard, and I still lost…",
+  "leader.johto-executive-archer-archer.intro":
+    "Oh? You managed to get this far? From this Radio Tower, we will announce our comeback, and our boss Giovanni will return. I won't let you interfere with such meticulous plans!",
+  "leader.johto-executive-archer-archer.won":
+    "How could this be… Our dreams have come to naught. I wasn't up to the task. Like Giovanni before me, I disband Team Rocket. Farewell…",
   "item.mystery-egg": "Mystery Egg",
   "badge.zephyr-badge": "Zephyr Badge",
   "badge.hive-badge": "Hive Badge",
@@ -591,6 +647,34 @@ export const JOHTO_ES: JohtoTexts = {
     "Te estaba esperando. Sabía que tu talento te traería hasta aquí. Sobran las palabras: ¡yo, Lance, maestro de dragones y Campeón de la Liga, acepto tu desafío!",
   "leader.johto-elite-four-lance.won":
     "… Se acabó. Has adquirido una fuerza admirable, y tus Pokémon han respondido a tu rectitud. Seguiréis creciendo juntos.",
+  "leader.johto-executive-proton-proton.intro":
+    "¿Qué tenemos aquí? Dicen que soy el más temible y cruel del Team Rocket… ¡Te aconsejo que no te metas en nuestros asuntos!",
+  "leader.johto-executive-proton-proton.won":
+    "Bah… Nos disolvieron hace tres años, pero seguimos actuando en la sombra. Un obstáculo tan pequeño no nos detendrá. ¡Teme lo que viene!",
+  "leader.johto-executive-petrel-petrel-2.intro":
+    "¡Muajajaja! ¿No sabes quién soy? ¡Soy yo, el gran Giovanni! … ¿Eh? ¿Que no me parezco? ¡Con lo que he ensayado mi imitación!",
+  "leader.johto-executive-petrel-petrel-2.won":
+    "¡Uajajaja! Nuestro Giovanni lleva tres años en paradero desconocido, pero seguro que espera el momento de nuestro regreso.",
+  "leader.johto-executive-ariana-ariana-2.intro":
+    "¡Alto ahí! No podemos dejar que hagas lo que quieras: el orgullo del Team Rocket se resiente. En ausencia de Giovanni, mando yo. ¡Prepárate para una paliza!",
+  "leader.johto-executive-ariana-ariana-2.won":
+    "Tch, qué fuerza… Lástima: con nosotros podrías llegar a Ejecutivo. Pero la prueba del transmisor ha sido un éxito, y tenemos planes mucho mayores. Ji, ji, ji…",
+  "leader.johto-executive-petrel-petrel.intro":
+    "¡No, no, no! ¡Me hacía pasar por el Director para que toda la región apoyara al Team Rocket! ¡Esta vez no me contendré!",
+  "leader.johto-executive-petrel-petrel.won":
+    "Está bien, escucha, te lo contaré todo. ¡Soy buena gente! ¡Toma esto y dame las gracias!",
+  "leader.johto-executive-proton-proton-2.intro":
+    "¡Un momento! ¿No fuiste tú quien nos estorbó en el Pozo Slowpoke? Quieres hacerme enfadar… ¡Vas a ver la furia de un Ejecutivo del Team Rocket!",
+  "leader.johto-executive-proton-proton-2.won":
+    "Esta vez ganas tú… pero solo has avivado la furia del Team Rocket.",
+  "leader.johto-executive-ariana-ariana.intro":
+    "Eh, tú… ¿Te acuerdas de mí, de la guarida de Pueblo Caoba? Esta vez, ji, ji, ji… nadie vendrá a ayudarte. ¡Acabemos con esto!",
+  "leader.johto-executive-ariana-ariana.won":
+    "No puede ser… He luchado con todas mis fuerzas y he vuelto a perder…",
+  "leader.johto-executive-archer-archer.intro":
+    "¿Oh? ¿Has conseguido llegar hasta aquí? Desde esta Torre Radio anunciaremos nuestro regreso, y nuestro jefe Giovanni volverá. ¡No dejaré que estropees un plan tan minucioso!",
+  "leader.johto-executive-archer-archer.won":
+    "¿Cómo es posible…? Nuestros sueños se han esfumado. No estuve a la altura. Como Giovanni antes que yo, disuelvo el Team Rocket. Adiós…",
   "item.mystery-egg": "Huevo Misterioso",
   "badge.zephyr-badge": "Medalla Céfiro",
   "badge.hive-badge": "Medalla Colmena",

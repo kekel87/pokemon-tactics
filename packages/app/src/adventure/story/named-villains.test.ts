@@ -36,6 +36,8 @@ describe("the villains' chiefs, and Wally", () => {
   });
 
   it.each<AdventureRegionId>([
+    AdventureRegionId.Kanto,
+    AdventureRegionId.Johto,
     AdventureRegionId.Hoenn,
     AdventureRegionId.Sinnoh,
     AdventureRegionId.Kalos,

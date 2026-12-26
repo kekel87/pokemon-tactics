@@ -194,6 +194,14 @@ const FR = {
   "leader.blaine.intro":
     "Hah ! Je suis Auguste, le champion brûlant ! J'espère que tu as de l'Anti-Brûle !",
   "leader.blaine.won": "Je suis réduit en cendres ! Voici le Badge Volcan.",
+  "leader.giovanni-rocket-hideout.intro":
+    "Ainsi, tu as trouvé cet endroit ? Impressionnant. La Team Rocket capture des Pokémon du monde entier : ce sont nos outils. Je suis son chef, Giovanni. Ton insolence va te coûter cher !",
+  "leader.giovanni-rocket-hideout.won":
+    "Quoi ?! C'est impossible ! … Tu élèves tes Pokémon avec grand soin. À ton âge, tu ne peux pas comprendre mes projets. Je m'efface, pour cette fois.",
+  "leader.giovanni-silph-co.intro":
+    "Ah, {name} ! Nous revoilà face à face. Le président et moi parlons affaires. Ne te mêle pas de ça, ou il t'en cuira !",
+  "leader.giovanni-silph-co.won":
+    "Argh ! Encore perdu ?! Tu ruines nos plans pour Sylphe… Mais la Team Rocket ne tombera jamais !",
   "leader.giovanni.intro":
     "Te voilà donc… Je suis Giovanni, chef de la Team Rocket et champion de Jadielle. Fini de jouer.",
   "leader.giovanni.won":
@@ -527,6 +535,14 @@ const EN: Partial<Record<StoryKey, string>> = {
   "leader.sabrina.won": "I didn't foresee this… Here is the Marsh Badge.",
   "leader.blaine.intro": "Hah! I'm Blaine, the hotheaded Gym Leader! I hope you brought Burn Heal!",
   "leader.blaine.won": "I've burned down to ashes! Here's the Volcano Badge.",
+  "leader.giovanni-rocket-hideout.intro":
+    "So! I must say, I'm impressed you got here. Team Rocket captures Pokémon from all over the world: they're our tools. I am its leader, Giovanni. You'll pay for your insolence!",
+  "leader.giovanni-rocket-hideout.won":
+    "What?! This can't be! … I see you raise your Pokémon with the utmost care. At your age, you could never understand my plans. I'll step aside, this time.",
+  "leader.giovanni-silph-co.intro":
+    "Ah, {name}! So we meet again. The president and I are talking business. Keep out of it, or you'll be sorry!",
+  "leader.giovanni-silph-co.won":
+    "Argh! I lost again?! You've ruined our plans for Silph… But Team Rocket will never fall!",
   "leader.giovanni.intro":
     "So, you've come… I'm Giovanni, Team Rocket's boss and Viridian's Gym Leader. Playtime is over.",
   "leader.giovanni.won": "Ha! A true defeat… Take the Earth Badge. Team Rocket is disbanded.",
@@ -943,6 +959,14 @@ const ES: Record<StoryKey, string> = {
   "leader.sabrina.won": "No había previsto esto… Toma la Medalla Pantano.",
   "leader.blaine.intro": "¡Ja! ¡Soy Blaine, el líder más ardiente! ¡Espero que lleves Antiquemar!",
   "leader.blaine.won": "¡Me has dejado hecho cenizas! Toma la Medalla Volcán.",
+  "leader.giovanni-rocket-hideout.intro":
+    "¡Vaya! Me impresiona que hayas llegado hasta aquí. El Team Rocket captura Pokémon de todo el mundo: son nuestras herramientas. Yo soy su jefe, Giovanni. ¡Pagarás cara tu insolencia!",
+  "leader.giovanni-rocket-hideout.won":
+    "¡¿Qué?! ¡No puede ser! … Crías a tus Pokémon con mucho esmero. A tu edad, no puedes entender mis planes. Me retiro, por esta vez.",
+  "leader.giovanni-silph-co.intro":
+    "¡Ah, {name}! Volvemos a vernos. El presidente y yo hablamos de negocios. ¡No te metas en esto o lo lamentarás!",
+  "leader.giovanni-silph-co.won":
+    "¡Agh! ¡¿He vuelto a perder?! Has arruinado nuestros planes para Silph… ¡Pero el Team Rocket nunca caerá!",
   "leader.giovanni.intro":
     "Así que has venido… Soy Giovanni, jefe del Team Rocket y líder de Ciudad Verde. Se acabó el juego.",
   "leader.giovanni.won":
