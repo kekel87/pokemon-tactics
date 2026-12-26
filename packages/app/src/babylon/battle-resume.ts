@@ -139,8 +139,9 @@ export function resumeBattle(
   inputs: BattleInputs,
   log: BattleLog,
   map: MapDefinition,
+  onStep?: BattleStepObserver,
 ): ResumedBattle {
-  const resumed = fastForwardBattle(inputs, log, map);
+  const resumed = fastForwardBattle(inputs, log, map, onStep);
   if (resumed.logEvents.some((event) => event.type === BattleEventType.BattleEnded)) {
     throw new Error("Resume failed: the saved battle is already over");
   }
@@ -149,6 +150,9 @@ export function resumeBattle(
 
 /** What was played: the actions, and the forfeits at their place among them (plan 243). */
 export type BattleLog = Pick<BattleReplay, "actions" | "forfeits">;
+
+/** Told each position the replayed battle goes through, and how many actions led there. */
+export type BattleStepObserver = (state: BattleState, actionCount: number) => void;
 
 /**
  * Rebuild a battle and replay `log` on it, without animating anything. Unlike `resumeBattle` it
@@ -159,14 +163,14 @@ export function fastForwardBattle(
   inputs: BattleInputs,
   log: BattleLog,
   map: MapDefinition,
-  onStep?: (state: BattleState) => void,
+  onStep?: BattleStepObserver,
 ): ResumedBattle {
   const battle = buildBattle(inputs, map);
   // Drained in the same order as the live path (the orchestrator does it in `start()`), so the
   // entry-time abilities are applied and logged before the first replayed action, and `start()` finds
   // nothing left to animate on resume.
   const logEvents: BattleEvent[] = [...battle.engine.consumeStartupEvents()];
-  onStep?.(battle.engine.getGameState(""));
+  onStep?.(battle.engine.getGameState(""), battle.engine.actionLogLength);
 
   runReplay(
     {
@@ -177,7 +181,7 @@ export function fastForwardBattle(
     () => battle.engine,
     (events) => {
       logEvents.push(...events);
-      onStep?.(battle.engine.getGameState(""));
+      onStep?.(battle.engine.getGameState(""), battle.engine.actionLogLength);
     },
   );
   return { battle, logEvents };

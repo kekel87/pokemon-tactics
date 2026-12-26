@@ -2,7 +2,6 @@ import {
   ActionKind,
   type AiProfile,
   BattleEventType,
-  createPrng,
   Direction,
   EASY_PROFILE,
   HARD_PROFILE,
@@ -20,7 +19,7 @@ function buildAiController(profile = EASY_PROFILE) {
     battleSetup.engine,
     PlayerId.Player2,
     profile,
-    createPrng(42),
+    42,
     battleSetup.moveDefinitions,
   );
   return { battleSetup, aiController };
@@ -121,8 +120,7 @@ describe("AiTeamController", () => {
         seed: 1,
       });
       const controllers = mons.map(
-        ({ playerId }) =>
-          new AiTeamController(engine, playerId, profile, createPrng(1), moveDefinitions),
+        ({ playerId }) => new AiTeamController(engine, playerId, profile, 1, moveDefinitions),
       );
 
       for (let turn = 0; turn < MAX_TURNS; turn++) {
