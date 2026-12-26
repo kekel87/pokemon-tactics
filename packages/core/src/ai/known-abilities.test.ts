@@ -280,8 +280,11 @@ describe("the AI about to faint from the recoil", () => {
         for (const other of others) {
           state.pokemon.set(other.id, other);
         }
-        expect(wouldKoUs([foe, ...others], self, engine)).toBe(true);
-        return [wouldKoUs([foe], self, engine), highestThreatEnemy([foe], self, engine)?.id];
+        expect(wouldKoUs([foe, ...others], self, engine, HARD_PROFILE.capabilities)).toBe(true);
+        return [
+          wouldKoUs([foe], self, engine, HARD_PROFILE.capabilities),
+          highestThreatEnemy([foe], self, engine, HARD_PROFILE.capabilities)?.id,
+        ];
       };
       expect(threat()).toEqual([true, "foe"]);
       expect(threat(10)).toEqual([false, "foe"]);
