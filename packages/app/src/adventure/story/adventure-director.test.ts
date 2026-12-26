@@ -194,6 +194,7 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     await finish({ director, dialogue }, fights.at(-1), false);
     expect(requireAdventure().defeatedTrainers).not.toContain(league[0]?.id);
     expect(said).toContain(story("league.lost"));
+    expect(said.filter((text) => text.startsWith(story("outcome.lost")))).toHaveLength(1);
 
     for (const _trainer of league) {
       await runAction(director, "indigo-plateau", story("site.elite-four"));
