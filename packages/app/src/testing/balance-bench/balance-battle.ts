@@ -65,6 +65,8 @@ export interface BattleRecord {
   seed: number;
   /** The team that sits on the first side. */
   firstTeam: 0 | 1;
+  /** Against a rival AI, the team this repository's AI played. */
+  ownTeam?: 0 | 1;
   /** Team that won, null for a draw, absent for a battle that never ended. */
   winner?: 0 | 1 | null;
   actions: number;
@@ -74,6 +76,17 @@ export interface BattleRecord {
   refused: string[];
   error?: string;
   mons: MonRecord[];
+}
+
+/** The AI of one side, from this repository or from an older copy of it. */
+export type AiModule = Pick<typeof import("@pokemon-tactic/view-core"), "AiTeamController"> &
+  Pick<typeof import("@pokemon-tactic/core"), "profileForDifficulty">;
+
+export interface BattleOptions {
+  onPlay?: (line: string) => void;
+  difficulty?: AiDifficulty;
+  /** Who plays each team of the pairing: this repository's AI unless told otherwise. */
+  ais?: readonly [AiModule, AiModule];
 }
 
 const round = (value: number): number => Math.round(value * 1000) / 1000;
@@ -147,14 +160,14 @@ const FAILURE_EVENTS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Plays one battle between two Difficile AIs, through the very path the Combat mode takes: placement,
- * level 50, `AiTeamController`. `firstTeam` sits on the first side.
+ * Plays one battle between two AIs, Difficile by default, through the very path the Combat mode
+ * takes: placement, level 50, `AiTeamController`. `firstTeam` sits on the first side.
  */
 export function playBattle(
   pairing: Pairing,
   firstTeam: 0 | 1,
   map: MapDefinition,
-  onPlay?: (line: string) => void,
+  { onPlay, difficulty = AiDifficulty.Hard, ais }: BattleOptions = {},
 ): BattleRecord {
   const { key, mapId, seed } = pairing;
   const seats = firstTeam === 0 ? ([0, 1] as const) : ([1, 0] as const);
@@ -210,7 +223,7 @@ export function playBattle(
     ...buildTeamOverrides({ teams: selections }),
     formatRules: { adjustLevel: DEFAULT_BATTLE_LEVEL },
   });
-  const profile = profileForDifficulty(AiDifficulty.Hard);
+  const profile = profileForDifficulty(difficulty);
   const maxHpOf = (id: string): number => engine.getGameState("").pokemon.get(id)?.maxHp ?? 1;
   /** HP before the play being read: an amount tells the whole blow, even beyond what was left. */
   const hpLeft = new Map<string, number>();
@@ -343,7 +356,8 @@ export function playBattle(
   engine.submitAction = (playerId, action) => {
     const state = engine.getGameState(playerId);
     const actorId = state.activePokemonId;
-    for (const legal of engine.getLegalActions(playerId)) {
+    // What a move seemed worth is asked of this repository's AI: it says nothing of a duel.
+    for (const legal of ais === undefined ? engine.getLegalActions(playerId) : []) {
       if (legal.kind === ActionKind.UseMove) {
         offered.add(legal.moveId);
         if (
@@ -379,16 +393,19 @@ export function playBattle(
     readHp();
     read(engine.consumeStartupEvents());
     const controllers = new Map(
-      SIDES.map((id, side) => [
-        id as string,
-        new AiTeamController(
-          engine,
-          id,
-          profile,
-          createPrng(seed * 7 + side * 13 + 1),
-          moveDefinitions,
-        ),
-      ]),
+      SIDES.map((id, side) => {
+        const ai = ais?.[seats[side] ?? 0] ?? { AiTeamController, profileForDifficulty };
+        return [
+          id as string,
+          new ai.AiTeamController(
+            engine,
+            id,
+            ai.profileForDifficulty(difficulty),
+            createPrng(seed * 7 + side * 13 + 1),
+            moveDefinitions,
+          ),
+        ];
+      }),
     );
     const activeMon = () => {
       const state = engine.getGameState("");
