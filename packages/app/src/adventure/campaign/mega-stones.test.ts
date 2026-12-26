@@ -25,6 +25,18 @@ describe("who carries the Mega Stones of the bag", () => {
     expect(carriedBy(save)).toEqual([undefined, "lucarionite", undefined]);
   });
 
+  it("the first one standing, a fainted one only for want of another", () => {
+    const save = teamOf(["lucario", "lucario"], [MEGA_RING, "lucarionite"]);
+    const [first, second] = save.team;
+    if (first === undefined || second === undefined) {
+      throw new Error("no Lucario");
+    }
+    first.currentHp = 0;
+    expect(carriedBy(save)).toEqual([undefined, "lucarionite"]);
+    second.currentHp = 0;
+    expect(carriedBy(save)).toEqual(["lucarionite", undefined]);
+  });
+
   it("Charizard switches between its two stones, and a second one takes what is left", () => {
     const save = teamOf(["charizard"], [MEGA_RING, "charizardite-x", "charizardite-y"]);
     const [first] = save.team;
