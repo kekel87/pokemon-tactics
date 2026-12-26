@@ -1562,14 +1562,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Increases HP recovered from draining moves, Ingrain, and Aqua Ring by 3/10 (30%).",
-      "fr": "Objet à tenir. Augmente la puissance des capacités volant des PV.",
-      "es": "El Pokémon que la lleva recupera más PS al usar movimientos que drenan al objetivo."
+      "en": "The holder recovers 30% more HP from draining moves, Leech Seed, Ingrain, Aqua Ring and Strength Sap.",
+      "fr": "Le porteur récupère 30 % de PV en plus avec les capacités qui drainent, Vampigraine, Racines, Anneau Hydro et Vole-Force.",
+      "es": "El portador recupera un 30 % más de PS con los movimientos que drenan, Drenadoras, Arraigo, Acua Aro y Absorbefuerza."
     },
     "longDescription": {
-      "en": "Held: HP restored from Absorb, Aqua Ring, Drain Punch, Dream Eater, Giga Drain, Ingrain, Leech Life, Leech Seed, and Mega Drain is increased by 30%.  Damage inflicted is not affected.",
-      "fr": "Objet à tenir. Augmente la puissance des capacités volant des PV.",
-      "es": "El Pokémon que la lleva recupera más PS al usar movimientos que drenan al objetivo."
+      "en": "The holder recovers 30% more HP from draining moves, Leech Seed, Ingrain, Aqua Ring and Strength Sap.",
+      "fr": "Le porteur récupère 30 % de PV en plus avec les capacités qui drainent, Vampigraine, Racines, Anneau Hydro et Vole-Force.",
+      "es": "El portador recupera un 30 % más de PS con los movimientos que drenan, Drenadoras, Arraigo, Acua Aro y Absorbefuerza."
     },
     "flingPower": 10,
     "flingEffect": null,
@@ -10307,14 +10307,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": "Le porteur ne subit plus les effets des pièges ou autres entraves posés sur le terrain.",
-      "es": "Anula los efectos de aquello que se coloca a los pies del Pokémon para obstaculizarlo, como las trampas."
+      "en": "The holder is unaffected by entry hazards and by harmful ground.",
+      "fr": "Le porteur ne craint ni les pièges posés au sol, ni les terrains dangereux.",
+      "es": "Al portador no le afectan ni las trampas del suelo ni los terrenos peligrosos."
     },
     "longDescription": {
-      "en": null,
-      "fr": "Le porteur ne subit plus les effets des pièges ou autres entraves posés sur le terrain.",
-      "es": "Anula los efectos de aquello que se coloca a los pies del Pokémon para obstaculizarlo, como las trampas."
+      "en": "The holder is unaffected by entry hazards and by harmful ground.",
+      "fr": "Le porteur ne craint ni les pièges posés au sol, ni les terrains dangereux.",
+      "es": "Al portador no le afectan ni las trampas del suelo ni los terrenos peligrosos."
     },
     "flingPower": 80,
     "flingEffect": null,

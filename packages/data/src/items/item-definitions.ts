@@ -836,6 +836,7 @@ const baseItemHandlers: HeldItemHandler[] = [
 
   {
     id: HeldItemId.HeavyDutyBoots,
+    ignoresEntryHazards: true,
     onTerrainTick: () => ({ blocked: true, events: [] }),
   },
 
@@ -875,13 +876,16 @@ const baseItemHandlers: HeldItemHandler[] = [
 
   {
     id: HeldItemId.BlackSludge,
-    onEndTurn: ({ pokemon, selfTypes }) => {
+    onEndTurn: ({ pokemon, selfTypes, abilityRegistry }) => {
       const isPoison = selfTypes.includes(PokemonType.Poison);
       if (isPoison) {
         const healing = restoreHp(pokemon, pokemon.maxHp / BLACK_SLUDGE_HEAL_FRACTION);
         return healing.length === 0
           ? []
           : [emitItemActivated(pokemon, HeldItemId.BlackSludge), ...healing];
+      }
+      if (abilityRegistry?.getForPokemon(pokemon)?.blocksIndirectDamage === true) {
+        return [];
       }
       const damage = Math.max(1, Math.floor(pokemon.maxHp / BLACK_SLUDGE_DAMAGE_FRACTION));
       pokemon.currentHp = Math.max(0, pokemon.currentHp - damage);
@@ -1484,7 +1488,10 @@ const baseItemHandlers: HeldItemHandler[] = [
   // Piquants : 1/8 des PV max du porteur à la fin de son tour ; un attaquant au contact sans objet les prend.
   {
     id: HeldItemId.StickyBarb,
-    onEndTurn: ({ pokemon }) => {
+    onEndTurn: ({ pokemon, abilityRegistry }) => {
+      if (abilityRegistry?.getForPokemon(pokemon)?.blocksIndirectDamage === true) {
+        return [];
+      }
       // The engine only calls this on a living holder and emits the KO itself.
       const damage = Math.min(
         pokemon.currentHp,

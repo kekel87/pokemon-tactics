@@ -2,8 +2,8 @@ import { BattleEventType } from "../enums/battle-event-type";
 import { EffectKind } from "../enums/effect-kind";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { boostDrainedHp } from "./drained-hp";
 import type { EffectContext } from "./effect-handler-registry";
-import { effectiveHeldItem } from "./effective-held-item";
 import { isHealBlocked } from "./heal-block-system";
 
 /**
@@ -59,12 +59,10 @@ export function drainFromHit(
 
   // Grosse Racine (big-root): boosts HP recovered from draining moves. The redirected backlash
   // (Suintement) and the Heal Block suppression above are unaffected — only the heal portion grows.
-  const drainHealMultiplier =
-    effectiveHeldItem(context.state, pokemon, context.itemRegistry)?.onDrainHealModify?.() ?? 1;
-  const boostedDrain =
-    drainHealMultiplier === 1 ? drainAmount : Math.floor(drainAmount * drainHealMultiplier);
-
-  const healed = Math.min(missing, boostedDrain);
+  const healed = Math.min(
+    missing,
+    boostDrainedHp(context.state, pokemon, context.itemRegistry, drainAmount),
+  );
   pokemon.currentHp += healed;
 
   return [{ type: BattleEventType.HpRestored, pokemonId: pokemon.id, amount: healed }];
