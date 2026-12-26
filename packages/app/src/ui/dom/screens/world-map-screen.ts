@@ -189,7 +189,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           exportSave: () => exportAdventureSave(requireAdventure()),
           evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
         });
-      const rideButton = hudButton("", () => toggleRide(requireAdventure()));
+      const rideButton = hudButton("", () => {
+        toggleRide(requireAdventure());
+        // Sinon Espace, sans curseur sur la carte, ferait redescendre Red aussitôt.
+        rideButton.blur();
+      });
       rideButton.dataset.testid = "world-map-ride";
       const refreshRide = (save = requireAdventure()): void => {
         const label = rideActionLabel(save);
