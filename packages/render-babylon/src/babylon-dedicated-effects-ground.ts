@@ -504,7 +504,7 @@ export function stickyWebCast(scene: DedicatedScene): EffectLayout {
         scale: 0.06,
         tint: THREAD_TINT,
       }),
-      picture("web", ground, landsAtMs, { scale: 2, squash: 0.55, frameMs }),
+      picture("web", ground, landsAtMs, { scale: 2, laid: true, frameMs }),
     ],
     impactMs: landsAtMs,
   };
@@ -550,7 +550,7 @@ export function icicleCrashStrike({ context, origin, strength }: DedicatedScene)
   return [
     picture("ring", context.groundAt(origin), 0, {
       scale: 1.5 * strength,
-      squash: 0.5,
+      laid: true,
       frameMs: 42,
       tint: ICE_TINT,
     }),
