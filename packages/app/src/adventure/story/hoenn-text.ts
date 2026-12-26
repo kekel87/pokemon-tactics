@@ -244,7 +244,7 @@ export const HOENN_FR = {
   "hoenn.reward.seafloorCavern":
     "L'Orbe Rouge s'est mis à briller tout seul : Kyogre s'éveille et disparaît ! Dehors, il pleut plus fort qu'Arthur ne l'aurait voulu. « Qu'est-ce que tu as fait ? » lui lance Max. Le ciel s'assombrit au-dessus d'Atalanopolis.",
   "leader.tate-and-liza.intro":
-    "Lévy : Hé hé… Surpris ? Tatia : Il y a deux champions ! Lévy : On est jumeaux ! Tatia : On n'a pas besoin de parler… Lévy : … pour savoir ce que pense l'autre ! Tatia : Sauras-tu battre notre duo ?",
+    "Lévy : Hé hé… Ça t'étonne ? Tatia : Il y a deux champions ! Lévy : On est jumeaux ! Tatia : On n'a pas besoin de parler… Lévy : … pour savoir ce que pense l'autre ! Tatia : Sauras-tu battre notre duo ?",
   "leader.tate-and-liza.won":
     "Lévy : Quoi ?! Notre duo… Tatia : … a été brisé ! Lévy : Tant pis, tu as gagné… Tatia : Prends le Badge Esprit !\nDevant le Centre Spatial, des sbires de la Team Magma viennent d'arriver…",
   "person.wallace": "Marc",

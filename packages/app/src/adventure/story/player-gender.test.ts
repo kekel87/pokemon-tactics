@@ -6,7 +6,7 @@ import { UNOVA_ES, UNOVA_FR } from "./unova-text";
 
 /** Le joueur n'a pas de genre (décision du 2026-11-11) : aucun accord au masculin quand on lui parle. */
 const MASCULINE_FR =
-  /\b[Tt]u (?:es|étais|te sens)(?: \p{L}+){0,2} (?:fort|prêt|doué|génial|allé|venu|devenu|grand)(?!\p{L})|\b(?:mon petit !|un grand dresseur|adorable dresseur|dresseur sans badge|encore un !|pas le seul à|nouveau challenger)/u;
+  /\b[Tt]u (?:es|étais|te sens)(?: \p{L}+){0,2} (?:fort|prêt|doué|génial|allé|venu|devenu|grand)(?!\p{L})|\b(?:mon petit !|un grand dresseur|adorable dresseur|dresseur sans badge|encore un !|pas le seul à|nouveau challenger|t'es bien amusé|Prêt \?|Surpris \?)/u;
 const MASCULINE_ES =
   /(?<!\p{L})(?:[Bb]ienvenido|jovencito|te sientas listo|gran entrenador|entrenador (?:tan|sin)|otro más|eres (?:uno|mi nuevo|el (?:único|nuevo))|combatirlo)(?!\p{L})/u;
 
