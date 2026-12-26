@@ -37,7 +37,6 @@ import {
   BABYLON_DEFAULT_FRAME_DURATION_MS,
   BABYLON_HUD_ANCHOR_MARGIN_PX,
   BABYLON_MEGA_AURA,
-  BABYLON_MEGA_STAND_IN_SCALE,
   BABYLON_PMD_DEFAULT_FRAME_TICKS,
   BABYLON_PMD_TICK_DURATION_MS,
   BABYLON_PREVIEW_FLASH_DIM_EMISSIVE,
@@ -90,7 +89,7 @@ interface AtlasBundle {
   headOffsetY: number;
   shadowRadius: number;
   attackHeads: SpriteOffsets["attackHeads"];
-  /** The species' sprite shown for a Mega nobody has drawn yet: bigger, with the Mega aura. */
+  /** The species' sprite shown for a Mega nobody has drawn yet: outlined by the Mega aura. */
   isStandIn: boolean;
 }
 
@@ -802,12 +801,12 @@ export class DirectionalBillboard {
 
   /** Re-applies plane + silhouette scale (frame size × active pulse) and Y (foot lift + flying lift). */
   private applyTransform(): void {
-    const scale = this.controller.pulseScale() * this.standInScale;
+    const scale = this.controller.pulseScale();
     const width = this.controller.frameWorldWidth * scale;
     const height = this.controller.frameWorldHeight * scale;
     this.plane.scaling.set(width, height, 1);
     this.silhouettePlane.scaling.set(width, height, 1);
-    const baseY = this.controller.footLiftY() * this.standInScale;
+    const baseY = this.controller.footLiftY();
     this.plane.position.y = baseY;
     this.silhouettePlane.position.y = baseY;
     // The melee lunge carries the whole sprite towards its target (the shadow stays on the tile).
@@ -892,11 +891,7 @@ export class DirectionalBillboard {
 
   /** Y offset (world units) from the root to the top of the current sprite frame, for HUD anchoring. */
   get spriteTopOffsetY(): number {
-    return this.controller.spriteTopOffsetY * this.standInScale;
-  }
-
-  private get standInScale(): number {
-    return this.isStandIn ? BABYLON_MEGA_STAND_IN_SCALE : 1;
+    return this.controller.spriteTopOffsetY;
   }
 
   dispose(): void {
