@@ -1662,6 +1662,53 @@ describe("Room — retour de l'hôte (Lot B3)", () => {
     expect(received).toHaveLength(1);
   });
 
+  it("l'hôte revenu entend l'invité qui rappelle pendant que le registre répond", async () => {
+    const { host, guest } = await launchedPair();
+    host.leave();
+    await flush();
+
+    // Le registre répond après l'aller-retour d'un vrai serveur : l'invité rappelle entre-temps.
+    let answerLookup: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => {
+      answerLookup = resolve;
+    });
+    const rejoining = Room.rejoin(
+      {
+        ...depsFor(directory),
+        rendezvous: {
+          claim: async (_code, seat) => ({ ok: true, seat, epoch: 1 }),
+          lookup: async () => {
+            await answered;
+            return { seat: HOST_SEAT, epoch: 1 };
+          },
+          takeOver: async (_code, seat, epoch) => ({ ok: false, seat, epoch }),
+        },
+      },
+      ROOM_CODE,
+      HOST_SEAT,
+      [2],
+    );
+    await flush();
+    vi.advanceTimersByTime(HOST_REDIAL_INTERVAL_MS);
+    await flush();
+    answerLookup();
+    const returningHost = await rejoining;
+    await flush();
+    vi.advanceTimersByTime(HOST_REDIAL_INTERVAL_MS);
+    await flush();
+
+    expect(returningHost.view.awaited).toEqual([]);
+    const received: ActionMessage[] = [];
+    returningHost.onAction((message) => received.push(message));
+    guest.sendAction(0, {
+      kind: ActionKind.EndTurn,
+      pokemonId: "p2-charizard",
+      direction: Direction.North,
+    });
+    await flush();
+    expect(received).toHaveLength(1);
+  });
+
   it("l'hôte revenu forfait l'invité qui ne revient jamais", async () => {
     const { host, guest } = await launchedPair();
     host.leave();

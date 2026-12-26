@@ -418,21 +418,15 @@ export class Room {
      */
     awaitedSeats: readonly number[] = [],
   ): Promise<Room> {
-    await claimOwnIdentity(
-      deps.transport,
-      peerIdForSeat(code, seat),
-      deps.sleep ?? defaultSleep,
-      // Bien plus patient qu'à la création : sur une reconnexion, « occupé » ne peut être que notre
-      // propre fantôme, et l'annuaire met plusieurs secondes à le constater (voir la constante).
-      REJOIN_RETRY_DELAYS_MS,
-      // Et on encaisse aussi les hoquets du service, pas seulement le fantôme de notre adresse.
-      true,
-    );
     /*
      * 🔴 Qui héberge ? Surtout pas « la place 1 » (plan 209, Lot C5). Après une migration, l'ancienne
      * place 1 qui revient se serait déclarée hôte alors qu'un autre l'est — deux hôtes — et un invité
      * qui revient aurait REJETÉ les `room_state` du vrai hôte, qu'`isSpokenFor` juge sur `hostSeat`.
      * C'est l'exemple même de la confusion que `hostSeat` existe pour lever.
+     *
+     * Demandé AVANT de reprendre l'adresse : dès qu'elle est prise, un pair qui rappelle ouvre son
+     * canal, et rien ne doit plus nous faire attendre avant `listenIncoming`, sinon ce canal se perd
+     * et le combat reste figé des deux côtés.
      */
     let hostingSeat = HOST_SEAT;
     let hostingEpoch = 0;
@@ -447,6 +441,16 @@ export class Room {
         // Repli : la place 1, comme avant le plan 209.
       }
     }
+    await claimOwnIdentity(
+      deps.transport,
+      peerIdForSeat(code, seat),
+      deps.sleep ?? defaultSleep,
+      // Bien plus patient qu'à la création : sur une reconnexion, « occupé » ne peut être que notre
+      // propre fantôme, et l'annuaire met plusieurs secondes à le constater (voir la constante).
+      REJOIN_RETRY_DELAYS_MS,
+      // Et on encaisse aussi les hoquets du service, pas seulement le fantôme de notre adresse.
+      true,
+    );
     const role = seat === hostingSeat ? RoomRole.Host : RoomRole.Guest;
     const room = new Room(deps, code, role, seat, placeholderOptions());
     room.hostSeat = hostingSeat;
