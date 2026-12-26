@@ -1,7 +1,10 @@
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { PokemonType } from "@pokemon-tactic/core";
-import { BABYLON_MOVE_EFFECT_TILE_MS } from "./babylon-constants.js";
+import {
+  BABYLON_MOVE_EFFECT_TILE_MS,
+  BABYLON_SPRITE_PIXELS_PER_UNIT,
+} from "./babylon-constants.js";
 import {
   type DedicatedScene,
   fall,
@@ -19,6 +22,7 @@ import {
   streak,
   swelling,
   tileDelayMs,
+  towardsCaster,
   UNTINTED,
   untilSound,
   WATER_DROP_FRAMES,
@@ -39,6 +43,10 @@ import { MOVE_EFFECT_STRIPS, type MoveEffectStripKey } from "./move-effect-atlas
 
 const ICE_TINT = new Color4(0.62, 0.92, 1, 1);
 const ICE_CORE_TINT = new Color4(0.95, 1, 1, 1);
+const SEA_TINT = new Color4(0.25, 0.6, 1, 0.8);
+const WAVE_TINT = new Color4(0.75, 0.9, 1, 1);
+const BEAM_RIM_TINT = new Color4(1, 0.42, 0.1, 0.85);
+const BEAM_BODY_TINT = new Color4(1, 0.8, 0.3, 1);
 const LEAF_TINT = new Color4(0.55, 1, 0.4, 1);
 const FOCUS_TINT = new Color4(1, 0.72, 0.3, 1);
 const HYPNOTIC_TINTS = [new Color4(0.85, 0.45, 1, 1), new Color4(1, 0.85, 0.4, 1)] as const;
@@ -233,17 +241,45 @@ export function waterDropsStrike({ context, origin, strength }: DedicatedScene):
   });
 }
 
-/** Surf: columns of water rising tile after tile, away from the caster. */
+/** Half a wave crest's picture, in world units: it stands on the ground. */
+const WAVE_HALF_HEIGHT =
+  MOVE_EFFECT_STRIPS["water-burst"].frameHeight / BABYLON_SPRITE_PIXELS_PER_UNIT / 2;
+
+/** Surf: one wave swells up around the caster and rolls out over the zone, tile after tile. */
 export function surfCast(scene: DedicatedScene): EffectLayout {
-  const { context, tiles } = scene;
-  const particles = tiles.map((tile) =>
-    picture("water-column", raised(context.groundAt(tile), 0.7), tileDelayMs(scene, tile), {
-      scale: 0.55,
-      frameMs: 40,
-    }),
-  );
-  // The blow lands once the column stands up on the farthest tile.
-  return { particles, impactMs: Math.max(0, ...tiles.map((t) => tileDelayMs(scene, t))) + 120 };
+  const { context, origin, tiles } = scene;
+  const rollMs = 150;
+  const particles = tiles.flatMap((tile) => {
+    const ground = context.groundAt(tile);
+    // From the tile before, one step nearer the caster: the wave follows the relief.
+    const from = context.groundAt(towardsCaster(origin, tile));
+    const across = new Vector3(from.z - ground.z, 0, ground.x - from.x).normalize();
+    const startMs = tileDelayMs(scene, tile);
+    return [
+      // The crest, wall to wall with the next tiles'.
+      ...[-0.36, 0, 0.36].map((side, crest) => {
+        const lane = across.scale(side);
+        const lift = new Vector3(0, WAVE_HALF_HEIGHT, 0);
+        return particle(
+          "water-burst",
+          from.add(lane).addInPlace(lift),
+          ground.add(lane).addInPlace(lift),
+          startMs,
+          9 * 36,
+          WAVE_TINT,
+          { travelMs: rollMs, scale: 1, frameMs: 36, mirrored: crest === 1 },
+        );
+      }),
+    ];
+  });
+  return {
+    particles: [
+      picture("ring", context.groundAt(origin), 0, { scale: 0.6, laid: true, tint: SEA_TINT }),
+      ...particles,
+    ],
+    // The blow lands once the wave has reached the farthest tile.
+    impactMs: Math.max(0, ...tiles.map((tile) => tileDelayMs(scene, tile))) + 120,
+  };
 }
 
 /** Ball'Ombre: darkness drawn into a ball, then a slow heavy shot trailing shreds of shadow. */
@@ -383,69 +419,57 @@ export function sludgeBombStrike({ context, origin, strength }: DedicatedScene):
 
 /** The five strokes of 大, in screen steps from its middle: the series' own fire glyph. */
 const FIRE_GLYPH_ARMS: readonly (readonly [number, number])[] = [
-  [0, 1.25],
-  [-1.2, 0.35],
-  [1.2, 0.35],
-  [-0.95, -1],
-  [0.95, -1],
+  [0, 0.95],
+  [-0.95, 0.2],
+  [0.95, 0.2],
+  [-0.7, -0.75],
+  [0.7, -0.75],
 ];
 
-/** Déflagration: a fireball that opens into the 大 of flames, standing over the blast. */
+/** Déflagration: a fireball that opens into the 大 of flames, right over the target. */
 export function fireBlastCast(scene: DedicatedScene): EffectLayout {
-  const { context, origin, launch, target, tiles } = scene;
+  const { context, origin, launch, target } = scene;
   const hitMs = flightMs(tileDistance(origin, target)) * 1.3;
-  const center = raised(context.worldAt(target), 0.5);
-  const armMs = 220;
-  const holdMs = 420;
-  const beads = 6;
+  const center = context.worldAt(target);
+  const armMs = 160;
+  const holdMs = 440;
   const particles = [
-    swelling("projectile-fire", launch, center, 0, hitMs, [0.9, 2.1], {
+    swelling("projectile-fire", launch, center, 0, hitMs, [0.9, 1.7], {
       frameMs: 35,
       inFront: true,
     }),
-    ...FIRE_GLYPH_ARMS.flatMap(([right, up]) =>
-      Array.from({ length: beads }, (_, bead) => {
-        const share = (bead + 1) / beads;
-        return particle(
-          "flame-jet",
-          center,
-          center.add(context.screenOffset(right * share, up * share)),
-          hitMs,
-          armMs + holdMs + bead * 20,
-          UNTINTED,
-          {
-            travelMs: armMs * share,
-            loop: looped("flame-jet"),
-            frameMs: 45,
-            scale: 0.95,
-            scaleTo: 0.7,
-            inFront: true,
-          },
-        );
-      }),
-    ),
-    swelling("flame-jet", center, center, hitMs, armMs + holdMs, [1.5, 1], { inFront: true }),
-    ...tiles.map((tile) =>
-      picture("flame-lick", raised(context.groundAt(tile), 0.25), hitMs + 120, {
-        scale: 1.4,
-        lifeMs: 560,
-        loop: [1, 3],
-        frameMs: 70,
-      }),
-    ),
+    // One tongue of flame per stroke, its foot in the middle: a clean glyph.
+    ...FIRE_GLYPH_ARMS.map(([right, up]) => {
+      const tip = center.add(context.screenOffset(right, up));
+      return streak("eruption-flame", context, center, tip, {
+        startMs: hitMs,
+        lifeMs: armMs + holdMs,
+        travelMs: armMs,
+        angle: context.screenAngle(center, tip) - Math.PI / 2,
+        loop: [3, 4],
+        frameMs: 60,
+        scale: 1,
+        scaleTo: 0.8,
+        inFront: true,
+      });
+    }),
+    swelling("sun", center, center, hitMs, armMs + holdMs, [0.45, 0.3], {
+      frameMs: 45,
+      inFront: true,
+    }),
   ];
   return { particles, impactMs: hitMs };
 }
 
+/** On each Pokémon caught in it, a ring of heat on the ground: flames there would blur the glyph. */
 export function fireBlastStrike({ context, origin, strength }: DedicatedScene): Particle[] {
-  return [0, 1, 2].map((flame) =>
-    picture(
-      "blast-flame",
-      context.worldAt(origin).add(new Vector3((flame - 1) * 0.3, 0.1, 0)),
-      flame * 60,
-      { scale: 0.9 * strength, frameMs: 40, inFront: true },
-    ),
-  );
+  return [
+    picture("ring", context.groundAt(origin), 0, {
+      scale: 0.4 * strength,
+      laid: true,
+      tint: EFFECT_TINTS[PokemonType.Fire],
+    }),
+  ];
 }
 
 /** Giga-Sangsue: green light wrings the target; its life then flows back (`gigaDrainReturn`). */
@@ -543,26 +567,27 @@ export function focusBlastCast({ context, origin, launch, target }: DedicatedSce
   const end = context.worldAt(target);
   const row = directionRowForAngle(context.screenAngle(launch, end));
   const ball = { row, inFront: true, tint: FOCUS_TINT };
+  const size = 0.75;
   return {
     particles: [
       ...gather("heal-mote", launch, {
         count: 12,
-        radius: 1,
+        radius: 0.7,
         everyMs: 14,
         lifeMs: 150,
-        scale: 0.9,
+        scale: 0.6,
         tint: FOCUS_TINT,
       }),
       ...FOCUS_BALL_FRAMES.flatMap((heldFrame) => [
-        swelling("focus-ball", launch, launch, 0, chargeMs, [0.2, 1.3], { ...ball, heldFrame }),
-        swelling("focus-ball", launch, end, chargeMs, flight, [1.3, 1.6], { ...ball, heldFrame }),
+        swelling("focus-ball", launch, launch, 0, chargeMs, [0.15, size], { ...ball, heldFrame }),
+        swelling("focus-ball", launch, end, chargeMs, flight, [size, size], { ...ball, heldFrame }),
       ]),
       ...jet("orb", launch, end, {
         shots: 6,
         everyMs: 25,
         startMs: chargeMs + 20,
         flightMs: flight,
-        scales: [0.35, 0.1],
+        scales: [0.2, 0.06],
         loop: ORB_MIDDLE_FRAMES,
         tint: FOCUS_TINT,
       }),
@@ -576,19 +601,19 @@ export function focusBlastStrike({ context, origin, strength }: DedicatedScene):
   return [
     ...[0, 90].map((startMs) =>
       picture("ring", point, startMs, {
-        scale: 1.4 * strength,
+        scale: 0.53 * strength,
         frameMs: 40,
         tint: FOCUS_TINT,
         inFront: true,
       }),
     ),
-    picture("focus-hit", point, 0, { scale: 1.5 * strength, frameMs: 32, inFront: true }),
+    picture("focus-hit", point, 0, { scale: 0.53 * strength, frameMs: 32, inFront: true }),
     ...splash("orb", point, {
       count: 8,
-      reach: 1.2,
+      reach: 0.55,
       lifeMs: 330,
-      scale: 0.3 * strength,
-      scaleTo: 0.05,
+      scale: 0.17 * strength,
+      scaleTo: 0.03,
       loop: ORB_MIDDLE_FRAMES,
       tint: FOCUS_TINT,
       inFront: true,
@@ -639,11 +664,11 @@ export function bugBuzzCast({ context, origin, launch, target }: DedicatedScene)
   const reachMs = Math.max(160, flightMs(tileDistance(origin, target)) * 0.8);
   const facing = ringFacing(context.screenAngle(launch, end));
   const rings = Array.from({ length: 10 }, (_, ring) => {
-    const shiver = context.screenOffset(0, (ring % 2 === 0 ? 1 : -1) * 0.12);
+    const shiver = context.screenOffset(0, (ring % 2 === 0 ? 1 : -1) * 0.1);
     return particle("wave", launch.add(shiver), end.add(shiver), ring * 50, reachMs, BUZZ_TINT, {
       ...facing,
-      scale: 0.35,
-      scaleTo: 1.1,
+      scale: 0.3,
+      scaleTo: 0.66,
       heldFrame: 8,
       inFront: true,
     });
@@ -652,7 +677,7 @@ export function bugBuzzCast({ context, origin, launch, target }: DedicatedScene)
     particles: [
       ...rings,
       ...[0, 260].map((delay) =>
-        picture("buzz", end, reachMs + delay, { scale: 1.2, frameMs: 28, inFront: true }),
+        picture("buzz", end, reachMs + delay, { scale: 0.47, frameMs: 28, inFront: true }),
       ),
     ],
     impactMs: reachMs + 80,
@@ -708,56 +733,47 @@ export function sleepPowderCast(scene: DedicatedScene): EffectLayout {
   return { particles, impactMs: burstMs + spreadMs + 140 };
 }
 
-/** Éclat Magique: the caster lets out one great flash; its rays sweep every tile around it. */
+/** Éclat Magique: the caster lets out one great flash; a ray strikes every tile around it. */
 export function dazzlingGleamCast(scene: DedicatedScene): EffectLayout {
   const { context, origin, tiles } = scene;
   const center = context.worldAt(origin);
   const flashMs = 260;
-  const reach = Math.max(1, tileDistance(origin, farthestTile(scene)));
-  const rays = 12;
+  const radius = tileDistance(origin, farthestTile(scene));
+  const ringScale =
+    (2 * radius * BABYLON_SPRITE_PIXELS_PER_UNIT) / MOVE_EFFECT_STRIPS.ring.frameWidth;
   const particles = [
-    swelling("orb", center, center, 0, flashMs, [0.05, 0.75], {
+    swelling("orb", center, center, 0, flashMs, [0.05, 0.4], {
       loop: ORB_MIDDLE_FRAMES,
       tint: GLEAM_TINT,
       inFront: true,
     }),
-    ...Array.from({ length: rays }, (_, ray) => {
-      const angle = (ray / rays) * Math.PI * 2 + 0.13;
-      const length = (ray % 2 === 0 ? 1 : 0.65) * reach;
-      const outwards = new Vector3(Math.cos(angle), 0, Math.sin(angle));
-      return streak(
-        "beam-body",
-        context,
-        center.add(outwards.scale(0.25)),
-        center.add(outwards.scale(length)),
-        {
-          startMs: flashMs,
-          lifeMs: 340,
-          travelMs: 120,
-          scale: 0.24,
-          scaleTo: 0.02,
-          tint: ray % 2 === 0 ? UNTINTED : GLEAM_TINT,
-        },
-      );
+    ...tiles.map((tile, ray) => {
+      const end = context.worldAt(tile);
+      return streak("beam-body", context, Vector3.Lerp(center, end, 0.15), end, {
+        startMs: flashMs,
+        lifeMs: 340,
+        travelMs: 120,
+        scale: 0.2,
+        scaleTo: 0.02,
+        tint: ray % 2 === 0 ? UNTINTED : GLEAM_TINT,
+      });
     }),
-    ...[0, 100].map((delay) =>
-      picture("ring", context.groundAt(origin), flashMs + delay, {
-        scale: 0.6,
-        scaleTo: 1.5 * reach,
-        squash: 0.5,
-        frameMs: 50,
-        tint: GLEAM_TINT,
-      }),
-    ),
+    picture("ring", context.groundAt(origin), flashMs, {
+      scale: ringScale * 0.5,
+      scaleTo: ringScale,
+      laid: true,
+      frameMs: 50,
+      tint: GLEAM_TINT,
+    }),
     ...tiles.flatMap((tile, index) =>
       [0, 1].map((star) =>
         picture(
           "glint",
           context
             .worldAt(tile)
-            .add(new Vector3(stray(index * 2 + star) * 0.35, stray(index + star * 30) * 0.3, 0)),
+            .add(new Vector3(stray(index * 2 + star) * 0.2, stray(index + star * 30) * 0.2, 0)),
           flashMs + tileDelayMs(scene, tile) + star * 130,
-          { scale: 0.9, frameMs: 60, tint: star === 0 ? UNTINTED : GLEAM_TINT, inFront: true },
+          { scale: 0.5, frameMs: 60, tint: star === 0 ? UNTINTED : GLEAM_TINT, inFront: true },
         ),
       ),
     ),
@@ -772,7 +788,10 @@ export function weatherBallCast(scene: DedicatedScene): EffectLayout {
   const sky = raised(landing, 2.6);
   const hitMs = untilSound(scene, 600, 420);
   const climbMs = hitMs * 0.55;
-  const ball = WEATHER_BALLS[type] ?? "weather-ball";
+  const ball = WEATHER_BALLS[type] ?? {
+    strip: "weather-ball",
+    loop: looped("weather-ball"),
+  };
   return {
     particles: [
       particle("weather-ball", launch, sky, 0, climbMs, UNTINTED, {
@@ -788,13 +807,13 @@ export function weatherBallCast(scene: DedicatedScene): EffectLayout {
         tint: EFFECT_TINTS[type],
         inFront: true,
       }),
-      fall(ball, landing, {
+      fall(ball.strip, landing, {
         landsAtMs: hitMs,
         fallMs: hitMs - climbMs,
         height: 2.6,
-        loop: looped(ball),
+        loop: ball.loop,
         scale: 1.3,
-        tint: ball === "weather-ball" ? EFFECT_TINTS[type] : UNTINTED,
+        tint: ball.strip === "weather-ball" ? EFFECT_TINTS[type] : UNTINTED,
         inFront: true,
       }),
     ],
@@ -802,25 +821,71 @@ export function weatherBallCast(scene: DedicatedScene): EffectLayout {
   };
 }
 
-/** What the ball turns into on its way down, by the type the weather gives it. */
-const WEATHER_BALLS: Partial<Record<PokemonType, MoveEffectStripKey>> = {
-  [PokemonType.Fire]: "projectile-fire",
-  [PokemonType.Ice]: "projectile-ice",
-  [PokemonType.Rock]: "boulder",
+/** What the ball turns into on its way down, by the type the weather gives it, and its pictures. */
+const WEATHER_BALLS: Partial<
+  Record<PokemonType, { strip: MoveEffectStripKey; loop: readonly [number, number] }>
+> = {
+  [PokemonType.Fire]: { strip: "sun", loop: looped("sun") },
+  // Its big glossy ball only: the strip then turns into drops.
+  [PokemonType.Water]: { strip: "water-drop", loop: [0, 0] },
+  [PokemonType.Ice]: { strip: "projectile-ice", loop: looped("projectile-ice") },
+  [PokemonType.Rock]: { strip: "boulder", loop: looped("boulder") },
 };
 
 export function weatherBallStrike({ context, origin, strength, type }: DedicatedScene): Particle[] {
   const point = context.worldAt(origin);
-  const burst = { inFront: true, scale: 1.3 * strength };
   switch (type) {
     case PokemonType.Fire:
-      return [picture("weather-fire", point, 0, { ...burst, frameMs: 45 })];
-    case PokemonType.Water:
-      return [picture("weather-water", point, 0, { ...burst, scale: 1.9 * strength })];
+      return [
+        // One blaze that swells and goes out: no flame flies off.
+        swelling("sun", point, point, 0, 260, [0.7 * strength, 1.25 * strength], {
+          frameMs: 45,
+          inFront: true,
+        }),
+        ...[0, 90].map((startMs) =>
+          picture("ring", point, startMs, {
+            scale: 0.65 * strength,
+            frameMs: 45,
+            tint: EFFECT_TINTS[type],
+            inFront: true,
+          }),
+        ),
+      ];
+    case PokemonType.Water: {
+      const ground = context.groundAt(origin);
+      return [
+        // The ball breaks like a water bomb: a crown of water, rings on the ground, falling drops.
+        planted("splash", ground, 0, { scale: 0.8 * strength, frameMs: 55, inFront: true }),
+        ...[0, 110].map((startMs) =>
+          picture("ring", ground, startMs, {
+            scale: 0.5 * strength,
+            laid: true,
+            tint: EFFECT_TINTS[type],
+          }),
+        ),
+        ...splash("water-drop", point, {
+          count: 7,
+          reach: 0.8,
+          start: 0.25,
+          rise: -0.45,
+          lifeMs: 420,
+          startMs: 40,
+          arc: 0.6,
+          scale: 0.5 * strength,
+          loop: [1, 2],
+          frameMs: 210,
+          inFront: true,
+        }),
+      ];
+    }
     default: {
       const bits = WEATHER_BITS[type] ?? "glint";
       return [
-        picture("ring", point, 0, { ...burst, tint: EFFECT_TINTS[type] }),
+        picture("ring", point, 0, {
+          scale: 1.3 * strength,
+          tint: EFFECT_TINTS[type],
+          inFront: true,
+        }),
         ...splash(bits, point, {
           count: 9,
           reach: 1,
@@ -845,30 +910,30 @@ const WEATHER_BITS: Partial<Record<PokemonType, MoveEffectStripKey>> = {
 /** Pouvoir Lunaire: a full moon rises over the caster, swells, and is hurled at the target. */
 export function moonblastCast({ context, origin, launch, target }: DedicatedScene): EffectLayout {
   const riseMs = 300;
-  const seat = raised(launch, 0.9);
+  const seat = raised(launch, 0.75);
   const end = context.worldAt(target);
   const flight = flightMs(tileDistance(origin, target)) * 1.1;
   const moon = { loop: null, heldFrame: 0, tint: MOON_TINT, inFront: true };
   return {
     particles: [
-      swelling("moon", launch, seat, 0, riseMs, [0.5, 1.8], moon),
+      swelling("moon", launch, seat, 0, riseMs, [0.35, 1.1], moon),
       ...splash("ice-sparkle", seat, {
         count: 7,
-        reach: 1.1,
-        start: 0.6,
+        reach: 0.85,
+        start: 0.5,
         lifeMs: 320,
         frameMs: 46,
         startMs: 60,
         tint: MOON_TINT,
         inFront: true,
       }),
-      swelling("moon", seat, end, riseMs, flight, [1.8, 1.5], moon),
+      swelling("moon", seat, end, riseMs, flight, [1.1, 0.9], moon),
       ...jet("orb", seat, end, {
         shots: 8,
         everyMs: 22,
         startMs: riseMs + 25,
         flightMs: flight,
-        scales: [0.3, 0.08],
+        scales: [0.2, 0.06],
         loop: ORB_MIDDLE_FRAMES,
         tint: MOON_TINT,
       }),
@@ -882,7 +947,7 @@ export function moonblastStrike({ context, origin, strength }: DedicatedScene): 
   return [
     ...[0, 90, 180].map((startMs) =>
       picture("ring", point, startMs, {
-        scale: 1.4 * strength,
+        scale: 0.53 * strength,
         frameMs: 40,
         tint: MOON_TINT,
         inFront: true,
@@ -890,11 +955,11 @@ export function moonblastStrike({ context, origin, strength }: DedicatedScene): 
     ),
     ...splash("ice-sparkle", point, {
       count: 9,
-      reach: 1.2,
+      reach: 0.55,
       start: 0.25,
       lifeMs: 400,
       frameMs: 57,
-      scale: 1.3 * strength,
+      scale: 0.8 * strength,
       tint: MOON_TINT,
       inFront: true,
     }),
@@ -943,16 +1008,6 @@ export function energyBallStrike({ context, origin, strength }: DedicatedScene):
   return [
     picture("energy-hit", point, 0, { scale: 2.6 * strength, frameMs: 60, inFront: true }),
     picture("ring", point, 60, { scale: 1.3 * strength, tint: LEAF_TINT, inFront: true }),
-    ...splash("projectile-grass", point, {
-      count: 8,
-      reach: 1.15,
-      start: 0.25,
-      lifeMs: 420,
-      startMs: 60,
-      arc: 0.45,
-      loop: looped("projectile-grass"),
-      inFront: true,
-    }),
   ];
 }
 
@@ -1403,4 +1458,103 @@ export function toxicCast(scene: DedicatedScene): EffectLayout {
     ],
     impactMs: 300,
   };
+}
+
+/** The ray's pictures at its widest: it throbs without ever thinning. */
+const BEAM_WIDE_FRAMES = [3, 9] as const;
+
+/** Ultralaser: light drawn into the mouth, then one enormous orange ray, end to end of the line. */
+export function hyperBeamCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, launch, tiles } = scene;
+  const end = farthestTile(scene);
+  const tip = context.worldAt(end);
+  const chargeMs = 280;
+  const growMs = tileDistance(origin, end) * (BABYLON_MOVE_EFFECT_TILE_MS * 0.4);
+  const holdMs = growMs + 320;
+  const fadeMs = 160;
+  const heading = context.screenAngle(launch, tip) + Math.PI / 2;
+  // Five rays side by side, not one over the other: nothing orders sprites that share a place.
+  const lanes = [
+    { side: 0, width: 0.3, tint: UNTINTED, fadeMs: 160 },
+    ...[-1, 1].flatMap((edge) => [
+      { side: edge * 0.25, width: 0.17, tint: BEAM_BODY_TINT, fadeMs: 90 },
+      { side: edge * 0.4, width: 0.13, tint: BEAM_RIM_TINT, fadeMs: 0 },
+    ]),
+  ];
+  const particles = [
+    ...gather("heal-mote", launch, {
+      count: 14,
+      radius: 0.8,
+      everyMs: 12,
+      lifeMs: 130,
+      scale: 0.8,
+      tint: BEAM_BODY_TINT,
+      inFront: true,
+    }),
+    swelling("orb", launch, launch, 0, chargeMs, [0.04, 0.26], {
+      loop: ORB_MIDDLE_FRAMES,
+      tint: BEAM_BODY_TINT,
+      inFront: true,
+    }),
+    ...lanes.flatMap(({ side, width, tint, fadeMs: lingerMs }) => {
+      const lane = context.screenOffset(Math.cos(heading) * side, Math.sin(heading) * side);
+      const from = launch.add(lane);
+      const to = tip.add(lane);
+      const ray = { tint, scale: width, inFront: true };
+      const body = streak("beam-body", context, from, to, {
+        ...ray,
+        startMs: chargeMs,
+        lifeMs: holdMs,
+        travelMs: growMs,
+        loop: BEAM_WIDE_FRAMES,
+        frameMs: 40,
+      });
+      // It peels down to a thread instead of vanishing at once.
+      const thread = streak("beam-body", context, from, to, {
+        ...ray,
+        startMs: chargeMs + holdMs,
+        lifeMs: lingerMs,
+        travelMs: 0,
+        heldFrame: BEAM_WIDE_FRAMES[0],
+        scaleTo: 0.02,
+      });
+      return lingerMs > 0 ? [body, thread] : [body];
+    }),
+    // Its two ends: a blaze at the mouth, another where it stops.
+    ...[launch, tip].map((point, side) =>
+      swelling(
+        "sun",
+        point,
+        point,
+        chargeMs + side * growMs,
+        holdMs + fadeMs - side * growMs,
+        [0.75, 0.3],
+        { frameMs: 40, inFront: true },
+      ),
+    ),
+    ...tiles.map((tile, index) =>
+      picture("dust-cloud", context.groundAt(tile), chargeMs + 60 + index * 40, {
+        scale: 0.45,
+        frameMs: 70,
+      }),
+    ),
+  ];
+  return { particles, impactMs: chargeMs + growMs };
+}
+
+/** Ultralaser on each Pokémon it runs through: a flash of its light, and sparks. */
+export function hyperBeamStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    picture("ring", point, 0, { scale: 0.6 * strength, tint: BEAM_BODY_TINT, inFront: true }),
+    ...splash("glint", point, {
+      count: 6,
+      reach: 0.75,
+      start: 0.3,
+      lifeMs: 320,
+      frameMs: 64,
+      scale: 0.6 * strength,
+      inFront: true,
+    }),
+  ];
 }

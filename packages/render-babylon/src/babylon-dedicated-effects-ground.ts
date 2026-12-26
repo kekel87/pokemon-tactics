@@ -1,6 +1,6 @@
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
-import type { Position } from "@pokemon-tactic/core";
+import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "./babylon-constants.js";
 import {
   type DedicatedScene,
   fall,
@@ -14,6 +14,7 @@ import {
   streak,
   swelling,
   tileDelayMs,
+  towardsCaster,
   UNTINTED,
   untilSound,
 } from "./babylon-effect-bricks.js";
@@ -25,13 +26,12 @@ import {
   tileDistance,
 } from "./babylon-move-effect-layouts.js";
 import { type Particle, particle } from "./babylon-move-effect-particle.js";
+import { MOVE_EFFECT_STRIPS } from "./move-effect-atlas.js";
 
 /* Dedicated effects that play out on the tiles themselves: cracks, boulders, dust (plan 323). */
 
 const EARTH_TINT = new Color4(0.78, 0.6, 0.4, 1);
 const BOULDER_TINT = new Color4(0.74, 0.66, 0.58, 1);
-/** Two shades, so neighbouring blades stand apart. */
-const STONE_TINTS = [BOULDER_TINT, new Color4(0.5, 0.42, 0.36, 1)] as const;
 const DUST_TINT = new Color4(0.86, 0.76, 0.62, 1);
 const MAGMA_TINT = new Color4(1, 0.55, 0.2, 1);
 const DRAGON_TINT = new Color4(0.62, 0.45, 1, 1);
@@ -50,19 +50,10 @@ const CRACK_TINT = new Color4(0.2, 0.12, 0.08, 1);
 const CRACK_THIN_FRAME = 0;
 const CRACK_WIDE_FRAME = 2;
 
-/** The neighbour a shock comes through on its way from the caster to a tile. */
-function towardsCaster(origin: Position, tile: Position): Position {
-  const awayX = tile.x - origin.x;
-  const awayY = tile.y - origin.y;
-  return Math.abs(awayX) >= Math.abs(awayY)
-    ? { x: tile.x - Math.sign(awayX), y: tile.y }
-    : { x: tile.x, y: tile.y - Math.sign(awayY) };
-}
-
 /**
  * Séisme: the ground splits. Cracks run out from the caster tile by tile on the first shock, gape on
- * the next ones, and every shock throws clods and dust off the zone. Each crack joins two tiles'
- * tops, so the whole follows the relief and stops at the map's edge.
+ * the second and close at once; the last one only throws clods. Each crack joins two tiles' tops, so
+ * the whole follows the relief and stops at the map's edge.
  */
 export function earthquakeCast(scene: DedicatedScene): EffectLayout {
   const { context, origin, tiles } = scene;
@@ -73,21 +64,19 @@ export function earthquakeCast(scene: DedicatedScene): EffectLayout {
     number,
     number,
   ];
-  const closedMs = thirdMs + 450;
   const particles = tiles.flatMap((tile, index) => {
     const ground = context.groundAt(tile);
     const from = context.groundAt(towardsCaster(origin, tile));
-    const to = ground.add(ground.subtract(from).scaleInPlace(0.3));
-    const angle = pointAlong(context.screenAngle(from, to));
+    const angle = pointAlong(context.screenAngle(from, ground));
     const delayMs = tileDelayMs(scene, tile);
     const crack = (
       startMs: number,
-      endMs: number,
+      lifeMs: number,
       travelMs: number,
       heldFrame: number,
       scale: number,
     ): Particle =>
-      particle("crack", from, to, startMs, endMs - startMs, CRACK_TINT, {
+      particle("crack", from, ground, startMs + delayMs, lifeMs, CRACK_TINT, {
         travelMs,
         stretched: true,
         angle,
@@ -95,32 +84,29 @@ export function earthquakeCast(scene: DedicatedScene): EffectLayout {
         scale,
         mirrored: index % 2 === 0,
       });
-    const throws = [firstMs, secondMs, thirdMs].flatMap((shockMs, shock) => {
-      const seed = (shock * tiles.length + index) * 5;
-      return [
-        picture("dust-cloud", raised(ground, 0.1), shockMs + delayMs, {
-          scale: 0.4,
-          frameMs: 55,
-          tint: DUST_TINT,
-        }),
-        ...splash("projectile-rock", ground, {
-          count: 2,
-          reach: 0.4,
-          start: 0.15,
-          lifeMs: 340,
+    return [
+      crack(firstMs, secondMs - firstMs, 90, CRACK_THIN_FRAME, 0.6),
+      crack(secondMs, 180, 0, CRACK_WIDE_FRAME, 0.7),
+      picture("dust-cloud", raised(ground, 0.1), firstMs + delayMs, {
+        scale: 0.3,
+        frameMs: 50,
+        tint: DUST_TINT,
+      }),
+      ...[firstMs, secondMs, thirdMs].flatMap((shockMs, shock) => {
+        const seed = (shock * tiles.length + index) * 5;
+        return splash("projectile-rock", ground, {
+          count: 1,
+          reach: 0.35,
+          start: 0.1,
+          lifeMs: 300,
           startMs: shockMs + delayMs,
-          arc: 0.5 + 0.5 * scatter(seed),
+          arc: 0.35 + 0.35 * scatter(seed),
           variants: true,
           tint: EARTH_TINT,
-          scale: 0.65,
+          scale: 0.6,
           seed,
-        }),
-      ];
-    });
-    return [
-      crack(firstMs + delayMs, secondMs + delayMs, 90, CRACK_THIN_FRAME, 0.8),
-      crack(secondMs + delayMs, closedMs, 0, CRACK_WIDE_FRAME, 1),
-      ...throws,
+        });
+      }),
     ];
   });
   return { particles, impactMs: firstMs + 120 };
@@ -268,37 +254,49 @@ export function earthPowerCast({ context, target }: DedicatedScene): EffectLayou
   };
 }
 
-/** The row of a Dir8 strip that points up the screen. */
-const UPWARDS_ROW = 4;
-
-/** Where Lame de Roc's blades come out, around the target, and how tall each stands. */
+/** Where Lame de Roc's stones come out, around the target, and how tall each stands. */
 const STONE_BLADES: readonly (readonly [number, number, number])[] = [
-  [0, -0.36, 1.35],
-  [0.32, -0.08, 1.2],
-  [-0.32, -0.08, 1.1],
-  [0, 0.08, 1.7],
-  [0, 0.4, 0.95],
+  [-0.4, -0.4, 1.25],
+  [0.42, -0.25, 1.35],
+  [-0.3, 0.42, 1.35],
+  [0.42, 0.42, 1.1],
+  [0, -0.5, 1.5],
+  [-0.5, 0.02, 1.5],
 ];
+/** Two shades, so neighbouring stones stand apart. */
+const STONE_FRAMES = [6, 12] as const;
+/** Drawn out to blades: the picture alone is as round as an egg. */
+const STONE_STRETCH = 2.1;
 
-/** Lame de Roc: blades of stone thrust up out of the ground, where Éboulement falls from the sky. */
+/** Lame de Roc: pointed stones thrust up out of the ground, where Éboulement falls from the sky. */
 export function stoneEdgeCast(scene: DedicatedScene): EffectLayout {
   const { context, target } = scene;
   const ground = context.groundAt(target);
   const thrustMs = untilSound(scene, 300, 60);
-  const riseMs = 110;
-  const holdMs = 300;
+  const riseMs = 130;
+  const holdMs = 330;
+  const sinkMs = 150;
+  const halfHeight =
+    MOVE_EFFECT_STRIPS["stone-shard"].frameHeight / BABYLON_SPRITE_PIXELS_PER_UNIT / 2;
   const blades = STONE_BLADES.flatMap(([x, z, size], blade) => {
     const foot = ground.add(new Vector3(x, 0, z));
-    const middle = raised(foot, size * 0.28);
-    const startMs = thrustMs + blade * 15;
+    const buried = raised(foot, -halfHeight * size);
+    const standing = raised(foot, halfHeight * size * 0.6);
+    const startMs = thrustMs + blade * 18;
+    // At their true depth: the ground hides whatever has not come out of it yet.
     const look = {
-      row: UPWARDS_ROW,
-      tint: STONE_TINTS[blade % 2] ?? BOULDER_TINT,
-      inFront: z > 0,
+      heldFrame: STONE_FRAMES[blade % 2],
+      scale: size,
+      squash: STONE_STRETCH,
+      embedded: true,
+      mirrored: x > 0,
     };
     return [
-      swelling("stone-spikes", foot, middle, startMs, riseMs, [size * 0.3, size], look),
-      swelling("stone-spikes", middle, middle, startMs + riseMs, holdMs, [size, size], look),
+      particle("stone-shard", buried, standing, startMs, riseMs + holdMs, UNTINTED, {
+        ...look,
+        travelMs: riseMs,
+      }),
+      particle("stone-shard", standing, buried, startMs + riseMs + holdMs, sinkMs, UNTINTED, look),
     ];
   });
   return {
@@ -306,25 +304,24 @@ export function stoneEdgeCast(scene: DedicatedScene): EffectLayout {
       ...blades,
       ...splash("dust-cloud", ground, {
         count: 6,
-        reach: 0.75,
-        start: 0.3,
+        reach: 0.6,
+        start: 0.35,
         lifeMs: 325,
         frameMs: 65,
         startMs: thrustMs,
-        scale: 0.45,
+        scale: 0.35,
         tint: DUST_TINT,
       }),
-      ...splash("projectile-rock", raised(ground, 0.3), {
-        count: 9,
-        reach: 0.95,
-        start: 0.25,
+      ...splash("projectile-rock", ground, {
+        count: 7,
+        reach: 0.7,
+        start: 0.3,
         lifeMs: 340,
-        startMs: thrustMs + riseMs + holdMs,
-        arc: 0.4,
+        startMs: thrustMs,
+        arc: 0.7,
         variants: true,
         tint: EARTH_TINT,
-        scale: 0.9,
-        inFront: true,
+        scale: 0.7,
       }),
     ],
     impactMs: thrustMs + riseMs,
