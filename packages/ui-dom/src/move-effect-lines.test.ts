@@ -50,6 +50,7 @@ function muteEffectsOf(move: MoveDefinition): Effect[] {
 /** Another line of the tooltip already covers the effect: same recipients, or a tag for the whole move. */
 const SAID_BY_ANOTHER_LINE = [
   "fairy-lock",
+  "fling",
   "flower-shield",
   "no-retreat",
   "pollen-puff",

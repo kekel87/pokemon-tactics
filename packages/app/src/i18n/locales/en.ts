@@ -835,7 +835,42 @@ const en: Translations = {
   "infoPanel.unknown": "???",
   "moveTooltip.tag.sound": "Sound (bypasses Substitute)",
   "moveTooltip.tag.bypasssub": "Bypasses Substitute",
-  "moveTooltip.tag.dynamicPower": "⚡ Variable power",
+  "moveTooltip.tag.power.selfStatus": "⚡ ×2 if the user is burned, paralyzed or poisoned",
+  "moveTooltip.tag.power.targetStatus":
+    "⚡ ×2 if the target is burned, frozen, paralyzed, poisoned or asleep",
+  "moveTooltip.tag.power.targetAsleep": "⚡ ×2 if the target is asleep",
+  "moveTooltip.tag.power.targetPoisoned": "⚡ ×2 if the target is poisoned",
+  "moveTooltip.tag.power.targetActed":
+    "⚡ ×2 if the target has had a turn since the user's last one",
+  "moveTooltip.tag.power.targetIdle":
+    "⚡ ×2 if the target hasn't had a turn since the user's last one",
+  "moveTooltip.tag.power.noItem": "⚡ ×2 if the user holds no item",
+  "moveTooltip.tag.power.raisedStages": "⚡ 20, and +20 per stat stage the user has gained",
+  "moveTooltip.tag.power.fasterUser": "⚡ 40 to 150: rises if the user is faster than the target",
+  "moveTooltip.tag.power.slowerUser": "⚡ 150 at most: rises if the user is slower than the target",
+  "moveTooltip.tag.power.lowHpUser": "⚡ 20 to 200: rises as the user's HP drops",
+  "moveTooltip.tag.power.halfHpTarget": "⚡ ×2 if the target is at half its HP or less",
+  "moveTooltip.tag.power.targetHp": "⚡ {max} at most: drops with the target's HP",
+  "moveTooltip.tag.power.userHp": "⚡ 150 at most: drops with the user's HP",
+  "moveTooltip.tag.power.targetWeight": "⚡ 20 to 120: rises with the target's weight",
+  "moveTooltip.tag.power.heavierUser":
+    "⚡ 40 to 120: rises if the user weighs at least twice the target",
+  "moveTooltip.tag.power.woundedUser": "⚡ ×2 if a foe has hurt the user since its last turn",
+  "moveTooltip.tag.power.struckTarget": "⚡ ×2 if the target has been hit since its last turn",
+  "moveTooltip.tag.power.hitsTaken": "⚡ +50 per hit taken during the battle, 350 at most",
+  "moveTooltip.tag.power.fallenAlly": "⚡ ×2 if an ally has fainted since the user's last turn",
+  "moveTooltip.tag.power.previousFailed":
+    "⚡ ×2 if the user's last move was an attack that hit nobody",
+  "moveTooltip.tag.power.teamStreak":
+    "⚡ 40, and +40 each time in a row across the team, 200 at most",
+  "moveTooltip.tag.power.teamRepeat": "⚡ ×2 if the team's last action was already {move}",
+  "moveTooltip.tag.power.rollout":
+    "⚡ 30, doubled each time until the user picks another move (480 at most) · ×2 after Defense Curl",
+  "moveTooltip.tag.power.successStreak": "⚡ Doubled with each success in a row, {max} at most",
+  "moveTooltip.tag.power.loweredUser":
+    "⚡ ×2 if a stat of the user has dropped since its last turn",
+  "moveTooltip.tag.power.fallenTeam": "⚡ +{power} per fainted teammate",
+  "moveTooltip.tag.power.stockpiled": "⚡ 100 per Stockpile stored",
   "moveTooltip.tag.statSourceDefense": "🛡️ Damage based on Defense",
   "moveTooltip.tag.statSourceTargetAttack": "🔄 Damage based on target's Attack",
   "moveTooltip.tag.hitsPhysicalDefense": "🛡️ Targets physical Defense",
