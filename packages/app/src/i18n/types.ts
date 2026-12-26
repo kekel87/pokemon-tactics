@@ -47,8 +47,6 @@ export interface Translations {
   "adventureItem.ice-heal": string;
   "adventureItem.awakening": string;
   "adventureItem.full-heal": string;
-  "battle.player1": string;
-  "battle.player2": string;
   "battle.wins": string;
   "battle.victory": string;
   "battle.defeat": string;
