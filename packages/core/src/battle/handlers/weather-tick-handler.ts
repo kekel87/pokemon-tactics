@@ -13,6 +13,7 @@ import {
   decrementWeatherTimer,
   effectiveWeather,
   isWeatherDamageImmune,
+  resistsWeatherDamage,
   weatherDealsDamage,
 } from "../weather-system";
 
@@ -69,10 +70,11 @@ export function weatherTickHandler(
 
   if (weatherDealsDamage(activeWeather)) {
     const types = resolveBaseTypes(pokemon, deps.pokemonTypesMap);
-    // Lunettes Filtre (safety-goggles): the holder shrugs off weather chip damage.
+    // Lunettes Filtre (safety-goggles), Envelocape, Voile Sable, Garde Magik…: the holder shrugs off weather chip damage.
     const itemImmune =
       effectiveHeldItem(state, pokemon, deps.itemRegistry)?.immuneToWeatherDamage === true;
-    if (!itemImmune && !isWeatherDamageImmune(types, activeWeather)) {
+    const abilityImmune = resistsWeatherDamage(deps.abilityRegistry?.getForPokemon(pokemon));
+    if (!itemImmune && !abilityImmune && !isWeatherDamageImmune(types, activeWeather)) {
       const damage = computeWeatherDamage(pokemon.maxHp);
       pokemon.currentHp = Math.max(0, pokemon.currentHp - damage);
       events.push({

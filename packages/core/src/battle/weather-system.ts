@@ -4,7 +4,7 @@ import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { Weather } from "../enums/weather";
-import type { AbilityHandler } from "../types/ability-definition";
+import type { AbilityDefinition, AbilityHandler } from "../types/ability-definition";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
@@ -86,6 +86,11 @@ export function isWeatherDamageImmune(pokemonTypes: PokemonType[], weather: Weat
     );
   }
   return false;
+}
+
+/** Envelocape, Voile Sable, Garde Magik…: the sandstorm does not hurt the holder. */
+export function resistsWeatherDamage(ability: AbilityDefinition | undefined): boolean {
+  return ability?.immuneToWeatherDamage === true || ability?.blocksIndirectDamage === true;
 }
 
 export function weatherDealsDamage(weather: Weather): boolean {
