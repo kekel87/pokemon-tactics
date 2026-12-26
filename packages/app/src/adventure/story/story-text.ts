@@ -84,7 +84,7 @@ const FR = {
     "Un vieil homme bloque le passage : « On ne passe pas ! J'ai pas encore pris mon café. »",
   "lock.parcel": "Tu as une course à faire pour le Prof. Chen avant de t'éloigner.",
   "lock.badge":
-    "Un garçon t'arrête : « Les dresseurs sans Badge de Pierre n'ont rien à faire sur la Route 3. Va voir Pierre à l'Arène ! »",
+    "Un garçon t'arrête : « Les dresseurs sans Badge Roche n'ont rien à faire sur la Route 3. Va voir Pierre à l'Arène ! »",
   "lock.unreachable": "Tu ne peux pas encore aller jusque-là.",
   "lock.cut":
     "Un petit arbre barre le chemin. Avec la CS Coupe et le Badge Cascade, on pourrait le couper.",

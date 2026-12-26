@@ -2,6 +2,7 @@ import { KANTO_REGION, legendFlag, loadKantoWorldMap } from "@pokemon-tactic/dat
 import { describe, expect, it } from "vitest";
 import { createOwnedPokemon, newAdventureSave } from "../campaign/adventure-save";
 import { buildTestSave } from "../campaign/test-saves";
+import { badgeName, story } from "./story-text";
 import {
   arrivalEvent,
   departureEvent,
@@ -74,6 +75,7 @@ describe("storyline", () => {
   it("Route 3 needs the Boulder Badge, Route 9 needs Cut and the Cascade Badge", () => {
     const save = saveWith([Flag.ParcelDelivered]);
     expect(lockBetween(save, "pewter-city", "route-3-1")).toBe("lock.badge");
+    expect(story("lock.badge")).toContain(badgeName("boulder-badge"));
     save.badges.push("boulder-badge");
     expect(lockBetween(save, "pewter-city", "route-3-1")).toBeNull();
     expect(lockBetween(save, "cerulean-city", "route-9-1")).toBe("lock.cut");
