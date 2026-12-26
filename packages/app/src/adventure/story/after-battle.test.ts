@@ -512,6 +512,16 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     expect(steps.at(-1)).toBe("map");
   });
 
+  it("opens the other regions from Wyndon in Galar, which has no Pokémon League", async () => {
+    start("galar-tarak");
+    const [leon] = siteLineup(requireAdventure(), "galar-champion");
+    const { end, steps } = harness(outcomeOf(trainer(leon?.id ?? "", "wyndon")));
+
+    await end();
+
+    expect(steps).toContain("Depuis Winscor, tu peux maintenant partir pour une autre région.");
+  });
+
   it("gives the reward of a place on the combat screen, nothing left to say on the map", async () => {
     start("carmin");
     const last = siteLineup(requireAdventure(), "ss-anne").at(-1);

@@ -225,6 +225,7 @@ export type RegionWording =
   | "panel.disobeys"
   | "adventure.saveSummary"
   | "travel.first"
+  | "travel.open"
   | "trial.next"
   | "trial.totem"
   | "league.lost";
