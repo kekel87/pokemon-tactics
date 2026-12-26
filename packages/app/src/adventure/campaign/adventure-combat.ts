@@ -743,13 +743,18 @@ export function applyAdventureOutcome(
   if (rival !== undefined || lead?.kind === "champion") {
     rivalLeaves(save);
   }
+  // Perdre un défi, ou contre un rival en balade, ne rejoue pas la Ligue que ces dresseurs gardent.
+  const site =
+    lead === undefined || challenge !== undefined || wandering ? undefined : siteOfTrainer(lead.id);
+  const restarts = site?.restartsOnDefeat === true;
   if (outcome.won) {
     if (outcome.encounter.kind === "trainer") {
       const { rematch = false } = outcome.encounter;
       collectVictory(save, trainers, rematch || wandering || challenge !== undefined, lines);
     }
-  } else if (rival !== undefined && (!outcome.quit || introBattle)) {
-    // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255).
+  } else if (rival !== undefined && !restarts && (!outcome.quit || introBattle)) {
+    // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255), sauf en
+    // tournoi : les demi-finales de Galar se gagnent.
     if (!wandering && !save.defeatedTrainers.includes(rival.id)) {
       save.defeatedTrainers.push(rival.id);
     }
@@ -760,9 +765,7 @@ export function applyAdventureOutcome(
     save.money -= lost;
     save.position = save.lastCenter;
     healTeam(save);
-    // Perdre un défi ne rejoue pas la Ligue que ces dresseurs gardent.
-    const site = lead === undefined || challenge !== undefined ? undefined : siteOfTrainer(lead.id);
-    if (site?.restartsOnDefeat === true) {
+    if (site !== undefined && restarts) {
       const league = new Set(siteLineup(save, site.id).map((trainer) => trainer.id));
       save.defeatedTrainers = save.defeatedTrainers.filter((id) => !league.has(id));
     }
