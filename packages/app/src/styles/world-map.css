@@ -4,6 +4,12 @@
  * le chrome DOM, sur les tokens. */
 
 @layer components {
+  /* Cet écran agrandit lui-même son interface (`--wm-scale`) : l'unité commune y reste à 1 px, sinon
+     elle s'appliquerait deux fois. */
+  .wm-screen {
+    --ui-px: 1px;
+  }
+
   .wm-stage {
     position: relative;
     flex: 1;

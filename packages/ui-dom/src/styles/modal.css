@@ -80,8 +80,8 @@
          posait la croix vers le bas de son carré (retour de recette, plan 206). */
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
+      width: calc(36 * var(--ui-px));
+      height: calc(36 * var(--ui-px));
       /* Recalage du DESSIN dans le carré, `align-items: center` ne centrant que la boîte de ligne.
          Démonstration complète sur `--glyph-cross-nudge`, tokens.css (plan 206). */
       padding: 0;
@@ -91,7 +91,7 @@
       cursor: pointer;
       border-radius: var(--radius-sm);
       color: var(--red-400);
-      font-size: 32px;
+      font-size: calc(32 * var(--ui-px));
       line-height: 1;
       &:hover { background: var(--color-bg-elevated-hover); }
     }

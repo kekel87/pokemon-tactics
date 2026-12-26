@@ -5,7 +5,8 @@
  * Cette feuille portait un système d'échelle `--tb-px` en unités de requête de conteneur, inerte en
  * production depuis la suppression de `babylon/team-edit-harness.ts` (2026-07-20) : purgé le
  * 2026-08-27, décision de ne PAS le ressusciter — voir décision #850 pour le raisonnement complet.
- * L'écran vit donc sur les tokens `px` fixes, plus le jeu compact ci-dessous pour les petits écrans.
+ * L'écran vit donc sur les tokens de `tokens.css`, agrandis au-delà de 1920×1080 (`--ui-px`), plus le
+ * jeu compact ci-dessous pour les petits écrans.
  */
 
 @layer components {

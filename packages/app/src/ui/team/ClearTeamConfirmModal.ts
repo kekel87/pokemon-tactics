@@ -13,14 +13,12 @@ export function openClearTeamConfirmModal(options: ClearTeamConfirmModalOptions)
 
   const body = modal.getBody();
   const message = document.createElement("div");
-  message.style.marginBottom = "12px";
+  message.className = "tb-confirm-message";
   message.textContent = t("teamBuilder.clearAllConfirmBody");
   body.appendChild(message);
 
   const actions = document.createElement("div");
-  actions.style.display = "flex";
-  actions.style.gap = "8px";
-  actions.style.justifyContent = "flex-end";
+  actions.className = "tb-confirm-actions";
 
   const cancelBtn = document.createElement("button");
   cancelBtn.className = "tb-btn";
