@@ -104,13 +104,18 @@ export function openShowdownIoModal(options: ShowdownIoModalOptions): void {
       if (result.warnings.length > 0) {
         const warnList = document.createElement("div");
         warnList.className = result.team === null ? "tb-error-list" : "tb-warn-list";
-        const title =
+        const title = document.createElement("strong");
+        title.textContent =
           result.team === null
             ? t("teamBuilder.showdownErrorsTitle")
             : t("teamBuilder.showdownWarningsTitle");
-        warnList.innerHTML = `<strong>${title}</strong><ul>${result.warnings
-          .map((w) => `<li>${w.kind} — ${w.detail}</li>`)
-          .join("")}</ul>`;
+        const lines = document.createElement("ul");
+        for (const { kind, detail } of result.warnings) {
+          const line = document.createElement("li");
+          line.textContent = t(`teamBuilder.showdownWarning.${kind}`, { detail });
+          lines.append(line);
+        }
+        warnList.append(title, lines);
         importFeedback.appendChild(warnList);
       }
       if (result.team === null) {

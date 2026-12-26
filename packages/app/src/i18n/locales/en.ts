@@ -1258,6 +1258,16 @@ const en: Translations = {
   "teamBuilder.showdownCopied": "Copied!",
   "teamBuilder.showdownErrorsTitle": "Errors",
   "teamBuilder.showdownWarningsTitle": "Warnings",
+  "teamBuilder.showdownWarning.unknown-pokemon": "Unknown Pokémon: {detail}",
+  "teamBuilder.showdownWarning.unknown-move": "Unknown move: {detail}",
+  "teamBuilder.showdownWarning.unknown-ability": "Unknown Ability: {detail}",
+  "teamBuilder.showdownWarning.unknown-item": "Unknown item: {detail}",
+  "teamBuilder.showdownWarning.unknown-nature": "Unknown nature: {detail}",
+  "teamBuilder.showdownWarning.ev-total-exceeded":
+    "{detail} EVs in total, over the 510 allowed: the excess is removed.",
+  "teamBuilder.showdownWarning.ev-stat-exceeded":
+    "More than 252 EVs in one stat: the excess is removed.",
+  "teamBuilder.showdownWarning.unknown-line": "Ignored line: {detail}",
   "teamBuilder.nature.filterAll": "All",
   "teamBuilder.nature.filterNeutral": "Neutral",
   "teamBuilder.nature.adamant": "Adamant",

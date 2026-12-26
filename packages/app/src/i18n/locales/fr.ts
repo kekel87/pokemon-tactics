@@ -1271,6 +1271,16 @@ const fr: Translations = {
   "teamBuilder.showdownCopied": "Copié !",
   "teamBuilder.showdownErrorsTitle": "Erreurs",
   "teamBuilder.showdownWarningsTitle": "Avertissements",
+  "teamBuilder.showdownWarning.unknown-pokemon": "Pokémon inconnu : {detail}",
+  "teamBuilder.showdownWarning.unknown-move": "Capacité inconnue : {detail}",
+  "teamBuilder.showdownWarning.unknown-ability": "Talent inconnu : {detail}",
+  "teamBuilder.showdownWarning.unknown-item": "Objet inconnu : {detail}",
+  "teamBuilder.showdownWarning.unknown-nature": "Nature inconnue : {detail}",
+  "teamBuilder.showdownWarning.ev-total-exceeded":
+    "{detail} EV au total, plus que les 510 permis : le surplus est retiré.",
+  "teamBuilder.showdownWarning.ev-stat-exceeded":
+    "Plus de 252 EV sur une stat : le surplus est retiré.",
+  "teamBuilder.showdownWarning.unknown-line": "Ligne ignorée : {detail}",
   "teamBuilder.nature.filterAll": "Toutes",
   "teamBuilder.nature.filterNeutral": "Neutres",
   "teamBuilder.nature.adamant": "Rigide",
