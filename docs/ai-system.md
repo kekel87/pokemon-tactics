@@ -71,6 +71,8 @@ Pour chaque action légale, le scorer collecte :
 20. **Météo** (plan 278, `ai/weather-advantage.ts`) : ce que gagne le camp du lanceur sur l'autre en remplaçant la météo en place (types d'attaque, talents connus, précision, défenses, dégâts de tempête). Nul ou négatif → jamais jouée ; nul aussi sous Ciel Gris connu ou si un lanceur plus lent tient la météo. Duel avec et sans : 127 à 113 sur 240 parties, neutre.
 21. **Coups multiples** (plan 278) : `estimateDamage` additionne les coups. Le K.O. se juge sur `min` (pire tirage), la valeur hors K.O. sur `likely` (tirage moyen), jamais sur `max`.
 
+22. **Force Nature** (plan 343, `ai/move-as-played.ts`) : notée comme l'attaque qu'elle devient sur la case du lanceur, ou sur celle où il irait, avec son propre coût en CT. Les renvois (Riposte, Voile Miroir, Fulmifer) restent à 0 : quatre réglages, aucun gain, l'adversaire ne frappe pas dedans. Pourquoi l'IA ne joue jamais telle capacité : tableau du plan 343.
+
 #### Pondération CT — heuristique KO-protégé (plan 165)
 
 Le scorer est **greedy monoronde** (pas de lookahead) : le CT (Charge Time, coût de temps d'une action)
@@ -462,6 +464,7 @@ Comme le filet, un exemplaire par camp, sans hasard, et sans fin de partie forc�
 | `core/src/ai/action-scorer.ts` | Scoring de chaque action (terrain penalty, path distance, ring-out, heuristiques haut-impact, passe groupée Phase 2, pondération CT KO-protégé plan 165) |
 | `core/src/ai/threat-detection.ts` | Primitives de menace partagées (`highestThreatEnemy`, `wouldKoUs`, `isHealthyTarget`, `bestEnemyDamageAgainst`, + 8 primitives plan 160) |
 | `core/src/ai/move-reach.ts` | `getMoveMaxReach` — portée max par targeting (extrait de `action-scorer.ts`, plan 160) |
+| `core/src/ai/move-as-played.ts` | `moveAsPlayed` : Force Nature lue comme l'attaque du sol (plan 343) |
 | `core/src/ai/scored-ai.ts` | Sélection pondérée top-N + déviation du filet anti-boucle (plan 214) |
 | `core/src/ai/ai-profiles.ts` | Profils Facile / Moyenne / Difficile — **chiffres mesurés, voir § Niveaux** |
 | `core/src/ai/repetition-guard.ts` | Filet anti-boucle : signature de position + compteur (plan 214) |
