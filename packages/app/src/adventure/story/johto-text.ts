@@ -85,7 +85,7 @@ export const JOHTO_FR = {
   "johto.lock.warehouse": "La porte de l'entrepôt est verrouillée. Il faut la Clé Sous-Sol.",
   "johto.lock.radioTowerTop": "Le volet du dernier étage est fermé. Il faut la Carte Magnétique.",
   "johto.lock.kimonoGirls":
-    "Les Kimonos sont absentes. Elles attendent un dresseur qui a le Badge Lever.",
+    "Les Kimonos sont absentes. Elles attendent quelqu'un qui a le Badge Lever.",
   "johto.site.sproutTower": "Monter dans la Tour Chétiflor",
   "johto.site.unionCaveDepths": "Descendre au fond des Caves",
   "johto.site.slowpokeWell": "Descendre dans le Puits",
