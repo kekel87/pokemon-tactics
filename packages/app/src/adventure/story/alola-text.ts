@@ -91,7 +91,7 @@ export const ALOLA_FR = {
   "alola.dexio.heahea":
     "Bonjour ! Je suis Dexio, je viens de Kalos étudier Alola. Un petit combat pour faire connaissance ?",
   "alola.dexio.won": "Magnifique ! Le Professeur Platane adorerait te rencontrer.",
-  "alola.dexio.lost": "Merci pour ce combat. Bonne route sur Akala !",
+  "alola.dexio.lost": "Merci pour ce combat. Bonne route !",
   "alola.hau.paniola":
     "Alola ! T'as vu tous ces Tauros ? Un combat devant eux, ça va leur plaire !",
   "alola.gladion.route5":
@@ -434,7 +434,7 @@ export const ALOLA_EN: Record<keyof typeof ALOLA_FR, string> = {
   "alola.dexio.heahea":
     "Hello! I'm Dexio, here from Kalos to study Alola. A little battle to get acquainted?",
   "alola.dexio.won": "Magnificent! Professor Sycamore would love to meet you.",
-  "alola.dexio.lost": "Thanks for the battle. Enjoy your travels on Akala!",
+  "alola.dexio.lost": "Thanks for the battle. Enjoy your travels!",
   "alola.hau.paniola":
     "Alola! Have you seen all those Tauros? A battle in front of them, they'll love it!",
   "alola.gladion.route5":
@@ -772,7 +772,7 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
   "alola.dexio.heahea":
     "¡Hola! Soy Dexio y he venido de Kalos a estudiar Alola. ¿Un combate para conocernos?",
   "alola.dexio.won": "¡Magnífico! Al Profesor Ciprés le encantaría conocerte.",
-  "alola.dexio.lost": "Gracias por el combate. ¡Buen viaje por Akala!",
+  "alola.dexio.lost": "Gracias por el combate. ¡Buen viaje!",
   "alola.hau.paniola":
     "¡Alola! ¿Has visto cuántos Tauros? ¡Un combate delante de ellos les va a gustar!",
   "alola.gladion.route5":
