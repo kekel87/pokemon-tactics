@@ -2842,14 +2842,14 @@
       "es": "Iluminación"
     },
     "shortDescription": {
-      "en": "Doubles the wild encounter rate.",
-      "fr": "Le Pokémon illumine les alentours, ce qui empêche sa Précision de baisser.",
-      "es": "Aumenta la probabilidad de encontrar Pokémon al iluminar el entorno."
+      "en": "The Pokémon ignores its target's evasion boosts, and other Pokémon can't lower its accuracy.",
+      "fr": "Le Pokémon ignore l'Esquive de sa cible, et les autres Pokémon ne peuvent pas baisser sa Précision.",
+      "es": "El Pokémon ignora la Evasión de su objetivo y los demás Pokémon no pueden bajar su Precisión."
     },
     "longDescription": {
-      "en": "Overworld: If the lead Pokémon has this ability, the wild encounter rate is doubled.\n\nThis ability has no effect in battle.",
-      "fr": "Le Pokémon illumine les alentours, ce qui empêche sa Précision de baisser.",
-      "es": "Aumenta la probabilidad de encontrar Pokémon al iluminar el entorno."
+      "en": "The Pokémon ignores its target's evasion boosts, and other Pokémon can't lower its accuracy.",
+      "fr": "Le Pokémon ignore l'Esquive de sa cible, et les autres Pokémon ne peuvent pas baisser sa Précision.",
+      "es": "El Pokémon ignora la Evasión de su objetivo y los demás Pokémon no pueden bajar su Precisión."
     },
     "flags": {
       "breakable": true,
@@ -3180,14 +3180,14 @@
       "es": "Vista Lince"
     },
     "shortDescription": {
-      "en": "Prevents accuracy from being lowered.",
-      "fr": "Les yeux perçants du Pokémon empêchent sa Précision de baisser.",
-      "es": "Su aguda vista evita que le disminuya la Precisión."
+      "en": "The Pokémon ignores its target's evasion boosts, and other Pokémon can't lower its accuracy.",
+      "fr": "Le Pokémon ignore l'Esquive de sa cible, et les autres Pokémon ne peuvent pas baisser sa Précision.",
+      "es": "El Pokémon ignora la Evasión de su objetivo y los demás Pokémon no pueden bajar su Precisión."
     },
     "longDescription": {
-      "en": "This Pokémon cannot have its accuracy lowered.\n\nThis ability does not prevent any accuracy losses other than stat modifiers, such as the accuracy cut from fog; nor does it prevent other Pokémon's evasion from making this Pokémon's moves less accurate.  This Pokémon can still be passed negative accuracy modifiers through heart swap.\n\nOverworld: If the first Pokémon in the party has this ability, any random encounter with a Pokémon five or more levels lower than it has a 50% chance of being skipped.",
-      "fr": "Les yeux perçants du Pokémon empêchent sa Précision de baisser.",
-      "es": "Su aguda vista evita que le disminuya la Precisión."
+      "en": "The Pokémon ignores its target's evasion boosts, and other Pokémon can't lower its accuracy.",
+      "fr": "Le Pokémon ignore l'Esquive de sa cible, et les autres Pokémon ne peuvent pas baisser sa Précision.",
+      "es": "El Pokémon ignora la Evasión de su objetivo y los demás Pokémon no pueden bajar su Precisión."
     },
     "flags": {
       "breakable": true,
@@ -4220,14 +4220,14 @@
       "es": "Despiste"
     },
     "shortDescription": {
-      "en": "Prevents infatuation and protects against captivate.",
-      "fr": "Le Pokémon est un grand benêt, ce qui l'immunise contre l'attraction, la provocation ou l'intimidation.",
-      "es": "Su indiferencia evita que sea provocado o caiga presa del enamoramiento."
+      "en": "The Pokémon can't be infatuated, taunted or intimidated.",
+      "fr": "Le Pokémon est immunisé contre l'attraction, la provocation et l'intimidation.",
+      "es": "El Pokémon es inmune al enamoramiento, a Mofa y a Intimidación."
     },
     "longDescription": {
-      "en": "This Pokémon cannot be infatuated and is immune to captivate.\n\nIf a Pokémon is infatuated and acquires this ability, its infatuation is cleared.",
-      "fr": "Le Pokémon est un grand benêt, ce qui l'immunise contre l'attraction, la provocation ou l'intimidation.",
-      "es": "Su indiferencia evita que sea provocado o caiga presa del enamoramiento."
+      "en": "The Pokémon can't be infatuated, taunted or intimidated.",
+      "fr": "Le Pokémon est immunisé contre l'attraction, la provocation et l'intimidation.",
+      "es": "El Pokémon es inmune al enamoramiento, a Mofa y a Intimidación."
     },
     "flags": {
       "breakable": true,
@@ -4298,14 +4298,14 @@
       "es": "Funda"
     },
     "shortDescription": {
-      "en": "Protects against damage from weather.",
-      "fr": "Protège des dégâts occasionnés par les tempêtes de sable, ainsi que des effets des capacités qui libèrent de la poudre et des spores.",
-      "es": "No le afectan las tormentas de arena, el granizo y los movimientos con polvos."
+      "en": "The Pokémon is immune to powder moves and to sandstorm damage.",
+      "fr": "Le Pokémon est immunisé contre les capacités à base de poudre et les dégâts de la tempête de sable.",
+      "es": "El Pokémon es inmune a los movimientos de polvo y al daño de la tormenta de arena."
     },
     "longDescription": {
-      "en": "This Pokémon does not take damage from weather.",
-      "fr": "Protège des dégâts occasionnés par les tempêtes de sable, ainsi que des effets des capacités qui libèrent de la poudre et des spores.",
-      "es": "No le afectan las tormentas de arena, el granizo y los movimientos con polvos."
+      "en": "The Pokémon is immune to powder moves and to sandstorm damage.",
+      "fr": "Le Pokémon est immunisé contre les capacités à base de poudre et les dégâts de la tempête de sable.",
+      "es": "El Pokémon es inmune a los movimientos de polvo y al daño de la tormenta de arena."
     },
     "flags": {
       "breakable": true,
@@ -5182,14 +5182,14 @@
       "es": "Cobardía"
     },
     "shortDescription": {
-      "en": "Raises Speed one stage upon being hit by a dark, ghost, or bug move.",
-      "fr": "Si le Pokémon est touché par le talent Intimidation ou une attaque de type Ténèbres, Spectre ou Insecte, sa phobie se révèle et sa Vitesse augmente.",
-      "es": "Si le alcanza un movimiento de tipo Siniestro, Bicho o Fantasma, el miedo hace que le suba la Velocidad."
+      "en": "Raises Speed by one stage when hit by a Dark-, Ghost- or Bug-type move, or when intimidated.",
+      "fr": "Augmente la Vitesse d'un cran quand le Pokémon est touché par une capacité Ténèbres, Spectre ou Insecte, ou quand il est intimidé.",
+      "es": "Sube un nivel la Velocidad cuando recibe un movimiento de tipo Siniestro, Fantasma o Bicho, o cuando sufre Intimidación."
     },
     "longDescription": {
-      "en": "This Pokémon's Speed rises one stage with each hit from a damaging dark-, ghost-, or bug-type move.",
-      "fr": "Si le Pokémon est touché par le talent Intimidation ou une attaque de type Ténèbres, Spectre ou Insecte, sa phobie se révèle et sa Vitesse augmente.",
-      "es": "Si le alcanza un movimiento de tipo Siniestro, Bicho o Fantasma, el miedo hace que le suba la Velocidad."
+      "en": "Raises Speed by one stage when hit by a Dark-, Ghost- or Bug-type move, or when intimidated.",
+      "fr": "Augmente la Vitesse d'un cran quand le Pokémon est touché par une capacité Ténèbres, Spectre ou Insecte, ou quand il est intimidé.",
+      "es": "Sube un nivel la Velocidad cuando recibe un movimiento de tipo Siniestro, Fantasma o Bicho, o cuando sufre Intimidación."
     },
     "flags": {
       "breakable": false,
@@ -5234,14 +5234,14 @@
       "es": "Audaz"
     },
     "shortDescription": {
-      "en": "Strengthens recoil moves to 1.2× their power.",
-      "fr": "Augmente la puissance des capacités occasionnant un contrecoup.",
-      "es": "Potencia los movimientos que también dañan al usuario."
+      "en": "Moves with recoil or crash damage deal 1.2× damage.",
+      "fr": "Les capacités qui blessent leur lanceur par contrecoup ou quand elles ratent infligent 1,2 fois plus de dégâts.",
+      "es": "Los movimientos que dañan a quien los usa por retroceso o al fallar infligen 1,2 veces más daño."
     },
     "longDescription": {
-      "en": "This Pokémon's recoil moves and crash moves have 1.2× their base power.\n\nstruggle is unaffected.\n\nThe \"crash moves\" are the moves that damage the user upon missing: jump kick and high jump kick.",
-      "fr": "Augmente la puissance des capacités occasionnant un contrecoup.",
-      "es": "Potencia los movimientos que también dañan al usuario."
+      "en": "Moves with recoil or crash damage deal 1.2× damage.",
+      "fr": "Les capacités qui blessent leur lanceur par contrecoup ou quand elles ratent infligent 1,2 fois plus de dégâts.",
+      "es": "Los movimientos que dañan a quien los usa por retroceso o al fallar infligen 1,2 veces más daño."
     },
     "flags": {
       "breakable": false,

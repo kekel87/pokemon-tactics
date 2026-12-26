@@ -12,6 +12,37 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "En fin de tour, 50 % de chances de soigner le statut majeur de chaque allié à 2 cases ou moins.",
     es: "Al final de cada turno, 50 % de probabilidad de curar el problema de estado de cada aliado a 2 casillas o menos.",
   },
+  // PokeAPI leaves out what the recent games added, or has it in French only (plan 340).
+  "keen-eye": {
+    en: "The Pokémon ignores its target's evasion boosts, and other Pokémon can't lower its accuracy.",
+    fr: "Le Pokémon ignore l'Esquive de sa cible, et les autres Pokémon ne peuvent pas baisser sa Précision.",
+    es: "El Pokémon ignora la Evasión de su objetivo y los demás Pokémon no pueden bajar su Precisión.",
+  },
+  illuminate: {
+    en: "The Pokémon ignores its target's evasion boosts, and other Pokémon can't lower its accuracy.",
+    fr: "Le Pokémon ignore l'Esquive de sa cible, et les autres Pokémon ne peuvent pas baisser sa Précision.",
+    es: "El Pokémon ignora la Evasión de su objetivo y los demás Pokémon no pueden bajar su Precisión.",
+  },
+  oblivious: {
+    en: "The Pokémon can't be infatuated, taunted or intimidated.",
+    fr: "Le Pokémon est immunisé contre l'attraction, la provocation et l'intimidation.",
+    es: "El Pokémon es inmune al enamoramiento, a Mofa y a Intimidación.",
+  },
+  reckless: {
+    en: "Moves with recoil or crash damage deal 1.2× damage.",
+    fr: "Les capacités qui blessent leur lanceur par contrecoup ou quand elles ratent infligent 1,2 fois plus de dégâts.",
+    es: "Los movimientos que dañan a quien los usa por retroceso o al fallar infligen 1,2 veces más daño.",
+  },
+  rattled: {
+    en: "Raises Speed by one stage when hit by a Dark-, Ghost- or Bug-type move, or when intimidated.",
+    fr: "Augmente la Vitesse d'un cran quand le Pokémon est touché par une capacité Ténèbres, Spectre ou Insecte, ou quand il est intimidé.",
+    es: "Sube un nivel la Velocidad cuando recibe un movimiento de tipo Siniestro, Fantasma o Bicho, o cuando sufre Intimidación.",
+  },
+  overcoat: {
+    en: "The Pokémon is immune to powder moves and to sandstorm damage.",
+    fr: "Le Pokémon est immunisé contre les capacités à base de poudre et les dégâts de la tempête de sable.",
+    es: "El Pokémon es inmune a los movimientos de polvo y al daño de la tormenta de arena.",
+  },
   // The talents of Pokémon Champions: PokeAPI has their text in English only. The French one is the game's.
   dragonize: {
     en: "The Pokémon's Normal-type moves become Dragon-type moves and their power is boosted by 20%.",
