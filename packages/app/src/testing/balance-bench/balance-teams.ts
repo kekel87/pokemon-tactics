@@ -299,7 +299,7 @@ export function dealCarrierDeck(deck: number, moveSets: readonly (readonly strin
           random,
         );
       if (card !== undefined && fits(mates, card)) {
-        return mates.toSpliced(place, 0, card);
+        return [...mates.slice(0, place), card, ...mates.slice(place)];
       }
     }
     throw new Error(`Nobody learns ${moveIds.join(" + ")}`);
