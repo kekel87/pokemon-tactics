@@ -266,8 +266,8 @@ export const BABYLON_SILHOUETTE_ALPHA = 1;
  * stand-in. The glow also shows on any Pokémon while it Mega Evolves.
  */
 export const BABYLON_MEGA_AURA = {
-  /** How far the glow reaches past the sprite, as a share of its size. */
-  spread: 0.16,
+  /** How far the glow reaches past the sprite on every side, in the sprite's own pixels. */
+  widthPx: 2,
   minAlpha: 0.65,
   maxAlpha: 1,
   pulsePeriodMs: 1800,

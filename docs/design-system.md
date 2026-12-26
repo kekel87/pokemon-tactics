@@ -455,7 +455,7 @@ et l'ombre ne changent pas.
 
 | Constante (`render-babylon`) | Valeur | Usage |
 |---|---|---|
-| `BABYLON_MEGA_AURA` | 16 % autour, alpha 0,65 à 1, 1,8 s | Aura, en couleur unie derrière le sprite |
+| `BABYLON_MEGA_AURA` | 2 pixels du sprite tout autour, alpha 0,65 à 1, 1,8 s | Contour en couleur unie (`SpriteOutlinePlugin` : il part des pixels du sprite, pas du cadre) |
 | `BABYLON_MEGA_LIGHT_RISE_MS` / `_FALL_MS` | 900 / 700 ms | Le sprite devient lumière, change dedans, en ressort |
 | `BABYLON_MEGA_GATHER_*`, `BABYLON_MEGA_WAVE_*` | 3 salves ; 3 anneaux, 8 étincelles | Lumière qui se rassemble, puis onde |
 | `MEGA_LIGHT_COLOR` | `0xff9ce8` | Lumière et aura (les étincelles gardent leur couleur) |
