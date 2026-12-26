@@ -1,4 +1,5 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
+import { KANTO_ROCKET_CAMPS } from "./kanto-rocket-camps";
 import {
   BADGE_COUNT_FOR_LEAGUE,
   BICYCLE,
@@ -235,6 +236,21 @@ export const KANTO_STORY = {
   ],
   // Il change d'étape une fois sur deux, donc Red le rattrape toujours s'il le veut.
   wanderers: [{ id: "rival", kind: "rival", line: "rival.wandering", pace: 2, sight: 3, rest: 12 }],
+  villains: {
+    camps: [
+      { ...KANTO_ROCKET_CAMPS.nuggetBridge, needs: { badge: "boulder-badge" } },
+      { ...KANTO_ROCKET_CAMPS.route5, needs: { keyItem: KantoKeyItem.SsTicket } },
+      { ...KANTO_ROCKET_CAMPS.diglettsCave, needs: { badge: "thunder-badge" } },
+      { ...KANTO_ROCKET_CAMPS.cyclingRoad, needs: { keyItem: KantoKeyItem.PokeFlute } },
+      { ...KANTO_ROCKET_CAMPS.route7, needs: { flag: KantoFlag.SilphFreed } },
+      { ...KANTO_ROCKET_CAMPS.route1, needs: { badge: "volcano-badge" } },
+    ],
+    // Giovanni battu, il dissout la Team Rocket.
+    over: { badge: "earth-badge" },
+    line: "villains.here",
+    reason: "lock.villains",
+    gone: "villains.gone",
+  },
   gymLocks: {
     "vermilion-city": { needs: { keyItem: KantoKeyItem.Cut }, reason: "lock.gymTree" },
     "saffron-city": { needs: { flag: KantoFlag.SilphFreed }, reason: "lock.gymRocket" },

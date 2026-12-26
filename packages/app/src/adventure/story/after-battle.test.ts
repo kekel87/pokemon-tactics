@@ -15,7 +15,7 @@ import { AdventureDirector } from "./adventure-director";
 import { AfterBattle } from "./after-battle";
 import { moveName, pokemonName } from "./story-lines";
 import { badgeName, leaderLine, story } from "./story-text";
-import { KeyItem, rivalAt, siteLineup } from "./storyline";
+import { KeyItem, rivalAt, siteLineup, villainCamp } from "./storyline";
 import { wildSightingAt } from "./wild-sightings";
 
 const BROCK = "leader-brock";
@@ -74,6 +74,25 @@ function harness(
     });
   return { afterBattle, end, steps, panels, returns, readOutcome };
 }
+
+describe("Team Rocket's last grunt beaten", () => {
+  const camp = "team-rocket-barrage";
+
+  it.each([
+    [4, 1],
+    [3, 0],
+  ])("%s grunts beaten out of four: they clear out %s time(s)", async (beaten, times) => {
+    startAdventure(buildTestSave(camp));
+    const trainerIds = (villainCamp(requireAdventure())?.trainers ?? []).map(({ id }) => id);
+    const { end, steps } = harness(
+      outcomeOf({ kind: "trainer", nodeId: "route-18-4", trainerIds: trainerIds.slice(0, beaten) }),
+    );
+    await end();
+
+    expect(trainerIds).toHaveLength(4);
+    expect(steps.filter((step) => step === story("villains.gone"))).toHaveLength(times);
+  });
+});
 
 const flush = async (): Promise<void> => {
   for (let index = 0; index < 20; index++) {

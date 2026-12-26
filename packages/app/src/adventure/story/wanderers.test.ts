@@ -55,8 +55,10 @@ function wander(save: AdventureSave, count: number, visit: () => void = () => un
   return places;
 }
 
+const findRival = (save: AdventureSave) => mapCharacters(save).find(({ id }) => id === "rival");
+
 function rivalNow(save: AdventureSave) {
-  const [rival] = mapCharacters(save);
+  const rival = findRival(save);
   if (rival === undefined) {
     throw new Error("the rival is nowhere");
   }
@@ -69,7 +71,7 @@ function encounterWith(save: AdventureSave): AdventureEncounter {
     kind: "trainer",
     nodeId: node,
     trainerIds: trainers.map(({ id }) => id),
-    wanderingLevel: level,
+    wanderingLevel: level ?? 0,
   };
 }
 
@@ -88,7 +90,7 @@ describe("the rival who wanders on the map", () => {
     for (const name of ["azuria", "carmin", "celadopole", "sylphe", "apres-ligue"] as const) {
       const save = buildTestSave(name);
       wander(save, 80, () => {
-        const [rival] = mapCharacters(save);
+        const rival = findRival(save);
         if (rival === undefined || challengerAt(save, rival.node) === null) {
           return;
         }
@@ -107,7 +109,7 @@ describe("the rival who wanders on the map", () => {
     wander(save, 5);
 
     expect(lastRivalBattle(save)).toBeNull();
-    expect(mapCharacters(save)).toEqual([]);
+    expect(findRival(save)).toBeUndefined();
   });
 
   it("waits where the story wants him rather than elsewhere", () => {
@@ -208,7 +210,7 @@ describe("a battle with the wandering rival", () => {
     expect(save.badges).toEqual(badges);
     expect(nextQuestNodes(save)).toEqual(quests);
     expect(save.money).toBe(won ? money + reward : money);
-    expect(mapCharacters(save)).toEqual([]);
+    expect(findRival(save)).toBeUndefined();
   });
 
   it("sends him away for a while, then he comes back", () => {

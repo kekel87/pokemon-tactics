@@ -80,6 +80,7 @@ export {
   type StoryPerson,
   type StorySite,
   type StoryVisit,
+  type VillainCamp,
 } from "./adventure/region-story";
 export { SinnohFlag } from "./adventure/sinnoh-story";
 export { SINNOH_TRAINERS } from "./adventure/sinnoh-trainers";

@@ -1,7 +1,7 @@
 # Plan 337 : Aventure, des personnages qui se déplacent sur la carte (essai)
 
 **Statut : essai codé, pas validé, à ne pas réunir sans l'accord de l'humain** · Branche `rivaux-mobiles` · Kanto
-seulement · Répond à DRAFT-5 (le rival), prépare DRAFT-6 (les légendaires).
+seulement · Répond à DRAFT-5 (le rival) et DRAFT-7 (la Team Rocket), prépare DRAFT-6 (les légendaires).
 
 ## Ce que tu verras à l'écran
 
@@ -12,6 +12,10 @@ seulement · Répond à DRAFT-5 (le rival), prépare DRAFT-6 (les légendaires).
   l'étape propose aussi « Défier Blue ».
 - Après un combat, gagné ou perdu, il disparaît quelques étapes, puis reparaît ailleurs.
 - Ses 8 combats de la trame ne changent pas. Les autres régions non plus.
+- La Team Rocket s'installe quelque part, visible de loin. On passe devant elle sans combat ; s'arrêter chez elle propose
+  de la déloger. Battue ou non, elle réapparaît ailleurs quand la trame avance, plus nombreuse.
+- Deux fois, elle barre la route : dans la Cave Taupiqueur et en bas de la Piste Cyclable. Un autre chemin reste ouvert.
+- Giovanni battu dans son Arène, elle disparaît.
 
 ## Règles
 
@@ -23,6 +27,23 @@ seulement · Répond à DRAFT-5 (le rival), prépare DRAFT-6 (les légendaires).
   la prochaine carte ouverte ; une région sans personnage n'écrit rien.
 - **Ce qu'il ne fait jamais** : fermer un passage, se poser sur une étape de la trame, chez un dresseur debout, un
   légendaire, un Ronflex, à côté d'un sauvage visible, dans une ville ou une grotte, ni aller où Red ne peut pas aller.
+
+## Les six états de la Team Rocket
+
+| Dès que | Où | Sbires | Barre la route |
+|---|---|---|---|
+| Badge Roche | Route 24, le Pont Pépite | 1 | non |
+| Passe Bateau | Route 5, au sud d'Azuria | 2 | non |
+| Badge Foudre | Cave Taupiqueur | 3 | oui, vers la Route 2 ; détour par le Mont Sélénite |
+| Pokéflûte | Route 18, bas de la Piste Cyclable | 4 | oui, vers Parmanie ; détour par les Routes 12 à 15 |
+| Sylphe SARL libérée | Route 7, devant Safrania | 5 | non |
+| Badge Volcan | Route 1, devant Jadielle | 5 | non |
+
+- **Données** : `KANTO_ROCKET_CAMPS` (équipes et lieux), `KANTO_STORY.villains` (moments, textes). Équipes reprises de sbires
+  de Rouge Feu que notre trame n'a pas, jamais inventées. Mont Sélénite, Repaire et Sylphe SARL restent ceux de la trame.
+- **Barrer la route** : un seul sens est fermé, celui de `holds`, donc Red repart toujours par où il est venu. Un lieu
+  visé derrière eux se rejoint par le détour ; à 3 étapes ou moins, Red va d'abord les voir (`roadblockAhead`).
+- **Sauvegarde** : rien de nouveau, un sbire battu entre dans `defeatedTrainers`.
 
 ## Choix pris par défaut
 
@@ -37,6 +58,9 @@ seulement · Répond à DRAFT-5 (le rival), prépare DRAFT-6 (les légendaires).
 | Récompense | l'argent de son dernier combat, à chaque victoire, et l'expérience | `collectVictory` |
 | Défaite | comme dans la trame : équipe soignée, rien de perdu | `applyAdventureOutcome` |
 | Après un combat | absent 12 étapes | `rest` |
+| Team Rocket : combat | jamais imposé, même là où elle barre la route | `travelEvent` |
+| Team Rocket : groupes | les sbires s'allient comme les autres dresseurs d'une étape, le reste attend | `trainerGroups` |
+| Team Rocket : récompense et défaite | comme un dresseur de route | `applyAdventureOutcome` |
 
 ## Ajouter quelqu'un
 
@@ -49,5 +73,8 @@ L'écran, la marche, le nom au survol, la sauvegarde et le compte du robot suive
 
 ## Parties d'essai
 
-- `?aventure=1&sauvegarde=rival-balade` : Red à Lavanville, Blue Route 6. Au premier pas vers l'ouest, il passe Safrania
+- `?aventure=1&sauvegarde=rival-balade` : Red à Lavanville, Blue Route 7. Au premier pas vers l'ouest, il passe Safrania
   et attend Route 8.
+- `?aventure=1&sauvegarde=team-rocket` : un sbire sur le Pont Pépite, au nord d'Azuria. Une fois le Passe Bateau reçu de
+  Léo, au bout de la Route 25, deux autres s'installent Route 5.
+- `?aventure=1&sauvegarde=team-rocket-barrage` : quatre sbires barrent la route de Parmanie, à deux étapes de Red.

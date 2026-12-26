@@ -510,7 +510,10 @@ export class AdventureDirector {
       return;
     }
     await this.host.alert();
-    const line = rivalLine(requireAdventure(), trainer, character.line);
+    const line =
+      trainer.kind === "rival"
+        ? rivalLine(requireAdventure(), trainer, character.line)
+        : narrationLine(character.line);
     const choice = await this.host.dialogue.choose(line, [story("wild.fight"), story("wild.pass")]);
     if (choice === 0) {
       await this.fightCharacter(character);
@@ -518,11 +521,12 @@ export class AdventureDirector {
   }
 
   private fightCharacter({ node, trainers, level }: MapCharacter): Promise<void> {
+    const [group = []] = trainerGroups(requireAdventure(), trainers);
     return this.fightIfAble({
       kind: "trainer",
       nodeId: node,
-      trainerIds: trainers.map(({ id }) => id),
-      wanderingLevel: level,
+      trainerIds: group.map(({ id }) => id),
+      ...(level === undefined ? {} : { wanderingLevel: level }),
     });
   }
 
@@ -602,7 +606,10 @@ export class AdventureDirector {
     const challenger = challengerAt(save, node.id);
     if (challenger !== null) {
       items.push({
-        label: trainersActionLabel("menu.challenge", challenger.trainers),
+        label: trainersActionLabel(
+          "menu.challenge",
+          trainerGroups(save, challenger.trainers)[0] ?? [],
+        ),
         run: () => void this.scene(() => this.fightCharacter(challenger)),
       });
     }

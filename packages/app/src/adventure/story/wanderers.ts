@@ -57,9 +57,14 @@ function distancesFrom(
   return distances;
 }
 
-/** La trame a-t-elle besoin de cette étape ? */
+/** Cette étape sert-elle à la trame, ou à un camp de méchants, installé ou à venir ? */
 function isWanted(save: AdventureSave, id: string): boolean {
-  return isHeldByStory(save, id) || nextQuestNodes(save).includes(id);
+  const { camps = [] } = regionOf(save).story.villains ?? {};
+  return (
+    isHeldByStory(save, id) ||
+    nextQuestNodes(save).includes(id) ||
+    camps.some(({ nodeId }) => nodeId === id)
+  );
 }
 
 /** Peut-on s'y arrêter ? Une étape de route au sec, sans personne ni rien de la trame, ni sauvage visible à côté. */

@@ -21,12 +21,16 @@ export interface CharacterMark {
   readonly name: string;
 }
 
+/** Au-delà, un groupe déborderait sur l'étape voisine : son nom dit combien ils sont. */
+const LARGEST_GROUP = 3;
+
 export function characterMark({ id, node, trainers }: MapCharacter): CharacterMark {
+  const names = [...new Set(trainers.map(trainerName))].join(", ");
   return {
     id,
     node,
-    sprites: trainers.map(trainerSpriteId),
-    name: [...new Set(trainers.map(trainerName))].join(", "),
+    sprites: trainers.slice(0, LARGEST_GROUP).map(trainerSpriteId),
+    name: trainers.length > 1 ? `${names} ×${trainers.length}` : names,
   };
 }
 

@@ -173,7 +173,7 @@ export const WORLD_MAP_CHARACTER_SPEED = 170;
 /** Temps d'apparition d'un personnage, et de son écart du rond à la route, en secondes. */
 export const WORLD_MAP_CHARACTER_FADE_SECONDS = 0.4;
 /** Écart entre deux personnages d'un même groupe, en part de la largeur de l'un. */
-export const WORLD_MAP_CHARACTER_GROUP_STEP = 0.7;
+export const WORLD_MAP_CHARACTER_GROUP_STEP = 0.55;
 /** Altitude apparente d'un oiseau : son ombre tombe là, en pixels de carte. */
 export const WORLD_MAP_BIRD_SHADOW_OFFSET = { x: 14, y: 34 } as const;
 /**
