@@ -304,14 +304,25 @@
     inset: 0;
     z-index: 18;
     display: grid;
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
+    /* La place de la boîte de dialogue : le sprite se centre au-dessus d'elle, jamais dessous. */
+    padding-block-end: calc(var(--spacing-lg) + 140px);
     pointer-events: auto;
     background: var(--color-evolution-backdrop);
     opacity: 0;
   }
 
   .adv-evolution-portrait {
+    inline-size: auto;
+    max-block-size: 100%;
     image-rendering: pixelated;
+  }
+
+  @media (height < 500px) {
+    .adv-evolution {
+      padding-block-end: calc(var(--spacing-lg) + 100px);
+    }
   }
 
   .adv-evolution[data-phase="glow"] .adv-evolution-portrait {
