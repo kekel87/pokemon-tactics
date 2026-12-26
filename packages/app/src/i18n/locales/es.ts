@@ -1348,7 +1348,7 @@ const es: Translations = {
     "¡{casterName} ha robado las mejoras de características de {targetName}!",
   "battleLog.batonPassed": "¡{casterName} le pasa el relevo a {targetName}!",
   "battleLog.battleEnded.draw": "Doble K.O. — ¡empate!",
-  "battleLog.battleEnded.winner": "¡{winnerId} gana el combate!",
+  "battleLog.battleEnded.winner": "¡El Jugador {winnerId} gana el combate!",
   "battleLog.beakBlastBurn": "¡{targetName} se ha quemado con el pico ardiente!",
   "battleLog.bellyDrumUsed": "¡{name} se ha golpeado la barriga! (-{hpLost} PS)",
   "battleLog.berryEaten": "¡{eaterName} se ha comido la {itemName}!",

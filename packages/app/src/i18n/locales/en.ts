@@ -1315,7 +1315,7 @@ const en: Translations = {
   "battleLog.statBoostsStolen": "{casterName} stole {targetName}'s boosted stats!",
   "battleLog.batonPassed": "{casterName} passed the baton to {targetName}!",
   "battleLog.battleEnded.draw": "Double KO — it's a draw!",
-  "battleLog.battleEnded.winner": "{winnerId} wins the battle!",
+  "battleLog.battleEnded.winner": "Player {winnerId} wins the battle!",
   "battleLog.beakBlastBurn": "{targetName} was burned by the blazing beak!",
   "battleLog.bellyDrumUsed": "{name} drummed on its belly! (-{hpLost} HP)",
   "battleLog.berryEaten": "{eaterName} ate the {itemName}!",
