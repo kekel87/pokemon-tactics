@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as store from "../campaign/adventure-store";
 import { buildTestSave } from "../campaign/test-saves";
 import { ALOLA_EN, ALOLA_ES, ALOLA_FR } from "./alola-text";
+import { GALAR_EN, GALAR_ES, GALAR_FR } from "./galar-text";
 import { ALL_REGIONS } from "./regions";
 import { leaderSpeech, narrationLine, obtainedLine, rivalLine, spokenLine } from "./story-lines";
 import { rivalAt } from "./storyline";
@@ -49,6 +50,12 @@ describe("story lines", () => {
   it("keeps Akala out of what Dexio says after a battle: he fights again on Poni", () => {
     for (const texts of [ALOLA_FR, ALOLA_EN, ALOLA_ES]) {
       expect(texts["alola.dexio.lost"]).not.toContain("Akala");
+    }
+  });
+
+  it("lets Hop lose without counting: the player may have lost every battle before", () => {
+    for (const texts of [GALAR_FR, GALAR_EN, GALAR_ES]) {
+      expect(texts["galar.hop.won"]).not.toMatch(/encore|again|vuelto/i);
     }
   });
 });
