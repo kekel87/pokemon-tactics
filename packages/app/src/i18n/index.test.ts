@@ -24,6 +24,8 @@ describe("i18n", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    // The other test files share this module: leave them the default language.
+    setLanguage("fr");
   });
 
   describe("t()", () => {
