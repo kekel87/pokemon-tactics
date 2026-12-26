@@ -82,15 +82,15 @@ export function swordsDanceCast(scene: DedicatedScene): EffectLayout {
 
 /** Plénitude: wide pale rings settling slowly on the Pokémon, and a hush of light. */
 export function calmMindCast({ context, origin }: DedicatedScene): EffectLayout {
-  const ground = raised(context.groundAt(origin), 0.05);
+  const ground = context.groundAt(origin);
   const center = context.worldAt(origin);
   const frameMs = 85;
   return {
     particles: [
       ...[0, 1, 2].map((ring) =>
-        picture("ring-in", raised(ground, ring * 0.3), ring * 260, {
-          scale: 1.25,
-          squash: 0.5,
+        picture("ring-in", ground, ring * 260, {
+          scale: 0.65,
+          laid: true,
           frameMs,
           tint: CALM_TINT,
         }),

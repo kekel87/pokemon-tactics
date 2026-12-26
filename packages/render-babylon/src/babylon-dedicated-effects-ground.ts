@@ -221,8 +221,8 @@ export function earthPowerCast({ context, target }: DedicatedScene): EffectLayou
     particles: [
       ...[0, 130].map((startMs) =>
         picture("ring-in", ground, startMs, {
-          scale: 1.2,
-          squash: 0.5,
+          scale: 0.65,
+          laid: true,
           frameMs: 35,
           tint: MAGMA_TINT,
         }),
@@ -423,7 +423,7 @@ export function dracoMeteorCast(scene: DedicatedScene): EffectLayout {
           frameMs: 34,
           inFront: true,
         }),
-        picture("ring", spot, landsAtMs, { scale: size * 1.5, squash: 0.5, tint: DRAGON_TINT }),
+        picture("ring", spot, landsAtMs, { scale: size * 1.5, laid: true, tint: DRAGON_TINT }),
         ...splash("projectile-rock", spot, {
           count: 5,
           reach: 0.9 * size,
