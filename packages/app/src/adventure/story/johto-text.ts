@@ -499,7 +499,7 @@ export const JOHTO_ES: JohtoTexts = {
   "johto.rival.victoryRoad":
     "¿Otra vez tú? ¿Vas a la Liga? No te molestes: ¡yo seré el mejor Entrenador del mundo!",
   "johto.rival.site": "… ¿Tú? Busco Pokémon fuertes, no débiles. ¡Aparta!",
-  "johto.rival.won": "¡Bah! Has ganado a un Pokémon que acaba de empezar. No te emociones.",
+  "johto.rival.won": "¡Bah! Has tenido suerte, nada más. No te emociones.",
   "johto.rival.lost": "¡Bah! Ya sabía yo que no valías nada.",
   "johto.lock.egg": "Tienes que llevar un huevo al Prof. Elm antes de ir más lejos.",
   "johto.lock.zephyr":
