@@ -7,6 +7,7 @@
  */
 
 export * from "./AiTeamController.js";
+export * from "./AiTeamMemory.js";
 export * from "./AnimationQueue.js";
 export * from "./aura-ring-view.js";
 export * from "./BattleSetup.js";

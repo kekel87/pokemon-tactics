@@ -51,6 +51,7 @@ import {
 } from "@pokemon-tactic/ui-dom";
 import {
   AiTeamController,
+  AiTeamMemory,
   type BattleFeedback,
   BattleOrchestrator,
   type BattleOrchestratorConfig,
@@ -1421,6 +1422,14 @@ export function runBattle(options: {
   return orchestrator;
 }
 
+/** The sides the AI plays in this battle. */
+interface ScoredAi {
+  /** Plays the active Pokemon's whole turn, `false` when it is not the AI's. */
+  playTurn: (activePokemonId: string) => BattleEvent[] | false;
+  /** To call after every accepted action: see `AiTeamController.observe`. */
+  observe: () => void;
+}
+
 /**
  * IA par score (graine déterministe) pour les places tenues par l'ordinateur (chemin placement).
  *
@@ -1440,8 +1449,8 @@ function wireScoredAi(
   aiTeams: readonly PlacementTeam[],
   allPlayerIds: readonly PlayerId[],
   aiRootSeed: number | undefined,
-  profileOverride?: AiProfile,
-): BattleOrchestrator["onTurnReady"] {
+  options: { profile?: AiProfile; memories?: ReadonlyMap<PlayerId, AiTeamMemory> } = {},
+): ScoredAi | null {
   if (aiTeams.length === 0) {
     return null;
   }
@@ -1481,16 +1490,24 @@ function wireScoredAi(
       new AiTeamController(
         battle.engine,
         playerId,
-        profileOverride ?? profileForDifficulty(resolveAiDifficulty(team.aiDifficulty)),
-        createPrng(seed ?? Date.now()),
+        options.profile ?? profileForDifficulty(resolveAiDifficulty(team.aiDifficulty)),
+        seed ?? Date.now(),
         battle.moveDefinitions,
+        options.memories?.get(playerId),
       ),
     );
   }
-  return (activePokemonId) => {
-    const pokemon = battle.state.pokemon.get(activePokemonId);
-    const ai = pokemon ? aiControllers.get(pokemon.playerId) : undefined;
-    return ai ? ai.playTurn() : false;
+  return {
+    playTurn: (activePokemonId) => {
+      const pokemon = battle.state.pokemon.get(activePokemonId);
+      const ai = pokemon ? aiControllers.get(pokemon.playerId) : undefined;
+      return ai ? ai.playTurn() : false;
+    },
+    observe: () => {
+      for (const ai of aiControllers.values()) {
+        ai.observe();
+      }
+    },
   };
 }
 
@@ -1585,6 +1602,8 @@ function runResolvedBattle(options: {
    * jouées pendant l'absence. Absent au démarrage normal, où les deux pairs sont au même index.
    */
   resuming?: boolean;
+  /** Ce que chaque IA a vu du combat repris ; absent d'un combat neuf. */
+  aiMemories?: ReadonlyMap<PlayerId, AiTeamMemory>;
   /** Présent en Aventure seulement. */
   adventureLayer?: AdventureBattleLayer | null;
 }): BattleOrchestrator {
@@ -1684,6 +1703,12 @@ function runResolvedBattle(options: {
           readOutcome: () => adventureLayer.readAdventureOutcome(battle.state, adventure),
           leave: (result) => navigate("world-map", result),
         });
+  const adventureProfile =
+    adventure === undefined ? undefined : adventureLayer?.foeAiProfile(adventure);
+  const ai = wireScoredAi(battle, aiTeams, allPlayerIds, inputs.setup.seeds?.ai, {
+    ...(adventureProfile === undefined ? {} : { profile: adventureProfile }),
+    ...(options.aiMemories === undefined ? {} : { memories: options.aiMemories }),
+  });
   const orchestrator = runBattle({
     backend,
     combat,
@@ -1716,15 +1741,8 @@ function runResolvedBattle(options: {
       ? { onBattleEvent: mountTutorialHints(stage.screenLayer, battle.state, signal) }
       : {}),
     wireTurnReady: (built) => {
-      const ai = wireScoredAi(
-        built,
-        aiTeams,
-        allPlayerIds,
-        inputs.setup.seeds?.ai,
-        adventure === undefined ? undefined : adventureLayer?.foeAiProfile(adventure),
-      );
       if (online === null) {
-        return ai;
+        return ai?.playTurn ?? null;
       }
       /*
        * Composition, et l'ordre compte : l'IA d'abord (elle tourne des DEUX côtés, décision #901,
@@ -1733,7 +1751,7 @@ function runResolvedBattle(options: {
        * localement.
        */
       return (activePokemonId) => {
-        const played = ai?.(activePokemonId);
+        const played = ai?.playTurn(activePokemonId);
         if (played !== undefined && played !== false) {
           return played;
         }
@@ -1827,7 +1845,10 @@ function runResolvedBattle(options: {
               },
         );
     },
-    onActionCommitted: persist,
+    onActionCommitted: () => {
+      ai?.observe();
+      persist();
+    },
     onBattleClosed: () => {
       store.clear();
       // Tous les chemins de sortie passent par là : partie finie, ou joueur qui s'en va.
@@ -1941,7 +1962,16 @@ function startResumedBattle(
     placements: save.placements,
     seed: save.seed,
   };
-  const { battle, logEvents } = resumeBattle(inputs, save, map);
+  const aiMemories = new Map(
+    save.placementTeams
+      .filter((team) => team.controller === PlayerController.Ai)
+      .map((team) => [team.playerId, new AiTeamMemory(team.playerId)]),
+  );
+  const { battle, logEvents } = resumeBattle(inputs, save, map, (state, actionCount) => {
+    for (const memory of aiMemories.values()) {
+      memory.observe(state, actionCount);
+    }
+  });
   return runResolvedBattle({
     backend,
     combat,
@@ -1958,6 +1988,7 @@ function startResumedBattle(
     initialLogEvents: logEvents,
     // Reprise : on repart du temps de jeu déjà accumulé avant le rechargement.
     resumedElapsedMs: save.elapsedMs,
+    aiMemories,
     // Et, en ligne, on réclame au pair resté ce qui s'est joué pendant l'absence.
     resuming: true,
   });
