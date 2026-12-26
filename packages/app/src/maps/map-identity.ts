@@ -1,4 +1,4 @@
-import { MAPS_REGISTRY } from "./maps-registry";
+import { ALL_MAPS } from "./maps-registry";
 
 /**
  * La conversion entre l'**identifiant stable** d'une carte et son URL (plan 199, étape 6).
@@ -24,7 +24,7 @@ import { MAPS_REGISTRY } from "./maps-registry";
  * `?? MAP_ID_UNKNOWN`, et l'ouverture d'un salon refuse.
  */
 export function mapIdFromUrl(mapUrl: string): string | undefined {
-  return MAPS_REGISTRY.find((entry) => mapUrl.endsWith(entry.url))?.id;
+  return ALL_MAPS.find((entry) => mapUrl.endsWith(entry.url))?.id;
 }
 
 /** Le seau de la télémétrie pour une carte hors registre. Jamais un identifiant de protocole. */
@@ -39,5 +39,5 @@ export const MAP_ID_UNKNOWN = "unknown";
  * URL construite au hasard.
  */
 export function mapUrlFromId(mapId: string): string | undefined {
-  return MAPS_REGISTRY.find((entry) => entry.id === mapId)?.url;
+  return ALL_MAPS.find((entry) => entry.id === mapId)?.url;
 }

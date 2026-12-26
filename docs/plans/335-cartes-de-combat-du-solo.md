@@ -78,7 +78,7 @@ La Tourbière coûte nettement plus de PV : elle ne sert que là où le lieu est
 
 ## Choix par défaut, à reprendre si tu veux
 
-1. **Route ordinaire = Arène Simple** : c'est la seule carte qui montre un chemin de terre et de l'herbe. En contrepartie
+1. **Route ordinaire = Arène Simple** (remplacé par la proposition « Carte de route » plus bas) : c'est la seule carte qui montre un chemin de terre et de l'herbe. En contrepartie
    c'est la plus vue, et elle est plate. Une vraie carte de route serait le premier dessin à faire (TACHE-5).
 2. **Marais réservé aux deux vrais marais** : les combats y durent plus longtemps et coûtent plus de PV. Les routes
    détrempées (212, 8 d'Unys, 14 de Kalos) gardent la forêt.
@@ -86,6 +86,42 @@ La Tourbière coûte nettement plus de PV : elle ne sert que là où le lieu est
    du Mont Nappé est dehors, sur la neige.
 4. **Mont Couronné en grotte** : ses étapes traversent la montagne ; la neige est à l'extérieur.
 5. **Route 113 de Hoenn (cendres) en plaine** : aucune carte de cendres.
+
+## Carte de route
+
+**Proposition, à regarder.** Les routes ordinaires quittent l'Arène Simple pour une carte dessinée exprès, `route` (14×14) :
+900 dresseurs des neuf régions s'y battent, 952 restent sur l'Arène Simple (villes, Arènes, lieux à découvert).
+
+- Un chemin de terre relie les deux camps, qui commencent dessus. Autour : de l'herbe, quatre carrés de hautes herbes, une
+  mare peu profonde, des arbres sur le bord du fond et un rocher aux deux coins de devant.
+- À gauche, une butte d'un niveau : on y monte par une marche d'un demi-niveau à chaque bout, on en saute vers le chemin,
+  et on ne remonte pas par là, comme les rebords des jeux.
+- La moitié sud est le miroir de la moitié nord : les deux camps ont le même terrain.
+- Elle n'est pas dans le choix de terrain du mode Combat ni dans son tirage aléatoire (`ALL_MAPS` la contient,
+  `MAPS_REGISTRY` non). Le bac à sable la propose.
+- La fin de la Route 10 de Galar, une route sans neige, la prend aussi. Les prairies gardent l'Arène Simple.
+
+Les mêmes 116 combats de dresseurs, avec deux graines (232 par carte), aucun bloqué :
+
+| Carte | Gagnés sur 232 | Par graine | Tours en moyenne | PV restants de l'équipe |
+|---|---|---|---|---|
+| Route | 170 | 82 et 88 | 30 | 44 % |
+| Arène Simple | 170 | 80 et 90 | 30 | 44 % |
+| Forêt Dense | 182 | 93 et 89 | 37 | 44 % |
+
+Robot, trois starters, graine 1, avant (Arène Simple) puis après (Route) :
+
+| Région | Parties finies | Combats | dont entraînement | Défaites |
+|---|---|---|---|---|
+| Kanto | 3 → 3 | 861 → 929 | 392 → 445 | 23 → 26 |
+| Sinnoh | 3 → 3 | 1025 → 1010 | 258 → 244 | 20 → 16 |
+| Paldea | 3 → 3 | 1015 → 1017 | 446 → 455 | 47 → 56 |
+| **Total** | **9 → 9** | **2901 → 2956** | **1096 → 1144** | **90 → 98** |
+
+Une seule graine ne permet pas de conclure région par région : à Paldea, Poussacha passe de 18 à 30 défaites et les deux
+autres starters baissent (Poussacha perd aussi plus de combats sauvages, à surveiller). Les six autres régions n'ont pas été rejouées.
+
+Pour la retirer : annuler le commit du branchement, puis celui de la carte.
 
 ## Tests
 

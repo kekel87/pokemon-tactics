@@ -921,6 +921,7 @@ export const MAP_NAMES: Record<string, string> = {
   "naval-arena": "Archipel des Pontons",
   toundra: "Toundra",
   "le-mur": "Le Mur",
+  route: "Route",
 };
 export const SCREEN_LABELS: Record<string, string> = {
   "main-menu": "Menu principal",
