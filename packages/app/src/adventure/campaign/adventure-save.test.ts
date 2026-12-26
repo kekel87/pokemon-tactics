@@ -3,6 +3,8 @@ import {
   AdventureRegionId,
   KANTO_TRAINERS,
   KalosFlag,
+  KantoFlag,
+  KantoKeyItem,
   loadData,
   MEGA_RING,
 } from "@pokemon-tactic/data";
@@ -215,6 +217,21 @@ describe("the import check", () => {
     expect(migrateSave(opened)).toEqual(opened);
     expect(migrateSave({ ...written, flags: [] }).keyItems).toEqual(["poke-flute"]);
   });
+
+  it.each(["bulbasaur", "charmander", "squirtle"])(
+    "knows the Pokémon Tower was climbed before the save said so (%s)",
+    (starter) => {
+      const defeatedTrainers = [`rival-pokemon-tower-vs-${starter}`];
+      const written = { ...saveWithStarter(), keyItems: [KantoKeyItem.PokeFlute] };
+
+      const opened = migrateSave({ ...written, defeatedTrainers });
+
+      expect(opened.flags).toEqual([KantoFlag.TowerFreed]);
+      expect(migrateSave(opened)).toEqual(opened);
+      expect(migrateSave(written).flags).toEqual([]);
+      expect(migrateSave({ ...written, defeatedTrainers, keyItems: [] }).flags).toEqual([]);
+    },
+  );
 
   it("keeps a single question when an older save holds the same one twice", () => {
     const asked = { uid: "mon-1", moveId: "seed-bomb" };

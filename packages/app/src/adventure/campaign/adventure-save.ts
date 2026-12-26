@@ -19,7 +19,9 @@ import {
   BICYCLE,
   GalarFlag,
   hasPersonality,
+  KANTO_TRAINERS,
   KalosFlag,
+  KantoFlag,
   KantoKeyItem,
   loadData,
   MEGA_RING,
@@ -360,6 +362,21 @@ export function withLateKeyItems({ flags, keyItems, badges, visited }: Adventure
   return [...keyItems, ...[...late].filter((item) => !keyItems.includes(item))];
 }
 
+/** Blue ferme la marche dans la Tour Pokémon ; un seul des trois, selon le starter. */
+const TOWER_RIVALS = KANTO_TRAINERS.filter(
+  ({ site, kind }) => site === "pokemon-tower" && kind === "rival",
+).map(({ id }) => id);
+
+/** Les moments de la trame, avec la Tour Pokémon : une partie d'avant son drapeau n'en a que Blue battu et la Pokéflûte. */
+function withLateFlags({ flags, keyItems, defeatedTrainers }: AdventureSave): string[] {
+  const isTowerFreed =
+    keyItems.includes(KantoKeyItem.PokeFlute) &&
+    TOWER_RIVALS.some((id) => defeatedTrainers.includes(id));
+  return isTowerFreed && !flags.includes(KantoFlag.TowerFreed)
+    ? [...flags, KantoFlag.TowerFreed]
+    : flags;
+}
+
 export function migrateSave(raw: unknown): AdventureSave {
   if (typeof raw !== "object" || raw === null) {
     throw new Error("save is not an object");
@@ -396,6 +413,7 @@ export function migrateSave(raw: unknown): AdventureSave {
   return {
     ...merged,
     ...unique,
+    flags: withLateFlags(merged),
     keyItems: withLateKeyItems(merged),
     team: merged.team.map(completed),
     box: merged.box.map(completed),
