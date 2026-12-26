@@ -1428,9 +1428,9 @@ export function formatBattleEvent(
     case BattleEventType.StatStagesSwapped: {
       const casterName = context.getPokemonName(event.casterId);
       const targetName = context.getPokemonName(event.targetId);
-      const statLabels = event.stats
-        .map((stat) => translate(`battleLog.stat.${stat}`))
-        .join(translate("battleLog.statStagesSwapped.statSeparator"));
+      const statLabels = new Intl.ListFormat(lang, { type: "conjunction" }).format(
+        event.stats.map((stat) => translate(`battleLog.stat.${stat}`)),
+      );
       const message = translate("battleLog.statStagesSwapped.swapped", {
         casterName,
         statLabels,

@@ -1453,7 +1453,6 @@ export interface Translations {
   "battleLog.statStagesCopied": string;
   "battleLog.statStagesInverted": string;
   "battleLog.statStagesReset": string;
-  "battleLog.statStagesSwapped.statSeparator": string;
   "battleLog.statStagesSwapped.swapped": string;
   "battleLog.status.aqua-ring.applied": string;
   "battleLog.status.aqua-ring.removed": string;
