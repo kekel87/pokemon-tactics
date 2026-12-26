@@ -352,7 +352,7 @@ const fr: Translations = {
   "teamSelect.controller.aiHard": "Difficile",
   "teamSelect.controller.aiMedium": "Moyenne",
   "teamSelect.teams.random": "🎲 Aléatoire",
-  "teamSelect.teams.pickerTitle": "Équipe de {player}",
+  "teamSelect.teams.pickerTitle": "Équipe du {player}",
   "teamSelect.teams.empty.title": "Aucune équipe sauvegardée",
   "teamSelect.teams.empty.cta": "Crée-en une avec « + Nouvelle équipe » ci-dessus",
   "teamSelect.actions.launch": "Lancer ▶",

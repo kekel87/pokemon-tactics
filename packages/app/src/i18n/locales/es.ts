@@ -351,7 +351,7 @@ const es: Translations = {
   "teamSelect.controller.aiHard": "Difícil",
   "teamSelect.controller.aiMedium": "Media",
   "teamSelect.teams.random": "🎲 Aleatorio",
-  "teamSelect.teams.pickerTitle": "Equipo de {player}",
+  "teamSelect.teams.pickerTitle": "Equipo del {player}",
   "teamSelect.teams.empty.title": "No hay equipos guardados",
   "teamSelect.teams.empty.cta": "Crea uno con «+ Nuevo equipo» arriba",
   "teamSelect.actions.launch": "Empezar ▶",
