@@ -262,10 +262,9 @@ export const BABYLON_ATTACK_DEPTH_BIAS = 0.012;
 export const BABYLON_SILHOUETTE_ALPHA = 1;
 
 /**
- * A Mega nobody has drawn yet is its species' sprite, this much bigger and with this glow around it:
- * the glow says the sprite is a stand-in. The glow also shows on any Pokémon while it Mega Evolves.
+ * A Mega nobody has drawn yet is its species' sprite with this glow around it, which says it is a
+ * stand-in. The glow also shows on any Pokémon while it Mega Evolves.
  */
-export const BABYLON_MEGA_STAND_IN_SCALE = 1.25;
 export const BABYLON_MEGA_AURA = {
   /** How far the glow reaches past the sprite, as a share of its size. */
   spread: 0.16,
