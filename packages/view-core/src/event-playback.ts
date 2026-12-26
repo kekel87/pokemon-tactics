@@ -62,13 +62,14 @@ export function hpShownAfter(
   }
 }
 
-/** The mons whose tile, facing, pose (in the air, underground), status or fall is yet to be told. */
+/** The mons whose tile, facing, pose (in the air, underground), status, fall or Mega Evolution is yet to be told. */
 export interface PendingDisplay {
   tiles: ReadonlySet<string>;
   facings: ReadonlySet<string>;
   poses: ReadonlySet<string>;
   statuses: ReadonlySet<string>;
   faints: ReadonlySet<string>;
+  megas: ReadonlySet<string>;
 }
 
 export function pendingDisplay(upcoming: readonly BattleEvent[]): PendingDisplay {
@@ -77,6 +78,7 @@ export function pendingDisplay(upcoming: readonly BattleEvent[]): PendingDisplay
   const poses = new Set<string>();
   const statuses = new Set<string>();
   const faints = new Set<string>();
+  const megas = new Set<string>();
   for (const event of upcoming) {
     switch (event.type) {
       case BattleEventType.PokemonMoved:
@@ -141,9 +143,12 @@ export function pendingDisplay(upcoming: readonly BattleEvent[]): PendingDisplay
       case BattleEventType.PokemonEliminated:
         faints.add(event.pokemonId);
         break;
+      case BattleEventType.MegaEvolved:
+        megas.add(event.pokemonId);
+        break;
       default:
         break;
     }
   }
-  return { tiles, facings, poses, statuses, faints };
+  return { tiles, facings, poses, statuses, faints, megas };
 }

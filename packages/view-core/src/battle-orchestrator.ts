@@ -3359,6 +3359,7 @@ export class BattleOrchestrator {
     if (this.disposed) {
       return;
     }
+    this.board.setMegaSign(pokemonId, true);
     this.playEffectOn(pokemonId, MoveEffectForm.MegaBurst);
     this.refreshTimeline();
     await done;
@@ -3653,6 +3654,9 @@ export class BattleOrchestrator {
       this.board.updateHp(id, hp, maxHp);
       if (!pending.statuses.has(id)) {
         this.showStatus(pokemon);
+      }
+      if (!pending.megas.has(id)) {
+        this.board.setMegaSign(id, isMegaForm(pokemon.definitionId));
       }
     }
     this.board.setActive(this.activePokemon()?.id ?? null);
