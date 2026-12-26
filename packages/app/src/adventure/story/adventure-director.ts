@@ -523,9 +523,9 @@ export class AdventureDirector {
     }
     await this.host.alert();
     const line =
-      trainer.kind === "rival"
-        ? rivalLine(requireAdventure(), trainer, character.line)
-        : narrationLine(character.line);
+      trainer.kind === "rocket"
+        ? narrationLine(character.line)
+        : rivalLine(requireAdventure(), trainer, character.line);
     const choice = await this.host.dialogue.choose(line, [story("wild.fight"), story("wild.pass")]);
     if (choice === 0) {
       await this.fightCharacter(character);

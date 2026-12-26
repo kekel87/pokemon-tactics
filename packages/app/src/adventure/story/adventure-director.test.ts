@@ -16,6 +16,7 @@ import { buildTestSave, type TestSaveName } from "../campaign/test-saves";
 import type { DialogueLine } from "../dialogue/dialogue-box";
 import { AdventureDirector, type DirectorDialogue } from "./adventure-director";
 import { AfterBattle } from "./after-battle";
+import { mapCharacters } from "./map-characters";
 import { regionOf } from "./regions";
 import { story } from "./story-text";
 import {
@@ -31,6 +32,7 @@ import {
   siteLineup,
   snorlaxAt,
 } from "./storyline";
+import { settleWanderers } from "./wanderers";
 import { travelEvent, wildSightingAt, wildSightings } from "./wild-sightings";
 
 const flush = async (): Promise<void> => {
@@ -402,6 +404,27 @@ describe("AdventureDirector, leaving a battle from its placement (plan 308)", ()
     settle(adventureOutcome(fight, { won: false }));
     expect(departureEvent(requireAdventure(), "cerulean-city", "route-24-1")).toBeNull();
   });
+
+  it.each<TestSaveName>(["rival-balade", "legendaire-errant"])(
+    "signs what the wandering rival says, champion or not (%s)",
+    async (name) => {
+      start(name);
+      settleWanderers(new WorldMapGraph(await loadKantoWorldMap()));
+      const character = mapCharacters(requireAdventure()).find(
+        (each) => each.kind !== "legend" && each.trainers[0]?.kind !== "rocket",
+      );
+      if (character === undefined) {
+        throw new Error("no rival on the map");
+      }
+      const { director, dialogue } = harness(1);
+      const asked = vi.spyOn(dialogue, "choose");
+
+      director.play({ kind: "character", character }, character.node);
+      await flush();
+
+      expect(asked.mock.calls[0]?.[0]).toMatchObject({ name: "Blue", portrait: "blue" });
+    },
+  );
 
   it("does not chain Route 22's second rival right after the first one", async () => {
     start("ligue");
