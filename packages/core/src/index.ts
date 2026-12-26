@@ -68,7 +68,11 @@ export {
   isInDistortionZone,
   postDistortion,
 } from "./battle/distortion-system";
-export { getEffectivePowerFloor, resolveDynamicPower } from "./battle/dynamic-power-system";
+export {
+  getEffectivePowerFloor,
+  resolveDynamicPower,
+  TARGET_HP_SCALED_DEFAULT_MAX,
+} from "./battle/dynamic-power-system";
 export type { EffectContext, EffectHandler, TypeChart } from "./battle/effect-handler-registry";
 export { EffectHandlerRegistry } from "./battle/effect-handler-registry";
 export { createDefaultEffectRegistry } from "./battle/effect-processor";
