@@ -49,6 +49,11 @@ export interface Particle {
   stretched: boolean;
   /** Drawn over the Pokémon sprites (a blow's mark), not among them. */
   inFront: boolean;
+  /**
+   * Drawn after everything on the board, a liquid's surface included, which covers `inFront` (a
+   * translucent mesh is drawn after the sprites of its group). Terrain still hides it.
+   */
+  onTop: boolean;
   /** Kept at its true depth: it passes behind a Pokémon as well as before it (a circling blade). */
   embedded: boolean;
   /** Pushed away from the camera: seen behind the Pokémon it stands on (an aura, wings of light). */
@@ -97,6 +102,7 @@ export function particle(
     mirrored: false,
     stretched: false,
     inFront: false,
+    onTop: false,
     embedded: false,
     behind: false,
     sprite: null,

@@ -11,7 +11,7 @@ export interface MoveEffectStrip {
   rows: number;
 }
 
-export const MOVE_EFFECT_SHEET_URL = "assets/effects/move-effects.png?v=89171612";
+export const MOVE_EFFECT_SHEET_URL = "assets/effects/move-effects.png?v=4b2cfdcf";
 export const MOVE_EFFECT_SHEET_WIDTH = 2048;
 export const MOVE_EFFECT_SHEET_HEIGHT = 3876;
 
@@ -86,9 +86,10 @@ export const MOVE_EFFECT_STRIPS = {
   "mark-kick": { x: 1997, y: 3810, frameWidth: 16, frameHeight: 16, frames: 1, rows: 1 },
   "mark-punch": { x: 1980, y: 3810, frameWidth: 16, frameHeight: 16, frames: 1, rows: 1 },
   "mark-slash": { x: 0, y: 3678, frameWidth: 32, frameHeight: 32, frames: 4, rows: 1 },
-  "mega-ribbons": { x: 1474, y: 3050, frameWidth: 64, frameHeight: 64, frames: 8, rows: 1 },
+  "mega-flash": { x: 1474, y: 3050, frameWidth: 64, frameHeight: 64, frames: 4, rows: 1 },
+  "mega-ribbons": { x: 0, y: 3115, frameWidth: 64, frameHeight: 64, frames: 8, rows: 1 },
   "mega-shard": { x: 146, y: 3860, frameWidth: 16, frameHeight: 16, frames: 6, rows: 1 },
-  "mega-shell": { x: 0, y: 3115, frameWidth: 64, frameHeight: 64, frames: 14, rows: 1 },
+  "mega-shell": { x: 513, y: 3115, frameWidth: 64, frameHeight: 64, frames: 14, rows: 1 },
   "mega-sign": { x: 0, y: 3547, frameWidth: 48, frameHeight: 48, frames: 10, rows: 1 },
   "mega-streak": { x: 1882, y: 3810, frameWidth: 24, frameHeight: 24, frames: 1, rows: 1 },
   "meteor-blast": { x: 0, y: 1526, frameWidth: 104, frameHeight: 104, frames: 7, rows: 1 },
