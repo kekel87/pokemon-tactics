@@ -119,11 +119,11 @@ export const PALDEA_FR = {
   "paldea.cassiopeia.call":
     "Ton Motismart sonne. « Ici Cassiopée. Je veux mettre fin à la Team Star. Bats ses cinq boss, chacun dans son repaire. »",
   "paldea.nemona.thirdBadge":
-    "Trois badges, déjà ? Mon équipe a grandi aussi. Tu me montres la tienne ?",
+    "Tous ces badges, déjà ? Mon équipe a grandi aussi. Tu me montres la tienne ?",
   "paldea.nemona.fifthBadge":
-    "Cinq badges ! J'en ai rêvé cette nuit. Allez, un combat, ici, tout de suite !",
+    "Encore des badges ! J'en ai rêvé cette nuit. Allez, un combat, ici, tout de suite !",
   "paldea.nemona.seventhBadge":
-    "Plus qu'un badge avant la Ligue ! Voyons si tu tiens encore devant moi.",
+    "Tu ne t'arrêtes jamais, toi ! Voyons si tu tiens encore devant moi.",
   "paldea.nemona.champions":
     "Tu as réussi ! On porte le même rang, maintenant. Enfin un combat où je n'ai pas à me retenir !",
   "paldea.site.cliff": "Dominant Roche-Falaise",
@@ -445,11 +445,11 @@ export const PALDEA_EN = {
     "Hey, you're the one with Koraidon! Five Titan Pokémon guard the Herba Mystica. Help me find them, and I'll cook for you.",
   "paldea.cassiopeia.call":
     'Your Rotom Phone rings. "This is Cassiopeia. I want to end Team Star. Defeat its five bosses, each in their own base."',
-  "paldea.nemona.thirdBadge": "Three Badges already? My team has grown too. Show me yours?",
+  "paldea.nemona.thirdBadge": "All those Badges already? My team has grown too. Show me yours?",
   "paldea.nemona.fifthBadge":
-    "Five Badges! I dreamed about it last night. Come on, a battle, right here, right now!",
+    "Even more Badges! I dreamed about it last night. Come on, a battle, right here, right now!",
   "paldea.nemona.seventhBadge":
-    "One more Badge before the League! Let's see if you can still stand up to me.",
+    "You never stop, do you? Let's see if you can still stand up to me.",
   "paldea.nemona.champions":
     "You did it! We hold the same rank now. At last, a battle where I don't have to hold back!",
   "paldea.site.cliff": "The Stony Cliff Titan",
@@ -764,11 +764,10 @@ export const PALDEA_ES = {
   "paldea.cassiopeia.call":
     "Suena tu SmartRotom. «Soy Casiopea. Quiero acabar con el Team Star. Vence a sus cinco líderes, cada cual en su base».",
   "paldea.nemona.thirdBadge":
-    "¿Ya tienes tres medallas? Mi equipo también ha crecido. ¿Me enseñas el tuyo?",
+    "¿Ya tienes todas esas medallas? Mi equipo también ha crecido. ¿Me enseñas el tuyo?",
   "paldea.nemona.fifthBadge":
-    "¡Cinco medallas! Anoche soñé con esto. ¡Venga, un combate, aquí y ahora!",
-  "paldea.nemona.seventhBadge":
-    "¡Solo te falta una medalla para la Liga! A ver si aún me aguantas el ritmo.",
+    "¡Más medallas! Anoche soñé con esto. ¡Venga, un combate, aquí y ahora!",
+  "paldea.nemona.seventhBadge": "¡Tú no paras nunca! A ver si aún me aguantas el ritmo.",
   "paldea.nemona.champions":
     "¡Lo has logrado! Ahora tenemos el mismo rango. ¡Por fin un combate en el que no tengo que contenerme!",
   "paldea.site.cliff": "La Roca en el Muro",

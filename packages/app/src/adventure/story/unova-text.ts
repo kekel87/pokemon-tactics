@@ -78,7 +78,7 @@ export const UNOVA_FR = {
     "{name}, tu tombes bien : l'École des Dresseurs d'Ogoesse explique l'effet des objets en combat. Je veux vérifier avec toi.",
   "unova.gift.monkey.place": "Parler à la fille des Vestiges",
   "unova.gift.monkey.text":
-    "« Tu vas défier l'Arène d'Ogoesse ? Son champion choisit le type qui bat ton premier Pokémon. Prends celui-ci avec toi, il t'aidera ! »",
+    "« À l'Arène d'Ogoesse, le champion choisit le type qui bat ton premier Pokémon. Prends celui-ci avec toi, il t'aidera ! »",
   "leader.cilan.intro":
     "Bienvenue à l'Arène d'Ogoesse ! Je suis Rachid, j'aime les Pokémon Plante. Nous sommes trois frères, et comme tu as choisi le type Eau… c'est moi que tu affrontes.",
   "leader.chili.intro":
@@ -378,7 +378,7 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "{name}, good timing: the Trainers' School in Striaton City teaches how items work in battle. I want to test it on you.",
   "unova.gift.monkey.place": "Talk to the girl in the Dreamyard",
   "unova.gift.monkey.text":
-    '"Are you taking on the Striaton Gym? Its Leader picks the type that beats your first Pokémon. Take this one along, it will help!"',
+    '"At the Striaton Gym, the Leader picks the type that beats your first Pokémon. Take this one along, it will help!"',
   "leader.cilan.intro":
     "Welcome to the Striaton Gym! I'm Cilan, and I like Grass-type Pokémon. We are three brothers, and since you chose the Water type… you'll be facing me.",
   "leader.chili.intro":
@@ -670,7 +670,7 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
     "{name}, qué oportuno: la Escuela de Entrenadores de Ciudad Gres enseña el efecto de los objetos en combate. Quiero probarlo contigo.",
   "unova.gift.monkey.place": "Hablar con la chica del solar",
   "unova.gift.monkey.text":
-    "«¿Vas a desafiar el Gimnasio de Ciudad Gres? Su Líder elige el tipo que vence a tu primer Pokémon. Llévate este, ¡te ayudará!»",
+    "«En el Gimnasio de Ciudad Gres, el Líder elige el tipo que vence a tu primer Pokémon. Llévate este, ¡te ayudará!»",
   "leader.cilan.intro":
     "¡Te damos la bienvenida al Gimnasio de Ciudad Gres! Soy Millo y me gustan los Pokémon de tipo Planta. Somos tres hermanos y, como elegiste el tipo Agua…, te enfrentas a mí.",
   "leader.chili.intro":
