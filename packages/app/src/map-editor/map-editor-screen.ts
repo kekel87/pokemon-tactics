@@ -13,7 +13,9 @@ import { type CameraControl, createCameraControlHint, type Modal } from "@pokemo
 import {
   type Cell,
   cellAtLevel,
+  MAP_SIDES,
   type MapPick,
+  type MapSide,
   pickOnMap,
 } from "@pokemon-tactic/view-core";
 import { LOAD_FAILURE_KEYS } from "../app/load-failure";
@@ -60,6 +62,7 @@ import {
   openConfirmModal,
   openNewMapModal,
   openOpenMapModal,
+  openResizeModal,
 } from "./map-dialogs";
 import { createMapHistory, type MapHistory } from "./map-history";
 import {
@@ -270,6 +273,38 @@ export function createMapEditorScreen(
       confirmLabel: t("mapEditor.confirm.discardYes"),
       onConfirm: goOn,
     });
+  }
+
+  /** The sides of the grid where the camera shows them: top left, top right, bottom left, bottom right. */
+  function sidesOnScreen(): [MapSide, MapSide, MapSide, MapSide] | null {
+    if (stage === null) {
+      return null;
+    }
+    const { width, height } = map;
+    const middles: Record<MapSide, { x: number; y: number }> = {
+      north: stage.clientPointOf(width / 2, 0, 0),
+      east: stage.clientPointOf(width, height / 2, 0),
+      south: stage.clientPointOf(width / 2, height, 0),
+      west: stage.clientPointOf(0, height / 2, 0),
+    };
+    const across = (side: MapSide, other: MapSide): number => middles[side].x - middles[other].x;
+    const [a, b, c, d] = [...MAP_SIDES].sort((side, other) => middles[side].y - middles[other].y);
+    if (a === undefined || b === undefined || c === undefined || d === undefined) {
+      return null;
+    }
+    const [topLeft, topRight] = across(a, b) < 0 ? [a, b] : [b, a];
+    const [bottomLeft, bottomRight] = across(c, d) < 0 ? [c, d] : [d, c];
+    return [topLeft, topRight, bottomLeft, bottomRight];
+  }
+
+  function resize(): void {
+    const sides = sidesOnScreen();
+    if (sides !== null) {
+      modal = openResizeModal(map, sides, (next) => {
+        state.history.push(next);
+        settle();
+      });
+    }
   }
 
   function save(): void {
@@ -723,6 +758,7 @@ export function createMapEditorScreen(
       screenHeaderSpacer(),
       undoButton,
       redoButton,
+      headerButton(t("mapEditor.resize"), "map-resize", resize),
       headerButton(t("mapEditor.new"), "map-new", () =>
         leavingMap(() => {
           modal = openNewMapModal(openMap);

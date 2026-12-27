@@ -9,6 +9,14 @@ import {
   parseCustomMap,
 } from "@pokemon-tactic/data";
 import { Modal, type ModalOptions } from "@pokemon-tactic/ui-dom";
+import {
+  isMapSizeAllowed,
+  lostToResize,
+  type MapSide,
+  type MapSizeChange,
+  resizedSize,
+  resizeMap,
+} from "@pokemon-tactic/view-core";
 import { downloadTextFile } from "../app/download-file";
 import { getLanguage, t } from "../i18n";
 import { loadTiledMap } from "../maps/load-tiled-map";
@@ -104,6 +112,16 @@ function sizeField(label: string, testId: string): { row: HTMLElement; read: () 
   };
 }
 
+/** The blocks a ground can be made of. */
+function groundOptions(): HTMLOptionElement[] {
+  return BLOCK_CATALOG.filter((block) => block.isPlaceable && block.height === 1).map((block) => {
+    const option = el("option");
+    option.value = block.id;
+    option.textContent = block.name[getLanguage()];
+    return option;
+  });
+}
+
 export function openNewMapModal(onCreate: (map: CustomMap) => void): Modal {
   const modal = editorModal({
     title: t("mapEditor.newMap.title"),
@@ -113,14 +131,7 @@ export function openNewMapModal(onCreate: (map: CustomMap) => void): Modal {
   const depth = sizeField(t("mapEditor.newMap.depth"), "map-new-depth");
   const ground = el("label", "me-field");
   const select = el("select", "me-input", "map-new-ground");
-  for (const block of BLOCK_CATALOG) {
-    if (block.isPlaceable && block.height === 1) {
-      const option = el("option");
-      option.value = block.id;
-      option.textContent = block.name[getLanguage()];
-      select.append(option);
-    }
-  }
+  select.append(...groundOptions());
   select.value = DEFAULT_GROUND;
   ground.append(t("mapEditor.newMap.ground"), select);
 
@@ -132,6 +143,105 @@ export function openNewMapModal(onCreate: (map: CustomMap) => void): Modal {
   create.dataset.variant = "primary";
   actions.append(create);
   modal.getBody().append(width.row, depth.row, ground, actions);
+  return modal;
+}
+
+const SCREEN_CORNERS = ["topLeft", "topRight", "bottomLeft", "bottomRight"] as const;
+
+/** `sides`: top left, top right, bottom left, bottom right, as the camera shows the map. */
+export function openResizeModal(
+  map: CustomMap,
+  sides: readonly [MapSide, MapSide, MapSide, MapSide],
+  onResize: (map: CustomMap) => void,
+): Modal {
+  const modal = editorModal({
+    title: t("mapEditor.resize.title"),
+    closeAriaLabel: t("teamBuilder.aria.close"),
+  });
+  let change: MapSizeChange = { north: 0, east: 0, south: 0, west: 0 };
+
+  const size = el("p", "me-resize-size", "map-resize-size");
+  size.setAttribute("aria-live", "polite");
+  const loss = el("p", "me-dialog-error", "map-resize-loss");
+  loss.setAttribute("role", "status");
+  const apply = button(t("mapEditor.resize.apply"), "map-resize-apply", () => {
+    const next = resizeMap(map, change, ground.value === "" ? null : ground.value);
+    if (next !== null) {
+      modal.close();
+      onResize(next);
+    }
+  });
+  const ground = el("select", "me-input", "map-resize-ground");
+  const likeEdge = el("option");
+  likeEdge.value = "";
+  likeEdge.textContent = t("mapEditor.resize.likeEdge");
+  ground.append(likeEdge, ...groundOptions());
+
+  const refreshers: (() => void)[] = [];
+  const refresh = (): void => {
+    for (const update of refreshers) {
+      update();
+    }
+    const next = resizedSize(map, change);
+    size.textContent = t("mapEditor.resize.size", { width: next.width, depth: next.height });
+    const lost = lostToResize(map, change);
+    loss.hidden = lost.cells === 0;
+    loss.textContent = loss.hidden ? "" : t("mapEditor.resize.loss", { ...lost });
+    apply.dataset.variant = loss.hidden ? "primary" : "danger";
+    apply.disabled = Object.values(change).every((rows) => rows === 0);
+  };
+
+  const steppers = el("div", "me-resize-sides");
+  sides.forEach((side, index) => {
+    const corner = SCREEN_CORNERS[index];
+    if (corner === undefined) {
+      return;
+    }
+    const name = t(`mapEditor.resize.${corner}`);
+    const label = el("span", "me-resize-side-name");
+    label.textContent = name;
+    const count = el("output", "me-resize-count", `map-resize-count-${side}`);
+    const step = (by: 1 | -1): HTMLButtonElement => {
+      const stepped = (): MapSizeChange => ({ ...change, [side]: change[side] + by });
+      const node = button(
+        by > 0 ? "+" : "−",
+        `map-resize-${by > 0 ? "add" : "cut"}-${side}`,
+        () => {
+          if (isMapSizeAllowed(resizedSize(map, stepped()))) {
+            change = stepped();
+            refresh();
+          }
+        },
+      );
+      node.setAttribute(
+        "aria-label",
+        t(by > 0 ? "mapEditor.resize.add" : "mapEditor.resize.cut", { side: name }),
+      );
+      // Not `disabled`: at the limit, the button pressed would lose the focus to nothing.
+      refreshers.push(() => {
+        node.setAttribute("aria-disabled", String(!isMapSizeAllowed(resizedSize(map, stepped()))));
+      });
+      return node;
+    };
+    const row = el("div", "me-resize-stepper");
+    row.append(step(-1), count, step(1));
+    refreshers.push(() => {
+      const rows = change[side];
+      count.textContent = rows > 0 ? `+${rows}` : String(rows).replace("-", "−");
+    });
+    const box = el("div", "me-resize-side");
+    box.append(label, row);
+    steppers.append(box);
+  });
+
+  const hint = el("p", "me-dialog-text");
+  hint.textContent = t("mapEditor.resize.hint");
+  const field = el("label", "me-field");
+  field.append(t("mapEditor.resize.ground"), ground);
+  const actions = el("div", "me-dialog-actions");
+  actions.append(apply);
+  modal.getBody().append(hint, steppers, size, field, loss, actions);
+  refresh();
   return modal;
 }
 
