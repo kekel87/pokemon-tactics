@@ -1,0 +1,61 @@
+import { halfTurn, kit, type MapSheet, rectangle } from "../../map-kit.js";
+
+export const sheet: MapSheet = {
+  id: "grotte-miroitante",
+  name: "Grotte Miroitante",
+  region: "Kalos",
+  place: "La grotte de cristal entre Yantreizh et la Route 11.",
+  intent:
+    "Une caverne en gradins où les cristaux poussent par grappes. Celui qui tient le plateau du milieu voit tout, mais on y monte de deux côtés.",
+  cast: [
+    ["carbink", 7, 5, 1, "south"],
+    ["sableye", 3, 2, 1, "south"],
+    ["mawile", 5, 8, 0, "north"],
+    ["solrock", 8, 7, 0, "north"],
+    ["wobbuffet", 7, 10, 0, "north"],
+    ["roggenrola", 9, 2, 1, "south"],
+  ],
+  draw: () => ({
+    heights: halfTurn([
+      "66544322222222",
+      "55443322222222",
+      "44333222222222",
+      "33322222222233",
+      "22222223322334",
+      "22222233332344",
+      "22222344443233",
+    ]),
+    grounds: halfTurn([
+      "rrrrrrrrrrrrrr",
+      "rrrrrrrrrrrrrr",
+      "rrrrrrrrrwwrrr",
+      "rrrrrrrrrwwwrr",
+      "rrwwwwrrrrrrrr",
+      "rrrwwwrrrrrrrr",
+      "rrrrrrrrrrrrrr",
+    ]),
+    objects: [
+      "OX...........O",
+      "O............S",
+      "..T..........X",
+      "X.......S.....",
+      "...........X.O",
+      "S.X.......X..O",
+      ".......X......",
+      "......S.......",
+      "O..X.......X.S",
+      "O.X...........",
+      ".....S.......X",
+      "X..........T..",
+      "S............O",
+      "O...........XO",
+    ],
+    legend: {
+      O: { prop: kit("orgues") },
+      X: { prop: kit("cristaux") },
+      S: { prop: kit("stalagmites") },
+      T: { prop: kit("rochers-tas") },
+    },
+    spawns: { 2: [rectangle(2, 12, 6, 2), rectangle(6, 0, 6, 2)] },
+  }),
+};

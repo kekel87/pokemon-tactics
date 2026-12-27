@@ -1,0 +1,62 @@
+import { halfTurn, kit, type MapSheet, rectangle } from "../../map-kit.js";
+
+export const sheet: MapSheet = {
+  id: "lac-savoir",
+  name: "Lac Savoir",
+  region: "Sinnoh",
+  place: "Le lac gelé au nord de Frimapic, là où dort Créhelf.",
+  intent:
+    "Une cuvette de neige autour d'un lac pris par la glace, crevé au milieu. Les berges sont hautes et lentes, la glace est courte et à découvert. Quelqu'un a planté sa tente.",
+  cast: [
+    ["uxie", 6, 4, 1, "south"],
+    ["snover", 2, 2, 1, "south"],
+    ["glaceon", 9, 5, 1, "south"],
+    ["mamoswine", 5, 10, 0, "north"],
+    ["piplup", 8, 8, 0, "north"],
+    ["sneasel", 8, 11, 0, "north"],
+  ],
+  draw: () => ({
+    heights: halfTurn([
+      "55443333334455",
+      "54433222223345",
+      "44322222222334",
+      "43222222222233",
+      "33222222222222",
+      "32222222222222",
+      "32222222222223",
+    ]),
+    grounds: halfTurn([
+      "ssssssssssssss",
+      "ssssssssssssss",
+      "ssssssssssssss",
+      "sssssiiiisssss",
+      "ssssiiiiiissss",
+      "sssiiiwwiiisss",
+      "sssiiwwwiiisss",
+    ]),
+    objects: [
+      "NN........N.NN",
+      "N...........VN",
+      "N.............",
+      ".............N",
+      "...G..........",
+      "N.........G..D",
+      "........G.....",
+      ".....G........",
+      "D..G.......E..",
+      "..........G...",
+      "N.............",
+      ".............N",
+      "NV...........N",
+      "NN.N........NN",
+    ],
+    legend: {
+      N: { prop: kit("sapin-neige") },
+      V: { prop: kit("sapin") },
+      G: { prop: kit("glace") },
+      D: { prop: kit("arbre-mort") },
+      E: { prop: kit("tente") },
+    },
+    spawns: { 2: [rectangle(3, 11, 6, 2), rectangle(5, 1, 6, 2)] },
+  }),
+};
