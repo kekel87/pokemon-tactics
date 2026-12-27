@@ -107,7 +107,7 @@ famille ne change rien au combat.
 `VoxelModel.toGlb` ne garde que les faces visibles de la caméra du jeu, et le jeu ne dessine que celles du côté d'où on
 regarde. Rien à faire dans un fichier de carte ; ce qui reste à la main du dessinateur :
 
-- **Repère** : moins de 700 000 triangles par image, caméra au repos (Forêt Dense : environ 530 000, la plus lourde).
+- **Repère** : moins de 700 000 triangles par image, caméra au repos (Forêt Dense : environ 510 000, la plus lourde).
 - **Une surface lisse et d'une seule couleur ne coûte presque rien** ; un feuillage grenu, une couleur tirée au sort par
   voxel empêchent les faces de se regrouper. Vieil arbre : 10 500 triangles à l'écran ; arbre rond : 2 500 ; touffe
   d'herbe : 1 100.
