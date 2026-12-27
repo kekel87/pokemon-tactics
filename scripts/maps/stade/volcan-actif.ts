@@ -145,20 +145,20 @@ function groundAt(x: number, y: number): string {
     return " ";
   }
   if (radius < 1) {
-    return "v";
+    return "N";
   }
   if (radius < LAKE) {
     return "L";
   }
   if (radius < SHORE || isBridge(x)) {
-    return "v";
+    return "N";
   }
   if (besideStream(y) < 1) {
     return "L";
   }
   const isBank = besideStream(y) < 2;
   const isPath = Math.abs(x - CENTRE) < 1;
-  return isBank || (!isPath && radius > 5.8 && radius < 9.2 && patch(x, y) < 0.42) ? "m" : "v";
+  return isBank || (!isPath && radius > 5.8 && radius < 9.2 && patch(x, y) < 0.42) ? "m" : "N";
 }
 
 const heightAt = (x: number, y: number): number =>
@@ -177,7 +177,7 @@ function crest(x: number, y: number, distance: number): Ground | null {
   }
   const halves = distance < 3 ? 6 + Math.round(distance * 0.7) : Math.round(12 - distance * 1.4);
   const isBurning = besideStream(y) < 2 || grain(x >> 1, y >> 1, 9) < 0.62;
-  const ground = { block: isBurning ? "magma" : "paving", halves };
+  const ground = { block: isBurning ? "magma" : "volcanic-rock", halves };
   if (distance >= 1.8 && besideStream(y) > 2 && isScattered(x, y, 2, 6)) {
     return { ...ground, object: { prop: CRAGS[Math.floor(grain(x, y, 2) * 3)] ?? CRAGS[0] } };
   }
