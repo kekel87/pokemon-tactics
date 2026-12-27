@@ -27,6 +27,7 @@ export type VisualTerrainGroup =
   | "packed_dirt"
   | "wet_sand"
   | "cave_rock"
+  | "brown_rock"
   | "volcanic_rock"
   | "packed_snow"
   | "mud";

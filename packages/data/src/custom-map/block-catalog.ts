@@ -172,6 +172,13 @@ const SOLID_MATERIALS: readonly Material[] = [
     half: { fr: "Demi-pierre de grotte", en: "Half cave stone", es: "Media piedra de cueva" },
   },
   {
+    id: "brown-rock",
+    texture: "brown_rock",
+    terrain: TerrainType.Normal,
+    full: { fr: "Roche brune", en: "Brown rock", es: "Roca marrón" },
+    half: { fr: "Demi-roche brune", en: "Half brown rock", es: "Media roca marrón" },
+  },
+  {
     id: "volcanic-rock",
     texture: "volcanic_rock",
     terrain: TerrainType.Normal,
