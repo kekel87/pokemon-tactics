@@ -1729,6 +1729,13 @@ function runResolvedBattle(options: {
           readOutcome: () => adventureLayer.readAdventureOutcome(battle.state, adventure),
           leave: (result) => navigate("world-map", result),
         });
+  if (adventure !== undefined && adventureLayer !== null) {
+    // La langue a pu changer dès le placement. Inscrit avant le plateau et le journal, qui relisent ces noms.
+    const renameTrainers = (): void => adventureLayer.renameFoeTrainers(battle.state, adventure);
+    renameTrainers();
+    const stopRenaming = onLanguageChange(renameTrainers);
+    signal.addEventListener("abort", stopRenaming, { once: true });
+  }
   const adventureProfile =
     adventure === undefined ? undefined : adventureLayer?.foeAiProfile(adventure);
   const ai = wireScoredAi(battle, aiTeams, allPlayerIds, inputs.setup.seeds?.ai, {
