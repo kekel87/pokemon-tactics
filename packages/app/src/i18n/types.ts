@@ -1431,6 +1431,7 @@ export interface Translations {
   "battleLog.bide.unleashed": string;
   "battleLog.moveStarted.used": string;
   "battleLog.multiHitComplete": string;
+  "battleLog.multiHitCompleteOne": string;
   "battleLog.oneHitKo": string;
   "battleLog.painSplitApplied": string;
   "battleLog.perishAuraPosted": string;

@@ -1470,6 +1470,7 @@ const en: Translations = {
   "battleLog.bide.unleashed": "{name} unleashed its energy!",
   "battleLog.moveStarted.used": "{name} used {moveName}!",
   "battleLog.multiHitComplete": "Hit {totalHits} times!",
+  "battleLog.multiHitCompleteOne": "Hit 1 time!",
   "battleLog.oneHitKo": "It's a one-hit KO!",
   "battleLog.painSplitApplied": "{caster} and {target} split their HP ({pooledHp} each).",
   "battleLog.perishAuraPosted":

@@ -1489,6 +1489,7 @@ const fr: Translations = {
   "battleLog.bide.unleashed": "{name} rend les coups !",
   "battleLog.moveStarted.used": "{name} utilise {moveName} !",
   "battleLog.multiHitComplete": "Touché {totalHits} fois !",
+  "battleLog.multiHitCompleteOne": "Touché 1 fois !",
   "battleLog.oneHitKo": "C'est un K.O. direct !",
   "battleLog.painSplitApplied": "{caster} et {target} se partagent leurs PV ({pooledHp} chacun).",
   "battleLog.perishAuraPosted":
