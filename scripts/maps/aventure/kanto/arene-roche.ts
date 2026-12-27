@@ -6,6 +6,8 @@ import { plainWall, roomWalls, type WallLook } from "../../room-kit.js";
 
 const [WIDTH, HEIGHT] = [14, 16];
 const STONE: Ramp = ["#6f625c", "#948479", "#b8a797"];
+/** The rocks of the floor, warmer than the walls. */
+const BROWN_STONE: Ramp = ["#75543f", "#a27a5a", "#c9a27c"];
 const STRATA: readonly VoxelColor[] = ["#7a6e68", "#857972", "#91847b", "#9d9086", "#aa9d91"];
 const BONE: Ramp = ["#c9b48f", "#e8d9b5", "#f6ecd2"];
 const EARTH = "#6b5348";
@@ -203,9 +205,30 @@ function championWall(): VoxelModel {
   return model;
 }
 
-const rock = (seed: number, half: number, high: number) => (): VoxelModel => {
+type Block = readonly [x: number, y: number, half: number, high: number, seed: number];
+
+const TALL_ROCKS: readonly Block[] = [
+  [-2, 2, 8, 24, 4],
+  [6, -3, 5.5, 14, 11],
+  [-6, -6, 5, 8, 7],
+];
+const LOW_ROCKS: readonly Block[] = [
+  [-3, 1, 7.5, 12, 9],
+  [6, 3, 5, 7, 3],
+  [3, -7, 4, 5, 14],
+];
+
+/** Blocks leaning on one another, a little gravel at their feet. */
+const rocks = (blocks: readonly Block[]) => (): VoxelModel => {
   const model = new VoxelModel();
-  boulder(model, [0, 0], [half, half - 1, high], STONE, { seed, sides: 7, slope: 0.35, top: 0.15 });
+  for (const [x, y, half, high, seed] of blocks) {
+    boulder(model, [x, y], [half, half * 0.85, high], BROWN_STONE, { seed, sides: 6, slope: 0.3 });
+  }
+  for (let pebble = 0; pebble < 7; pebble++) {
+    const angle = pebble * 0.9 + grain(pebble, 1, 3) * 0.6;
+    const [x, y] = [Math.cos(angle) * 9.5, Math.sin(angle) * 9];
+    blob(model, [x, y, 0.5], [1.8, 1.5, 1.4], BROWN_STONE[pebble % 3 === 0 ? 2 : 1]);
+  }
   return model;
 };
 
@@ -235,16 +258,16 @@ export const sheet: MapSheet = {
     ["kabutops", 12, 9, 1, "west"],
   ],
   draw: () => ({
-    // R: the ledges and the ridge. P: the hollow.
+    // v: the ledges and the ridge. P: the hollow.
     grounds: halfTurn([
       "PPPPPPPPPPPPPP",
       "PPPPPPPPPPPPPP",
-      "RRPPPPPPPPPPRR",
-      "RRRPPPPPPPPRRR",
-      "RRRPPPPPPPPPRR",
-      "RRRRPPPPPPPRRR",
-      "RRRPPPRRPPPRRR",
-      "RRPPPRRRRPPPRR",
+      "vvPPPPPPPPPPvv",
+      "vvvPPPPPPPPvvv",
+      "vvvPPPPPPPPPvv",
+      "vvvvPPPPPPPvvv",
+      "vvvPPPvvPPPvvv",
+      "vvPPPvvvvPPPvv",
     ]),
     heights: halfTurn([
       "22222222222222",
@@ -267,8 +290,8 @@ export const sheet: MapSheet = {
       "..............",
     ]),
     legend: {
-      b: { prop: own("rocher", "Rocher", 1, rock(4, 11, 24)) },
-      s: { prop: own("pierre", "Pierre basse", 0.5, rock(9, 10, 12)) },
+      b: { prop: own("rocher", "Rocher", 1, rocks(TALL_ROCKS)) },
+      s: { prop: own("pierre", "Pierre basse", 0.5, rocks(LOW_ROCKS)) },
     },
     walls: roomWalls("arene-roche", 4, {
       "x-min": ["fossiles-ouest", "Mur aux fossiles, ouest", () => sideWall(spiral, trilobite)],
