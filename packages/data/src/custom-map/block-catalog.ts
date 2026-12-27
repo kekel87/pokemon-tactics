@@ -107,6 +107,84 @@ const SOLID_MATERIALS: readonly Material[] = [
     full: { fr: "Magma", en: "Magma", es: "Magma" },
     half: { fr: "Demi-magma", en: "Half magma", es: "Medio magma" },
   },
+  // Other looks of the grounds above, for the same rules of play.
+  {
+    id: "weathered-wood",
+    texture: "weathered_wood",
+    terrain: TerrainType.Normal,
+    full: { fr: "Vieux bois", en: "Old wood", es: "Madera vieja" },
+    half: { fr: "Demi-vieux bois", en: "Half old wood", es: "Media madera vieja" },
+  },
+  {
+    id: "dark-wood",
+    texture: "dark_wood",
+    terrain: TerrainType.Normal,
+    full: { fr: "Bois sombre", en: "Dark wood", es: "Madera oscura" },
+    half: { fr: "Demi-bois sombre", en: "Half dark wood", es: "Media madera oscura" },
+  },
+  {
+    id: "slab",
+    texture: "slab",
+    terrain: TerrainType.Normal,
+    full: { fr: "Dalle", en: "Slab", es: "Losa" },
+    half: { fr: "Demi-dalle", en: "Half slab", es: "Media losa" },
+  },
+  {
+    id: "concrete",
+    texture: "concrete",
+    terrain: TerrainType.Normal,
+    full: { fr: "Béton", en: "Concrete", es: "Hormigón" },
+    half: { fr: "Demi-béton", en: "Half concrete", es: "Medio hormigón" },
+  },
+  {
+    id: "tiling",
+    texture: "tiling",
+    terrain: TerrainType.Normal,
+    full: { fr: "Carrelage", en: "Tiles", es: "Baldosas" },
+    half: { fr: "Demi-carrelage", en: "Half tiles", es: "Medias baldosas" },
+  },
+  {
+    id: "dry-grass",
+    texture: "dry_grass",
+    terrain: TerrainType.Normal,
+    full: { fr: "Herbe sèche", en: "Dry grass", es: "Hierba seca" },
+    half: { fr: "Demi-herbe sèche", en: "Half dry grass", es: "Media hierba seca" },
+  },
+  {
+    id: "packed-dirt",
+    texture: "packed_dirt",
+    terrain: TerrainType.Normal,
+    full: { fr: "Terre battue", en: "Packed dirt", es: "Tierra batida" },
+    half: { fr: "Demi-terre battue", en: "Half packed dirt", es: "Media tierra batida" },
+  },
+  {
+    id: "wet-sand",
+    texture: "wet_sand",
+    terrain: TerrainType.Sand,
+    full: { fr: "Sable mouillé", en: "Wet sand", es: "Arena mojada" },
+    half: { fr: "Demi-sable mouillé", en: "Half wet sand", es: "Media arena mojada" },
+  },
+  {
+    id: "cave-rock",
+    texture: "cave_rock",
+    terrain: TerrainType.Normal,
+    full: { fr: "Pierre de grotte", en: "Cave stone", es: "Piedra de cueva" },
+    half: { fr: "Demi-pierre de grotte", en: "Half cave stone", es: "Media piedra de cueva" },
+  },
+  {
+    id: "volcanic-rock",
+    texture: "volcanic_rock",
+    terrain: TerrainType.Normal,
+    full: { fr: "Roche volcanique", en: "Volcanic rock", es: "Roca volcánica" },
+    half: { fr: "Demi-roche volcanique", en: "Half volcanic rock", es: "Media roca volcánica" },
+  },
+  {
+    id: "packed-snow",
+    texture: "packed_snow",
+    terrain: TerrainType.Snow,
+    full: { fr: "Neige tassée", en: "Packed snow", es: "Nieve compacta" },
+    half: { fr: "Demi-neige tassée", en: "Half packed snow", es: "Media nieve compacta" },
+  },
 ];
 
 /** Full cubes only: half blocks of liquid were removed from the game for good (decision #711). */
@@ -134,6 +212,12 @@ const LIQUID_MATERIALS: readonly Omit<Material, "half">[] = [
     texture: "lava",
     terrain: TerrainType.Lava,
     full: { fr: "Lave", en: "Lava", es: "Lava" },
+  },
+  {
+    id: "mud",
+    texture: "mud",
+    terrain: TerrainType.Swamp,
+    full: { fr: "Vase", en: "Mud", es: "Fango" },
   },
 ];
 

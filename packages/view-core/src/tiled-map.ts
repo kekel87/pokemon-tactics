@@ -47,6 +47,7 @@ const LIQUID_GROUPS: ReadonlySet<VisualTerrainGroup> = new Set([
   "water",
   "deep_water",
   "swamp",
+  "mud",
   "lava",
 ]);
 
