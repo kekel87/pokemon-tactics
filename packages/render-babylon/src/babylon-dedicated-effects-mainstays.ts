@@ -610,7 +610,7 @@ export function curseCast({ context, origin }: DedicatedScene): EffectLayout {
   };
 }
 
-/** Changement de Vitesse: two cogs come together behind the Pokémon, mesh, and race. */
+/** Chgt Vitesse: two cogs come together behind the Pokémon, mesh, and race. */
 export function shiftGearCast({ context, origin }: DedicatedScene): EffectLayout {
   const center = context.worldAt(origin);
   const joinMs = 130;
