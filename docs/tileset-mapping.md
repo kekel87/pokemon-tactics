@@ -150,11 +150,11 @@ horizontal de Tiled (bit 31 du GID), décodé par `decodeTiledGid` dans
 
 ## Rôles par groupe liquide (1 ligne active)
 
-1. **Tile pleine** (`full`) — height=1.0 (bloc plein — rendu 6-tranches à pleine hauteur). Invariant renforcé côté renderer (`terrain-extruder.ts`) : `bodyHeight` d'un groupe liquide est clampé à ≥ 1 quoi qu'il arrive.
+1. **Tile pleine** (`full`) — height=1.0 (bloc plein — rendu 6-tranches à pleine hauteur). Invariant renforcé au chargement (`packages/view-core/src/tiled-map.ts`, `piles`) : la hauteur d'un groupe liquide est clampée à ≥ 1 quoi qu'il arrive.
 
 Le `full` reste un bloc plein (`1.0`) : c'est la submersion (mon enfoncé à 3/6) qui donne le « demi-bloc » côté gameplay, pas la hauteur de la tuile (décision #697). Pas de pente ni de cascade sur les liquides (décision plan 050, toujours valable).
 
-**Ex-demi-tile liquide (`half-a`, height=0.5, ajoutée 2026-04-23) — purgée 2026-07-23** (plan 169) : un rendu volume liquide n'a pas de sens en demi-hauteur (le renderer clampe désormais le corps liquide à `≥ 1` de toute façon). Retirée de `tileset.tsj` et de `LIQUID_GROUP_BY_LOCAL_ID` ; les 3 maps de jeu qui l'utilisaient sont passées en `full`. Décision #711.
+**Ex-demi-tile liquide (`half-a`, height=0.5, ajoutée 2026-04-23) — purgée 2026-07-23** (plan 169) : un rendu volume liquide n'a pas de sens en demi-hauteur (le chargement clampe désormais le corps liquide à `≥ 1` de toute façon). Retirée de `tileset.tsj` et de `LIQUID_GROUP_BY_LOCAL_ID` ; les 3 maps de jeu qui l'utilisaient sont passées en `full`. Décision #711.
 
 ## Génération
 

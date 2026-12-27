@@ -1200,22 +1200,22 @@ Source canonique : `packages/renderer/src/babylon/babylon-constants.ts`.
 
 Source canonique : `packages/render-babylon/src/terrain-extruder.ts`, `babylon-constants.ts`, `shaders/water-foam-material.ts`, `directional-billboard.ts`, `combat-scene.ts` ; ratios `LIQUID_SURFACE_RATIO`/`LIQUID_DEPTH_RATIO` dans `packages/view-core/src/constants.ts` (ré-exportés `BABYLON_LIQUID_SURFACE_RATIO`/`BABYLON_LIQUID_DEPTH_RATIO`).
 
-Chaque tuile liquide **franchissable** rend soit deux boîtes empilées, soit une colonne pleine, selon le groupe :
+Le sol entier est un mesh par matériau, qui ne garde que les faces visibles (`terrain_<top|side|liquid>_<texture>`, plan dans `packages/view-core/src/terrain-faces.ts`). Chaque case liquide y met soit un fond et une nappe, soit une colonne pleine, selon le groupe :
 
-- **Eau (`water`) et marais (`swamp`)** : un fond opaque `tile_x_y` (0 → 3/6 du corps, pickable, texture sable) et une nappe translucide `liquid_surface_x_y` (3/6 → 5/6, non pickable). La surface commune à **5/6** laisse **1/6** d'air sous le sol solide voisin = l'effet cuvette.
+- **Eau (`water`) et marais (`swamp`)** : un fond opaque (0 → 3/6 du corps, pickable, texture sable) et une nappe translucide `terrain_liquid_*` (3/6 → 5/6, non pickable). La surface commune à **5/6** laisse **1/6** d'air sous le sol solide voisin = l'effet cuvette.
 - **Eau profonde (`deep_water`) et lave (`lava`)** : **colonne pleine unique 0 → 5/6**, pas de fond séparé — l'eau profonde se lit "sans fond visible", la lave comme un corps de roche en fusion continu (2026-07-23 : la lave a rejoint cette branche, quittant le groupe fond+nappe initial du plan 166 — supprime le seam demi-bloc visible à 3/6 entre un fond roche et une nappe distincte).
 
-Les faces latérales intérieures entre deux tuiles liquides adjacentes sont cullées (matériau invisible dédié) pour fusionner en un bassin continu, sans « murs sous l'eau ».
+Les faces latérales intérieures entre deux tuiles liquides adjacentes ne sont pas dessinées : un bassin continu, sans « murs sous l'eau ». Entre eau profonde et eau peu profonde, la paroi reste dans un mesh jamais dessiné (`terrain_aim_*`) : sans elle, un rayon passé sous la surface traverserait l'eau profonde sans rien viser.
 
 | Constante | Valeur | Rôle |
 |-----------|--------|------|
 | `LIQUID_SURFACE_RATIO` | `5/6` | Sommet de la nappe/colonne liquide — commun à tous les liquides. |
 | `LIQUID_DEPTH_RATIO` | `3/6` | Sommet du fond (eau/marais/lave) **et** ancrage des pieds d'un Pokemon au sol sur liquide. |
-| `BABYLON_LIQUID_ALPHA_BY_GROUP` | eau `0.6`, eau profonde `0.5`, marais `0.9`, lave `0.99` | Opacité de la nappe/colonne par groupe — marais trouble, eau profonde la plus claire, lave quasi-opaque mais reste dans la passe transparente (jamais de X-ray de la silhouette d'un mon immergé). |
-| `BABYLON_LIQUID_WATER_ALPHA` | `0.6` | Fallback si un groupe liquide n'a pas d'entrée dédiée. |
+| `BABYLON_LIQUID_ALPHA_BY_GROUP` | eau `0.84`, eau profonde `0.75`, marais `0.99`, lave `0.9999` | Opacité de la nappe/colonne par groupe — marais trouble, eau profonde la plus claire, lave quasi-opaque mais reste dans la passe transparente (jamais de X-ray de la silhouette d'un mon immergé). |
+| `BABYLON_LIQUID_WATER_ALPHA` | `0.84` | Fallback si un groupe liquide n'a pas d'entrée dédiée. |
 | `BABYLON_LIQUID_SURFACE_ALPHA_INDEX` | `1` | `alphaIndex` de la nappe/colonne — après l'ombre (`0`), avant l'écume/les Champs (`2`). |
 | `BABYLON_WATER_FOAM_ALPHA_INDEX` | `2` | `alphaIndex` de l'écume de flottaison — dessinée après la nappe pour lire par-dessus l'eau. |
-| `BABYLON_LIQUID_HIGHLIGHT_ALPHA_INDEX` | `2` | `alphaIndex` d'une surbrillance de portée / zone de déploiement posée sur une case liquide — le quad passe dans le groupe sprite (celui de la nappe) pour être dessiné après elle, sinon le marais (alpha 0,9) le recouvre. Les previews y gardent `3`. Plan 219. |
+| `BABYLON_LIQUID_HIGHLIGHT_ALPHA_INDEX` | `2` | `alphaIndex` d'une surbrillance de portée / zone de déploiement posée sur une case liquide — le quad passe dans le groupe sprite (celui de la nappe) pour être dessiné après elle, sinon le marais (alpha 0,99) le recouvre. Les previews y gardent `3`. Plan 219. |
 
 **Rendering group** : la nappe/colonne translucide est dessinée dans `BABYLON_SPRITE_RENDERING_GROUP` (groupe 2, comme les billboards Pokemon), pas dans le groupe terrain (0) — diverge du draft initial. Conséquence : elle est dessinée **après** les billboards → un Pokemon immergé est vu **à travers** l'eau, tout en restant occulté par le terrain plus haut devant (depth partagée, `disableDepthWrite` sur son matériau). Elle ne déclenche jamais la silhouette X-ray (pas d'écriture depth) — seuls les vrais murs terrain (groupe 0) la déclenchent. Décision #693.
 
