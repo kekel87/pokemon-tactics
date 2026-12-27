@@ -278,7 +278,7 @@ async function padCursorTo(page: Page, target: Tile, max = 40): Promise<void> {
  * déplacement à l'écran d'une case témoin, ce que la projection donne déjà (`meshScreenBox`).
  */
 export async function padRotateCamera(page: Page, step: 1 | -1): Promise<void> {
-  const witness = await witnessTileMesh(page);
+  const witness = await witnessTerrainMesh(page);
   const before = await meshScreenLeft(page, witness);
   await tapPadButton(page, step === 1 ? PadButton.RightBumper : PadButton.LeftBumper);
   for (let frame = 0; frame < 240; frame++) {
@@ -305,16 +305,16 @@ export async function padZoomIn(page: Page): Promise<void> {
   await waitForPadPoll(page);
 }
 
-/** Une case du plateau, choisie une fois, qui sert de témoin de mouvement de caméra. */
-async function witnessTileMesh(page: Page): Promise<string> {
+/** Un mesh du sol, choisi une fois, qui sert de témoin de mouvement de caméra. */
+async function witnessTerrainMesh(page: Page): Promise<string> {
   const name = await page.evaluate(
     () =>
       (globalThis as { __ptE2e__?: { meshNames(): string[] } }).__ptE2e__
         ?.meshNames()
-        .find((candidate) => candidate.startsWith("tile_")) ?? null,
+        .find((candidate) => candidate.startsWith("terrain_top_")) ?? null,
   );
   if (name === null) {
-    throw new Error("aucune case de terrain dans la scène : plateau pas encore monté");
+    throw new Error("aucun sol dans la scène : plateau pas encore monté");
   }
   return name;
 }
