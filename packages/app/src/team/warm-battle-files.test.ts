@@ -1,5 +1,5 @@
 import { loadSprites } from "@pokemon-tactic/view-core";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { preloadSoundBundle } from "../audio/sound-bank";
 import { type KnownTeams, warmBattleFiles } from "./warm-battle-files";
 
@@ -32,6 +32,8 @@ describe("warmBattleFiles", () => {
       );
   });
 
+  afterEach(() => vi.unstubAllGlobals());
+
   it("asks for the sounds of every team once their sprites are in", async () => {
     teams = [MINE, THEIRS];
     const warming = warm();
@@ -60,6 +62,16 @@ describe("warmBattleFiles", () => {
     spritesIn();
     await warming;
 
+    expect(soundRequests()).toEqual([]);
+  });
+
+  it("asks for nothing when the browser saves data", async () => {
+    vi.stubGlobal("navigator", { connection: { saveData: true } });
+    teams = [MINE, THEIRS];
+
+    await warm();
+
+    expect(loadSprites).not.toHaveBeenCalled();
     expect(soundRequests()).toEqual([]);
   });
 

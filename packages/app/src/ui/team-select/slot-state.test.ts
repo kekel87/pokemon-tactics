@@ -24,6 +24,7 @@ const {
   buildTeamSelections,
   playerShortLabel,
   setSlotController,
+  speciesOfCamps,
   teamSelectionOf,
 } = await import("./slot-state");
 const { Language, setLanguage, translateIn } = await import("../../i18n");
@@ -151,6 +152,38 @@ describe("buildTeamSelections — la frontière entre état local et contrat sé
 });
 
 const GRAINE_4242 = ["reuniclus", "revavroom", "klefki", "shedinja", "skuntank", "heatmor"];
+
+describe("speciesOfCamps", () => {
+  const seeds = new Map([
+    [0, 7],
+    [1, 4242],
+  ]);
+  const chosenSlot = () => ({
+    ...randomSlot(),
+    assignedTeam: { slots: [{ pokemonId: "pikachu" }] } as unknown as TeamSet,
+    ephemeral: false,
+  });
+
+  it("donne d'avance l'équipe que le lancement tirera", () => {
+    const slots = [chosenSlot(), randomSlot()];
+
+    expect(speciesOfCamps(slots, seeds)).toEqual([["pikachu"], GRAINE_4242]);
+    expect(buildTeamSelections(slots, seeds)?.[1]?.pokemonDefinitionIds).toEqual(GRAINE_4242);
+  });
+
+  it("ne tire rien d'avance quand plusieurs camps attendent leur équipe", () => {
+    expect(speciesOfCamps([chosenSlot(), randomSlot(), randomSlot()], seeds)).toEqual([
+      ["pikachu"],
+      null,
+      null,
+    ]);
+    expect(speciesOfCamps([aiSlot(), randomSlot()], seeds)).toEqual([null, null]);
+  });
+
+  it("ne tire rien sans graine (partie en ligne)", () => {
+    expect(speciesOfCamps([chosenSlot(), randomSlot()], new Map())).toEqual([["pikachu"], null]);
+  });
+});
 
 describe("buildTeamSelections — le tirage différé au lancement", () => {
   it("tire six Pokemon pour un camp aléatoire, depuis la graine de son index", () => {
