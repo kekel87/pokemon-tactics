@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cartes de lieux</title><style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:grid;grid-template-columns:1fr 380px;grid-template-rows:auto 1fr;background:#1a1a2e;color:#eee;font:16px/1.45 system-ui,sans-serif}
+nav{grid-column:1/3;display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid #445;align-items:center;flex-wrap:wrap}nav p{margin:0 0 0 auto;color:#aab}
+button,.combat{font:inherit;color:#eee;background:#2c2c48;border:1px solid #556;border-radius:8px;padding:8px 14px;cursor:pointer}button:hover{background:#3a3a5c}button[aria-pressed=true]{background:#355a86;border-color:#8fc0f5}
+.combat{display:block;text-align:center;text-decoration:none;background:#24603a;border-color:#7ee08a;font-weight:600;padding:12px;margin:18px 0}.combat:hover{background:#2e7a4a}
+main{position:relative;min-height:0;min-width:0}canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.tourner{position:absolute;bottom:14px;right:16px;display:flex;gap:10px}
+aside{border-left:1px solid #445;padding:18px;overflow:auto}h1{margin:0;font-size:26px;line-height:1.2}#region{color:#ffd36b;margin:2px 0 14px}aside p{margin:8px 0}.dim{color:#aab}
+label{display:block;margin-top:14px}textarea{display:block;width:100%;height:150px;margin-top:4px;font:inherit;color:#eee;background:#12121f;border:1px solid #556;border-radius:8px;padding:10px;resize:vertical}:focus-visible{outline:2px solid #ffd36b;outline-offset:2px}#etat{color:#aab;min-height:1.5em}#etat.err{color:#ff8f98}
+@media(max-width:900px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}nav{grid-column:1}aside{border-left:0;border-top:1px solid #445;max-height:45vh}}</style></head><body>
+<nav id="nav" aria-label="Cartes"></nav>
+<main><canvas id="vue" aria-label="Carte en 3D"></canvas><div class="tourner"><button id="gauche">↺ Tourner (A)</button><button id="droite">Tourner (E) ↻</button></div></main>
+<aside><h1 id="nom"></h1><p id="region"></p><p id="lieu"></p><p class="dim">Ce que je cherche à représenter</p><p id="but"></p>
+<a class="combat" id="combat" target="_blank">Lancer un combat d'essai</a><p class="dim">Équipes au hasard, l'ordinateur en face. Il s'ouvre dans un autre onglet.</p>
+<label for="txt">Ta remarque</label><textarea id="txt" placeholder="Enregistrée toute seule"></textarea><p id="etat" role="status"></p></aside>
+<script type="module">
+import { createPlaceStage } from "/@fs%RACINE%/packages/render-babylon/src/place-stage.ts";
+import { checkCustomMap, readCustomMap } from "/@fs%RACINE%/packages/data/src/custom-map/index.ts";
+const $ = (id) => document.getElementById(id);
+const [cartes, remarques] = await Promise.all(["/cartes.json", "/remarques"].map((u) => fetch(u).then((r) => r.json())));
+const lues = cartes.map(({ carte }) => { const l = readCustomMap(carte); if (!l.ok) throw new Error(`${carte.id} : ${l.error} ${l.detail}`); return l.map; });
+window.controle = Object.fromEntries(lues.map((m) => [m.id, checkCustomMap(m)]));
+const scene = await createPlaceStage($("vue"));
+let rang = 0; let minuteur = 0;
+const marquer = () => cartes.forEach((c, j) => { $(`c${j}`).setAttribute("aria-pressed", j === rang); $(`c${j}`).textContent = c.nom + (remarques[c.id]?.texte ? " ✎" : ""); });
+async function aller(i) {
+  rang = i; const c = cartes[i]; delete document.body.dataset.pret; marquer(); history.replaceState(null, "", `#${c.id}`);
+  $("nom").textContent = c.nom; $("region").textContent = c.region; $("lieu").textContent = c.lieu; $("but").textContent = c.intention;
+  $("combat").href = `/combat?carte=${c.id}`; $("txt").value = remarques[c.id]?.texte ?? ""; $("etat").textContent = "";
+  await scene.show(lues[i], c.pokemon.map(([id, x, y, team, turns]) => ({ id, x, y, team, turns }))); document.body.dataset.pret = c.id;
+}
+cartes.forEach((_, i) => { const b = document.createElement("button"); b.id = `c${i}`; b.onclick = () => aller(i); $("nav").append(b); });
+const aide = document.createElement("p"); aide.textContent = "A et E pour tourner, molette pour zoomer"; $("nav").append(aide);
+$("txt").oninput = (e) => {
+  remarques[cartes[rang].id] = { nom: cartes[rang].nom, texte: e.target.value }; marquer(); clearTimeout(minuteur);
+  minuteur = setTimeout(async () => {
+    try {
+      const reponse = await fetch("/remarques", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(remarques) });
+      if (!reponse.ok) throw new Error();
+      $("etat").className = ""; $("etat").textContent = "Enregistrée, Claude la lira.";
+    } catch { $("etat").className = "err"; $("etat").textContent = "Pas enregistrée : le serveur ne répond plus. Garde cette page ouverte."; }
+  }, 400);
+};
+$("gauche").onclick = () => scene.rotate(-1); $("droite").onclick = () => scene.rotate(1);
+$("vue").addEventListener("wheel", (e) => { e.preventDefault(); scene.zoom(e.deltaY); }, { passive: false });
+addEventListener("keydown", (e) => {
+  if (e.target.matches("textarea") || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  if (e.key === "a") scene.rotate(-1); else if (e.key === "e") scene.rotate(1);
+});
+aller(Math.max(0, cartes.findIndex(({ id }) => `#${id}` === location.hash)));
+</script></body></html>
