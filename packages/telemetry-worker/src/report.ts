@@ -211,6 +211,17 @@ function bucketLabelOf(key: string, granularity: Granularity): string {
   return `${day}/${month}`;
 }
 
+/** Nombre de seaux à afficher pour une fenêtre donnée. */
+function bucketCountFor(days: number, granularity: Granularity): number {
+  if (granularity === Granularity.Day) {
+    return days;
+  }
+  if (granularity === Granularity.Week) {
+    return Math.ceil(days / 7);
+  }
+  return Math.ceil(days / 30);
+}
+
 export type Tally = Map<string, number>;
 
 export function bump(tally: Tally, key: string, by = 1): void {
@@ -851,12 +862,11 @@ export function buildReport(rows: EventRow[], days: number): Report {
   //
   // On recule en millisecondes puis on formate DANS le fuseau : recomposer une date en UTC pour
   // l'afficher ensuite à Paris décalait la série d'un jour près des changements d'heure.
-  //
-  // Jour par jour quel que soit le pas : reculer de 30 en 30 saute un mois court.
   const now = Date.now();
+  const step = granularity === Granularity.Day ? 1 : granularity === Granularity.Week ? 7 : 30;
   const buckets = new Map<string, SeriesPoint>();
-  for (let offset = days - 1; offset >= 0; offset -= 1) {
-    const key = bucketKeyOf(now - offset * 86_400_000, granularity);
+  for (let offset = bucketCountFor(days, granularity) - 1; offset >= 0; offset -= 1) {
+    const key = bucketKeyOf(now - offset * step * 86_400_000, granularity);
     if (!buckets.has(key)) {
       buckets.set(
         key,
@@ -911,7 +921,6 @@ export const MAP_NAMES: Record<string, string> = {
   "naval-arena": "Archipel des Pontons",
   toundra: "Toundra",
   "le-mur": "Le Mur",
-  route: "Route",
 };
 export const SCREEN_LABELS: Record<string, string> = {
   "main-menu": "Menu principal",

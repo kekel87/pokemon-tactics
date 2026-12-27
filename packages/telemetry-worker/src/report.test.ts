@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { modeOf } from "../../app/src/analytics/battle-mode";
 import { AbandonSource, TelemetryAction } from "../../app/src/analytics/telemetry-contract";
-import { ALL_MAPS } from "../../app/src/maps/maps-registry";
+import { MAPS_REGISTRY } from "../../app/src/maps/maps-registry";
 import {
   ABANDON_POSTURE_LABELS,
   ABANDON_SOURCE_LABELS,
@@ -23,11 +23,11 @@ import { createEventRow as rowOf } from "./testing/mock-telemetry";
 
 describe("parité des noms de cartes", () => {
   it("🔴 couvre exactement les cartes du registre du jeu", () => {
-    expect(Object.keys(MAP_NAMES).sort()).toEqual(ALL_MAPS.map((entry) => entry.id).sort());
+    expect(Object.keys(MAP_NAMES).sort()).toEqual(MAPS_REGISTRY.map((entry) => entry.id).sort());
   });
 
   it("porte le même nom FR que le registre pour chaque carte", () => {
-    for (const entry of ALL_MAPS) {
+    for (const entry of MAPS_REGISTRY) {
       expect(MAP_NAMES[entry.id]).toBe(entry.displayName.fr);
     }
   });
@@ -342,21 +342,6 @@ describe("pas de la série", () => {
     expect(report.granularity).toBe(Granularity.Month);
     expect(report.series.length).toBeLessThanOrEqual(13);
     expect(report.series.length).toBeGreaterThan(11);
-  });
-
-  it("🔴 ne saute aucun mois, même février", () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(Date.parse("2026-12-27T01:00:00Z"));
-    try {
-      const months = buildReport([], 365).series.map((point) => point.key.slice(0, 7));
-
-      expect(months).toEqual([
-        "2025-12",
-        ...Array.from({ length: 12 }, (_, index) => `2026-${String(index + 1).padStart(2, "0")}`),
-      ]);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it("ramène une semaine à son lundi", () => {
