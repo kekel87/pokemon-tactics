@@ -1,7 +1,8 @@
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { visualizer } from "rollup-plugin-visualizer";
+import sharp from "sharp";
 import type { Plugin, PluginOption } from "vite";
 import { defineConfig } from "vite";
 import spriteManifest from "./public/assets/sprites/sprites-manifest.json" with { type: "json" };
@@ -231,6 +232,42 @@ function stripUnreadReferenceFieldsPlugin(): Plugin {
   };
 }
 
+/** The large sheets the build ships as lossless WebP. */
+const WEBP_SHEETS =
+  /^assets\/(world-map\/world-map[a-z-]*|effects\/move-effects|sprites\/(trainer-portraits|adventure-items|item-icons))\.png$/;
+
+/**
+ * Re-encodes the large PNG sheets of the build as lossless WebP: the same pixels, a third to a half
+ * lighter. They keep their `.png` names, so that no address changes between the dev server and the
+ * build: a browser reads an image by its bytes, not by its name. The repository keeps the PNG files
+ * their scripts write.
+ */
+function losslessSheetsPlugin(): Plugin {
+  let outDir = "";
+  return {
+    name: "lossless-sheets",
+    apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    async closeBundle() {
+      const paths = readdirSync(outDir, { recursive: true, encoding: "utf8" })
+        .map((path) => path.replaceAll("\\", "/"))
+        .filter((path) => WEBP_SHEETS.test(path));
+      await Promise.all(
+        paths.map(async (path) => {
+          const file = resolve(outDir, path);
+          const png = readFileSync(file);
+          const webp = await sharp(png).webp({ lossless: true, exact: true, effort: 6 }).toBuffer();
+          if (webp.length < png.length) {
+            writeFileSync(file, webp);
+          }
+        }),
+      );
+    },
+  };
+}
+
 export default defineConfig({
   /*
    * `/pokemon-tactics/` est le chemin des GitHub Pages, déduit de `GITHUB_ACTIONS`. Mais cette
@@ -252,6 +289,7 @@ export default defineConfig({
     visitBeaconPlugin(),
     stripUnreadReferenceFieldsPlugin(),
     stripNonShippedAssetsPlugin(),
+    losslessSheetsPlugin(),
     ...bundleAuditPlugins(),
   ],
   server: {
