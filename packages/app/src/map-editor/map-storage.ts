@@ -10,6 +10,8 @@ import { readStored, writeStored } from "../app/unreadable-copies";
 const MAP_KEY_PREFIX = "pokemon-tactics:map:";
 /** The map being edited, saved or not: a reload or a trial battle brings it back. */
 const DRAFT_KEY = "pokemon-tactics:map-draft";
+/** What the draft's own entry held when the draft was opened: see `MapIdentity`. Empty: nothing. */
+const DRAFT_BASE_KEY = "pokemon-tactics:map-draft-base";
 
 export interface SavedMap {
   readonly id: string;
@@ -58,6 +60,27 @@ export function freeMapName(name: string, ownId?: string): string {
   return free;
 }
 
+/** The entry of a map as it is now, whichever tab wrote it. */
+export function savedMapText(id: string): string | null {
+  return readStored(MAP_KEY_PREFIX + id);
+}
+
+/** What a map is saved under. */
+export interface MapIdentity {
+  readonly id: string;
+  readonly name: string;
+  /** Another tab changed the map meanwhile: this one is kept beside it, never over it. */
+  readonly isApart: boolean;
+}
+
+/** `knownText`: what the map's entry held when this tab last opened or saved it. */
+export function identityToSave(map: CustomMap, knownText: string | null): MapIdentity {
+  const text = savedMapText(map.id);
+  const isApart = text !== null && text !== knownText && text !== stringifyCustomMap(map);
+  const id = isApart ? newMapId() : map.id;
+  return { id, name: freeMapName(map.name, id), isApart };
+}
+
 /** False when the browser refused to write. */
 export function saveMap(map: CustomMap): boolean {
   return writeStored(MAP_KEY_PREFIX + map.id, stringifyCustomMap(map));
@@ -69,22 +92,36 @@ export function deleteSavedMap(id: string): void {
 
 /** Whether what is stored under this map's id is this very map. */
 export function isMapSaved(map: CustomMap): boolean {
-  return readStored(MAP_KEY_PREFIX + map.id) === stringifyCustomMap(map);
+  return savedMapText(map.id) === stringifyCustomMap(map);
 }
 
-export function saveDraft(map: CustomMap): boolean {
-  return writeStored(DRAFT_KEY, stringifyCustomMap(map));
+export interface MapDraft {
+  readonly map: CustomMap;
+  readonly knownText: string | null;
+}
+
+export function saveDraft(map: CustomMap, knownText: string | null): boolean {
+  return (
+    writeStored(DRAFT_KEY, stringifyCustomMap(map)) && writeStored(DRAFT_BASE_KEY, knownText ?? "")
+  );
+}
+
+/** Whether a reload would bring back this very map: the tabs share one draft. */
+export function isDraft(map: CustomMap): boolean {
+  return readStored(DRAFT_KEY) === stringifyCustomMap(map);
 }
 
 /** A draft the game cannot read joins the saved maps, to be exported: the next gesture writes over it. */
-export function loadDraft(): CustomMap | null {
+export function loadDraft(): MapDraft | null {
   const text = readStored(DRAFT_KEY);
   if (text === null) {
     return null;
   }
   const reading = parseCustomMap(text);
   if (reading.ok) {
-    return reading.map;
+    const { map } = reading;
+    const knownText = readStored(DRAFT_BASE_KEY) ?? savedMapText(map.id);
+    return { map, knownText: knownText === "" ? null : knownText };
   }
   if (writeStored(MAP_KEY_PREFIX + newMapId(), text)) {
     localStorage.removeItem(DRAFT_KEY);

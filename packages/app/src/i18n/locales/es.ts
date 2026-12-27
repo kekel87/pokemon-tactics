@@ -460,6 +460,7 @@ const es: Translations = {
   "mapEditor.saved": "Guardado",
   "mapEditor.unsaved": "Aún sin guardar",
   "mapEditor.saveFailed": "El navegador no ha podido guardar el mapa.",
+  "mapEditor.savedApart": "Mapa cambiado en otra pestaña. El tuyo se guarda aparte: «{name}».",
   "mapEditor.mode.blocks": "Bloques",
   "mapEditor.mode.decorations": "Decoraciones",
   "mapEditor.mode.spawns": "Salidas",
