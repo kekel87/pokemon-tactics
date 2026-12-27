@@ -348,6 +348,33 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     expect(hearts.every((item) => item.from.x === 6 && item.to.x === CASTER.x)).toBe(true);
   });
 
+  it.each(["leech-life", "horn-leech"])(
+    "%s ramène ses lumières de la cible au lanceur",
+    (moveId) => {
+      const orbs =
+        layout(moveId, {
+          type: DEDICATED_MOVE_EFFECTS[moveId]?.type ?? PokemonType.Normal,
+          form: MoveEffectForm.Drain,
+          targetPosition: { x: 6, y: 5 },
+        })?.particles.filter((item) => item.strip === "orb") ?? [];
+
+      expect(orbs.length).toBeGreaterThan(0);
+      expect(orbs.every((item) => item.from.x === 6 && item.to.x === CASTER.x)).toBe(true);
+    },
+  );
+
+  it("Éruption fait jaillir une flamme de chaque case de sa zone", () => {
+    const tiles = zone(2).filter((tile) => tile.x !== CASTER.x || tile.y !== CASTER.y);
+    const flames =
+      layout("eruption", {
+        type: PokemonType.Fire,
+        form: MoveEffectForm.Burst,
+        affectedTiles: tiles,
+      })?.particles.filter((item) => item.strip === "flame-lick") ?? [];
+
+    expect(new Set(flames.map((item) => `${item.from.x},${item.from.z}`)).size).toBe(tiles.length);
+  });
+
   it.each(["poltergeist", "sticky-web", "icicle-crash", "aura-sphere"])(
     "%s ne retarde pas le coup de plus de 400 ms, de près comme de loin",
     (moveId) => {

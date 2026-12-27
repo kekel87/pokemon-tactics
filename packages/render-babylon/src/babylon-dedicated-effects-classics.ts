@@ -69,7 +69,7 @@ function areaRings(
 }
 
 /** The columns of a cone running away from the caster: where each starts and ends, middle first. */
-function coneLanes({ origin, tiles }: DedicatedScene): { from: Position; to: Position }[] {
+export function coneLanes({ origin, tiles }: DedicatedScene): { from: Position; to: Position }[] {
   const sumX = tiles.reduce((sum, tile) => sum + tile.x - origin.x, 0);
   const sumY = tiles.reduce((sum, tile) => sum + tile.y - origin.y, 0);
   const runsAlongX = Math.abs(sumX) >= Math.abs(sumY);

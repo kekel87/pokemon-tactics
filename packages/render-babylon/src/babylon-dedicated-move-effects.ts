@@ -9,6 +9,8 @@ import * as energy from "./babylon-dedicated-effects-energy.js";
 import * as ground from "./babylon-dedicated-effects-ground.js";
 import * as blows from "./babylon-dedicated-effects-mainstay-blows.js";
 import * as mainstays from "./babylon-dedicated-effects-mainstays.js";
+import * as regularBlows from "./babylon-dedicated-effects-regular-blows.js";
+import * as regulars from "./babylon-dedicated-effects-regulars.js";
 import * as self from "./babylon-dedicated-effects-self.js";
 import type { DedicatedScene } from "./babylon-effect-bricks.js";
 import {
@@ -397,6 +399,72 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
   "x-scissor": { type: PokemonType.Bug, strike: blows.xScissorStrike },
   "shift-gear": { type: PokemonType.Steel, cast: mainstays.shiftGearCast },
   "pollen-puff": { type: PokemonType.Bug, cast: mainstays.pollenPuffCast },
+  // Tenth lot.
+  "leech-life": {
+    type: PokemonType.Bug,
+    strike: regularBlows.leechLifeStrike,
+    drain: regularBlows.leechLifeReturn,
+  },
+  "throat-chop": { type: PokemonType.Dark, strike: regularBlows.throatChopStrike },
+  "psychic-fangs": { type: PokemonType.Psychic, strike: regularBlows.psychicFangsStrike },
+  "freeze-dry": {
+    type: PokemonType.Ice,
+    cast: regulars.freezeDryCast,
+    strike: regulars.freezeDryStrike,
+  },
+  "dragon-pulse": {
+    type: PokemonType.Dragon,
+    cast: regulars.dragonPulseCast,
+    strike: regulars.dragonPulseStrike,
+  },
+  bite: { type: PokemonType.Dark, strike: regularBlows.biteStrike },
+  rest: { type: PokemonType.Psychic, cast: regulars.restCast },
+  "poison-jab": { type: PokemonType.Poison, strike: regularBlows.poisonJabStrike },
+  reflect: { type: PokemonType.Psychic, cast: regulars.reflectCast },
+  "psychic-noise": {
+    type: PokemonType.Psychic,
+    cast: regulars.psychicNoiseCast,
+    strike: regulars.psychicNoiseStrike,
+  },
+  "slack-off": { type: PokemonType.Normal, cast: regulars.slackOffCast },
+  "low-kick": { type: PokemonType.Fighting, strike: regularBlows.lowKickStrike },
+  "alluring-voice": {
+    type: PokemonType.Fairy,
+    cast: regulars.alluringVoiceCast,
+    strike: regulars.alluringVoiceStrike,
+  },
+  "wave-crash": {
+    type: PokemonType.Water,
+    cast: regularBlows.waveCrashCast,
+    strike: regularBlows.waveCrashStrike,
+  },
+  "horn-leech": {
+    type: PokemonType.Grass,
+    cast: regularBlows.hornLeechCast,
+    strike: regularBlows.hornLeechStrike,
+    drain: regularBlows.hornLeechReturn,
+  },
+  "high-horsepower": { type: PokemonType.Ground, strike: regularBlows.highHorsepowerStrike },
+  psybeam: {
+    type: PokemonType.Psychic,
+    cast: regulars.psybeamCast,
+    strike: regulars.psybeamStrike,
+  },
+  sing: { type: PokemonType.Normal, cast: regulars.singCast },
+  eruption: { type: PokemonType.Fire, cast: regulars.eruptionCast },
+  "shadow-claw": { type: PokemonType.Ghost, strike: regularBlows.shadowClawStrike },
+  "wing-attack": {
+    type: PokemonType.Flying,
+    cast: regularBlows.wingAttackCast,
+    strike: regularBlows.wingAttackStrike,
+  },
+  moonlight: { type: PokemonType.Fairy, cast: regulars.moonlightCast },
+  "seismic-toss": { type: PokemonType.Fighting, strike: regularBlows.seismicTossStrike },
+  "bullet-punch": {
+    type: PokemonType.Steel,
+    cast: regularBlows.bulletPunchCast,
+    strike: regularBlows.bulletPunchStrike,
+  },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */
