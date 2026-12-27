@@ -14,7 +14,7 @@ import { getLanguage, t } from "../i18n";
 import { loadTiledMap } from "../maps/load-tiled-map";
 import { ALL_MAPS, type MapEntry } from "../maps/maps-registry";
 import { el } from "../ui/dom/screens/elements";
-import { deleteSavedMap, listSavedMaps, newMapId, type SavedMap } from "./map-storage";
+import { deleteSavedMap, freeMapName, listSavedMaps, newMapId, type SavedMap } from "./map-storage";
 
 const DEFAULT_SIZE = 12;
 const DEFAULT_GROUND = "grass";
@@ -34,7 +34,7 @@ export function newFlatMap(
 ): CustomMap {
   return createFlatMap({
     id: newMapId(),
-    name: t("mapEditor.defaultName"),
+    name: freeMapName(t("mapEditor.defaultName")),
     width,
     height,
     blockId,
@@ -124,10 +124,10 @@ function refusalText(error: MapFileError, detail: string): string {
 async function copyOfGameMap(entry: MapEntry): Promise<CustomMap> {
   const loaded = await loadTiledMap(entry.url);
   const name = t("mapEditor.copyName", { name: entry.displayName[getLanguage()] });
-  return { ...customMapFromTiled(loaded), id: newMapId(), name };
+  return { ...customMapFromTiled(loaded), id: newMapId(), name: freeMapName(name) };
 }
 
-export function openOpenMapModal(onOpen: (map: CustomMap) => void): Modal {
+export function openOpenMapModal(onOpen: (map: CustomMap) => void, onDelete: () => void): Modal {
   const modal = new Modal({
     title: t("mapEditor.openMap.title"),
     closeAriaLabel: t("teamBuilder.aria.close"),
@@ -181,6 +181,7 @@ export function openOpenMapModal(onOpen: (map: CustomMap) => void): Modal {
         onConfirm: () => {
           deleteSavedMap(id);
           showMine();
+          onDelete();
         },
       });
     });
@@ -223,7 +224,7 @@ export function openOpenMapModal(onOpen: (map: CustomMap) => void): Modal {
     void chosen?.text().then((text) => {
       const reading = parseCustomMap(text);
       if (reading.ok) {
-        open({ ...reading.map, id: newMapId() });
+        open({ ...reading.map, id: newMapId(), name: freeMapName(reading.map.name) });
       } else {
         refuse(refusalText(reading.error, reading.detail));
       }
