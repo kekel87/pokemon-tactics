@@ -5,6 +5,7 @@ import {
   type Position,
   TerrainType,
 } from "@pokemon-tactic/core";
+import { MAX_HEIGHT_JUMP } from "../tiled/validate-tiled-map";
 import {
   type CustomMap,
   columnAt,
@@ -15,9 +16,6 @@ import {
 } from "./custom-map";
 import { mapDefinitionOf, pokemonPerTeam } from "./custom-map-definition";
 import { decorationCells, type PlaceableDecorationKind } from "./decoration-catalog";
-
-/** Above it, a step between two cells is worth a warning. */
-const MAX_HEIGHT_JUMP = 2;
 
 const NEIGHBOUR_STEPS: readonly Position[] = [
   { x: 1, y: 0 },
