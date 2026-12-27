@@ -25,12 +25,18 @@ const REGIONS = [
 ];
 
 describe("battle sceneries", () => {
-  it.each(REGIONS)("of $id only name steps and places of its map", async (region) => {
-    const { nodes } = await region.loadWorldMap();
-    const known = new Set(nodes.flatMap((node) => [node.id, battleSceneryPlace(node)]));
+  it.each(REGIONS)(
+    "of $id only name steps, places and trainer sites of its map",
+    async (region) => {
+      const { nodes } = await region.loadWorldMap();
+      const known = new Set([
+        ...nodes.flatMap((node) => [node.id, battleSceneryPlace(node)]),
+        ...region.trainers.map(({ site }) => site),
+      ]);
 
-    expect(Object.keys(region.battleSceneries).filter((key) => !known.has(key))).toEqual([]);
-  });
+      expect(Object.keys(region.battleSceneries).filter((key) => !known.has(key))).toEqual([]);
+    },
+  );
 
   it.each(REGIONS)("of $id keep every sea step on the water", async (region) => {
     const { nodes } = await region.loadWorldMap();

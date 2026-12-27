@@ -2,10 +2,12 @@ import { isSiteStep, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic
 
 /** Le décor d'un combat d'Aventure (plan 335) ; la carte de combat de chacun est choisie par l'application. */
 export const BattleScenery = {
-  /** Une ville, une prairie, un lieu à découvert. */
+  /** Une prairie, des ruines, un lieu à découvert. */
   Plain: "plain",
   /** Une route ordinaire : un chemin de terre entre l'herbe et les arbres. */
   Route: "route",
+  /** Une Arène, une Ligue : le terrain officiel d'un combat de dresseurs. */
+  Gym: "gym",
   Forest: "forest",
   /** Une grotte, ou un terrain rocheux à ciel ouvert. */
   Rock: "rock",
@@ -19,7 +21,7 @@ export type BattleScenery = (typeof BattleScenery)[keyof typeof BattleScenery];
 
 /**
  * Les lieux d'une région dont le décor n'est pas celui de leur genre. Clé : l'identifiant d'une seule
- * étape (`route-111-4`), ou le lieu entier (`battleSceneryPlace`).
+ * étape (`route-111-4`), le lieu entier (`battleSceneryPlace`), ou le `site` de ses dresseurs.
  */
 export type BattleSceneries = Readonly<Record<string, BattleScenery>>;
 
@@ -30,15 +32,17 @@ export function battleSceneryPlace(node: WorldMapNode): string {
     : (node.area ?? `route-${node.route}`);
 }
 
-/** L'exception de la région pour ce nœud ; l'étape précise passe avant son lieu. */
+/** L'exception de la région pour ce combat : le `site` passe avant l'étape, l'étape avant son lieu. */
 export function battleSceneryException(
   sceneries: BattleSceneries,
   node: WorldMapNode,
+  site?: string,
 ): BattleScenery | undefined {
-  return sceneries[node.id] ?? sceneries[battleSceneryPlace(node)];
+  const siteScenery = site === undefined ? undefined : sceneries[site];
+  return siteScenery ?? sceneries[node.id] ?? sceneries[battleSceneryPlace(node)];
 }
 
-const { Plain, Route, Forest, Rock, Water, Desert, Snow, Volcano, Swamp } = BattleScenery;
+const { Plain, Route, Gym, Forest, Rock, Water, Desert, Snow, Volcano, Swamp } = BattleScenery;
 
 // Terrain de chaque lieu : pages de Bulbapedia, relevé du 2026-12-25 (plan 335).
 
@@ -49,6 +53,9 @@ export const KANTO_SCENERIES: BattleSceneries = {
   "route-12": Water,
   // La plage au sud de Parmanie.
   "route-19": Water,
+  "pokemon-mansion": Plain,
+  // Le rival se bat dans le labo du Prof. Chen.
+  "pallet-town": Plain,
 };
 
 export const JOHTO_SCENERIES: BattleSceneries = {
@@ -68,9 +75,12 @@ export const HOENN_SCENERIES: BattleSceneries = {
   "route-119": Forest,
   "route-120": Forest,
   "route-123": Forest,
-  // Une épave et un cimetière en hauteur : l'icône de grotte n'en fait pas des grottes.
+  // Une épave et un cimetière en étages : l'icône de grotte n'en fait pas des grottes.
   "abandoned-ship": Plain,
   "mt-pyre": Plain,
+  "mt-pyre-summit": Plain,
+  // Timmy attend devant l'Arène.
+  "wally-mauville": Plain,
 };
 
 export const SINNOH_SCENERIES: BattleSceneries = {
@@ -88,6 +98,14 @@ export const SINNOH_SCENERIES: BattleSceneries = {
   "route-228": Desert,
   "route-227": Rock,
   "stark-mountain": Volcano,
+  // Les hautes herbes sont dehors, autour des éoliennes et de la forge.
+  "valley-windworks": Plain,
+  "fuego-ironworks": Plain,
+  "floaroma-meadow": Plain,
+  "celestic-ruins": Plain,
+  // Les sbires barrent la rue, devant la porte.
+  "jubilife-galactic": Plain,
+  "veilstone-warehouse": Plain,
 };
 
 export const UNOVA_SCENERIES: BattleSceneries = {
@@ -102,6 +120,12 @@ export const UNOVA_SCENERIES: BattleSceneries = {
   "route-9": Forest,
   "route-13": Water,
   "route-18": Rock,
+  // Les hangars sont dehors ; la Team Plasma se cache dans un conteneur.
+  "cold-storage": Plain,
+  "cold-storage-plasma": Plain,
+  "castelia-dancers": Plain,
+  "nimbasa-plasma": Plain,
+  "unova-cynthia-villa": Plain,
 };
 
 export const KALOS_SCENERIES: BattleSceneries = {
@@ -112,6 +136,7 @@ export const KALOS_SCENERIES: BattleSceneries = {
   "route-17": Snow,
   "frost-cavern": Snow,
   "route-20": Forest,
+  "lost-hotel": Plain,
 };
 
 export const ALOLA_SCENERIES: BattleSceneries = {
@@ -129,6 +154,14 @@ export const ALOLA_SCENERIES: BattleSceneries = {
   "poni-plains": Plain,
   "poni-meadow": Plain,
   "akala-outskirts": Plain,
+  // Une plage d'hôtel, un autel et des sommets : l'icône de tour ou d'usine n'en fait pas des intérieurs.
+  "hano-grand-resort": Plain,
+  "altar-of-the-sunne": Plain,
+  "blush-mountain": Plain,
+  "mount-hokulani": Plain,
+  "trial-sophocles": Plain,
+  "thrifty-megamart": Plain,
+  "shady-house": Plain,
 };
 
 export const GALAR_SCENERIES: BattleSceneries = {
@@ -148,6 +181,11 @@ export const GALAR_SCENERIES: BattleSceneries = {
   "bridge-field": Plain,
   "hammerlocke-hills": Plain,
   "motostoke-outskirts": Plain,
+  // Le stade de Winscor, rivaux compris.
+  "galar-semifinals": Gym,
+  "galar-finals": Gym,
+  // La rue couverte de Smashings.
+  "spikemuth-yell": Plain,
 };
 
 export const PALDEA_SCENERIES: BattleSceneries = {
@@ -159,4 +197,8 @@ export const PALDEA_SCENERIES: BattleSceneries = {
   "north-one": Rock,
   "socarrat-trail": Forest,
   "north-two": Forest,
+  "paldea-elite-four": Gym,
+  // Devant l'école et dans sa cour.
+  "academy-gate": Plain,
+  "star-finale": Plain,
 };
