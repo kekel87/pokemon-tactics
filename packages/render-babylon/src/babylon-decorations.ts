@@ -143,27 +143,11 @@ export function createDecorations(
   }
 
   async function loadTemplate(kind: DecorationKind): Promise<DecorationTemplate | null> {
-    const container = await loadAssetContainerAsync(decorationModelUrl(kind), scene);
-    if (disposed || scene.isDisposed) {
-      container.dispose();
+    const loaded = await loadDecorationMesh(scene, kind, () => disposed);
+    if (loaded === null) {
       return null;
     }
-    container.addAllToScene();
-    const geometryMeshes = container.meshes.filter(
-      (mesh): mesh is Mesh => mesh instanceof Mesh && mesh.getTotalVertices() > 0,
-    );
-    const merged =
-      geometryMeshes.length === 1
-        ? geometryMeshes[0]
-        : Mesh.MergeMeshes(geometryMeshes, true, true);
-    if (!merged) {
-      return null;
-    }
-    merged.name = `decoration_template_${kind}`;
-    normalizeMesh(merged);
-    const material = replaceWithStandardMaterial(merged, scene, kind);
-    // VEC4 vertex colours auto-enable transparency + show back faces; the props are opaque.
-    merged.hasVertexAlpha = false;
+    const { mesh: merged, material } = loaded;
     merged.isPickable = false;
     merged.setEnabled(false);
     merged.parent = root;
@@ -182,11 +166,6 @@ export function createDecorations(
           bounds.maximum.y - bounds.minimum.y,
         ),
       );
-    }
-    for (const node of container.rootNodes) {
-      if (node !== merged) {
-        node.dispose();
-      }
     }
     return {
       mesh: merged,
@@ -270,6 +249,42 @@ export function createDecorations(
       root.dispose(false, true);
     },
   };
+}
+
+/**
+ * The model of a decoration as one mesh, at world scale, in the flat material it is played with.
+ * Null when the scene went away meanwhile.
+ */
+export async function loadDecorationMesh(
+  scene: Scene,
+  kind: DecorationKind,
+  isCancelled: () => boolean = () => false,
+): Promise<{ mesh: Mesh; material: StandardMaterial } | null> {
+  const container = await loadAssetContainerAsync(decorationModelUrl(kind), scene);
+  if (isCancelled() || scene.isDisposed) {
+    container.dispose();
+    return null;
+  }
+  container.addAllToScene();
+  const geometryMeshes = container.meshes.filter(
+    (mesh): mesh is Mesh => mesh instanceof Mesh && mesh.getTotalVertices() > 0,
+  );
+  const mesh =
+    geometryMeshes.length === 1 ? geometryMeshes[0] : Mesh.MergeMeshes(geometryMeshes, true, true);
+  if (!mesh) {
+    return null;
+  }
+  mesh.name = `decoration_template_${kind}`;
+  normalizeMesh(mesh);
+  const material = replaceWithStandardMaterial(mesh, scene, kind);
+  // VEC4 vertex colours auto-enable transparency + show back faces; the props are opaque.
+  mesh.hasVertexAlpha = false;
+  for (const node of container.rootNodes) {
+    if (node !== mesh) {
+      node.dispose();
+    }
+  }
+  return { mesh, material };
 }
 
 /**

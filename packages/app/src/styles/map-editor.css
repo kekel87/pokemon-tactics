@@ -44,8 +44,9 @@
     gap: var(--spacing-xs);
 
     & > .me-choice {
-      flex: 1 1 0;
-      padding-inline: var(--spacing-xs);
+      /* Part de la largeur du mot : « Décorations » est deux fois plus long que « Blocs ». */
+      flex: 1 1 auto;
+      padding-inline: var(--spacing-sm);
     }
   }
 
