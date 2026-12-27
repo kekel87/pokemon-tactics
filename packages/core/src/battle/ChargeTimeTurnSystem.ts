@@ -11,6 +11,8 @@ export class ChargeTimeTurnSystem {
   private readonly ctMap: Map<string, number>;
   private readonly getCtGain: (pokemonId: string) => number;
   private readonly trainers = new Map<string, TrainerCadence>();
+  /** Fallen mons still ticking for the weather or zone they set: nobody waits for them. */
+  private readonly fallen = new Set<string>();
 
   constructor(pokemonIds: string[], getCtGain: (pokemonId: string) => number) {
     this.ctMap = new Map(pokemonIds.map((id) => [id, CT_START]));
@@ -32,6 +34,9 @@ export class ChargeTimeTurnSystem {
     const copy = new ChargeTimeTurnSystem([], this.getCtGain);
     for (const [id, ct] of this.ctMap) {
       copy.ctMap.set(id, ct);
+    }
+    for (const id of this.fallen) {
+      copy.fallen.add(id);
     }
     for (const [id, cadence] of this.trainers) {
       copy.trainers.set(id, {
@@ -89,8 +94,17 @@ export class ChargeTimeTurnSystem {
     }
   }
 
+  /** A fallen mon keeps its gauge while the weather or zone it set lasts, but its trainer moves on. */
+  keepClockOf(pokemonId: string): void {
+    this.fallen.add(pokemonId);
+    for (const cadence of this.trainers.values()) {
+      cadence.waiting.delete(pokemonId);
+    }
+  }
+
   onPokemonKO(pokemonId: string): void {
     this.ctMap.delete(pokemonId);
+    this.fallen.delete(pokemonId);
     const trainer = this.trainers.get(pokemonId);
     if (trainer !== undefined) {
       trainer.active = false;
@@ -111,6 +125,7 @@ export class ChargeTimeTurnSystem {
       trainer.waiting = this.liveMembers(trainer.team);
       return;
     }
+    this.fallen.delete(pokemonId);
     if (!this.ctMap.has(pokemonId)) {
       this.ctMap.set(pokemonId, CT_START);
     }
@@ -183,7 +198,7 @@ export class ChargeTimeTurnSystem {
   }
 
   private liveMembers(team: ReadonlySet<string>): Set<string> {
-    return new Set([...team].filter((id) => this.ctMap.has(id)));
+    return new Set([...team].filter((id) => this.ctMap.has(id) && !this.fallen.has(id)));
   }
 
   private tick(): void {

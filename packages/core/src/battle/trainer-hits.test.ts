@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import { TRAINER_HITS } from "../adventure/battle/adventure-battle-state";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
+import { Direction } from "../enums/direction";
 import { PlayerId } from "../enums/player-id";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import { TerrainType } from "../enums/terrain-type";
+import { Weather } from "../enums/weather";
+import { buildMoveTestEngine } from "../testing/build-move-test-engine";
 import { buildTrainerTarget } from "../testing/build-trainer-target";
-import { ZERO_STAT_STAGES } from "../testing/mock-pokemon";
+import { MockPokemon, ZERO_STAT_STAGES } from "../testing/mock-pokemon";
 import { canSufferStatus } from "./can-suffer-status";
 import { faintedAllyAt } from "./fainted-ally-at";
 import { restoreHp } from "./restore-hp";
@@ -224,4 +227,68 @@ describe("nothing but a hit sticks to a trainer (plan 313)", () => {
     expect(restoreHp(trainer, 1)).toEqual([]);
     expect(trainer.currentHp).toBe(1);
   });
+});
+
+it("a trainer does not wait for a fallen Pokémon whose rain still lasts", () => {
+  const trainer = MockPokemon.fresh(MockPokemon.base, {
+    id: "trainer",
+    playerId: PlayerId.Player1,
+    isTrainer: true,
+    moveIds: [],
+    position: { x: 5, y: 5 },
+  });
+  const fallen = MockPokemon.fresh(MockPokemon.base, {
+    id: "fallen",
+    playerId: PlayerId.Player1,
+    position: { x: 2, y: 3 },
+    currentHp: 1,
+    baseStats: { ...MockPokemon.base.baseStats, speed: 1 },
+  });
+  const standing = MockPokemon.fresh(MockPokemon.base, {
+    id: "standing",
+    playerId: PlayerId.Player1,
+    position: { x: 0, y: 0 },
+    baseStats: { ...MockPokemon.base.baseStats, speed: 200 },
+  });
+  const foe = MockPokemon.fresh(MockPokemon.base, {
+    id: "foe",
+    playerId: PlayerId.Player2,
+    position: { x: 2, y: 2 },
+    moveIds: ["seismic-toss"],
+  });
+  const { engine, state } = buildMoveTestEngine([foe, fallen, standing, trainer], {
+    activePokemonId: foe.id,
+    random: () => 0.5,
+    prepareState: (prepared) => {
+      prepared.adventure = {
+        bags: {},
+        wildPlayerIds: [],
+        trainerKoCountdown: {},
+        capturedIds: [],
+        healedIds: [],
+      };
+      prepared.weather = Weather.Rain;
+      prepared.weatherTurnsRemaining = 5;
+      prepared.weatherSetterPokemonId = fallen.id;
+    },
+  });
+  engine.submitAction(PlayerId.Player2, {
+    kind: ActionKind.UseMove,
+    pokemonId: foe.id,
+    moveId: "seismic-toss",
+    targetPosition: fallen.position,
+  });
+  expect(fallen.currentHp).toBe(0);
+
+  const played: string[] = [];
+  while (!played.includes("standing") || played.at(-1) === "standing") {
+    const pokemonId = state.activePokemonId;
+    played.push(pokemonId);
+    engine.submitAction(state.pokemon.get(pokemonId)?.playerId ?? "", {
+      kind: ActionKind.EndTurn,
+      pokemonId,
+      direction: Direction.South,
+    });
+  }
+  expect(played.slice(-2)).toEqual(["standing", "trainer"]);
 });
