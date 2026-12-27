@@ -282,16 +282,19 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     );
   });
 
-  it.each(["extreme-speed", "brave-bird"])("%s s'arrête sur la case atteinte", (moveId) => {
-    const particles =
-      layout(moveId, {
-        ...lineCast(moveId),
-        affectedTiles: [{ x: 6, y: 5 }],
-        targetPosition: { x: 9, y: 5 },
-      })?.particles ?? [];
+  it.each(["extreme-speed", "brave-bird", "headlong-rush", "volt-tackle"])(
+    "%s s'arrête sur la case atteinte",
+    (moveId) => {
+      const particles =
+        layout(moveId, {
+          ...lineCast(moveId),
+          affectedTiles: [{ x: 6, y: 5 }],
+          targetPosition: { x: 9, y: 5 },
+        })?.particles ?? [];
 
-    expect(Math.max(...particles.map((item) => item.to.x))).toBeLessThanOrEqual(6);
-  });
+      expect(Math.max(...particles.map((item) => item.to.x))).toBeLessThanOrEqual(6);
+    },
+  );
 
   it.each([1, 2])("Bec Vrille : une seule perceuse pour une ligne de %i case(s)", (length) => {
     const drills = layout("drill-peck", {
@@ -383,6 +386,9 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     "ivy-cudgel",
     "sacred-fire",
     "bonemerang",
+    "stored-power",
+    "psycho-boost",
+    "swift",
   ])("%s ne retarde pas le coup de plus de 400 ms, de près comme de loin", (moveId) => {
     for (const reach of [1, 2, 3, 4]) {
       const targetPosition = { x: CASTER.x + reach, y: CASTER.y };
@@ -411,6 +417,28 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     expect(reachAt(0)).toBeCloseTo(0);
     expect(reachAt(0.5)).toBeGreaterThan(1);
     expect(reachAt(1)).toBeCloseTo(0);
+  });
+
+  it("Tomberoche mure la cible : ses quatre blocs restent posés jusqu'au même instant", () => {
+    const blocks =
+      layout("rock-tomb", lineCast("rock-tomb"))?.particles.filter(
+        (item) => item.strip === "tomb-rock" && item.track === null,
+      ) ?? [];
+
+    expect(new Set(blocks.map((item) => `${item.to.x},${item.to.z}`)).size).toBe(4);
+    expect(new Set(blocks.map((item) => item.startMs + item.lifeMs)).size).toBe(1);
+  });
+
+  it("Météores : chaque étoile finit sur la cible, quelle que soit sa courbe", () => {
+    const stars =
+      layout("swift", lineCast("swift"))?.particles.filter((item) => item.strip === "gold-star") ??
+      [];
+
+    expect(stars.length).toBeGreaterThan(0);
+    for (const star of stars) {
+      expect(star.to.x).toBe(8);
+      expect(star.track?.(1).length()).toBeCloseTo(0);
+    }
   });
 
   it("Danse Éveil garde ses rubans quel que soit le type du danseur, dans sa couleur", () => {

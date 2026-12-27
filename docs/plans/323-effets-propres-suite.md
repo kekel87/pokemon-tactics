@@ -12,6 +12,7 @@ Reprises et lot 8 : branche `effets-retouches`. Lot 7 : branche `effets-lot-7`. 
 Lot 9 (30 attaques) : branche `effets-lot-9`, codé (2026-12-27), à lui montrer.
 Lot 10 (24 attaques) : branche `effets-lot-10`, codé (2026-12-27), à lui montrer.
 Lot 11 (23 attaques) : branche `effets-lot-11`, codé (2026-12-27), à lui montrer.
+Lot 12 (23 attaques) : branche `effets-lot-12`, codé (2026-12-27), à lui montrer.
 Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effet ? »
 
 ## Ce que tu verras à l'écran
@@ -202,6 +203,29 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Pied Voltige | une jambe plonge en biais depuis le ciel, une étoile et une onde au sol |
 | Feu Sacré | six flammes or et mauve s'allument en cercle autour de la cible, se rejoignent et montent d'un coup |
 | Poing Météore | un poing d'acier tombe du ciel avec sa traîne bleue et or, des étoiles jaillissent |
+| Danse Plumes | des plumes tournent et tombent doucement tout autour de la cible |
+| Regard Médusant | deux yeux de serpent s'ouvrent au-dessus du lanceur et brillent, des anneaux jaunes serrent la cible |
+| Tempête Florale | des pétales roses partent en tourbillon et couvrent toute la zone |
+| Ébullilave | une flaque de lave s'ouvre sur chaque case autour du lanceur, une gerbe en jaillit |
+| Entrave | une chaîne se resserre autour de la cible, un cadenas se ferme au-dessus d'elle |
+| Possessif | un sceau violet se dessine au sol sous le lanceur, un cadenas se ferme |
+| Tomberoche | quatre blocs tombent l'un après l'autre autour de la cible et la murent |
+| Danse Pluie | un nuage gris se forme au-dessus du lanceur, la pluie tombe et fait des ronds au sol |
+| Lien du Destin | une chaîne violette tourne autour du lanceur et se referme sur lui, deux âmes avec elle |
+| Force Ajoutée | des perles roses s'alignent au-dessus du lanceur, puis filent une par une sur la cible |
+| Psycho-Boost | une sphère rose et violette grossit en tournant au-dessus du lanceur, puis s'écrase sur la cible |
+| Assaut Frontal | le sol se dresse des deux côtés de la charge, des pierres volent au choc |
+| Lame Sainte | une grande épée de lumière s'abat, son arc bleu et or reste dans l'air |
+| Trépignement | trois secousses de plus en plus larges, des mottes se dressent autour de la cible |
+| Zénith | un grand soleil monte au-dessus du lanceur, sa chaleur s'étale au sol |
+| Giclédo | une colonne d'eau jaillit du lanceur et retombe en gerbes sur tout le cône |
+| Bulles d'O | des bulles de toutes tailles dérivent dans le cône et éclatent en gouttelettes |
+| Onde Boréale | un rayon aux couleurs d'une aurore, de la neige en tombe |
+| Crocs Feu | une mâchoire de braise se referme, les flammes sortent entre les dents |
+| Boule Roc | une pierre ronde part en roulant sur elle-même et rebondit, des éclats à chaque coup |
+| Tranche-Nuit | un croissant noir bordé de violet et de rouge s'ouvre sur la cible, des gouttes d'ombre tombent |
+| Électacle | le lanceur part dans une cage d'éclairs, qui grandit d'un coup sur la cible |
+| Météores | une volée d'étoiles dorées, chacune sur sa courbe, toutes finissent sur la cible |
 
 Tonnerre ne change pas. Vive-Attaque garde son effet de famille, que Michaël préfère. Les sons, les
 dégâts et les autres attaques non plus.
@@ -224,6 +248,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 | 9, fait | 7 places : Pouvoir Antique, Tricherie, Mégacorne, Rafale Écailles, Feu Ensorcelé, Bang Sonique, Laser Météore, Éclair Fou ; 6 places : Croissance, Casse-Brique, Enroulement, Boul'Armure, Amnésie, Acidarmure, Canon Graine, Fracass'Tête ; 5 places : Encore, Feu Follet, Onde Folie, Triplattaque, Dynamo-Poing, Stalactite, Provoc, Malédiction, Balle Graine, Martobois, Cryo-Pirouette, Plaie Croix, Chgt Vitesse, Boule Pollen |
 | 10, fait | 11 places : Vampirisme ; 10 places : Exécu-Son ; 9 places : Psycho-Croc, Lyophilisation ; 8 places : Draco-Choc ; 7 places : Morsure, Repos ; 6 places : Direct Toxik ; 5 places : Protection, Dissonance Psy, Paresse, Balayage, Voix Envoûtante, Aquatacle, Encornebois, Cavalerie Lourde ; 4 places : Rafale Psy, Berceuse, Éruption, Griffe Ombre, Cru-Ailes, Rayon Lune, Frappe Atlas, Pisto-Poing |
 | 11, fait | 4 places : Crochet Venin, Combo-Griffe, Coup Croix, Grincement, Riposte, Pics Toxik, Bluff, Aurore, Acrobatie, Mach Punch, Double Volée, Éclats Glace, Coupe Psycho, Danse Éveil, Massue Liane ; 3 places : Osmerang, Gyroballe, Pince-Masse, Mur Lumière, Vent Glace, Pied Voltige ; 2 places : Feu Sacré, Poing Météore |
+| 12, fait | 3 places : Danse Plumes, Regard Médusant, Tempête Florale, Ébullilave, Entrave, Possessif, Tomberoche, Danse Pluie, Lien du Destin, Force Ajoutée, Psycho-Boost, Assaut Frontal, Lame Sainte, Trépignement ; 2 places : Zénith, Giclédo, Bulles d'O, Onde Boréale, Crocs Feu, Boule Roc, Tranche-Nuit ; 0 place : Électacle, Météores |
 | Reprises, fait | les 25 attaques refusées par Michaël ; Ultralaser en plus, à sa demande |
 
 ## Comment c'est fait
@@ -288,6 +313,11 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
   essais n'ont pas suffi), puis huit choisies parmi celles à 3 et
   2 places pour leur notoriété. Textes officiels des jeux seulement ; les 23 images nouvelles sont dessinées par nous
   (`scripts/move-effect-art-familiars.ts`), aucune image ajoutée d'ailleurs.
+- Lot 12 : quatorze des quinze attaques à 3 places, puis neuf choisies pour leur notoriété. Ocroupi (3) reprend son effet
+  de famille : ses vagues de boue se lisaient comme des rochers, deux essais n'ont pas suffi. Textes officiels des jeux
+  seulement ; les 20 images nouvelles sont dessinées par nous (`scripts/move-effect-art-standbys.ts`), aucune image
+  ajoutée d'ailleurs.
+- Boule Roc : la pierre part une fois, chaque coup suivant ne rejoue que le choc, avec une pierre qui rebondit.
 - Osmerang ne fait plus bondir le lanceur : il lance l'os et le rattrape. Exécu-Son connaît maintenant le côté d'où
   vient son coup. Cavalerie Lourde a des fers d'acier clair, Dissonance Psy trois anneaux au lieu de cinq.
 - Osmerang et Double Volée jouent leur choc à chaque coup ; l'os, lui, fait un seul aller-retour pour les deux.
@@ -328,6 +358,11 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
    Cru-Ailes) ; vitesse Normale seulement ; pas de vue de téléphone ni de relief.
    Lot 11 : quatre directions pour douze attaques orientées ; Steelix pour lanceur des 23, Pichu pour huit ; les
    quatre types de Massue Liane (trois forcés, l'atelier n'a pas les autres masques), quatre de Danse Éveil ; vitesse Normale seulement ; pas de vue de téléphone ni de relief.
+   Lot 12 : quatre directions pour douze attaques orientées ; Steelix pour lanceur des 23, Pichu pour huit ; marche d'un cran
+   pour dix du lot 12 plus Pics Toxik, Feu Sacré, Osmerang, Mach Punch, Vent Glace et Massue Liane du lot 11 ; à la
+   taille d'un téléphone (667 sur 375), neuf du lot 12 plus Feu Sacré, Poing Météore, Massue Liane, Aurore, Osmerang et Mur
+   Lumière. Une charge arrêtée par la marche (Assaut Frontal, Électacle, Mach Punch) joue son effet sur place. Vitesse
+   Normale seulement. Plus grand écart de durée : +317 ms, Psycho-Boost.
 3. Reste à faire par l'humain : les regarder avec le son.
 
 ## Couverture
@@ -355,6 +390,10 @@ Acrobatie, Mach Punch, Double Volée, Éclats Glace, Coupe Psycho, Danse Éveil,
 Relevé du 2026-12-27, après le lot 11, mêmes sets : les 185 attaques à effet propre tiennent 2699 places, soit 89,6 %.
 Il reste 585 attaques jouables sur 770 sans effet propre, dont 220 figurent dans un set, toutes à 3 places et moins sauf Vive-Attaque
 et Croc de Mort (4), dont l'effet propre a été retiré : ses incisives se lisaient comme une fenêtre.
+
+Relevé du 2026-12-27, après le lot 12, mêmes sets : les 208 attaques à effet propre tiennent 2755 places, soit 91,4 %.
+Il reste 562 attaques jouables sur 770 sans effet propre, dont 199 figurent dans un set : Vive-Attaque (20), Croc de Mort (4),
+Ocroupi (3), 35 à 2 places et 161 à une seule.
 
 Vues pour le lot 9 et laissées, faites au lot 10 : Repos (7) et Paresse (5), dont le Z et les traits de soin disent déjà l'attaque ;
 Direct Toxik (6) et Protection (5), dard et mur parlants ; Dissonance Psy, Voix Envoûtante, Balayage, Aquatacle,
