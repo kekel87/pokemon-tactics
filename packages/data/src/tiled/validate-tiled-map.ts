@@ -2,6 +2,9 @@ import { isTerrainPassable, type MapDefinition, type Position } from "@pokemon-t
 
 export const REQUIRED_TEAM_COUNTS = [2, 3, 4, 6, 12] as const;
 
+/** Above it, a step between two cells is worth a warning. */
+export const MAX_HEIGHT_JUMP = 2;
+
 export interface TiledMapValidation {
   readonly valid: boolean;
   readonly errors: string[];
@@ -165,7 +168,7 @@ export function validateTiledMap(
         const neighborTile = neighborRow?.[neighbor.x];
         if (neighborTile) {
           const diff = Math.abs(tile.height - neighborTile.height);
-          if (diff > 2) {
+          if (diff > MAX_HEIGHT_JUMP) {
             warnings.push(
               `Height jump of ${diff} between (${x}, ${y}) height=${tile.height} and (${neighbor.x}, ${neighbor.y}) height=${neighborTile.height}`,
             );

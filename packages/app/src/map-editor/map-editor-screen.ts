@@ -495,12 +495,18 @@ export function createMapEditorScreen(
   }
 
   function onKeyDown(event: KeyboardEvent): void {
-    const isTyping = event.target instanceof HTMLInputElement;
-    if (!(event.ctrlKey || event.metaKey) || isTyping || document.querySelector("dialog[open]")) {
+    if (!(event.ctrlKey || event.metaKey) || document.querySelector("dialog[open]")) {
       return;
     }
     // By letter, not by place: Z is not at the same place on every keyboard.
     const key = event.key.toLowerCase();
+    if (event.target === nameInput) {
+      if (key !== "s") {
+        return;
+      }
+      // Takes the name being typed before saving.
+      nameInput.blur();
+    }
     if (key === "z" && !event.shiftKey) {
       undo();
     } else if (key === "y" || key === "z") {

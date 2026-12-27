@@ -130,12 +130,18 @@
     font: inherit;
   }
 
+  /* Fenêtre étroite : le nom rétrécit, les boutons restent sur une ligne. */
+  .me-root .scr-header {
+    white-space: nowrap;
+  }
+
   .me-name {
     min-width: 0;
     width: 14em;
   }
 
   .me-save-state {
+    white-space: normal;
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
 
@@ -288,7 +294,7 @@
 
   @media (height < 800px), (width < 1400px) {
     .me-root {
-      --me-palette-width: 270px;
+      --me-palette-width: 296px;
       --me-thumbnail: 40px;
     }
   }

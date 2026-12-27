@@ -1,9 +1,10 @@
 import type { Position } from "@pokemon-tactic/core";
+import { REQUIRED_TEAM_COUNTS } from "../tiled/validate-tiled-map";
 import { getBlock } from "./block-catalog";
 import type { PlaceableDecorationKind } from "./decoration-catalog";
 
 /** Team counts a map can declare starting zones for. */
-export const SPAWN_TEAM_COUNTS = [2, 3, 4, 6, 12] as const;
+export const SPAWN_TEAM_COUNTS = REQUIRED_TEAM_COUNTS;
 export type SpawnTeamCount = (typeof SPAWN_TEAM_COUNTS)[number];
 
 export function isSpawnTeamCount(value: number): value is SpawnTeamCount {
