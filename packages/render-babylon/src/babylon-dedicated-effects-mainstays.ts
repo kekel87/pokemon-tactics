@@ -1,13 +1,17 @@
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
-
+import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "./babylon-constants.js";
 import {
   type DedicatedScene,
+  farthestTile,
   gather,
   jet,
   looped,
   picture,
+  planted,
+  type RayLane,
   raised,
+  rays,
   splash,
   stray,
   swelling,
@@ -20,11 +24,14 @@ import {
   tileDistance,
 } from "./babylon-move-effect-layouts.js";
 import { type Particle, particle } from "./babylon-move-effect-particle.js";
+import { MOVE_EFFECT_STRIPS } from "./move-effect-atlas.js";
 
 /* Dedicated effects of the next most played moves: sent off, or on oneself (plan 323, ninth lot). */
 
+const COSMIC_TINT = new Color4(0.78, 0.6, 1, 1);
 const OCHRE_TINT = new Color4(1, 0.78, 0.4, 1);
 const MYSTIC_TINT = new Color4(1, 0.5, 0.95, 1);
+const VERDANT_TINT = new Color4(0.55, 1, 0.4, 1);
 /** Pouvoir Antique: old stones wrench themselves out of the ground around the caster, then fly. */
 export function ancientPowerCast({ context, origin, target }: DedicatedScene): EffectLayout {
   const ground = context.groundAt(origin);
@@ -158,4 +165,123 @@ export function mysticalFireStrike({ context, origin, strength }: DedicatedScene
       inFront: true,
     }),
   ];
+}
+
+/** The uproar rings' width in tiles, once lying on the ground at scale 1. */
+const UPROAR_TILES = MOVE_EFFECT_STRIPS["uproar-red"].frameWidth / BABYLON_SPRITE_PIXELS_PER_UNIT;
+
+/** Bang Sonique: one deafening burst; its rings race along the ground to the edge of the area. */
+export function boomburstCast({ context, origin, tiles }: DedicatedScene): EffectLayout {
+  const ground = context.groundAt(origin);
+  const reach = Math.max(1, ...tiles.map((tile) => tileDistance(origin, tile)));
+  return {
+    particles: [
+      ...(["uproar-red", "uproar-yellow", "uproar-red"] as const).map((strip, ring) =>
+        picture(strip, ground, ring * 120, {
+          scale: (2 * reach) / UPROAR_TILES,
+          lifeMs: 380,
+          frameMs: strip === "uproar-red" ? 47 : 63,
+          laid: true,
+        }),
+      ),
+      ...splash("uproar-note", raised(ground, 0.5), {
+        count: 6,
+        reach: 0.85 * reach,
+        start: 0.3,
+        lifeMs: 400,
+        variants: true,
+        scale: 0.9,
+        inFront: true,
+      }),
+    ],
+    impactMs: 0,
+  };
+}
+
+export function boomburstStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [0, 110].map((startMs) =>
+    picture("uproar-yellow", point, startMs, {
+      scale: 0.55 * strength,
+      frameMs: 36,
+      inFront: true,
+    }),
+  );
+}
+
+const METEOR_LANES: readonly RayLane[] = [
+  { side: 0, width: 0.2, tint: UNTINTED, lingerMs: 120 },
+  { side: -0.18, width: 0.13, tint: OCHRE_TINT, lingerMs: 70 },
+  { side: 0.18, width: 0.13, tint: OCHRE_TINT, lingerMs: 70 },
+  { side: -0.3, width: 0.1, tint: COSMIC_TINT, lingerMs: 0 },
+  { side: 0.3, width: 0.1, tint: COSMIC_TINT, lingerMs: 0 },
+];
+
+/** Laser Météore: the light of the sky comes down to the caster, which sends it off with meteors in it. */
+export function meteorBeamCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, launch } = scene;
+  const end = farthestTile(scene);
+  const tip = context.worldAt(end);
+  const chargeMs = 260;
+  const growMs = tileDistance(origin, end) * 34;
+  const holdMs = growMs + 240;
+  return {
+    particles: [
+      ...[-0.5, 0.1, 0.55, -0.15].map((side, star) =>
+        particle(
+          "glint",
+          launch.add(context.screenOffset(side, 1.3)),
+          launch,
+          star * 30,
+          160,
+          COSMIC_TINT,
+          { scale: 0.9, scaleTo: 0.4, frameMs: 32, inFront: true },
+        ),
+      ),
+      swelling("orb", launch, launch, 0, chargeMs, [0.04, 0.26], {
+        loop: ORB_MIDDLE_FRAMES,
+        tint: COSMIC_TINT,
+        inFront: true,
+      }),
+      ...rays(context, launch, tip, METEOR_LANES, { startMs: chargeMs, growMs, holdMs }),
+      ...jet("projectile-rock", launch, tip, {
+        shots: 6,
+        everyMs: 42,
+        startMs: chargeMs,
+        flightMs: growMs + 90,
+        scales: [0.7, 1.1],
+        spread: 0.12,
+        frameMs: 30,
+        tint: OCHRE_TINT,
+        inFront: true,
+      }),
+    ],
+    impactMs: chargeMs + growMs,
+  };
+}
+
+/** Croissance: shoots spring up all around the Pokémon, as it grows in one go. */
+export function growthCast({ context, origin }: DedicatedScene): EffectLayout {
+  const ground = context.groundAt(origin);
+  return {
+    particles: [
+      picture("ring", ground, 0, { scale: 0.55, frameMs: 55, laid: true, tint: VERDANT_TINT }),
+      ...(
+        [
+          [-0.55, 0.02],
+          [0.55, 0.02],
+          [-0.34, -0.26],
+          [0.36, -0.26],
+        ] as const
+      ).map(([right, up], shoot) =>
+        planted("sprout", ground.add(context.screenOffset(right, up)), shoot * 45, {
+          scale: 0.62,
+          frameMs: 45,
+          lifeMs: 560,
+          inFront: true,
+        }),
+      ),
+    ],
+    impactMs: 0,
+  };
 }
