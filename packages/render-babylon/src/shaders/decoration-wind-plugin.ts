@@ -16,8 +16,7 @@ import type { UniformBuffer } from "@babylonjs/core/Materials/uniformBuffer";
  * a non-integer frequency multiple would jump when `time` resets and the loop would visibly hitch.
  *
  * Injected at `CUSTOM_VERTEX_UPDATE_POSITION`, which runs BEFORE the instances include defines
- * `finalWorld` — hence the phase uses the plain `world` uniform (fine: clones are regular meshes, not
- * hardware instances).
+ * `finalWorld` — hence the matrix of an instance is put together here.
  */
 export class DecorationWindPlugin extends MaterialPluginBase {
   time = 0;
@@ -70,7 +69,12 @@ uniform vec4 windParams;
       CUSTOM_VERTEX_UPDATE_POSITION: `#ifdef DECORATION_WIND
         float windWeight = clamp((positionUpdated.y - windParams.z) / windParams.w, 0.0, 1.0);
         windWeight *= windWeight;
-        vec3 windWorld = (world * vec4(positionUpdated, 1.0)).xyz;
+        #ifdef INSTANCES
+          mat4 windFrame = mat4(world0, world1, world2, world3);
+        #else
+          mat4 windFrame = world;
+        #endif
+        vec3 windWorld = (windFrame * vec4(positionUpdated, 1.0)).xyz;
         float windPhase = windWorld.x * 0.9 + windWorld.z * 0.7;
         positionUpdated.x += windParams.y * windWeight * sin(windParams.x + windPhase);
         positionUpdated.z += windParams.y * windWeight * 0.5 * cos(windParams.x + windPhase);

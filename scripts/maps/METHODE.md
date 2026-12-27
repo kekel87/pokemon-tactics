@@ -99,8 +99,20 @@ famille ne change rien au combat.
 - Un modèle est tantôt herbe haute, tantôt non : interdit dans une même carte.
 - Les modèles animés du kit (`frames`, `turning`) sont figés sur leur premier dessin.
 - `name` n'existe qu'en français : traduire avant d'embarquer la carte.
-- Le poids vient des triangles, pas du nombre de modèles. Repère : la Forêt Dense dessine environ 1,3 million de
-  triangles, un vieil arbre en compte 33 000, une touffe d'herbe 2 400.
+- Le poids vient des triangles, pas du nombre de modèles ni de copies : les copies d'un modèle se dessinent en une fois.
+  Voir « Poids ».
+
+## Poids
+
+`VoxelModel.toGlb` ne garde que les faces visibles de la caméra du jeu, et le jeu ne dessine que celles du côté d'où on
+regarde. Rien à faire dans un fichier de carte ; ce qui reste à la main du dessinateur :
+
+- **Repère** : moins de 700 000 triangles par image, caméra au repos (Forêt Dense : environ 530 000, la plus lourde).
+- **Une surface lisse et d'une seule couleur ne coûte presque rien** ; un feuillage grenu, une couleur tirée au sort par
+  voxel empêchent les faces de se regrouper. Vieil arbre : 10 500 triangles à l'écran ; arbre rond : 2 500 ; touffe
+  d'herbe : 1 100.
+- **Un objet qui plie au vent coûte plus** : ses faces restent de petits carreaux. `wind` seulement si ça se voit.
+- **Une pièce qui tourne sur elle-même** se construit avec `isTurning: true`, sinon il lui manque des faces.
 
 ## Embarquer dans le jeu
 
