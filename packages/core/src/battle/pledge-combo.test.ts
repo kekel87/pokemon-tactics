@@ -1,8 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { damageTo, endActiveTurn, FOE_TILE, setupMove } from "../testing";
+
+beforeEach(() => {
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const PLEDGES = ["fire-pledge", "grass-pledge", "water-pledge"];
 const OTHER_PAIRS = PLEDGES.flatMap((moveId) =>
