@@ -25,8 +25,8 @@ export const LIQUID_BOB_ATTRIBUTE = "liquidBob";
  *   (`> 0`, lava) or darken (`< 0`, swamp) — moving "bubbles", not a gradient sweeping the pool.
  * - **Sparkle wave** (`sparkle`): a travelling thin bright band + twinkling glints — a shimmer
  *   wave crossing the water.
- * - **Ripple** (`ripple`): a tiny vertical bob of the surface (`LIQUID_BOB_ATTRIBUTE`); the foot of the walls stays
- *   pinned, no gaps under the map.
+ * - **Ripple** (`ripple`): a tiny vertical bob of the surface (`LIQUID_BOB_ATTRIBUTE`); the foot of
+ *   the walls stays pinned, no gaps under the map.
  *
  * Injected at `CUSTOM_VERTEX_UPDATE_POSITION` (has `positionUpdated` + the `world` uniform) and
  * `CUSTOM_FRAGMENT_MAIN_END` (has `gl_FragColor` set).
