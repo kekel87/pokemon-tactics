@@ -56,7 +56,9 @@ server.on("request", async (request, response) => {
       let body = "";
       for await (const part of request) {
         body += part;
-        if (body.length > 1e6) return send(413, "text/plain", "trop long");
+        if (body.length > 1e6) {
+          return send(413, "text/plain", "trop long");
+        }
       }
       writeFileSync(`${KEPT}.tmp`, JSON.stringify(JSON.parse(body), null, 1));
       renameSync(`${KEPT}.tmp`, KEPT);
@@ -74,8 +76,8 @@ server.on("request", async (request, response) => {
     }
     vite.middlewares(request, response, () => send(404, "text/plain", "absent"));
   } catch (error) {
-    console.error(error);
+    process.stderr.write(`${error}\n`);
     send(500, "text/plain", "erreur");
   }
 });
-server.listen(PORT, "127.0.0.1", () => console.log(`http://localhost:${PORT}/`));
+server.listen(PORT, "127.0.0.1", () => process.stdout.write(`http://localhost:${PORT}/\n`));
