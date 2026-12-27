@@ -3,7 +3,7 @@ import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import type { Material } from "@babylonjs/core/Materials/material";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
-import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { type Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { LinesMesh } from "@babylonjs/core/Meshes/linesMesh";
 import { CreateScreenshotUsingRenderTargetAsync } from "@babylonjs/core/Misc/screenshotTools";
 import { Scene } from "@babylonjs/core/scene";
@@ -195,6 +195,10 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
   }
   recenter();
 
+  const nearDepth = engine.isNDCHalfZRange ? 0 : -1;
+  const viewProjection = (): Matrix =>
+    isoCamera.camera.getViewMatrix(true).multiply(isoCamera.camera.getProjectionMatrix(true));
+
   const resizeObserver = new ResizeObserver(() => {
     engine.resize();
     isoCamera.update();
@@ -224,12 +228,14 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
     },
     rayAt(clientX, clientY) {
       const bounds = canvas.getBoundingClientRect();
-      const { origin, direction } = scene.createPickingRay(
-        clientX - bounds.left,
-        clientY - bounds.top,
-        Matrix.Identity(),
-        isoCamera.camera,
-      );
+      // Not `createPickingRay`: it takes its size from the engine, which is that of a picture while
+      // the palette's decorations are being drawn, and the first clicks would land elsewhere.
+      const toWorld = viewProjection().invert();
+      const x = ((clientX - bounds.left) / bounds.width) * 2 - 1;
+      const y = 1 - ((clientY - bounds.top) / bounds.height) * 2;
+      const origin = Vector3.TransformCoordinates(new Vector3(x, y, nearDepth), toWorld);
+      const far = Vector3.TransformCoordinates(new Vector3(x, y, 1), toWorld);
+      const direction = far.subtract(origin).normalize();
       // The inverse of `gridToWorldXZ`: the grid runs along Z for x and along X for y.
       return {
         origin: {
@@ -248,7 +254,7 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
       const bounds = canvas.getBoundingClientRect();
       const projected = Vector3.TransformCoordinates(
         new Vector3(y - map.height / 2, up * BABYLON_TILE_HEIGHT_SCALE, x - map.width / 2),
-        isoCamera.camera.getViewMatrix(true).multiply(isoCamera.camera.getProjectionMatrix(true)),
+        viewProjection(),
       );
       return {
         x: bounds.left + ((projected.x + 1) / 2) * bounds.width,
