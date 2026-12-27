@@ -256,6 +256,12 @@ function compareTurnOrder(
   return a.tempo - b.tempo || a.baseSpeed - b.baseSpeed;
 }
 
+/** What does not depend on the action weighed, worked out once per choice: flooding the map is slow. */
+export interface ChoiceMemo {
+  /** Steps from where the mon stands to its closest foe. */
+  distanceToFoes?: number;
+}
+
 export function scoreAction(
   action: Action,
   state: BattleState,
@@ -264,6 +270,8 @@ export function scoreAction(
   profile: AiProfile,
   /** The battle keeps coming back to this position: someone has to take the first risk. */
   isAtStandstill = false,
+  /** Shared by every action weighed for one same choice. */
+  choice: ChoiceMemo = {},
 ): number {
   const currentPokemonId = state.activePokemonId;
   const currentPokemon = currentPokemonId ? state.pokemon.get(currentPokemonId) : undefined;
@@ -300,6 +308,7 @@ export function scoreAction(
         engine,
         profile,
         isAtStandstill,
+        choice,
       );
     case ActionKind.EndTurn:
       return scoreEndTurn(action, currentPokemon, enemies);
@@ -4942,6 +4951,7 @@ function scoreMove(
   engine: BattleEngine,
   profile: AiProfile,
   isAtStandstill: boolean,
+  choice: ChoiceMemo,
 ): number {
   if (enemies.length === 0) {
     return 0;
@@ -4949,14 +4959,14 @@ function scoreMove(
 
   const weights = profile.scoringWeights;
   const destination = action.path[action.path.length - 1] ?? currentPokemon.position;
-  const currentDistance = closestDistanceToEnemies(
+  choice.distanceToFoes ??= closestDistanceToEnemies(
     currentPokemon.position,
     enemies,
     currentPokemon.id,
     engine,
   );
   const newDistance = closestDistanceToEnemies(destination, enemies, currentPokemon.id, engine);
-  const improvement = currentDistance - newDistance;
+  const improvement = choice.distanceToFoes - newDistance;
 
   let score = improvement > 0 ? improvement * weights.positioning : 0;
 
