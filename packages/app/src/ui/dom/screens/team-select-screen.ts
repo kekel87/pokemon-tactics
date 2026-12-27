@@ -85,7 +85,7 @@ import {
   teamSelectionOf,
 } from "../../team-select/slot-state";
 import { openTeamPickerModal } from "../../team-select/TeamPickerModal";
-import { renderPreservingFocus } from "../preserve-focus";
+import { focusFromScript, renderPreservingFocus } from "../preserve-focus";
 import {
   bindScreenInput,
   el,
@@ -1400,9 +1400,19 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
     // adresse logique — il a d'abord été écrit ici, puis extrait quand le retour humain a montré que
     // le problème était général au Team Builder.
     const host = root;
+    const heldFocus = host.contains(document.activeElement);
     renderPreservingFocus(host, () => {
       host.replaceChildren(buildHeader(), buildGamePanel(), buildMain(), buildFooter());
     });
+    // Un invité qui arrive remplace les contrôles de sa place : le focus qui s'y trouvait revient à la nôtre.
+    if (heldFocus && !host.contains(document.activeElement)) {
+      const ownSeat = host.querySelector<HTMLElement>(
+        '[data-testid="player-team-button"]:not(:disabled)',
+      );
+      if (ownSeat !== null) {
+        focusFromScript(ownSeat);
+      }
+    }
   };
 
   return {
