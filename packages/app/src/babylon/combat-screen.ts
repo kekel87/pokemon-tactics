@@ -819,6 +819,7 @@ export function runBattle(options: {
    */
   const combatMenu = createCombatMenu({
     host: stage.screenLayer,
+    ...(options.replayInput === undefined ? {} : { variant: CombatMenuVariant.Replay }),
     // Abandonner et Recommencer détruisent la partie : ils purgent la sauvegarde comme le fait le
     // dialogue de victoire. C'est ce que leur confirmation annonce.
     onAbandon: () => {

@@ -2,6 +2,7 @@ import { deflateRawSync, inflateRawSync } from "node:zlib";
 import type { Page } from "@playwright/test";
 import { expect, seedSavedTeams, test } from "../../fixtures";
 import { CombatScene } from "../../pages/CombatScene";
+import { CombatMenuOverlay } from "../../pages/combat-menu";
 import { MainMenu } from "../../pages/MainMenu";
 import {
   DUEL_ATTACKER_TEAM_ID,
@@ -263,4 +264,41 @@ test("replay : un code dont l'empreinte est fausse ramène au menu avec « se d�
   );
   await expect(stadium.title).toBeVisible();
   await expect(stadium.reviewBattle).toBeVisible();
+});
+
+test("replay : le menu de combat propose de quitter, pas d'abandonner une partie", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(240_000);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await playOfflineDuelToVictory(page);
+  const copy = page.getByTestId("replay-share").getByTestId("copy-replay");
+  await copy.click();
+  await expect(copy).toHaveText("Code copié !");
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+
+  const menu = new MainMenu(page);
+  await menu.goto();
+  await menu.openReviewBattle();
+  await page.getByTestId("replay-code-input").fill(code);
+  await page.getByTestId("replay-start").click();
+  await new CombatScene(page).waitReady();
+  // En pause au début : la victoire ne doit pas s'ouvrir par-dessus le menu.
+  await page.getByTestId("replay-toggle").click();
+  await expect(page.getByTestId("replay-toggle")).toHaveAttribute("data-state", "paused");
+
+  const combatMenu = new CombatMenuOverlay(page);
+  await combatMenu.openByButton();
+  await expect(combatMenu.resume).toBeVisible();
+  await expect(combatMenu.abandon).toHaveCount(0);
+
+  // Rien à perdre : ni « Recommencer » ni « Quitter » ne demandent confirmation.
+  await combatMenu.restart.click();
+  await expect(combatMenu.dialog).toHaveCount(0);
+  await expect(page.getByTestId("replay-bar")).toBeVisible();
+  await page.getByTestId("replay-toggle").click();
+  await combatMenu.openByButton();
+  await combatMenu.quit.click();
+  await expect(new BattleModeScreen(page).reviewBattle).toBeVisible();
 });
