@@ -29,7 +29,8 @@ import {
   SinnohFlag,
 } from "@pokemon-tactic/data";
 import { downloadTextFile } from "../../app/download-file";
-import { readStored, unreadableCopies, writeStored } from "../../app/unreadable-copies";
+import { readStored, writeStoredOrHold } from "../../app/game-storage";
+import { unreadableCopies } from "../../app/unreadable-copies";
 import { REGIONS } from "../story/regions";
 
 /** Un Pokémon du joueur, dans l'équipe ou au PC (plan 255). */
@@ -501,7 +502,7 @@ export function loadAdventureSave(): AdventureSave | null {
 }
 
 export function writeAdventureSave(save: AdventureSave): boolean {
-  return writeStored(STORAGE_KEY, JSON.stringify(save));
+  return writeStoredOrHold(STORAGE_KEY, JSON.stringify(save));
 }
 
 /** Télécharge la sauvegarde en fichier JSON (export obligatoire, decision-1208). */

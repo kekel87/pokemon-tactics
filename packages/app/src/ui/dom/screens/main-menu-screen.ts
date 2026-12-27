@@ -13,6 +13,7 @@ import {
   isOnlineSave,
   isResumableOnlineSave,
 } from "../../../app/battle-persistence";
+import { isStorageWritable } from "../../../app/game-storage";
 import { LOAD_FAILURE_KEYS, type LoadFailure } from "../../../app/load-failure";
 import { isMapEditorUnlocked } from "../../../app/map-editor-unlock";
 import type { Navigate, Screen } from "../../../app/screen-manager";
@@ -155,6 +156,33 @@ function resumeEntry(
   return button;
 }
 
+/** Fermé une fois, l'avis de stockage refusé ne revient pas avant le prochain chargement de la page. */
+let isStorageNoticeDismissed = false;
+
+/** « Rien ne sera enregistré » : au-dessus des boutons, sans en bloquer aucun. */
+function storageNotice(): HTMLElement {
+  const notice = el("div", "mn-storage-notice", "storage-notice");
+  notice.setAttribute("role", "status");
+  const text = el("p", "mn-error");
+  text.textContent = t("menu.storageRefused");
+  const dismiss = el("button", "tb-btn", "storage-notice-close");
+  dismiss.type = "button";
+  dismiss.textContent = "×";
+  dismiss.setAttribute("aria-label", t("teamBuilder.aria.close"));
+  dismiss.addEventListener("click", () => {
+    isStorageNoticeDismissed = true;
+    // Au clavier et à la manette, le focus passe à la première entrée au lieu de se perdre.
+    const next = notice.parentElement?.querySelector<HTMLElement>(".mn-buttons button:enabled");
+    const wasFocused = document.activeElement === dismiss;
+    notice.remove();
+    if (wasFocused) {
+      next?.focus();
+    }
+  });
+  notice.append(text, dismiss);
+  return notice;
+}
+
 /**
  * Le menu principal (plan 251) : les deux modes, Aventure et Stade de Combat, puis Paramètres et
  * Crédits ; « Reprendre le combat » en tête quand un combat du Stade attend. Ce qui ne sert qu'au Stade
@@ -167,6 +195,7 @@ export function createMainMenuScreen(navigate: Navigate): Screen<"main-menu"> {
   let resumeFailure: NetworkErrorCode | null = null;
   let loadFailure: LoadFailure | null = null;
   let isBattleLost = false;
+  let isStorageRefused = false;
 
   const showResumeFailure = (code: NetworkErrorCode): void => {
     resumeFailure = code;
@@ -249,7 +278,11 @@ export function createMainMenuScreen(navigate: Navigate): Screen<"main-menu"> {
       render(host);
     });
 
-    root.append(title, buttons, version, language);
+    root.append(title);
+    if (isStorageRefused && !isStorageNoticeDismissed) {
+      root.append(storageNotice());
+    }
+    root.append(buttons, version, language);
     host.append(root);
   };
 
@@ -258,6 +291,7 @@ export function createMainMenuScreen(navigate: Navigate): Screen<"main-menu"> {
       countScreen(TelemetryScreen.MainMenu);
       loadFailure = params?.loadFailure ?? null;
       isBattleLost = battleResumeStore().takeLost();
+      isStorageRefused = !isStorageWritable();
       /*
        * Toute retombée au menu principal met fin à une éventuelle session en ligne (plan 199).
        *

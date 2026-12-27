@@ -18,6 +18,7 @@
  * cet écran, la carte étant retenue d'office et changée en modale depuis la sélection d'équipe.
  */
 
+import { readStored, removeStored, writeStored } from "./game-storage";
 import type { ScreenId, ScreenParamsById } from "./screens";
 
 const STORAGE_KEY = "pt-last-screen";
@@ -68,22 +69,18 @@ function isRestorable(id: string): id is ParamlessScreenId {
  * so leaving a menu for a battle cannot leave a stale menu behind to resume into.
  */
 export function saveCurrentScreen(id: ScreenId): void {
-  try {
-    if (!isRestorable(id)) {
-      localStorage.removeItem(STORAGE_KEY);
-      return;
-    }
-    const entry: PersistedScreen = { id, savedAt: Date.now() };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
-  } catch {
-    // Storage full or blocked (private mode). Losing the resume point is harmless.
+  if (!isRestorable(id)) {
+    removeStored(STORAGE_KEY);
+    return;
   }
+  const entry: PersistedScreen = { id, savedAt: Date.now() };
+  writeStored(STORAGE_KEY, JSON.stringify(entry));
 }
 
 /** The screen to boot into, or `null` to start from the main menu as usual. */
 export function loadPersistedScreen(): ParamlessScreenId | null {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = readStored(STORAGE_KEY);
     if (!stored) {
       return null;
     }

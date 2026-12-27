@@ -441,6 +441,8 @@ const es: Translations = {
   "replay.bar.position": "Acción {current} / {total}",
   "menu.resumeBattle": "Reanudar combate",
   "menu.resumeBattle.connecting": "Reconectando…",
+  "menu.storageRefused":
+    "Tu navegador se niega a guardar. Puedes jugar, pero todo lo que hagas ahora (equipos, ajustes, partida) se perderá al cerrar la página.",
   "menu.resumeBattle.lost":
     "El combate interrumpido ya no se puede reanudar: viene de otra versión del juego o su partida guardada está dañada.",
   "menu.resumeBattle.error.addressBusy":
@@ -1332,6 +1334,7 @@ const es: Translations = {
   "teamBuilder.clearAllConfirmYes": "Vaciar",
   "teamBuilder.clearAllConfirmNo": "Cancelar",
   "teamBuilder.saved": "Guardado",
+  "teamBuilder.notSaved": "No guardado",
   "teamBuilder.slot": "Casilla {n}",
   "teamBuilder.startTitle": "Empieza a crear tu equipo",
   "teamBuilder.startHint": "Haz clic en una casilla + de arriba para añadir tu primer Pokémon.",

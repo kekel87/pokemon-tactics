@@ -1,3 +1,4 @@
+import { readStored, writeStoredOrHold } from "../app/game-storage.js";
 import { LogicalAction } from "./logical-action.js";
 
 /**
@@ -257,7 +258,7 @@ export type AssignResult =
 
 export interface BindingsStorage {
   getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
+  setItem(key: string, value: string): unknown;
 }
 
 export interface BindingsStore {
@@ -615,8 +616,7 @@ let current: BindingsStore | null = null;
 
 /** Entrée de boot — appelée une fois, à côté de `initSettings()`. */
 export function initBindings(): BindingsStore {
-  const storage = typeof localStorage === "undefined" ? null : localStorage;
-  current = createBindingsStore(storage);
+  current = createBindingsStore({ getItem: readStored, setItem: writeStoredOrHold });
   return current;
 }
 

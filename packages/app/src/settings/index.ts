@@ -1,4 +1,5 @@
 import { COMBAT_SPEEDS, CombatSpeed, setCombatSpeed } from "@pokemon-tactic/view-core";
+import { readStored, writeStoredOrHold } from "../app/game-storage";
 import { type AudioVolumes, initAudio, setAudioVolumes } from "../audio/audio-player";
 import {
   knownMenuMusicIdOrDefault,
@@ -186,7 +187,7 @@ function mergeWithDefaults(parsed: Record<string, unknown>): GameSettings {
 }
 
 function loadSettings(): GameSettings {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = readStored(STORAGE_KEY);
   if (stored) {
     try {
       const parsed: unknown = JSON.parse(stored);
@@ -228,5 +229,5 @@ export function updateSettings(patch: Partial<GameSettings>): void {
   currentSettings = { ...currentSettings, ...patch };
   setCombatSpeed(currentSettings.combatSpeed);
   setAudioVolumes(audioVolumes(currentSettings));
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(currentSettings));
+  writeStoredOrHold(STORAGE_KEY, JSON.stringify(currentSettings));
 }

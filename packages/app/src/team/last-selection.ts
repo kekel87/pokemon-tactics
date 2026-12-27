@@ -1,3 +1,5 @@
+import { readStored, removeStored, writeStoredOrHold } from "../app/game-storage";
+
 const STORAGE_KEY = "pt:team-select:last-v1";
 
 export type LastSelection = Record<number, string>;
@@ -10,8 +12,8 @@ interface StoredSchema {
 const SCHEMA_VERSION = 1;
 
 export function loadLastSelection(): LastSelection {
-  const raw = globalThis.localStorage?.getItem(STORAGE_KEY);
-  if (raw === null || raw === undefined) {
+  const raw = readStored(STORAGE_KEY);
+  if (raw === null) {
     return {};
   }
   try {
@@ -33,9 +35,9 @@ export function saveLastSelectionEntry(slotIndex: number, teamId: string | null)
     current[slotIndex] = teamId;
   }
   const next: StoredSchema = { version: SCHEMA_VERSION, bySlot: current };
-  globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(next));
+  writeStoredOrHold(STORAGE_KEY, JSON.stringify(next));
 }
 
 export function clearLastSelection(): void {
-  globalThis.localStorage?.removeItem(STORAGE_KEY);
+  removeStored(STORAGE_KEY);
 }

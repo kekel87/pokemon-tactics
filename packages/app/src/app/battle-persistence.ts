@@ -19,9 +19,9 @@
  */
 
 import type { Action, PlacementEntry, PlacementTeam, ReplayForfeit } from "@pokemon-tactic/core";
+import { readStored, removeStored, writeStoredOrHold } from "./game-storage";
 import { isReplayData } from "./replay-code";
 import type { CombatSetup } from "./screens";
-import { readStored } from "./unreadable-copies";
 
 const STORAGE_KEY = "pt-battle-resume";
 
@@ -124,7 +124,7 @@ export function createBattleResumeStore(buildVersion: string): BattleResumeStore
   const store: BattleResumeStore = {
     load() {
       try {
-        const stored = localStorage.getItem(STORAGE_KEY);
+        const stored = readStored(STORAGE_KEY);
         if (!stored) {
           return null;
         }
@@ -144,25 +144,18 @@ export function createBattleResumeStore(buildVersion: string): BattleResumeStore
         }
         return parsed;
       } catch {
-        // Corrupt JSON, or storage blocked (private mode). Treated as "no save".
+        // Corrupt JSON. Treated as "no save".
         return null;
       }
     },
     save(entry) {
-      try {
-        const full: BattleResumeSave = { ...entry, version: SAVE_VERSION, buildVersion };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(full));
-      } catch {
-        // Quota exceeded or storage blocked. Losing the resume point is harmless — the battle in
-        // front of the player is unaffected, so this must never surface as an error.
-      }
+      const full: BattleResumeSave = { ...entry, version: SAVE_VERSION, buildVersion };
+      // Refused by the browser, it is still offered from the menu until the page closes. The battle in
+      // front of the player is unaffected, so this must never surface as an error.
+      writeStoredOrHold(STORAGE_KEY, JSON.stringify(full));
     },
     clear() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch {
-        // Same reasoning as `save`.
-      }
+      removeStored(STORAGE_KEY);
     },
     takeLost() {
       const isLost = readStored(STORAGE_KEY) !== null && store.load() === null;

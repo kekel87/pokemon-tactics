@@ -1,3 +1,4 @@
+import { readStored, writeStoredOrHold } from "../app/game-storage";
 import { elideBeforeParam } from "./french-elision";
 import { LOCALES } from "./locales";
 import { LANGUAGE_STORAGE_KEY } from "./storage-key";
@@ -21,7 +22,7 @@ function isLanguage(value: string): value is Language {
 }
 
 export function detectLanguage(): Language {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = readStored(STORAGE_KEY);
   if (stored && isLanguage(stored)) {
     return stored;
   }
@@ -50,7 +51,7 @@ export function setLanguage(language: Language): void {
     return;
   }
   currentLanguage = language;
-  localStorage.setItem(STORAGE_KEY, language);
+  writeStoredOrHold(STORAGE_KEY, language);
   for (const callback of listeners) {
     callback(language);
   }

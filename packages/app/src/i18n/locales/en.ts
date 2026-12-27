@@ -440,6 +440,8 @@ const en: Translations = {
   "replay.bar.position": "Action {current} / {total}",
   "menu.resumeBattle": "Resume battle",
   "menu.resumeBattle.connecting": "Reconnecting…",
+  "menu.storageRefused":
+    "Your browser refuses to save. You can play, but everything you do now (teams, settings, game) will be lost when you close the page.",
   "menu.resumeBattle.lost":
     "The interrupted battle can no longer be resumed: it comes from another version of the game, or its save is damaged.",
   "menu.resumeBattle.error.addressBusy": "Your seat is not free yet. Try again in a few seconds.",
@@ -1297,6 +1299,7 @@ const en: Translations = {
   "teamBuilder.clearAllConfirmYes": "Clear",
   "teamBuilder.clearAllConfirmNo": "Cancel",
   "teamBuilder.saved": "Saved",
+  "teamBuilder.notSaved": "Not saved",
   "teamBuilder.slot": "Slot {n}",
   "teamBuilder.startTitle": "Start building your team",
   "teamBuilder.startHint": "Click a + slot above to add your first Pokémon.",
