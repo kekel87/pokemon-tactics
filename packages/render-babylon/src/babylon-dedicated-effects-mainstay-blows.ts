@@ -4,15 +4,18 @@ import {
   approachAngle,
   crossedTiles,
   type DedicatedScene,
+  jet,
   looped,
   picture,
   raised,
+  splash,
   stray,
   streak,
   swelling,
   UNTINTED,
 } from "./babylon-effect-bricks.js";
 import {
+  directionRowForAngle,
   type EffectLayout,
   ORB_MIDDLE_FRAMES,
   pointAlong,
@@ -25,6 +28,7 @@ import { type Particle, particle } from "./babylon-move-effect-particle.js";
 const MIGHT_TINT = new Color4(1, 0.35, 0.25, 1);
 const HAND_TINT = new Color4(1, 0.86, 0.66, 1);
 const BRICK_TINT = new Color4(1, 0.5, 0.36, 1);
+const RIME_TINT = new Color4(0.62, 0.9, 1, 1);
 const VOLTAGE_TINT = new Color4(1, 0.92, 0.3, 1);
 
 /** Tricherie: the target's own strength is drawn out of it, turns dark, and falls back on it. */
@@ -197,5 +201,67 @@ export function headSmashStrike({ context, origin, strength }: DedicatedScene): 
       inFront: true,
     }),
     picture("ring", context.groundAt(origin), 40, { scale: 0.55 * strength, laid: true }),
+  ];
+}
+
+/** Dynamo-Poing: all its strength in one fist, that goes off like a bomb. */
+export function dynamicPunchStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  const burstMs = 110;
+  return [
+    swelling("fist", point, point, 0, burstMs + 40, [0.5 * strength, 0.9 * strength], {
+      loop: null,
+      heldFrame: 0,
+      inFront: true,
+    }),
+    picture("blast-seed", point, burstMs, {
+      scale: 0.95 * strength,
+      frameMs: 70,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Stalactite: sharp icicles leave the caster point first, one behind the other. */
+export function icicleSpearCast({ context, origin, target }: DedicatedScene): EffectLayout {
+  const from = context.worldAt(origin);
+  const point = context.worldAt(target);
+  const angle = context.screenAngle(from, point);
+  const flight = 120;
+  return {
+    particles: jet("icicle", from, point, {
+      shots: 4,
+      everyMs: 40,
+      flightMs: flight,
+      scales: [1.1, 1.4],
+      spread: 0.14,
+      loop: null,
+      heldFrame: 0,
+      row: directionRowForAngle(angle),
+      inFront: true,
+    }),
+    impactMs: flight,
+  };
+}
+
+export function icicleSpearStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    picture("hit", point, 0, {
+      scale: 0.5 * strength,
+      lifeMs: 130,
+      tint: RIME_TINT,
+      inFront: true,
+    }),
+    ...splash("status-frozen", point, {
+      count: 6,
+      reach: 0.6,
+      start: 0.2,
+      lifeMs: 240,
+      arc: 0.25,
+      variants: true,
+      scale: 0.9 * strength,
+      inFront: true,
+    }),
   ];
 }
