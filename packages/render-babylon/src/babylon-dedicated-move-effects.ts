@@ -337,7 +337,7 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     strike: mainstays.ancientPowerStrike,
   },
   "foul-play": { type: PokemonType.Dark, cast: blows.foulPlayCast, strike: blows.foulPlayStrike },
-  megahorn: { type: PokemonType.Bug, strike: blows.megahornStrike },
+  megahorn: { type: PokemonType.Bug, cast: blows.megahornCast, strike: blows.megahornStrike },
   "scale-shot": {
     type: PokemonType.Dragon,
     cast: mainstays.scaleShotCast,

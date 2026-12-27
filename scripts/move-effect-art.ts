@@ -569,34 +569,68 @@ const MELT_SHADES: readonly Rgb[] = [
   [240, 200, 255],
 ];
 
-/** Acidarmure: the body runs like wax, a dome that sinks into a puddle, then stands up again. */
+/** Acidarmure: the body runs down in drips to a rounded puddle at its feet, that draws back up. */
 function drawMelt(): DrawnStrip {
-  const width = 40;
+  const width = 44;
   const height = 40;
-  const heights = [34, 31, 24, 15, 8, 6, 9, 19, 30, 34];
-  return drawStrip(width, height, heights.length, (frame) => (x, y) => {
-    const tall = heights[frame] ?? 0;
-    // What it loses in height, it gains in girth.
-    const girth = 19.5 - tall * 0.2;
-    const across = (x - width / 2) / girth;
-    if (Math.abs(across) > 1) {
+  /** How far the body has run, at each picture. */
+  const spills = [0.2, 0.45, 0.75, 1, 1, 1, 0.8, 0.5, 0.2];
+  const drips = [-11, -5, 2, 8, 13];
+  return drawStrip(width, height, spills.length, (frame) => (x, y) => {
+    const spill = spills[frame] ?? 0;
+    const dx = x - width / 2;
+    const ground = height - 8;
+    const ripple = 1 + 0.07 * Math.sin(Math.atan2(y - ground, dx) * 5 + frame);
+    const puddle = Math.hypot(dx / (20 * spill), (y - ground) / (6.5 * spill)) * ripple;
+    if (puddle < 1) {
+      const isShine = Math.hypot((dx + 7 * spill) / 5, (y - ground + 2 * spill) / 1.6) < spill;
+      const light = isShine ? 0.95 : puddle > 0.8 ? 0.3 : 0.55;
+      return solid(shaded(MELT_SHADES, light), isShine ? 0.9 : 0.65);
+    }
+    for (const [index, middle] of drips.entries()) {
+      const progress = (frame / 4 + noise(index * 3 + 1)) % 1;
+      const drop = 5 + progress * (ground - 8);
+      const across = Math.abs(dx - middle);
+      // Round below, drawn out to a point above.
+      const half = y > drop ? 2.4 : 2.4 * Math.max(0, 1 - (drop - y) / 7);
+      if (Math.hypot(across / Math.max(0.1, half), y > drop ? (y - drop) / 2.6 : 0) < 1) {
+        return solid(shaded(MELT_SHADES, across < 0.9 ? 0.8 : 0.5), 0.8);
+      }
+    }
+    return null;
+  });
+}
+
+const BLAST_SHADES: readonly Rgb[] = [
+  [186, 44, 20],
+  [240, 112, 24],
+  [255, 190, 48],
+  [255, 244, 176],
+];
+
+/** Dynamo-Poing's blast: a round ball of fire that opens at once into a ring, and lets the target show. */
+function drawRoundBlast(): DrawnStrip {
+  const size = 44;
+  const rings = [
+    [0, 8],
+    [0, 13],
+    [9, 17],
+    [14, 19],
+    [17.5, 20],
+  ] as const;
+  return drawStrip(size, size, rings.length, (frame) => (x, y) => {
+    const [inner, outer] = rings[frame] ?? [0, 0];
+    const dx = x - size / 2;
+    const dy = y - size / 2;
+    const angle = Math.atan2(dy, dx);
+    // Billows all around its edge, never as far as the picture's own.
+    const billow = 0.94 + 0.12 * Math.abs(Math.sin(angle * 3.5 + frame));
+    const distance = Math.hypot(dx, dy) / billow;
+    if (distance > outer || distance < inner) {
       return null;
     }
-    const foot = height - 1 - 4 * across * across;
-    const lumps = 1.2 * Math.sin(x * 0.7 + frame * 1.7);
-    const surface = foot - tall * (1 - across ** 4) ** 0.5 + lumps;
-    if (y < surface || y > foot) {
-      return null;
-    }
-    const isRim = y < surface + 1.3 || y > foot - 1.2 || Math.abs(across) > 0.95;
-    if (isRim) {
-      return solid(MELT_SHADES[0] ?? WHITE, 0.95);
-    }
-    // Drips running down, each at its own height.
-    const drip = noise(Math.floor(x / 3) * 5 + 3) * tall * 0.8 + ((frame * 4) % 9);
-    const isDrip = y - surface < drip && Math.floor(x / 3) % 2 === 0;
-    const isShine = Math.hypot(across + 0.4, (y - surface - 5) / 14) < 0.24;
-    return solid(shaded(MELT_SHADES, isShine ? 0.95 : isDrip ? 0.6 : 0.35), isShine ? 0.8 : 0.5);
+    const heat = 1 - (distance - inner) / (outer - inner);
+    return solid(shaded(BLAST_SHADES, inner === 0 ? heat * 1.3 : Math.sin(heat * Math.PI)));
   });
 }
 
@@ -607,43 +641,42 @@ const CLAY_SHADES: readonly Rgb[] = [
   [246, 166, 120],
 ];
 
-/** Casse-Brique's brick: whole, then its left and its right half, broken along a jagged edge. */
-function drawBrick(): DrawnStrip {
-  const width = 34;
-  const height = 34;
-  return drawStrip(width, height, 3, (frame) => (x, y) => {
-    const dx = Math.abs(x - width / 2);
-    const dy = y - height / 2;
-    if (dx > 16 || Math.abs(dy) > 8) {
+/** A chunk of Casse-Brique's brick, tumbling. */
+function drawBrickChunk(): DrawnStrip {
+  const size = 12;
+  return drawStrip(size, size, 4, (frame) => (x, y) => {
+    const turn = (frame * Math.PI) / 4 + 0.3;
+    const dx = x - size / 2;
+    const dy = y - size / 2;
+    const along = Math.abs(dx * Math.cos(turn) + dy * Math.sin(turn));
+    const across = Math.abs(dy * Math.cos(turn) - dx * Math.sin(turn));
+    if (along > 4.8 || across > 3) {
       return null;
     }
-    const side = x - width / 2 - 2.4 * Math.sin(y * 1.5);
-    if ((frame === 1 && side > 0) || (frame === 2 && side < 0)) {
-      return null;
-    }
-    const isBreak = frame > 0 && Math.abs(side) < 1.3;
-    if (dx > 14.8 || Math.abs(dy) > 6.8 || isBreak) {
+    if (along > 3.8 || across > 2) {
       return solid(OUTLINE);
     }
-    const grain = noise(Math.floor(x / 2) * 3 + Math.floor(y / 2) * 17) * 0.25;
-    return solid(shaded(CLAY_SHADES, 0.62 - dy / 14 - grain));
+    return solid(shaded(CLAY_SHADES, 0.6 - dy / 9));
   });
 }
 
-/** Encore's spotlight, its lamp at the top: a pale cone the Pokémon shows through. */
+/** Encore's spotlight: a pool of light and a low cone that fades upwards, the Pokémon showing through. */
 function drawSpotlight(): DrawnStrip {
-  const width = 44;
-  const height = 72;
+  const width = 36;
+  const height = 44;
+  const floor = 36;
   return drawStrip(width, height, 1, () => (x, y) => {
     const dx = Math.abs(x - width / 2);
-    const pool = Math.hypot(dx / 21, (y - 63) / 8);
-    const half = 1.5 + (y / 63) * 19.5;
-    if (y > 63 ? pool > 1 : dx > half) {
+    const pool = Math.hypot(dx / 17, (y - floor) / 7);
+    const half = 9 + (y / floor) * 8;
+    if (pool <= 1) {
+      return solid(pool > 0.88 ? [255, 206, 84] : [255, 246, 190], pool > 0.88 ? 0.9 : 0.5);
+    }
+    if (y > floor || dx > half) {
       return null;
     }
-    const isEdge = y > 63 ? pool > 0.9 : dx > half - 1.4;
-    const color: Rgb = isEdge ? [255, 206, 84] : [255, 246, 190];
-    return solid(color, isEdge ? 0.9 : pool < 0.9 ? 0.5 : 0.32);
+    const isEdge = dx > half - 1.3;
+    return solid(isEdge ? [255, 206, 84] : [255, 246, 190], (isEdge ? 0.85 : 0.34) * (y / floor));
   });
 }
 
@@ -654,7 +687,7 @@ const GEAR_SHADES: readonly Rgb[] = [
   [246, 250, 255],
 ];
 
-/** Changement de Vitesse's cog: eight teeth, a hole in its middle, turning by one tooth. */
+/** Chgt Vitesse's cog: eight teeth, a hole in its middle, turning by one tooth. */
 function drawGear(): DrawnStrip {
   const size = 30;
   const teeth = 8;
@@ -689,7 +722,7 @@ export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
       glow: [90, 200, 255],
       rim: [86, 60, 220],
     }),
-  brick: drawBrick,
+  "brick-chunk": drawBrickChunk,
   drill: drawDrill,
   fist: drawFist,
   "dragon-scale": drawDragonScale,
@@ -701,6 +734,7 @@ export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
     drawGash({ cuts: [[0, 0.48]], width: 7, glow: [178, 246, 96], rim: [40, 150, 56] }),
   melt: drawMelt,
   "razor-leaf": drawRazorLeaf,
+  "round-blast": drawRoundBlast,
   rubbish: drawRubbish,
   "sludge-crest": drawSludgeCrest,
   snowflake: drawSnowflakes,

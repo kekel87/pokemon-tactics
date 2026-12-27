@@ -375,7 +375,11 @@ export function amnesiaCast({ context, origin }: DedicatedScene): EffectLayout {
 export function acidArmorCast({ context, origin }: DedicatedScene): EffectLayout {
   return {
     particles: [
-      planted("melt", context.groundAt(origin), 0, { scale: 0.92, frameMs: 72, inFront: true }),
+      planted("melt", context.groundAt(origin).add(context.screenOffset(0, -0.3)), 0, {
+        scale: 0.9,
+        frameMs: 75,
+        inFront: true,
+      }),
     ],
     impactMs: 0,
   };
@@ -454,7 +458,7 @@ export function encoreCast({ context, origin, target }: DedicatedScene): EffectL
         lifeMs: 420,
         inFront: true,
       }),
-      planted("spotlight", context.groundAt(target).add(context.screenOffset(0, -0.3)), lightsMs, {
+      planted("spotlight", context.groundAt(target).add(context.screenOffset(0, -0.28)), lightsMs, {
         scale: 0.85,
         lifeMs: 520,
         inFront: true,
@@ -585,26 +589,34 @@ export function tauntCast(scene: DedicatedScene): EffectLayout {
   };
 }
 
-/** Malédiction: shadows close in on the Pokémon, and a ghost comes out of them over its head. */
-export function curseCast({ context, origin }: DedicatedScene): EffectLayout {
-  const center = context.worldAt(origin);
+/**
+ * Malédiction: shadows close in on the caster, as heavy as the strength they lend it. Only a Ghost
+ * lays a curse on another, and a ghost then comes out of the shadows over its head.
+ */
+export function curseCast({ context, origin, target }: DedicatedScene): EffectLayout {
+  const isLaidOnAnother = tileDistance(origin, target) > 0;
+  const center = context.worldAt(target);
   return {
     particles: [
       ...gather("shadow-puff", center, {
         count: 8,
         radius: 0.75,
-        everyMs: 18,
+        everyMs: isLaidOnAnother ? 18 : 40,
         lifeMs: 220,
         heldFrame: 0,
         scale: 0.7,
         inFront: true,
       }),
-      picture("ghost-face", raised(center, 0.95), 150, {
-        scale: 0.95,
-        frameMs: 40,
-        tint: CURSE_TINT,
-        inFront: true,
-      }),
+      ...(isLaidOnAnother
+        ? [
+            picture("ghost-face", raised(center, 0.95), 150, {
+              scale: 0.95,
+              frameMs: 40,
+              tint: CURSE_TINT,
+              inFront: true,
+            }),
+          ]
+        : []),
     ],
     impactMs: 0,
   };
