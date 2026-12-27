@@ -3,6 +3,7 @@ import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
 import { TerrainType } from "../enums/terrain-type";
 import {
+  getImmuneTerrains,
   getMovementBudget,
   getMovementFactor,
   getTerrainBonusType,
@@ -216,5 +217,13 @@ describe("getTerrainImmuneTypes", () => {
   it("returns an empty list for terrains without immunities", () => {
     expect(getTerrainImmuneTypes(TerrainType.Normal)).toEqual([]);
     expect(getTerrainImmuneTypes(TerrainType.Obstacle)).toEqual([]);
+  });
+});
+
+describe("getImmuneTerrains", () => {
+  it("tells a Flying type kept on the ground from a mon in the air", () => {
+    expect(getImmuneTerrains([PokemonType.Flying], true)).toContain(TerrainType.Obstacle);
+    expect(getImmuneTerrains([PokemonType.Flying], false)).not.toContain(TerrainType.Obstacle);
+    expect(getImmuneTerrains([PokemonType.Flying], false)).toContain(TerrainType.Water);
   });
 });
