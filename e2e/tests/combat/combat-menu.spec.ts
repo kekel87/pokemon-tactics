@@ -422,7 +422,8 @@ test("§4.20 « Recommencer » passe par une confirmation, et relance le combat 
 
   await expect(combatMenu.dialog).toHaveCount(0);
   // Le combat est vraiment remonté : voile de chargement d'un nouveau montage, puis chrome de neuf.
-  await expect(page.getByTestId("loading-overlay")).toBeVisible();
+  // Celui du premier combat peut finir de s'effacer à ce moment-là : seul compte le voile affiché.
+  await expect(page.locator('[data-testid="loading-overlay"]:not(.is-hidden)')).toBeVisible();
   await expect(page.getByTestId("loading-overlay")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Attaque", exact: true })).toBeVisible();
 });
