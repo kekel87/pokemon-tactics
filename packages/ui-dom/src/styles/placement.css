@@ -17,7 +17,8 @@
     padding-block: var(--spacing-sm) max(var(--spacing-sm), env(safe-area-inset-bottom));
     padding-inline: max(var(--spacing-lg), env(safe-area-inset-left))
       max(var(--spacing-lg), env(safe-area-inset-right));
-    background: color-mix(in oklch, var(--pl-team-color) 35%, var(--color-bg-base));
+    /* `oklab` : `oklch` tourne la teinte vers le bleu du fond, et le vert ou le rouge du camp s'y perdait. */
+    background: color-mix(in oklab, var(--pl-team-color) 35%, var(--color-bg-base));
     border-top: 1px solid var(--color-border-surface);
     font-family: var(--font-family);
     z-index: var(--z-overlay);
