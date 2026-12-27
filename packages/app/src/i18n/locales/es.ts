@@ -128,7 +128,7 @@ const es: Translations = {
   "sandbox.team1": "Equipo 1",
   "atelier.title": "Taller de movimientos",
   "atelier.speedLabel": "Velocidad: {speed}",
-  "atelier.percent": "{value} %",
+  "format.percent": "{value} %",
   "atelier.track.movement": "Desplazamiento",
   "atelier.onTarget": "objetivo",
   "atelier.blow": "golpe {number}",

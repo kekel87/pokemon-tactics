@@ -64,7 +64,7 @@ describe("effectLines", () => {
     ["hyperspace-fury", ["line(who.user defense -1)"]],
     ["surging-strikes", ["hits(3)"]],
     ["scale-shot", ["hits(2-5)", "line(who.user defense -1)", "line(who.user speed +1)"]],
-    ["triple-arrows", ["line(who.target status.flinched · 30 %)"]],
+    ["triple-arrows", ["line(who.target status.flinched · format.percent(30))"]],
     ["ancient-power", []],
     ["no-retreat", ["line(who.user stat.atk, stat.def, stat.spA, stat.spD, stat.spd +1)"]],
     ["flower-shield", ["line(who.ofType(Plante) defense +1)"]],

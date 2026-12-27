@@ -162,7 +162,7 @@ function statusLine(effect: StatusEffect, config: UiDomConfig): string | null {
     : effect.target === EffectTarget.Self
       ? "moveTooltip.effect.who.user"
       : "moveTooltip.effect.who.target";
-  return sentence(config.translate(who), what + chanceSuffix(effect.chance), config);
+  return sentence(config.translate(who), what + chanceSuffix(effect.chance, config), config);
 }
 
 /** One line for all the stats that move together: same recipient, same stages, same odds. */
@@ -175,7 +175,7 @@ function statLines(changes: StatChange[], config: UiDomConfig, forcedWho?: strin
     }
     const who = forcedWho ?? recipientOf(change, config);
     const stages = change.stages > 0 ? `+${change.stages}` : String(change.stages);
-    const suffix = stages + sunSuffix(change, config) + chanceSuffix(change.chance);
+    const suffix = stages + sunSuffix(change, config) + chanceSuffix(change.chance, config);
     const key = `${who}|${suffix}`;
     const group = groups.get(key) ?? { who, suffix, stats: new Set() };
     group.stats.add(change.stat);
@@ -226,8 +226,10 @@ function sunSuffix(change: StatChange, config: UiDomConfig): string {
     : ` ${config.translate("moveTooltip.effect.inSun", { stages })}`;
 }
 
-function chanceSuffix(chance: number | undefined): string {
-  return chance === undefined || chance >= 100 ? "" : ` · ${chance} %`;
+function chanceSuffix(chance: number | undefined, config: UiDomConfig): string {
+  return chance === undefined || chance >= 100
+    ? ""
+    : ` · ${config.translate("format.percent", { value: chance })}`;
 }
 
 /** A `0..1` effect fraction as a whole percentage (1/3 → 33). */
