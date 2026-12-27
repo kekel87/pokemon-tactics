@@ -73,7 +73,10 @@ export async function soundBundleReady(soundIds: Iterable<string> = []): Promise
     return;
   }
   const keys = [...soundIds].flatMap((soundId) => sounds[soundId]?.[3] ?? []);
-  await Promise.all([...new Set([BASE_FILE, ...keys])].map(loadFile));
+  // The named sounds first: next to the base file, thirty times their size, a cry pointed at in a
+  // menu or the Adventure's jingles would come in with it, long after they were wanted.
+  await Promise.all([...new Set(keys)].map(loadFile));
+  await loadFile(BASE_FILE);
 }
 
 /**

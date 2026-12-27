@@ -153,6 +153,12 @@ describe("sound bank", () => {
       expect([...fetched].sort()).toEqual([BASE_URL, GEN_1_URL, MANIFEST_URL].sort());
     });
 
+    it("asks for the cries before the base file, far heavier", async () => {
+      await bank.soundBundleReady(["cry:pikachu", "cry:garchomp"]);
+
+      expect(fetched).toEqual([MANIFEST_URL, GEN_1_URL, GEN_4_URL, BASE_URL]);
+    });
+
     it("brings in the file of a cry nothing preloaded, without the base file", async () => {
       expect(await bank.decodeSound(context, "cry:garchomp")).not.toBeNull();
 
