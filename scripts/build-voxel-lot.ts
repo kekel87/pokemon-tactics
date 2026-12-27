@@ -8,13 +8,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { BUILDINGS } from "./voxel-props/buildings.js";
 import { FURNITURE } from "./voxel-props/furniture.js";
+import { GYMS } from "./voxel-props/gyms.js";
 import { PLACES } from "./voxel-props/places.js";
 import { PLANTS } from "./voxel-props/plants.js";
 import { ROCKS } from "./voxel-props/rocks.js";
 import { TREES } from "./voxel-props/trees.js";
 
 const OUTPUT = resolve(import.meta.dirname, "../essai/objets/modeles");
-const PROPS = [...PLACES, ...TREES, ...PLANTS, ...ROCKS, ...BUILDINGS, ...FURNITURE];
+const PROPS = [...PLACES, ...GYMS, ...TREES, ...PLANTS, ...ROCKS, ...BUILDINGS, ...FURNITURE];
 
 mkdirSync(OUTPUT, { recursive: true });
 const wanted = process.argv.slice(2);

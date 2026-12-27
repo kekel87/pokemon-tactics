@@ -24,18 +24,28 @@ sauvages ne sont pas comptés.
 
 | Lieu | Le lot avait déjà | Ajouté ici | Manque encore |
 |---|---|---|---|
-| Route | Arbres, buissons, hautes herbes, fleurs, Panneau, Rocher | Clôture, Muret de pierres, Botte de foin | Un pont, un angle de clôture |
-| Arène, Ligue | Statue de Rhinoféros | Rambarde d'Arène, Projecteur | Un objet par type d'Arène, gradins, sol marqué |
+| Route | Arbres, buissons, hautes herbes, fleurs, Panneau, Rocher | Clôture et son angle, Muret de pierres, Botte de foin | Un pont |
+| Arène, Ligue | Statue de Rhinoféros | Rambarde d'Arène, Projecteur, neuf objets de type (plus bas) | Types Normal, Sol, Fée et Ténèbres ; gradins, sol marqué |
 | Grotte, montagne | Rochers, Stalagmites, Cristaux, Orgues de pierre | Wagonnet, Étai de mine | Rails seuls, échelle, cristaux électriques d'Unys |
 | Bâtiment, tour, repaire | Rien | Caisses, Ordinateur de labo, Cuve de labo, Pierre tombale | Murs, dalle de téléportation ; étagères et comptoirs sont dans l'essai des intérieurs |
-| Mer, lac, plage | Palmier, Roseaux, Statues de Lugia et de Magicarpe | Barque, Bouée, Nénuphars | Ponton, corail, parasol |
+| Mer, lac, plage | Palmier, Roseaux, Statues de Lugia et de Magicarpe | Barque, Bouée, Nénuphars, Ponton | Corail, parasol |
 | Forêt | Les arbres, Fougère, Champignons, Roche moussue | Souche, Tronc couché | Rien d'urgent |
 | Place de ville | Maisons, Fontaine, Banc, Lampadaire, statues | Étal de marché | Bac à fleurs, boîte aux lettres, table de café |
-| Pré, ruines, sommet | Fleurs des prés, Gracidées, Moulin | Clôture, Botte de foin, Pierre tombale | Pierres dressées, colonnes de la salle au sommet de Sinnoh |
+| Pré, ruines, sommet | Fleurs des prés, Gracidées, Moulin | Pierres dressées, Clôture, Botte de foin, Pierre tombale | Colonnes de la salle au sommet de Sinnoh |
 | Neige | Sapin enneigé, Pointes de glace | Rocher enneigé | Congère, bloc de glace |
 | Désert | Pic rocheux, Herbes sèches | Cactus | Ossements, ruine ensablée |
 | Volcan | Orgues de pierre | Roche de lave | Fumerolle |
 | Marais | Roseaux, Saule | Nénuphars | Rien pour 4 combats |
+
+## Un objet par type d'Arène
+
+| Type | Objet |
+|---|---|
+| Feu, Électrik, Combat | Brasero, Bobine, Sac de frappe |
+| Poison, Acier, Vol | Fût toxique, Enclume, Manche à air |
+| Insecte, Psy, Dragon | Ruche, Boule de cristal, Œuf de dragon |
+| Roche, Eau, Plante, Glace, Spectre | Déjà servis : Rocher, Fontaine, buissons et fleurs, Pointes de glace, Pierre tombale |
+| Normal, Sol, Fée, Ténèbres | Rien encore |
 
 ## Où aller voir, par région
 
