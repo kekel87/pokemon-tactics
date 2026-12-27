@@ -1341,14 +1341,12 @@ export class BattleOrchestrator {
       this.publishTurnClock();
       return;
     }
-    if (this.inputState.phase !== "action_menu" && this.inputState.phase !== "select_direction") {
-      // Une visée ou une confirmation est ouverte : on laisse le battement suivant réessayer plutôt
-      // que de soumettre par-dessus un état d'entrée à demi construit.
-      this.armTurnClockTick();
-      return;
-    }
     this.turnClockDeadlineAt = null;
     this.publishTurnClock();
+    // Une visée ou une confirmation ouverte n'y change rien : attendre qu'elle se ferme laissait la
+    // partie en suspens, et les autres éliminaient pour silence un joueur présent.
+    this.clearConfirmPreview();
+    this.board.clearPreview();
     /*
      * 🔴 `EndTurn`, et surtout PAS l'action « Attendre » (`CT_WAIT`).
      *

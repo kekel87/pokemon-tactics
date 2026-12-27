@@ -1871,6 +1871,20 @@ describe("BattleOrchestrator — chronomètre de tour (plan 202)", () => {
     ]);
   });
 
+  it("soumet aussi pendant qu'une case se choisit : le joueur est là, il ne doit pas passer pour parti", () => {
+    const clock = createFakeTurnClock(TURN_MS);
+    const harness = setup([endTurnAction(), moveAction({ x: 3, y: 4 })], undefined, {
+      humanPlayerIds: ["player-1"],
+      turnClock: clock.deps,
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().onMove();
+
+    clock.advance(TURN_MS);
+
+    expect(harness.submitted).toEqual([endTurnAction()]);
+  });
+
   it("diffuse le dépassement comme une action locale ordinaire", () => {
     const { clock, harness } = clockHarness();
 
