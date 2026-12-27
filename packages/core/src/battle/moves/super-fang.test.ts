@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
+import { DefensiveKind } from "../../enums/defensive-kind";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { StatusType } from "../../enums/status-type";
+import { buildMoveTestEngine, eventTypes, MockPokemon, playMove, volatile } from "../../testing";
 
 function setup(foeHp: number) {
   const caster = MockPokemon.fresh(MockPokemon.base, {
@@ -22,6 +24,14 @@ function setup(foeHp: number) {
   });
   return buildMoveTestEngine([caster, foe], { random: () => 0 });
 }
+
+beforeEach(() => {
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("super-fang", () => {
   it("deals damage equal to half the target's current HP", () => {
@@ -51,5 +61,42 @@ describe("super-fang", () => {
 
     expect(result.events.map((event) => event.type)).toContain(BattleEventType.SuperFangApplied);
     expect(state.pokemon.get("foe")?.currentHp).toBe(0);
+  });
+
+  it.each(["super-fang", "natures-madness", "ruination"])(
+    "%s knocks out a foe on its last HP, and ends the battle",
+    (moveId) => {
+      const { events, foe } = playMove(moveId, { foe: { currentHp: 1, maxHp: 400 } });
+
+      expect(foe.currentHp).toBe(0);
+      expect(eventTypes(events)).toEqual([
+        BattleEventType.MoveStarted,
+        BattleEventType.SuperFangApplied,
+        BattleEventType.PokemonKo,
+        BattleEventType.PokemonEliminated,
+        BattleEventType.PlayerEliminated,
+        BattleEventType.BattleEnded,
+      ]);
+    },
+  );
+
+  it("takes its user down with a foe under Lien du Destin", () => {
+    const { caster, foe } = playMove("super-fang", {
+      foe: { currentHp: 1, maxHp: 400, ...volatile(StatusType.DestinyBond) },
+    });
+
+    expect([caster.currentHp, foe.currentHp]).toEqual([0, 0]);
+  });
+
+  it("leaves 1 HP to a foe that holds on with Ténacité", () => {
+    const { foe } = playMove("super-fang", {
+      foe: {
+        currentHp: 1,
+        maxHp: 400,
+        activeDefense: { kind: DefensiveKind.Endure, appliedAtAction: 0 },
+      },
+    });
+
+    expect(foe.currentHp).toBe(1);
   });
 });

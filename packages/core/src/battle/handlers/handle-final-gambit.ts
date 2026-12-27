@@ -4,7 +4,7 @@ import type { BattleEvent } from "../../types/battle-event";
 import { answerLastHit } from "../answer-last-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
-import { storeDamage } from "../stored-damage";
+import { faintEvents, recordSetLoss } from "../record-set-loss";
 import { strikeSubstituteInstead } from "../strike-substitute";
 import { surviveLethalHit } from "../survive-lethal-hit";
 
@@ -35,16 +35,8 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
   const survival = surviveLethalHit(context, target, damage);
   const applied = survival === null ? Math.min(damage, target.currentHp) : target.currentHp - 1;
   target.currentHp -= applied;
-  storeDamage(target, caster.id, applied);
   context.shared.lastDamageDealt += applied;
-
-  const clock = context.state.actionCounter ?? 0;
-  target.lastDamagedAtAction = clock;
-  target.timesHit = (target.timesHit ?? 0) + 1;
-  if (caster.playerId !== target.playerId) {
-    target.lastDamagedByEnemyAtAction = clock;
-  }
-  target.lastHitBy = { attackerId: caster.id, moveId: context.move.id };
+  recordSetLoss(context, target, applied);
 
   const events: BattleEvent[] = [
     { type: BattleEventType.DamageDealt, targetId: target.id, amount: applied, effectiveness: 1 },
@@ -59,10 +51,7 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
   if (survival !== null) {
     events.push(...survival);
   }
-  events.push(...answerLastHit(context, target, applied));
-  if (target.currentHp <= 0) {
-    events.push({ type: BattleEventType.PokemonKo, pokemonId: target.id, countdownStart: 0 });
-  }
+  events.push(...answerLastHit(context, target, applied), ...faintEvents(target));
 
   return events;
 }

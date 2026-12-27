@@ -64,8 +64,8 @@ describe("trainer takes hits, not damage (plan 255)", () => {
     expect(trainer.currentHp).toBe(TRAINER_HITS - 1);
   });
 
-  it("is knocked out by its last hit", () => {
-    const { trainer, state } = useMove(["tackle"], "tackle", 1);
+  it.each(["tackle", "endeavor", "super-fang"])("is knocked out by its last hit, %s", (moveId) => {
+    const { trainer, state } = useMove([moveId], moveId, 1);
     expect(trainer.currentHp).toBe(0);
     expect(state.adventure?.trainerKoCountdown[trainer.id]).toBeGreaterThan(0);
   });

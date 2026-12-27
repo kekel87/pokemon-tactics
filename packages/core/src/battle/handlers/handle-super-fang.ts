@@ -7,13 +7,14 @@ import type { PokemonInstance } from "../../types/pokemon-instance";
 import { answerLastHit } from "../answer-last-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
-import { storeDamage } from "../stored-damage";
+import { faintEvents, recordSetLoss } from "../record-set-loss";
 import { strikeSubstituteInstead } from "../strike-substitute";
+import { surviveLethalHit } from "../survive-lethal-hit";
 
 /**
  * Croc Fatal (super-fang): deals fixed damage equal to half the target's current HP (min 1). Pure HP
  * write: no crit, no STAB, no weakness nor resistance (mirrors Effort / endeavor). The `max(1, …)`
- * means it CAN KO a target already at 1-2 HP. Abri and an immunity to its type stop it before it gets
+ * means it CAN KO a target already at 1 HP. Abri and an immunity to its type stop it before it gets
  * here (`processEffects`). Amour Filial strikes again, for half of what is left.
  */
 export function handleSuperFang(context: EffectContext): BattleEvent[] {
@@ -40,7 +41,7 @@ export function handleSuperFang(context: EffectContext): BattleEvent[] {
       totalHits: hitsLanded,
     });
   }
-  return [...events, ...answerLastHit(context, target, hpLost)];
+  return [...events, ...answerLastHit(context, target, hpLost), ...faintEvents(target)];
 }
 
 /** One bite: a Clone or a shell takes it whole for its holder. */
@@ -59,16 +60,19 @@ function strikeOnce(
   if (shellEvents !== null) {
     return { events: shellEvents, isShellHit: true };
   }
-  target.currentHp = Math.max(0, target.currentHp - damage);
-  storeDamage(target, caster.id, damage);
+  const survival = surviveLethalHit(context, target, damage);
+  const hpLost = survival === null ? damage : target.currentHp - 1;
+  target.currentHp -= hpLost;
+  recordSetLoss(context, target, hpLost);
   return {
     events: [
       {
         type: BattleEventType.SuperFangApplied,
         attackerId: caster.id,
         targetId: target.id,
-        damage,
+        damage: hpLost,
       },
+      ...(survival ?? []),
     ],
     isShellHit: false,
   };
