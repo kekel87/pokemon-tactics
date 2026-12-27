@@ -344,6 +344,9 @@
   }
 
   .adv-panel {
+    /* La hauteur de « Fermer », collé en bas : un contrôle focalisé défile jusqu'au-dessus de lui. */
+    --close-height: max(var(--target-min), calc(1lh + 2 * var(--spacing-xs) + 2px));
+
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: 50%;
@@ -355,6 +358,7 @@
     inline-size: min(640px, 92vw);
     max-block-size: 80%;
     overflow: auto;
+    scroll-padding-block-end: calc(var(--close-height) + var(--spacing-sm));
     padding: var(--spacing-md);
     background: var(--color-bg-surface);
     border: 2px solid var(--color-border-surface);

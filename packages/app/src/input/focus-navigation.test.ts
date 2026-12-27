@@ -205,11 +205,13 @@ describe("nearestInDirection — une grille dont des cases sont grisées", () =>
     name,
     box: cell(column, row),
     sharesGrid: true,
+    comesLast: false,
   });
   const filter = (name: string, left: number) => ({
     name,
     box: { left, right: left + 60, top: 60, bottom: 92 },
     sharesGrid: false,
+    comesLast: false,
   });
   const first = inGrid("first", 0);
   const afterGap = inGrid("afterGap", 3);
@@ -246,5 +248,34 @@ describe("nearestInDirection — une grille dont des cases sont grisées", () =>
     expect(target(afterGap, "up")).toBe("filterMiddle");
     const outside = everything.map((candidate) => ({ ...candidate, sharesGrid: false }));
     expect(nearestInDirection(afterGap.box, outside.slice(2), "left")?.name).toBe("filterMiddle");
+  });
+});
+
+describe("nearestInDirection, un bouton collé au bas d'une liste qui défile", () => {
+  // « Fermer » couvre le bas du panneau : le reste de la liste est derrière lui, ou plus bas encore.
+  const row = (name: string, top: number) => ({
+    name,
+    box: { left: 10, right: 500, top, bottom: top + 45 },
+    sharesGrid: false,
+    comesLast: false,
+  });
+  const close = {
+    name: "close",
+    box: { left: 10, right: 500, top: 210, bottom: 240 },
+    sharesGrid: false,
+    comesLast: true,
+  };
+  const visible = row("visible", 160);
+  const below = row("below", 260);
+
+  it("finit la liste avant de s'arrêter sur lui", () => {
+    expect(nearestInDirection(visible.box, [close, below], "down")?.name).toBe("below");
+    expect(
+      nearestInDirection(below.box, [visible, { ...close, box: row("", 310).box }], "down")?.name,
+    ).toBe("close");
+  });
+
+  it("remonte de lui vers la ligne la plus proche", () => {
+    expect(nearestInDirection(close.box, [visible, row("top", 20)], "up")?.name).toBe("visible");
   });
 });

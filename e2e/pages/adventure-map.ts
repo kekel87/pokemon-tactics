@@ -10,6 +10,10 @@ export class AdventureMap {
   readonly placeMenu: Locator;
   readonly dialogue: Locator;
   readonly panel: Locator;
+  /** Les « Acheter » de la Boutique que l'argent de la partie permet. */
+  readonly purchases: Locator;
+  readonly focusedPurchase: Locator;
+  readonly closePanel: Locator;
   /** Les cartes d'un choix entre Pokémon : starters, fossiles. */
   readonly choiceCards: Locator;
   /** Un combat monté : la file des tours n'existe que dans l'écran de combat. */
@@ -20,6 +24,9 @@ export class AdventureMap {
     this.placeMenu = page.getByRole("menu");
     this.dialogue = page.getByTestId("adventure-dialogue");
     this.panel = page.getByTestId("adventure-panel");
+    this.purchases = page.locator('[data-testid="adv-shop-buy"]:enabled');
+    this.focusedPurchase = page.locator('[data-testid="adv-shop-buy"]:focus');
+    this.closePanel = page.getByTestId("adv-panel-close");
     this.choiceCards = page.locator(".adv-choice-card");
     this.combatTimeline = page.getByTestId("timeline");
   }
@@ -59,6 +66,10 @@ export class AdventureMap {
       }
       await expect(this.placeMenu).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 20_000 });
+  }
+
+  async pressDown(): Promise<void> {
+    await this.page.keyboard.press("ArrowDown");
   }
 
   placeEntry(name: string): Locator {

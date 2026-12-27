@@ -336,7 +336,12 @@ export class AdventurePanels {
   private show(render: () => HTMLElement[], closeAtEnd = true): void {
     this.redraw = () => {
       renderPreservingFocus(this.element, () => {
-        this.element.replaceChildren(...render(), ...(closeAtEnd ? [this.closeButton()] : []));
+        this.element.replaceChildren(...render());
+        if (closeAtEnd) {
+          const close = this.closeButton();
+          close.dataset.navLast = "";
+          this.element.append(close);
+        }
         this.element.hidden = false;
       });
       // Un panneau qui s'ouvre (ou un contrôle disparu) : le focus va au premier arrêt, en haut.
