@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Obstacles en voxel : à juger</title>
+<style>
+  body { max-width: 62rem; margin: 2rem auto; padding: 0 1rem; background: #1a1a2e; color: #e8e8f0; font: 1.05rem/1.55 system-ui, sans-serif; }
+  h1, h2, h3 { color: #ffdd44; line-height: 1.2; }
+  h2 { margin-top: 2.5rem; }
+  img { display: block; width: 100%; margin: 1rem 0 0.3rem; border-radius: 6px; }
+  figcaption, small { color: #a9a9c0; }
+  figure { margin: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 0.45rem 0.6rem; border-bottom: 1px solid #3a3a5a; text-align: left; vertical-align: top; }
+  strong { color: #fff; }
+</style>
+
+<h1>Obstacles en voxel : à juger</h1>
+<p>Quatre obstacles dessinés par un script, sans rien copier : souche, barrière en bois, rocher moussu, caisse. Ils sont à côté de l'arbre et du rocher actuels, dans le vrai jeu.</p>
+
+<figure><img src="planche-gros-plan.png" alt="Gros plan sur la caisse, la souche, la barrière et le rocher moussu"><figcaption>De près : caisse, souche, barrière (trois cases à la suite), rocher moussu.</figcaption></figure>
+<figure><img src="planche-angles.png" alt="Les mêmes objets sous les quatre angles de la caméra"><figcaption>Les quatre angles de la caméra.</figcaption></figure>
+<figure><img src="planche-combat.png" alt="Les obstacles au milieu de Pokémon en combat"><figcaption>En combat, au milieu des Pokémon.</figcaption></figure>
+
+<h2>Est-ce qu'on sait les faire nous-mêmes ?</h2>
+<p><strong>Oui pour les objets simples</strong> : bois, pierre, caisses, clôtures. Il a fallu trois essais pour ces quatre-là, et chacun a aussi son fichier Goxel (<code>.gox</code>), que tu peux retoucher.</p>
+<p><strong>Pas prouvé pour les formes fines ou vivantes</strong> : statue de Pokémon, fleurs détaillées, mobilier compliqué. Je n'ai rien essayé de tel.</p>
+<p><strong>Question 1.</strong> Ce niveau te suffit-il ? Dis « oui », ou lequel refaire et pourquoi.</p>
+
+<h2>Ajouter un obstacle, du plus simple</h2>
+<ol>
+  <li><strong>Dans Goxel</strong>, dessine l'objet debout, centré sur l'origine. Une case fait 24 voxels de côté, et 24 voxels de haut font un bloc.</li>
+  <li><strong>Exporte en glTF</strong> (<code>.glb</code>), comme pour ton arbre et tes rochers.</li>
+  <li><strong>Donne-moi le fichier</strong> avec les quatre réponses du tableau. Je l'ajoute à la palette de l'éditeur.</li>
+</ol>
+<table>
+  <tr><th>À dire</th><th>Choix</th><th>Exemple</th></tr>
+  <tr><td>Nom</td><td>en français, je traduis</td><td>Caisse</td></tr>
+  <tr><td>Emprise</td><td>nombre de cases : 1×1, 2×2…</td><td>1×1</td></tr>
+  <tr><td>Hauteur de jeu</td><td>en blocs, par demi-bloc</td><td>souche et barrière 0,5 ; caisse et rocher 1</td></tr>
+  <tr><td>Bouge au vent</td><td>oui ou non</td><td>l'arbre oui, la caisse non</td></tr>
+</table>
+<p><strong>Le passage :</strong> aujourd'hui, tout obstacle bloque la marche. Seuls les Pokémon qui volent et les Spectres passent. Un décor qu'on traverse, comme des fleurs, demanderait une petite règle en plus.</p>
+<p><strong>La vue :</strong> elle dépend de la hauteur. Sur sol plat, un arbre (3 blocs) ou un gros rocher (2 blocs) la coupe. Une caisse, un petit rocher ou une barrière, d'un bloc au plus, ne la coupent pas.</p>
+
+<h3>Un bouton « Importer un objet » ?</h3>
+<p>Le jeu sait déjà charger un <code>.glb</code>, le poser et en faire une vignette. Il manque :</p>
+<ul>
+  <li>une fenêtre pour choisir le fichier et répondre au tableau ;</li>
+  <li>le rangement du modèle avec la carte. La liste d'objets est fixe dans le code, et une carte exportée ne contient que le nom de l'objet. Pour l'envoyer à quelqu'un, il faudrait mettre le modèle dedans ;</li>
+  <li>un contrôle du fichier, par exemple sa taille ;</li>
+  <li>pour les barrières, un bouton « tourner l'objet ». Aujourd'hui, elles ne vont que dans un sens.</li>
+</ul>
+<p>C'est faisable, mais plus gros qu'un simple bouton, surtout le deuxième point. Rien n'est codé.</p>
+<p><strong>Question 2.</strong> On garde le chemin « tu me donnes le fichier » pour l'instant ? <small>Par défaut : oui, et le premier ajout serait « tourner l'objet », utile à toutes les barrières.</small></p>
+
+<h2>Travailler dans un relief : les couches</h2>
+<p>On travaille sur la face qu'on voit, sans couches : l'intérieur d'une colline est donc caché. Il manque un <strong>curseur de hauteur</strong> qui masque tout ce qui dépasse, pour poser, remplacer ou supprimer au niveau choisi.</p>
+<p><strong>Question 3.</strong> C'est bien ça que tu veux par « éditer les couches » ? <small>Par défaut : oui. Rien n'est codé avant ta réponse.</small></p>
+
+<p><small>Branche <code>objets-voxel</code>, à part. L'éditeur du lanceur de ce soir ne contient pas ces objets.</small></p>
+</html>
