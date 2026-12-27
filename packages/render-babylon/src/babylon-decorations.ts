@@ -51,7 +51,7 @@ const decorationModelUrl = (kind: DecorationKind): string =>
  * instead of moving as one block. Rocks get no plugin (inert). Amplitudes are the world-unit horizontal
  * throw of the very top at full lean — tree gentle, grass springier.
  */
-const WIND_PERIOD_MS = 2600;
+export const WIND_PERIOD_MS = 2600;
 const TREE_WIND_AMPLITUDE = 0.035;
 const GRASS_WIND_AMPLITUDE = 0.07;
 
@@ -278,9 +278,19 @@ export function createDecorations(
 export async function loadDecorationMesh(
   scene: Scene,
   kind: DecorationKind,
+  isCancelled?: () => boolean,
+): Promise<{ mesh: Mesh; material: StandardMaterial } | null> {
+  return loadVoxelMesh(scene, decorationModelUrl(kind), kind, isCancelled);
+}
+
+/** Any voxel model by its address, the way a decoration is drawn. */
+export async function loadVoxelMesh(
+  scene: Scene,
+  url: string,
+  kind: string,
   isCancelled: () => boolean = () => false,
 ): Promise<{ mesh: Mesh; material: StandardMaterial } | null> {
-  const container = await loadAssetContainerAsync(decorationModelUrl(kind), scene);
+  const container = await loadAssetContainerAsync(url, scene);
   if (isCancelled() || scene.isDisposed) {
     container.dispose();
     return null;

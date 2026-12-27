@@ -21,7 +21,7 @@ import type { UniformBuffer } from "@babylonjs/core/Materials/uniformBuffer";
  */
 export class DecorationWindPlugin extends MaterialPluginBase {
   time = 0;
-  private readonly amplitude: number;
+  amplitude: number;
   private readonly baseY: number;
   private readonly heightRange: number;
 
