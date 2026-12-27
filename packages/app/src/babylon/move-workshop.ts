@@ -845,7 +845,7 @@ function renderSheet(sheet: HTMLElement, move: MoveDefinition, name: string): vo
     ["atelier.type", getTypeName(move.type, language)],
     ["atelier.category", t(`moveCategory.${move.category}` as TranslationKey)],
     ["atelier.power", move.power > 0 ? String(move.power) : "—"],
-    ["atelier.accuracy", move.accuracy > 0 ? t("atelier.percent", { value: move.accuracy }) : "—"],
+    ["atelier.accuracy", move.accuracy > 0 ? t("format.percent", { value: move.accuracy }) : "—"],
     ["atelier.pattern", patternLabel(move.targeting.kind)],
     ["atelier.range", rangeLabel(move.targeting)],
     ["atelier.flags", flags.length > 0 ? flags.join(", ") : "—"],

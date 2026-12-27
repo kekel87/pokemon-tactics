@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { buildSecondaryEffectChip } from "./secondary-effect-chip.js";
 
 const context = {
-  translate: (key: string) => key,
+  translate: (key: string, params?: Record<string, string | number>) =>
+    params ? `${key}(${Object.values(params).join(",")})` : key,
   getStatusLabelUrl: (kind: string) => `assets/ui/statuses/label-${kind}.png`,
 } as unknown as PresentationContext;
 
@@ -46,7 +47,7 @@ describe("buildSecondaryEffectChip", () => {
     expect(chip?.statusLabelUrl).toBe("assets/ui/statuses/label-burned.png");
     expect(chip?.statusLabelAlt).toBe("status.burned");
     expect(chip?.iconUrls).toBeUndefined();
-    expect(chip?.text).toBe("10 %");
+    expect(chip?.text).toBe("format.percent(10)");
   });
 
   it.each([
@@ -60,7 +61,7 @@ describe("buildSecondaryEffectChip", () => {
 
     expect(chip?.statusLabelUrl).toBeUndefined();
     expect(chip?.iconUrls).toBeUndefined();
-    expect(chip?.text).toBe(`${name} · 20 %`);
+    expect(chip?.text).toBe(`${name} · format.percent(20)`);
   });
 
   it("names the stat and its direction for a stat-change effect", () => {
@@ -71,7 +72,7 @@ describe("buildSecondaryEffectChip", () => {
       ]),
     );
 
-    expect(chip?.text).toBe("stat.spd 1↓ · 20 %");
+    expect(chip?.text).toBe("stat.spd 1↓ · format.percent(20)");
     expect(chip?.tone).toBe("danger");
   });
 
@@ -85,7 +86,7 @@ describe("buildSecondaryEffectChip", () => {
       ]),
     );
 
-    expect(chip?.text).toBe("stat.atk, stat.def 1↑ · 10 %");
+    expect(chip?.text).toBe("stat.atk, stat.def 1↑ · format.percent(10)");
   });
 
   it("names every status the move may pick from", () => {
@@ -94,6 +95,6 @@ describe("buildSecondaryEffectChip", () => {
       move([{ kind: EffectKind.Status, statuses: ["paralyzed", "burned"], chance: 20 } as never]),
     );
 
-    expect(chip?.text).toBe("status.paralyzed / status.burned · 20 %");
+    expect(chip?.text).toBe("status.paralyzed / status.burned · format.percent(20)");
   });
 });

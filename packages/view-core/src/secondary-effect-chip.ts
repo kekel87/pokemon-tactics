@@ -57,7 +57,7 @@ const STAT_LABEL: Record<string, string> = {
 type ChanceEffect = Extract<
   Effect,
   { kind: typeof EffectKind.Status } | { kind: typeof EffectKind.StatChange }
->;
+> & { readonly chance: number };
 
 /** The effects the chip speaks for: the first chance-based one, and those rolled together with it. */
 export function chipEffects(move: MoveDefinition): ChanceEffect[] {
@@ -90,23 +90,24 @@ export function buildSecondaryEffectChip(
     return null;
   }
   const title = context.translate("combatPreview.secondaryEffect");
+  const chance = context.translate("format.percent", { value: effect.chance });
   if (effect.kind === EffectKind.Status) {
     // One of several ailments (Triplattaque): no art names them all.
     if ("statuses" in effect && effect.statuses.length > 1) {
       const names = effect.statuses.map((status) => statusName(context, status));
-      return { text: `${names.join(" / ")} · ${effect.chance} %`, title, tone: "info" };
+      return { text: `${names.join(" / ")} · ${chance}`, title, tone: "info" };
     }
     const status = "status" in effect ? effect.status : effect.statuses[0];
     // Status CHIP (plan 178), not the bare glyph: the `label-*` art names the status itself, so the
     // player reads "BRÛLÉ 10 %" instead of decoding a pictogram. Statuses without chip art are
     // written out: they have no glyph either.
     if (STATUS_CHIP_LABEL_KEY[status] === undefined) {
-      return { text: `${statusName(context, status)} · ${effect.chance} %`, title, tone: "info" };
+      return { text: `${statusName(context, status)} · ${chance}`, title, tone: "info" };
     }
     return {
       statusLabelUrl: context.getStatusLabelUrl(status),
       statusLabelAlt: statusName(context, status),
-      text: `${effect.chance} %`,
+      text: chance,
       title,
       tone: "info",
     };
@@ -121,7 +122,7 @@ export function buildSecondaryEffectChip(
   });
   const arrow = effect.stages > 0 ? "↑" : "↓";
   return {
-    text: `${stats.join(", ")} ${Math.abs(effect.stages)}${arrow} · ${effect.chance} %`,
+    text: `${stats.join(", ")} ${Math.abs(effect.stages)}${arrow} · ${chance}`,
     title,
     tone: effect.stages > 0 ? "buff" : "danger",
   };

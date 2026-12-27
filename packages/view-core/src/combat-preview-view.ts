@@ -128,7 +128,7 @@ function critValueOf(context: PresentationContext, critChance: number): string {
   if (critChance === 0) {
     return context.translate("combatPreview.crit.impossible");
   }
-  return `${Math.round(critChance * 100)} %`;
+  return context.translate("format.percent", { value: Math.round(critChance * 100) });
 }
 
 function buildModifierChips(
@@ -476,7 +476,7 @@ export function buildCombatPreviewView(
         value:
           preview.accuracy === null
             ? context.translate("combatPreview.accuracy.guaranteed")
-            : `${Math.round(preview.accuracy)} %`,
+            : context.translate("format.percent", { value: Math.round(preview.accuracy) }),
       }),
       // Rounded to a whole percent (human decision 2026-07-25): the genre standard is a percentage,
       // but a decimal like "6.25 %" is false precision next to this panel's short numbers.
