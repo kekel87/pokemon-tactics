@@ -14,5 +14,10 @@ export function hpPercent(amount: number, maxHp: number): number {
 export function hpShareRange({ min, max }: HpLoss, maxHp: number, separator: string): string {
   const low = Math.min(100, hpPercent(min, maxHp));
   const high = Math.min(100, hpPercent(max, maxHp));
+  return figureRange(low, high, separator);
+}
+
+/** "12" when both bounds meet, else "8–12". */
+export function figureRange(low: number, high: number, separator: string): string {
   return low === high ? `${low}` : `${low}${separator}${high}`;
 }
