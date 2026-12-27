@@ -440,6 +440,8 @@ const fr: Translations = {
   "replay.bar.position": "Action {current} / {total}",
   "menu.resumeBattle": "Reprendre le combat",
   "menu.resumeBattle.connecting": "Reconnexion…",
+  "menu.storageRefused":
+    "Ton navigateur refuse d'enregistrer. Tu peux jouer, mais tout ce que tu fais maintenant (équipes, réglages, partie) sera perdu quand tu fermeras la page.",
   "menu.resumeBattle.lost":
     "Le combat interrompu ne peut plus être repris : il vient d'une autre version du jeu, ou sa sauvegarde est abîmée.",
   "menu.resumeBattle.error.addressBusy":
@@ -1315,6 +1317,7 @@ const fr: Translations = {
   "teamBuilder.clearAllConfirmYes": "Vider",
   "teamBuilder.clearAllConfirmNo": "Annuler",
   "teamBuilder.saved": "Sauvegardé",
+  "teamBuilder.notSaved": "Pas enregistrée",
   "teamBuilder.slot": "Slot {n}",
   "teamBuilder.startTitle": "Commence à construire ton équipe",
   "teamBuilder.startHint": "Clique sur un slot + ci-dessus pour ajouter ton premier Pokémon.",

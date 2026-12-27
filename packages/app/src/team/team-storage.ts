@@ -1,4 +1,5 @@
 import type { TeamSet } from "@pokemon-tactic/core";
+import { readStored, writeStoredOrHold } from "../app/game-storage";
 import { unreadableCopies } from "../app/unreadable-copies";
 
 const STORAGE_KEY = "pokemon-tactics:teams";
@@ -54,7 +55,7 @@ function parseTeams(raw: string): Record<string, unknown> | null {
 /** Une équipe abîmée ne cache pas les autres ; ce qui ne se lit pas est mis de côté avant toute écriture. */
 function readStorage(): TeamStorageSchema {
   const teams: Record<string, TeamSet> = {};
-  const raw = globalThis.localStorage?.getItem(STORAGE_KEY) ?? null;
+  const raw = readStored(STORAGE_KEY);
   if (raw !== null) {
     const stored = parseTeams(raw);
     for (const [id, team] of Object.entries(stored ?? {})) {
@@ -69,8 +70,8 @@ function readStorage(): TeamStorageSchema {
   return { version: SCHEMA_VERSION, teams };
 }
 
-function writeStorage(data: TeamStorageSchema): void {
-  globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(data));
+function writeStorage(data: TeamStorageSchema): boolean {
+  return writeStoredOrHold(STORAGE_KEY, JSON.stringify(data));
 }
 
 export function listTeamSummaries(): TeamSummary[] {
@@ -93,10 +94,11 @@ export function loadTeam(id: string): TeamSet | null {
   return schema.teams[id] ?? null;
 }
 
-export function saveTeam(team: TeamSet): void {
+/** False when the browser refused to write: the team lives until the page closes. */
+export function saveTeam(team: TeamSet): boolean {
   const schema = readStorage();
   schema.teams[team.id] = team;
-  writeStorage(schema);
+  return writeStorage(schema);
 }
 
 export function deleteTeam(id: string): void {

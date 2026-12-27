@@ -9,6 +9,7 @@ import {
   MEGA_RING,
 } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { removeStored } from "../../app/game-storage";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import { applyAdventureOutcome } from "./adventure-combat";
@@ -34,6 +35,8 @@ beforeEach(() => {
   stored = entries;
   vi.stubGlobal("localStorage", storage);
   vi.spyOn(console, "error").mockReturnValue(undefined);
+  // What a refusing browser made the session hold in an earlier test.
+  removeStored("pt-adventure-save");
 });
 
 afterEach(() => {

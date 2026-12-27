@@ -1,27 +1,5 @@
 import { downloadTextFile } from "./download-file";
-
-/** `localStorage`, refusé dans certains navigateurs : le jeu continue sans lui, avec une trace. */
-export function readStored(key: string): string | null {
-  try {
-    return globalThis.localStorage?.getItem(key) ?? null;
-  } catch (error) {
-    // biome-ignore lint/suspicious/noConsole: un stockage refusé doit laisser une trace
-    console.error("storage unavailable", error);
-    return null;
-  }
-}
-
-/** `false` quand rien n'a été écrit : à l'appelant de le dire au joueur si ça compte. */
-export function writeStored(key: string, text: string): boolean {
-  try {
-    localStorage.setItem(key, text);
-    return true;
-  } catch (error) {
-    // biome-ignore lint/suspicious/noConsole: un stockage plein ou refusé doit laisser une trace
-    console.error("storage write failed", error);
-    return false;
-  }
-}
+import { readStored, writeStored } from "./game-storage";
 
 /** Les textes que le jeu n'a pas pu ouvrir, gardés tels quels : la prochaine écriture efface l'original. */
 export interface UnreadableCopies {

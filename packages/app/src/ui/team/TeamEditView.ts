@@ -59,13 +59,14 @@ export class TeamEditView {
   private readonly editGrid: HTMLDivElement;
   private readonly savedIndicator: HTMLDivElement;
   private readonly countLabel: HTMLDivElement;
+  private savedIndicatorTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly saveDebouncer = new SaveDebouncer(300);
 
   constructor(options: TeamEditViewOptions) {
     const team = loadTeam(options.teamId);
     this.team = team;
     this.activeSlotIndex = team === null ? 0 : Math.max(0, team.slots.length - 1);
-    this.saveDebouncer.onSaved(() => this.flashSaved());
+    this.saveDebouncer.onFlushed((isSaved) => this.showSaveState(isSaved));
 
     const root = document.createElement("div");
     root.className = "scr-root tb-root";
@@ -100,7 +101,7 @@ export class TeamEditView {
 
     const savedIndicator = document.createElement("div");
     savedIndicator.className = "tb-topbar-saved";
-    savedIndicator.textContent = t("teamBuilder.saved");
+    savedIndicator.dataset.testid = "team-save-state";
     topbar.appendChild(savedIndicator);
     this.savedIndicator = savedIndicator;
 
@@ -117,7 +118,7 @@ export class TeamEditView {
         mode: "export",
         onImport: (imported) => {
           this.team = imported;
-          saveTeam(imported);
+          this.showSaveState(saveTeam(imported));
           this.renderAll();
         },
       });
@@ -250,11 +251,17 @@ export class TeamEditView {
     this.rightPanel.element.innerHTML = "";
   }
 
-  private flashSaved(): void {
+  /** « Sauvegardé » passe ; un refus du navigateur reste affiché jusqu'à la prochaine écriture réussie. */
+  private showSaveState(isSaved: boolean): void {
+    clearTimeout(this.savedIndicatorTimer);
+    this.savedIndicator.textContent = t(isSaved ? "teamBuilder.saved" : "teamBuilder.notSaved");
+    this.savedIndicator.dataset.state = isSaved ? "saved" : "refused";
     this.savedIndicator.dataset.visible = "true";
-    setTimeout(() => {
-      this.savedIndicator.dataset.visible = "false";
-    }, 1000);
+    if (isSaved) {
+      this.savedIndicatorTimer = setTimeout(() => {
+        this.savedIndicator.dataset.visible = "false";
+      }, 1000);
+    }
   }
 
   private commitTeam(team: TeamSet): void {
