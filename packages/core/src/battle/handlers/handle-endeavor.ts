@@ -4,13 +4,13 @@ import type { BattleEvent } from "../../types/battle-event";
 import { answerLastHit } from "../answer-last-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
-import { storeDamage } from "../stored-damage";
+import { faintEvents, recordSetLoss } from "../record-set-loss";
 import { strikeSubstituteInstead } from "../strike-substitute";
 
 /**
  * Effort (endeavor): sets the target's current HP to the caster's current HP, but only when the
  * target has MORE HP than the caster. Otherwise the move fails. Pure HP copy — never KOs the target
- * (it keeps at least the caster's HP, which is ≥ 1 while the caster is alive). Single-target contact;
+ * (it keeps at least the caster's HP, which is ≥ 1 while the caster is alive), Aventure trainers aside. Single-target contact;
  * blocked upstream by Protection.
  */
 export function handleEndeavor(context: EffectContext): BattleEvent[] {
@@ -34,7 +34,7 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
     return shellEvents;
   }
   target.currentHp -= damage;
-  storeDamage(target, caster.id, damage);
+  recordSetLoss(context, target, damage);
   return [
     {
       type: BattleEventType.EndeavorApplied,
@@ -43,5 +43,6 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
       damage,
     },
     ...answerLastHit(context, target, damage),
+    ...faintEvents(target),
   ];
 }

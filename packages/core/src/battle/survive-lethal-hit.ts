@@ -9,7 +9,7 @@ import { effectiveHeldItem } from "./effective-held-item";
 import { consumeHeldItem } from "./held-item-transfer";
 
 /**
- * For Tout ou Rien, which writes HP itself: what keeps `target` at 1 HP when `damage` would knock it
+ * For Tout ou Rien and Croc Fatal, which write HP themselves: what keeps `target` at 1 HP when `damage` would knock it
  * out, in the order of `handle-damage.ts` (Ténacité, Fermeté, Ceinture Force, Bandeau). Null when
  * nothing does.
  */
