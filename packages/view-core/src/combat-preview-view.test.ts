@@ -341,12 +341,14 @@ describe("buildCombatPreviewView", () => {
     pokemonOf(scene, "defender").statStages[StatName.Evasion] = 2;
 
     const text = build(scene, ["defender"], 0, SHADOW_BALL)?.attack.accuracyText ?? "";
-    expect(text).toMatch(/^combatPreview\.accuracy\.short\(\d+ %\)$/);
-    expect(text).not.toContain("100 %");
+    expect(text).toMatch(/^combatPreview\.accuracy\.short\(format\.percent\(\d+\)\)$/);
+    expect(text).not.toContain("percent(100)");
   });
 
   it("labels the crit chance as a whole percent instead of a decimal", () => {
-    expect(build(scenario(), ["defender"])?.attack.critText).toBe("combatPreview.crit.short(4 %)");
+    expect(build(scenario(), ["defender"])?.attack.critText).toBe(
+      "combatPreview.crit.short(format.percent(4))",
+    );
   });
 
   it("does not call a status move immune, even against a type that blocks its damage", () => {

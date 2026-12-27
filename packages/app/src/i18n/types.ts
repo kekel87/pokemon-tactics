@@ -132,7 +132,7 @@ export interface Translations {
   "sandbox.team1": string;
   "atelier.title": string;
   "atelier.speedLabel": string;
-  "atelier.percent": string;
+  "format.percent": string;
   "atelier.track.movement": string;
   "atelier.onTarget": string;
   "atelier.blow": string;

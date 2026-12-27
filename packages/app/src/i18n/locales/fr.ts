@@ -129,7 +129,7 @@ const fr: Translations = {
   "sandbox.team1": "Équipe 1",
   "atelier.title": "Atelier des attaques",
   "atelier.speedLabel": "Vitesse : {speed}",
-  "atelier.percent": "{value} %",
+  "format.percent": "{value} %",
   "atelier.track.movement": "Déplacement",
   "atelier.onTarget": "cible",
   "atelier.blow": "coup {number}",
