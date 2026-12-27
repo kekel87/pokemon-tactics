@@ -1037,7 +1037,6 @@ export const PLACES: readonly Sheet[] = [
     note: "Le bord du terrain officiel, un bourrelet rouge au-dessus. Sans type : le rouge prendra la couleur de l'Arène.",
     footprint: [1, 1],
     height: 0.5,
-    redone: "Elle faisait vitrine de magasin : un muret plein, peint comme une Ball.",
     build: arenaBarrier,
   },
   {
@@ -1049,8 +1048,6 @@ export const PLACES: readonly Sheet[] = [
     note: "Un par coin de terrain, il éclaire les gradins et les entrées.",
     footprint: [1, 1],
     height: 1,
-    redone:
-      "Ses lampes viraient au gris à l'ombre : un gros projecteur posé au sol, tourné vers le haut.",
     build: floodlight,
   },
   {
@@ -1109,7 +1106,6 @@ export const PLACES: readonly Sheet[] = [
     footprint: [1, 1],
     height: 2,
     frames: TANK_FRAMES,
-    redone: "Un bac carré à vitres plates, aux bulles plus simples et plus nettes.",
     build: tank,
   },
   {
@@ -1222,8 +1218,6 @@ export const PLACES: readonly Sheet[] = [
     note: "Une ardoise sombre, la neige posée sur ses replats.",
     footprint: [1, 1],
     height: 1,
-    redone:
-      "Il ressemblait à un champignon : large au pied, la neige seulement sur ce qui est plat.",
     build: snowyRock,
   },
   {
