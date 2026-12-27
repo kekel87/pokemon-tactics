@@ -709,6 +709,105 @@ function drawGear(): DrawnStrip {
   });
 }
 
+/** The strokes of 大 in pixels from its crossing, each a line of points with the half width there. */
+type BrushPoint = readonly [x: number, y: number, half: number];
+const FIRE_GLYPH_STROKES: readonly (readonly BrushPoint[])[] = [
+  // The bar, a little higher on its right, as a brush writes it.
+  [
+    [-36, 1, 6],
+    [0, -1, 7],
+    [36, -4, 8],
+  ],
+  // The trunk, that sweeps down to the left.
+  [
+    [1, -31, 7],
+    [0, 0, 8],
+    [-7, 17, 7.5],
+    [-19, 31, 7],
+    [-35, 41, 4.5],
+  ],
+  // The leg to the right, wider at its foot.
+  [
+    [0, 0, 6.5],
+    [9, 17, 7.5],
+    [20, 31, 8.5],
+    [35, 40, 7],
+  ],
+];
+/** Dark red edge, then hotter and hotter towards the heart of a stroke. */
+const FIRE_GLYPH_SHADES: readonly (readonly [heat: number, color: Rgb])[] = [
+  [6, [255, 255, 236]],
+  [4.4, [255, 236, 120]],
+  [2.8, [255, 178, 40]],
+  [1.3, [246, 104, 20]],
+  [0, [186, 30, 16]],
+];
+/** Frames of the `fire-glyph` strip: the strokes shoot out, burn in a loop, then break up. */
+const GLYPH_OPENING_FRAMES = 4;
+const GLYPH_BURNING_FRAMES = 6;
+const GLYPH_DYING_FRAMES = 4;
+
+/** Smooth noise in 0..1 on a grid of 1, that repeats every `period` downwards. */
+function flicker(x: number, y: number, period: number): number {
+  const column = Math.floor(x);
+  const row = Math.floor(y);
+  const ease = (value: number): number => value * value * (3 - 2 * value);
+  const [across, down] = [ease(x - column), ease(y - row)];
+  const at = (stepX: number, stepY: number): number =>
+    noise((column + stepX) * 17 + ((((row + stepY) % period) + period) % period) * 3.7);
+  const top = at(0, 0) + (at(1, 0) - at(0, 0)) * across;
+  const bottom = at(0, 1) + (at(1, 1) - at(0, 1)) * across;
+  return top + (bottom - top) * down;
+}
+
+/** How deep inside the strokes a point is, in pixels; negative outside. */
+function depthInGlyph(x: number, y: number, opening: number): number {
+  let depth = Number.NEGATIVE_INFINITY;
+  for (const stroke of FIRE_GLYPH_STROKES) {
+    stroke.slice(1).forEach(([toX, toY, toHalf], index) => {
+      const [fromX, fromY, fromHalf] = stroke[index] ?? [toX, toY, toHalf];
+      const [runX, runY] = [(toX - fromX) * opening, (toY - fromY) * opening];
+      const along = clamp(
+        ((x - fromX * opening) * runX + (y - fromY * opening) * runY) / (runX ** 2 + runY ** 2),
+      );
+      const distance = Math.hypot(
+        x - fromX * opening - runX * along,
+        y - fromY * opening - runY * along,
+      );
+      depth = Math.max(depth, fromHalf + (toHalf - fromHalf) * along - distance);
+    });
+  }
+  return depth;
+}
+
+/** Déflagration's 大, written in fire: flames lick up from every stroke, its shape stays clean. */
+function drawFireGlyph(): DrawnStrip {
+  const size = 104;
+  const crossing = { x: size / 2, y: 56 };
+  const tongue = 20;
+  const period = 6;
+  const frames = GLYPH_OPENING_FRAMES + GLYPH_BURNING_FRAMES + GLYPH_DYING_FRAMES;
+  return drawStrip(size, size, frames, (frame) => {
+    const opening = Math.min(1, 0.3 + (frame / GLYPH_OPENING_FRAMES) * 0.7);
+    const dying = Math.max(0, frame - GLYPH_OPENING_FRAMES - GLYPH_BURNING_FRAMES + 1);
+    const rise = (frame / GLYPH_BURNING_FRAMES) * period;
+    return (column, row) => {
+      const x = column - crossing.x;
+      const y = row - crossing.y;
+      // The hottest of what burns here and of the flames that rise from below.
+      let heat = Number.NEGATIVE_INFINITY;
+      for (let below = 0; below <= tongue; below += 1) {
+        const cooling = 0.16 + flicker(x / 4.5, (y + below) / 12 + rise, period) ** 2 * 2.2;
+        const sway = (flicker(x / 9 + 20, y / 7 + rise, period) - 0.5) * (2 + below * 0.45);
+        heat = Math.max(heat, depthInGlyph(x + sway, y + below, opening) - below * cooling);
+      }
+      heat -= dying * (0.6 + flicker(x / 6 + 40, y / 7 + rise, period) * 3.4);
+      const shade = FIRE_GLYPH_SHADES.find(([from]) => heat >= from);
+      return shade ? solid(shade[1]) : null;
+    };
+  });
+}
+
 /** Sheet entry key → its pictures, among the strips of `build-move-effects.ts`. */
 export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
   "dragon-gash": () =>
@@ -724,6 +823,7 @@ export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
     }),
   "brick-chunk": drawBrickChunk,
   drill: drawDrill,
+  "fire-glyph": drawFireGlyph,
   fist: drawFist,
   "dragon-scale": drawDragonScale,
   "garbage-ball": drawGarbageBall,
