@@ -9,7 +9,7 @@ import {
   propKindOf,
   type SpawnTeamCount,
   type SpawnZones,
-} from "@pokemon-tactic/data";
+} from "../../packages/data/src/index.js";
 import { BUILDINGS } from "../voxel-props/buildings.js";
 import { FURNITURE } from "../voxel-props/furniture.js";
 import { GYMS } from "../voxel-props/gyms.js";
