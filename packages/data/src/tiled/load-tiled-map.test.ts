@@ -17,6 +17,7 @@ const desertPath = resolve(mapsDir, "desert.tmj");
 const navalArenaPath = resolve(mapsDir, "naval-arena.tmj");
 const toundraPath = resolve(mapsDir, "toundra.tmj");
 const routePath = resolve(mapsDir, "route.tmj");
+const gymPath = resolve(mapsDir, "gym.tmj");
 
 describe("simple-arena.tmj", () => {
   it("parses into a valid MapDefinition", () => {
@@ -320,19 +321,22 @@ describe("toundra.tmj", () => {
   });
 });
 
-describe("route.tmj", () => {
+describe.each([
+  ["route", routePath],
+  ["gym", gymPath],
+])("%s.tmj", (id, path) => {
   it("passes validateTiledMap with requireAllFormats", () => {
-    const parsed = parseTiledMap(loadTiledMapSync(routePath));
+    const parsed = parseTiledMap(loadTiledMapSync(path));
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) {
       return;
     }
-    expect(parsed.map.id).toBe("route");
+    expect(parsed.map.id).toBe(id);
     expect(validateTiledMap(parsed.map, { requireAllFormats: true }).errors).toEqual([]);
   });
 
   it("gives both camps the same ground: the south half mirrors the north half", () => {
-    const parsed = parseTiledMap(loadTiledMapSync(routePath));
+    const parsed = parseTiledMap(loadTiledMapSync(path));
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) {
       return;
@@ -383,6 +387,7 @@ describe("zones d'apparition — disjointes sur toutes les cartes livrées", () 
     ["naval-arena", navalArenaPath],
     ["toundra", toundraPath],
     ["route", routePath],
+    ["gym", gymPath],
   ] as const;
 
   it.each(allMaps)("%s : aucun camp ne partage une case avec un autre", (_name, path) => {
