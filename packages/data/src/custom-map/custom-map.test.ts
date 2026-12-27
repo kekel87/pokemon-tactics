@@ -84,6 +84,19 @@ describe("custom map file", () => {
     ).toMatchObject({ error: MapFileError.UnsupportedVersion });
   });
 
+  it("refuses lists longer than the map has cells", () => {
+    expect(
+      refusal((file) => {
+        file.decorations = Array.from({ length: 37 }, () => ({ kind: "tree", x: 0, y: 0 }));
+      }),
+    ).toMatchObject({ error: MapFileError.Damaged, detail: "decorations" });
+    expect(
+      refusal((file) => {
+        file.spawns = { 2: [Array.from({ length: 37 }, () => [0, 0]), []] };
+      }),
+    ).toMatchObject({ error: MapFileError.Damaged, detail: "spawns.2" });
+  });
+
   it("refuses missing cells and cells outside the map", () => {
     expect(
       refusal((file) => {
@@ -122,6 +135,13 @@ describe("map checker", () => {
     const map = { ...FLAT, spawns: { 2: [row(0), row(5).slice(0, 3)] } };
     expect(checkCustomMap(map).errors).toMatchObject([
       { code: "missing-spawns", team: 1, missing: 3 },
+    ]);
+  });
+
+  it("counts once a starting cell named twice", () => {
+    const twice = [...row(5).slice(1), { x: 1, y: 5 }];
+    expect(checkCustomMap({ ...FLAT, spawns: { 2: [row(0), twice] } }).errors).toMatchObject([
+      { code: "missing-spawns", team: 1, missing: 1 },
     ]);
   });
 

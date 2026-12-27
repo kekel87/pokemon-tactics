@@ -124,12 +124,14 @@ function checkZones(
   const needed = pokemonPerTeam(teamCount);
   zones.forEach((cells, team) => {
     const subject = { teamCount, team } as const;
-    if (cells.length < needed) {
+    // Counted once each: a file can name a cell twice, and it still holds one Pokemon.
+    const distinct = new Set(cells.map(keyOf)).size;
+    if (distinct < needed) {
       findings.push({
         ...subject,
         code: "missing-spawns",
         cells,
-        missing: needed - cells.length,
+        missing: needed - distinct,
       });
     }
     const underDecoration = cells.filter((cell) => covered.has(keyOf(cell)));
