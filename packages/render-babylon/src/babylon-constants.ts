@@ -310,7 +310,7 @@ export const BABYLON_MEGA_STREAKS = {
 /** The shell's pieces, thrown up to `reach` radii away. */
 export const BABYLON_MEGA_SHARDS = { count: 16, lifeMs: 530, reach: 2.2, arc: 0.45 } as const;
 /** The Mega sign above the head, `lift` world units over it on screen. */
-export const BABYLON_MEGA_SIGN = { startMs: 250, frameMs: 75, lift: 0.65, scale: 0.65 } as const;
+export const BABYLON_MEGA_SIGN = { startMs: 250, frameMs: 75, lift: 0.4, scale: 1 } as const;
 /** The wave: rings leaving the feet, one every this long, each this much bigger than the last. */
 export const BABYLON_MEGA_WAVE_RINGS = 3;
 export const BABYLON_MEGA_WAVE_EVERY_MS = 140;

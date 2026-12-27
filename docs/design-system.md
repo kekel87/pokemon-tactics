@@ -415,7 +415,8 @@ boussole (`chrome-insets.ts`, doté d'un `subscribe`) — une mesure, deux conso
 **Méga-Évolution** (plan 318) : l'entrée vient après « Attaque », jamais en premier, pour qu'un appui répété ne la lance
 pas. Impossible, elle reste atteignable et écrit sa raison sous son libellé : rien à survoler au doigt. Elle ouvre un
 aperçu (types, talent, statistiques avant → après, alerte si la case tue la Méga) avec « Méga-évoluer » et « Annuler ».
-Le signe Méga (`.mega-sign`, sphère irisée et double hélice, tracé en CSS) marque l'entrée, la fiche et la frise.
+Le signe Méga (`.mega-sign`, `--color-mega-*`) reprend le symbole des jeux : un S à barreaux, d'orange à rose par le vert et
+le bleu, tracé en CSS sur un bord sombre. Il marque l'entrée, la fiche et la frise.
 
 ### Écran de sélection de carte (plan 067)
 
@@ -481,7 +482,8 @@ et l'ombre ne changent pas.
 
 L'ordre est celui de Pokémon Champions et de Légendes Z-A : rubans et traits de lumière, coquille irisée, pierre,
 fissures, éclatement, signe, cri. Les images sont dessinées par `scripts/mega-evolution-art.ts`, aucune n'est copiée des
-jeux ; le signe reprend `mega-sign.css`, à changer des deux côtés. Tout suit la vitesse de combat ; en Instantanée,
+jeux ; le signe reprend `mega-sign.css`, à changer des deux côtés. Dans l'effet et sur la barre de PV, il est dessiné près
+de sa taille affichée (20 et 18 pixels) : réduit après coup, ses barreaux se cassent. Tout suit la vitesse de combat ; en Instantanée,
 seule la lumière passe. Ses deux sons (`EFFECT_MOVE_SOUNDS` de `build-audio.ts`, 1,9 s puis 1,4 s) couvrent la montée puis
 l'éclatement : changer `BABYLON_MEGA_BURST_MS` les décale. Une Méga porte aussi le signe à droite de sa barre de PV, avant l'icône de statut.
 

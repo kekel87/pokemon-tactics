@@ -150,7 +150,7 @@
       position: absolute;
       inset-block-start: 2px;
       inset-inline-end: 2px;
-      font-size: calc(var(--tt-size) * 0.45);
+      font-size: calc(var(--tt-size) * 0.6);
     }
 
     &[data-active="true"] {
