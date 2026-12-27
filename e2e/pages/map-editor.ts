@@ -20,6 +20,8 @@ export class MapEditor {
   readonly save: Locator;
   readonly tryMap: Locator;
   readonly errors: Locator;
+  readonly hint: Locator;
+  readonly turnLeft: Locator;
 
   constructor(private readonly page: Page) {
     this.canvas = page.getByTestId("map-canvas");
@@ -29,6 +31,8 @@ export class MapEditor {
     this.save = page.getByTestId("map-save");
     this.tryMap = page.getByTestId("map-try");
     this.errors = page.getByTestId("map-errors");
+    this.hint = page.getByTestId("map-hint");
+    this.turnLeft = page.getByTestId("map-turn-left");
   }
 
   /** Par l'adresse qui montre l'entrée du menu, puis par cette entrée. */
