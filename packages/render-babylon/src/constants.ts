@@ -99,4 +99,5 @@ export const MAP_GHOST_BLOCKED_COLOR = 0x8888aa;
 export const MAP_GHOST_ALPHA = 0.65;
 export const MAP_GHOST_TINT_ALPHA = 0.3;
 /** Cell borders: without them a flat map is one plain surface. */
+export const MAP_GRID_COLOR = 0x0a0a14;
 export const MAP_GRID_ALPHA = 0.35;

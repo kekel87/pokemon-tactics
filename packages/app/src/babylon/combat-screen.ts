@@ -1738,6 +1738,14 @@ function runResolvedBattle(options: {
               ? PlayerId.Player1
               : PlayerId.Player2,
         }),
+    ...(isMapTrial
+      ? {
+          abandonLabels: {
+            entry: "mapEditor.trial.back",
+            confirm: "mapEditor.trial.confirmBack",
+          },
+        }
+      : {}),
     onExit: () => {
       if (afterBattle === null) {
         navigate(exitScreenOf(inputs.setup), undefined);
