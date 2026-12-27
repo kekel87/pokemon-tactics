@@ -11,6 +11,7 @@ export const SCENERY_MAPS: Readonly<Record<BattleScenery, string>> = {
   [BattleScenery.Plain]: "simple-arena",
   [BattleScenery.Route]: "route",
   [BattleScenery.Gym]: "gym",
+  [BattleScenery.Building]: "building",
   [BattleScenery.Forest]: "forest",
   [BattleScenery.Rock]: "cramped-cave",
   [BattleScenery.Water]: "naval-arena",
@@ -24,8 +25,8 @@ const STYLE_SCENERIES: Readonly<Record<PlaceStyle, BattleScenery>> = {
   [PlaceStyle.Cave]: BattleScenery.Rock,
   [PlaceStyle.Forest]: BattleScenery.Forest,
   [PlaceStyle.Lake]: BattleScenery.Water,
-  [PlaceStyle.Tower]: BattleScenery.Plain,
-  [PlaceStyle.Plant]: BattleScenery.Plain,
+  [PlaceStyle.Tower]: BattleScenery.Building,
+  [PlaceStyle.Plant]: BattleScenery.Building,
   [PlaceStyle.Ruins]: BattleScenery.Plain,
 };
 
@@ -38,9 +39,9 @@ function townScenery(lead: AdventureTrainer | undefined): BattleScenery {
     // Hors d'un bâtiment, les dresseurs d'une ville sont les élèves de son Arène.
     case "gym-leader":
     case "route":
-      return lead.site === undefined ? BattleScenery.Gym : BattleScenery.Plain;
+      return lead.site === undefined ? BattleScenery.Gym : BattleScenery.Building;
     default:
-      return lead?.site === undefined ? BattleScenery.Plain : BattleScenery.Plain;
+      return lead?.site === undefined ? BattleScenery.Plain : BattleScenery.Building;
   }
 }
 

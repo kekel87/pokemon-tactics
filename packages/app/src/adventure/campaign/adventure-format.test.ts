@@ -150,6 +150,7 @@ describe("adventureFormat, on the real battle maps", () => {
     // Trois dresseurs à deux Pokémon (Route 10) : plus que les 6 unités du format.
     expect(largest).toBe(9);
     expect([...maps.keys()].sort()).toEqual([
+      "assets/maps/building.tmj",
       "assets/maps/cramped-cave.tmj",
       "assets/maps/forest.tmj",
       "assets/maps/gym.tmj",

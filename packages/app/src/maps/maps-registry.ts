@@ -187,4 +187,23 @@ export const ALL_MAPS: readonly MapEntry[] = [
       { fr: "gradins", en: "stands", es: "gradas" },
     ],
   },
+  {
+    id: "building",
+    url: "assets/maps/building.tmj",
+    displayName: {
+      fr: "Intérieur de bâtiment",
+      en: "Building Interior",
+      es: "Interior de edificio",
+    },
+    description: {
+      fr: "Une salle au long tapis, avec une mezzanine, des piliers et des caisses.",
+      en: "A hall with a long carpet, a mezzanine, pillars and crates.",
+      es: "Una sala con una larga alfombra, un altillo, pilares y cajas.",
+    },
+    size: "14×14",
+    tags: [
+      { fr: "abris", en: "cover", es: "coberturas" },
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
+    ],
+  },
 ];
