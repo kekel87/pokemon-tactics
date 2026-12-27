@@ -436,7 +436,6 @@ export interface Translations {
   "menu.settings": string;
   "menu.credits": string;
   "menu.mapEditor": string;
-  "mapEditor.title": string;
   "mapEditor.name": string;
   "mapEditor.defaultName": string;
   "mapEditor.copyName": string;

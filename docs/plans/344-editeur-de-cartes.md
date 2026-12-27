@@ -47,15 +47,34 @@ Le catalogue des blocs vit dans `packages/data` : identifiant, terrain de jeu, t
    - catalogue de blocs ; conversion depuis une carte Tiled lue ; conversion vers `LoadedTiledMap` (`map`, `visualTiles`, `slopeData`, `decorationObjects`) avec `applyDecorationsToMap` ;
    - un seul point de chargement : la fonction actuelle regarde le contenu, `.tmj` d'un côté, notre format de l'autre. Le chemin des `.tmj` ne change pas.
    - **Critère** : pour les dix cartes du registre, ouvrir, convertir, relire donne la même `MapDefinition`, les mêmes blocs visibles et les mêmes décorations.
-2. **Vérificateur** : `validateTiledMap` rend ses constats avec les cases fautives (les messages actuels ne changent pas). Règles : départ manquant, trop petit, sur une case infranchissable ou sous une décoration, sur une case partagée ; deux camps sans chemin, **hauteurs comprises** ; case vide ; décoration qui dépasse ou se superpose. Avertissements : zones de tailles différentes, saut de plus de deux cubes.
+2. **Vérificateur** : `checkCustomMap` (`packages/data/src/custom-map/`) rend ses constats avec les cases fautives. Règles : départ manquant, trop petit, sur une case infranchissable ou sous une décoration, sur une case partagée ; deux camps sans chemin, **hauteurs comprises** ; case vide ; décoration qui dépasse ou se superpose. Avertissements : zones de tailles différentes, saut de plus de deux cubes.
 3. **Rendu** : cubes empilés, pour les cartes du nouveau format seulement, en un maillage par matériau qui ne garde que les faces visibles, reconstruit à chaque geste. Écart avec la décision 682 (cubes instanciés) : moins d'appels de dessin, et pas de mur entre deux cases d'eau ; mêmes textures, mêmes liquides, mêmes flancs que `terrain-extruder.ts`. `pick` rend la case, le cube visé et la face. Le même rendu sert à l'éditeur et au combat.
 4. **Écran** : nouvel écran `map-editor`, chargé à l'ouverture. Outils : poser, remplacer, supprimer, pipette ; annuler et rétablir ; décorations ; départs par format et par équipe ; carte vide de taille choisie ; ouvrir une carte du jeu ou une des siennes ; enregistrer, renommer, supprimer, exporter et importer un fichier.
 5. **Essayer** : passe par l'écran de combat normal, placement compris, avec des équipes tirées au hasard, l'humain contre l'IA ; « Quitter » ramène à l'éditeur, carte et outil intacts.
 
+### Pourquoi `validateTiledMap` reste à part
+
+Il ne juge que les `.tmj`, et sur deux points il répond autrement, exprès :
+
+- il exige les cinq formats, là où une carte de l'éditeur en demande un seul ;
+- il cherche un chemin sans regarder les hauteurs. Plus sévère, il pourrait refuser des cartes livrées ; `checkCustomMap` compte les hauteurs.
+
+Ce qui doit rester identique n'existe qu'une fois : terrain franchissable et pas permis viennent du core, la liste des formats (`REQUIRED_TEAM_COUNTS`) et le saut signalé (`MAX_HEIGHT_JUMP`) de `validate-tiled-map.ts`. Quand les `.tmj` partiront, `validateTiledMap` part avec eux.
+
 ## Où ça en est
 
-- Fait : étapes 1, 3, 4 et 5, et le vérificateur de l'éditeur (`check-custom-map.ts`).
-- Reste : `validateTiledMap` ne rend pas encore ses constats avec les cases fautives ; e2e court ; les dix cartes du registre comparées en image puis essayées ; page de préparation pour Michaël ; vignettes des décorations tirées des vrais modèles (celles du tileset ne leur ressemblent pas).
+Les cinq étapes sont faites. Reste la recette de Michaël et ses réponses aux choix par défaut.
+
+Les dix cartes du registre, ouvertes dans l'éditeur, comparées en image au combat (1280×720, même caméra, animations figées), puis essayées jusqu'au premier tour :
+
+| Carte | Pixels différents | Dessins, combat `.tmj` | Dessins, éditeur |
+|---|---|---|---|
+| Arène Simple, Forêt Dense, Grotte Exiguë, Volcan Actif, Dunes et Ruines, Toundra, Route | 0 | 1 736 à 2 880 | 3 à 167 |
+| Le Mur | 6 | 3 076 | 8 |
+| Tourbière | 19 | 3 328 | 24 |
+| Archipel des Pontons | 87 | 2 596 | 10 |
+
+Les écarts restants (sur 921 600 pixels) sont aux arêtes entre deux liquides ; cause probable, non prouvée : l'ordre de dessin des faces transparentes.
 
 ## Recherche
 
