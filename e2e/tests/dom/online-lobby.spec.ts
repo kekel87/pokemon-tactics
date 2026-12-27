@@ -480,3 +480,29 @@ test("en ligne : l'arrivée d'un invité ne fait pas perdre le focus à l'hôte"
     await guestContext.close();
   }
 });
+
+test("en ligne : fermer une modale rend le focus même si le salon a bougé dessous", async ({
+  browser,
+}) => {
+  const hostContext = await newHarnessContext(browser);
+  const guestContext = await newHarnessContext(browser);
+  try {
+    const host = new OnlinePeer(await hostContext.newPage());
+    const guest = new OnlinePeer(await guestContext.newPage());
+    const code = await host.openRoom();
+    const ownTeam = host.page.getByTestId("player-team-button").first();
+
+    await ownTeam.focus();
+    await host.page.keyboard.press("Enter");
+    await expect(host.page.getByRole("dialog")).toBeVisible();
+    // L'arrivée redessine l'écran sous le sélecteur d'équipe : le bouton qui l'a ouvert est remplacé.
+    await guest.joinRoom(code);
+    await expect(host.room.remoteSeats).toHaveCount(1);
+    await host.page.keyboard.press("Escape");
+    await expect(host.page.getByRole("dialog")).toHaveCount(0);
+    await expect(ownTeam).toBeFocused();
+  } finally {
+    await hostContext.close();
+    await guestContext.close();
+  }
+});

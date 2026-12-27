@@ -25,6 +25,14 @@ export function closeModalDialog(dialog: HTMLDialogElement): void {
   MODAL_TEARDOWNS.get(dialog)?.();
 }
 
+/** Les contrôles du document qui portent le même `data-testid` que `element`, dans l'ordre. */
+function sameTestId(element: HTMLElement | null): (HTMLElement | null)[] {
+  const testid = element?.dataset.testid;
+  return testid === undefined
+    ? []
+    : [...document.querySelectorAll<HTMLElement>(`[data-testid="${testid}"]`)];
+}
+
 export interface ModalOptions {
   /** Titre affiché en en-tête — ou, en `screen`, simple nom accessible du dialogue. */
   title: string;
@@ -46,6 +54,8 @@ export class Modal {
   private readonly body: HTMLDivElement;
   private readonly titleElement: HTMLHeadingElement | null;
   private readonly previousFocus: HTMLElement | null;
+  /** Rang du déclencheur parmi ses homonymes (`data-testid`), pour retrouver son remplaçant. */
+  private readonly previousFocusRank: number;
   private readonly onClose: (() => void) | undefined;
   /** Le démontage n'a lieu QU'UNE FOIS, quel que soit le chemin qui referme la modale. */
   private isTornDown = false;
@@ -53,6 +63,7 @@ export class Modal {
   constructor(options: ModalOptions) {
     this.onClose = options.onClose;
     this.previousFocus = document.activeElement as HTMLElement | null;
+    this.previousFocusRank = sameTestId(this.previousFocus).indexOf(this.previousFocus);
 
     this.dialog = document.createElement("dialog");
     this.dialog.className = "tb-dialog";
@@ -174,6 +185,10 @@ export class Modal {
     if (this.previousFocus?.isConnected === true) {
       // Sans défilement, comme la fermeture native : la page n'a pas bougé derrière la modale.
       this.previousFocus.focus({ preventScroll: true });
+    } else if (document.activeElement === document.body) {
+      // L'écran s'est redessiné sous la modale (un message du salon en ligne) : le déclencheur a été
+      // remplacé par un contrôle identique.
+      sameTestId(this.previousFocus)[this.previousFocusRank]?.focus({ preventScroll: true });
     }
     this.onClose?.();
   }
