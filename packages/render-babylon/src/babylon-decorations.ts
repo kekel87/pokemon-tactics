@@ -33,6 +33,10 @@ const DECORATION_MODEL_FILE: Readonly<Record<DecorationKind, string>> = {
   [DecorationKind.Rock1]: "rock-1x1x1",
   [DecorationKind.Rock2x2]: "rock-2x2x2",
   [DecorationKind.Tree]: "tree",
+  [DecorationKind.Stump]: "stump",
+  [DecorationKind.Fence]: "fence",
+  [DecorationKind.MossyRock]: "mossy-rock",
+  [DecorationKind.Crate]: "crate",
 };
 const DECORATION_MODEL_BASE = "assets/decorations";
 

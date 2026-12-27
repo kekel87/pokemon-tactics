@@ -36,6 +36,34 @@ export const DECORATION_CATALOG: readonly DecorationDefinition[] = [
     footprintHeight: 2,
     heightUnits: 2,
   },
+  {
+    kind: DecorationKind.Stump,
+    name: { fr: "Souche", en: "Stump", es: "Tocón" },
+    footprintWidth: 1,
+    footprintHeight: 1,
+    heightUnits: 0.5,
+  },
+  {
+    kind: DecorationKind.Fence,
+    name: { fr: "Barrière", en: "Fence", es: "Valla" },
+    footprintWidth: 1,
+    footprintHeight: 1,
+    heightUnits: 0.5,
+  },
+  {
+    kind: DecorationKind.MossyRock,
+    name: { fr: "Rocher moussu", en: "Mossy rock", es: "Roca musgosa" },
+    footprintWidth: 1,
+    footprintHeight: 1,
+    heightUnits: 1,
+  },
+  {
+    kind: DecorationKind.Crate,
+    name: { fr: "Caisse", en: "Crate", es: "Caja" },
+    footprintWidth: 1,
+    footprintHeight: 1,
+    heightUnits: 1,
+  },
 ];
 
 export function findDecoration(kind: string): DecorationDefinition | undefined {
