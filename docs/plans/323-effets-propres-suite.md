@@ -10,6 +10,7 @@ et lot 8 à lui montrer.
 Reprises et lot 8 : branche `effets-retouches`. Lot 7 : branche `effets-lot-7`. Lots 1 à 5 : branche `effets-suite`, partie de
 `combat-suite` ; lot 6 : branche `effets-lot-6`, partie de `grande-reunion`.
 Lot 9 (30 attaques) : branche `effets-lot-9`, codé (2026-12-27), à lui montrer.
+Lot 10 (24 attaques) : branche `effets-lot-10`, codé (2026-12-27), à lui montrer.
 Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effet ? »
 
 ## Ce que tu verras à l'écran
@@ -153,6 +154,30 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Plaie Croix | deux lames se croisent en X sur la cible |
 | Chgt Vitesse | deux engrenages s'emboîtent et tournent de part et d'autre du lanceur |
 | Boule Pollen | une boule de pollen lobée, qui s'ouvre en nuage sur la zone |
+| Vampirisme | deux crocs se plantent dans la cible, rougissent, et le sang revient au lanceur en billes rouges |
+| Exécu-Son | une main sombre fauche la gorge, des notes en tombent, éteintes |
+| Psycho-Croc | une mâchoire rose se ferme sur la cible et des éclats de verre volent |
+| Lyophilisation | un souffle bleu, des éclats de glace qui se referment sur la cible et craquent |
+| Draco-Choc | une étoile violette cerclée d'un anneau traverse la ligne, une onde sur chaque case |
+| Morsure | une mâchoire blanche claque une fois |
+| Repos | un halo de nuit se pose derrière le dormeur, des lumières rentrent dans son corps |
+| Direct Toxik | une volée de dards roses, puis des bulles de poison |
+| Protection | trois panneaux de lumière bleue se lèvent autour du lanceur, un reflet passe dessus |
+| Dissonance Psy | des anneaux dentelés roses et violets avancent par à-coups dans le cône |
+| Paresse | une bulle gonfle au nez du dormeur et éclate |
+| Balayage | un pied rase le sol dans le sens du coup, la poussière derrière lui |
+| Voix Envoûtante | des cœurs et des notes portés par une onde rose pâle dans le cône |
+| Aquatacle | une vague porte le lanceur, une colonne d'eau et deux ondes au point d'impact |
+| Encornebois | deux cornes de bois s'enfoncent côte à côte, des feuilles volent, la vie revient en vert |
+| Cavalerie Lourde | deux fers à cheval s'abattent l'un après l'autre, la poussière se lève |
+| Rafale Psy | un rayon fait d'anneaux de toutes les couleurs, enfilés l'un derrière l'autre |
+| Berceuse | des notes ondulent lentement dans tout le cône, les dernières sont des Z |
+| Éruption | le lanceur explose comme un volcan, une flamme jaillit de chaque case, des roches brûlantes y retombent |
+| Griffe Ombre | une griffe d'ombre lacère la cible dans un rond de nuit, qui se disperse en gouttes |
+| Cru-Ailes | deux battements d'ailes blancs et des plumes sur les trois cases |
+| Rayon Lune | la lune se lève au-dessus du lanceur, sa lumière descend sur lui avec des étincelles bleues |
+| Frappe Atlas | le globe terrestre tombe sur la cible, deux ondes au sol et de la poussière |
+| Pisto-Poing | des traits d'acier filent, puis une volée de poings gris sur la cible |
 
 Tonnerre ne change pas. Vive-Attaque garde son effet de famille, que Michaël préfère. Les sons, les
 dégâts et les autres attaques non plus.
@@ -173,6 +198,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 | 7, fait | Surpuissance, Façade, Psykoud'Boul, Queue de Fer, Tour Rapide, Toile Gluante, Chute Glace, Toxik, Aurasphère |
 | 8, fait | les plus jouées : Vampi-Poing, Mégaphone, Détricanon, Lame Feuille, Luminocanon, Vent Violent, Cradovague, Canicule, Draco-Griffe, Blizzard ; les plus connues : Lance-Soleil, Surchauffe, Colère, Explosion, Vampigraine, Tranch'Herbe, Fouet Lianes, Pistolet à O, Flammèche, Éclair |
 | 9, fait | 7 places : Pouvoir Antique, Tricherie, Mégacorne, Rafale Écailles, Feu Ensorcelé, Bang Sonique, Laser Météore, Éclair Fou ; 6 places : Croissance, Casse-Brique, Enroulement, Boul'Armure, Amnésie, Acidarmure, Canon Graine, Fracass'Tête ; 5 places : Encore, Feu Follet, Onde Folie, Triplattaque, Dynamo-Poing, Stalactite, Provoc, Malédiction, Balle Graine, Martobois, Cryo-Pirouette, Plaie Croix, Chgt Vitesse, Boule Pollen |
+| 10, fait | 11 places : Vampirisme ; 10 places : Exécu-Son ; 9 places : Psycho-Croc, Lyophilisation ; 8 places : Draco-Choc ; 7 places : Morsure, Repos ; 6 places : Direct Toxik ; 5 places : Protection, Dissonance Psy, Paresse, Balayage, Voix Envoûtante, Aquatacle, Encornebois, Cavalerie Lourde ; 4 places : Rafale Psy, Berceuse, Éruption, Griffe Ombre, Cru-Ailes, Rayon Lune, Frappe Atlas, Pisto-Poing |
 | Reprises, fait | les 25 attaques refusées par Michaël ; Ultralaser en plus, à sa demande |
 
 ## Comment c'est fait
@@ -228,6 +254,12 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
   (`audinowho/DumpAsset`, `Data/Skill`) et du code public de Pokémon Showdown (`battle-animations-moves.ts`).
 - Lot 9 : mêmes sources que le lot 8. Croissance, Boul'Armure et Acidarmure n'ont pas de texte qui dise plus que « le
   corps grandit, se roule, se liquéfie » : l'effet montre ce mot-là.
+- Lot 10 : mêmes sources que les lots 8 et 9. Dessinés par nous : les crocs de Vampirisme, les éclats de Psycho-Croc, le
+  fer à cheval, le globe et la bulle de Paresse. Les fiches de PMD Origins n'ont pas Dissonance Psy ni Voix Envoûtante :
+  l'effet suit le texte des jeux.
+- Lot 10 : aucune attaque ne dure plus longtemps qu'avant. Dans un cône ou une zone (Dissonance Psy, Voix Envoûtante,
+  Berceuse, Éruption), les dégâts tombent au départ de l'effet, comme avant, pendant que le son ou les roches avancent.
+- Les gros Z orange de Repos et de Berceuse sont ceux du statut Sommeil, communs à toutes les attaques, et ne changent pas.
 - Malédiction : seul un type Spectre vise un autre Pokémon, l'effet le reconnaît donc à sa cible, sans connaître le
   type du lanceur.
 - Mégacorne et Stalactite ne font plus bondir le lanceur, comme Bec Vrille et Fouet Lianes : il finissait devant la
@@ -260,6 +292,8 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
    cran pour quatorze attaques, dont toutes celles qui posent une image au sol ; vitesse Normale seulement. Plus grand
    écart de durée : +233 ms, Pouvoir Antique. À la taille d'un téléphone (667 sur 375) : Laser Météore, Bang Sonique,
    Boule Pollen, Pouvoir Antique et Dynamo-Poing.
+   Lot 10 : quatre directions pour onze attaques orientées (cônes, lignes, charges, Exécu-Son, Balayage, Encornebois,
+   Cru-Ailes) ; vitesse Normale seulement ; pas de vue de téléphone ni de relief.
 3. Reste à faire par l'humain : les regarder avec le son.
 
 ## Couverture
@@ -279,7 +313,12 @@ effet propre tiennent 2232 places, soit 74 % (69 % avant). 748 sets en ont au mo
 Relevé du 2026-12-27, après le lot 9, mêmes sets : les 138 attaques à effet propre tiennent 2478 places, soit 82,2 %
 (76,5 % avant). 752 sets en ont au moins une, 354 n'ont que ça.
 
-Vues pour le lot 9 et laissées : Repos (7) et Paresse (5), dont le Z et les traits de soin disent déjà l'attaque ;
+Relevé du 2026-12-27, après le lot 10, mêmes sets : les 162 attaques à effet propre tiennent 2617 places, soit 86,9 %.
+Il reste 608 attaques jouables sur 770 sans effet propre, dont 243 figurent dans un set. À 4 places, après Vive-Attaque (20, gardée
+telle quelle) : Croc de Mort, Crochet Venin, Combo-Griffe, Coup Croix, Grincement, Riposte, Pics Toxik, Bluff, Aurore,
+Acrobatie, Mach Punch, Double Volée, Éclats Glace, Coupe Psycho, Danse Éveil, Massue Liane. Toutes les autres : 3 et moins.
+
+Vues pour le lot 9 et laissées, faites au lot 10 : Repos (7) et Paresse (5), dont le Z et les traits de soin disent déjà l'attaque ;
 Direct Toxik (6) et Protection (5), dard et mur parlants ; Dissonance Psy, Voix Envoûtante, Balayage, Aquatacle,
 Encornebois et Cavalerie Lourde (5 chacune), moins prioritaires, comme celles à 4 places et moins.
 
