@@ -127,7 +127,11 @@ async function copyOfGameMap(entry: MapEntry): Promise<CustomMap> {
   return { ...customMapFromTiled(loaded), id: newMapId(), name: freeMapName(name) };
 }
 
-export function openOpenMapModal(onOpen: (map: CustomMap) => void, onDelete: () => void): Modal {
+/** `onOpen` also gets the entry the map was read from, null for a copy that has none yet. */
+export function openOpenMapModal(
+  onOpen: (map: CustomMap, savedText: string | null) => void,
+  onDelete: () => void,
+): Modal {
   let isClosed = false;
   const modal = new Modal({
     title: t("mapEditor.openMap.title"),
@@ -145,10 +149,10 @@ export function openOpenMapModal(onOpen: (map: CustomMap) => void, onDelete: () 
     feedback.hidden = false;
   };
   /** A map still loading when the window closes is given up: another one is being edited by then. */
-  const open = (map: CustomMap): void => {
+  const open = (map: CustomMap, savedText: string | null = null): void => {
     if (!isClosed) {
       modal.close();
-      onOpen(map);
+      onOpen(map, savedText);
     }
   };
 
@@ -170,7 +174,7 @@ export function openOpenMapModal(onOpen: (map: CustomMap) => void, onDelete: () 
     const label = reading.ok ? `${name} (${reading.map.width}×${reading.map.height})` : name;
     const openButton = button(label, "map-open-mine", () => {
       if (reading.ok) {
-        open(reading.map);
+        open(reading.map, text);
       } else {
         refuse(refusalText(reading.error, reading.detail));
       }
@@ -206,11 +210,14 @@ export function openOpenMapModal(onOpen: (map: CustomMap) => void, onDelete: () 
         `${entry.displayName[getLanguage()]} (${entry.size})`,
         "map-open-game",
         () => {
-          copyOfGameMap(entry).then(open, (error) => {
-            // biome-ignore lint/suspicious/noConsole: la cause ne sert qu'au développeur, le joueur lit le message
-            console.error("map open failed", entry.id, error);
-            refuse(t("mapEditor.openMap.failed"));
-          });
+          copyOfGameMap(entry).then(
+            (map) => open(map),
+            (error) => {
+              // biome-ignore lint/suspicious/noConsole: la cause ne sert qu'au développeur, le joueur lit le message
+              console.error("map open failed", entry.id, error);
+              refuse(t("mapEditor.openMap.failed"));
+            },
+          );
         },
       );
       openButton.classList.add("me-map-open");
