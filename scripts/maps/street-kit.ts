@@ -508,10 +508,10 @@ function row(lots: readonly Lot[], total: number): VoxelModel {
 
 type Edge = "x-min" | "y-min" | "x-max" | "y-max";
 const SIDES: Readonly<Record<Edge, { readonly turns: number; readonly name: string }>> = {
-  "y-min": { turns: 1, name: "nord" },
-  "x-min": { turns: 0, name: "ouest" },
-  "y-max": { turns: 3, name: "sud" },
-  "x-max": { turns: 2, name: "est" },
+  "y-min": { turns: 0, name: "nord" },
+  "x-min": { turns: 1, name: "ouest" },
+  "y-max": { turns: 2, name: "sud" },
+  "x-max": { turns: 3, name: "est" },
 };
 
 /**
