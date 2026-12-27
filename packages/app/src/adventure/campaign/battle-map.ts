@@ -12,6 +12,7 @@ export const SCENERY_MAPS: Readonly<Record<BattleScenery, string>> = {
   [BattleScenery.Route]: "route",
   [BattleScenery.Gym]: "gym",
   [BattleScenery.Building]: "building",
+  [BattleScenery.Town]: "town",
   [BattleScenery.Forest]: "forest",
   [BattleScenery.Rock]: "cramped-cave",
   [BattleScenery.Water]: "naval-arena",
@@ -41,7 +42,7 @@ function townScenery(lead: AdventureTrainer | undefined): BattleScenery {
     case "route":
       return lead.site === undefined ? BattleScenery.Gym : BattleScenery.Building;
     default:
-      return lead?.site === undefined ? BattleScenery.Plain : BattleScenery.Building;
+      return lead?.site === undefined ? BattleScenery.Town : BattleScenery.Building;
   }
 }
 

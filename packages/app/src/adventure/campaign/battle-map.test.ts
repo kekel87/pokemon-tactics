@@ -41,7 +41,7 @@ describe("battleMapFor", () => {
   it("follows the kind of place when the region says nothing", async () => {
     const mapOf = await mapsOf("kanto");
 
-    expect(mapOf("pewter-city")).toBe("simple-arena");
+    expect(mapOf("pewter-city")).toBe("town");
     expect(mapOf("route-1-1")).toBe("route");
     expect(mapOf("route-20-1")).toBe("naval-arena");
     expect(mapOf("viridian-forest-south")).toBe("forest");
@@ -56,7 +56,7 @@ describe("battleMapFor", () => {
     expect(mapOf("vermilion-city", "leader-lt-surge")).toBe("gym");
     expect(mapOf("vermilion-city", "gentleman-tucker")).toBe("gym");
     expect(mapOf("vermilion-city", "rival-ss-anne-vs-bulbasaur")).toBe("building");
-    expect(mapOf("cerulean-city", "rival-cerulean-vs-bulbasaur")).toBe("simple-arena");
+    expect(mapOf("cerulean-city", "rival-cerulean-vs-bulbasaur")).toBe("town");
     expect(mapOf("indigo-plateau", "elite-four-lorelei")).toBe("gym");
   });
 
