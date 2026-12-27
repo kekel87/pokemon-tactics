@@ -5,10 +5,11 @@ import { FieldGlobalKind } from "../enums/field-global-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { PokemonGender } from "../enums/pokemon-gender";
+import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import { Weather } from "../enums/weather";
-import { buildMoveTestEngine, MockPokemon } from "../testing";
+import { buildMoveTestEngine, eventTypes, MockPokemon, playMove } from "../testing";
 import type { BattleEvent } from "../types/battle-event";
 import { postFieldGlobalZone } from "./field-global-system";
 
@@ -2829,6 +2830,26 @@ describe("ability system integration", () => {
       ),
     ).toBe(true);
   });
+
+  it.each(["seismic-toss", "night-shade", "fissure"])(
+    "%s, whose damage is set, never strikes a critical hit",
+    (moveId) => {
+      vi.spyOn(Math, "random").mockReturnValue(0);
+      const { events, foe } = playMove(moveId, {
+        caster: { typeOverride: [PokemonType.Ground], guaranteedCritArmed: true },
+        foe: {
+          typeOverride: [PokemonType.Water],
+          abilityId: "anger-point",
+          heldItemId: HeldItemId.FocusSash,
+        },
+      });
+
+      expect(foe.currentHp).toBeGreaterThan(0);
+      expect(foe.currentHp).toBeLessThan(foe.maxHp);
+      expect(foe.statStages.attack).toBe(0);
+      expect(eventTypes(events)).not.toContain(BattleEventType.CriticalHit);
+    },
+  );
 
   it("anger-point does not trigger on a non-critical hit", () => {
     // Given a holder with anger-point taking a non-crit hit (random=0.99)
