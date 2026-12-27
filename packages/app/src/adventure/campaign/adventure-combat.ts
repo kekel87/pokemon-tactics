@@ -378,7 +378,7 @@ export function buildAdventureCombat(
       controller: PlayerController.Ai,
     },
   ];
-  const mapUrl = mapUrlFromId(battleMapFor(regionOf(save).battleSceneries, node)) ?? "";
+  const mapUrl = mapUrlFromId(battleMapFor(regionOf(save).battleSceneries, node, lead)) ?? "";
   return {
     mapUrl,
     setup: {

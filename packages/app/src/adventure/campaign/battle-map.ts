@@ -1,10 +1,16 @@
 import { isSiteStep, PlaceStyle, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
-import { type BattleSceneries, BattleScenery, battleSceneryException } from "@pokemon-tactic/data";
+import {
+  type AdventureTrainer,
+  type BattleSceneries,
+  BattleScenery,
+  battleSceneryException,
+} from "@pokemon-tactic/data";
 
 /** La carte de combat de chaque décor (`question-ouverte-cartes-de-combat-du-solo` reste ouverte). */
 export const SCENERY_MAPS: Readonly<Record<BattleScenery, string>> = {
   [BattleScenery.Plain]: "simple-arena",
   [BattleScenery.Route]: "route",
+  [BattleScenery.Gym]: "gym",
   [BattleScenery.Forest]: "forest",
   [BattleScenery.Rock]: "cramped-cave",
   [BattleScenery.Water]: "naval-arena",
@@ -23,10 +29,25 @@ const STYLE_SCENERIES: Readonly<Record<PlaceStyle, BattleScenery>> = {
   [PlaceStyle.Ruins]: BattleScenery.Plain,
 };
 
+/** Le décor d'une ville, d'après qui l'on y affronte : `site` nomme un bâtiment, sauf ceux de la Ligue. */
+function townScenery(lead: AdventureTrainer | undefined): BattleScenery {
+  switch (lead?.kind) {
+    case "elite-four":
+    case "champion":
+      return BattleScenery.Gym;
+    // Hors d'un bâtiment, les dresseurs d'une ville sont les élèves de son Arène.
+    case "gym-leader":
+    case "route":
+      return lead.site === undefined ? BattleScenery.Gym : BattleScenery.Plain;
+    default:
+      return lead?.site === undefined ? BattleScenery.Plain : BattleScenery.Plain;
+  }
+}
+
 /** Le décor d'un genre de lieu, quand la région n'en dit rien. */
-function defaultScenery(node: WorldMapNode): BattleScenery {
+function defaultScenery(node: WorldMapNode, lead: AdventureTrainer | undefined): BattleScenery {
   if (node.kind === WorldMapNodeKind.Town) {
-    return BattleScenery.Plain;
+    return townScenery(lead);
   }
   if (node.kind === WorldMapNodeKind.Place || isSiteStep(node)) {
     return STYLE_SCENERIES[node.style];
@@ -34,7 +55,12 @@ function defaultScenery(node: WorldMapNode): BattleScenery {
   return node.water === true ? BattleScenery.Water : BattleScenery.Route;
 }
 
-/** La carte de combat d'un nœud de la carte du monde (plan 335). */
-export function battleMapFor(sceneries: BattleSceneries, node: WorldMapNode): string {
-  return SCENERY_MAPS[battleSceneryException(sceneries, node) ?? defaultScenery(node)];
+/** La carte d'un combat (plan 335) : son nœud sur la carte du monde, et le premier dresseur adverse. */
+export function battleMapFor(
+  sceneries: BattleSceneries,
+  node: WorldMapNode,
+  lead?: AdventureTrainer,
+): string {
+  const scenery = battleSceneryException(sceneries, node, lead?.site) ?? defaultScenery(node, lead);
+  return SCENERY_MAPS[scenery];
 }
