@@ -4,6 +4,7 @@ import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3, Vector4 } from "@babylonjs/core/Maths/math.vector";
+import type { LinesMesh } from "@babylonjs/core/Meshes/linesMesh";
 import { MeshBuilder } from "@babylonjs/core/Meshes/meshBuilder";
 import { SubMesh } from "@babylonjs/core/Meshes/subMesh";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
@@ -45,9 +46,13 @@ const DISTINCT_SIDE_GROUPS: ReadonlySet<VisualTerrainGroup> = new Set<VisualTerr
   "water",
 ]);
 
-/** Grid coordinate stamped on each extruded tile mesh, decoded back on pick. */
+/**
+ * What a terrain mesh carries to decode a pick back to the grid: its tile, or for a mesh gathering
+ * many cells (`voxel-terrain.ts`) the tile of each of its quads, in order.
+ */
 export interface TileMeshMetadata {
-  readonly tile: { readonly x: number; readonly y: number };
+  readonly tile?: { readonly x: number; readonly y: number };
+  readonly tileOfQuad?: readonly { readonly x: number; readonly y: number }[];
 }
 
 export interface ExtrudedTerrain {
@@ -102,7 +107,7 @@ export function tileTopCenter(
  * of the top texture when no dedicated wall exists. Materials/textures are
  * cached per terrain type so a map allocates at most one pair per terrain.
  */
-function createMaterialFactory(scene: Scene) {
+export function createTerrainMaterials(scene: Scene) {
   const textures: Texture[] = [];
   const topByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
   const sideByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
@@ -222,6 +227,23 @@ function createMaterialFactory(scene: Scene) {
   return { topMaterial, sideMaterial, waterMaterial, invisibleMaterial, shimmerPlugins, dispose };
 }
 
+export type TerrainMaterials = ReturnType<typeof createTerrainMaterials>;
+
+/**
+ * Drives the liquid surface glow/ripple: advances the clock of every shimmer plugin once per frame.
+ * Returns what stops it.
+ */
+export function animateLiquids(scene: Scene, materials: TerrainMaterials): () => void {
+  let elapsedSeconds = 0;
+  const observer = scene.onBeforeRenderObservable.add(() => {
+    elapsedSeconds += scene.getEngine().getDeltaTime() / 1000;
+    for (const plugin of materials.shimmerPlugins) {
+      plugin.time = elapsedSeconds;
+    }
+  });
+  return () => scene.onBeforeRenderObservable.remove(observer);
+}
+
 /**
  * Extrudes a `MapDefinition` into a grid of boxes. Each tile is a unit box scaled
  * on Y by its height; the top face is textured with the flat top-down PMD terrain
@@ -231,7 +253,7 @@ export function extrudeTerrain(scene: Scene, loaded: LoadedTiledMap): ExtrudedTe
   const { map, visualTiles } = loaded;
   const { width, height } = map;
   const root = new TransformNode("terrain", scene);
-  const factory = createMaterialFactory(scene);
+  const factory = createTerrainMaterials(scene);
 
   const liquidNeighbour = (nx: number, ny: number): boolean => {
     const group = visualTiles[ny]?.[nx]?.group;
@@ -402,28 +424,14 @@ export function extrudeTerrain(scene: Scene, loaded: LoadedTiledMap): ExtrudedTe
     }
   }
 
-  // Drive the liquid surface glow/ripple: advance every shimmer plugin's clock once per frame.
-  // Only registered when the map actually has animated liquids (materials are created lazily
-  // during the tile loop above, so `shimmerPlugins` is populated by now).
-  let shimmerElapsedSeconds = 0;
-  const shimmerObserver =
-    factory.shimmerPlugins.length > 0
-      ? scene.onBeforeRenderObservable.add(() => {
-          shimmerElapsedSeconds += scene.getEngine().getDeltaTime() / 1000;
-          for (const plugin of factory.shimmerPlugins) {
-            plugin.time = shimmerElapsedSeconds;
-          }
-        })
-      : null;
+  const stopLiquids = animateLiquids(scene, factory);
 
   return {
     root,
     worldWidth: width,
     worldDepth: height,
     dispose: () => {
-      if (shimmerObserver) {
-        scene.onBeforeRenderObservable.remove(shimmerObserver);
-      }
+      stopLiquids();
       root.dispose(false, true);
       factory.dispose();
     },
@@ -471,7 +479,7 @@ export function createTileCenterMarkers(scene: Scene, loaded: LoadedTiledMap): T
  * and judge how sprites sit on the tiles. Returns a LinesMesh (toggle via
  * `setEnabled`).
  */
-export function createTileGrid(scene: Scene, loaded: LoadedTiledMap): TransformNode {
+export function createTileGrid(scene: Scene, loaded: LoadedTiledMap): LinesMesh {
   const { map, visualTiles } = loaded;
   const { width, height } = map;
   const lines: Vector3[][] = [];

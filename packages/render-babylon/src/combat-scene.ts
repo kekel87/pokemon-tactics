@@ -102,7 +102,13 @@ import {
 import { DirectionalBillboard } from "./directional-billboard.js";
 import { installE2eSceneHook } from "./e2e-debug-hook.js";
 import { IsometricCamera } from "./isometric-camera.js";
-import { type ExtrudedTerrain, extrudeTerrain, tileTopCenter } from "./terrain-extruder.js";
+import {
+  type ExtrudedTerrain,
+  extrudeTerrain,
+  tileBodyHeight,
+  tileTopCenter,
+} from "./terrain-extruder.js";
+import { createVoxelTerrain } from "./voxel-terrain.js";
 
 // The engine-agnostic combat-scene contract (CombatScene, CombatPokemonHandle,
 // CombatSceneSpawn, DirectionPicker*) lives in render-ports (plan 126 F1);
@@ -550,7 +556,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       if (loadCancelled) {
         return;
       }
-      terrain = extrudeTerrain(scene, loaded);
+      terrain = loaded.customMap
+        ? createVoxelTerrain(scene, loaded.customMap)
+        : extrudeTerrain(scene, loaded);
       const { width, height } = loaded.map;
       const heightAt = (x: number, y: number): number => loaded.visualTiles[y]?.[x]?.height ?? 0;
       // Raw terrain top + any rock/tree rendered height on that cell. Pokémon
@@ -837,10 +845,12 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
    * Sink a standing Y onto a liquid tile's floor (plan 166): a grounded mon plants its
    * feet at 3/6 of the tile body so it reads as wading/submerged; a hovering flyer
    * (`submerge = false`) keeps the full top and floats above the surface. `baseY` is the
-   * unrecessed tile-top Y (= body height), so the sink is a pure fraction of it.
+   * unrecessed tile-top Y; the liquid is the last cube of the pile, whatever it lies on.
    */
   function sinkOntoLiquid(x: number, y: number, baseY: number, submerge: boolean): number {
-    return submerge && isLiquidAt(x, y) ? baseY * BABYLON_LIQUID_DEPTH_RATIO : baseY;
+    return submerge && isLiquidAt(x, y)
+      ? baseY - tileBodyHeight(1) * (1 - BABYLON_LIQUID_DEPTH_RATIO)
+      : baseY;
   }
 
   function positionOnTile(entry: BillboardEntry): void {
@@ -853,7 +863,8 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     entry.billboard.root.position.set(top.x, y, top.z);
     // Waterline foam band at the liquid surface (plan 166): local-Y above the submerged
     // root = the 2/6 slab between the sprite's feet (3/6) and the surface (5/6).
-    const waterlineLocalY = top.y * (BABYLON_LIQUID_SURFACE_RATIO - BABYLON_LIQUID_DEPTH_RATIO);
+    const waterlineLocalY =
+      tileBodyHeight(1) * (BABYLON_LIQUID_SURFACE_RATIO - BABYLON_LIQUID_DEPTH_RATIO);
     entry.billboard.setSubmerged(
       submerged,
       waterlineLocalY,

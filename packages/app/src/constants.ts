@@ -321,3 +321,8 @@ export const LOADING_TIP_ROTATION_MS_DEFAULT = 3000;
 export const LOADING_FADE_OUT_MS = 200;
 
 export const SUBSTITUTE_SPRITE_ID = "dummy";
+
+/** Map editor (plan 344): cells the checker complains about, and those it only points out. */
+export const MAP_FAULT_COLOR = 0xff3344;
+export const MAP_WARNING_COLOR = 0xffaa33;
+export const MAP_FAULT_ALPHA = 0.75;

@@ -1,0 +1,242 @@
+import {
+  BLOCK_CATALOG,
+  type CustomMap,
+  createFlatMap,
+  customMapFromTiled,
+  MAP_MAX_SIZE,
+  MAP_MIN_SIZE,
+  type MapFileError,
+  parseCustomMap,
+} from "@pokemon-tactic/data";
+import { Modal } from "@pokemon-tactic/ui-dom";
+import { downloadTextFile } from "../app/download-file";
+import { getLanguage, t } from "../i18n";
+import { loadTiledMap } from "../maps/load-tiled-map";
+import { ALL_MAPS, type MapEntry } from "../maps/maps-registry";
+import { el } from "../ui/dom/screens/elements";
+import { deleteSavedMap, listSavedMaps, newMapId, type SavedMap } from "./map-storage";
+
+const DEFAULT_SIZE = 12;
+const DEFAULT_GROUND = "grass";
+
+function button(label: string, testId: string, action: () => void): HTMLButtonElement {
+  const node = el("button", "tb-btn", testId);
+  node.type = "button";
+  node.textContent = label;
+  node.addEventListener("click", action);
+  return node;
+}
+
+export function newFlatMap(
+  width = DEFAULT_SIZE,
+  height = DEFAULT_SIZE,
+  blockId = DEFAULT_GROUND,
+): CustomMap {
+  return createFlatMap({
+    id: newMapId(),
+    name: t("mapEditor.defaultName"),
+    width,
+    height,
+    blockId,
+  });
+}
+
+export function openConfirmModal(options: {
+  title: string;
+  question: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+}): Modal {
+  const modal = new Modal({
+    title: options.title,
+    closeAriaLabel: t("teamBuilder.aria.close"),
+  });
+  const question = el("p", "me-dialog-text");
+  question.textContent = options.question;
+  const actions = el("div", "me-dialog-actions");
+  const cancel = button(t("mapEditor.confirm.no"), "map-confirm-no", () => modal.close());
+  cancel.dataset.variant = "ghost";
+  const confirm = button(options.confirmLabel, "map-confirm-yes", () => {
+    modal.close();
+    options.onConfirm();
+  });
+  confirm.dataset.variant = "danger";
+  actions.append(cancel, confirm);
+  modal.getBody().append(question, actions);
+  return modal;
+}
+
+function sizeField(label: string, testId: string): { row: HTMLElement; read: () => number } {
+  const row = el("label", "me-field");
+  const input = el("input", "me-input", testId);
+  input.type = "number";
+  input.min = String(MAP_MIN_SIZE);
+  input.max = String(MAP_MAX_SIZE);
+  input.value = String(DEFAULT_SIZE);
+  row.append(label, input);
+  return {
+    row,
+    read: () => {
+      const value = Math.round(input.valueAsNumber);
+      return Number.isNaN(value)
+        ? DEFAULT_SIZE
+        : Math.min(MAP_MAX_SIZE, Math.max(MAP_MIN_SIZE, value));
+    },
+  };
+}
+
+export function openNewMapModal(onCreate: (map: CustomMap) => void): Modal {
+  const modal = new Modal({
+    title: t("mapEditor.newMap.title"),
+    closeAriaLabel: t("teamBuilder.aria.close"),
+  });
+  const width = sizeField(t("mapEditor.newMap.width"), "map-new-width");
+  const depth = sizeField(t("mapEditor.newMap.depth"), "map-new-depth");
+  const ground = el("label", "me-field");
+  const select = el("select", "me-input", "map-new-ground");
+  for (const block of BLOCK_CATALOG) {
+    if (block.isPlaceable && block.height === 1) {
+      const option = el("option");
+      option.value = block.id;
+      option.textContent = block.name[getLanguage()];
+      select.append(option);
+    }
+  }
+  select.value = DEFAULT_GROUND;
+  ground.append(t("mapEditor.newMap.ground"), select);
+
+  const actions = el("div", "me-dialog-actions");
+  const create = button(t("mapEditor.newMap.create"), "map-new-create", () => {
+    modal.close();
+    onCreate(newFlatMap(width.read(), depth.read(), select.value));
+  });
+  create.dataset.variant = "primary";
+  actions.append(create);
+  modal.getBody().append(width.row, depth.row, ground, actions);
+  return modal;
+}
+
+function refusalText(error: MapFileError, detail: string): string {
+  return t(`mapEditor.error.${error}`, { detail });
+}
+
+/** A copy under a new id: neither the game's maps nor an imported one are ever written over. */
+async function copyOfGameMap(entry: MapEntry): Promise<CustomMap> {
+  const loaded = await loadTiledMap(entry.url);
+  const name = t("mapEditor.copyName", { name: entry.displayName[getLanguage()] });
+  return { ...customMapFromTiled(loaded), id: newMapId(), name };
+}
+
+export function openOpenMapModal(onOpen: (map: CustomMap) => void): Modal {
+  const modal = new Modal({
+    title: t("mapEditor.openMap.title"),
+    closeAriaLabel: t("teamBuilder.aria.close"),
+    size: "picker",
+  });
+  const feedback = el("p", "me-dialog-error", "map-open-error");
+  feedback.setAttribute("role", "alert");
+  feedback.hidden = true;
+  const refuse = (text: string): void => {
+    feedback.textContent = text;
+    feedback.hidden = false;
+  };
+  const open = (map: CustomMap): void => {
+    modal.close();
+    onOpen(map);
+  };
+
+  const mine = el("ul", "me-map-list", "map-list-mine");
+  const showMine = (): void => {
+    const maps = listSavedMaps();
+    mine.replaceChildren(...maps.map(savedMapRow));
+    if (maps.length === 0) {
+      const none = el("li", "me-dialog-text");
+      none.textContent = t("mapEditor.openMap.none");
+      mine.append(none);
+    }
+  };
+
+  const savedMapRow = (saved: SavedMap): HTMLLIElement => {
+    const { id, text, reading } = saved;
+    const row = el("li", "me-map-row");
+    const name = reading.ok ? reading.map.name : id;
+    const label = reading.ok ? `${name} (${reading.map.width}×${reading.map.height})` : name;
+    const openButton = button(label, "map-open-mine", () => {
+      if (reading.ok) {
+        open(reading.map);
+      } else {
+        refuse(refusalText(reading.error, reading.detail));
+      }
+    });
+    openButton.classList.add("me-map-open");
+    const exportButton = button(t("mapEditor.openMap.export"), "map-export", () =>
+      downloadTextFile(`${name}.json`, text, "application/json"),
+    );
+    exportButton.dataset.variant = "ghost";
+    const deleteButton = button(t("mapEditor.openMap.delete"), "map-delete", () => {
+      openConfirmModal({
+        title: t("mapEditor.confirm.deleteTitle"),
+        question: t("mapEditor.confirm.delete", { name }),
+        confirmLabel: t("mapEditor.openMap.delete"),
+        onConfirm: () => {
+          deleteSavedMap(id);
+          showMine();
+        },
+      });
+    });
+    deleteButton.dataset.variant = "danger";
+    row.append(openButton, exportButton, deleteButton);
+    return row;
+  };
+  showMine();
+
+  const game = el("ul", "me-map-list", "map-list-game");
+  game.append(
+    ...ALL_MAPS.map((entry) => {
+      const row = el("li", "me-map-row");
+      const openButton = button(
+        `${entry.displayName[getLanguage()]} (${entry.size})`,
+        "map-open-game",
+        () => {
+          copyOfGameMap(entry).then(open, (error) => {
+            // biome-ignore lint/suspicious/noConsole: la cause ne sert qu'au développeur, le joueur lit le message
+            console.error("map open failed", entry.id, error);
+            refuse(t("mapEditor.openMap.failed"));
+          });
+        },
+      );
+      openButton.classList.add("me-map-open");
+      openButton.dataset.mapId = entry.id;
+      row.append(openButton);
+      return row;
+    }),
+  );
+
+  const file = el("input", undefined, "map-import-file");
+  file.type = "file";
+  file.accept = ".json,application/json";
+  file.hidden = true;
+  file.addEventListener("change", () => {
+    const chosen = file.files?.[0];
+    // Emptied at once: picking the same file again must still fire `change`.
+    file.value = "";
+    void chosen?.text().then((text) => {
+      const reading = parseCustomMap(text);
+      if (reading.ok) {
+        open({ ...reading.map, id: newMapId() });
+      } else {
+        refuse(refusalText(reading.error, reading.detail));
+      }
+    });
+  });
+  const importButton = button(t("mapEditor.openMap.import"), "map-import", () => file.click());
+
+  const mineTitle = el("h3", "me-section-title");
+  mineTitle.textContent = t("mapEditor.openMap.mine");
+  const gameTitle = el("h3", "me-section-title");
+  gameTitle.textContent = t("mapEditor.openMap.game");
+  const lists = el("div", "me-dialog-scroll");
+  lists.append(mineTitle, mine, importButton, file, gameTitle, game);
+  modal.getBody().append(feedback, lists);
+  return modal;
+}

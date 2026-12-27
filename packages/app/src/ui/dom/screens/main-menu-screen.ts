@@ -14,6 +14,7 @@ import {
   isResumableOnlineSave,
 } from "../../../app/battle-persistence";
 import { LOAD_FAILURE_KEYS, type LoadFailure } from "../../../app/load-failure";
+import { isMapEditorUnlocked } from "../../../app/map-editor-unlock";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { getLanguage, nextLanguage, setLanguage, t } from "../../../i18n";
 import type { TranslationKey } from "../../../i18n/types";
@@ -230,6 +231,9 @@ export function createMainMenuScreen(navigate: Navigate): Screen<"main-menu"> {
         ? menuButton(t("menu.adventure"), () => navigate("adventure", undefined))
         : comingSoonButton(t("menu.adventure")),
       menuButton(t("menu.battle"), () => navigate("battle-mode", undefined)),
+      ...(isMapEditorUnlocked()
+        ? [menuButton(t("menu.mapEditor"), () => navigate("map-editor", undefined))]
+        : []),
       menuButton(t("menu.settings"), () => navigate("settings", undefined)),
       menuButton(t("menu.credits"), () => navigate("credits", undefined)),
     );

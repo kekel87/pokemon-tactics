@@ -25,7 +25,8 @@ export type ScreenId =
   | "settings"
   | "controls"
   | "credits"
-  | "combat";
+  | "combat"
+  | "map-editor";
 
 /**
  * Ce qu'un écran doit savoir d'une partie en ligne (plan 199).
@@ -125,6 +126,11 @@ export interface CombatSetup {
   battleId?: string;
   /** Combat de l'Aventure (plan 255) : niveaux, PV, dresseurs, sacs ; le retour va à la carte. */
   adventure?: AdventureCombatContext;
+  /**
+   * Essai d'une carte depuis l'éditeur (plan 344) : ni sauvegarde de reprise, ni télémétrie, ni replay,
+   * l'adresse de la carte ne vivant que dans cet onglet ; toute sortie rend à l'éditeur.
+   */
+  mapTrial?: true;
 }
 
 /** Retour d'un combat dont les fichiers n'ont pas pu se charger. */
@@ -182,6 +188,8 @@ export interface ScreenParamsById {
   settings: undefined;
   controls: undefined;
   credits: undefined;
+  /** L'éditeur de cartes (plan 344), derrière le verrou `map-editor-unlock.ts`. */
+  "map-editor": LoadFailureReturn | undefined;
   /**
    * No `setup` = the `?combat=1` dev route (Jalon 3 demo content until step 7).
    * A `resume` (plan 181) rebuilds a battle from its saved action log and skips the placement phase.
@@ -198,7 +206,7 @@ export interface ScreenParamsById {
 export const SCREEN_TRANSITIONS: Readonly<Record<ScreenId, readonly ScreenId[]>> = {
   // `combat` is reachable straight from the menu by the resume entry (plan 181) — the only way into a
   // battle that skips map + team selection, because the saved battle already carries both.
-  "main-menu": ["adventure", "battle-mode", "settings", "credits", "combat"],
+  "main-menu": ["adventure", "battle-mode", "map-editor", "settings", "credits", "combat"],
   adventure: ["main-menu", "world-map"],
   "world-map": ["adventure", "combat", "main-menu", "world-map"],
   // 🔴 Plus d'escale sur le choix du terrain (plan 208) : « Local » entre DROIT dans la
@@ -219,7 +227,8 @@ export const SCREEN_TRANSITIONS: Readonly<Record<ScreenId, readonly ScreenId[]>>
   // joueur jusqu'au menu principal (revue 2026-08-25).
   controls: ["settings"],
   credits: ["main-menu"],
+  "map-editor": ["main-menu", "combat"],
   // `battle-mode` seulement pour un replay (plan 251), lu, quitté ou illisible : il rend au bouton qui
   // l'a lancé. Un replay n'est jamais en ligne : le menu principal reste le seul point de fermeture du salon.
-  combat: ["main-menu", "battle-mode", "world-map"],
+  combat: ["main-menu", "battle-mode", "world-map", "map-editor"],
 };

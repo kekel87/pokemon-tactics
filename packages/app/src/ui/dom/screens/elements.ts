@@ -6,6 +6,7 @@ import {
   focusInDirection,
   isModalOpen,
 } from "../../../input/focus-navigation";
+import type { BoardInputConsumer } from "../../../input/input-router";
 import { InputSource } from "../../../input/input-source";
 import { getInputSystem } from "../../../input/input-system";
 
@@ -160,14 +161,16 @@ export function bindScreenInput(onBack?: () => void): () => void {
 /**
  * Le consommateur d'un écran de menu, sans poser le focus : `cancel` décide seul de ce qu'annuler veut
  * dire. Un menu déroulant l'empile tant qu'il est ouvert, pour qu'annuler le referme, lui.
+ * `board` : un écran qui montre aussi un plateau (l'éditeur de cartes) en reçoit la caméra.
  */
-export function registerMenuInput(cancel: () => boolean): () => void {
+export function registerMenuInput(cancel: () => boolean, board?: BoardInputConsumer): () => void {
   const system = getInputSystem();
   if (!system) {
     return () => undefined;
   }
   return system.register({
     context: () => "screen",
+    ...(board === undefined ? {} : { board }),
     menu: {
       focusMove: (direction) => focusInDirection(direction),
       confirm: () => {

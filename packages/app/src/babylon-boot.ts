@@ -34,6 +34,7 @@ import "./styles/components/screen-shell.css";
 import "./styles/components/screen-header.css";
 import "./styles/lobby.css";
 import "./styles/adventure.css";
+import "./styles/map-editor.css";
 import { initTelemetry } from "./analytics/telemetry.js";
 import { initBrowserBack } from "./app/browser-back.js";
 import { type Navigate, ScreenManager } from "./app/screen-manager.js";
@@ -187,6 +188,11 @@ async function boot(root: HTMLElement): Promise<void> {
       controls: () => createControlsScreen(navigate),
       credits: () => createCreditsScreen(navigate),
       combat: () => createCombatScreen(navigate, backend),
+      "map-editor": async () =>
+        (await import("./map-editor/map-editor-screen.js")).createMapEditorScreen(
+          navigate,
+          backend,
+        ),
     },
     // Le thème des menus (plans 239 et 240) joue sur tout écran qui n'est pas le combat, lequel
     // lance la sienne : redemandé à chaque écran, il continue sans coupure d'un menu au suivant.
