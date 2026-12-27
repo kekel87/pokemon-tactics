@@ -392,6 +392,11 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     cast: mainstays.bulletSeedCast,
     strike: mainstays.bulletSeedStrike,
   },
+  "wood-hammer": { type: PokemonType.Grass, strike: blows.woodHammerStrike },
+  "ice-spinner": { type: PokemonType.Ice, strike: blows.iceSpinnerStrike },
+  "x-scissor": { type: PokemonType.Bug, strike: blows.xScissorStrike },
+  "shift-gear": { type: PokemonType.Steel, cast: mainstays.shiftGearCast },
+  "pollen-puff": { type: PokemonType.Bug, cast: mainstays.pollenPuffCast },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */
