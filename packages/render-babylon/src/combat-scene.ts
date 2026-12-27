@@ -108,7 +108,6 @@ import {
   tileBodyHeight,
   tileTopCenter,
 } from "./terrain-extruder.js";
-import { createVoxelTerrain } from "./voxel-terrain.js";
 
 // The engine-agnostic combat-scene contract (CombatScene, CombatPokemonHandle,
 // CombatSceneSpawn, DirectionPicker*) lives in render-ports (plan 126 F1);
@@ -556,9 +555,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       if (loadCancelled) {
         return;
       }
-      terrain = loaded.customMap
-        ? createVoxelTerrain(scene, loaded.customMap)
-        : extrudeTerrain(scene, loaded);
+      terrain = extrudeTerrain(scene, loaded);
       const { width, height } = loaded.map;
       const heightAt = (x: number, y: number): number => loaded.visualTiles[y]?.[x]?.height ?? 0;
       // Raw terrain top + any rock/tree rendered height on that cell. Pokémon

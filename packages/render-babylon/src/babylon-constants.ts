@@ -115,16 +115,16 @@ export const BABYLON_TILE_PREVIEW_ALPHA_INDEX = 3;
  * shallow water sits in between. Groups absent here render opaque (lava).
  */
 export const BABYLON_LIQUID_ALPHA_BY_GROUP: Readonly<Record<string, number>> = {
-  water: 0.6,
-  deep_water: 0.5,
-  swamp: 0.9,
+  water: 0.84,
+  deep_water: 0.75,
+  swamp: 0.99,
   // Lava reads opaque but is routed as a near-opaque surface slab (α < 1 so it draws
   // over a submerged sprite in the transparent phase) — never a full-height opaque body
   // (that would X-ray-silhouette the sprite's legs through the lava).
-  lava: 0.99,
+  lava: 0.9999,
 };
 /** Fallback opacity for a translucent liquid with no explicit entry above. */
-export const BABYLON_LIQUID_WATER_ALPHA = 0.6;
+export const BABYLON_LIQUID_WATER_ALPHA = 0.84;
 
 /**
  * Tint of the procedural waterline foam band (plan 166) per liquid, so the crest reads as
