@@ -21,9 +21,9 @@ import type { CombatScene } from "../../pages/CombatScene";
 // peut précéder son traitement de quelques frames. D'où un maintien qui attend la PREUVE que la
 // caméra a bougé (plutôt qu'un nombre de frames fixe) et un sursis après la relâche.
 
-/** Une case du plateau : sa position PROJETÉE suit la caméra. Un mesh épinglé à l'écran (boussole),
+/** L'herbe du plateau : sa position PROJETÉE suit la caméra. Un mesh épinglé à l'écran (boussole),
  *  lui, ne bougerait pas — c'est justement ce qui le rend inutilisable comme témoin de panoramique. */
-const WITNESS_TILE = "tile_2_2";
+const WITNESS_GROUND = "terrain_top_herbe";
 
 /** Au-delà : la caméra a bougé pour de bon (~4 px d'écran par frame tenue). */
 const PAN_MOVED_PX = 20;
@@ -32,7 +32,7 @@ const PAN_MOVED_PX = 20;
 const PAN_STILL_PX = 2;
 /** Frames laissées à la relâche pour que le `keyup` traverse la file d'entrée avant qu'on mesure. */
 const RELEASE_FRAMES = 6;
-/** Frames d'immobilité exigées après la relâche. Tenues, elles auraient déplacé la case de ~120 px. */
+/** Frames d'immobilité exigées après la relâche. Tenues, elles auraient déplacé le plateau de ~120 px. */
 const STILL_FRAMES = 30;
 
 /** L'axe d'écran sur lequel un panoramique se lit. Le rendu est isométrique mais la projection reste
@@ -44,10 +44,10 @@ interface Projected {
   readonly top: number;
 }
 
-async function projectedTile(scene: CombatScene): Promise<Projected> {
-  const box = await scene.meshViewportBox(WITNESS_TILE);
+async function projectedGround(scene: CombatScene): Promise<Projected> {
+  const box = await scene.meshViewportBox(WITNESS_GROUND);
   if (box === null) {
-    throw new Error(`mesh absent de la scène : ${WITNESS_TILE}`);
+    throw new Error(`mesh absent de la scène : ${WITNESS_GROUND}`);
   }
   return { left: box.left, top: box.top };
 }
@@ -90,14 +90,14 @@ async function holdUntilMoved(
   release: () => Promise<void>,
   axis: Axis,
 ): Promise<{ from: Projected; to: Projected }> {
-  const from = await projectedTile(scene);
+  const from = await projectedGround(scene);
   await press();
   await expect
-    .poll(async () => Math.abs((await projectedTile(scene))[axis] - from[axis]))
+    .poll(async () => Math.abs((await projectedGround(scene))[axis] - from[axis]))
     .toBeGreaterThan(PAN_MOVED_PX);
   await release();
   await waitFrames(page, RELEASE_FRAMES);
-  return { from, to: await projectedTile(scene) };
+  return { from, to: await projectedGround(scene) };
 }
 
 /**
@@ -145,7 +145,7 @@ test("clavier : un maintien de Numpad8 panote la caméra, et le relâchement l'a
   // La contre-épreuve, et le vrai enjeu du modèle continu : autant de frames APRÈS la relâche ne
   // doivent plus rien déplacer. Une touche restée « collée » ferait dériver le plateau tout seul.
   await waitFrames(page, STILL_FRAMES);
-  const settled = await projectedTile(scene);
+  const settled = await projectedGround(scene);
 
   expect(Math.abs(settled.top - to.top)).toBeLessThan(PAN_STILL_PX);
 });
@@ -214,33 +214,33 @@ test("clavier : Numpad1 ne pose plus de cran de zoom, le pavé numérique est pa
   const scene = await bootSandbox(DUEL);
   await waitForPlayerTurn(page);
 
-  const tileWidth = async (): Promise<number> => {
-    const box = await scene.meshViewportBox(WITNESS_TILE);
+  const groundWidth = async (): Promise<number> => {
+    const box = await scene.meshViewportBox(WITNESS_GROUND);
     return box === null ? 0 : box.right - box.left;
   };
   /** Le zoom est LISSÉ (`tick` amortit vers la cible) : deux lectures identiques disent qu'il est
    *  arrivé. Mesuré en vol, il donnerait deux largeurs différentes pour un même cran. */
-  const settledTileWidth = async (): Promise<number> => {
+  const settledGroundWidth = async (): Promise<number> => {
     let previous = -1;
     await expect
       .poll(async () => {
-        const current = await tileWidth();
+        const current = await groundWidth();
         const settled = current > 0 && current === previous;
         previous = current;
         return settled;
       })
       .toBe(true);
-    return tileWidth();
+    return groundWidth();
   };
 
   // Cran 3 : la vue la plus rapprochée. `Numpad1` y ramenait autrefois la vue la plus large.
   await page.keyboard.press("Digit3");
-  const closest = await settledTileWidth();
+  const closest = await settledGroundWidth();
 
   await page.keyboard.press("Numpad1");
   await waitFrames(page, STILL_FRAMES);
 
   // Décision 3 : le pavé numérique devient « la caméra », la rangée de chiffres garde les crans de
   // zoom. `Numpad1/2/3` ont donc quitté les défauts — régression assumée, annoncée au changelog.
-  expect(await settledTileWidth()).toBeCloseTo(closest, 0);
+  expect(await settledGroundWidth()).toBeCloseTo(closest, 0);
 });
