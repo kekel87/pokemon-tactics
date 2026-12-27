@@ -344,6 +344,21 @@ describe("pas de la série", () => {
     expect(report.series.length).toBeGreaterThan(11);
   });
 
+  it("🔴 ne saute aucun mois, même février", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse("2026-12-27T01:00:00Z"));
+    try {
+      const months = buildReport([], 365).series.map((point) => point.key.slice(0, 7));
+
+      expect(months).toEqual([
+        "2025-12",
+        ...Array.from({ length: 12 }, (_, index) => `2026-${String(index + 1).padStart(2, "0")}`),
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("ramène une semaine à son lundi", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(Date.parse("2026-09-10T12:00:00Z"));
