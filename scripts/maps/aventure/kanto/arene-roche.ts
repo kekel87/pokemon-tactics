@@ -258,16 +258,16 @@ export const sheet: MapSheet = {
     ["kabutops", 12, 9, 1, "west"],
   ],
   draw: () => ({
-    // v: the ledges and the ridge. P: the hollow.
+    // O: the ledges and the ridge. P: the hollow.
     grounds: halfTurn([
       "PPPPPPPPPPPPPP",
       "PPPPPPPPPPPPPP",
-      "vvPPPPPPPPPPvv",
-      "vvvPPPPPPPPvvv",
-      "vvvPPPPPPPPPvv",
-      "vvvvPPPPPPPvvv",
-      "vvvPPPvvPPPvvv",
-      "vvPPPvvvvPPPvv",
+      "OOPPPPPPPPPPOO",
+      "OOOPPPPPPPPOOO",
+      "OOOPPPPPPPPPOO",
+      "OOOOPPPPPPPOOO",
+      "OOOPPPOOPPPOOO",
+      "OOPPPOOOOPPPOO",
     ]),
     heights: halfTurn([
       "22222222222222",
