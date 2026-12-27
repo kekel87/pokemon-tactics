@@ -334,10 +334,9 @@ export const sheet: MapSheet = {
     legend: {
       a: { prop: kit("arbre-baies") },
       f: { prop: kit("buisson-baies") },
-      // A model lies along the rows of the map: a quarter turn lays it along its footprint.
-      e: { prop: kit("etal"), turns: 1 },
-      w: { prop: own("bois", "Tas de bois", 1, logPile), turns: 1 },
-      c: { prop: own("charrette", "Charrette de charbon", 1, cart), turns: 1 },
+      e: { prop: kit("etal") },
+      w: { prop: own("bois", "Tas de bois", 1, logPile) },
+      c: { prop: own("charrette", "Charrette de charbon", 1, cart) },
       l: { prop: kit("lampadaire") },
       u: { prop: kit("puits") },
     },

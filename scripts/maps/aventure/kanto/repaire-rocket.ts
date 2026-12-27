@@ -27,7 +27,7 @@ const own = (
   build,
 });
 
-const DESK = own("Pupitre", "pupitre", 1, controlDesk, [1, 2]);
+const DESK = own("Pupitre", "pupitre", 1, controlDesk, [2, 1]);
 const CRATES = own("Caisses", "caisses", 1, hideoutCrates);
 const wall = (name: string, id: string, build: () => VoxelModel) => ({
   prop: own(name, id, 3, build),
@@ -74,7 +74,7 @@ export const sheet: MapSheet = {
       "cc..........",
     ],
 
-    legend: { c: { prop: CRATES }, d: { prop: DESK } },
+    legend: { c: { prop: CRATES }, d: { prop: DESK, turns: 1 } },
     spawns: { 2: [rectangle(3, 10, 6, 2), rectangle(3, 0, 6, 2)] },
     walls: {
       "x-min": wall("Mur d'écrans", "ecrans", screenWall),

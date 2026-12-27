@@ -94,7 +94,8 @@ famille ne change rien au combat.
 
 - `halfTurn` et `mirrored` ne valent que pour des objets d'une case : un objet plus grand part de sa case du bas à
   gauche et couvre vers la droite et vers le haut. Écrire alors le plan entier.
-- Un objet qui couvre un rectangle ne tourne que d'un demi-tour (`turns: 2`).
+- À `turns: 0`, la face d'un objet (les y négatifs de son modèle) regarde le bas de la carte ; 1, la droite ; 2, le haut ;
+  3, la gauche. Un quart de tour impair échange les côtés d'un rectangle : un 5 × 1 couvre alors 1 × 5.
 - `stand: "under"` (portique, étai) bloque quand même toutes ses cases : la règle du jeu ne connaît pas le passage dessous.
 - Un modèle est tantôt herbe haute, tantôt non : interdit dans une même carte.
 - Les modèles animés du kit (`frames`, `turning`) sont figés sur leur premier dessin.

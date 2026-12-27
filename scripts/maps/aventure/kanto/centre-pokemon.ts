@@ -418,8 +418,8 @@ const own = (
   build,
 });
 
-const COUNTER = own("comptoir", "Comptoir", 1, careCounter, [1, 5]);
-const SOFA = own("canape", "Canapé", 0.5, sofa, [1, 2]);
+const COUNTER = own("comptoir", "Comptoir", 1, careCounter, [5, 1]);
+const SOFA = own("canape", "Canapé", 0.5, sofa, [2, 1]);
 const ISLAND = own("rayon", "Rayon de la Boutique", 1, shopIsland, [2, 1]);
 
 export const sheet: MapSheet = {
@@ -464,16 +464,15 @@ export const sheet: MapSheet = {
     ],
     legend: {
       p: { prop: own("plante", "Plante en pot", 1.5, pottedPlant) },
-      t: { prop: own("terminal", "PC de stockage", 1.5, terminal), turns: 0 },
-      // A model lies along the rows of the map: a quarter turn lays it along its footprint.
-      i: { prop: ISLAND, turns: 1 },
+      t: { prop: own("terminal", "PC de stockage", 1.5, terminal), turns: 1 },
+      i: { prop: ISLAND },
       b: { prop: own("table", "Table basse", 0.5, lowTable) },
-      s: { prop: SOFA, turns: 2 },
-      c: { prop: COUNTER },
+      s: { prop: SOFA, turns: 3 },
+      c: { prop: COUNTER, turns: 1 },
     },
     scenery: [
-      { prop: own("sol", "Balle au sol", 0, floorBall), x: 5, y: 7 },
-      { prop: own("tapis", "Tapis d'entrée", 0, doorMat), x: 6, y: 0.4, turns: 1 },
+      { prop: own("sol", "Balle au sol", 0, floorBall), x: 5, y: 7, turns: 1 },
+      { prop: own("tapis", "Tapis d'entrée", 0, doorMat), x: 6, y: 0.4 },
     ],
     walls: roomWalls("centre-pokemon", WALL_CAP, {
       "x-min": ["mur-soins", "Mur des soins", careWall],

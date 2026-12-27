@@ -313,10 +313,9 @@ export const sheet: MapSheet = {
     ],
     legend: {
       c: { prop: kit("caisses") },
-      // A model lies along the rows of the map: a quarter turn lays it along its footprint.
-      e: { prop: kit("etal"), turns: 1 },
-      r: { prop: kit("barque"), turns: 1 },
-      n: { prop: own("filet", "Filet qui sèche", 1, dryingNet, [2, 1]), turns: 1 },
+      e: { prop: kit("etal") },
+      r: { prop: kit("barque") },
+      n: { prop: own("filet", "Filet qui sèche", 1, dryingNet, [2, 1]) },
       f: { prop: own("peche", "Pêche du jour", 0.5, catchOfTheDay) },
       m: { prop: own("bitte", "Bitte d'amarrage", 0.5, bollard) },
       l: { prop: kit("lampadaire") },
@@ -324,10 +323,10 @@ export const sheet: MapSheet = {
     },
     scenery: [
       ...scenery,
-      { prop: RED_BOAT, x: -3, y: 9, turns: 0 },
-      { prop: BLUE_BOAT, x: 12, y: 19, turns: 1 },
-      { prop: GREEN_BOAT, x: 24.5, y: 8, turns: 2 },
-      { prop: own("phare", "Phare", 6, lighthouse), x: 25.5, y: 14, turns: 0 },
+      { prop: RED_BOAT, x: -3, y: 9, turns: 1 },
+      { prop: BLUE_BOAT, x: 12, y: 19, turns: 0 },
+      { prop: GREEN_BOAT, x: 24.5, y: 8, turns: 3 },
+      { prop: own("phare", "Phare", 6, lighthouse), x: 25.5, y: 14, turns: 1 },
     ],
     walls,
     spawns: { 2: [rectangle(8, 0, 6, 2), rectangle(8, 13, 6, 2)] },
