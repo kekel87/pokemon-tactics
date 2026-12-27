@@ -646,7 +646,7 @@ export function createMapEditorScreen(
       const { signal } = listeners;
       root = el("div", "scr-root me-root", "map-editor");
       const view = el("main", "me-view");
-      const hint = el("p", "me-hint");
+      const hint = el("p", "me-hint", "map-hint");
       hint.textContent = t("mapEditor.hint");
       view.append(canvas, checker, buildViewControls(), hint);
       const body = el("div", "me-body");

@@ -57,3 +57,16 @@ test("éditeur : bâtir une carte, l'enregistrer, la rouvrir et l'essayer", asyn
     await expect(editor.saveState).toHaveText("Enregistrée");
   });
 });
+
+test.describe("sur un petit téléphone", () => {
+  test.use({ viewport: { width: 568, height: 320 }, hasTouch: true });
+
+  test("éditeur : le nom, « Essayer » et la rotation restent à portée", async ({ page }) => {
+    const editor = new MapEditor(page);
+    await editor.open();
+    await expect(editor.tryMap).toBeInViewport({ ratio: 1 });
+    expect((await editor.name.boundingBox())?.width).toBeGreaterThan(60);
+    await expect(editor.hint).toBeHidden();
+    await expect(editor.turnLeft).toBeInViewport({ ratio: 1 });
+  });
+});
