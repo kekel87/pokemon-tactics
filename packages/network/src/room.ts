@@ -162,6 +162,8 @@ export class Room {
    * chez les autres. Le premier reçu fait foi.
    */
   private readonly placedSeats = new Set<number>();
+  /** Notre placement, gardé pour un pair que la coupure en aurait privé : il attendrait sans fin. */
+  private ownPlacement: PlacementMessage | null = null;
   /**
    * Les rattrapages arrivés avant que le combat n'écoute, comme `bufferedActions` (plan 202).
    *
@@ -732,11 +734,12 @@ export class Room {
    * Notre placement terminé, en un envoi (plan 211).
    *
    * Émis quand ce joueur a fini — à la main, ou parce que son chrono a expiré et que son client a
-   * posé le reste. Une seule fois par partie : `placedSeats` ignore un doublon à la réception, et
-   * l'appelant n'a donc pas à se garder lui-même contre une rediffusion après reconnexion.
+   * posé le reste. Une seule fois par partie : le salon le rend lui-même à un pair qui se rebranche,
+   * et `placedSeats` ignore le doublon à la réception.
    */
   sendPlacement(placements: readonly NetworkPlacement[]): void {
-    this.broadcast({ type: "placement", seat: this.seat, placements });
+    this.ownPlacement = { type: "placement", seat: this.seat, placements };
+    this.broadcast(this.ownPlacement);
   }
 
   /**
@@ -1185,6 +1188,11 @@ export class Room {
     channel.onHealthChange((health) => {
       this.peerHealthListeners.emit(remoteSeat, health);
     });
+    const placement = this.ownPlacement;
+    if (wasAwaited && placement !== null) {
+      // Au tour suivant : le pair qui a composé n'écoute son canal qu'une fois la connexion rendue.
+      this.timers.setTimeout(() => channel.send(placement), 0);
+    }
   }
 
   /**

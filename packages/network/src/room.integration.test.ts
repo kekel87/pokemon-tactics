@@ -2311,6 +2311,10 @@ describe("Room — placement à la main", () => {
     directory = new FakeNetworkDirectory();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("porte le placement d'un camp jusqu'à l'autre, intact", async () => {
     const host = await Room.create(depsFor(directory), options(2));
     const guest = await Room.join(depsFor(directory), ROOM_CODE);
@@ -2386,6 +2390,44 @@ describe("Room — placement à la main", () => {
 
     expect(received).toHaveLength(1);
     expect(received[0]?.placements).toEqual(PLACEMENTS);
+  });
+
+  it("rend au revenant le placement parti pendant la coupure, une seule fois", async () => {
+    vi.useFakeTimers();
+    const deps = depsFor(directory);
+    const incoming: NetworkChannel[] = [];
+    deps.transport.onIncoming((channel) => incoming.push(channel));
+    const host = await Room.create(deps, options(2));
+    const guest = await Room.join(depsFor(directory), ROOM_CODE);
+    await flush();
+    host.setSeatSelection(1, { pokemonDefinitionIds: ["venusaur"] });
+    guest.setSeatSelection(2, { pokemonDefinitionIds: ["charizard"] });
+    guest.setReady(true);
+    await flush();
+    const launch = host.launch(SEEDS, BATTLE_ID, FORMAT_KEY);
+    await flush();
+    await launch;
+    const received: PlacementMessage[] = [];
+    host.onPlacement((message) => received.push(message));
+    guest.onPlacement((message) => received.push(message));
+
+    incoming.at(-1)?.close();
+    await flush();
+    guest.sendPlacement(PLACEMENTS);
+    host.sendPlacement([{ ...PLACEMENTS[0], pokemonId: "p1-venusaur" }]);
+    await flush();
+    expect(received).toEqual([]);
+
+    // L'invité rappelle l'hôte ; puis une seconde coupure : chacun rend encore, sans doubler personne.
+    for (let cut = 0; cut < 2; cut++) {
+      vi.advanceTimersByTime(REDIAL_INTERVAL_MS);
+      await flush();
+      vi.advanceTimersByTime(1);
+      await flush();
+      expect(received.map(({ seat }) => seat).sort()).toEqual([1, 2]);
+      incoming.at(-1)?.close();
+      await flush();
+    }
   });
 
   it("refuse un placement annoncé au nom d'une autre place", async () => {
