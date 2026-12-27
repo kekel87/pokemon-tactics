@@ -49,7 +49,12 @@ const DISTINCT_SIDE_GROUPS: ReadonlySet<VisualTerrainGroup> = new Set<VisualTerr
   "sable",
   "snow",
   "water",
+  "dry_grass",
 ]);
+
+/** The file of one picture of a ground. */
+const topName = (group: VisualTerrainGroup, variant: number): string =>
+  variant === 0 ? `${group}-top` : `${group}-top-${variant}`;
 
 /** What a terrain mesh carries to decode a pick back to the grid: the tile of each of its quads. */
 export interface TileMeshMetadata {
@@ -115,7 +120,7 @@ export function createTerrainMaterials(scene: Scene) {
   const textures: Texture[] = [];
   const topByName = new Map<string, StandardMaterial>();
   const sideByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
-  const waterByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
+  const waterByName = new Map<string, StandardMaterial>();
   // Animated glow/ripple plugins on the liquid surface materials; the scene advances their
   // `time` each frame (see `extrudeTerrain`). Disposed with their host material.
   const shimmerPlugins: LiquidShimmerPlugin[] = [];
@@ -132,7 +137,7 @@ export function createTerrainMaterials(scene: Scene) {
   }
 
   function topMaterial(group: VisualTerrainGroup, variant = 0): StandardMaterial {
-    const name = variant === 0 ? `${group}-top` : `${group}-top-${variant}`;
+    const name = topName(group, variant);
     const cached = topByName.get(name);
     if (cached) {
       return cached;
@@ -173,13 +178,14 @@ export function createTerrainMaterials(scene: Scene) {
    * depth *test* stays on so taller terrain in front still hides it. Mirrors the
    * translucent pattern already in `babylon-field-terrains.ts`.
    */
-  function waterMaterial(group: VisualTerrainGroup): StandardMaterial {
-    const cached = waterByGroup.get(group);
+  function waterMaterial(group: VisualTerrainGroup, variant = 0): StandardMaterial {
+    const name = topName(group, variant);
+    const cached = waterByName.get(name);
     if (cached) {
       return cached;
     }
-    const material = new StandardMaterial(`water_${group}`, scene);
-    material.diffuseTexture = loadTexture(`${TERRAIN_TEXTURE_BASE}/${group}-top.png`);
+    const material = new StandardMaterial(`water_${name}`, scene);
+    material.diffuseTexture = loadTexture(`${TERRAIN_TEXTURE_BASE}/${name}.png`);
     material.emissiveColor = new Color3(1, 1, 1);
     material.disableLighting = true;
     material.specularColor = new Color3(0, 0, 0);
@@ -190,7 +196,7 @@ export function createTerrainMaterials(scene: Scene) {
     if (shimmer) {
       shimmerPlugins.push(new LiquidShimmerPlugin(material, shimmer));
     }
-    waterByGroup.set(group, material);
+    waterByName.set(name, material);
     return material;
   }
 
@@ -204,7 +210,7 @@ export function createTerrainMaterials(scene: Scene) {
     for (const material of sideByGroup.values()) {
       material.dispose();
     }
-    for (const material of waterByGroup.values()) {
+    for (const material of waterByName.values()) {
       material.dispose();
     }
   }
@@ -325,7 +331,7 @@ export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerr
       case "side":
         return materials.sideMaterial(group);
       case "liquid":
-        return materials.waterMaterial(group);
+        return materials.waterMaterial(group, variant);
       case "aim":
         return null;
     }

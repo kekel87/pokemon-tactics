@@ -99,6 +99,18 @@ const GROUNDS: Readonly<Record<string, string>> = {
   W: "deep-water",
   q: "swamp",
   L: "lava",
+  B: "weathered-wood",
+  D: "dark-wood",
+  V: "slab",
+  C: "concrete",
+  T: "tiling",
+  G: "dry-grass",
+  P: "packed-dirt",
+  A: "wet-sand",
+  R: "cave-rock",
+  N: "volcanic-rock",
+  S: "packed-snow",
+  Q: "mud",
 };
 const TURNED_BY_CHANCE = new Set(["Arbres", "Plantes", "Roches"]);
 

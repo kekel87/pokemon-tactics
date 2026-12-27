@@ -11,6 +11,18 @@ const SPARE_SHARES: Partial<Record<VisualTerrainGroup, readonly number[]>> = {
   sable: [0.1],
   path: [0.03, 0.03],
   ice: [0.16],
+  weathered_wood: [0.24, 0.24, 0.24, 0.05],
+  dark_wood: [0.25, 0.25, 0.25],
+  slab: [0.12, 0.05, 0.08, 0.3],
+  concrete: [0.4, 0.05, 0.05],
+  tiling: [0.1, 0.06, 0.03],
+  dry_grass: [0.3, 0.3, 0.05, 0.05],
+  packed_dirt: [0.4, 0.07, 0.05],
+  wet_sand: [0.32, 0.32, 0.02],
+  cave_rock: [0.2, 0.2, 0.2, 0.2],
+  volcanic_rock: [0.2, 0.2, 0.2, 0.2],
+  packed_snow: [0.32, 0.04, 0.3],
+  mud: [0.07, 0.09, 0.4],
 };
 
 /** The numbers of the spare pictures of a ground; 0 is its usual one. */

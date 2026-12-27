@@ -118,6 +118,7 @@ export const BABYLON_LIQUID_ALPHA_BY_GROUP: Readonly<Record<string, number>> = {
   water: 0.84,
   deep_water: 0.75,
   swamp: 0.99,
+  mud: 0.99,
   // Lava reads opaque but is routed as a near-opaque surface slab (α < 1 so it draws
   // over a submerged sprite in the transparent phase) — never a full-height opaque body
   // (that would X-ray-silhouette the sprite's legs through the lava).
@@ -134,6 +135,7 @@ export const BABYLON_LIQUID_FOAM_COLOR_BY_GROUP: Readonly<Record<string, number>
   water: 0xeaf7ff,
   deep_water: 0xdcefff,
   swamp: 0xd7e2b4,
+  mud: 0xc9b6cf,
   lava: 0xffd98a,
 };
 /** Fallback foam tint (near-white water) for a liquid with no explicit entry. */
@@ -183,6 +185,22 @@ export interface LiquidShimmerParams {
   readonly flowX: number;
   readonly flowZ: number;
 }
+/** Swamp: static dark-zone patterns that appear/disappear in place (no drift), slow cycle; ripple. */
+const SWAMP_SHIMMER: LiquidShimmerParams = {
+  blob: -0.24,
+  blobScale: 7,
+  blobSpeed: 0.9,
+  blobDrift: 0,
+  blobPatternCycle: 1,
+  sparkle: 0,
+  sparkleScale: 0,
+  sparkleSpeed: 0,
+  ripple: 0.035,
+  rippleSpeed: 0.7,
+  phaseFreq: 1.4,
+  flowX: 0,
+  flowZ: 0,
+};
 export const BABYLON_LIQUID_SHIMMER_BY_GROUP: Readonly<Record<string, LiquidShimmerParams>> = {
   // Lava: warm bubble blobs churning in place (no directional drift); light ripple.
   lava: {
@@ -232,22 +250,8 @@ export const BABYLON_LIQUID_SHIMMER_BY_GROUP: Readonly<Record<string, LiquidShim
     flowX: 1,
     flowZ: 1,
   },
-  // Swamp: static dark-zone patterns that appear/disappear in place (no drift), slow cycle; ripple.
-  swamp: {
-    blob: -0.24,
-    blobScale: 7,
-    blobSpeed: 0.9,
-    blobDrift: 0,
-    blobPatternCycle: 1,
-    sparkle: 0,
-    sparkleScale: 0,
-    sparkleSpeed: 0,
-    ripple: 0.035,
-    rippleSpeed: 0.7,
-    phaseFreq: 1.4,
-    flowX: 0,
-    flowZ: 0,
-  },
+  swamp: SWAMP_SHIMMER,
+  mud: SWAMP_SHIMMER,
 };
 
 /**

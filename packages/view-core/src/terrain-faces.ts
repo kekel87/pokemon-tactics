@@ -43,6 +43,8 @@ export interface TerrainFace {
 /** Deep water and lava have no bed: one body, drawn from its foot to its surface. */
 const BOTTOMLESS_GROUPS: ReadonlySet<VisualTerrainGroup> = new Set(["deep_water", "lava"]);
 const LIQUID_BED: VisualTerrainGroup = "sable";
+/** Pale sand would show as a bright strip under the mud, at the edge of a map. */
+const MUD_BED: VisualTerrainGroup = "packed_dirt";
 
 export function isBottomless(group: VisualTerrainGroup): boolean {
   return BOTTOMLESS_GROUPS.has(group);
@@ -116,6 +118,9 @@ function planPile(terrain: TerrainPiles, x: number, y: number, faces: TerrainFac
     });
   };
 
+  const variantOf = (group: VisualTerrainGroup): number =>
+    terrain.hasVariedGround ? groundVariantAt(group, x, y) : 0;
+
   let bottom = 0;
   let textureBottom = 0;
   let previous: VisualTile | undefined;
@@ -131,7 +136,7 @@ function planPile(terrain: TerrainPiles, x: number, y: number, faces: TerrainFac
       const above = blocks[index + 1];
       if (above === undefined || isBottomless(above.group)) {
         const { group } = block;
-        const variant = terrain.hasVariedGround ? groundVariantAt(group, x, y) : 0;
+        const variant = variantOf(group);
         const span = { bottom, top, textureBottom };
         faces.push({ x, y, face: TOP_FACE, material: "top", group, variant, ...span });
       }
@@ -144,7 +149,7 @@ function planPile(terrain: TerrainPiles, x: number, y: number, faces: TerrainFac
     let surfaceFoot = foot;
     if (!isBottomless(group)) {
       const bed = {
-        group: LIQUID_BED,
+        group: group === "mud" ? MUD_BED : LIQUID_BED,
         bottom: foot,
         top: foot + LIQUID_DEPTH_RATIO,
         textureBottom: foot,
@@ -161,6 +166,6 @@ function planPile(terrain: TerrainPiles, x: number, y: number, faces: TerrainFac
       textureBottom: surfaceFoot,
     } as const;
     addSides(surface, true);
-    faces.push({ x, y, face: TOP_FACE, variant: 0, ...surface });
+    faces.push({ x, y, face: TOP_FACE, variant: variantOf(group), ...surface });
   }
 }

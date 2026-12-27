@@ -17,4 +17,16 @@ export type VisualTerrainGroup =
   | "water"
   | "deep_water"
   | "lava"
-  | "swamp";
+  | "swamp"
+  | "weathered_wood"
+  | "dark_wood"
+  | "slab"
+  | "concrete"
+  | "tiling"
+  | "dry_grass"
+  | "packed_dirt"
+  | "wet_sand"
+  | "cave_rock"
+  | "volcanic_rock"
+  | "packed_snow"
+  | "mud";
