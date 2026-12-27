@@ -99,6 +99,8 @@ export const SINNOH_FR = {
     "Un arbuste épineux barre l'entrée de l'immeuble. Avec la CS Coupe et le Badge Forêt, on pourrait passer.",
   "sinnoh.reward.eternaBuilding":
     "Jupiter s'en va : « Notre Boss étudie les mythes. Avec le pouvoir d'un Pokémon de légende, il dominera Sinnoh. » Mélofée est libre, et le patron du magasin de vélos aussi : il t'offre une Bicyclette !",
+  "sinnoh.reward.eternaBuildingOwned":
+    "Jupiter s'en va : « Notre Boss étudie les mythes. Avec le pouvoir d'un Pokémon de légende, il dominera Sinnoh. » Mélofée est libre, et le patron du magasin de vélos aussi. Il voit que tu as déjà une Bicyclette : il t'offre une Super Potion !",
   "sinnoh.gift.togepi.place": "L'Œuf de Cynthia",
   "sinnoh.gift.togepi.text":
     "Cynthia te cherchait : « Voyage avec lui, il t'aidera à remplir ton Pokédex. » L'Œuf bouge… {pokemon} en sort !",
@@ -416,6 +418,8 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "A thorny shrub blocks the way into the building. With HM Cut and the Forest Badge, you could get through.",
   "sinnoh.reward.eternaBuilding":
     'Jupiter leaves: "Our boss studies the myths. With the power of a legendary Pokémon, he will rule Sinnoh." Clefairy is free, and so is the owner of the bike shop: he gives you a Bicycle!',
+  "sinnoh.reward.eternaBuildingOwned":
+    'Jupiter leaves: "Our boss studies the myths. With the power of a legendary Pokémon, he will rule Sinnoh." Clefairy is free, and so is the owner of the bike shop. He sees you already have a Bicycle: he gives you a Super Potion!',
   "sinnoh.gift.togepi.place": "Cynthia's Egg",
   "sinnoh.gift.togepi.text":
     'Cynthia was looking for you: "Travel with it, it will help you fill your Pokédex." The Egg moves… {pokemon} hatches!',
@@ -728,6 +732,8 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
     "Un arbusto espinoso tapa la entrada del edificio. Con la MO Corte y la Medalla Bosque, se podría pasar.",
   "sinnoh.reward.eternaBuilding":
     "Ceres se marcha: «Nuestro jefe estudia los mitos. Con el poder de un Pokémon de leyenda, dominará Sinnoh». Clefairy es libre, y el dueño de la tienda de bicis también: ¡te regala una Bici!",
+  "sinnoh.reward.eternaBuildingOwned":
+    "Ceres se marcha: «Nuestro jefe estudia los mitos. Con el poder de un Pokémon de leyenda, dominará Sinnoh». Clefairy es libre, y el dueño de la tienda de bicis también. Ve que ya tienes una Bici: ¡te regala una Superpoción!",
   "sinnoh.gift.togepi.place": "El Huevo de Cintia",
   "sinnoh.gift.togepi.text":
     "Cintia te buscaba: «Viaja con él, te ayudará a completar la Pokédex». El Huevo se mueve… ¡Nace {pokemon}!",

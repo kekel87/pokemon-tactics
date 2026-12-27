@@ -263,6 +263,7 @@ export const KANTO_STORY = {
         keyItem: KantoKeyItem.PokeFlute,
         flag: KantoFlag.TowerFreed,
         text: "reward.pokeFlute",
+        ifOwned: { item: "poke-ball", text: "reward.pokeFluteOwned" },
       },
     },
     {
