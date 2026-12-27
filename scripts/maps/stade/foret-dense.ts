@@ -147,8 +147,8 @@ export const sheet: MapSheet = {
       4: [...facing(rectangle(2, 3, 3, 1)), ...facing(rectangle(15, 3, 3, 1))],
       6: [
         ...facing(rectangle(10, 0, 2, 1)),
-        ...facing(rectangle(2, 3, 2, 1)),
-        ...facing(rectangle(16, 6, 2, 1)),
+        ...facing(rectangle(3, 3, 2, 1)),
+        ...facing(rectangle(18, 5, 2, 1)),
       ],
       12: cells([9, 0], [2, 3], [17, 6], [9, 5], [16, 2], [5, 7]).flatMap(facing),
     },
