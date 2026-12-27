@@ -23,8 +23,8 @@ import {
   BATTLE_GRACE_SHORT_MS,
   GRACE_AFTER_CLEAN_CLOSE_MS,
   GRACE_AFTER_SILENCE_MS,
-  HOST_REDIAL_INTERVAL_MS,
   LAUNCH_ACK_TIMEOUT_MS,
+  REDIAL_INTERVAL_MS,
 } from "./room-config.js";
 import { type RoomDeps, type RoomRendezvousClient, RoomRole } from "./room-types.js";
 import { FakeNetworkDirectory } from "./testing/fake-transport.js";
@@ -1602,7 +1602,7 @@ describe("Room — retour de l'hôte (Lot B3)", () => {
 
     const returned: number[] = [];
     guest.onPeerReturned((seat) => returned.push(seat));
-    vi.advanceTimersByTime(HOST_REDIAL_INTERVAL_MS);
+    vi.advanceTimersByTime(REDIAL_INTERVAL_MS);
     await flush();
 
     expect(returned).toEqual([HOST_SEAT]);
@@ -1627,7 +1627,7 @@ describe("Room — retour de l'hôte (Lot B3)", () => {
      */
     await Room.rejoin(depsFor(directory), ROOM_CODE, HOST_SEAT, [2]);
     await flush();
-    vi.advanceTimersByTime(HOST_REDIAL_INTERVAL_MS);
+    vi.advanceTimersByTime(REDIAL_INTERVAL_MS);
     await flush();
 
     expect(returned).toEqual([HOST_SEAT]);
@@ -1640,7 +1640,7 @@ describe("Room — retour de l'hôte (Lot B3)", () => {
 
     const returningHost = await Room.rejoin(depsFor(directory), ROOM_CODE, HOST_SEAT, [2]);
     await flush();
-    vi.advanceTimersByTime(HOST_REDIAL_INTERVAL_MS);
+    vi.advanceTimersByTime(REDIAL_INTERVAL_MS);
     await flush();
 
     /*
@@ -1692,12 +1692,12 @@ describe("Room — retour de l'hôte (Lot B3)", () => {
       [2],
     );
     await flush();
-    vi.advanceTimersByTime(HOST_REDIAL_INTERVAL_MS);
+    vi.advanceTimersByTime(REDIAL_INTERVAL_MS);
     await flush();
     answerLookup();
     const returningHost = await rejoining;
     await flush();
-    vi.advanceTimersByTime(HOST_REDIAL_INTERVAL_MS);
+    vi.advanceTimersByTime(REDIAL_INTERVAL_MS);
     await flush();
 
     expect(returningHost.view.awaited).toEqual([]);
@@ -1784,7 +1784,7 @@ describe("Room — retour de l'hôte (Lot B3)", () => {
     await flush();
     const returned: number[] = [];
     guest.onPeerReturned((seat) => returned.push(seat));
-    vi.advanceTimersByTime(HOST_REDIAL_INTERVAL_MS * 3);
+    vi.advanceTimersByTime(REDIAL_INTERVAL_MS * 3);
     await flush();
 
     expect(returned).toEqual([]);

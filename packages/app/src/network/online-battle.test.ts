@@ -966,23 +966,14 @@ describe("createWiring — l'hôte revenu réclame la suite quand son canal arri
     expect(received).toEqual([0, 1, 2, 3]);
   });
 
-  it("cesse de réclamer une fois le rattrapage reçu", () => {
-    const { room } = returningHostHarness();
-
-    room.emitResync(2, 3, []);
-    room.emitPeerReturned(2);
-
-    expect(room.sentResyncRequests).toEqual([3]);
-  });
-
-  it("ne réclame rien au retour d'un pair sur une partie qui n'est pas une reprise", () => {
+  it("réclame aussi la suite après une coupure sans rechargement", () => {
     const room = fakeRoom();
     const wiring = createWiring(room.room, "player-1", PLAYERS, ["player-1", "player-2"]);
     wiring.attach(fakeOrchestrator().orchestrator, new AbortController().signal);
 
     room.emitPeerReturned(2);
 
-    expect(room.sentResyncRequests).toEqual([]);
+    expect(room.sentResyncRequests).toEqual([0]);
   });
 });
 

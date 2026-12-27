@@ -112,7 +112,7 @@ export class RelayTransport implements NetworkTransport {
    * 🔴 **C'est ICI que la socket s'ouvre, et le défaut que ça corrige valait tout le dispositif.**
    *
    * La socket naissait au premier `connect()` raté. Or dans `room.ts`, seul l'INVITÉ compose
-   * (`handshakeWithHost`, `connectToMesh`, `scheduleHostRedial`) : l'hôte est purement passif, il
+   * (`handshakeWithHost`, `connectToMesh`, `scheduleRedial`) : l'hôte est purement passif, il
    * n'appelle jamais `connect`. Il n'ouvrait donc jamais de socket, le Durable Object n'avait aucune
    * socket pour la place 1, et l'enveloppe de l'invité était **jetée en silence** — sur le lien
    * hôte ↔ invité, c'est-à-dire le seul sans lequel rien ne se passe.

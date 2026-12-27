@@ -39,8 +39,8 @@ import {
   BATTLE_GRACE_SHORT_MS,
   graceDelayFor,
   HANDSHAKE_TIMEOUT_MS,
-  HOST_REDIAL_INTERVAL_MS,
   LAUNCH_ACK_TIMEOUT_MS,
+  REDIAL_INTERVAL_MS,
 } from "./room-config.js";
 import { type RoomDeps, RoomRole, type RoomTimers, type RoomView } from "./room-types.js";
 import {
@@ -196,8 +196,8 @@ export class Room {
       }
     | undefined;
 
-  /** Le rappel de l'hôte en cours, s'il y en a un. Voir `scheduleHostRedial`. */
-  private hostRedialTimer: unknown;
+  /** Les rappels en cours, par place. Voir `scheduleRedial`. */
+  private readonly redialTimers = new Map<number, unknown>();
 
   private readonly timers: RoomTimers;
   private readonly sleep: (delayMs: number) => Promise<void>;
@@ -516,6 +516,10 @@ export class Room {
       // sinon c'est elle que la tentative suivante trouvera occupée.
       room.leave({ abandon: true });
       throw error;
+    }
+    // L'hôte ne nomme que les places qu'il joint lui-même : on rappelle celles qu'il a omises.
+    for (const awaited of room.graceTimers.keys()) {
+      room.scheduleRedial(awaited);
     }
     return room;
   }
@@ -1071,8 +1075,10 @@ export class Room {
     this.broadcast({ type: "bye", seat: this.seat });
     this.bufferedActions.length = 0;
     this.bufferedResyncs.length = 0;
-    this.timers.clearTimeout(this.hostRedialTimer);
-    this.hostRedialTimer = undefined;
+    for (const timer of this.redialTimers.values()) {
+      this.timers.clearTimeout(timer);
+    }
+    this.redialTimers.clear();
     for (const timer of this.graceTimers.values()) {
       this.timers.clearTimeout(timer.handle);
     }
@@ -1162,7 +1168,12 @@ export class Room {
     }
 
     channel.onMessage((message) => this.handleMessage(remoteSeat, message));
-    channel.onClose(() => this.handleChannelClosed(remoteSeat));
+    channel.onClose(() => {
+      // Un canal déjà remplacé se referme en silence : la place, elle, est toujours jointe.
+      if (this.channels.get(remoteSeat) === channel) {
+        this.handleChannelClosed(remoteSeat);
+      }
+    });
     channel.onHealthChange((health) => {
       this.peerHealthListeners.emit(remoteSeat, health);
     });
@@ -1658,7 +1669,7 @@ export class Room {
     });
     if (this.locked) {
       this.peerAwaitedListeners.emit(remoteSeat, delayMs);
-      this.scheduleHostRedial(remoteSeat);
+      this.scheduleRedial(remoteSeat);
     }
     this.notifyChange();
   }
@@ -1869,47 +1880,50 @@ export class Room {
   }
 
   /**
-   * Rappelle l'hôte tant que son délai de grâce court (plan 202, étape 5).
+   * Rappelle une place perdue tant que son délai de grâce court (plan 202, étape 5).
    *
-   * Réservé à **l'invité rappelant l'hôte**, et rien d'autre : c'est la seule direction que le
-   * maillage compose (`handshakeWithHost` puis `connectToMesh`). Un hôte n'a personne à rappeler —
-   * ce sont ses invités qui reviennent vers lui.
+   * De chaque lien perdu, un seul bout rappelle, le même que dans la salle d'attente : l'invité pour
+   * l'hôte, et entre deux invités la place la plus haute. Sans ce second cas, une coupure passagère à
+   * trois et plus ne recomposait que les liens de l'hôte, et les autres invités finissaient par
+   * éliminer un joueur présent.
    *
    * Le minuteur meurt avec la grâce : `clearGrace` le coupe, donc un retour réussi comme une
    * échéance atteinte l'arrêtent sans qu'il ait à le savoir.
    */
-  private scheduleHostRedial(remoteSeat: number): void {
-    const hostSeat = this.hostSeat;
-    if (this.role !== RoomRole.Guest || remoteSeat !== hostSeat) {
+  private scheduleRedial(remoteSeat: number): void {
+    const isLostHost = remoteSeat === this.hostSeat;
+    if (this.role !== RoomRole.Guest || (!isLostHost && remoteSeat > this.seat)) {
       return;
     }
     const attempt = (): void => {
       // Plus de grâce en cours : le retour a eu lieu, ou l'échéance est tombée. Dans les deux cas,
       // il n'y a plus rien à rappeler.
-      if (this.left || !this.graceTimers.has(hostSeat)) {
+      if (this.left || !this.graceTimers.has(remoteSeat)) {
         return;
       }
       void this.deps.transport
-        .connect(peerIdForSeat(this.code, hostSeat))
+        .connect(peerIdForSeat(this.code, remoteSeat))
         .then((channel) => {
           // La grâce a pu se résoudre pendant l'aller-retour : un canal de trop laisserait deux
           // connexions vivantes vers le même pair.
-          if (this.left || !this.graceTimers.has(hostSeat)) {
+          if (this.left || !this.graceTimers.has(remoteSeat)) {
             channel.close();
             return;
           }
-          this.attachChannel(hostSeat, channel);
-          // On se présente : c'est ce qui fait répondre l'hôte, verrou compris (décision #954).
-          channel.send({ type: "hello", networkVersion: NETWORK_VERSION, seat: this.seat });
+          this.attachChannel(remoteSeat, channel);
+          if (isLostHost) {
+            // On se présente : c'est ce qui fait répondre l'hôte, verrou compris (décision #954).
+            channel.send({ type: "hello", networkVersion: NETWORK_VERSION, seat: this.seat });
+          }
         })
         .catch(() => {
-          // L'hôte n'est pas encore revenu, ou l'annuaire retient encore son ancienne adresse. On
+          // Le pair n'est pas encore revenu, ou l'annuaire retient encore son ancienne adresse. On
           // réessaie : c'est exactement ce que cette boucle existe pour absorber.
-          this.hostRedialTimer = this.timers.setTimeout(attempt, HOST_REDIAL_INTERVAL_MS);
+          this.scheduleRedial(remoteSeat);
         });
     };
-    this.timers.clearTimeout(this.hostRedialTimer);
-    this.hostRedialTimer = this.timers.setTimeout(attempt, HOST_REDIAL_INTERVAL_MS);
+    this.timers.clearTimeout(this.redialTimers.get(remoteSeat));
+    this.redialTimers.set(remoteSeat, this.timers.setTimeout(attempt, REDIAL_INTERVAL_MS));
   }
 
   /**
@@ -1917,7 +1931,7 @@ export class Room {
    *
    * Le pendant de `handleChannelClosed` pour un salon **neuf** : il n'y a pas eu de canal à fermer,
    * donc rien ne l'aurait armée. Le délai court suffit — le pair d'en face rappelle toutes les 2 s
-   * s'il est encore là (`scheduleHostRedial`).
+   * s'il est encore là (`scheduleRedial`).
    */
   private openReconnectWindow(remoteSeat: number): void {
     this.clearGrace(remoteSeat);
@@ -1939,12 +1953,8 @@ export class Room {
     }
     this.timers.clearTimeout(existing.handle);
     this.graceTimers.delete(remoteSeat);
-    // Le rappel suit le RÔLE d'hôte, pas la place n° 1 : après une migration, c'est `hostSeat` qui
-    // dit qui on rappelait — `scheduleHostRedial` l'a toujours lu ainsi.
-    if (remoteSeat === this.hostSeat) {
-      this.timers.clearTimeout(this.hostRedialTimer);
-      this.hostRedialTimer = undefined;
-    }
+    this.timers.clearTimeout(this.redialTimers.get(remoteSeat));
+    this.redialTimers.delete(remoteSeat);
     return true;
   }
 
