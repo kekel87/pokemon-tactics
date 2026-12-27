@@ -448,6 +448,7 @@ export interface Translations {
   "mapEditor.saved": string;
   "mapEditor.unsaved": string;
   "mapEditor.saveFailed": string;
+  "mapEditor.savedApart": string;
   "mapEditor.mode.blocks": string;
   "mapEditor.mode.decorations": string;
   "mapEditor.mode.spawns": string;

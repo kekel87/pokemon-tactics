@@ -45,7 +45,16 @@ import {
 import { findingText } from "./finding-text";
 import { newFlatMap, openConfirmModal, openNewMapModal, openOpenMapModal } from "./map-dialogs";
 import { createMapHistory, type MapHistory } from "./map-history";
-import { freeMapName, isMapSaved, loadDraft, saveDraft, saveMap } from "./map-storage";
+import {
+  freeMapName,
+  identityToSave,
+  isDraft,
+  isMapSaved,
+  loadDraft,
+  saveDraft,
+  savedMapText,
+  saveMap,
+} from "./map-storage";
 import { mapTrialParams, releaseTrialMap } from "./map-trial";
 import { loadDecorationPictures } from "./thumbnails";
 
@@ -67,6 +76,8 @@ interface EditorSession {
   selection: EditorSelection;
   /** The map as it was created or opened: leaving it untouched loses nothing. */
   untouched: CustomMap | null;
+  /** What the map's entry held when last opened or saved here: anything else comes from another tab. */
+  knownText: string | null;
 }
 
 const FIRST_SELECTION: EditorSelection = {
@@ -83,12 +94,26 @@ let session: EditorSession | null = null;
 /** The map left in the draft, whose changes are of unknown age, or a new one. */
 function openSession(): EditorSession {
   const draft = loadDraft();
-  const map = draft ?? newFlatMap();
+  const map = draft?.map ?? newFlatMap();
+  window.addEventListener("beforeunload", warnBeforeLoss);
   return {
     history: createMapHistory(map),
     selection: FIRST_SELECTION,
     untouched: draft === null ? map : null,
+    knownText: draft?.knownText ?? null,
   };
+}
+
+/**
+ * The browser asks before closing or reloading a page whose map would not come back: the storage
+ * is full, or another tab wrote its own draft over this one. On every screen: the map waits in
+ * memory behind the menu and a trial too.
+ */
+function warnBeforeLoss(event: BeforeUnloadEvent): void {
+  const map = session?.history.current();
+  if (map !== undefined && map !== session?.untouched && !isMapSaved(map) && !isDraft(map)) {
+    event.preventDefault();
+  }
 }
 
 /** Findings whose cells are wrong in themselves; the others point at a whole zone. */
@@ -160,7 +185,7 @@ export function createMapEditorScreen(
     map = state.history.current();
     check = checkCustomMap(map);
     focusedFinding = null;
-    notice = saveDraft(map) ? null : t("mapEditor.saveFailed");
+    notice = saveDraft(map, state.knownText) ? null : t("mapEditor.saveFailed");
     stage?.setMap(map, options);
     paintMarks();
     renderHeader();
@@ -181,9 +206,10 @@ export function createMapEditorScreen(
     }
   }
 
-  function openMap(next: CustomMap): void {
+  function openMap(next: CustomMap, savedText: string | null = null): void {
     state.history = createMapHistory(next);
     state.untouched = next;
+    state.knownText = savedText;
     settle({ recenter: true });
   }
 
@@ -202,7 +228,23 @@ export function createMapEditorScreen(
   }
 
   function save(): void {
-    notice = saveMap(map) ? null : t("mapEditor.saveFailed");
+    const { name: ownName } = map;
+    const { id, name, isApart } = identityToSave(map, state.knownText);
+    if (isApart || name !== ownName) {
+      state.history.amend((step) => ({
+        ...step,
+        id,
+        name: step.name === ownName ? name : step.name,
+      }));
+      map = state.history.current();
+    }
+    if (saveMap(map)) {
+      state.knownText = savedMapText(map.id);
+      saveDraft(map, state.knownText);
+      notice = isApart ? t("mapEditor.savedApart", { name }) : null;
+    } else {
+      notice = t("mapEditor.saveFailed");
+    }
     renderHeader();
   }
 

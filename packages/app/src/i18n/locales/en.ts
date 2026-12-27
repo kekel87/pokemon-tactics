@@ -458,6 +458,7 @@ const en: Translations = {
   "mapEditor.saved": "Saved",
   "mapEditor.unsaved": "Not saved yet",
   "mapEditor.saveFailed": "The browser could not save the map.",
+  "mapEditor.savedApart": "Map changed in another tab. Yours is kept apart as “{name}”.",
   "mapEditor.mode.blocks": "Blocks",
   "mapEditor.mode.decorations": "Decorations",
   "mapEditor.mode.spawns": "Starts",
