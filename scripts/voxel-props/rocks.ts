@@ -77,6 +77,45 @@ function needle(
   }
 }
 
+/** Beds of stone laid one on the other, the hard ones sticking out: a chimney the wind carved. */
+function strata(): VoxelModel {
+  const model = new VoxelModel();
+  const beds = [
+    [5, 11, 0],
+    [6, 9.6, 1],
+    [3, 10.6, 2],
+    [7, 8.2, 1],
+    [4, 6.8, 0],
+    [3, 8.2, 2],
+    [7, 6, 1],
+    [4, 5, 0],
+    [6, 8.4, 2],
+    [3, 6, 1],
+  ] as const;
+  let bottom = 0;
+  for (const [bed, [thickness, radius, tone]] of beds.entries()) {
+    const [cx, cy] = [(grain(bed, 1, 7) - 0.5) * 2.4, (grain(bed, 2, 7) - 0.5) * 2.4];
+    for (let x = -14; x < 14; x++) {
+      for (let y = -14; y < 14; y++) {
+        const [u, v] = [x + 0.5 - cx, y + 0.5 - cy];
+        const side = Math.floor(((Math.atan2(v, u) + Math.PI) * 4) / Math.PI);
+        const reach = radius + (grain(side % 8, bed >> 1, 3) - 0.5) * 2.4;
+        if (Math.max(Math.abs(u), Math.abs(v), (Math.abs(u) + Math.abs(v)) * 0.74) > reach) {
+          continue;
+        }
+        for (let z = bottom; z < bottom + thickness; z++) {
+          const isTop = z === bottom + thickness - 1;
+          model.set(x, y, z, isTop ? OCHRE[Math.min(2, tone + 1) as 1 | 2] : OCHRE[tone]);
+        }
+      }
+    }
+    bottom += thickness;
+  }
+  boulder(model, [9, -7], [4.5, 4.5, 8], OCHRE, { seed: 27, sides: 5 });
+  boulder(model, [-9, -8], [3.5, 3.5, 5], OCHRE, { seed: 29, sides: 5 });
+  return model;
+}
+
 function crystals(ramp: Ramp): VoxelModel {
   const model = new VoxelModel();
   boulder(model, [0, 0], [11, 11, 7], SLATE, { seed: 41 });
@@ -142,13 +181,15 @@ export const ROCKS: readonly Prop[] = [
     id: "rocher-taille",
     name: "Rocher",
     family: "Rochers",
-    note: "Un bloc cassé net, avec sa pierre tombée au pied.",
+    note: "Trapu, plus large que haut, une épaule plus basse sur le côté.",
     footprint: [1, 1],
     height: 1,
+    redone: "Le premier ressemblait à un morceau de sucre cassé.",
     build: () =>
       rock((model) => {
-        boulder(model, [-1, 1], [12, 12, 23], GREY, { seed: 3 });
-        boulder(model, [7, -7], [5.5, 5.5, 9], GREY, { seed: 8, sides: 5 });
+        boulder(model, [-1, 1], [12, 11.5, 19], GREY, { seed: 33, sides: 7, slope: 0.5 });
+        boulder(model, [6, -5], [6.5, 6.5, 11], GREY, { seed: 11, slope: 0.5 });
+        boulder(model, [-8, -8], [4, 4, 5], GREY, { seed: 19, sides: 5 });
       }),
   },
   {
@@ -169,15 +210,11 @@ export const ROCKS: readonly Prop[] = [
     id: "pic-ocre",
     name: "Pic rocheux",
     family: "Rochers",
-    note: "Pierre chaude de Hoenn, haute de deux blocs : elle coupe la vue.",
+    note: "Une cheminée de pierre rongée par le vent, pour les déserts et les canyons de Hoenn. Coupe la vue.",
     footprint: [1, 1],
     height: 2,
-    build: () =>
-      rock((model) => {
-        boulder(model, [-2, 1], [9.5, 9.5, 47], OCHRE, { seed: 23, slope: 0.25 });
-        boulder(model, [3, -4], [9, 8, 28], OCHRE, { seed: 21, slope: 0.25 });
-        boulder(model, [-5, -6], [7, 6, 15], OCHRE, { seed: 27, sides: 5 });
-      }),
+    redone: "Des couches de roche empilées au lieu d'une pointe lisse.",
+    build: strata,
   },
   {
     id: "rocher-mousse",

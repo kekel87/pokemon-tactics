@@ -17,15 +17,18 @@ const PROPS = [...TREES, ...PLANTS, ...ROCKS, ...BUILDINGS, ...FURNITURE];
 
 mkdirSync(OUTPUT, { recursive: true });
 const wanted = process.argv.slice(2);
-for (const { id, wind, build } of PROPS) {
+for (const { id, wind, frames, build } of PROPS) {
   if (wanted.length > 0 && !wanted.includes(id)) {
     continue;
   }
-  const model = build();
-  const glb = model.toGlb({ isSwaying: wind !== undefined });
-  writeFileSync(resolve(OUTPUT, `${id}.glb`), glb);
-  writeFileSync(resolve(OUTPUT, `${id}.gox`), await model.toGox(id));
-  console.log(id, `${Math.round(glb.length / 1024)} Ko`);
+  for (let frame = 0; frame < (frames ?? 1); frame++) {
+    const file = frame === 0 ? id : `${id}-${frame}`;
+    const model = build(frame);
+    const glb = model.toGlb({ isSwaying: wind !== undefined });
+    writeFileSync(resolve(OUTPUT, `${file}.glb`), glb);
+    writeFileSync(resolve(OUTPUT, `${file}.gox`), await model.toGox(file));
+    console.log(file, `${Math.round(glb.length / 1024)} Ko`);
+  }
 }
 writeFileSync(
   resolve(OUTPUT, "liste.json"),

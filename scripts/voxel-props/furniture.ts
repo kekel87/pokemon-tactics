@@ -1,4 +1,4 @@
-import { type VoxelColor, VoxelModel } from "../voxel-model.js";
+import { type Vector, type VoxelColor, VoxelModel } from "../voxel-model.js";
 import { blob, grain, limb, type Prop, type Ramp, shade } from "./kit.js";
 
 const SKIN: VoxelColor = "#ff00ff";
@@ -63,20 +63,20 @@ function well(): VoxelModel {
   return model;
 }
 
-/** The red gate of a shrine: two leaning posts, two beams, the upper one curved. */
+/** The red gate of a shrine: a post in each outer cell, and the middle one left free. */
 function torii(): VoxelModel {
   const model = new VoxelModel();
   for (const side of [-1, 1]) {
-    limb(model, [side * 18, 0, 0], [side * 16, 0, 48], 3, 2.6, "#d9452f");
-    limb(model, [side * 18, 0, 0], [side * 17.8, 0, 6], 3.8, 3.6, "#3b4252");
+    limb(model, [side * 25, 0, 0], [side * 22.5, 0, 56], 3.2, 2.8, "#d9452f");
+    limb(model, [side * 25, 0, 0], [side * 24.7, 0, 6], 4.2, 4, "#3b4252");
   }
-  model.box([-21, -2, 36], [20, 1, 39], "#d9452f");
-  model.box([-2, -2, 40], [1, 1, 47], "#ffd75e");
-  for (let x = -27; x < 27; x++) {
-    const curl = Math.round(4 * (Math.abs(x + 0.5) / 27) ** 3);
-    model.box([x, -3, 48 + curl], [x, 2, 51 + curl], "#d9452f");
-    model.box([x, -4, 52 + curl], [x, 3, 54 + curl], "#3b4252");
-    model.box([x, -4, 54 + curl], [x, 3, 54 + curl], "#566b86");
+  model.box([-29, -2, 44], [28, 1, 47], "#d9452f");
+  model.box([-3, -2, 48], [2, 1, 55], "#ffd75e");
+  for (let x = -35; x < 35; x++) {
+    const curl = Math.round(5 * (Math.abs(x + 0.5) / 35) ** 3);
+    model.box([x, -3, 56 + curl], [x, 2, 59 + curl], "#d9452f");
+    model.box([x, -4, 60 + curl], [x, 3, 62 + curl], "#3b4252");
+    model.box([x, -4, 62 + curl], [x, 3, 62 + curl], "#566b86");
   }
   return model;
 }
@@ -94,20 +94,73 @@ function streetLamp(): VoxelModel {
   return model;
 }
 
+/** Rough planks between two logs, under a small shingle roof: grain, knots, nails and some moss. */
 function signpost(): VoxelModel {
   const model = new VoxelModel();
-  model.box([-8, -1, 0], [-6, 0, 20], WOOD[0]);
-  model.box([5, -1, 0], [7, 0, 20], WOOD[0]);
-  model.box([-11, -2, 8], [10, 0, 22], WOOD[1]);
-  model.box([-10, -3, 9], [9, -2, 21], "#e6c896");
-  for (const [z, length] of [
-    [18, 14],
-    [15, 16],
-    [12, 9],
-  ] as const) {
-    model.box([-8, -4, z], [-8 + length, -4, z], WOOD[1]);
+  const [dark, brown, honey, pale] = ["#5a3826", "#8a5a38", "#b9824c", "#dcab6c"] as const;
+  for (const x of [-8.5, 8.5]) {
+    limb(model, [x, 1, 0], [x, 1, 27], 2.1, 1.9, brown);
   }
-  model.box([-12, -3, 23], [11, 1, 24], WOOD[2]);
+  model.paint((x, y, z) => {
+    const strip = grain(x, y, 2);
+    return z % 9 === 4 && strip > 0.4 ? dark : strip < 0.3 ? dark : strip > 0.75 ? honey : null;
+  });
+  // Three planks, none cut to the same length nor of the same wood.
+  for (const [plank, [from, to, bottom]] of (
+    [
+      [-13, 11, 9],
+      [-11, 13, 14],
+      [-12, 11, 19],
+    ] as const
+  ).entries()) {
+    for (let x = from; x <= to; x++) {
+      for (let z = 0; z < 4; z++) {
+        const vein = grain((x + plank * 7) >> 2, z, plank + 3);
+        const isEnd = x === from || x === to;
+        const color = isEnd
+          ? pale
+          : z === 0
+            ? brown
+            : z === 3 || vein > 0.72
+              ? pale
+              : vein < 0.2
+                ? brown
+                : honey;
+        model.box([x, -3, bottom + z], [x, -1, bottom + z], color);
+      }
+    }
+    for (const x of [-9, 8]) {
+      model.set(x, -4, bottom + 2, "#c7ccd0");
+    }
+  }
+  model.box([5, -3, 15], [6, -3, 16], dark);
+  // Carved: an arrow on the middle plank, two lines of writing around it.
+  model.box([-6, -4, 15], [2, -4, 16], dark);
+  for (let i = 0; i < 3; i++) {
+    model.box([3 + i, -4, 14 + i], [3 + i, -4, 17 - i], dark);
+  }
+  for (const [x, length, z] of [
+    [-6, 4, 21],
+    [0, 6, 21],
+    [-6, 7, 11],
+    [3, 3, 11],
+  ] as const) {
+    model.box([x, -4, z], [x + length - 1, -4, z], dark);
+  }
+  for (let y = -7; y < 9; y++) {
+    const z = 33 - Math.round(Math.abs(y - 0.5) * 0.7);
+    for (let x = -14; x < 14; x++) {
+      const row = Math.floor(Math.abs(y - 0.5) / 3);
+      const isJoint = Math.floor(Math.abs(y - 0.5)) % 3 === 2 || (x + row * 3 + 28) % 6 === 0;
+      const isMoss = grain(x >> 2, y >> 1, 12) > 0.8;
+      model.box([x, y, z - 1], [x, y, z], isMoss ? "#5b9c42" : isJoint ? dark : brown);
+    }
+  }
+  for (let i = 0; i < 12; i++) {
+    const x = (i < 6 ? -9 : 9) + Math.round(Math.cos(i * 2.4) * 3.4);
+    const y = 1 + Math.round(Math.sin(i * 2.4) * 3.4);
+    model.box([x, y, 0], [x, y, 2 + (i % 3)], i % 2 === 0 ? "#58b04a" : "#38963c");
+  }
   return model;
 }
 
@@ -126,38 +179,77 @@ function bench(): VoxelModel {
   return model;
 }
 
-/** Two basins and falling water. */
-function fountain(): VoxelModel {
+const FOUNTAIN_FRAMES = 6;
+
+/** Two basins and falling water: from one frame to the next, the foam goes down one step. */
+function fountain(frame: number): VoxelModel {
   const model = new VoxelModel();
+  const phase = frame / FOUNTAIN_FRAMES;
   ring(model, [0, 9], [19, 23]);
-  disc(model, 19, 6, "#4a9ad8", "#a8def5");
+  for (let x = -19; x < 19; x++) {
+    for (let y = -19; y < 19; y++) {
+      const far = Math.hypot(x + 0.5, y + 0.5);
+      if (far <= 19) {
+        // Rings leaving the place where the water lands.
+        const wave = (Math.abs(far - 14.5) / 5 - phase + 2) % 1;
+        const isLit = wave < 0.22 && grain(x >> 1, y >> 1, 4) > 0.35;
+        model.set(x, y, 6, isLit ? "#a8def5" : "#4a9ad8");
+      }
+    }
+  }
   limb(model, [0, 0, 0], [0, 0, 24], 4, 3, STONE[1]);
   for (let z = 20; z < 27; z++) {
     const radius = 4 + (z - 20) * 1.1;
     blob(model, [0, 0, z + 0.5], [radius, radius, 0.6], z === 26 ? STONE[2] : STONE[1]);
   }
   disc(model, 9, 26, "#4a9ad8", "#a8def5");
-  limb(model, [0, 0, 26], [0, 0, 36], 1.4, 1, "#a8def5");
-  blob(model, [0, 0, 36], [2.6, 2.6, 2], "#e6faff");
+  const jet = 35 + Math.round(Math.sin(phase * 2 * Math.PI) * 1.4);
+  limb(model, [0, 0, 26], [0, 0, jet], 1.4, 1, "#a8def5");
+  blob(model, [0, 0, jet], [2.6, 2.6, 2], "#e6faff");
   for (let i = 0; i < 8; i++) {
     const angle = (i * Math.PI) / 4;
-    for (let step = 0; step <= 24; step++) {
-      const far = 10 + step * 0.22;
-      const z = 27 - 20 * (step / 24) ** 1.6;
-      const [x, y] = [Math.cos(angle) * far, Math.sin(angle) * far];
-      blob(model, [x, y, z], [1, 1, 1], step % 5 < 2 ? "#e6faff" : "#8fd0f0");
+    for (let step = 0; step <= 36; step++) {
+      const along = step / 36;
+      const far = 10 + along * 5.3;
+      const z = 27 - 20 * along ** 1.6;
+      const isFoam = (along * 4 - phase + i * 0.37 + 4) % 1 < 0.4;
+      blob(
+        model,
+        [Math.cos(angle) * far, Math.sin(angle) * far, z],
+        [1, 1, 1],
+        isFoam ? "#e6faff" : "#8fd0f0",
+      );
     }
+    blob(
+      model,
+      [Math.cos(angle) * 15.4, Math.sin(angle) * 15.4, 7],
+      [2 + phase * 1.2, 2 + phase * 1.2, 0.8],
+      "#e6faff",
+    );
   }
   return model;
 }
 
-/** A stone Diglett on a plinth. */
-function statue(): VoxelModel {
+/** The plinth of every statue: what stands on it starts at z = 12, or at 6 on a low one. */
+function plinth(isLow = false): VoxelModel {
   const model = new VoxelModel();
-  model.box([-11, -11, 0], [10, 10, 3], STONE[0]);
-  model.box([-10, -10, 4], [9, 9, 9], STONE[1]);
-  model.box([-11, -11, 10], [10, 10, 11], STONE[2]);
-  model.box([-6, -11, 5], [5, -11, 8], "#e8b54a");
+  const top = isLow ? 4 : 10;
+  model.box([-11, -11, 0], [10, 10, isLow ? 1 : 3], STONE[0]);
+  model.box([-10, -10, isLow ? 2 : 4], [9, 9, top - 1], STONE[1]);
+  model.box([-11, -11, top], [10, 10, top + 1], STONE[2]);
+  model.box([-6, -11, isLow ? 1 : 5], [5, -11, isLow ? 3 : 8], "#e8b54a");
+  return model;
+}
+
+function carved(model: VoxelModel, ramp: Ramp = STONE): void {
+  shade(model, SKIN, ramp, { light: 0.5, shade: -0.1, rough: 0 });
+}
+
+const CARVED_DARK: VoxelColor = "#4a5160";
+const BRONZE: Ramp = ["#7a5a2c", "#b88a3c", "#ecc873"];
+
+function diglettStatue(): VoxelModel {
+  const model = plinth();
   blob(model, [0, 0, 20], [7.5, 7.5, 13], SKIN, 2.6);
   blob(model, [0, -7.5, 21], [2.8, 2.4, 1.9], "#8f97a6");
   for (let x = -11; x < 11; x++) {
@@ -168,32 +260,305 @@ function statue(): VoxelModel {
       }
     }
   }
-  shade(model, SKIN, STONE, { light: 0.5, shade: -0.1, rough: 0.15 });
+  carved(model);
   for (const x of [-4, 2]) {
-    model.box([x, -8, 24], [x + 1, -5, 27], "#4a5160");
+    model.box([x, -8, 24], [x + 1, -5, 27], CARVED_DARK);
   }
   return model;
 }
 
-/** The ball left on the ground, one never walks past. */
-function lostBall(): VoxelModel {
-  const model = new VoxelModel();
-  for (let x = -6; x < 6; x++) {
-    for (let y = -6; y < 6; y++) {
-      for (let z = 0; z < 12; z++) {
-        const [u, v, w] = [x + 0.5, y + 0.5, z - 5.5];
-        if (Math.hypot(u, v, w) > 6) {
-          continue;
-        }
-        const belt = Math.abs(w) < 1;
-        const front = Math.hypot(u, w);
-        const button = v < 0 && front < 2.6 ? (front < 1.5 ? "#ffffff" : "#3b4252") : null;
-        const half =
-          w > 0 ? (w > 3.5 && u < 1 ? "#ff8a6b" : "#e2403a") : w < -4 ? "#c7ccd0" : "#f7f3ea";
-        model.set(x, y, z, button ?? (belt ? "#3b4252" : half));
+type Part = readonly [centre: Vector, half: Vector];
+
+/** Rounded masses given for the right side (x > 0) and mirrored, on a low plinth. */
+function sculpt(middle: readonly Part[], pairs: readonly Part[]): VoxelModel {
+  const model = plinth(true);
+  for (const [centre, half] of middle) {
+    blob(model, centre, half, SKIN);
+  }
+  for (const [[x, y, z], half] of pairs) {
+    blob(model, [x, y, z], half, SKIN);
+    blob(model, [-x, y, z], half, SKIN);
+  }
+  return model;
+}
+
+/** A flat shape standing up, drawn row by row from the top; `x` is the middle of its left edge. */
+function plate(
+  model: VoxelModel,
+  rows: readonly string[],
+  [x, y, top]: Vector,
+  isMirrored: boolean,
+  color: VoxelColor = SKIN,
+): void {
+  for (const [row, line] of rows.entries()) {
+    for (const [column, cell] of [...line].entries()) {
+      if (cell === "#") {
+        const at = isMirrored ? -x - column - 1 : x + column;
+        model.box([at, y, top - row], [at, y + 2, top - row], color);
       }
     }
   }
+}
+
+/** Two eyes set in the front of a head. */
+function eyes(model: VoxelModel, x: number, y: number, z: number, size = 2): void {
+  model.box([x, y, z], [x + size - 1, y + 4, z + size], CARVED_DARK);
+  model.box([-x - size, y, z], [-x - 1, y + 4, z + size], CARVED_DARK);
+}
+
+function pikachuStatue(): VoxelModel {
+  const model = sculpt(
+    [
+      [
+        [0, 1, 15],
+        [8, 7, 9],
+      ],
+      [
+        [0, 0, 29],
+        [9.5, 8, 8],
+      ],
+    ],
+    [
+      [
+        [5, -5, 8.5],
+        [3.4, 5, 2.4],
+      ],
+      [
+        [6.5, -5, 18],
+        [2.4, 3.4, 2.4],
+      ],
+    ],
+  );
+  const ear = ["...##", "..###", "..###", ".####", ".####", "####.", "####.", "####.", "####."];
+  const tail = [
+    "..#####",
+    "..#####",
+    "..#####",
+    ".#####.",
+    ".#####.",
+    "####...",
+    ".####..",
+    "...###.",
+    "..###..",
+    ".###...",
+    "###....",
+  ];
+  for (const isMirrored of [false, true]) {
+    plate(model, ear, [4, 0, 43], isMirrored);
+  }
+  plate(model, tail, [4, 8, 30], false);
+  carved(model, BRONZE);
+  for (const isMirrored of [false, true]) {
+    plate(model, ["...##", "..###", "..###"], [4, 0, 43], isMirrored, CARVED_DARK);
+  }
+  eyes(model, 3, -8, 29);
+  for (const x of [-7, 7]) {
+    blob(model, [x, -5.4, 26], [2.2, 2, 2.2], "#c4623a");
+  }
+  model.box([-1, -9, 27], [0, -7, 27], CARVED_DARK);
+  return model;
+}
+
+/** The horned guard one meets on both sides of an old gym's door. */
+function rhydonStatue(): VoxelModel {
+  const model = sculpt(
+    [
+      [
+        [0, 1, 20],
+        [9.5, 8, 11],
+      ],
+      [
+        [0, -2, 35],
+        [7, 6.5, 6],
+      ],
+      [
+        [0, -7, 33],
+        [5, 4.5, 4],
+      ],
+      [
+        [0, 9, 10],
+        [3.4, 5, 3.4],
+      ],
+    ],
+    [
+      [
+        [6, 0, 10],
+        [4.4, 5, 5],
+      ],
+      [
+        [6, -5, 7],
+        [3.6, 3, 1.8],
+      ],
+      [
+        [10, -3, 23],
+        [3, 4, 5],
+      ],
+    ],
+  );
+  limb(model, [0, -10, 35], [0, -11.5, 45], 2.2, 0.8, SKIN);
+  for (const side of [-1, 1]) {
+    limb(model, [side * 5, 0, 38], [side * 9, 1, 43], 2, 0.9, SKIN);
+    limb(model, [side * 10, -5, 20], [side * 8, -9, 22], 1.8, 1.4, SKIN);
+  }
+  carved(model);
+  // The scales of its belly.
+  model.paint((x, y, z) => {
+    const isBelly = y < -3 && z < 29 && Math.hypot((x + 0.5) / 6, (z - 19) / 8.5) < 1;
+    return isBelly ? (z % 4 === 0 ? STONE[0] : STONE[2]) : null;
+  });
+  eyes(model, 4, -8, 36);
+  model.box([-4, -12, 32], [3, -9, 32], CARVED_DARK);
+  return model;
+}
+
+function snorlaxStatue(): VoxelModel {
+  const model = sculpt(
+    [
+      [
+        [0, 1, 19],
+        [11.5, 10, 13],
+      ],
+      [
+        [0, -1, 34],
+        [9, 7.5, 7],
+      ],
+    ],
+    [
+      [
+        [7, -9, 9.5],
+        [4, 3, 4],
+      ],
+      [
+        [10.5, -4, 21],
+        [2.6, 5, 5],
+      ],
+    ],
+  );
+  for (const isMirrored of [false, true]) {
+    plate(model, ["..#.", ".##.", ".###", "####", "####"], [4, -1, 43], isMirrored);
+  }
+  carved(model, ["#4c5a70", "#6d7d92", "#93a3b3"]);
+  model.paint((x, y, z) => {
+    const across = Math.abs(x + 0.5);
+    const isBelly = y < -3 && z < 28 && Math.hypot(across / 8.6, (z - 18) / 10) < 1;
+    const isFace = y < -3 && z > 28 && Math.hypot(across / 7, (z - 33) / 4.6) < 1;
+    return isBelly || isFace ? STONE[2] : null;
+  });
+  model.paint((x, y, z) => {
+    const across = Math.abs(x + 0.5);
+    const isEye = z === 34 && across > 2 && across < 6;
+    const isMouth = z === 31 && across < 4;
+    return y < -4 && (isEye || isMouth) ? CARVED_DARK : null;
+  });
+  for (const x of [-7, 7]) {
+    blob(model, [x, -11.6, 9.5], [2, 1.2, 2], CARVED_DARK);
+  }
+  return model;
+}
+
+/** All bronze, leaping out of the water: the pride of a town with nothing else to show. */
+function magikarpStatue(): VoxelModel {
+  const model = plinth(true);
+  for (const [x, height, wide] of [
+    [-7, 11, 4],
+    [0, 14, 5],
+    [7, 10, 4],
+  ] as const) {
+    blob(model, [x, 1, 6], [wide, 5, height - 5], "#8fb4cf");
+  }
+  blob(model, [0, 1, 26], [11.5, 5.5, 9.5], SKIN);
+  // The crown on its back, the tail and the belly fin.
+  plate(
+    model,
+    ["...#..#..#", "..##.##.##", "..########", ".#########", "##########"],
+    [-5, 0, 40],
+    false,
+  );
+  plate(
+    model,
+    ["##....", "###...", "####..", ".#####", ".#####", ".#####", "####..", "###...", "##...."],
+    [-16, 0, 31],
+    false,
+  );
+  for (const y of [-6, 6]) {
+    limb(model, [1, y, 24], [-5, y * 1.6, 19], 2.4, 1.4, SKIN);
+    limb(model, [10, y * 0.7, 23], [12, y * 1.5, 15], 0.9, 0.7, SKIN);
+  }
+  carved(model, BRONZE);
+  model.paint((x, y, z) => {
+    const isScale = x < 4 && x > -11 && z > 18 && z < 35 && y !== 0;
+    return isScale && (x + (z >> 2) * 2 + 60) % 4 === 0 && z % 4 !== 3 ? BRONZE[0] : null;
+  });
+  for (const side of [-1, 1]) {
+    blob(model, [6.5, 1 + side * 4.6, 28], [2.8, 1.6, 2.8], "#f7f3ea");
+    blob(model, [7, 1 + side * 6, 28], [1.2, 0.8, 1.2], CARVED_DARK);
+  }
+  blob(model, [11, 1, 24], [1.8, 2.8, 1.8], "#c4623a");
+  return model;
+}
+
+/** Wings raised, taller than any trainer: the guardian of a harbour or a tower. */
+function lugiaStatue(): VoxelModel {
+  const model = sculpt(
+    [
+      [
+        [0, 1, 18],
+        [7.5, 7, 12],
+      ],
+      [
+        [0, -0.5, 32],
+        [4, 4, 8],
+      ],
+      [
+        [0, -3, 41],
+        [4.4, 5.5, 4],
+      ],
+      [
+        [0, -8, 39.5],
+        [2.4, 3.4, 2],
+      ],
+      [
+        [0, 9, 9],
+        [2.6, 4.5, 2.6],
+      ],
+    ],
+    [
+      [
+        [4, -2, 8],
+        [3.2, 4.4, 2.6],
+      ],
+    ],
+  );
+  // Each wing is an open hand.
+  const wing = [
+    ".........##...",
+    "......##.###..",
+    "...##.##.###..",
+    "...##.######..",
+    "...#########.#",
+    "...##########.",
+    "..###########.",
+    "..###########.",
+    ".############.",
+    ".###########..",
+    "############..",
+    "###########...",
+    "##########....",
+    "########......",
+    "######........",
+  ];
+  const crest = ["..##", ".###", ".##.", "##..", "##.."];
+  for (const isMirrored of [false, true]) {
+    plate(model, wing, [4, 1, 41], isMirrored);
+    plate(model, crest, [1, -1, 47], isMirrored);
+  }
+  carved(model, ["#8d99ad", "#b8c2cd", "#e2e8ea"]);
+  model.paint((x, y, z) => {
+    const across = Math.abs(x + 0.5);
+    const isBelly = y < -2 && z < 29 && Math.hypot(across / 5, (z - 17) / 9.5) < 1;
+    const isMask = y < -4 && y > -9 && z > 40 && z < 44 && across > 1;
+    return isMask ? "#3f5f94" : isBelly ? "#86a6cc" : null;
+  });
   return model;
 }
 
@@ -253,17 +618,21 @@ export const FURNITURE: readonly Prop[] = [
   furniture({
     id: "fontaine",
     name: "Fontaine",
-    note: "Deux vasques pour une grande place. L'eau est figée pour l'instant.",
+    note: "Deux vasques pour une grande place, l'eau coule.",
     footprint: [2, 2],
     height: 1.5,
+    frames: FOUNTAIN_FRAMES,
+    redone: "L'eau tombe, le jet monte et descend, des ronds partent dans le bassin.",
     build: fountain,
   }),
   furniture({
     id: "portique",
     name: "Portique de sanctuaire",
-    note: "Johto et Sinnoh. Large de deux cases, on passe dessous.",
-    footprint: [2, 1],
-    height: 2.5,
+    note: "Johto et Sinnoh. Trois cases de large : un poteau dans chaque case du bord, celle du milieu est libre.",
+    footprint: [3, 1],
+    height: 3,
+    stand: "under",
+    redone: "Plus large, pour laisser une vraie case de passage. Oui, un Pokémon passe dessous.",
     build: torii,
   }),
   furniture({
@@ -279,7 +648,9 @@ export const FURNITURE: readonly Prop[] = [
     name: "Panneau",
     note: "Celui qu'on lit à l'entrée de chaque route.",
     footprint: [1, 1],
-    height: 1,
+    height: 1.5,
+    redone:
+      "Trois planches veinées, clouées sur deux rondins, une flèche gravée et un petit toit moussu.",
     build: signpost,
   }),
   furniture({
@@ -296,15 +667,52 @@ export const FURNITURE: readonly Prop[] = [
     note: "Pierre, plaque dorée, air parfaitement sérieux.",
     footprint: [1, 1],
     height: 1.5,
-    build: statue,
+    build: diglettStatue,
   }),
   furniture({
-    id: "ball",
-    name: "Ball oubliée",
-    note: "Posée au sol, à l'échelle d'un objet qu'on ramasse.",
+    id: "statue-rhinoferos",
+    name: "Statue de Rhinoféros",
+    note: "Celle qui garde l'entrée des Arènes depuis Kanto. À mettre par deux.",
     footprint: [1, 1],
-    height: 0.5,
-    build: lostBall,
+    height: 2,
+    redone: "Nouvelle statue, tu en voulais d'autres.",
+    build: rhydonStatue,
+  }),
+  furniture({
+    id: "statue-pikachu",
+    name: "Statue de Pikachu",
+    note: "En bronze, pour la place d'une grande ville.",
+    footprint: [1, 1],
+    height: 2,
+    redone: "Nouvelle statue, tu en voulais d'autres.",
+    build: pikachuStatue,
+  }),
+  furniture({
+    id: "statue-ronflex",
+    name: "Statue de Ronflex",
+    note: "Endormi debout sur son socle. Il bloque le passage, bien sûr.",
+    footprint: [1, 1],
+    height: 2,
+    redone: "Nouvelle statue, tu en voulais d'autres.",
+    build: snorlaxStatue,
+  }),
+  furniture({
+    id: "statue-magicarpe",
+    name: "Statue de Magicarpe",
+    note: "En bronze, il jaillit de l'eau : la fierté d'un village de pêcheurs.",
+    footprint: [1, 1],
+    height: 2,
+    redone: "Nouvelle statue, tu en voulais d'autres.",
+    build: magikarpStatue,
+  }),
+  furniture({
+    id: "statue-lugia",
+    name: "Statue de Lugia",
+    note: "Ailes levées, pour un port ou une tour de Johto.",
+    footprint: [1, 1],
+    height: 2,
+    redone: "Nouvelle statue, tu en voulais d'autres.",
+    build: lugiaStatue,
   }),
   furniture({
     id: "faux-arbre",

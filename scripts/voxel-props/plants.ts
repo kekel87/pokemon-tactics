@@ -73,15 +73,15 @@ function bush(seed: number, berries: VoxelColor | null): VoxelModel {
   return model;
 }
 
-/** Stems among low grass, each with a flat five-petal head turned to the sky. */
+/** Five-petal heads turned to the sky, low enough to be walked on. */
 function flowers(petals: readonly VoxelColor[], seed: number): VoxelModel {
-  const model = tuft(FRESH, 9, 7, 8, seed);
+  const model = tuft(FRESH, 11, 4, 10, seed);
   const random = randomOf(seed + 5);
   for (let i = 0; i < 6; i++) {
     const angle = i * 2.39996 + 0.4;
     const away = 2 + i * 1.35;
     const [x, y] = [Math.round(Math.cos(angle) * away), Math.round(Math.sin(angle) * away)];
-    const height = 9 + Math.round(random() * 5);
+    const height = 2 + Math.round(random() * 2);
     limb(model, [x + 0.5, y + 0.5, 0], [x + 0.5, y + 0.5, height], 0.6, 0.6, "#3f9a45");
     const color = petals[i % petals.length] ?? "#ffffff";
     for (let u = -2; u <= 2; u++) {
@@ -96,13 +96,14 @@ function flowers(petals: readonly VoxelColor[], seed: number): VoxelModel {
   return model;
 }
 
-/** Three tall suns, faces to the front. */
+/** Four tall suns around the cell, faces to the front. */
 function sunflowers(): VoxelModel {
   const model = new VoxelModel();
   for (const [x, y, height] of [
-    [-6, 2, 27],
-    [5, 5, 33],
-    [3, -6, 21],
+    [-8, -2, 28],
+    [6, 9, 36],
+    [9, -7, 24],
+    [-6, 10, 32],
   ] as const) {
     limb(model, [x, y, 0], [x, y, height], 1, 1, "#4c9a40");
     for (const side of [-1, 1]) {
@@ -135,14 +136,15 @@ function sunflowers(): VoxelModel {
   return model;
 }
 
-/** Brown velvet heads over long blades: the edge of a pond. */
+/** Brown velvet heads around low blades: the edge of a pond. */
 function reeds(): VoxelModel {
-  const model = tuft(["#3f7a45", "#6aa04b", "#b5c95c"], 13, 25, 8, 71);
+  const model = tuft(["#3f7a45", "#6aa04b", "#b5c95c"], 16, 14, 10, 71);
   for (const [x, y, height] of [
-    [-5, -2, 28],
-    [3, 4, 32],
-    [6, -5, 25],
-    [-1, 7, 23],
+    [-9, -3, 30],
+    [8, 7, 34],
+    [9, -8, 27],
+    [-6, 10, 32],
+    [-10, 5, 26],
   ] as const) {
     limb(model, [x, y, 0], [x + 0.5, y, height + 3], 0.7, 0.6, "#8a9a45");
     blob(model, [x + 0.5, y, height - 2], [1.45, 1.45, 4.5], "#7a4a2e");
@@ -233,6 +235,8 @@ export const PLANTS: readonly Prop[] = [
     note: "Des brins larges à pointe claire, pour remplacer ton herbe haute.",
     height: 0.5,
     wind: 0.08,
+    stand: "inside",
+    redone: "Les brins s'écartent sur la case occupée, et plus d'ombre du Pokémon à travers.",
     build: () => tuft(FRESH, 17, 17, 9.5, 91),
   }),
   plant({
@@ -241,30 +245,35 @@ export const PLANTS: readonly Prop[] = [
     note: "Plus hautes et plus fines, dorées : savane ou fin d'été.",
     height: 1,
     wind: 0.11,
+    stand: "inside",
+    redone: "Même chose : les brins s'écartent, l'ombre a disparu.",
     build: () => tuft(["#a07a35", "#d0a748", "#f4dc84"], 17, 25, 8, 95),
   }),
   plant({
     id: "fleurs",
     name: "Fleurs des prés",
     note: "Rouges, jaunes et blanches, au ras de l'herbe.",
-    height: 0.5,
+    height: 0,
     wind: 0.05,
+    stand: "on",
     build: () => flowers(["#f2554d", "#ffffff", "#ff9d3f"], 101),
   }),
   plant({
     id: "gracidees",
     name: "Gracidées",
     note: "Le tapis rose de Floraville.",
-    height: 0.5,
+    height: 0,
     wind: 0.05,
+    stand: "on",
     build: () => flowers(["#f48fc0", "#ffc4dd"], 107),
   }),
   plant({
     id: "tournesols",
     name: "Tournesols",
-    note: "Trois grandes fleurs tournées vers le joueur.",
+    note: "De grandes fleurs tournées vers le joueur, on s'y cache comme dans l'herbe.",
     height: 1.5,
     wind: 0.07,
+    stand: "inside",
     build: sunflowers,
   }),
   plant({
@@ -273,6 +282,7 @@ export const PLANTS: readonly Prop[] = [
     note: "Le bord des mares et des marais.",
     height: 1.5,
     wind: 0.09,
+    stand: "inside",
     build: reeds,
   }),
   plant({
@@ -281,6 +291,7 @@ export const PLANTS: readonly Prop[] = [
     note: "Des palmes en arc, pour la jungle et le sous-bois.",
     height: 0.5,
     wind: 0.05,
+    stand: "inside",
     build: fern,
   }),
   plant({
@@ -295,6 +306,7 @@ export const PLANTS: readonly Prop[] = [
     name: "Champignons luisants",
     note: "Bleu-vert, comme dans les grottes et les bois enchantés.",
     height: 0.5,
+    redone: "Pikachu te montre maintenant qu'on n'y entre pas.",
     build: () => mushrooms(["#2f7f92", "#46c1b8", "#aef5dc"]),
   }),
 ];

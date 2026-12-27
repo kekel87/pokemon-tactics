@@ -131,6 +131,40 @@ function wideTree(leaves: Ramp, seed: number): VoxelModel {
   return finish(model, leaves, BARK, seed);
 }
 
+/** A tall flame of leaves on a bare trunk, and what already fell around it. */
+function maple(): VoxelModel {
+  const model = new VoxelModel();
+  trunk(model, 24, 3.4, WOOD, { seed: 12, roots: 4 });
+  for (const [side, lift] of [
+    [-1, 27],
+    [1, 30],
+  ] as const) {
+    limb(model, [0, 0, 15], [side * 8, side * 3, lift], 2, 1.4, WOOD);
+  }
+  for (const [i, [height, wide, tall]] of (
+    [
+      [29, 14, 8],
+      [40, 16, 10],
+      [52, 12, 9],
+      [62, 7, 8],
+    ] as const
+  ).entries()) {
+    foliage(model, [i % 2, -(i % 2), height], [wide, wide, tall], LEAF, {
+      seed: 12 + i,
+      tufts: 15,
+      tuft: wide * 0.36,
+    });
+  }
+  finish(model, AUTUMN, BARK, 12);
+  for (let i = 0; i < 16; i++) {
+    const angle = i * 2.39996;
+    const away = 5 + ((i * 5) % 7);
+    const [x, y] = [Math.round(Math.cos(angle) * away), Math.round(Math.sin(angle) * away)];
+    model.box([x, y, 0], [x + 1, y + (i % 2), 0], AUTUMN[(i % 3) as 0 | 1 | 2]);
+  }
+  return model;
+}
+
 /** A bent trunk ringed like a rope, and a star of hanging leaves. */
 function palm(): VoxelModel {
   const model = new VoxelModel();
@@ -330,11 +364,12 @@ export const TREES: readonly Prop[] = [
     id: "erable",
     name: "Érable d'automne",
     family: "Arbres",
-    note: "Les bois roux de Johto et de Kalos.",
+    note: "Les bois roux de Johto et de Kalos, ses feuilles tombées au pied.",
     footprint: [1, 1],
-    height: 2.5,
+    height: 3,
+    redone: "Haut et pointu comme une flamme, là où le chêne est large et plat.",
     wind: 0.035,
-    build: () => wideTree(AUTUMN, 12),
+    build: maple,
   },
   {
     id: "sapin",
