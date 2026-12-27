@@ -207,6 +207,7 @@ const own = (
 const HEART = own("coeur", "Cœur de cristal", [2, 2], 2.5, heart);
 const RIDGE = own("massif", "Massif", [5, 3], 1.5, () => massif(5, 3, 60));
 const PILLAR = own("pilier", "Pilier", [2, 2], 1.5, () => massif(2, 2, 90));
+const LEDGE = own("banc", "Banc rocheux", [3, 2], 1.5, () => massif(3, 2, 47));
 const ROCK = own("roche", "Roche sombre", [1, 1], 1.5, () => massif(1, 1, 33));
 const wall = (id: string, seed: number, dress: (model: VoxelModel) => void) => ({
   prop: own(`paroi-${id}`, "Paroi", [1, 1], 5, () => caveWall(seed, dress)),
@@ -214,6 +215,40 @@ const wall = (id: string, seed: number, dress: (model: VoxelModel) => void) => (
   offset: 0,
 });
 
+/** What stands in the upper half: letter, lower left cell, size. The lower half is the same, turned. */
+const STANDING = [
+  ["A", 11, 4, 5, 3],
+  ["B", 7, 3, 2, 2],
+  ["B", 13, 7, 2, 2],
+  ["C", 1, 7, 3, 2],
+  ["b", 10, 3, 1, 1],
+  ["b", 17, 3, 1, 1],
+  ["b", 13, 1, 1, 1],
+  ["b", 4, 0, 1, 1],
+  ["b", 5, 8, 1, 1],
+  ["x", 0, 0, 1, 1],
+  ["x", 17, 0, 1, 1],
+  ["x", 2, 2, 1, 1],
+  ["s", 17, 6, 1, 1],
+  ["s", 0, 5, 1, 1],
+  ["m", 9, 5, 1, 1],
+  ["m", 12, 8, 1, 1],
+  ["c", 1, 3, 1, 1],
+  ["t", 16, 8, 1, 1],
+] as const;
+const OBJECTS = new Map<string, string>([
+  // On its islet, in the middle of the pool.
+  ["8,9", "H"],
+  ...STANDING.flatMap(([letter, x, y, width, height]): [string, string][] => [
+    [`${x},${y}`, letter],
+    [`${SIDE - x - width},${SIDE - 2 - y + height}`, letter],
+  ]),
+]);
+const objectAt = (x: number, y: number): string => OBJECTS.get(`${x},${y}`) ?? ".";
+const drawn = (pick: (x: number, y: number) => string): string[] =>
+  Array.from({ length: SIDE }, (_, y) =>
+    Array.from({ length: SIDE }, (__, x) => pick(x, y)).join(""),
+  );
 const facing = (cells: Cells): Cells[] => [cells, across(cells, SIDE, SIDE)];
 
 export const sheet: MapSheet = {
@@ -221,10 +256,10 @@ export const sheet: MapSheet = {
   name: "Grotte Exiguë",
   place: "Stade de Combat",
   intent:
-    "Des couloirs creusés autour d'un cristal géant. En bas, on avance à couvert et on se surprend aux angles ; sur les corniches, on voit tout le monde, et tout le monde vous voit.",
+    "Des boyaux d'une ou deux cases, taillés entre des massifs, autour d'un cristal géant posé sur l'eau. En bas, on se croise mal et on se surprend aux angles ; sur les deux corniches, on voit tout le monde, et tout le monde vous voit.",
   replaces: "cramped-cave",
   cast: [
-    ["golbat", 9, 4, 1, "south"],
+    ["golbat", 9, 3, 1, "south"],
     ["onix", 4, 3, 1, "south"],
     ["sableye", 8, 1, 1, "south"],
     ["pikachu", 9, 16, 0, "north"],
@@ -236,53 +271,34 @@ export const sheet: MapSheet = {
       "222222222222222222",
       "222222222222222222",
       "224444222222222222",
-      "224444222222222222",
       "224444322222222222",
-      "223444322222222222",
+      "224444222222222222",
+      "222232222222222222",
       "222222222222222222",
       "222222222222222222",
       "222222222222222222",
     ]),
     grounds: halfTurn([
-      "vvvvvvvvvvvvvvvvvv",
-      "vvvvvvvvvvvvvvvvvv",
-      "vvrrrrvvvvvvvvvvvv",
-      "vvrrrrvvvvvvvvvvvv",
-      "vvrrrrrvvvvvvvvvvv",
-      "vvrrrrrvvvvvvvvvvv",
-      "vvvvvvvwwwwvvvvvvv",
-      "vvvvvvwWWWWwvvvvvv",
-      "vvvvvvwWvvWwvvvvvv",
+      "RRRRRRRRRRRRRRRRRR",
+      "RRRRRRRRRRRRRRRRRR",
+      "RRNNNNRRRRRRRRRRRR",
+      "RRNNNNRRRRRRRRRRRR",
+      "RRNNNNRRRRRRRRRRRR",
+      "RRRRRRRRRRRRRRRRRR",
+      "RRRRRRRwwwwRRRRRRR",
+      "RRRRRRwWWWWwRRRRRR",
+      "RRRRRRwWRRWwRRRRRR",
     ]),
-    // Written whole: what covers several cells starts from its lower left one.
-    objects: [
-      "x....s....b......x",
-      "..s..............s",
-      "..........m.......",
-      "c..x.............t",
-      "...........R......",
-      "........b.........",
-      "b....m............",
-      ".............m...b",
-      "....b.........P...",
-      "........H....b....",
-      "b.P.m.............",
-      "............m....b",
-      ".........b........",
-      "..................",
-      "t.............x..c",
-      "..R....m..........",
-      "s..............s..",
-      "x......b....s....x",
-    ],
+    objects: drawn(objectAt),
     legend: {
       H: { prop: HEART },
+      A: { prop: RIDGE },
+      B: { prop: PILLAR },
+      C: { prop: LEDGE },
+      b: { prop: ROCK },
       x: { prop: kit("cristaux") },
       s: { prop: kit("stalagmites") },
       m: { prop: kit("champignons-lueur") },
-      R: { prop: RIDGE },
-      P: { prop: PILLAR },
-      b: { prop: ROCK },
       t: { prop: kit("rochers-tas") },
       c: { prop: kit("wagonnet") },
     },
@@ -309,21 +325,21 @@ export const sheet: MapSheet = {
       }),
     },
     spawns: {
-      2: facing(rectangle(6, 1, 6, 1)),
-      3: [rectangle(4, 16, 4, 1), rectangle(14, 5, 4, 1), rectangle(1, 0, 4, 1)],
-      4: [...facing(rectangle(13, 17, 3, 1)), ...facing(rectangle(0, 12, 3, 1))],
+      2: facing(rectangle(6, 0, 6, 1)),
+      3: [rectangle(14, 16, 4, 1), rectangle(0, 8, 4, 1), rectangle(10, 0, 4, 1)],
+      4: [...facing(rectangle(6, 17, 3, 1)), ...facing(rectangle(15, 9, 3, 1))],
       6: [
-        ...facing(rectangle(16, 12, 2, 1)),
-        ...facing(rectangle(7, 1, 2, 1)),
-        ...facing(rectangle(13, 5, 2, 1)),
+        ...facing(rectangle(7, 17, 2, 1)),
+        ...facing(rectangle(0, 12, 2, 1)),
+        ...facing(rectangle(16, 13, 2, 1)),
       ],
       12: [
-        [11, 0],
-        [5, 12],
-        [13, 17],
-        [16, 6],
-        [4, 7],
-        [17, 12],
+        [12, 6],
+        [5, 16],
+        [11, 17],
+        [17, 10],
+        [16, 13],
+        [8, 4],
       ].flatMap(([x = 0, y = 0]) => facing([{ x, y }])),
     },
   }),
