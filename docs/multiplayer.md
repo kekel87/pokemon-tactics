@@ -301,7 +301,8 @@ pose lui-même ce qui reste et envoie ce message. Trois règles :
 
 - **Une place ne pose qu'une fois.** Un deuxième message pour la même place vient d'un revenant qui
   rediffuse après reconnexion ; le rejouer doublerait ses Pokemon. Le premier reçu fait foi
-  (`placedSeats` dans `room.ts`).
+  (`placedSeats` dans `room.ts`). Le salon rediffuse lui-même (`ownPlacement`) à toute place qui se
+  rebranche : un placement parti pendant une coupure laisserait sinon les autres attendre sans fin.
 - **Avec tampon**, comme les actions et contrairement aux empreintes : un placement n'est jamais
   périmé, et l'écran qui s'abonne tard doit le recevoir. C'est même le cas courant — les écrans ne se
   montent pas au même instant.
