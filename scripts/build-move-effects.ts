@@ -10,8 +10,8 @@
  *
  * The Mega Evolution's own strips are drawn by `mega-evolution-art.ts` and packed with the others; the
  * Mega sign it draws also goes to the icons shown beside the HP bars (`assets/ui/statuses/`).
- * The strips of `move-effect-art.ts` and `move-effect-art-familiars.ts`, drawn by us, are packed with
- * the others.
+ * The strips of `move-effect-art.ts`, `move-effect-art-familiars.ts` and `move-effect-art-standbys.ts`,
+ * drawn by us, are packed with the others.
  *
  * A RawAsset particle strip is `<Name>.<Mode>.png`: square frames side by side, one row per
  * direction (`None` / `Dir1` = one row, `DirN` = N rows) — the frame size is the row height.
@@ -27,6 +27,7 @@ import { contentHash } from "./content-hash.js";
 import { drawMegaSignIcon, MEGA_EVOLUTION_STRIPS } from "./mega-evolution-art.js";
 import { DRAWN_MOVE_STRIPS, type DrawnStrip } from "./move-effect-art.js";
 import { DRAWN_FAMILIAR_STRIPS } from "./move-effect-art-familiars.js";
+import { DRAWN_STANDBY_STRIPS } from "./move-effect-art-standbys.js";
 
 const ROOT_DIR = resolve(import.meta.dirname, "..");
 const CACHE_DIR = join(ROOT_DIR, "assets-src/effects/pmdo");
@@ -341,6 +342,7 @@ async function main(): Promise<void> {
   for (const [key, draw] of Object.entries({
     ...DRAWN_MOVE_STRIPS,
     ...DRAWN_FAMILIAR_STRIPS,
+    ...DRAWN_STANDBY_STRIPS,
     ...MEGA_EVOLUTION_STRIPS,
   })) {
     const strip = draw();

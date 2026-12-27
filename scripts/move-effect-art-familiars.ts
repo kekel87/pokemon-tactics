@@ -18,10 +18,14 @@ import {
   WHITE,
 } from "./move-effect-art.js";
 
-type Point = readonly [number, number];
+export type Point = readonly [number, number];
 
 /** The nearest point of a broken line: how far it is, and how far along the line's length (0..1). */
-function nearestOn(path: readonly Point[], x: number, y: number): { distance: number; at: number } {
+export function nearestOn(
+  path: readonly Point[],
+  x: number,
+  y: number,
+): { distance: number; at: number } {
   let best = { distance: Number.POSITIVE_INFINITY, at: 0 };
   let travelled = 0;
   path.slice(1).forEach(([toX, toY], index) => {
@@ -39,12 +43,12 @@ function nearestOn(path: readonly Point[], x: number, y: number): { distance: nu
 }
 
 /** Points along a curve given by its position at 0..1. */
-function curve(steps: number, at: (progress: number) => Point): readonly Point[] {
+export function curve(steps: number, at: (progress: number) => Point): readonly Point[] {
   return Array.from({ length: steps + 1 }, (_, step) => at(step / steps));
 }
 
 /** How far outside a round-ended stroke a point is; negative inside. */
-function capsule(x: number, y: number, from: Point, to: Point, half: number): number {
+export function capsule(x: number, y: number, from: Point, to: Point, half: number): number {
   return nearestOn([from, to], x, y).distance - half;
 }
 

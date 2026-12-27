@@ -14,6 +14,8 @@ import * as mainstays from "./babylon-dedicated-effects-mainstays.js";
 import * as regularBlows from "./babylon-dedicated-effects-regular-blows.js";
 import * as regulars from "./babylon-dedicated-effects-regulars.js";
 import * as self from "./babylon-dedicated-effects-self.js";
+import * as standbyBlows from "./babylon-dedicated-effects-standby-blows.js";
+import * as standbys from "./babylon-dedicated-effects-standbys.js";
 import type { DedicatedScene } from "./babylon-effect-bricks.js";
 import {
   type EffectLayout,
@@ -529,6 +531,62 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     strike: familiars.sacredFireStrike,
   },
   "meteor-mash": { type: PokemonType.Steel, strike: familiarBlows.meteorMashStrike },
+  // Twelfth lot.
+  "feather-dance": { type: PokemonType.Flying, cast: standbys.featherDanceCast },
+  glare: { type: PokemonType.Normal, cast: standbys.glareCast },
+  "petal-blizzard": {
+    type: PokemonType.Grass,
+    cast: standbys.petalBlizzardCast,
+    strike: standbys.petalBlizzardStrike,
+  },
+  "lava-plume": { type: PokemonType.Fire, cast: standbys.lavaPlumeCast },
+  disable: { type: PokemonType.Normal, cast: standbys.disableCast },
+  imprison: { type: PokemonType.Psychic, cast: standbys.imprisonCast },
+  "rock-tomb": { type: PokemonType.Rock, cast: standbys.rockTombCast },
+  "rain-dance": { type: PokemonType.Water, cast: standbys.rainDanceCast },
+  "destiny-bond": { type: PokemonType.Ghost, cast: standbys.destinyBondCast },
+  "stored-power": {
+    type: PokemonType.Psychic,
+    cast: standbys.storedPowerCast,
+    strike: standbys.storedPowerStrike,
+  },
+  "psycho-boost": {
+    type: PokemonType.Psychic,
+    cast: standbys.psychoBoostCast,
+    strike: standbys.psychoBoostStrike,
+  },
+  "headlong-rush": {
+    type: PokemonType.Ground,
+    cast: standbyBlows.headlongRushCast,
+    strike: standbyBlows.headlongRushStrike,
+  },
+  "sacred-sword": { type: PokemonType.Fighting, strike: standbyBlows.sacredSwordStrike },
+  "stomping-tantrum": { type: PokemonType.Ground, strike: standbyBlows.stompingTantrumStrike },
+  "sunny-day": { type: PokemonType.Fire, cast: standbys.sunnyDayCast },
+  "bubble-beam": { type: PokemonType.Water, cast: standbys.bubbleBeamCast },
+  "aurora-beam": {
+    type: PokemonType.Ice,
+    cast: standbys.auroraBeamCast,
+    strike: standbys.auroraBeamStrike,
+  },
+  swift: { type: PokemonType.Normal, cast: standbys.swiftCast, strike: standbys.swiftStrike },
+  "water-spout": {
+    type: PokemonType.Water,
+    cast: standbys.waterSpoutCast,
+    strike: standbys.waterSpoutStrike,
+  },
+  "fire-fang": { type: PokemonType.Fire, strike: standbyBlows.fireFangStrike },
+  "rock-blast": {
+    type: PokemonType.Rock,
+    cast: standbys.rockBlastCast,
+    strike: standbys.rockBlastStrike,
+  },
+  "volt-tackle": {
+    type: PokemonType.Electric,
+    cast: standbyBlows.voltTackleCast,
+    strike: standbyBlows.voltTackleStrike,
+  },
+  "night-slash": { type: PokemonType.Dark, strike: standbyBlows.nightSlashStrike },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */
