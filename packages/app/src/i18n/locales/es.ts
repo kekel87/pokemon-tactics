@@ -499,7 +499,7 @@ const es: Translations = {
   "mapEditor.finding.decoration-uneven": "{name}: el suelo de debajo no es plano.",
   "mapEditor.finding.uneven-zones": "Los equipos no tienen el mismo número de casillas de salida.",
   "mapEditor.finding.height-jumps": "Hay escalones de más de 2 bloques.",
-  "mapEditor.finding.format": "Con {count} equipos: {text}",
+  "mapEditor.finding.format": "{count} equipos. {text}",
   "mapEditor.trial.back": "Volver al editor",
   "mapEditor.trial.confirmBack": "¿Detener la prueba y volver al editor?",
   "mapEditor.newMap.title": "Nuevo mapa",

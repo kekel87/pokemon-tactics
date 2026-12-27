@@ -119,7 +119,7 @@ export class IsometricCamera {
     this.zoomTarget = this.zoomLevels[this.zoomIndex] ?? this.zoomTarget;
   }
 
-  /** Pick the closest zoom notch that still shows a whole map, `relief` cubes high; else the furthest. */
+  /** Show a whole map, `relief` cubes high, as large as it fits; the wheel then steps from the notch below. */
   zoomToFit(width: number, height: number, relief: number): void {
     const diagonal = (width + height) * Math.SQRT1_2;
     const aspect = this.engine.getRenderWidth() / this.engine.getRenderHeight();
@@ -129,8 +129,10 @@ export class IsometricCamera {
       diagonal / aspect,
       diagonal * Math.sin(BABYLON_DIMETRIC_ELEVATION) + rise,
     );
-    const fitting = this.zoomLevels.filter((zoom) => BABYLON_VIEW_SIZE / zoom >= needed);
-    this.setZoomIndex(fitting.length - 1);
+    const exact = BABYLON_VIEW_SIZE / needed;
+    this.setZoomIndex(this.zoomLevels.filter((zoom) => zoom <= exact).length - 1);
+    const closest = this.zoomLevels.at(-1) ?? exact;
+    this.zoomTarget = Math.min(closest, exact);
   }
 
   /** Pan the centre in the view plane by a pointer drag delta (pixels). */
