@@ -196,8 +196,18 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     expect(cracks.some((item) => item.from.y === 0 && item.to.y === 1)).toBe(true);
   });
 
+  it("ne pose rien sur les Pokémon pris dans le 大 de Déflagration", () => {
+    const strike = layout("fire-blast", {
+      ...lineCast("fire-blast"),
+      form: MoveEffectForm.Impact,
+      affectedTiles: [],
+    });
+
+    expect(strike?.particles).toEqual([]);
+  });
+
   it("marque plus grand un coup super efficace", () => {
-    for (const moveId of ALL_STRIKES) {
+    for (const moveId of ALL_STRIKES.filter((id) => id !== "fire-blast")) {
       const largest = (effectiveness: number): number =>
         Math.max(
           ...(layout(moveId, {

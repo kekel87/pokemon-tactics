@@ -419,59 +419,54 @@ export function sludgeBombStrike({ context, origin, strength }: DedicatedScene):
   });
 }
 
-/** The five strokes of 大, in screen steps from its middle: the series' own fire glyph. */
-const FIRE_GLYPH_ARMS: readonly (readonly [number, number])[] = [
-  [0, 0.95],
-  [-0.95, 0.2],
-  [0.95, 0.2],
-  [-0.7, -0.75],
-  [0.7, -0.75],
-];
+/** Frames of the `fire-glyph` strip: the first ones open it, these burn, the last ones break it up. */
+const FIRE_GLYPH_BURNING_FRAMES = [4, 9] as const;
+/** From the ground of its tile to the glyph's middle: its feet reach the front edge of the area. */
+const FIRE_GLYPH_LIFT = 1.15;
+/** Brought this much closer to the camera, so a step in front of the area does not cut its feet. */
+const FIRE_GLYPH_PULL = 2;
 
-/** Déflagration: a fireball that opens into the 大 of flames, right over the target. */
+/** Déflagration: a fireball that bursts into a 大 of flames, standing over the whole area. */
 export function fireBlastCast(scene: DedicatedScene): EffectLayout {
   const { context, origin, launch, target } = scene;
   const hitMs = flightMs(tileDistance(origin, target)) * 1.3;
   const center = context.worldAt(target);
-  const armMs = 160;
-  const holdMs = 440;
+  const towardsCamera = Vector3.Cross(context.screenOffset(0, 1), context.screenOffset(1, 0));
+  const glyph = context
+    .groundAt(target)
+    .add(context.screenOffset(0, FIRE_GLYPH_LIFT))
+    .add(towardsCamera.scale(FIRE_GLYPH_PULL));
+  const [burning, lastBurning] = FIRE_GLYPH_BURNING_FRAMES;
+  const frameMs = 40;
+  const openMs = burning * frameMs;
+  const burnMs = 480;
+  const dyingFrames = MOVE_EFFECT_STRIPS["fire-glyph"].frames - lastBurning - 1;
   const particles = [
     swelling("projectile-fire", launch, center, 0, hitMs, [0.9, 1.7], {
       frameMs: 35,
       inFront: true,
     }),
-    // One tongue of flame per stroke, its foot in the middle: a clean glyph.
-    ...FIRE_GLYPH_ARMS.map(([right, up]) => {
-      const tip = center.add(context.screenOffset(right, up));
-      return streak("eruption-flame", context, center, tip, {
-        startMs: hitMs,
-        lifeMs: armMs + holdMs,
-        travelMs: armMs,
-        angle: context.screenAngle(center, tip) - Math.PI / 2,
-        loop: [3, 4],
-        frameMs: 60,
-        scale: 1,
-        scaleTo: 0.8,
-        inFront: true,
-      });
-    }),
-    swelling("sun", center, center, hitMs, armMs + holdMs, [0.45, 0.3], {
-      frameMs: 45,
+    picture("fire-glyph", glyph, hitMs, { lifeMs: openMs, frameMs, inFront: true }),
+    picture("fire-glyph", glyph, hitMs + openMs, {
+      lifeMs: burnMs,
+      frameMs,
+      loop: FIRE_GLYPH_BURNING_FRAMES,
       inFront: true,
     }),
+    ...Array.from({ length: dyingFrames }, (_, index) =>
+      picture("fire-glyph", glyph, hitMs + openMs + burnMs + index * frameMs, {
+        lifeMs: frameMs,
+        heldFrame: lastBurning + 1 + index,
+        inFront: true,
+      }),
+    ),
   ];
   return { particles, impactMs: hitMs };
 }
 
-/** On each Pokémon caught in it, a ring of heat on the ground: flames there would blur the glyph. */
-export function fireBlastStrike({ context, origin, strength }: DedicatedScene): Particle[] {
-  return [
-    picture("ring", context.groundAt(origin), 0, {
-      scale: 0.4 * strength,
-      laid: true,
-      tint: EFFECT_TINTS[PokemonType.Fire],
-    }),
-  ];
+/** Nothing on each Pokémon caught in it: the usual blow's star would blot the glyph. */
+export function fireBlastStrike(): Particle[] {
+  return [];
 }
 
 /** Giga-Sangsue: green light wrings the target; its life then flows back (`gigaDrainReturn`). */
@@ -983,11 +978,11 @@ export function energyBallCast({ context, origin, launch, target }: DedicatedSce
         scale: 0.8,
         inFront: true,
       }),
-      swelling("energy-ball", launch, launch, 0, chargeMs, [0.3, 1.3], {
+      swelling("energy-ball", launch, launch, 0, chargeMs, [0.3, 1.05], {
         frameMs: 40,
         inFront: true,
       }),
-      swelling("energy-ball", launch, end, chargeMs, flight, [1.3, 1.8], {
+      swelling("energy-ball", launch, end, chargeMs, flight, [1.05, 1.45], {
         frameMs: 40,
         inFront: true,
       }),
@@ -1008,8 +1003,8 @@ export function energyBallCast({ context, origin, launch, target }: DedicatedSce
 export function energyBallStrike({ context, origin, strength }: DedicatedScene): Particle[] {
   const point = context.worldAt(origin);
   return [
-    picture("energy-hit", point, 0, { scale: 2.6 * strength, frameMs: 60, inFront: true }),
-    picture("ring", point, 60, { scale: 1.3 * strength, tint: LEAF_TINT, inFront: true }),
+    picture("energy-hit", point, 0, { scale: 2.1 * strength, frameMs: 60, inFront: true }),
+    picture("ring", point, 60, { scale: 1.05 * strength, tint: LEAF_TINT, inFront: true }),
   ];
 }
 
