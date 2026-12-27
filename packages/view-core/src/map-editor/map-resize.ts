@@ -78,8 +78,8 @@ export function resizeMap(
       ? columnAt(
           map,
           // The edge that stays: a row taken away on one side must not come back on another.
-          clamp(x, Math.max(0, -west), map.width - 1 + Math.min(0, east)),
-          clamp(y, Math.max(0, -north), map.height - 1 + Math.min(0, south)),
+          clamp(x, Math.max(0, -west), Math.max(0, map.width - 1 + Math.min(0, east))),
+          clamp(y, Math.max(0, -north), Math.max(0, map.height - 1 + Math.min(0, south))),
         )
       : [fill];
   });
