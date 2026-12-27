@@ -365,23 +365,24 @@ const MAST = own("mat", "Mât aux fanions", 4, flagMast);
 const BARRELS = own("tonneaux", "Tonneaux", 1, barrels);
 const MOORING = own("bitte", "Bitte d'amarrage", 0.5, mooring);
 
-const SIDE = 20;
-const facing = (cells: Cells): Cells[] => [cells, across(cells, SIDE, SIDE)];
+const WIDTH = 24;
+const HEIGHT = 20;
+const facing = (cells: Cells): Cells[] => [cells, across(cells, WIDTH, HEIGHT)];
 
 const PIECES = [
-  { prop: SHIP, x: 9, y: -4, turns: 0 },
-  { prop: LIGHT, x: SIDE + 3, y: 2, turns: 1 },
-  { prop: LIGHT, x: -4, y: SIDE - 1, turns: 3 },
+  { prop: SHIP, x: 8, y: -4, turns: 0 },
+  { prop: LIGHT, x: WIDTH + 3, y: 2, turns: 1 },
+  { prop: LIGHT, x: -4, y: HEIGHT - 2, turns: 3 },
   { prop: TRAWLER, x: -3, y: 8, turns: 1 },
-  { prop: TRAWLER, x: SIDE + 2, y: 12, turns: 3 },
-  { prop: TRAWLER, x: 12, y: SIDE + 2, turns: 2 },
-  { prop: kit("barque"), x: 2, y: -2, turns: 0 },
-  { prop: kit("barque"), x: 5, y: SIDE + 3, turns: 2 },
+  { prop: TRAWLER, x: WIDTH + 2, y: 11, turns: 3 },
+  { prop: TRAWLER, x: 15, y: HEIGHT + 2, turns: 2 },
+  { prop: kit("barque"), x: 18, y: -2, turns: 0 },
+  { prop: kit("barque"), x: 6, y: HEIGHT + 1, turns: 2 },
   { prop: kit("bouee"), x: -2, y: 2 },
-  { prop: kit("bouee"), x: 17, y: -2 },
-  { prop: kit("bouee"), x: SIDE + 1, y: 17 },
-  { prop: kit("bouee"), x: 2, y: SIDE + 1 },
-  { prop: kit("bouee"), x: SIDE + 1, y: 7 },
+  { prop: kit("bouee"), x: 22, y: -3 },
+  { prop: kit("bouee"), x: WIDTH + 1, y: 17 },
+  { prop: kit("bouee"), x: 1, y: HEIGHT + 2 },
+  { prop: kit("bouee"), x: WIDTH + 1, y: 6 },
 ];
 
 function around(x: number, y: number, distance: number): Ground {
@@ -399,73 +400,75 @@ export const sheet: MapSheet = {
   name: "Archipel des Pontons",
   place: "Stade de Combat",
   intent:
-    "Cinq pontons au large, reliés par des passerelles étroites : l'eau profonde est partout et chaque chute met K.O. Le grand ponton du milieu commande tous les passages ; les flotteurs des coins permettent d'en faire le tour.",
+    "Des pontons de toutes tailles et de toutes hauteurs, reliés par des passerelles larges d'une case : l'eau profonde est partout et chaque chute met K.O. Le ponton rond du milieu domine quatre passages ; le tour par les bords est plus long, mais personne ne t'y attend.",
   replaces: "naval-arena",
   cast: [
-    ["machamp", 9, 5, 1, "south"],
-    ["poliwrath", 7, 1, 1, "south"],
-    ["gyarados", 14, 5, 1, "south"],
-    ["pikachu", 10, 17, 0, "north"],
-    ["blastoise", 8, 11, 0, "north"],
-    ["pidgeot", 5, 14, 0, "north"],
+    ["machamp", 8, 1, 1, "south"],
+    ["poliwrath", 19, 5, 1, "south"],
+    ["gyarados", 7, 5, 1, "south"],
+    ["pikachu", 15, 18, 0, "north"],
+    ["blastoise", 11, 11, 0, "north"],
+    ["pidgeot", 4, 14, 0, "north"],
   ],
-  draw: () => {
-    const grounds = halfTurn([
-      "    WWbbbbbbbbWW    ",
-      "  WWWWbbbbbbbbWWWW  ",
-      " WbbbWbbbbbbbbWbbbW ",
-      " WbbbbbbbbbbbbbbbbW ",
-      "WWbbbWWWWbbWWWWbbbWW",
-      "WWWbWWWWWbbWWWWWbWWW",
-      "bbbbWWWWbbbbWWWWbbbb",
-      "bbbbWWWbbbbbbWWWbbbb",
-      "bbbbWWbbbbbbbbWWbbbb",
-      "bbbbbbbbbbbbbbbbbbbb",
-    ]);
-    return {
-      margin: 7,
-      around,
-      grounds,
-      // The middle one stands half a step above the others.
-      heights: grounds.map((line, y) =>
-        [...line]
-          .map((ground, x) =>
-            ground === "b" ? (x > 5 && x < 14 && y > 5 && y < 14 ? "4" : "3") : "2",
-          )
-          .join(""),
-      ),
-      objects: halfTurn([
-        "    ..m......t..    ",
-        "  ................  ",
-        " .m....t.....m..m.. ",
-        " .................. ",
-        "..t..............t..",
-        "....................",
-        "m...................",
-        "t.........t.........",
-        "...m............m...",
-        ".........M..........",
-      ]),
-      legend: { M: { prop: MAST }, t: { prop: BARRELS }, m: { prop: MOORING } },
-      scenery: PIECES,
-      spawns: {
-        2: facing(rectangle(7, 1, 6, 1)),
-        3: [rectangle(14, 9, 2, 2), rectangle(5, 16, 4, 1), rectangle(4, 3, 4, 1)],
-        4: [...facing(rectangle(8, 0, 3, 1)), ...facing(rectangle(0, 8, 1, 3))],
-        6: [
-          ...facing(rectangle(2, 16, 1, 2)),
-          ...facing(rectangle(6, 9, 1, 2)),
-          ...facing(rectangle(3, 6, 1, 2)),
-        ],
-        12: [
-          rectangle(9, 19, 1, 1),
-          rectangle(10, 12, 1, 1),
-          rectangle(19, 10, 1, 1),
-          rectangle(6, 2, 1, 1),
-          rectangle(6, 9, 1, 1),
-          rectangle(3, 14, 1, 1),
-        ].flatMap(facing),
-      },
-    };
-  },
+  draw: () => ({
+    margin: 7,
+    around,
+    // B: a pontoon of old boards. D: a gangway, one cell wide.
+    grounds: halfTurn([
+      "WWWWWBBBBBBBBBWWWWWWWWWW",
+      "WWWDDBBBBBBBBBDDDDDDWWWW",
+      "WWWDWBBBBBBBBBWWWWWDWWWW",
+      "WWWDWWWWWWWDWWWWWWBBBBWW",
+      "WWWDWWWWWWWDDDBBWWBBBBWW",
+      "WBBBWWWWWWWDWWBBDDBBBBWW",
+      "WBBBWWWWWWWDWWWWWWBBBBWW",
+      "WBBBBBWWWWBBBBWWWWWWDWWW",
+      "WBBBBBDDDBBBBBBWWWWWDWWW",
+      "WWWDWWWWWBBBBBBWWWWWDWWW",
+    ]),
+    heights: halfTurn([
+      "222223333333332222222222",
+      "222333333333333333332222",
+      "222323333333332222242222",
+      "222322222223222222555522",
+      "222322222223333322555522",
+      "244422222224223334555522",
+      "244422222225222222555522",
+      "244444222266662222224222",
+      "244444445666666222224222",
+      "222422222666666222224222",
+    ]),
+    objects: halfTurn([
+      ".....m...t...m..........",
+      "........................",
+      ".......t................",
+      ".....................m..",
+      "...............m...t....",
+      ".m......................",
+      "...t..............t..m..",
+      "........................",
+      ".t..........t...........",
+      "..........M.............",
+    ]),
+    legend: { M: { prop: MAST }, t: { prop: BARRELS }, m: { prop: MOORING } },
+    scenery: PIECES,
+    spawns: {
+      2: facing(rectangle(6, 1, 6, 1)),
+      3: [rectangle(8, 1, 4, 1), rectangle(20, 11, 2, 2), rectangle(2, 14, 2, 2)],
+      4: [...facing(rectangle(2, 6, 1, 3)), ...facing(rectangle(15, 17, 1, 3))],
+      6: [
+        ...facing(rectangle(19, 5, 2, 1)),
+        ...facing(rectangle(18, 18, 2, 1)),
+        ...facing(rectangle(21, 13, 2, 1)),
+      ],
+      12: [
+        rectangle(4, 18, 1, 1),
+        rectangle(10, 18, 1, 1),
+        rectangle(15, 19, 1, 1),
+        rectangle(20, 9, 1, 1),
+        rectangle(2, 6, 1, 1),
+        rectangle(13, 8, 1, 1),
+      ].flatMap(facing),
+    },
+  }),
 };
