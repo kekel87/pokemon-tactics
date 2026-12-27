@@ -33,7 +33,11 @@ import {
   type RoomRendezvousClient,
   type StartMessage,
 } from "@pokemon-tactic/network";
-import { type PresentationContext, SETTLED_MOVE_EFFECT } from "@pokemon-tactic/render-ports";
+import {
+  type PresentationContext,
+  SETTLED_MEGA_EVOLUTION,
+  SETTLED_MOVE_EFFECT,
+} from "@pokemon-tactic/render-ports";
 import {
   AiTeamController,
   AiTeamMemory,
@@ -568,7 +572,7 @@ export class OnlineTable {
         hurtAnimationDurationMs: () => 0,
         playAttack: () => SETTLED_MOVE_EFFECT,
         playMoveEffect: () => SETTLED_MOVE_EFFECT,
-        playMegaEvolution: () => SETTLED_MOVE_EFFECT,
+        playMegaEvolution: () => SETTLED_MEGA_EVOLUTION,
       }),
       silent<BattleChrome>({
         showActionMenu: () => {
