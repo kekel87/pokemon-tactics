@@ -99,6 +99,50 @@ describe("an online battle of three camps and more", () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
+  it.each([2, 5])("stays the same for those left when a player resigns (seed %i)", async (seed) => {
+    const table = await openTable(seed, 4);
+    await vi.advanceTimersByTimeAsync(20_000);
+    playerAt(table, 2).resign();
+    const players = [...table.players.values()];
+    expect(players).toHaveLength(3);
+
+    await playToTheEnd(players);
+
+    expectSameBattle(players);
+    expect(players.map(forfeitsSeenBy)).toEqual(players.map(() => ["player-2"]));
+  });
+
+  it("goes on without a player who stopped playing, who watches the same battle", async () => {
+    const table = await openTable(1, 3);
+    playerAt(table, 2).isIdle = true;
+    const players = [...table.players.values()];
+
+    await playToTheEnd(players);
+
+    expectSameBattle(players);
+    expect(players.map(forfeitsSeenBy)).toEqual(players.map(() => ["player-2"]));
+    expect(warnings).not.toHaveBeenCalled();
+  });
+
+  it("tells a player back from a reload who left meanwhile", async () => {
+    const table = await openTable(3, 4);
+    await vi.advanceTimersByTimeAsync(20_000);
+    const away = playerAt(table, 3);
+    const saved = away.close();
+    await vi.advanceTimersByTimeAsync(1_000);
+    playerAt(table, 2).resign();
+    await vi.advanceTimersByTimeAsync(20_000);
+    void table.comeBack(away, saved);
+    await vi.advanceTimersByTimeAsync(STEP_MS);
+    const players = [...table.players.values()];
+    expect(players).toHaveLength(3);
+
+    await playToTheEnd(players);
+
+    expectSameBattle(players);
+    expect(players.map(forfeitsSeenBy)).toEqual(players.map(() => ["player-2"]));
+  });
+
   it.each([
     [1, 2],
     [2, 3],

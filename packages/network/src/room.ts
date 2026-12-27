@@ -23,6 +23,7 @@ import {
   type PlacementMessage,
   RANDOM_MAP_ID,
   RANDOM_MUSIC_ID,
+  type ResyncForfeit,
   type ResyncMessage,
   type ResyncRequestMessage,
   type StartMessage,
@@ -684,8 +685,15 @@ export class Room {
    *
    * À celui qui la demande, et à lui seul : les autres camps ont déjà joué ces actions.
    */
-  sendResync(toSeat: number, fromIndex: number, actions: readonly Action[]): void {
-    this.channels.get(toSeat)?.send({ type: "resync", seat: this.seat, fromIndex, actions });
+  sendResync(
+    toSeat: number,
+    fromIndex: number,
+    actions: readonly Action[],
+    forfeits: readonly ResyncForfeit[],
+  ): void {
+    this.channels
+      .get(toSeat)
+      ?.send({ type: "resync", seat: this.seat, fromIndex, actions, forfeits });
   }
 
   /**
@@ -739,8 +747,8 @@ export class Room {
    * un camp disparaît, et l'intéressé doit savoir qu'il est éliminé. Sans ce message, un pair dont
    * les actions sont refusées continuerait de jouer seul dans le vide jusqu'au chien de garde.
    */
-  sendForfeit(forfeitedSeat: number, reason: NetworkForfeitReason): void {
-    this.broadcast({ type: "forfeit", seat: this.seat, forfeitedSeat, reason });
+  sendForfeit(forfeitedSeat: number, reason: NetworkForfeitReason, actionIndex: number): void {
+    this.broadcast({ type: "forfeit", seat: this.seat, forfeitedSeat, reason, actionIndex });
   }
 
   /**
