@@ -29,27 +29,23 @@ const VICTORY_STAR_MULTIPLIER = 1.1;
 const VICTORY_STAR_RADIUS = 2;
 
 /**
- * Verrouillage (lock-on): if the attacker holds the LockedOn volatile, its next move is a guaranteed
- * hit. Consumes the volatile and returns true. Extracted so the OHKO branch (which bypasses
- * `checkAccuracy`) can honor Verrouillage exactly once, without a double decrement.
+ * Verrouillage (lock-on): the next move of its holder is a guaranteed hit, on every target it
+ * reaches. Spent once they are all known, never from one target to the next.
  */
-export function consumeLockedOn(attacker: PokemonInstance): boolean {
-  const lockedOnIndex = attacker.volatileStatuses.findIndex((v) => v.type === StatusType.LockedOn);
-  if (lockedOnIndex !== -1) {
-    attacker.volatileStatuses.splice(lockedOnIndex, 1);
-    return true;
-  }
-  return false;
+export function spendLockedOn(attacker: PokemonInstance): void {
+  attacker.volatileStatuses = attacker.volatileStatuses.filter(
+    ({ type }) => type !== StatusType.LockedOn,
+  );
 }
 
 /**
  * The accuracy a move would actually be rolled against, as a percentage — the pure half of
- * `checkAccuracy`, with no RNG and no mutation. `null` means "hits for sure" (Verrouillage armed,
+ * `checkAccuracy`, with no RNG. `null` means "hits for sure" (Verrouillage armed,
  * `bypassAccuracy`, or an effective accuracy that already reached 100%), which the combat preview
  * (plan 175) renders through its own localised label instead of a computed percentage.
  *
- * Reads the Verrouillage volatile WITHOUT consuming it: the consumption is a side effect that must
- * stay in `checkAccuracy`, so previewing a move never spends the lock-on.
+ * Reads the Verrouillage volatile WITHOUT spending it: `spendLockedOn` does, once the move has found
+ * its targets.
  */
 export function computeEffectiveAccuracy(
   move: MoveDefinition,
@@ -172,11 +168,6 @@ export function checkAccuracy(
   state?: BattleState,
   itemRegistry?: HeldItemHandlerRegistry,
 ): boolean {
-  // Verrouillage is consumed here (and only here) before the pure computation reads it.
-  if (consumeLockedOn(attacker)) {
-    return true;
-  }
-
   const effectiveAccuracy = computeEffectiveAccuracy(
     move,
     attacker,
