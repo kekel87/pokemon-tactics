@@ -48,6 +48,17 @@ describe("resizing a map", () => {
     expect(slid && columnAt(slid, 0, 0)).toEqual(["grass"]);
   });
 
+  it("leaves no cell without ground when more rows go than the map had", () => {
+    for (const change of [
+      { ...STILL, west: 10, east: -8 },
+      { ...STILL, west: -8, east: 10 },
+      { ...STILL, north: 10, south: -8 },
+    ]) {
+      const next = resizeMap(MAP, change, null);
+      expect(next?.columns.filter((column) => column.length === 0)).toEqual([]);
+    }
+  });
+
   it("takes away what stood on the rows removed, and says it", () => {
     const change = { ...STILL, west: -1, south: -1 };
     expect(lostToResize(MAP, change)).toEqual({ cells: 10, decorations: 1, spawns: 1 });
