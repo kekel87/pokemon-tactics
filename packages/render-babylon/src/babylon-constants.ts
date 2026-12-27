@@ -282,7 +282,7 @@ export const BABYLON_MEGA_AURA = {
 export const BABYLON_MEGA_LIGHT_RISE_MS = 600;
 export const BABYLON_MEGA_BURST_MS = 1600;
 export const BABYLON_MEGA_LIGHT_FALL_MS = 680;
-/** From the burst to the end of the scene, the sign gone out: the Mega's cry comes then. */
+/** From the burst to the end of the scene, the sign gone out. */
 export const BABYLON_MEGA_REVEAL_MS = 1050;
 export const BABYLON_MEGA_SHELL = {
   /** Its height against the sprite's, and the smallest it gets, in world units. */
@@ -309,7 +309,7 @@ export const BABYLON_MEGA_STREAKS = {
 } as const;
 /** The shell's pieces, thrown up to `reach` radii away. */
 export const BABYLON_MEGA_SHARDS = { count: 16, lifeMs: 530, reach: 2.2, arc: 0.45 } as const;
-/** The Mega sign above the head, `lift` world units over it on screen. */
+/** The Mega sign above the head, `lift` world units over it on screen: the Mega cries as it lights up. */
 export const BABYLON_MEGA_SIGN = { startMs: 250, frameMs: 75, lift: 0.4, scale: 1 } as const;
 /** The wave: rings leaving the feet, one every this long, each this much bigger than the last. */
 export const BABYLON_MEGA_WAVE_RINGS = 3;

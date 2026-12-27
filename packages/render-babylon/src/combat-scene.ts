@@ -64,6 +64,7 @@ import {
   BABYLON_MEGA_LIGHT_FALL_MS,
   BABYLON_MEGA_LIGHT_RISE_MS,
   BABYLON_MEGA_REVEAL_MS,
+  BABYLON_MEGA_SIGN,
   BABYLON_SPRITE_HEAD_LIFT_FALLBACK,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
 } from "./babylon-constants.js";
@@ -1327,6 +1328,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
           });
           return {
             impact,
+            sign: impact.then(() => combatClock.wait(hasShell ? BABYLON_MEGA_SIGN.startMs : 0)),
             done: impact.then(async () => {
               void created.billboard.rampLight(0, BABYLON_MEGA_LIGHT_FALL_MS);
               await combatClock.wait(

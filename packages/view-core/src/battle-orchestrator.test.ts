@@ -31,6 +31,7 @@ import {
   type PresentationCue,
   PresentationCueKind,
   SETTLED_BALL_THROW,
+  SETTLED_MEGA_EVOLUTION,
   SETTLED_MOVE_EFFECT,
 } from "@pokemon-tactic/render-ports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -277,7 +278,7 @@ function setup(
     setSemiInvulnerable: () => undefined,
     setSubstitute: () => undefined,
     setSpecies: () => undefined,
-    playMegaEvolution: () => SETTLED_MOVE_EFFECT,
+    playMegaEvolution: () => SETTLED_MEGA_EVOLUTION,
     setHudVisible: () => undefined,
     koAnimationDurationMs: () => 0,
     hurtAnimationDurationMs: () => 0,
@@ -2607,15 +2608,20 @@ describe("BattleOrchestrator — les repères du son (plan 238)", () => {
     ]);
   });
 
-  it("cues the cry of a Mega once it stands revealed, and waits for it", async () => {
-    const revealed = deferred();
+  it("cues the cry of a Mega as its sign lights up, and waits for it", async () => {
+    const sign = deferred();
+    const done = deferred();
     const settled = deferred();
     const megaId = "charizard-mega-y";
     const staging = stageEvents(
       [{ type: BattleEventType.MegaEvolved, pokemonId: TARGET_ID, definitionId: megaId }],
       {
         board: {
-          playMegaEvolution: () => ({ impact: Promise.resolve(), done: revealed.promise }),
+          playMegaEvolution: () => ({
+            impact: Promise.resolve(),
+            sign: sign.promise,
+            done: done.promise,
+          }),
         },
         presentationSettled: () => settled.promise,
       },
@@ -2624,7 +2630,7 @@ describe("BattleOrchestrator — les repères du son (plan 238)", () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(cuesOfKind(staging.cues, PresentationCueKind.MegaCry)).toEqual([]);
 
-    revealed.resolve();
+    sign.resolve();
     await vi.advanceTimersByTimeAsync(5000);
     expect(cuesOfKind(staging.cues, PresentationCueKind.MegaCry)).toEqual([
       { kind: PresentationCueKind.MegaCry, megaId },
@@ -2632,6 +2638,10 @@ describe("BattleOrchestrator — les repères du son (plan 238)", () => {
     expect(staging.harness.actionMenuShownCount).toBe(menusBefore);
 
     settled.resolve();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(staging.harness.actionMenuShownCount).toBe(menusBefore);
+
+    done.resolve();
     await vi.advanceTimersByTimeAsync(5000);
     expect(staging.harness.actionMenuShownCount).toBe(menusBefore + 1);
   });

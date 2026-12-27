@@ -12,7 +12,12 @@ import type {
   StatusType,
 } from "@pokemon-tactic/core";
 import { AuraKind } from "@pokemon-tactic/core";
-import type { AttackOptions, AttackPlayback, BallThrowPlayback } from "./combat-scene.js";
+import type {
+  AttackOptions,
+  AttackPlayback,
+  BallThrowPlayback,
+  MegaEvolutionPlayback,
+} from "./combat-scene.js";
 import type { MoveEffectForm, MoveEffectPlayback, MoveEffectSpec } from "./move-effect.js";
 import type {
   BattleOutcomeSummary,
@@ -311,7 +316,7 @@ export interface BoardView {
   /** Morphing / Imposteur (plan 157): swap a Pokémon's sprite to another species. */
   setSpecies(pokemonId: string, definitionId: string): void;
   /** Mega Evolution: whitens the sprite, swaps it inside the light (`impact`), then lets it out. */
-  playMegaEvolution(pokemonId: string, definitionId: string): AttackPlayback;
+  playMegaEvolution(pokemonId: string, definitionId: string): MegaEvolutionPlayback;
   /** Show/hide a Pokémon's world HUD (HP bar + status), e.g. hidden during direction selection. */
   setHudVisible(pokemonId: string, visible: boolean): void;
   /** Real ms of a Pokémon's Faint animation, to pace the KO beat on its full length. */

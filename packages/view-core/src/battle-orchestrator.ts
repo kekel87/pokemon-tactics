@@ -3438,7 +3438,7 @@ export class BattleOrchestrator {
   /** Light gathers, the sprite changes inside it, a wave leaves the Mega: the same for every side. */
   private async playMegaEvolution(pokemonId: string, definitionId: string): Promise<void> {
     this.playEffectOn(pokemonId, MoveEffectForm.MegaGather);
-    const { impact, done } = this.board.playMegaEvolution(pokemonId, definitionId);
+    const { impact, sign, done } = this.board.playMegaEvolution(pokemonId, definitionId);
     await impact;
     if (this.disposed) {
       return;
@@ -3446,11 +3446,12 @@ export class BattleOrchestrator {
     this.showMegaSign(pokemonId, definitionId);
     this.playEffectOn(pokemonId, MoveEffectForm.MegaBurst);
     this.refreshTimeline();
-    await done;
+    await sign;
     if (this.disposed) {
       return;
     }
     this.config.onPresentationCue?.({ kind: PresentationCueKind.MegaCry, megaId: definitionId });
+    await done;
     await this.config.presentationSettled?.();
     await combatBeat(BATTLE_STEP_DELAY_MS);
   }
