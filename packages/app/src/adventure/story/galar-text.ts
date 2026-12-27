@@ -102,7 +102,10 @@ export const GALAR_FR = {
   "galar.bike.busy": "La Team Yell tient le cycliste. Il faut d'abord la battre.",
   "galar.bike.thanks":
     "« Merci ! Ils voulaient mon vélo pour ralentir les rivaux de leur idole. Prends-le, tu en feras meilleur usage. »",
+  "galar.bike.thanksOwned":
+    "« Merci ! Ils voulaient mon vélo pour ralentir les rivaux de leur idole. Je te l'aurais offert, mais tu as déjà le tien. Prends plutôt ceci. »",
   "galar.bike.got": "Tu reçois une Bicyclette ! Le pont est à toi.",
+  "galar.bike.gotOwned": "Tu reçois une Poké Ball ! Le pont est à toi.",
   "galar.visit.restaurant": "Dîner avec Shehroz",
   "galar.rose.dinner":
     "Galar brille grâce à l'énergie que nous tirons du sol. Mais dans mille ans ? Moi, j'y pense chaque nuit.",
@@ -361,7 +364,10 @@ export const GALAR_EN: Record<keyof typeof GALAR_FR, string> = {
   "galar.bike.busy": "Team Yell has the cyclist cornered. Beat them first.",
   "galar.bike.thanks":
     "\"Thank you! They wanted my bike to slow down their idol's rivals. Take it, you'll make better use of it.\"",
+  "galar.bike.thanksOwned":
+    '"Thank you! They wanted my bike to slow down their idol\'s rivals. I would have given it to you, but you already have your own. Take this instead."',
   "galar.bike.got": "You received a Bicycle! The bridge is yours.",
+  "galar.bike.gotOwned": "You received a Poké Ball! The bridge is yours.",
   "galar.visit.restaurant": "Dinner with Rose",
   "galar.rose.dinner":
     "Galar shines thanks to the energy we draw from the ground. But in a thousand years? I think about it every night.",
@@ -617,7 +623,10 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
   "galar.bike.busy": "El Team Yell tiene acorralado al ciclista. Primero hay que vencerlos.",
   "galar.bike.thanks":
     "«¡Gracias! Querían mi bici para frenar a los rivales de su ídolo. Quédatela, le darás mejor uso».",
+  "galar.bike.thanksOwned":
+    "«¡Gracias! Querían mi bici para frenar a los rivales de su ídolo. Te la habría regalado, pero ya tienes la tuya. Toma esto».",
   "galar.bike.got": "¡Has recibido una Bici! El puente es tuyo.",
+  "galar.bike.gotOwned": "¡Has recibido una Poké Ball! El puente es tuyo.",
   "galar.visit.restaurant": "Cenar con Rose",
   "galar.rose.dinner":
     "Galar brilla gracias a la energía que sacamos del suelo. ¿Y dentro de mil años? Yo lo pienso cada noche.",
