@@ -281,5 +281,11 @@ export interface Prop {
   readonly height: number;
   /** World units the top moves in the wind; none for what stands still. */
   readonly wind?: number;
-  readonly build: () => VoxelModel;
+  /** Where a Pokemon goes; a prop stands in its way unless said otherwise. */
+  readonly stand?: "inside" | "on" | "under";
+  /** Drawings of a moving prop, shown one after the other. */
+  readonly frames?: number;
+  /** What changed since the first review: judged anew, at the top of the list. */
+  readonly redone?: string;
+  readonly build: (frame: number) => VoxelModel;
 }

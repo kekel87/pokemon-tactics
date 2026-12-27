@@ -1148,6 +1148,7 @@ Herbe haute rendue dans `BABYLON_SPRITE_RENDERING_GROUP` (groupe des sprites, `2
 - Rond pour ce qui pousse, plans cassés pour la pierre, droit pour le bâti.
 - Trois tons par matière : lumière vers le jaune en haut, ombre vers le bleu dessous. Pas de contour.
 - Les tons vont par plaques de deux voxels ou plus, jamais en points isolés.
+- `stand` range l'objet : `inside` (souple et haut, on entre), `on` (ras du sol, on marche dessus), `under` (on passe dessous), rien pour ce qui bloque. Dans et sur se dessinent dans le groupe des sprites, sinon la silhouette du Pokémon caché traverse les brins ; une plante de moins de 1,2 unité s'aplatit sur la case occupée, une plus haute pousse au bord de la case.
 - 24 voxels par case, posé sur `z = 0`. Ce qui pousse déclare `wind` (déplacement du sommet) ; le pied reste fixe.
 - Inspiré des jeux, jamais repris d'un jeu : ni modèle ni texture extraits.
 
