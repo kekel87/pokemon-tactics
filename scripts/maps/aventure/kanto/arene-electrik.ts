@@ -243,7 +243,7 @@ export const sheet: MapSheet = {
       "..............",
     ]),
     legend: {
-      b: { prop: own("barriere", "Barrière électrique", 1, barrier), turns: 1 },
+      b: { prop: own("barriere", "Barrière électrique", 1, barrier) },
       p: { prop: own("poubelle", "Poubelle", 0.5, dustbin) },
       c: { prop: own("bobine", "Bobine", 1.5, coil) },
     },

@@ -264,9 +264,9 @@ export const sheet: MapSheet = {
       "..............",
     ],
     legend: {
-      d: { prop: BLOCK, turns: 1 },
-      e: { prop: BLOCK, turns: 3 },
-      l: { prop: own("bouee-secours", "Bouée de secours", 1, lifebuoy), turns: 1 },
+      d: { prop: BLOCK },
+      e: { prop: BLOCK, turns: 2 },
+      l: { prop: own("bouee-secours", "Bouée de secours", 1, lifebuoy) },
       s: { prop: own("coquille", "Fontaine coquillage", 1, shell) },
       o: { prop: own("anneau", "Anneau flottant", 0.5, swimRing) },
     },
