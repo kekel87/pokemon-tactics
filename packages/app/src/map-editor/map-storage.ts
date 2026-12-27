@@ -31,6 +31,21 @@ export function listSavedMaps(): SavedMap[] {
     .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 }
 
+/** `name`, numbered if another saved map already bears it: two of a name cannot be told apart in a list. */
+export function freeMapName(name: string, ownId?: string): string {
+  const taken = new Set(
+    listSavedMaps().flatMap(({ id, reading }) =>
+      reading.ok && id !== ownId ? [reading.map.name] : [],
+    ),
+  );
+  const base = name.replace(/ \d+$/, "");
+  let free = name;
+  for (let number = 2; taken.has(free); number++) {
+    free = `${base} ${number}`;
+  }
+  return free;
+}
+
 /** False when the browser refused to write. */
 export function saveMap(map: CustomMap): boolean {
   return writeStored(MAP_KEY_PREFIX + map.id, stringifyCustomMap(map));

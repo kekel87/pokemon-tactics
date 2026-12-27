@@ -12,6 +12,7 @@ import {
   BABYLON_CAMERA_PAN_LERP,
   BABYLON_DIMETRIC_ELEVATION,
   BABYLON_ROTATION_LERP,
+  BABYLON_TILE_HEIGHT_SCALE,
   BABYLON_VIEW_SIZE,
   BABYLON_ZOOM_DEFAULT_INDEX,
   BABYLON_ZOOM_LERP,
@@ -48,7 +49,12 @@ export class IsometricCamera {
   private azimuthTarget = BABYLON_CAMERA_AZIMUTH;
   private rotatedHandler: CameraRotatedHandler = () => undefined;
 
-  constructor(scene: Scene, engine: Engine) {
+  constructor(
+    scene: Scene,
+    engine: Engine,
+    /** Factors from the furthest to the closest notch. */
+    private readonly zoomLevels: readonly number[] = BABYLON_ZOOM_LEVELS,
+  ) {
     this.engine = engine;
     const camera = new TargetCamera("combat_ortho", Vector3.Zero(), scene);
     camera.mode = Camera.ORTHOGRAPHIC_CAMERA;
@@ -98,9 +104,9 @@ export class IsometricCamera {
   /** Mouse-wheel zoom: step one discrete level (negative `deltaY` zooms in), eased in `tick`. */
   zoomByWheel(deltaY: number): void {
     const nextIndex = this.zoomIndex + (deltaY < 0 ? 1 : -1);
-    this.zoomIndex = Math.min(BABYLON_ZOOM_LEVELS.length - 1, Math.max(0, nextIndex));
+    this.zoomIndex = Math.min(this.zoomLevels.length - 1, Math.max(0, nextIndex));
     // Index is clamped in-range; `?? this.zoomTarget` only satisfies noUncheckedIndexedAccess.
-    this.zoomTarget = BABYLON_ZOOM_LEVELS[this.zoomIndex] ?? this.zoomTarget;
+    this.zoomTarget = this.zoomLevels[this.zoomIndex] ?? this.zoomTarget;
   }
 
   /**
@@ -109,16 +115,21 @@ export class IsometricCamera {
    * exactly as `zoomByWheel` clamps its own.
    */
   setZoomIndex(index: number): void {
-    this.zoomIndex = Math.min(BABYLON_ZOOM_LEVELS.length - 1, Math.max(0, Math.trunc(index)));
-    this.zoomTarget = BABYLON_ZOOM_LEVELS[this.zoomIndex] ?? this.zoomTarget;
+    this.zoomIndex = Math.min(this.zoomLevels.length - 1, Math.max(0, Math.trunc(index)));
+    this.zoomTarget = this.zoomLevels[this.zoomIndex] ?? this.zoomTarget;
   }
 
-  /** Pick the closest zoom notch that still shows a flat `width` × `height` map whole, or the furthest. */
-  zoomToFit(width: number, height: number): void {
+  /** Pick the closest zoom notch that still shows a whole map, `relief` cubes high; else the furthest. */
+  zoomToFit(width: number, height: number, relief: number): void {
     const diagonal = (width + height) * Math.SQRT1_2;
     const aspect = this.engine.getRenderWidth() / this.engine.getRenderHeight();
-    const needed = Math.max(diagonal / aspect, diagonal * Math.sin(BABYLON_DIMETRIC_ELEVATION));
-    const fitting = BABYLON_ZOOM_LEVELS.filter((zoom) => BABYLON_VIEW_SIZE / zoom >= needed);
+    // The camera aims at the middle of the ground: relief above it counts on both sides.
+    const rise = 2 * relief * BABYLON_TILE_HEIGHT_SCALE * Math.cos(BABYLON_DIMETRIC_ELEVATION);
+    const needed = Math.max(
+      diagonal / aspect,
+      diagonal * Math.sin(BABYLON_DIMETRIC_ELEVATION) + rise,
+    );
+    const fitting = this.zoomLevels.filter((zoom) => BABYLON_VIEW_SIZE / zoom >= needed);
     this.setZoomIndex(fitting.length - 1);
   }
 

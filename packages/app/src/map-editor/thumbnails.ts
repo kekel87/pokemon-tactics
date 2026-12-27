@@ -1,4 +1,8 @@
-import type { BlockDefinition, PlaceableDecorationKind } from "@pokemon-tactic/data";
+import {
+  type BlockDefinition,
+  DECORATION_CATALOG,
+  type PlaceableDecorationKind,
+} from "@pokemon-tactic/data";
 
 const TEXTURE_BASE = "assets/tilesets/terrain-3d";
 /** Looks with a side of their own; the others show their top, darkened (as in the scene). */
@@ -10,12 +14,6 @@ const FACE_RISE = 14;
 const CUBE_HEIGHT = 30;
 const RIGHT_SHADE = 0.72;
 const LEFT_SHADE = 0.88;
-
-const DECORATION_ICONS: Readonly<Record<PlaceableDecorationKind, string>> = {
-  tree: "tree-1x1x3",
-  rock_1: "rock-1x1x1",
-  rock_2x2: "rock-2x2x2",
-};
 
 const images = new Map<string, Promise<HTMLImageElement>>();
 
@@ -98,10 +96,32 @@ export function blockThumbnail(block: BlockDefinition): HTMLCanvasElement {
   return canvas;
 }
 
+type DecorationPictures = ReadonlyMap<PlaceableDecorationKind, string>;
+
+let decorationPictures: Promise<DecorationPictures> | null = null;
+
+/** Has `take` picture the models, once per visit of the game. */
+export function loadDecorationPictures(
+  take: (kinds: readonly PlaceableDecorationKind[]) => Promise<DecorationPictures>,
+): void {
+  decorationPictures ??= take(DECORATION_CATALOG.map(({ kind }) => kind)).catch((error) => {
+    // biome-ignore lint/suspicious/noConsole: une vignette absente doit laisser une trace, le nom de la décoration reste lisible
+    console.error("decoration thumbnails failed", error);
+    decorationPictures = null;
+    return new Map();
+  });
+}
+
+/** A decoration as it looks in the scene. */
 export function decorationThumbnail(kind: PlaceableDecorationKind): HTMLImageElement {
   const image = document.createElement("img");
   image.className = "me-thumbnail";
-  image.src = `assets/tilesets/decorations/${DECORATION_ICONS[kind]}.png`;
   image.alt = "";
+  void decorationPictures?.then((pictures) => {
+    const url = pictures.get(kind);
+    if (url !== undefined) {
+      image.src = url;
+    }
+  });
   return image;
 }

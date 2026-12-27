@@ -45,8 +45,9 @@ import {
 import { findingText } from "./finding-text";
 import { newFlatMap, openConfirmModal, openNewMapModal, openOpenMapModal } from "./map-dialogs";
 import { createMapHistory, type MapHistory } from "./map-history";
-import { isMapSaved, loadDraft, saveDraft, saveMap } from "./map-storage";
+import { freeMapName, isMapSaved, loadDraft, saveDraft, saveMap } from "./map-storage";
 import { mapTrialParams, releaseTrialMap } from "./map-trial";
+import { loadDecorationPictures } from "./thumbnails";
 
 /** A fast drag skips cells: the line between two points of the pointer is walked this finely. */
 const DRAG_STEP_PIXELS = 6;
@@ -542,7 +543,7 @@ export function createMapEditorScreen(
     nameInput.addEventListener("change", () => {
       const name = nameInput.value.trim();
       if (name !== "" && name !== map.name) {
-        state.history.push({ ...map, name });
+        state.history.push({ ...map, name: freeMapName(name, map.id) });
         settle();
       }
       nameInput.value = map.name;
@@ -561,7 +562,7 @@ export function createMapEditorScreen(
       ),
       headerButton(t("mapEditor.open"), "map-open", () =>
         leavingMap(() => {
-          modal = openOpenMapModal(openMap);
+          modal = openOpenMapModal(openMap, renderHeader);
         }),
       ),
       saveButton,
@@ -600,6 +601,7 @@ export function createMapEditorScreen(
       host.append(root);
 
       stage = backend.createMapEditorStage(canvas, map);
+      loadDecorationPictures(stage.pictureDecorations);
       paintMarks();
       if (params?.loadFailure !== undefined) {
         notice = t(LOAD_FAILURE_KEYS[params.loadFailure]);

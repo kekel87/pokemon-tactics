@@ -4,16 +4,24 @@ import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { LinesMesh } from "@babylonjs/core/Meshes/linesMesh";
+import { CreateScreenshotUsingRenderTargetAsync } from "@babylonjs/core/Misc/screenshotTools";
 import { Scene } from "@babylonjs/core/scene";
-import { type CustomMap, columnAt, getBlock, pileHeight } from "@pokemon-tactic/data";
+import {
+  type CustomMap,
+  columnAt,
+  type DecorationKind,
+  getBlock,
+  pileHeight,
+} from "@pokemon-tactic/data";
 import { type GridRay, type LoadedTiledMap, loadedMapOf } from "@pokemon-tactic/view-core";
 import {
   BABYLON_CLEAR_COLOR,
   BABYLON_DIRECTIONAL_LIGHT_INTENSITY,
   BABYLON_HEMI_LIGHT_INTENSITY,
   BABYLON_TILE_HEIGHT_SCALE,
+  BABYLON_ZOOM_LEVELS,
 } from "./babylon-constants.js";
-import { createDecorations, type Decorations } from "./babylon-decorations.js";
+import { createDecorations, type Decorations, loadDecorationMesh } from "./babylon-decorations.js";
 // Side effect: registers the ray builders behind `createPickingRay`.
 import "@babylonjs/core/Culling/ray";
 import { hexToColor3 } from "./babylon-color.js";
@@ -23,6 +31,10 @@ import { createMapGhostView, type MapGhost } from "./map-ghost.js";
 import { createMapMarks, type MapMark } from "./map-marks.js";
 import { createTerrainMaterials, createTileGrid, tileTopCenter } from "./terrain-extruder.js";
 import { createVoxelTerrain, type VoxelTerrain } from "./voxel-terrain.js";
+
+const DECORATION_PICTURE_SIZE = 128;
+/** The notches of a battle, and two further ones: the largest map must fit whole. */
+const EDITOR_ZOOM_LEVELS = [0.26, 0.45, ...BABYLON_ZOOM_LEVELS] as const;
 
 /** The view of the map editor: the map as a battle draws it, plus what the tools need to show. */
 export interface MapEditorStage {
@@ -42,7 +54,62 @@ export interface MapEditorStage {
   zoomCamera(step: -1 | 1): void;
   setZoomLevel(index: number): void;
   panCameraByPixels(deltaX: number, deltaY: number): void;
+  /** Pictures of some decorations, for the panel. */
+  pictureDecorations<Kind extends DecorationKind>(
+    kinds: readonly Kind[],
+  ): Promise<ReadonlyMap<Kind, string>>;
   dispose(): void;
+}
+
+function addBattleLights(scene: Scene): void {
+  new HemisphericLight("hemi", new Vector3(0, 1, 0), scene).intensity =
+    BABYLON_HEMI_LIGHT_INTENSITY;
+  new DirectionalLight("dir", new Vector3(-1, -2, -1), scene).intensity =
+    BABYLON_DIRECTIONAL_LIGHT_INTENSITY;
+}
+
+/** Pictures (data URLs) of the models themselves, seen as on the map, on nothing. */
+async function pictureDecorations<Kind extends DecorationKind>(
+  engine: Engine,
+  kinds: readonly Kind[],
+): Promise<ReadonlyMap<Kind, string>> {
+  const scene = new Scene(engine);
+  const pictures = new Map<Kind, string>();
+  try {
+    scene.clearColor = new Color4(0, 0, 0, 0);
+    addBattleLights(scene);
+    const { camera } = new IsometricCamera(scene, engine);
+    const towardCamera = camera.position.clone();
+    // One at a time: Babylon takes no two pictures at once.
+    for (const kind of kinds) {
+      const loaded = await loadDecorationMesh(scene, kind);
+      if (loaded === null) {
+        break;
+      }
+      const { center, vectorsWorld } = loaded.mesh.getBoundingInfo().boundingBox;
+      camera.position.copyFrom(center).addInPlace(towardCamera);
+      camera.setTarget(center);
+      const view = camera.getViewMatrix(true);
+      const reach = Math.max(
+        ...vectorsWorld.flatMap((corner) => {
+          const { x, y } = Vector3.TransformCoordinates(corner, view);
+          return [Math.abs(x), Math.abs(y)];
+        }),
+      );
+      camera.orthoLeft = -reach;
+      camera.orthoRight = reach;
+      camera.orthoTop = reach;
+      camera.orthoBottom = -reach;
+      pictures.set(
+        kind,
+        await CreateScreenshotUsingRenderTargetAsync(engine, camera, DECORATION_PICTURE_SIZE),
+      );
+      loaded.mesh.dispose(false, true);
+    }
+  } finally {
+    scene.dispose();
+  }
+  return pictures;
 }
 
 export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap): MapEditorStage {
@@ -63,12 +130,11 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
   // Same layers and lights as a battle, for the same picture.
   scene.setRenderingAutoClearDepthStencil(1, false);
   scene.setRenderingAutoClearDepthStencil(2, false);
-  new HemisphericLight("hemi", new Vector3(0, 1, 0), scene).intensity =
-    BABYLON_HEMI_LIGHT_INTENSITY;
-  new DirectionalLight("dir", new Vector3(-1, -2, -1), scene).intensity =
-    BABYLON_DIRECTIONAL_LIGHT_INTENSITY;
+  addBattleLights(scene);
 
-  const isoCamera = new IsometricCamera(scene, engine);
+  const isoCamera = new IsometricCamera(scene, engine, EDITOR_ZOOM_LEVELS);
+  // Slid to one end of a large map, the camera has the other end behind it.
+  isoCamera.camera.minZ = -isoCamera.camera.maxZ;
   const ghostMaterials = createTerrainMaterials(scene);
   const ghostView = createMapGhostView(scene, ghostMaterials);
 
@@ -106,7 +172,7 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
     const midY = (map.height - 1) / 2;
     const { x, y, z } = tileTopCenter(midX, midY, 1, map.width, map.height);
     isoCamera.panTo(x, y, z);
-    isoCamera.zoomToFit(map.width, map.height);
+    isoCamera.zoomToFit(map.width, map.height, Math.max(...map.columns.map(pileHeight)));
   }
   recenter();
 
@@ -181,9 +247,12 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
     rotateCamera: (step) => isoCamera.rotateByStep(step),
     // `zoomByWheel` speaks wheel deltas: negative is closer.
     zoomCamera: (step) => isoCamera.zoomByWheel(-step),
-    setZoomLevel: (index) => isoCamera.setZoomIndex(index),
+    // The keys 1, 2 and 3 name the notches of a battle.
+    setZoomLevel: (index) =>
+      isoCamera.setZoomIndex(index + EDITOR_ZOOM_LEVELS.length - BABYLON_ZOOM_LEVELS.length),
     panCameraByPixels: (deltaX, deltaY) =>
       isoCamera.panByPixels(deltaX, deltaY, canvas.clientHeight),
+    pictureDecorations: (kinds) => pictureDecorations(engine, kinds),
     dispose() {
       resizeObserver.disconnect();
       engine.stopRenderLoop();
