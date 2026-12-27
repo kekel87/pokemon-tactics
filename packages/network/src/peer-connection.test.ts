@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PeerJsTransport } from "./peer-connection.js";
+import { DIRECTORY_RECONNECT_DELAY_MS, PeerJsTransport } from "./peer-connection.js";
 import { NetworkErrorCode, type NetworkMessage } from "./protocol.js";
 import type { FakeDataConnection } from "./testing/fake-peerjs.js";
 import { fakePeerjs } from "./testing/fake-peerjs.js";
@@ -387,5 +387,33 @@ describe("PeerJsTransport — plusieurs négociations en vol sur le même pair",
     peer.connections[1]?.emitOpen();
     await expect(absent).resolves.toBeDefined();
     await expect(joignable).resolves.toBeDefined();
+  });
+});
+
+describe("PeerJsTransport, l'annuaire perdu en pleine partie", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  it("se réinscrit, et joint de nouveau les autres", async () => {
+    const { transport } = await openOutgoingChannel();
+    fakePeerjs.lastPeer().emitDisconnected();
+    await expect(transport.connect(HOST_PEER_ID)).rejects.toMatchObject({
+      code: NetworkErrorCode.ConnexionImpossible,
+    });
+
+    vi.advanceTimersByTime(DIRECTORY_RECONNECT_DELAY_MS);
+
+    await expect(transport.connect(HOST_PEER_ID)).resolves.toBeDefined();
+  });
+
+  it("ne se réinscrit pas une fois parti", async () => {
+    const { transport } = await openOutgoingChannel();
+    transport.destroy();
+    fakePeerjs.lastPeer().emitDisconnected();
+
+    vi.advanceTimersByTime(DIRECTORY_RECONNECT_DELAY_MS);
+
+    expect(fakePeerjs.lastPeer().reconnectCalls).toBe(0);
   });
 });
