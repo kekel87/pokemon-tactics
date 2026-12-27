@@ -330,3 +330,7 @@ export const MAP_FAULT_ALPHA = 0.3;
 /** Starting zones, while they are painted and while something else is. */
 export const MAP_ZONE_ALPHA = 0.7;
 export const MAP_ZONE_IDLE_ALPHA = 0.3;
+/** The zone being drawn, before the button is released: what it lays, and what it takes away. */
+export const MAP_AREA_COLOR = 0x55ccff;
+export const MAP_AREA_REMOVE_COLOR = 0xff5566;
+export const MAP_AREA_ALPHA = 0.25;
