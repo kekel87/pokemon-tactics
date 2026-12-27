@@ -20,7 +20,7 @@ import {
   rivalAt,
   visitsAt,
 } from "../story/storyline";
-import { migrateSave } from "./adventure-save";
+import { ADVENTURE_TEAM_SIZE, migrateSave } from "./adventure-save";
 import { carriedMegaStones } from "./mega-stones";
 import { buildTestSave, TEST_SAVE_NAMES } from "./test-saves";
 
@@ -244,6 +244,13 @@ describe("test saves", () => {
     const playable = new Set(loadData().pokemon.map(({ id }) => id));
 
     expect(buildTestSave(name).team.filter(({ species }) => !playable.has(species))).toEqual([]);
+  });
+
+  it("never fields more than six: the seventh waits in the PC", () => {
+    for (const name of TEST_SAVE_NAMES) {
+      expect(buildTestSave(name).team.length, name).toBeLessThanOrEqual(ADVENTURE_TEAM_SIZE);
+    }
+    expect(buildTestSave("alola-ligue").box.map(({ species }) => species)).toEqual(["metagross"]);
   });
 
   it("builds the same save twice", () => {
