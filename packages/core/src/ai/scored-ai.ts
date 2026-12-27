@@ -13,7 +13,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import type { RandomFn } from "../utils/prng";
-import { firstStopTowardsAnAttack, scoreAction } from "./action-scorer";
+import { type ChoiceMemo, firstStopTowardsAnAttack, scoreAction } from "./action-scorer";
 import { pickAiHitAndRunRetreat } from "./pick-hit-and-run-retreat";
 
 /**
@@ -65,11 +65,12 @@ export function pickScoredAction(
     );
   }
 
+  const choice: ChoiceMemo = {};
   const rank = (isAtStandstill: boolean) => {
     const scored = choices
       .map((action) => ({
         action,
-        score: scoreAction(action, state, moveRegistry, engine, profile, isAtStandstill),
+        score: scoreAction(action, state, moveRegistry, engine, profile, isAtStandstill, choice),
       }))
       .sort((a, b) => b.score - a.score);
     const viable = scored.filter((entry) => entry.score >= 0);
