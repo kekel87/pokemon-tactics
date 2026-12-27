@@ -142,7 +142,7 @@ function groundAt(x: number, y: number): string {
   if (HOLES.has(`${u},${v}`)) {
     return "W";
   }
-  return lakeAt(x, y) < 1 ? "i" : windAt(u, v) > 0.1 ? "r" : "s";
+  return lakeAt(x, y) < 1 ? "i" : windAt(u, v) > 0.1 ? "r" : "S";
 }
 
 function heightAt(x: number, y: number): number {
@@ -162,7 +162,9 @@ function objectAt(x: number, y: number): string {
   if (STONES.has(`${u},${v}`)) {
     return "o";
   }
-  return groundAt(x, y) === "r" && grain(u, v, 14) < 0.5 ? "h" : ".";
+  // Nothing tall in front of the igloo, nor of the bones across the lake.
+  const isView = u < 8 && v < 3;
+  return !isView && groundAt(x, y) === "r" && grain(u, v, 14) < 0.5 ? "h" : ".";
 }
 
 /** The plain goes on, then the edge of the taiga. */
@@ -172,7 +174,7 @@ function plain(x: number, y: number, distance: number): Ground | null {
   }
   const wind = windAt(x, y);
   const halves = distance < 2 ? 3 : wind > 0.4 ? 4 : 3;
-  const ground = { block: wind > 0.5 ? "rock" : "snow", halves };
+  const ground = { block: wind > 0.5 ? "rock" : "packed-snow", halves };
   const isCamp = Math.abs(x - 1) < 4 && y < 1;
   const isGrave = Math.abs(x - 19) < 7 && y > HEIGHT - 3;
   if (distance < 1.6 || (distance < 4.4 && (isCamp || isGrave))) {
