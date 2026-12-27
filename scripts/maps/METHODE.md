@@ -17,7 +17,8 @@ dessinent deux cartes en même temps sans toucher le même fichier.
    nom et l'idée de l'ancienne, rien d'autre, et la citer dans `replaces`.
    Fini quand chaque élément prévu sert l'une des deux phrases.
 2. Dessiner les trois plans (`heights`, `grounds`, `objects`) et les départs.
-   Fini quand `./node_modules/.bin/tsx scripts/build-maps.ts <id>` ne donne ni ERREUR ni « inégal ».
+   Fini quand `./node_modules/.bin/tsx scripts/build-maps.ts <id>` ne donne ni ERREUR ni « inégal ». `hidden-hollow` :
+   un liquide sous un autre bloc, ou deux liquides l'un sur l'autre ; un liquide n'a que `2` de haut.
 3. Ajouter ce qui entoure la carte : `margin` et `around` dehors, `walls` dedans.
 4. Regarder : `pnpm dev:map` (`PT_PORT=<port>` pour choisir le port). La page se recharge à chaque enregistrement.
    Fini quand les quatre angles ont été vus, grille et départs affichés, et un combat d'essai lancé.
@@ -32,6 +33,45 @@ dessinent deux cartes en même temps sans toucher le même fichier.
 - Un objet qui manque se dessine dans le fichier de la carte, id préfixé par celui de la carte
   (`foret-dense-ancien-1`). Il passe au kit commun plus tard, s'il sert à une deuxième carte.
 - Une carte cassée s'affiche « à corriger » dans la liste, les autres restent visibles.
+
+## Sols
+
+Un sol est une apparence : les règles de jeu viennent de la famille, jamais du dessin. Changer de sol dans une même
+famille ne change rien au combat.
+
+| Lettre | Sol | Famille de jeu | Quand |
+|---|---|---|---|
+| `g` | Herbe | neutre | Prairie, clairière, îlot |
+| `G` | Herbe sèche | neutre | Savane, automne, friche ; feuilles mortes rares. Bleu du déplacement un peu gris |
+| `p` | Terre | neutre | Chemin clair |
+| `P` | Terre battue | neutre | Cour, arène rustique, sous-bois ; plus sombre que `p` |
+| `r` | Roche | neutre | Montagne, plein air |
+| `R` | Pierre de grotte | neutre | Grotte, souterrain |
+| `N` | Roche volcanique | neutre | Volcan, coulée froide ; fait ressortir la lave et le magma |
+| `k` | Brique | neutre | Ville, soubassement |
+| `v` | Pavé | neutre | Place, ruine, allée |
+| `V` | Dalle | neutre | Sous-sol, laboratoire, arène moderne ; dessine la grille des cases |
+| `C` | Béton | neutre | Repaire, entrepôt, quai ; à marier avec `V` |
+| `T` | Carrelage | neutre | Centre Pokémon, cuisine, laboratoire clair |
+| `b` | Bois | neutre | Bois neuf, très jaune : petites surfaces |
+| `B` | Vieux bois | neutre | Ponton, planches dehors |
+| `D` | Bois sombre | neutre | Parquet, passerelle, manoir |
+| `a` | Sable | sable | Désert ; très clair, à casser par autre chose |
+| `A` | Sable mouillé | sable | Plage, rive, fond asséché |
+| `s` | Neige | neige | Neige fraîche |
+| `S` | Neige tassée | neige | Chemin dans la neige, camp ; plus bleue que `s` |
+| `i` | Glace | glace | |
+| `w` · `W` | Eau · Eau profonde | eau · eau profonde | |
+| `q` | Marécage | marécage | Poison criard, à garder pour un lieu toxique |
+| `Q` | Vase | marécage | Marais naturel |
+| `m` · `L` | Magma · Lave | magma · lave | |
+
+- Deux ou trois sols par terrain, un par usage (la passerelle, le ponton) : la carte se lit sans la grille.
+- Les sols en majuscule sont dessinés par `scripts/build-grounds.ts`, quatre ou cinq images chacun, aux bords communs.
+  La part de chaque image est dans `packages/view-core/src/ground-variants.ts` ; un détail qui attire l'œil reste sous 8 %.
+- Un sol de plus : son dessin, sa texture (`terrain-texture.ts`), son bloc (`block-catalog.ts`), ses parts, sa lettre
+  (`map-kit.ts`). Un liquide passe aussi par `LIQUID_GROUPS` et les constantes `BABYLON_LIQUID_*`. Le regarder sous le
+  bleu du déplacement et le rouge de l'attaque avant de s'en servir.
 
 ## Règles
 

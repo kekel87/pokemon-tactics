@@ -6,7 +6,7 @@ import {
 
 const TEXTURE_BASE = "assets/tilesets/terrain-3d";
 /** Looks with a side of their own; the others show their top, darkened (as in the scene). */
-const OWN_SIDE = new Set(["herbe", "tall_grass", "sable", "snow", "water"]);
+const OWN_SIDE = new Set(["herbe", "tall_grass", "sable", "snow", "water", "dry_grass"]);
 const TEXTURE_SIZE = 24;
 /** Two screen pixels per texture pixel on the slanted faces: sharp without being heavy. */
 const FACE_WIDTH = 28;
