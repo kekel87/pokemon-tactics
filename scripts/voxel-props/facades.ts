@@ -241,36 +241,64 @@ function careFront(model: VoxelModel, left: number, cells: number): void {
   model.box([middle - 21, EAVE, 0], [middle + 20, WALL - 1, 0], RED_TILES[1]);
 }
 
-const MART = [
-  "#...#..##..###..###",
-  "##.##.#..#.#..#..#.",
-  "#.#.#.####.###...#.",
-  "#...#.#..#.#.#...#.",
-  "#...#.#..#.#..#..#.",
-];
+/** A shop: its colours, its sign, how wide the sign is and what the window holds. */
+interface Shop {
+  readonly tones: Tones;
+  readonly sign: readonly string[];
+  readonly goods: readonly VoxelColor[];
+}
 
-/** Blue parapet, a striped awning, goods in the window. */
-function shopFront(model: VoxelModel, left: number, cells: number): void {
+const CORNER_SHOP: Shop = {
+  tones: BLUE_TILES,
+  // BOUTIQUE
+  sign: [
+    "###..###.#..#.###.#.###.#..#.###",
+    "#..#.#.#.#..#..#..#.#.#.#..#.#..",
+    "###..#.#.#..#..#..#.#.#.#..#.##.",
+    "#..#.#.#.#..#..#..#.###.#..#.#..",
+    "###..###..##...#..#...#..##..###",
+  ],
+  goods: ["#e2504a", "#f2c14e", "#7ccf7a", "#b48be0"],
+};
+
+const FISH_SHOP: Shop = {
+  tones: ["#1f7a7a", "#2fa39a", "#8fe0d0"],
+  sign: [
+    "......####......",
+    "#...########....",
+    "##.###########..",
+    "############.##.",
+    "################",
+    "##.###########..",
+    "#...########....",
+    "......####......",
+  ],
+  goods: ["#e8866a", "#9fb8cc", "#f2c14e", "#7fa6c8"],
+};
+
+/** A coloured parapet, a striped awning, goods in the window. */
+function shopFront(model: VoxelModel, left: number, cells: number, look: Shop): void {
   const [from, to] = [left + 3, left + cells * CELL - 4];
   const middle = left + (cells * CELL) / 2;
+  const [dark, base, light] = look.tones;
   for (let z = 0; z < 62; z++) {
     const color: VoxelColor =
-      z < 6
-        ? STONE[1]
-        : z < 40
-          ? "#fbf7ee"
-          : z < 43
-            ? BLUE_TILES[2]
-            : z > 58
-              ? BLUE_TILES[2]
-              : BLUE_TILES[1];
+      z < 6 ? STONE[1] : z < 40 ? "#fbf7ee" : z < 43 ? light : z > 58 ? light : base;
     model.box([from - (z > 58 ? 2 : 0), WALL, z], [to + (z > 58 ? 2 : 0), BACK, z], color);
   }
   const sheet = new WallSheet(model, WALL);
-  sheet.rect(middle - 24, 44, 48, 14, WHITE, 2);
-  sheet.drawing(middle - 19, 46, MART, { "#": BLUE_TILES[0] }, { out: 3, scale: 2 });
+  const scale = look.sign.length > 6 ? 1 : 2;
+  const across = (look.sign[0]?.length ?? 0) * scale;
+  sheet.rect(middle - across / 2 - 5, 44, across + 10, 14, WHITE, 2);
+  sheet.drawing(
+    middle - across / 2,
+    51 - (look.sign.length * scale) / 2,
+    look.sign,
+    { "#": dark },
+    { out: 3, scale },
+  );
   const door = to - 34;
-  sheet.rect(door - 2, 0, 28, 34, BLUE_TILES[0], 1);
+  sheet.rect(door - 2, 0, 28, 34, dark, 1);
   sheet.rect(
     door,
     0,
@@ -280,19 +308,19 @@ function shopFront(model: VoxelModel, left: number, cells: number): void {
       a < 2 || a > 21 || b < 3 || b > 28 ? WHITE : (a + 31 - b) % 19 > 12 ? GLASS[1] : GLASS[0],
     1,
   );
-  const goods: readonly VoxelColor[] = ["#e2504a", "#f2c14e", "#7ccf7a", "#b48be0"];
-  sheet.rect(from + 8, 9, 58, 22, WHITE, 1);
+  const shown = door - from - 18;
+  sheet.rect(from + 8, 9, shown + 4, 22, WHITE, 1);
   sheet.rect(
     from + 10,
     11,
-    54,
+    shown,
     18,
     (a, b) => {
       const isGood = b % 9 < 5 && a % 9 > 1 && a % 9 < 7;
       return b % 9 === 8
         ? "#8a5636"
         : isGood
-          ? (goods[(Math.floor(a / 9) + Math.floor(b / 9)) % goods.length] ?? WHITE)
+          ? (look.goods[(Math.floor(a / 9) + Math.floor(b / 9)) % look.goods.length] ?? WHITE)
           : GLASS[1];
     },
     1,
@@ -303,9 +331,128 @@ function shopFront(model: VoxelModel, left: number, cells: number): void {
       model.box(
         [x, WALL - 1 - out, 40 - out],
         [x, WALL - 1 - out, 41 - out],
-        isStripe ? BLUE_TILES[1] : WHITE,
+        isStripe ? base : WHITE,
       );
     }
+  }
+}
+
+const ANCHOR = [
+  "......##......",
+  ".....#..#.....",
+  "......##......",
+  "...########...",
+  "......##......",
+  "......##......",
+  "......##......",
+  "#.....##.....#",
+  "##....##....##",
+  ".##...##...##.",
+  "..##########..",
+  "....######....",
+];
+
+/** A boat shed: planks, a wide door on its rail, a hoist under the gable. */
+function shed(model: VoxelModel, left: number, cells: number, paint: Tones): void {
+  const [from, to] = [left + 3, left + cells * CELL - 4];
+  const middle = left + (cells * CELL) / 2;
+  const half = (to - from) / 2;
+  for (let x = from; x <= to; x++) {
+    const top = 58 + Math.round(30 * (1 - Math.abs(x - middle + 0.5) / half));
+    for (let z = 0; z < top; z++) {
+      const plank = Math.floor((x - from) / 7);
+      const color: VoxelColor =
+        z < 5
+          ? STONE[1]
+          : (x - from) % 7 === 0
+            ? paint[0]
+            : grain(plank, z >> 4, 2) > 0.72
+              ? paint[2]
+              : paint[1];
+      model.box([x, WALL, z], [x, BACK, z], color);
+    }
+    model.box([x, EAVE + 2, top], [x, BACK, top + 3], "#59606e");
+    model.box([x, EAVE + 2, top + 3], [x, EAVE + 3, top + 3], "#98a1ae");
+  }
+  const sheet = new WallSheet(model, WALL);
+  const wide = Math.round(half * 0.62);
+  sheet.rect(middle - wide - 3, 0, wide * 2 + 6, 47, WHITE, 1);
+  sheet.rect(
+    middle - wide,
+    0,
+    wide * 2,
+    44,
+    (a, b) => {
+      const leaf = a % wide;
+      const isFrame = leaf < 3 || leaf > wide - 4 || b < 3 || b > 40;
+      const isBrace = Math.abs((leaf / wide) * 44 - b) < 2.2;
+      return isFrame || isBrace ? "#8a5636" : a % 6 === 0 ? "#a5683f" : "#c98a52";
+    },
+    2,
+  );
+  sheet.rect(middle - wide - 8, 46, wide * 2 + 16, 2, "#3b4252", 4);
+  sheet.rect(middle - 12, 52, 24, 20, WHITE, 1);
+  sheet.drawing(middle - 7, 56, ANCHOR, { "#": "#2b5f97" }, { out: 2 });
+  model.box([middle - 2, EAVE - 6, 78], [middle + 1, WALL, 81], "#6b4029");
+  model.box([middle - 1, EAVE - 5, 66], [middle, EAVE - 5, 78], "#3b4252");
+}
+
+type Hull = readonly [at: number, half: number, tones: Tones, sail: VoxelColor];
+const HULLS: readonly Hull[] = [
+  [-116, 34, ["#8f3a34", "#d6504a", "#f07f63"], "#fff7e6"],
+  [-34, 40, ["#25527f", "#3f86c4", "#8cc9ee"], "#ffe0a0"],
+  [106, 40, ["#33704f", "#4c9a68", "#86c98a"], "#fff7e6"],
+];
+
+/** Low boats at their moorings: they stay whatever the view, a mast never does. */
+function hulls(model: VoxelModel): void {
+  for (const [at, half, [dark, base, light]] of HULLS) {
+    for (let x = -half; x <= half; x++) {
+      const taper = 1 - Math.max(0, (Math.abs(x) - half * 0.45) / (half * 0.55)) ** 2;
+      const beam = Math.round(10 * Math.max(0.12, taper));
+      const rise = Math.round(3 * (Math.abs(x) / half) ** 3);
+      for (let y = -beam; y <= beam; y++) {
+        const isRim = Math.abs(y) > beam - 2 || Math.abs(x) > half - 2;
+        const top = isRim ? 9 + rise : 4;
+        for (let z = 0; z <= top; z++) {
+          const color = isRim
+            ? z === top
+              ? light
+              : z < 3
+                ? dark
+                : z > top - 3
+                  ? WHITE
+                  : base
+            : (x + half) % 8 === 0
+              ? "#9a6238"
+              : "#c98a52";
+          model.set(at + x, y, z, color);
+        }
+      }
+    }
+    for (const bench of [-half * 0.5, half * 0.45]) {
+      const x = Math.round(at + bench);
+      model.box([x - 3, -7, 5], [x + 2, 7, 7], "#e3ad72");
+    }
+  }
+}
+
+function sails(model: VoxelModel): void {
+  for (const [at, half, [, base], cloth] of HULLS) {
+    const tall = half * 2 + 6;
+    model.box([at - 1, -1, 6], [at + 1, 1, tall + 8], "#8a5636");
+    model.box([at + 2, -1, 14], [at + half - 6, 0, 15], "#8a5636");
+    for (let z = 17; z < tall; z++) {
+      const reach = Math.round((half - 8) * (1 - ((z - 17) / (tall - 17)) ** 1.3));
+      const bulge = Math.round(2 * Math.sin(((z - 17) / (tall - 17)) * Math.PI));
+      const isBand = z % 22 < 5;
+      model.box([at + 2, -bulge - 1, z], [at + 2 + reach, -bulge, z], isBand ? base : cloth);
+      if (z < tall - 14) {
+        const jib = Math.round((half - 14) * (1 - (z - 17) / (tall - 31)));
+        model.box([at - 3 - jib, -bulge, z], [at - 3, -bulge, z], "#f3ead6");
+      }
+    }
+    model.box([at + 2, 0, tall + 3], [at + 11, 0, tall + 7], "#e2403a");
   }
 }
 
@@ -355,6 +502,25 @@ function tree(model: VoxelModel, x: number, height: number, seed: number): void 
   });
 }
 
+const BED = [
+  "#.............",
+  "#..##.........",
+  "#.####........",
+  "#.############",
+  "##############",
+  "##############",
+  "#............#",
+  "#............#",
+];
+
+/** A bed on a board over the door: one sleeps here. */
+function innSign(model: VoxelModel, middle: number): void {
+  const sheet = new WallSheet(model, WALL);
+  sheet.rect(middle - 13, 39, 26, 14, "#6b4029", 4);
+  sheet.rect(middle - 11, 40, 22, 12, "#ffe7a8", 5);
+  sheet.drawing(middle - 7, 42, BED, { "#": "#8f3a34" }, { out: 6 });
+}
+
 export interface StreetSide {
   /** Goes down when it stands before the street. */
   readonly front: () => VoxelModel;
@@ -364,7 +530,13 @@ export interface StreetSide {
 
 type Lot =
   | { readonly kind: "cottage"; readonly cells: number; readonly look: Cottage }
-  | { readonly kind: "care" | "shop" | "hedge" | "gate" | "grove"; readonly cells: number };
+  | { readonly kind: "shop"; readonly cells: number; readonly look: Shop }
+  | { readonly kind: "shed"; readonly cells: number; readonly paint: Tones }
+  | { readonly kind: "inn"; readonly cells: number; readonly look: Cottage }
+  | {
+      readonly kind: "care" | "hedge" | "gate" | "grove" | "boats" | "open";
+      readonly cells: number;
+    };
 
 function streetSide(lots: readonly Lot[]): StreetSide {
   const total = lots.reduce((sum, { cells }) => sum + cells, 0) * CELL;
@@ -387,7 +559,17 @@ function streetSide(lots: readonly Lot[]): StreetSide {
             careFront(model, left, lot.cells);
             break;
           case "shop":
-            shopFront(model, left, lot.cells);
+            shopFront(model, left, lot.cells, lot.look);
+            break;
+          case "shed":
+            shed(model, left, lot.cells, lot.paint);
+            break;
+          case "inn":
+            cottage(model, left, lot.cells, lot.look);
+            innSign(model, left + lot.look.door + 11);
+            break;
+          case "boats":
+            sails(model);
             break;
           case "gate":
             gate(model, left, lot.cells);
@@ -398,6 +580,7 @@ function streetSide(lots: readonly Lot[]): StreetSide {
             }
             break;
           case "hedge":
+          case "open":
             break;
         }
       });
@@ -409,7 +592,9 @@ function streetSide(lots: readonly Lot[]): StreetSide {
       each((lot, left) => {
         if (lot.kind === "hedge") {
           hedge(model, left, lot.cells);
-        } else if (lot.kind !== "gate" && lot.kind !== "grove") {
+        } else if (lot.kind === "boats") {
+          hulls(model);
+        } else if (!["gate", "grove", "open"].includes(lot.kind)) {
           const [from, to] = [left + 2, left + lot.cells * CELL - 3];
           for (let x = from; x <= to; x++) {
             for (let y = WALL - 1; y <= BACK; y++) {
@@ -481,7 +666,7 @@ export const STREET: Readonly<Record<"left" | "right" | "farRight" | "farLeft", 
       },
     },
     { kind: "gate", cells: 3 },
-    { kind: "shop", cells: 5 },
+    { kind: "shop", cells: 5, look: CORNER_SHOP },
   ]),
   farRight: streetSide([
     { kind: "grove", cells: 2 },
@@ -546,3 +731,115 @@ export const STREET: Readonly<Record<"left" | "right" | "farRight" | "farLeft", 
     },
   ]),
 };
+
+/** A fishing harbour: houses on the land side, boats where the quay ends. */
+export const HARBOUR: Readonly<Record<"left" | "right" | "farRight" | "farLeft", StreetSide>> = {
+  left: streetSide([
+    { kind: "shed", cells: 5, paint: ["#8f3a34", "#b5524a", "#cc6a5c"] },
+    { kind: "shop", cells: 4, look: FISH_SHOP },
+    {
+      kind: "inn",
+      cells: 5,
+      look: {
+        roof: BLUE_TILES,
+        plaster: PALE,
+        storeys: 2,
+        door: 50,
+        doorColor: "#4f83bb",
+        windows: [16, 90],
+        shutters: "#4f83bb",
+        isLit: true,
+        chimney: 14,
+      },
+    },
+  ]),
+  right: streetSide([
+    {
+      kind: "cottage",
+      cells: 4,
+      look: {
+        roof: OCHRE_TILES,
+        plaster: ["#cfe4ea", "#a9c6d0"],
+        door: 14,
+        doorColor: "#d6504a",
+        windows: [58],
+        shutters: "#d6504a",
+        dormer: 54,
+      },
+    },
+    { kind: "shed", cells: 5, paint: ["#3b6a86", "#5b91ad", "#7fb2c9"] },
+    { kind: "open", cells: 5 },
+  ]),
+  farRight: streetSide([{ kind: "boats", cells: 14 }]),
+  farLeft: streetSide([
+    { kind: "open", cells: 5 },
+    {
+      kind: "cottage",
+      cells: 5,
+      look: {
+        roof: RED_TILES,
+        plaster: PALE,
+        door: 48,
+        doorColor: "#35588f",
+        windows: [17, 88],
+        shutters: "#35588f",
+        dormer: 76,
+        chimney: 12,
+      },
+    },
+    { kind: "grove", cells: 1 },
+    {
+      kind: "cottage",
+      cells: 3,
+      look: {
+        roof: GREEN_TILES,
+        plaster: ROSE,
+        storeys: 2,
+        door: 12,
+        doorColor: "#7d5236",
+        windows: [47],
+      },
+    },
+  ]),
+};
+
+/** Nets, a crate of fish and a barrel, one cell. */
+export function catchOfTheDay(): VoxelModel {
+  const model = new VoxelModel();
+  model.box([-10, -8, 0], [3, 2, 7], "#c98a52");
+  model.box([-9, -7, 7], [2, 1, 7], "#dff6ff");
+  for (const [x, y, tone] of [
+    [-8, -6, "#7fa6c8"],
+    [-4, -3, "#e8866a"],
+    [0, -6, "#9fb8cc"],
+  ] as const) {
+    model.box([x, y, 7], [x + 2, y + 3, 9], tone);
+    model.box([x, y + 4, 8], [x + 2, y + 4, 9], WHITE);
+  }
+  for (let z = 0; z < 15; z++) {
+    const belly = 4.6 + Math.sin((z / 14) * Math.PI) * 1.2;
+    for (let x = -6; x <= 6; x++) {
+      for (let y = -6; y <= 6; y++) {
+        if (Math.hypot(x, y) < belly) {
+          model.set(
+            x + 6,
+            y + 5,
+            z,
+            z === 3 || z === 11 ? "#59606e" : z === 14 ? "#c98a52" : "#9a6238",
+          );
+        }
+      }
+    }
+  }
+  return model;
+}
+
+/** An iron post and its rope, where boats are tied. */
+export function bollard(): VoxelModel {
+  const model = new VoxelModel();
+  model.box([-5, -5, 0], [4, 4, 1], STONE[0]);
+  model.box([-3, -3, 2], [2, 2, 10], "#3b4252");
+  model.box([-5, -5, 9], [4, 4, 12], "#59606e");
+  model.box([-4, -4, 4], [3, 3, 6], "#e3ad72");
+  return model;
+}
