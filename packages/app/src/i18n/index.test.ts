@@ -23,6 +23,8 @@ describe("i18n", () => {
   });
 
   afterEach(() => {
+    // The language outlives this file: the next one on the same worker would open in English.
+    setLanguage("fr");
     vi.restoreAllMocks();
     // The other test files share this module: leave them the default language.
     setLanguage("fr");
