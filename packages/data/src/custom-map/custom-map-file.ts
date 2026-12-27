@@ -57,7 +57,7 @@ function damaged(detail: string): MapRefused {
 
 function readText(record: JsonRecord, field: string): string {
   const value = record[field];
-  if (typeof value !== "string" || value === "") {
+  if (typeof value !== "string" || value.trim() === "") {
     throw damaged(field);
   }
   return value;

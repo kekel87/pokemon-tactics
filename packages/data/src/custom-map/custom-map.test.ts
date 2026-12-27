@@ -84,6 +84,14 @@ describe("custom map file", () => {
     ).toMatchObject({ error: MapFileError.UnsupportedVersion });
   });
 
+  it("refuses a name nobody could read in a list", () => {
+    expect(
+      refusal((file) => {
+        file.name = "   ";
+      }),
+    ).toMatchObject({ error: MapFileError.Damaged, detail: "name" });
+  });
+
   it("refuses lists longer than the map has cells", () => {
     expect(
       refusal((file) => {
