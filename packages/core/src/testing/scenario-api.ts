@@ -12,4 +12,4 @@ export { MockPokemon } from "./mock-pokemon";
 export { MockTeam } from "./mock-team";
 export { MockTeamSelection } from "./mock-team-selection";
 export { MockValidation } from "./mock-validation";
-export { buildRandomBattle } from "./random-battle";
+export { buildRandomBattle, pickRandomPlay } from "./random-battle";
