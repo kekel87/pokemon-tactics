@@ -251,10 +251,12 @@
 
   .me-dialog-text {
     margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .me-dialog-error {
     margin: 0 0 var(--spacing-md);
+    overflow-wrap: anywhere;
     color: var(--color-feedback-error-text);
   }
 
@@ -287,9 +289,15 @@
     gap: var(--spacing-xs);
   }
 
+  /* Un nom importé n'a pas de limite de longueur : il se coupe, sans couvrir « Supprimer ». */
   .me-map-open {
     flex: 1;
-    justify-content: flex-start;
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   @media (height < 800px), (width < 1400px) {
