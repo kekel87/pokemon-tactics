@@ -20,6 +20,7 @@ import { GALAR_ENCOUNTERS } from "./galar-encounters";
 import { GALAR_STORY } from "./galar-story";
 import { GALAR_TRAINERS } from "./galar-trainers";
 import { loadGalarWorldMap } from "./galar-world-map";
+import { withHabitatStones } from "./habitat-mega-stones";
 import { HOENN_ENCOUNTERS } from "./hoenn-encounters";
 import { HOENN_STORY } from "./hoenn-story";
 import { HOENN_TRAINERS } from "./hoenn-trainers";
@@ -93,7 +94,7 @@ export const KANTO_REGION = {
   trainers: KANTO_TRAINERS,
   encounters: KANTO_ENCOUNTERS,
   battleSceneries: KANTO_SCENERIES,
-  story: KANTO_STORY,
+  story: withHabitatStones(AdventureRegionId.Kanto, KANTO_STORY, KANTO_ENCOUNTERS),
   loadWorldMap: loadKantoWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -106,7 +107,7 @@ export const JOHTO_REGION = {
   trainers: JOHTO_TRAINERS,
   encounters: JOHTO_ENCOUNTERS,
   battleSceneries: JOHTO_SCENERIES,
-  story: JOHTO_STORY,
+  story: withHabitatStones(AdventureRegionId.Johto, JOHTO_STORY, JOHTO_ENCOUNTERS),
   loadWorldMap: loadJohtoWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -119,7 +120,7 @@ export const HOENN_REGION = {
   trainers: HOENN_TRAINERS,
   encounters: HOENN_ENCOUNTERS,
   battleSceneries: HOENN_SCENERIES,
-  story: HOENN_STORY,
+  story: withHabitatStones(AdventureRegionId.Hoenn, HOENN_STORY, HOENN_ENCOUNTERS),
   loadWorldMap: loadHoennWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -132,7 +133,7 @@ export const SINNOH_REGION = {
   trainers: SINNOH_TRAINERS,
   encounters: SINNOH_ENCOUNTERS,
   battleSceneries: SINNOH_SCENERIES,
-  story: SINNOH_STORY,
+  story: withHabitatStones(AdventureRegionId.Sinnoh, SINNOH_STORY, SINNOH_ENCOUNTERS),
   loadWorldMap: loadSinnohWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -145,7 +146,7 @@ export const UNOVA_REGION = {
   trainers: UNOVA_TRAINERS,
   encounters: UNOVA_ENCOUNTERS,
   battleSceneries: UNOVA_SCENERIES,
-  story: UNOVA_STORY,
+  story: withHabitatStones(AdventureRegionId.Unova, UNOVA_STORY, UNOVA_ENCOUNTERS),
   loadWorldMap: loadUnovaWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -169,7 +170,7 @@ export const ALOLA_REGION = {
   trainers: ALOLA_TRAINERS,
   encounters: ALOLA_ENCOUNTERS,
   battleSceneries: ALOLA_SCENERIES,
-  story: ALOLA_STORY,
+  story: withHabitatStones(AdventureRegionId.Alola, ALOLA_STORY, ALOLA_ENCOUNTERS),
   loadWorldMap: loadAlolaWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -181,7 +182,7 @@ export const GALAR_REGION = {
   trainers: GALAR_TRAINERS,
   encounters: GALAR_ENCOUNTERS,
   battleSceneries: GALAR_SCENERIES,
-  story: GALAR_STORY,
+  story: withHabitatStones(AdventureRegionId.Galar, GALAR_STORY, GALAR_ENCOUNTERS),
   loadWorldMap: loadGalarWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -193,6 +194,6 @@ export const PALDEA_REGION = {
   trainers: PALDEA_TRAINERS,
   encounters: PALDEA_ENCOUNTERS,
   battleSceneries: PALDEA_SCENERIES,
-  story: PALDEA_STORY,
+  story: withHabitatStones(AdventureRegionId.Paldea, PALDEA_STORY, PALDEA_ENCOUNTERS),
   loadWorldMap: loadPaldeaWorldMap,
 } as const satisfies AdventureRegion<string>;

@@ -1,5 +1,6 @@
 import type { AdventureItemId } from "@pokemon-tactic/core";
 import type { AdventureTrainer } from "./adventure-trainer";
+import { TRAINER_CHARACTERS } from "./trainer-characters";
 
 /**
  * La trame d'une région en données (plan 322) : le moteur (`packages/app/src/adventure/story/storyline.ts`)
@@ -372,6 +373,27 @@ export const POKEDEX = "pokedex";
 
 /** L'objet clé qui permet de méga-évoluer, dans toutes les régions (plan 334). */
 export const MEGA_RING = "mega-ring";
+
+const STEVEN = {
+  portrait: TRAINER_CHARACTERS.steven.portrait,
+  name: "person.steven",
+} as const satisfies StoryPerson<string>;
+
+/**
+ * Pierre Rochard apporte le Méga-Anneau à qui gagne sa première Ligue sans l'avoir reçu à Kalos (decision-1344) :
+ * dans Rubis Oméga et Saphir Alpha, c'est lui qui remet le Méga-Bracelet.
+ */
+export const MEGA_RING_SCENE = {
+  before: [
+    { by: STEVEN, text: "megaRing.steven.hello" },
+    { by: STEVEN, text: "megaRing.steven.gift" },
+  ],
+  gives: { keyItems: [MEGA_RING] },
+  after: [
+    { text: "megaRing.got", obtained: true },
+    { by: STEVEN, text: "megaRing.steven.stones" },
+  ],
+} as const satisfies Pick<StoryVisit<string>, "before" | "gives" | "after">;
 
 /** L'objet clé qui fait rouler Red sur la carte, dans toutes les régions (plan 336). */
 export const BICYCLE = "bicycle";

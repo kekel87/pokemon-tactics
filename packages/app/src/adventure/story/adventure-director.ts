@@ -12,6 +12,7 @@ import {
   type Legend,
   legendFlag,
   loadData,
+  MEGA_RING_SCENE,
   type SpokenLine,
   type StorySite,
   type StoryVisit,
@@ -59,6 +60,7 @@ import {
 } from "./story-lines";
 import { nameList, type StoryKey, story } from "./story-text";
 import {
+  awaitsMegaRing,
   giftFlag,
   giftsAt,
   gymLineup,
@@ -205,13 +207,16 @@ export class AdventureDirector {
     }
   }
 
-  /** À l'ouverture de la carte : l'intro si elle n'est pas finie, puis les capacités sans réponse. */
+  /** À l'ouverture de la carte : l'intro si elle n'est pas finie, sinon les capacités sans réponse et le Méga-Anneau. */
   start(): void {
     const save = requireAdventure();
     if (!introDone(save)) {
       void this.scene(() => this.intro());
-    } else if (save.pendingMoves.length > 0) {
-      void this.scene(() => askPendingMoves(this.host.dialogue));
+    } else if (save.pendingMoves.length > 0 || awaitsMegaRing(save)) {
+      void this.scene(async () => {
+        await askPendingMoves(this.host.dialogue);
+        await this.megaRing();
+      });
     }
   }
 
@@ -290,6 +295,7 @@ export class AdventureDirector {
         }
       }
       await askPendingMoves(this.host.dialogue);
+      await this.megaRing();
       const [trainer] = encounterTrainers(outcome.encounter);
       if (trainer !== undefined && outcome.won) {
         await this.offerNext(trainer.id, outcome.encounter.nodeId);
@@ -674,6 +680,7 @@ export class AdventureDirector {
     const [opponent] = opponents;
     if (opponent === undefined) {
       await giveSiteReward(this.host.dialogue, site);
+      await this.megaRing();
       return;
     }
     if (opponent.kind === "route" || opponent.kind === "rocket") {
@@ -727,15 +734,31 @@ export class AdventureDirector {
         await dialogue.say(spokenLine(visit.again));
         return;
       }
-      const before = visitLines(save, visit.before);
-      const after = visitLines(save, visit.after);
-      await dialogue.sayAll(before);
-      updateAdventure((draft) => receiveGain(draft, visit.gives));
-      await dialogue.sayAll(after);
+      await this.receive(visit);
       if (visit.rivalStepsIn === true) {
         await this.rivalSteppingIn(visit.nodeId);
       }
     });
+  }
+
+  /** Ce qui se dit, puis ce qui est donné, écrit avant d'être annoncé : une page fermée avant rejoue la scène. */
+  private async receive({
+    before,
+    gives,
+    after,
+  }: Pick<StoryVisit<StoryKey>, "before" | "gives" | "after">): Promise<void> {
+    const save = requireAdventure();
+    const announced = visitLines(save, after);
+    await this.host.dialogue.sayAll(visitLines(save, before));
+    updateAdventure((draft) => receiveGain(draft, gives));
+    await this.host.dialogue.sayAll(announced);
+  }
+
+  /** Le Méga-Anneau de la première Ligue, là où Red se tient ; sans effet pour qui l'a déjà. */
+  private async megaRing(): Promise<void> {
+    if (awaitsMegaRing(requireAdventure())) {
+      await this.receive(MEGA_RING_SCENE);
+    }
   }
 
   /** Un don : choisi parmi ses cartes s'il y en a plusieurs, rangé au PC si l'équipe est pleine. */

@@ -209,7 +209,7 @@ export async function playForRewards(region: AdventureRegion<StoryKey>, starter:
         await runAction(nodeId, story(gift.label));
         const received = ownedOf(requireAdventure()).at(-1);
         expect(ownedOf(requireAdventure())).toHaveLength(owned + 1);
-        expect(giftsAt(requireAdventure(), nodeId)).toEqual([]);
+        expect(giftsAt(requireAdventure(), nodeId)).not.toContain(gift);
         gifts[received?.species ?? ""] = [after, received?.level ?? 0];
         found = true;
       }
