@@ -161,7 +161,7 @@ const AURA_KIND_LABEL: Record<AuraKind, string> = {
  * without its explanation — the two keys sit side by side in every locale.
  */
 function describedText(
-  context: PresentationContext,
+  context: Pick<PresentationContext, "translate">,
   labelKey: string,
   params?: Record<string, string>,
 ): string {
@@ -723,7 +723,11 @@ const FIELD_GLOBAL_LABEL: Record<FieldGlobalKind, string> = {
 };
 
 /** A field / zone line: its name, its remaining turns as the leading badge, its explanation. */
-function zoneChip(context: PresentationContext, labelKey: string, duration: number): TileInfoChip {
+function zoneChip(
+  context: Pick<PresentationContext, "translate">,
+  labelKey: string,
+  duration: number,
+): TileInfoChip {
   const name = context.translate(labelKey);
   return {
     text: name,
@@ -741,8 +745,14 @@ function zoneChip(context: PresentationContext, labelKey: string, duration: numb
  * panel is meaningful even over an empty tile. Returns null when `position` is out of bounds.
  */
 export function buildTileInfoView(
-  context: PresentationContext,
-  state: BattleState,
+  context: Pick<
+    PresentationContext,
+    "translate" | "getLanguage" | "getStatusIconUrl" | "getTypeIconUrl"
+  >,
+  state: Pick<
+    BattleState,
+    "grid" | "entryHazards" | "fieldTerrains" | "fieldGlobalZones" | "distortionZones"
+  >,
   position: Position,
 ): TileInfoData | null {
   const tile = state.grid?.[position.y]?.[position.x];

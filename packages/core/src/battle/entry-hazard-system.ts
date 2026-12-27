@@ -67,7 +67,10 @@ export function postEntryHazard(
 }
 
 /** All hazard cells covering `position` (several kinds may share a tile). */
-export function getEntryHazardsAt(state: BattleState, position: Position): EntryHazardCell[] {
+export function getEntryHazardsAt(
+  state: Pick<BattleState, "entryHazards">,
+  position: Position,
+): EntryHazardCell[] {
   return state.entryHazards.filter(
     (cell) => cell.tile.x === position.x && cell.tile.y === position.y,
   );

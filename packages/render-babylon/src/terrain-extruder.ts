@@ -28,6 +28,7 @@ import {
   BABYLON_LIQUID_SHIMMER_BY_GROUP,
   BABYLON_LIQUID_SURFACE_ALPHA_INDEX,
   BABYLON_LIQUID_WATER_ALPHA,
+  BABYLON_SCENERY_GROUND_SHADE,
   BABYLON_SIDE_DARKEN,
   BABYLON_SPRITE_RENDERING_GROUP,
   BABYLON_TILE_CENTER_MARKER_COLOR,
@@ -246,6 +247,7 @@ class FaceBatch {
   private readonly indices: number[] = [];
   /** Only for liquids, see `LIQUID_BOB_ATTRIBUTE`. */
   private readonly bobs: number[] = [];
+  private readonly colors: number[] = [];
   private readonly tiles: TileMeshMetadata["tileOfQuad"][number][] = [];
 
   add(face: TerrainFace, map: MapDefinition, isPlayable: boolean): void {
@@ -275,6 +277,8 @@ class FaceBatch {
         at(BOX.normals, vertex * 3 + 1),
         at(BOX.normals, vertex * 3 + 2),
       );
+      const shade = isPlayable ? 1 : BABYLON_SCENERY_GROUND_SHADE;
+      this.colors.push(shade, shade, shade, 1);
       this.uvs.push(at(BOX.uvs, vertex * 2), vFrom + at(BOX.uvs, vertex * 2 + 1) * vAlong);
     }
     const firstIndex = face.face * INDICES_PER_FACE;
@@ -291,6 +295,9 @@ class FaceBatch {
     data.normals = this.normals;
     data.uvs = this.uvs;
     data.indices = this.indices;
+    if (this.tiles.includes(null)) {
+      data.colors = this.colors;
+    }
     data.applyToMesh(mesh);
     if (this.bobs.length > 0) {
       mesh.setVerticesData(LIQUID_BOB_ATTRIBUTE, this.bobs, false, 1);

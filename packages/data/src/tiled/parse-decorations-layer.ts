@@ -1,6 +1,6 @@
 import type { MapDefinition } from "@pokemon-tactic/core";
 import { TerrainType } from "@pokemon-tactic/core";
-import type { PropKind } from "../custom-map/map-prop";
+import { isPropKind, type PropKind } from "../custom-map/map-prop";
 import type { TiledLayer, TiledTileset } from "./tiled-types";
 import { decodeTiledGid, findProperty } from "./tiled-utils";
 
@@ -184,6 +184,10 @@ export function applyDecorationsToMap(
 
         if (object.isTallGrass === true) {
           tile.terrain = TerrainType.TallGrass;
+          continue;
+        }
+        if (isPropKind(object.kind) && heightUnits === 0) {
+          // Flowers, a landing stage: lies on the ground, and is walked on.
           continue;
         }
 
