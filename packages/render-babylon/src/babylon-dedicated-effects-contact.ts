@@ -3,6 +3,8 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { Position } from "@pokemon-tactic/core";
 import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "./babylon-constants.js";
 import {
+  approachAngle,
+  crossedTiles,
   type DedicatedScene,
   fall,
   gather,
@@ -55,11 +57,6 @@ const MIND_TINT = new Color4(1, 0.55, 0.85, 1);
 /** On-screen angle of a blow, from the caster to the Pokémon it strikes. */
 function blowAngle({ context, launch, target }: DedicatedScene): number {
   return context.screenAngle(launch, context.worldAt(target));
-}
-
-/** The same, tile to tile: a lunging caster's mouth can already be past its target. */
-function approachAngle({ context, caster, target }: DedicatedScene): number {
-  return context.screenAngle(context.worldAt(caster), context.worldAt(target));
 }
 
 /** Where a dash stops: on the Pokémon it strikes, however far it was aimed. */
@@ -418,12 +415,6 @@ export function aerialAceStrike({ context, origin, strength }: DedicatedScene): 
     ),
     picture("wind-cut", point, 200, { scale: 1.9 * strength, frameMs: 55, inFront: true }),
   ];
-}
-
-/** The tiles a dash crosses, its target's included. */
-function crossedTiles({ origin, target, tiles }: DedicatedScene): readonly Position[] {
-  const reach = tileDistance(origin, target);
-  return tiles.filter((tile) => tileDistance(origin, tile) <= reach);
 }
 
 /** Cascade: a wave carries the caster, bursting on every tile it runs over. */
