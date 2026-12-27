@@ -16,6 +16,7 @@ const PARAMS: ScreenParamsById = {
   controls: undefined,
   settings: undefined,
   credits: undefined,
+  "map-editor": undefined,
   combat: { mapUrl: "maps/volcano.tmj" },
 };
 

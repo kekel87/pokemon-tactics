@@ -1,0 +1,292 @@
+@layer components {
+  /* Éditeur de cartes (plan 344) : la carte prend la place, la palette tient sur le côté. */
+  .me-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: var(--me-palette-width) 1fr;
+    min-height: 0;
+  }
+
+  .me-root {
+    --me-palette-width: 340px;
+    --me-thumbnail: 52px;
+  }
+
+  .me-palette {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    min-height: 0;
+    padding: var(--spacing-md);
+    background: var(--color-bg-surface);
+    border-right: 1px solid var(--color-border-surface);
+  }
+
+  .me-view {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .me-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    outline: none;
+    touch-action: none;
+  }
+
+  .me-modes,
+  .me-tools {
+    display: flex;
+    gap: var(--spacing-xs);
+
+    & > .me-choice {
+      flex: 1 1 0;
+      padding-inline: var(--spacing-xs);
+    }
+  }
+
+  .me-choice {
+    background: var(--color-bg-elevated);
+    border-color: var(--color-border-surface);
+
+    &:hover {
+      background: var(--color-bg-elevated-hover);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      background: var(--color-bg-elevated-hover);
+    }
+  }
+
+  .me-items {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    /* Sans ça les rangées se tassent sur `min-height` et les noms sortent de leur case. */
+    grid-auto-rows: max-content;
+    gap: var(--spacing-xs);
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+
+    & > .me-choice {
+      flex-direction: column;
+      font-size: var(--font-size-sm);
+    }
+  }
+
+  .me-thumbnail {
+    width: var(--me-thumbnail);
+    height: var(--me-thumbnail);
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+
+  .me-teams {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-height: 0;
+    overflow-y: auto;
+
+    & > .me-choice {
+      flex: 0 0 auto;
+      justify-content: flex-start;
+      gap: var(--spacing-md);
+    }
+  }
+
+  .me-swatch {
+    width: 1em;
+    height: 1em;
+    border-radius: var(--radius-sm);
+  }
+
+  .me-team-count {
+    margin-inline-start: auto;
+    color: var(--color-text-muted);
+  }
+
+  .me-section-title {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: normal;
+  }
+
+  .me-input {
+    min-height: var(--target-min);
+    padding: var(--spacing-xs) var(--spacing-md);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-primary);
+    font: inherit;
+  }
+
+  .me-name {
+    min-width: 0;
+    width: 14em;
+  }
+
+  .me-save-state {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+
+    &[data-state="failed"] {
+      color: var(--color-feedback-error-text);
+    }
+  }
+
+  .me-checker {
+    position: absolute;
+    inset-block-start: var(--spacing-md);
+    inset-inline-end: var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    max-width: min(24em, 45%);
+    max-height: 60%;
+    overflow-y: auto;
+    padding: var(--spacing-md);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-feedback-error-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+
+    &[data-state="ready"] {
+      border-color: var(--color-btn-primary-border);
+    }
+  }
+
+  .me-checker-title {
+    margin: 0;
+    color: var(--color-feedback-error-text);
+    font-size: var(--font-size-md);
+    font-weight: normal;
+
+    .me-checker[data-state="ready"] & {
+      color: var(--color-feedback-success-text);
+    }
+
+    &.me-checker-warnings {
+      color: var(--color-feedback-warn-text);
+    }
+  }
+
+  .me-findings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .me-finding {
+    width: 100%;
+    min-height: var(--target-min);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--color-feedback-error-bg);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-primary);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--color-feedback-error-border);
+    }
+
+    .me-warnings & {
+      background: var(--color-feedback-warn-bg);
+    }
+
+    .me-warnings &:hover {
+      border-color: var(--color-feedback-warn-border);
+    }
+  }
+
+  .me-view-controls {
+    position: absolute;
+    inset-block-end: var(--spacing-md);
+    inset-inline-end: var(--spacing-md);
+    display: flex;
+    gap: var(--spacing-xs);
+  }
+
+  .me-hint {
+    position: absolute;
+    inset-block-end: var(--spacing-md);
+    inset-inline-start: var(--spacing-md);
+    max-width: 60%;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    pointer-events: none;
+  }
+
+  .me-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-lg);
+    margin-block-end: var(--spacing-md);
+  }
+
+  .me-dialog-text {
+    margin: 0;
+  }
+
+  .me-dialog-error {
+    margin: 0 0 var(--spacing-md);
+    color: var(--color-feedback-error-text);
+  }
+
+  .me-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-md);
+    margin-block-start: var(--spacing-lg);
+  }
+
+  .me-dialog-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .me-map-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .me-map-row {
+    display: flex;
+    gap: var(--spacing-xs);
+  }
+
+  .me-map-open {
+    flex: 1;
+    justify-content: flex-start;
+  }
+
+  @media (height < 800px), (width < 1400px) {
+    .me-root {
+      --me-palette-width: 270px;
+      --me-thumbnail: 40px;
+    }
+  }
+}

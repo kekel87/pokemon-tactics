@@ -7,7 +7,11 @@ import type { Observer } from "@babylonjs/core/Misc/observable";
 import type { Scene } from "@babylonjs/core/scene";
 import type { MapDefinition } from "@pokemon-tactic/core";
 import { DecorationKind, type DecorationObject } from "@pokemon-tactic/data";
-import { planDecorations, voxelWorldSize } from "@pokemon-tactic/view-core";
+import {
+  type DecorationPlacement,
+  planDecorations,
+  voxelWorldSize,
+} from "@pokemon-tactic/view-core";
 // Side-effect: registers the glTF 2.0 loader used by loadAssetContainerAsync.
 import "@babylonjs/loaders/glTF/2.0";
 import {
@@ -67,6 +71,8 @@ export interface Decorations {
    * free cells and tall-grass, which units stand in).
    */
   decorationHeightAt(x: number, y: number): number;
+  /** Lays the decorations of a changed map, keeping the models already loaded. */
+  update(map: MapDefinition, decorationObjects: readonly DecorationObject[]): void;
   dispose(): void;
 }
 
@@ -83,15 +89,15 @@ export function createDecorations(
   decorationObjects: readonly DecorationObject[],
   heightAt: TileHeightLookup,
 ): Decorations {
-  const { width: mapWidth, height: mapHeight } = map;
   const root = new TransformNode("decorations", scene);
-  const templates = new Map<DecorationKind, DecorationTemplate>();
+  const templates = new Map<DecorationKind, Promise<DecorationTemplate | null>>();
   const instances: Mesh[] = [];
   const windPlugins: DecorationWindPlugin[] = [];
   // Rendered top (world units above the tile) per footprint cell so the cursor rests on the art and
   // flyers rise onto it. Filled once the templates load (their bounding box gives the true height).
   const obstacleHeightByCell = new Map<string, number>();
   let disposed = false;
+  let latestUpdate = 0;
 
   /**
    * Place one instance of `kind` centred over its footprint: XZ = footprint centre, Y = anchor tile
@@ -100,12 +106,11 @@ export function createDecorations(
    */
   function place(
     template: DecorationTemplate,
-    kind: DecorationKind,
-    anchorX: number,
-    anchorY: number,
-    footprintWidth: number,
-    footprintHeight: number,
+    placement: DecorationPlacement,
+    mapWidth: number,
+    mapHeight: number,
   ): void {
+    const { kind, anchorX, anchorY, footprintWidth, footprintHeight } = placement;
     const centreCol = anchorX + (footprintWidth - 1) / 2;
     const centreRow = anchorY - (footprintHeight - 1) / 2;
     const { x: worldX, z: worldZ } = gridToWorldXZ(centreCol, centreRow, mapWidth, mapHeight);
@@ -137,88 +142,107 @@ export function createDecorations(
     }
   }
 
-  // Placement plan (explicit rocks/trees + auto-placed tall-grass) is pure map data, shared across
-  // engine adapters. Deferred until every referenced template has loaded.
-  const placements = planDecorations(map, decorationObjects);
-  const kinds = new Set(placements.map((placement) => placement.kind));
-
-  void Promise.all(
-    [...kinds].map(async (kind) => {
-      const container = await loadAssetContainerAsync(decorationModelUrl(kind), scene);
-      if (disposed || scene.isDisposed) {
-        container.dispose();
-        return;
-      }
-      container.addAllToScene();
-      const geometryMeshes = container.meshes.filter(
-        (mesh): mesh is Mesh => mesh instanceof Mesh && mesh.getTotalVertices() > 0,
+  async function loadTemplate(kind: DecorationKind): Promise<DecorationTemplate | null> {
+    const container = await loadAssetContainerAsync(decorationModelUrl(kind), scene);
+    if (disposed || scene.isDisposed) {
+      container.dispose();
+      return null;
+    }
+    container.addAllToScene();
+    const geometryMeshes = container.meshes.filter(
+      (mesh): mesh is Mesh => mesh instanceof Mesh && mesh.getTotalVertices() > 0,
+    );
+    const merged =
+      geometryMeshes.length === 1
+        ? geometryMeshes[0]
+        : Mesh.MergeMeshes(geometryMeshes, true, true);
+    if (!merged) {
+      return null;
+    }
+    merged.name = `decoration_template_${kind}`;
+    normalizeMesh(merged);
+    const material = replaceWithStandardMaterial(merged, scene, kind);
+    // VEC4 vertex colours auto-enable transparency + show back faces; the props are opaque.
+    merged.hasVertexAlpha = false;
+    merged.isPickable = false;
+    merged.setEnabled(false);
+    merged.parent = root;
+    const bounds = merged.getBoundingInfo().boundingBox;
+    // Tree + tall-grass sway in the wind: attach the height-weighted vertex-displacement plugin to
+    // their (shared, per-kind) material, keyed on the mesh's own vertical bounds so weight 0 sits at
+    // the exact floor. Every clone of this template inherits it automatically.
+    if (kind === DecorationKind.Tree || kind === DecorationKind.TallGrass) {
+      const amplitude =
+        kind === DecorationKind.TallGrass ? GRASS_WIND_AMPLITUDE : TREE_WIND_AMPLITUDE;
+      windPlugins.push(
+        new DecorationWindPlugin(
+          material,
+          amplitude,
+          bounds.minimum.y,
+          bounds.maximum.y - bounds.minimum.y,
+        ),
       );
-      const merged =
-        geometryMeshes.length === 1
-          ? geometryMeshes[0]
-          : Mesh.MergeMeshes(geometryMeshes, true, true);
-      if (!merged) {
-        return;
+    }
+    for (const node of container.rootNodes) {
+      if (node !== merged) {
+        node.dispose();
       }
-      merged.name = `decoration_template_${kind}`;
-      normalizeMesh(merged);
-      const material = replaceWithStandardMaterial(merged, scene, kind);
-      // VEC4 vertex colours auto-enable transparency + show back faces; the props are opaque.
-      merged.hasVertexAlpha = false;
-      merged.isPickable = false;
-      merged.setEnabled(false);
-      merged.parent = root;
-      const bounds = merged.getBoundingInfo().boundingBox;
-      // Tree + tall-grass sway in the wind: attach the height-weighted vertex-displacement plugin to
-      // their (shared, per-kind) material, keyed on the mesh's own vertical bounds so weight 0 sits at
-      // the exact floor. Every clone of this template inherits it automatically.
-      if (kind === DecorationKind.Tree || kind === DecorationKind.TallGrass) {
-        const amplitude =
-          kind === DecorationKind.TallGrass ? GRASS_WIND_AMPLITUDE : TREE_WIND_AMPLITUDE;
-        windPlugins.push(
-          new DecorationWindPlugin(
-            material,
-            amplitude,
-            bounds.minimum.y,
-            bounds.maximum.y - bounds.minimum.y,
-          ),
-        );
+    }
+    return {
+      mesh: merged,
+      lift: -bounds.minimum.y,
+      blockHeight: (bounds.maximum.y - bounds.minimum.y) / BABYLON_TILE_HEIGHT_SCALE,
+    };
+  }
+
+  function templateOf(kind: DecorationKind): Promise<DecorationTemplate | null> {
+    const template = templates.get(kind) ?? loadTemplate(kind);
+    templates.set(kind, template);
+    return template;
+  }
+
+  function clearInstances(): void {
+    for (const instance of instances) {
+      instance.dispose();
+    }
+    instances.length = 0;
+    obstacleHeightByCell.clear();
+  }
+
+  async function layOut(
+    nextMap: MapDefinition,
+    objects: readonly DecorationObject[],
+  ): Promise<void> {
+    latestUpdate += 1;
+    const thisUpdate = latestUpdate;
+    // Placement plan (explicit rocks/trees + auto-placed tall-grass) is pure map data, shared across
+    // engine adapters. Deferred until every referenced template has loaded.
+    const placements = planDecorations(nextMap, objects);
+    const loaded = await Promise.all(
+      placements.map(async (placement) => ({
+        placement,
+        template: await templateOf(placement.kind),
+      })),
+    );
+    if (disposed || thisUpdate !== latestUpdate) {
+      return;
+    }
+    clearInstances();
+    for (const { placement, template } of loaded) {
+      if (template !== null) {
+        place(template, placement, nextMap.width, nextMap.height);
       }
-      templates.set(kind, {
-        mesh: merged,
-        lift: -bounds.minimum.y,
-        blockHeight: (bounds.maximum.y - bounds.minimum.y) / BABYLON_TILE_HEIGHT_SCALE,
-      });
-      for (const node of container.rootNodes) {
-        if (node !== merged) {
-          node.dispose();
-        }
-      }
-    }),
-  )
-    .then(() => {
-      if (disposed) {
-        return;
-      }
-      for (const placement of placements) {
-        const template = templates.get(placement.kind);
-        if (!template) {
-          continue;
-        }
-        place(
-          template,
-          placement.kind,
-          placement.anchorX,
-          placement.anchorY,
-          placement.footprintWidth,
-          placement.footprintHeight,
-        );
-      }
-    })
-    .catch((error) => {
+    }
+  }
+
+  function update(nextMap: MapDefinition, objects: readonly DecorationObject[]): void {
+    layOut(nextMap, objects).catch((error) => {
       // biome-ignore lint/suspicious/noConsole: surfacing a fatal decoration-asset load failure
       console.error("Failed to load decoration models", error);
     });
+  }
+
+  update(map, decorationObjects);
 
   // Advance the wind clock once per frame and push it to every wind material. Elapsed wraps at the
   // period so the shader's sine argument (and float precision) stays bounded over long sessions.
@@ -236,17 +260,12 @@ export function createDecorations(
 
   return {
     decorationHeightAt: (x, y) => obstacleHeightByCell.get(`${x},${y}`) ?? 0,
+    update,
     dispose: () => {
       disposed = true;
       scene.onBeforeRenderObservable.remove(windObserver);
-      for (const instance of instances) {
-        instance.dispose();
-      }
-      instances.length = 0;
+      clearInstances();
       windPlugins.length = 0;
-      for (const template of templates.values()) {
-        template.mesh.dispose();
-      }
       templates.clear();
       root.dispose(false, true);
     },

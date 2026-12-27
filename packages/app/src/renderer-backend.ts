@@ -1,6 +1,7 @@
 import {
   createBattleBoardView as babylonCreateBattleBoardView,
   createCombatScene as babylonCreateCombatScene,
+  createMapEditorStage as babylonCreateMapEditorStage,
 } from "@pokemon-tactic/render-babylon";
 
 /**
@@ -17,11 +18,13 @@ import {
 export interface RendererBackend {
   readonly createCombatScene: typeof babylonCreateCombatScene;
   readonly createBattleBoardView: typeof babylonCreateBattleBoardView;
+  readonly createMapEditorStage: typeof babylonCreateMapEditorStage;
 }
 
 const BABYLON_BACKEND: RendererBackend = {
   createCombatScene: babylonCreateCombatScene,
   createBattleBoardView: babylonCreateBattleBoardView,
+  createMapEditorStage: babylonCreateMapEditorStage,
 };
 
 /** Resolve the rendering backend (Babylon is currently the only engine). */

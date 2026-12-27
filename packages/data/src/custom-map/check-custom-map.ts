@@ -9,7 +9,6 @@ import {
   type CustomMap,
   columnAt,
   isInside,
-  type MapDecoration,
   SPAWN_TEAM_COUNTS,
   type SpawnTeamCount,
   type SpawnZones,
@@ -280,11 +279,4 @@ export function checkCustomMap(map: CustomMap): MapCheck {
     warnings.push({ code: "height-jumps", cells: jumps });
   }
   return { errors, warnings };
-}
-
-/** The decoration covering a cell, if any. */
-export function decorationAt(map: CustomMap, x: number, y: number): MapDecoration | undefined {
-  return map.decorations.find((decoration) =>
-    decorationCells(decoration).some((cell) => cell.x === x && cell.y === y),
-  );
 }
