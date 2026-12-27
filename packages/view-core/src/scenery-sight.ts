@@ -5,7 +5,7 @@ import type { LoadedTiledMap } from "./tiled-map";
 const DROP_PER_CELL = Math.tan(DIMETRIC_ELEVATION) / TILE_HEIGHT_SCALE;
 const STEP = 0.5;
 /** An object may cover this much of the map, in cells along the line of sight, and stay up. */
-const TOLERATED_CELLS = 1;
+const TOLERATED_CELLS = STEP;
 
 /** Height of the ground as drawn, scenery included. */
 export function groundHeightAt(

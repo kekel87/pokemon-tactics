@@ -158,13 +158,6 @@ export function mapWorkshopPlugin(): Plugin {
   return {
     name: "map-workshop",
     apply: "serve",
-    // `scripts/tsconfig.json` names its files one by one: the drawings are not among them, so the
-    // packages they import are looked up as if from the app.
-    resolveId(id, importer) {
-      return id.startsWith("@pokemon-tactic/") && importer?.startsWith(scripts) === true
-        ? this.resolve(id, resolve(process.cwd(), "src/babylon-boot.ts"))
-        : null;
-    },
     configureServer(server) {
       const watched = ["maps", "voxel-props"].map((folder) => resolve(scripts, folder));
       server.watcher.add(watched);
