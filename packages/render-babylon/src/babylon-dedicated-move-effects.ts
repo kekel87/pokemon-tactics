@@ -468,7 +468,6 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     strike: regularBlows.bulletPunchStrike,
   },
   // Eleventh lot.
-  "hyper-fang": { type: PokemonType.Normal, strike: familiarBlows.hyperFangStrike },
   "poison-fang": { type: PokemonType.Poison, strike: familiarBlows.poisonFangStrike },
   "fury-swipes": { type: PokemonType.Normal, strike: familiarBlows.furySwipesStrike },
   "cross-chop": { type: PokemonType.Fighting, strike: familiarBlows.crossChopStrike },
