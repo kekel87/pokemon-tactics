@@ -219,7 +219,6 @@ const SOURCES: Readonly<Record<string, string>> = {
   "confuse-ray": "Particle/Confuse_Ray.None.png",
   "tri-ball": "Particle/Tri_Attack.None.png",
   "tri-hit": "Particle/Tri_Attack_Hit.None.png",
-  "blast-seed": "Particle/Blast_Seed.None.png",
   taunt: "Particle/Taunt.Flip.png",
   veins: "Particle/Taunt_Veins.None.png",
   seed: "Particle/Seed_RSE.None.png",
