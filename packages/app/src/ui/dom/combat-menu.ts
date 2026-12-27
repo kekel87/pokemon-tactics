@@ -50,6 +50,8 @@ export interface CombatMenuOptions {
    * « Quitter », et elle **confirme** : rien de sauvegardable n'est perdu, mais les Pokemon déjà posés
    * le sont (décisions 4 et 5). C'est la même mécanique qu'« Abandonner » — détruire ce qui est en
    * cours et rendre la main au menu principal — sous le nom qui dit la vérité à ce moment-là.
+   *
+   * `"replay"` n'a aucune partie à perdre : « Recommencer » et « Quitter » s'y font sans confirmation.
    */
   readonly variant?: CombatMenuVariant;
   /**
@@ -128,6 +130,7 @@ export interface CombatMenu {
 export const CombatMenuVariant = {
   Battle: "battle",
   Placement: "placement",
+  Replay: "replay",
 } as const;
 export type CombatMenuVariant = (typeof CombatMenuVariant)[keyof typeof CombatMenuVariant];
 
@@ -171,6 +174,7 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
     onFocusOrphaned,
   } = options;
   const isPlacement = variant === CombatMenuVariant.Placement;
+  const isReplay = variant === CombatMenuVariant.Replay;
 
   let dialog: HTMLDialogElement | null = null;
   let body: HTMLElement | null = null;
@@ -227,10 +231,24 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
     // s'affiche qu'où il a un sens — donc pas en ligne (voir `onRestart`).
     if (onRestart) {
       list.append(
-        entry("combatMenu.restart", "combat-menu-restart", () =>
-          push({ kind: "confirm", action: ConfirmAction.Restart, run: onRestart }),
-        ),
+        entry("combatMenu.restart", "combat-menu-restart", () => {
+          if (isReplay) {
+            close();
+            onRestart();
+            return;
+          }
+          push({ kind: "confirm", action: ConfirmAction.Restart, run: onRestart });
+        }),
       );
+    }
+    if (isReplay) {
+      list.append(
+        entry("combatMenu.quit", "combat-menu-quit", () => {
+          close();
+          onAbandon();
+        }),
+      );
+      return list;
     }
     // Au placement, « Quitter » EST la sortie destructrice (voir `variant`) : une seule entrée, qui
     // confirme. En combat, les deux existent et ne font pas la même chose.
