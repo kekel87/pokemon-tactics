@@ -1,5 +1,5 @@
 import type { Position } from "@pokemon-tactic/core";
-import { findBlock } from "./block-catalog";
+import { findBlock, getBlock } from "./block-catalog";
 import {
   type CustomMap,
   isSpawnTeamCount,
@@ -23,6 +23,7 @@ export const MapFileError = {
   UnsupportedVersion: "unsupported-version",
   UnknownBlock: "unknown-block",
   UnknownDecoration: "unknown-decoration",
+  HiddenHollow: "hidden-hollow",
   Damaged: "damaged",
 } as const;
 export type MapFileError = (typeof MapFileError)[keyof typeof MapFileError];
@@ -109,16 +110,34 @@ function readPalette(value: unknown): readonly string[] {
   });
 }
 
-function readColumns(value: unknown, palette: readonly string[], cellCount: number): string[][] {
+/**
+ * A pile has no way to skip a level: only an entry left empty, or a liquid with something on it,
+ * would leave a void under a block.
+ */
+function hasHiddenHollow(entries: readonly unknown[], pile: readonly string[]): boolean {
+  return entries.includes(null) || pile.slice(0, -1).some((id) => getBlock(id).isLiquid);
+}
+
+function readColumns(
+  value: unknown,
+  palette: readonly string[],
+  width: number,
+  height: number,
+): string[][] {
   const columns = readList(value, "columns");
-  if (columns.length !== cellCount) {
+  if (columns.length !== width * height) {
     throw damaged("columns");
   }
   return columns.map((column, index) => {
     const field = `columns[${index}]`;
-    const pile = readList(column, field).map(
-      (entry) => palette[readIndex(entry, palette.length, field)] ?? "",
-    );
+    const entries = readList(column, field);
+    const pile = entries
+      .filter((entry) => entry !== null)
+      .map((entry) => palette[readIndex(entry, palette.length, field)] ?? "");
+    if (hasHiddenHollow(entries, pile)) {
+      const cell = `${(index % width) + 1}, ${Math.floor(index / width) + 1}`;
+      throw new MapRefused(MapFileError.HiddenHollow, cell);
+    }
     if (pileHeight(pile) > MAP_MAX_HEIGHT) {
       throw damaged(field);
     }
@@ -189,7 +208,7 @@ export function readCustomMap(value: unknown): CustomMapReading {
         name: readText(value, "name"),
         width,
         height,
-        columns: readColumns(value.columns, readPalette(value.palette), width * height),
+        columns: readColumns(value.columns, readPalette(value.palette), width, height),
         decorations: readDecorations(value.decorations, width, height),
         spawns: readSpawns(value.spawns, width, height),
       },

@@ -6,11 +6,14 @@ import {
   SPAWN_TEAM_COUNTS,
 } from "@pokemon-tactic/data";
 import { teamColorToHex } from "@pokemon-tactic/render-ports";
+import { AREA_SHAPES } from "@pokemon-tactic/view-core";
 import { getLanguage, t } from "../i18n";
+import { buildSearchText, matchesSearch } from "../team/search-index";
 import { el } from "../ui/dom/screens/elements";
 import { EDITOR_TOOLS, type EditorMode, type EditorSelection } from "./editor-tools";
 import { blockThumbnail, decorationThumbnail } from "./thumbnails";
 
+const AREAS: readonly EditorSelection["area"][] = ["cell", ...AREA_SHAPES];
 const MODES: readonly EditorMode[] = ["blocks", "decorations", "spawns"];
 
 function choice(testId: string, isChosen: boolean, onChoose: () => void): HTMLButtonElement {
@@ -31,6 +34,7 @@ function group(testId: string, className: string, children: readonly HTMLElement
 export function buildPalette(
   map: CustomMap,
   selection: EditorSelection,
+  search: HTMLInputElement,
   onSelect: (change: Partial<EditorSelection>) => void,
 ): HTMLElement[] {
   const modes = MODES.map((mode) => {
@@ -41,13 +45,39 @@ export function buildPalette(
   return [
     group("map-modes", "me-modes", modes),
     ...(selection.mode === "spawns"
-      ? spawnControls(map, selection, onSelect)
-      : layingControls(selection, onSelect)),
+      ? [areaControls(selection, onSelect), ...spawnControls(map, selection, onSelect)]
+      : layingControls(selection, search, onSelect)),
   ];
+}
+
+/** Shows only what answers the search, in the language of the game. */
+export function filterPalette(palette: HTMLElement, query: string): void {
+  let shownCount = 0;
+  for (const item of palette.querySelectorAll<HTMLElement>(".me-items > .me-choice")) {
+    item.hidden = !matchesSearch(buildSearchText(item.textContent ?? ""), query);
+    shownCount += item.hidden ? 0 : 1;
+  }
+  const nothing = palette.querySelector<HTMLElement>(".me-nothing");
+  if (nothing !== null) {
+    nothing.hidden = shownCount > 0;
+  }
+}
+
+function areaControls(
+  selection: EditorSelection,
+  onSelect: (change: Partial<EditorSelection>) => void,
+): HTMLElement {
+  const areas = AREAS.map((area) => {
+    const node = choice(`map-area-${area}`, selection.area === area, () => onSelect({ area }));
+    node.textContent = t(`mapEditor.area.${area}`);
+    return node;
+  });
+  return group("map-areas", "me-tools", areas);
 }
 
 function layingControls(
   selection: EditorSelection,
+  search: HTMLInputElement,
   onSelect: (change: Partial<EditorSelection>) => void,
 ): HTMLElement[] {
   const isBlocks = selection.mode === "blocks";
@@ -78,7 +108,15 @@ function layingControls(
         node.append(decorationThumbnail(kind), name[language]);
         return node;
       });
-  return [group("map-tools", "me-tools", tools), group("map-items", "me-items", items)];
+  const nothing = el("p", "me-nothing", "map-search-none");
+  nothing.textContent = t("mapEditor.search.none");
+  return [
+    group("map-tools", "me-tools", tools),
+    areaControls(selection, onSelect),
+    search,
+    nothing,
+    group("map-items", "me-items", items),
+  ];
 }
 
 function spawnControls(

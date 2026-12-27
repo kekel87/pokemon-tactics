@@ -79,6 +79,15 @@
       flex-direction: column;
       font-size: var(--font-size-sm);
     }
+
+    & > [hidden] {
+      display: none;
+    }
+  }
+
+  .me-nothing {
+    margin: 0;
+    color: var(--color-text-muted);
   }
 
   .me-thumbnail {
