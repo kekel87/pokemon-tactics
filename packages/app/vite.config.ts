@@ -290,7 +290,18 @@ export default defineConfig({
         // files alone. Collapse all of @babylonjs into one vendor chunk so the deploy
         // stays well under the cap (shaders then load eagerly with the vendor bundle).
         codeSplitting: {
-          groups: [{ name: "babylon", test: /node_modules[\\/]@babylonjs/ }],
+          // Apart, what Babylon imports on demand and the game never asks for: the WebGPU shaders (it
+          // draws with WebGL) and the node graphs a glTF file may hold (none does). Their file is not
+          // downloaded. Second, or it would take along the modules both groups share, and be
+          // downloaded for them.
+          groups: [
+            {
+              name: "babylon",
+              test: /node_modules[\\/]@babylonjs[\\/](?!core[\\/](ShadersWGSL|FlowGraph[\\/]Blocks))/,
+              priority: 1,
+            },
+            { name: "babylon-unused", test: /node_modules[\\/]@babylonjs/ },
+          ],
         },
       },
     },
