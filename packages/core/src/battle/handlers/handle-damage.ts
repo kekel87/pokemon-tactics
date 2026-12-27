@@ -177,7 +177,7 @@ function dealSingleHit(
   }
   resolvedMove = { ...resolvedMove, power: resolvedMove.power * powerFactor };
 
-  const { damage: baseDamage, isCrit } = calculateDamageWithCrit(
+  const { damage: baseDamage, isCrit: hasDrawnCrit } = calculateDamageWithCrit(
     striker,
     target,
     resolvedMove,
@@ -201,6 +201,9 @@ function dealSingleHit(
     damageContext.targetAlreadyActed,
     damageContext.fieldGlobal,
   );
+
+  // Set damage (Frappe Atlas, Ténèbres) skips the formula, critical hit included.
+  const isCrit = hasDrawnCrit && context.move.fixedDamage === undefined;
 
   // The Coup d'Main flag is consumed at the end of the buffed mon's turn (engine), not here.
   let damage = applyPostRoll(baseDamage, [
@@ -299,7 +302,7 @@ function dealSingleHit(
     focusSashTriggered = true;
   }
 
-  if (isCrit && context.move.fixedDamage === undefined) {
+  if (isCrit) {
     events.push({ type: BattleEventType.CriticalHit, targetId: target.id });
   }
 
