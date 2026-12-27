@@ -178,6 +178,58 @@ function dustbin(): VoxelModel {
   return model;
 }
 
+/** The same bin on its side, its lid rolled off and some paper out of it. */
+function tippedBin(): VoxelModel {
+  const model = new VoxelModel();
+  for (let x = -9; x < 6; x++) {
+    const radius = 6.6 + (x + 9) * 0.1;
+    for (let y = -9; y < 9; y++) {
+      for (let z = 0; z < 16; z++) {
+        const far = Math.hypot(y + 0.5, z - 7.5);
+        if (far < radius && (x < 3 || far > radius - 1.6)) {
+          const angle = Math.atan2(z - 7.5, y + 0.5);
+          const isRib = Math.floor((angle * 9) / Math.PI + 18) % 2 === 0;
+          const isBand = x === -5 || x === 2;
+          model.set(x, y, z, isBand ? STEEL[2] : isRib ? "#6f9a8c" : "#5b8276");
+        }
+      }
+    }
+  }
+  model.box([2, -5, 2], [2, 4, 12], NAVY);
+  blob(model, [6, -7, 1], [5, 4.5, 1.4], STEEL[2], 3);
+  blob(model, [7, 2, 1.5], [2.4, 2.2, 2.2], "#f1ead8");
+  blob(model, [9, 6, 1], [2, 2, 1.8], "#dcd3bd");
+  return model;
+}
+
+/** A wooden drum of red cable. */
+function cableDrum(): VoxelModel {
+  const model = new VoxelModel();
+  for (const z of [0, 12]) {
+    blob(model, [0, 0, z + 1.5], [10, 10, 1.6], "#c98a52", 4);
+  }
+  for (let z = 3; z < 12; z++) {
+    blob(model, [0, 0, z + 0.5], [7.5, 7.5, 0.6], z % 2 === 0 ? RED : "#a83a38");
+  }
+  blob(model, [0, 0, 14], [2.4, 2.4, 0.8], NAVY);
+  model.box([7, -2, 0], [11, -1, 1], RED);
+  return model;
+}
+
+/** Two big batteries strapped on a pallet, a light on each. */
+function batteries(): VoxelModel {
+  const model = new VoxelModel();
+  model.box([-10, -8, 0], [9, 7, 1], "#a8713f");
+  for (const x of [-9, 1]) {
+    model.box([x, -6, 2], [x + 7, 5, 13], NAVY);
+    model.box([x, -6, 5], [x + 7, 5, 8], YELLOW);
+    model.box([x + 1, -4, 14], [x + 2, -3, 15], RED);
+    model.box([x + 5, -4, 14], [x + 6, -3, 15], STEEL[2]);
+    model.box([x + 3, -7, 10], [x + 4, -7, 11], SPARK);
+  }
+  return model;
+}
+
 /** A coil on its base, a spark at the top. */
 function coil(): VoxelModel {
   const model = new VoxelModel();
@@ -235,9 +287,9 @@ export const sheet: MapSheet = {
     objects: halfTurn([
       "..............",
       "c............c",
-      "...p......p...",
-      "......p.......",
-      ".p.......p...p",
+      "...p......t...",
+      "......k.......",
+      ".a.......p...k",
       "....p.........",
       "bb.bbbbbb.....",
       "..............",
@@ -245,6 +297,9 @@ export const sheet: MapSheet = {
     legend: {
       b: { prop: own("barriere", "Barrière électrique", 1, barrier) },
       p: { prop: own("poubelle", "Poubelle", 0.5, dustbin) },
+      t: { prop: own("poubelle-renversee", "Poubelle renversée", 0.5, tippedBin) },
+      k: { prop: own("touret", "Touret de câble", 0.5, cableDrum) },
+      a: { prop: own("batteries", "Batteries", 0.5, batteries) },
       c: { prop: own("bobine", "Bobine", 1.5, coil) },
     },
     walls: roomWalls("arene-electrik", 4, {
