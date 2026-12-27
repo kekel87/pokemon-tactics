@@ -86,10 +86,15 @@ function readSize(record: JsonRecord, field: string): number {
   return size;
 }
 
+/** A value of the file, as told to the player. Not `String`, which fails on some objects. */
+function nameOf(value: unknown): string {
+  return typeof value === "string" ? value : (JSON.stringify(value) ?? "");
+}
+
 function readPalette(value: unknown): readonly string[] {
   return readList(value, "palette").map((id) => {
     if (typeof id !== "string" || findBlock(id) === undefined) {
-      throw new MapRefused(MapFileError.UnknownBlock, String(id));
+      throw new MapRefused(MapFileError.UnknownBlock, nameOf(id));
     }
     return id;
   });
@@ -118,9 +123,10 @@ function readDecorations(value: unknown, width: number, height: number): MapDeco
     if (!isRecord(entry)) {
       throw damaged(field);
     }
-    const definition = findDecoration(String(entry.kind));
+    const kind = nameOf(entry.kind);
+    const definition = findDecoration(kind);
     if (definition === undefined) {
-      throw new MapRefused(MapFileError.UnknownDecoration, String(entry.kind));
+      throw new MapRefused(MapFileError.UnknownDecoration, kind);
     }
     return {
       kind: definition.kind,
@@ -161,7 +167,7 @@ export function readCustomMap(value: unknown): CustomMapReading {
     return {
       ok: false,
       error: MapFileError.UnsupportedVersion,
-      detail: String(value.schemaVersion),
+      detail: nameOf(value.schemaVersion),
     };
   }
   try {
