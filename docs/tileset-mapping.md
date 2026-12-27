@@ -71,9 +71,9 @@ garder en tête pour l'éditeur de map 3D (Phase 6) :
   « Unused Ground », « Wall Alt. ») retenus sont à côté des autres, `terrain-3d/<groupe>-top-<n>.png`. La case choisit
   le sien par tirage fixe (`packages/view-core/src/ground-variants.ts`, avec la part de chacun) ; seul
   `hasVariedGround` est enregistré, et une carte Tiled ne varie jamais. Extraits par `extract-pmd-tile.py --row 1`,
-  `--col` : herbe 16, 22, 19 · tall_grass 10 · brique 22 · sable 16, 22 · path 16, 19 · snow 16 · ice 19.
+  `--col` : herbe 16, 22, 19 · tall_grass 10 · brique 22 · sable 16 · path 16, 19 · ice 19.
   Écartés, parce qu'ils se lisent comme un objet ou un danger, ou sautent aux yeux répétés : fruits de tall_grass,
-  touffe de roche, trou et dalles de brique, os du sable, pave, planches cassées de wood, fissure de ice, magma.
+  touffe de roche, trou et dalles de brique, os et tourbillon du sable, terre qui perce la neige, pave, planches cassées de wood, fissure de ice, magma.
 - **Animation par palette-cycling (source PMD, non retenue)** : PMD anime l'eau/la
   lave **par rotation de palette** (pas par frames multiples). Les sheets exposent,
   à droite, les **bandes de palette** (une colonne = un slot de couleur, une ligne
