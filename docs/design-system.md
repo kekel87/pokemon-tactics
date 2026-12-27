@@ -1142,6 +1142,15 @@ Constantes **supprimées** (billboards 2D retirés) : `BABYLON_DECORATION_FOOT_D
 
 Herbe haute rendue dans `BABYLON_SPRITE_RENDERING_GROUP` (groupe des sprites, `2`) pour ne jamais déclencher la silhouette X-ray (les unités se tiennent *dans* l'herbe, pas derrière). Rochers et arbre restent en `renderingGroupId 0` (avec le terrain) — occlusion normale, comme les entry hazards.
 
+#### Style des objets voxel (lot à juger, `scripts/voxel-props/`)
+
+- Une idée par objet, lisible de loin : tronc court et grosse tête, toit aussi haut que les murs.
+- Rond pour ce qui pousse, plans cassés pour la pierre, droit pour le bâti.
+- Trois tons par matière : lumière vers le jaune en haut, ombre vers le bleu dessous. Pas de contour.
+- Les tons vont par plaques de deux voxels ou plus, jamais en points isolés.
+- 24 voxels par case, posé sur `z = 0`. Ce qui pousse déclare `wind` (déplacement du sommet) ; le pied reste fixe.
+- Inspiré des jeux, jamais repris d'un jeu : ni modèle ni texture extraits.
+
 #### Curseur FFTA hover (chantier Post-Babylon d — révise Jalon 3c)
 
 Le curseur de survol est désormais un **mesh voxel 3D unique** (`cursor.glb`, modélisé à l'origine sur voxigen.io), chargé via GLTF. Il tourne avec la caméra (vrai objet 3D), est opaque (`hasVertexAlpha=false`), et n'est **pas configurable** (aucun switch de variantes — décision #514). La mécanique de switch (touche H, `HOVER_CURSOR_OPTIONS`, 4 PNG) est retirée. Source éditable (pipeline Goxel, décision #681) : `assets-src/voxel/goxel/cursor.gox` — ancienne source Voxigen archivée en `assets-src/voxel/voxigen/cursor.vxb`.
