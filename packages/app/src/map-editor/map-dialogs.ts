@@ -8,7 +8,7 @@ import {
   type MapFileError,
   parseCustomMap,
 } from "@pokemon-tactic/data";
-import { Modal } from "@pokemon-tactic/ui-dom";
+import { Modal, type ModalOptions } from "@pokemon-tactic/ui-dom";
 import { downloadTextFile } from "../app/download-file";
 import { getLanguage, t } from "../i18n";
 import { loadTiledMap } from "../maps/load-tiled-map";
@@ -25,6 +25,25 @@ function button(label: string, testId: string, action: () => void): HTMLButtonEl
   node.textContent = label;
   node.addEventListener("click", action);
   return node;
+}
+
+/**
+ * The second click of a double-click on the button that opened the window falls on its backdrop,
+ * which would close it at once.
+ */
+function editorModal(options: ModalOptions): Modal {
+  const modal = new Modal(options);
+  const dialog = modal.getBody().closest("dialog");
+  dialog?.addEventListener(
+    "click",
+    (event) => {
+      if (event.target === dialog && event.detail > 1) {
+        event.stopImmediatePropagation();
+      }
+    },
+    { capture: true },
+  );
+  return modal;
 }
 
 export function newFlatMap(
@@ -47,7 +66,7 @@ export function openConfirmModal(options: {
   confirmLabel: string;
   onConfirm: () => void;
 }): Modal {
-  const modal = new Modal({
+  const modal = editorModal({
     title: options.title,
     closeAriaLabel: t("teamBuilder.aria.close"),
   });
@@ -86,7 +105,7 @@ function sizeField(label: string, testId: string): { row: HTMLElement; read: () 
 }
 
 export function openNewMapModal(onCreate: (map: CustomMap) => void): Modal {
-  const modal = new Modal({
+  const modal = editorModal({
     title: t("mapEditor.newMap.title"),
     closeAriaLabel: t("teamBuilder.aria.close"),
   });
@@ -133,7 +152,7 @@ export function openOpenMapModal(
   onDelete: () => void,
 ): Modal {
   let isClosed = false;
-  const modal = new Modal({
+  const modal = editorModal({
     title: t("mapEditor.openMap.title"),
     closeAriaLabel: t("teamBuilder.aria.close"),
     size: "picker",
