@@ -1,0 +1,653 @@
+import {
+  type CustomMap,
+  checkCustomMap,
+  columnAt,
+  isSpawnTeamCount,
+  type MapCheck,
+  type MapFinding,
+  pileHeight,
+} from "@pokemon-tactic/data";
+import type { MapEditorStage } from "@pokemon-tactic/render-babylon";
+import type { SpawnZoneHighlight } from "@pokemon-tactic/render-ports";
+import { teamColorByIndex } from "@pokemon-tactic/render-ports";
+import type { Modal } from "@pokemon-tactic/ui-dom";
+import { type MapPick, pickOnMap } from "@pokemon-tactic/view-core";
+import { LOAD_FAILURE_KEYS } from "../app/load-failure";
+import type { Navigate, Screen } from "../app/screen-manager";
+import {
+  MAP_FAULT_ALPHA,
+  MAP_FAULT_COLOR,
+  MAP_WARNING_COLOR,
+  TILE_SPAWN_ZONE_ALPHA,
+  TILE_SPAWN_ZONE_INACTIVE_ALPHA,
+} from "../constants";
+import { t } from "../i18n";
+import type { BoardInputConsumer } from "../input/input-router";
+import type { RendererBackend } from "../renderer-backend";
+import { renderPreservingFocus } from "../ui/dom/preserve-focus";
+import {
+  cancelToModalOrBack,
+  el,
+  registerMenuInput,
+  screenHeader,
+  screenHeaderSpacer,
+} from "../ui/dom/screens/elements";
+import { buildPalette } from "./editor-palette";
+import {
+  actionOf,
+  aimsAtDecorations,
+  applyAction,
+  type EditorAction,
+  type EditorSelection,
+  ghostOf,
+  pickedSelection,
+  targetCell,
+} from "./editor-tools";
+import { findingText } from "./finding-text";
+import { newFlatMap, openConfirmModal, openNewMapModal, openOpenMapModal } from "./map-dialogs";
+import { createMapHistory, type MapHistory } from "./map-history";
+import { isMapSaved, loadDraft, saveDraft, saveMap } from "./map-storage";
+import { mapTrialParams, releaseTrialMap } from "./map-trial";
+
+/** A fast drag skips cells: the line between two points of the pointer is walked this finely. */
+const DRAG_STEP_PIXELS = 6;
+/** Below it, a press of the wheel is a click (the pipette) and not a slide of the view. */
+const CLICK_SLOP_PIXELS = 4;
+const MIDDLE_BUTTON = 1;
+const RIGHT_BUTTON = 2;
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** What survives a trial battle, the screen being taken down meanwhile. */
+interface EditorSession {
+  history: MapHistory;
+  selection: EditorSelection;
+}
+
+const FIRST_SELECTION: EditorSelection = {
+  mode: "blocks",
+  tool: "place",
+  blockId: "grass",
+  decorationKind: "tree",
+  teamCount: 2,
+  team: 0,
+};
+
+let session: EditorSession | null = null;
+
+/** Findings whose cells are wrong in themselves; the others point at a whole zone. */
+const CELL_FAULTS: ReadonlySet<MapFinding["code"]> = new Set([
+  "blocked-spawns",
+  "covered-spawns",
+  "stuck-spawns",
+  "shared-spawns",
+  "empty-cells",
+  "decoration-outside",
+  "decoration-overlap",
+  "decoration-ground",
+]);
+
+export function createMapEditorScreen(
+  navigate: Navigate,
+  backend: RendererBackend,
+): Screen<"map-editor"> {
+  let root: HTMLElement | null = null;
+  let stage: MapEditorStage | null = null;
+  let modal: Modal | null = null;
+  let unbindInput: (() => void) | null = null;
+  const listeners = new AbortController();
+
+  session ??= {
+    history: createMapHistory(loadDraft() ?? newFlatMap()),
+    selection: FIRST_SELECTION,
+  };
+  const state = session;
+  let map = state.history.current();
+  let check: MapCheck = checkCustomMap(map);
+  let focusedFinding: MapFinding | null = null;
+  let notice: string | null = null;
+  let pointer: Point | null = null;
+  let isPressed = false;
+
+  const palette = el("aside", "me-palette", "map-palette");
+  const checker = el("section", "me-checker", "map-checker");
+  const canvas = el("canvas", "me-canvas", "map-canvas");
+  const nameInput = el("input", "me-input me-name", "map-name");
+  const saveState = el("span", "me-save-state", "map-save-state");
+  const undoButton = headerButton(t("mapEditor.undo"), "map-undo", () => undo());
+  const redoButton = headerButton(t("mapEditor.redo"), "map-redo", () => redo());
+  const tryButton = headerButton(t("mapEditor.try"), "map-try", () => tryMap());
+  tryButton.dataset.variant = "primary";
+
+  function headerButton(label: string, testId: string, action: () => void): HTMLButtonElement {
+    const node = el("button", "tb-btn", testId);
+    node.type = "button";
+    node.textContent = label;
+    node.addEventListener("click", action);
+    return node;
+  }
+
+  // --- State ---------------------------------------------------------------
+
+  function select(change: Partial<EditorSelection>): void {
+    state.selection = { ...state.selection, ...change };
+    renderPalette();
+    paintZones();
+    aim();
+  }
+
+  /** Shows a map without recording it: the middle of a drag. */
+  function preview(next: CustomMap): void {
+    map = next;
+    stage?.setMap(map);
+  }
+
+  /** Whatever changed the map ends here: checked, kept for a reload, shown. */
+  function settle(options: { readonly recenter?: boolean } = {}): void {
+    map = state.history.current();
+    check = checkCustomMap(map);
+    focusedFinding = null;
+    notice = saveDraft(map) ? null : t("mapEditor.saveFailed");
+    stage?.setMap(map, options);
+    paintZones();
+    renderHeader();
+    renderPalette();
+    renderChecker();
+    aim();
+  }
+
+  function undo(): void {
+    if (state.history.undo()) {
+      settle();
+    }
+  }
+
+  function redo(): void {
+    if (state.history.redo()) {
+      settle();
+    }
+  }
+
+  function openMap(next: CustomMap): void {
+    state.history = createMapHistory(next);
+    settle({ recenter: true });
+  }
+
+  /** Goes on at once if the map is safe, asks first otherwise. */
+  function leavingMap(goOn: () => void): void {
+    if (isMapSaved(map) || !(state.history.canUndo() || state.history.canRedo())) {
+      goOn();
+      return;
+    }
+    modal = openConfirmModal({
+      title: t("mapEditor.confirm.discardTitle"),
+      question: t("mapEditor.confirm.discard", { name: map.name }),
+      confirmLabel: t("mapEditor.confirm.discardYes"),
+      onConfirm: goOn,
+    });
+  }
+
+  function save(): void {
+    notice = saveMap(map) ? null : t("mapEditor.saveFailed");
+    renderHeader();
+  }
+
+  function tryMap(): void {
+    if (check.errors.length > 0) {
+      return;
+    }
+    const { teamCount } = state.selection;
+    const painted = Object.keys(map.spawns).map(Number).filter(isSpawnTeamCount);
+    const played = map.spawns[teamCount] === undefined ? painted[0] : teamCount;
+    if (played !== undefined) {
+      navigate("combat", mapTrialParams(map, played));
+    }
+  }
+
+  // --- Panels --------------------------------------------------------------
+
+  function renderHeader(): void {
+    if (document.activeElement !== nameInput) {
+      nameInput.value = map.name;
+    }
+    const isSaved = isMapSaved(map);
+    saveState.textContent = notice ?? t(isSaved ? "mapEditor.saved" : "mapEditor.unsaved");
+    saveState.dataset.state = notice === null ? (isSaved ? "saved" : "unsaved") : "failed";
+    undoButton.disabled = !state.history.canUndo();
+    redoButton.disabled = !state.history.canRedo();
+    const isPlayable = check.errors.length === 0;
+    tryButton.disabled = !isPlayable;
+    tryButton.title = isPlayable ? "" : t("mapEditor.check.blocked");
+  }
+
+  function renderPalette(): void {
+    const scrollTop = palette.querySelector(".me-items")?.scrollTop ?? 0;
+    renderPreservingFocus(palette, () => {
+      palette.replaceChildren(...buildPalette(map, state.selection, select));
+    });
+    const items = palette.querySelector(".me-items");
+    if (items !== null) {
+      items.scrollTop = scrollTop;
+    }
+  }
+
+  function findingRow(finding: MapFinding): HTMLLIElement {
+    const row = el("li");
+    const node = el("button", "me-finding", `map-finding-${finding.code}`);
+    node.type = "button";
+    node.textContent = findingText(finding);
+    node.addEventListener("click", () => showFinding(finding));
+    row.append(node);
+    return row;
+  }
+
+  function renderChecker(): void {
+    renderPreservingFocus(checker, () => {
+      const isReady = check.errors.length === 0;
+      checker.dataset.state = isReady ? "ready" : "faulty";
+      const status = el("h2", "me-checker-title", "map-checker-status");
+      status.textContent = t(isReady ? "mapEditor.check.ready" : "mapEditor.check.errors");
+      checker.replaceChildren(status);
+      if (!isReady) {
+        const errors = el("ul", "me-findings", "map-errors");
+        errors.append(...check.errors.map(findingRow));
+        checker.append(errors);
+      }
+      if (check.warnings.length > 0) {
+        const title = el("h2", "me-checker-title me-checker-warnings");
+        title.textContent = t("mapEditor.check.warnings");
+        const warnings = el("ul", "me-findings me-warnings", "map-warnings");
+        warnings.append(...check.warnings.map(findingRow));
+        checker.append(title, warnings);
+      }
+    });
+  }
+
+  function showFinding(finding: MapFinding): void {
+    focusedFinding = finding;
+    if ("teamCount" in finding) {
+      select({
+        mode: "spawns",
+        teamCount: finding.teamCount,
+        ...("team" in finding ? { team: finding.team } : {}),
+      });
+    } else if (finding.code === "no-spawns") {
+      select({ mode: "spawns", team: 0 });
+    }
+    paintZones();
+    const [cell] = finding.cells;
+    if (cell !== undefined) {
+      stage?.showCell(cell.x, cell.y);
+    }
+  }
+
+  // --- Scene ---------------------------------------------------------------
+
+  /** Each cell gets one colour at most: a fault hides the zone it is in. */
+  function paintZones(): void {
+    const { mode, teamCount } = state.selection;
+    const marks: SpawnZoneHighlight[] = [];
+    const taken = new Set<string>();
+    const mark = (cells: readonly Point[], color: number, alpha: number): void => {
+      const positions = cells.filter(({ x, y }) => !taken.has(`${x},${y}`));
+      for (const { x, y } of positions) {
+        taken.add(`${x},${y}`);
+      }
+      marks.push({ positions, color, alpha });
+    };
+    for (const finding of check.errors) {
+      if (finding === focusedFinding || CELL_FAULTS.has(finding.code)) {
+        mark(finding.cells, MAP_FAULT_COLOR, MAP_FAULT_ALPHA);
+      }
+    }
+    if (focusedFinding !== null && check.warnings.includes(focusedFinding)) {
+      mark(focusedFinding.cells, MAP_WARNING_COLOR, MAP_FAULT_ALPHA);
+    }
+    const alpha = mode === "spawns" ? TILE_SPAWN_ZONE_ALPHA : TILE_SPAWN_ZONE_INACTIVE_ALPHA;
+    map.spawns[teamCount]?.forEach((cells, team) => {
+      mark(cells, teamColorByIndex(team + 1), alpha);
+    });
+    stage?.setZones(marks);
+  }
+
+  function pickAt(from: CustomMap, point: Point, action: EditorAction): MapPick | null {
+    return stage === null
+      ? null
+      : pickOnMap(from, stage.rayAt(point.x, point.y), {
+          withDecorations: aimsAtDecorations(state.selection, action),
+        });
+  }
+
+  /** Redraws the ghost under the pointer, wherever it stopped. */
+  function aim(): void {
+    if (pointer === null) {
+      stage?.setGhost(null);
+      return;
+    }
+    const action = actionOf(state.selection, false);
+    const pick = pickAt(map, pointer, action);
+    stage?.setGhost(pick === null ? null : ghostOf(map, state.selection, action, pick));
+  }
+
+  function usePipette(point: Point): void {
+    const pick =
+      stage === null
+        ? null
+        : pickOnMap(map, stage.rayAt(point.x, point.y), { withDecorations: true });
+    const picked = pick === null ? null : pickedSelection(map, state.selection, pick);
+    if (picked !== null) {
+      select(picked);
+    }
+  }
+
+  /**
+   * One press, held or not. Every cell is aimed at on the map as it was when the press began, and
+   * changed once: holding the button lays a floor, never a tower.
+   */
+  function startStroke(event: PointerEvent, isRemoving: boolean): void {
+    const before = map;
+    const action = actionOf(state.selection, isRemoving);
+    const touched = new Set<string>();
+    let last: Point = { x: event.clientX, y: event.clientY };
+
+    const touch = (point: Point): boolean => {
+      const pick = pickAt(before, point, action);
+      const cell = pick === null ? null : targetCell(before, state.selection, action, pick);
+      if (pick === null || cell === null || touched.has(`${cell.x},${cell.y}`)) {
+        return false;
+      }
+      touched.add(`${cell.x},${cell.y}`);
+      const next = applyAction(map, state.selection, action, pick);
+      if (next === null) {
+        return false;
+      }
+      map = next;
+      return true;
+    };
+    const strokeTo = (point: Point): void => {
+      const distance = Math.hypot(point.x - last.x, point.y - last.y);
+      const steps = Math.max(1, Math.ceil(distance / DRAG_STEP_PIXELS));
+      let isChanged = false;
+      for (let step = 1; step <= steps; step++) {
+        const along = step / steps;
+        isChanged =
+          touch({
+            x: last.x + (point.x - last.x) * along,
+            y: last.y + (point.y - last.y) * along,
+          }) || isChanged;
+      }
+      last = point;
+      if (isChanged) {
+        preview(map);
+        paintZones();
+      }
+    };
+
+    stage?.setGhost(null);
+    strokeTo(last);
+    trackPointer(event, strokeTo, () => {
+      if (map === before) {
+        aim();
+      } else {
+        state.history.push(map);
+        settle();
+      }
+    });
+  }
+
+  function startPan(event: PointerEvent, onClick: () => void): void {
+    const start = { x: event.clientX, y: event.clientY };
+    let last: Point = start;
+    let isPanning = false;
+    stage?.setGhost(null);
+    trackPointer(
+      event,
+      (point) => {
+        isPanning ||= Math.hypot(point.x - start.x, point.y - start.y) > CLICK_SLOP_PIXELS;
+        if (isPanning) {
+          stage?.panCameraByPixels(point.x - last.x, point.y - last.y);
+          last = point;
+        }
+      },
+      () => {
+        if (!isPanning) {
+          onClick();
+        }
+        aim();
+      },
+    );
+  }
+
+  /** Follows one press until it ends, even off the canvas. */
+  function trackPointer(
+    event: PointerEvent,
+    onMove: (point: Point) => void,
+    onEnd: () => void,
+  ): void {
+    const { pointerId } = event;
+    const press = new AbortController();
+    const signal = AbortSignal.any([press.signal, listeners.signal]);
+    isPressed = true;
+    canvas.setPointerCapture(pointerId);
+    canvas.addEventListener(
+      "pointermove",
+      (move) => {
+        if (move.pointerId === pointerId) {
+          pointer = { x: move.clientX, y: move.clientY };
+          onMove(pointer);
+        }
+      },
+      { signal },
+    );
+    const end = (up: PointerEvent): void => {
+      if (up.pointerId === pointerId) {
+        press.abort();
+        isPressed = false;
+        onEnd();
+      }
+    };
+    canvas.addEventListener("pointerup", end, { signal });
+    canvas.addEventListener("pointercancel", end, { signal });
+  }
+
+  function onPointerDown(event: PointerEvent): void {
+    if (isPressed) {
+      return;
+    }
+    // Leaves the name field, whose letters would otherwise go on being typed.
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    // The middle button would start the browser's own scrolling.
+    event.preventDefault();
+    pointer = { x: event.clientX, y: event.clientY };
+    if (event.button === MIDDLE_BUTTON) {
+      startPan(event, () => usePipette({ x: event.clientX, y: event.clientY }));
+    } else if (event.shiftKey) {
+      startPan(event, () => undefined);
+    } else if (event.button === RIGHT_BUTTON) {
+      startStroke(event, true);
+    } else if (state.selection.tool === "pick" && state.selection.mode !== "spawns") {
+      usePipette(pointer);
+    } else {
+      startStroke(event, false);
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent): void {
+    const isTyping = event.target instanceof HTMLInputElement;
+    if (!(event.ctrlKey || event.metaKey) || isTyping || document.querySelector("dialog[open]")) {
+      return;
+    }
+    // By letter, not by place: Z is not at the same place on every keyboard.
+    const key = event.key.toLowerCase();
+    if (key === "z" && !event.shiftKey) {
+      undo();
+    } else if (key === "y" || key === "z") {
+      redo();
+    } else if (key === "s") {
+      save();
+    } else {
+      return;
+    }
+    event.preventDefault();
+  }
+
+  /** The camera answers the same keys as in battle; the rest of the board has no meaning here. */
+  const board: BoardInputConsumer = {
+    moveCursor: () => undefined,
+    confirmCursorTile: () => false,
+    cancel: () => false,
+    cycleTarget: () => false,
+    rotateCamera: (step) => stage?.rotateCamera(step),
+    panCamera: (deltaX, deltaY) => stage?.panCameraByPixels(deltaX, deltaY),
+    zoomCamera: (step) => stage?.zoomCamera(step),
+    setZoomLevel: (index) => stage?.setZoomLevel(index),
+    scrollLog: () => undefined,
+    toggleLog: () => undefined,
+    scrollTimeline: () => undefined,
+    openCombatMenu: () => false,
+  };
+
+  function goBack(): void {
+    navigate("main-menu", undefined);
+  }
+
+  // --- Layout --------------------------------------------------------------
+
+  function buildHeader(): HTMLElement {
+    const header = screenHeader(goBack);
+    nameInput.type = "text";
+    nameInput.maxLength = 40;
+    nameInput.setAttribute("aria-label", t("mapEditor.name"));
+    nameInput.addEventListener("change", () => {
+      const name = nameInput.value.trim();
+      if (name !== "" && name !== map.name) {
+        state.history.push({ ...map, name });
+        settle();
+      }
+      nameInput.value = map.name;
+    });
+    const saveButton = headerButton(t("mapEditor.save"), "map-save", save);
+    header.append(
+      nameInput,
+      saveState,
+      screenHeaderSpacer(),
+      undoButton,
+      redoButton,
+      headerButton(t("mapEditor.new"), "map-new", () =>
+        leavingMap(() => {
+          modal = openNewMapModal(openMap);
+        }),
+      ),
+      headerButton(t("mapEditor.open"), "map-open", () =>
+        leavingMap(() => {
+          modal = openOpenMapModal(openMap);
+        }),
+      ),
+      saveButton,
+      tryButton,
+    );
+    return header;
+  }
+
+  function buildViewControls(): HTMLElement {
+    const controls = el("div", "me-view-controls");
+    const control = (glyph: string, label: string, testId: string, action: () => void): void => {
+      const node = headerButton(glyph, testId, action);
+      node.setAttribute("aria-label", label);
+      node.title = label;
+      controls.append(node);
+    };
+    control("↺", t("mapEditor.view.left"), "map-turn-left", () => stage?.rotateCamera(-1));
+    control("↻", t("mapEditor.view.right"), "map-turn-right", () => stage?.rotateCamera(1));
+    control("+", t("mapEditor.view.closer"), "map-zoom-in", () => stage?.zoomCamera(1));
+    control("−", t("mapEditor.view.further"), "map-zoom-out", () => stage?.zoomCamera(-1));
+    return controls;
+  }
+
+  return {
+    mount(host, params) {
+      releaseTrialMap();
+      const { signal } = listeners;
+      root = el("div", "scr-root me-root", "map-editor");
+      const view = el("main", "me-view");
+      const hint = el("p", "me-hint");
+      hint.textContent = t("mapEditor.hint");
+      view.append(canvas, checker, buildViewControls(), hint);
+      const body = el("div", "me-body");
+      body.append(palette, view);
+      root.append(buildHeader(), body);
+      host.append(root);
+
+      stage = backend.createMapEditorStage(canvas, map);
+      paintZones();
+      if (params?.loadFailure !== undefined) {
+        notice = t(LOAD_FAILURE_KEYS[params.loadFailure]);
+      }
+      renderHeader();
+      renderPalette();
+      renderChecker();
+
+      canvas.addEventListener("pointerdown", onPointerDown, { signal });
+      canvas.addEventListener(
+        "pointermove",
+        (event) => {
+          if (!isPressed) {
+            pointer = { x: event.clientX, y: event.clientY };
+            aim();
+          }
+        },
+        { signal },
+      );
+      canvas.addEventListener(
+        "pointerleave",
+        () => {
+          if (!isPressed) {
+            pointer = null;
+            aim();
+          }
+        },
+        { signal },
+      );
+      canvas.addEventListener("contextmenu", (event) => event.preventDefault(), { signal });
+      canvas.addEventListener(
+        "wheel",
+        (event) => {
+          event.preventDefault();
+          stage?.zoomCamera(event.deltaY < 0 ? 1 : -1);
+        },
+        { signal, passive: false },
+      );
+      window.addEventListener("keydown", onKeyDown, { signal });
+      unbindInput = registerMenuInput(() => cancelToModalOrBack(goBack), board);
+      installTestHook();
+    },
+    dispose() {
+      modal?.close();
+      listeners.abort();
+      unbindInput?.();
+      stage?.dispose();
+      stage = null;
+      root?.remove();
+      root = null;
+    },
+  };
+
+  /** Lets a test aim at a cell with the real mouse. Test builds only. */
+  function installTestHook(): void {
+    if (import.meta.env.VITE_E2E === "true") {
+      Object.assign(window, {
+        ptMapEditor: {
+          map: () => map,
+          pointAbove: (x: number, y: number) =>
+            stage?.clientPointOf(x + 0.5, y + 0.5, pileHeight(columnAt(map, x, y))),
+          pointOf: (x: number, y: number, up: number) => stage?.clientPointOf(x, y, up),
+        },
+      });
+    }
+  }
+}

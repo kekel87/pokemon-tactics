@@ -118,6 +118,7 @@ export function shareableSetup(setup: CombatSetup): CombatSetup {
     telemetryTeams: _telemetryTeams,
     roomCode: _roomCode,
     battleId: _battleId,
+    mapTrial: _mapTrial,
     ...unclassified
   } = setup;
   const _everyFieldClassified: Record<string, never> = unclassified;

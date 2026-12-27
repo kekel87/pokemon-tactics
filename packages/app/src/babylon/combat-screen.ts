@@ -398,6 +398,11 @@ function setupForReplay(setup: CombatSetup): CombatSetup {
     : { ...rest, musicId: resolveMusicId(rest.musicChoiceId) };
 }
 
+/** L'écran où l'on revient d'un combat du Stade, ou de l'essai d'une carte. */
+function exitScreenOf(setup: CombatSetup | undefined): "main-menu" | "map-editor" {
+  return setup?.mapTrial === true ? "map-editor" : "main-menu";
+}
+
 /**
  * Ce que l'Aventure ajoute au combat, après-combat compris (plan 311) : chargé avec un combat
  * d'Aventure, le Stade n'en paie pas le poids. Un import statique d'un de ses modules ramènerait les
@@ -1623,6 +1628,7 @@ function runResolvedBattle(options: {
     onReplay,
   } = options;
   const store = battleResumeStore();
+  const isMapTrial = inputs.setup.mapTrial === true;
   /*
    * Temps de jeu cumulé (plan 197) : ce que les montages précédents ont accumulé, plus la tranche en
    * cours. Un horodatage absolu compterait le temps passé la partie fermée — « 843 min » au
@@ -1648,7 +1654,8 @@ function runResolvedBattle(options: {
   const persist = (): void => {
     // Un combat d'Aventure ne se reprend pas depuis le menu : son résultat s'écrit dans la sauvegarde
     // de l'Aventure dès qu'il finit, et une reprise l'y appliquerait une seconde fois.
-    if (inputs.setup.adventure !== undefined) {
+    // L'essai d'une carte non plus : son adresse meurt avec l'onglet.
+    if (inputs.setup.adventure !== undefined || isMapTrial) {
       return;
     }
     store.save({ ...currentReplayData(), elapsedMs: getElapsedMs() });
@@ -1733,7 +1740,7 @@ function runResolvedBattle(options: {
         }),
     onExit: () => {
       if (afterBattle === null) {
-        navigate("main-menu", undefined);
+        navigate(exitScreenOf(inputs.setup), undefined);
         return;
       }
       void afterBattle.leave();
@@ -1850,21 +1857,30 @@ function runResolvedBattle(options: {
       ai?.observe();
       persist();
     },
-    onBattleClosed: () => {
-      store.clear();
-      // Tous les chemins de sortie passent par là : partie finie, ou joueur qui s'en va.
-      releaseOnlineRoom();
-    },
+    // Un essai de carte n'a rien enregistré : il ne doit pas effacer le combat qui attend au menu.
+    ...(isMapTrial
+      ? {}
+      : {
+          onBattleClosed: () => {
+            store.clear();
+            // Tous les chemins de sortie passent par là : partie finie, ou joueur qui s'en va.
+            releaseOnlineRoom();
+          },
+        }),
     getElapsedMs,
     // En ligne aussi : les abandons (volontaire, absence, divergence à 3 camps et plus) sont
     // enregistrés à leur place dans le journal et se rejouent comme dans la partie (plan 243).
-    replayExport: replayExportOf(() => {
-      const live = currentReplayData();
-      // Rejoué à neuf depuis ce que le code emporte, comme le fera le lecteur : les deux empreintes
-      // sortent du même calcul, sur le même setup filtré.
-      const data = { ...live, setup: shareableSetup(live.setup) };
-      return { data, fingerprint: replayFingerprint(replayInputs(data), data, map) };
-    }),
+    ...(isMapTrial
+      ? {}
+      : {
+          replayExport: replayExportOf(() => {
+            const live = currentReplayData();
+            // Rejoué à neuf depuis ce que le code emporte, comme le fera le lecteur : les deux empreintes
+            // sortent du même calcul, sur le même setup filtré.
+            const data = { ...live, setup: shareableSetup(live.setup) };
+            return { data, fingerprint: replayFingerprint(replayInputs(data), data, map) };
+          }),
+        }),
   });
   online?.attach(orchestrator, signal);
   signal.addEventListener("abort", () => releaseOnlineRoom(), { once: true });
@@ -2336,7 +2352,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       // biome-ignore lint/suspicious/noConsole: seule trace de la cause — le joueur, lui, quitte le combat
       console.warn("[combat] chargement impossible, combat quitté :", error);
       teardown();
-      navigate(setup?.adventure === undefined ? "main-menu" : "world-map", {
+      navigate(setup?.adventure === undefined ? exitScreenOf(setup) : "world-map", {
         loadFailure: loadFailureOf(error),
       });
     };
@@ -2541,7 +2557,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
         teardown();
         // En Aventure, rien ne s'est encore joué : retour sur la carte, sans résultat à appliquer.
         if (setup.adventure === undefined) {
-          navigate("main-menu", undefined);
+          navigate(exitScreenOf(setup), undefined);
         } else {
           navigate("world-map", undefined);
         }
@@ -2612,7 +2628,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       teardown();
       // En Aventure, le placement va chercher la carte du combat : même issue qu'un autre fichier absent.
       if (setup.adventure === undefined) {
-        navigate("main-menu", undefined);
+        navigate(exitScreenOf(setup), undefined);
       } else {
         navigate("world-map", { loadFailure: loadFailureOf(error) });
       }

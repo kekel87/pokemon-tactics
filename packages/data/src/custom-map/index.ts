@@ -10,7 +10,6 @@ export {
 } from "./block-catalog";
 export {
   checkCustomMap,
-  decorationAt,
   type MapCheck,
   type MapFinding,
 } from "./check-custom-map";
@@ -19,6 +18,7 @@ export {
   columnAt,
   createFlatMap,
   isInside,
+  isSpawnTeamCount,
   MAP_MAX_HEIGHT,
   MAP_MAX_SIZE,
   MAP_MIN_SIZE,

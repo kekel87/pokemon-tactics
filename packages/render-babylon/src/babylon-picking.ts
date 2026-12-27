@@ -8,13 +8,16 @@ import type { TileMeshMetadata } from "./terrain-extruder.js";
 
 export type { TilePick };
 
-function tileOf(mesh: AbstractMesh | null): TilePick | null {
-  const tile = (mesh?.metadata as TileMeshMetadata | undefined)?.tile;
-  return tile ? { x: tile.x, y: tile.y } : null;
+const TRIANGLES_PER_QUAD = 2;
+
+function metadataOf(mesh: AbstractMesh | null | undefined): TileMeshMetadata | undefined {
+  return mesh?.metadata as TileMeshMetadata | undefined;
 }
 
-const isTileMesh = (mesh: AbstractMesh): boolean =>
-  (mesh.metadata as TileMeshMetadata | undefined)?.tile !== undefined;
+const isTileMesh = (mesh: AbstractMesh): boolean => {
+  const metadata = metadataOf(mesh);
+  return metadata?.tile !== undefined || metadata?.tileOfQuad !== undefined;
+};
 
 /**
  * Ray-cast a canvas point to the grid cell under it on the extruded terrain.
@@ -25,5 +28,9 @@ const isTileMesh = (mesh: AbstractMesh): boolean =>
  * the camera (Phase 5 feature) — no 2D-style Alt disambiguation needed.
  */
 export function pickTile(scene: Scene, pointerX: number, pointerY: number): TilePick | null {
-  return tileOf(scene.pick(pointerX, pointerY, isTileMesh)?.pickedMesh ?? null);
+  const pick = scene.pick(pointerX, pointerY, isTileMesh);
+  const metadata = metadataOf(pick?.pickedMesh);
+  const tile =
+    metadata?.tile ?? metadata?.tileOfQuad?.[Math.floor(pick.faceId / TRIANGLES_PER_QUAD)];
+  return tile ? { x: tile.x, y: tile.y } : null;
 }

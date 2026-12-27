@@ -90,3 +90,13 @@ export const MEGA_WAVE_COLOR = 0x8fe9ff;
 export const MOVE_EFFECT_TINT_WHITE_MIX = 0.25;
 /** Impact sparks keep most of their own colour: a lighter touch of the type. */
 export const MOVE_EFFECT_SPARK_WHITE_MIX = 0.6;
+
+/** Map editor (plan 344): the cube about to be laid, taken out, or that cannot go there. */
+export const MAP_GHOST_PLACE_COLOR = 0xffffff;
+export const MAP_GHOST_REMOVE_COLOR = 0xff5566;
+export const MAP_GHOST_BLOCKED_COLOR = 0x8888aa;
+/** See-through enough to read what the cube would cover. */
+export const MAP_GHOST_ALPHA = 0.65;
+export const MAP_GHOST_TINT_ALPHA = 0.3;
+/** Cell borders: without them a flat map is one plain surface. */
+export const MAP_GRID_ALPHA = 0.35;
