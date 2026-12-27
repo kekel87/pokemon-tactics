@@ -202,8 +202,16 @@ function fountain(frame: number): VoxelModel {
     const radius = 4 + (z - 20) * 1.1;
     blob(model, [0, 0, z + 0.5], [radius, radius, 0.6], z === 26 ? STONE[2] : STONE[1]);
   }
-  disc(model, 9, 26, "#4a9ad8", "#a8def5");
-  const jet = 35 + Math.round(Math.sin(phase * 2 * Math.PI) * 1.4);
+  for (let x = -9; x < 9; x++) {
+    for (let y = -9; y < 9; y++) {
+      const far = Math.hypot(x + 0.5, y + 0.5);
+      if (far <= 9) {
+        const isLit = (far / 4 - phase + 1) % 1 < 0.25 && grain(x >> 1, y >> 1, 7) > 0.35;
+        model.set(x, y, 26, isLit ? "#a8def5" : "#4a9ad8");
+      }
+    }
+  }
+  const jet = 36 + Math.round(Math.sin(phase * 2 * Math.PI) * 0.8);
   limb(model, [0, 0, 26], [0, 0, jet], 1.4, 1, "#a8def5");
   blob(model, [0, 0, jet], [2.6, 2.6, 2], "#e6faff");
   for (let i = 0; i < 8; i++) {
@@ -220,10 +228,12 @@ function fountain(frame: number): VoxelModel {
         isFoam ? "#e6faff" : "#8fd0f0",
       );
     }
+    // Each at its own time: all together, the basin would flash.
+    const spread = 2.5 + Math.sin((phase + i * 0.37) * 2 * Math.PI) * 0.5;
     blob(
       model,
       [Math.cos(angle) * 15.4, Math.sin(angle) * 15.4, 7],
-      [2 + phase * 1.2, 2 + phase * 1.2, 0.8],
+      [spread, spread, 0.8],
       "#e6faff",
     );
   }

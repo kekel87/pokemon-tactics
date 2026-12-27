@@ -4,8 +4,8 @@ import { Engine } from "@babylonjs/core/Engines/engine";
 import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
-import { Vector3 } from "@babylonjs/core/Maths/math.vector";
-import type { Mesh } from "@babylonjs/core/Meshes/mesh";
+import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { Scene } from "@babylonjs/core/scene";
 import { createFlatMap } from "@pokemon-tactic/data";
 import { teamColorByIndex } from "@pokemon-tactic/render-ports";
@@ -36,6 +36,8 @@ import { createVoxelTerrain, type VoxelTerrain } from "./voxel-terrain.js";
 export interface StagedProp {
   /** Several for a moving prop: its drawings, shown one after the other. */
   readonly urls: readonly string[];
+  /** The part that turns with the wind (the sails of a mill), around the middle of its own box. */
+  readonly turning?: string | undefined;
   readonly footprint: readonly [number, number];
   /** World units its top moves in the wind; still without it. */
   readonly wind?: number | undefined;
@@ -69,6 +71,9 @@ export interface PropStage {
 const FIELD_SIDE = 12;
 const CAMERA_DISTANCE = 60;
 const FRAME_MS = 110;
+/** A full turn of what the wind turns. */
+const TURN_MS = 14_000;
+const TURNING_NAME = "turning";
 /** Blades of the cell a Pokemon stands in are laid down to this height (world units), to its hips. */
 const PARTED_HEIGHT = 0.44;
 /** Taller than this, a plant grows around its cell and leaves the middle free: nothing to part. */
@@ -119,7 +124,10 @@ export async function createPropStage(
   let latest = 0;
   let laid: { dispose(): void }[] = [];
   let frames: Mesh[] = [];
+  let turning: Mesh[] = [];
   let elapsed = 0;
+  const isStill = matchMedia("(prefers-reduced-motion: reduce)");
+  let angle = 0;
   let winds: { plugin: DecorationWindPlugin; amplitude: number }[] = [];
 
   function aim(): void {
@@ -142,13 +150,27 @@ export async function createPropStage(
     latest += 1;
     const thisOne = latest;
     const load = async (staged: StagedProp, size: number) => {
-      const loaded = await Promise.all(staged.urls.map((url) => loadVoxelMesh(scene, url, url)));
+      const [loaded, turner] = await Promise.all([
+        Promise.all(staged.urls.map((url) => loadVoxelMesh(scene, url, url))),
+        staged.turning === undefined ? null : loadVoxelMesh(scene, staged.turning, TURNING_NAME),
+      ]);
       const drawings = loaded.filter((drawing) => drawing !== null);
       const [first] = drawings;
       if (first === undefined || drawings.length < loaded.length) {
         throw new Error(`Model lost: ${staged.urls.join(", ")}`);
       }
       const { minimum, maximum } = first.mesh.getBoundingInfo().boundingBox;
+      let highest = maximum.y;
+      if (turner !== null) {
+        const { center, extendSize } = turner.mesh.getBoundingInfo().boundingBox;
+        const axle = center.clone();
+        turner.mesh.bakeTransformIntoVertices(Matrix.Translation(-axle.x, -axle.y, -axle.z));
+        turner.mesh.position = axle;
+        // The loader's own turn, already in the vertices, would hide `rotation`.
+        turner.mesh.rotationQuaternion = null;
+        turner.mesh.parent = first.mesh;
+        highest = Math.max(highest, axle.y + extendSize.y);
+      }
       const plugin =
         staged.wind === undefined
           ? null
@@ -171,7 +193,7 @@ export async function createPropStage(
         meshes: drawings.map(({ mesh }) => mesh),
         plugin,
         lift: -minimum.y * size,
-        height: (maximum.y - minimum.y) * size,
+        height: (highest - minimum.y) * size,
       };
     };
     const [main, other] = await Promise.all([
@@ -267,6 +289,9 @@ export async function createPropStage(
       who.root.position.set(foot.x, foot.y, foot.z);
     }
     companion.root.setEnabled(hasTrainer && !isField);
+    turning = scene.meshes.filter(
+      (mesh): mesh is Mesh => mesh instanceof Mesh && mesh.name.endsWith(TURNING_NAME),
+    );
 
     laid = [
       terrain,
@@ -313,11 +338,16 @@ export async function createPropStage(
   resizeObserver.observe(canvas);
   engine.runRenderLoop(() => {
     const delta = engine.getDeltaTime();
-    wave = (wave + (2 * Math.PI * delta) / WIND_PERIOD_MS) % (2 * Math.PI);
+    const moved = isStill.matches ? 0 : delta;
+    wave = (wave + (2 * Math.PI * moved) / WIND_PERIOD_MS) % (2 * Math.PI);
     for (const { plugin } of winds) {
       plugin.time = wave;
     }
-    elapsed += delta;
+    angle = (angle + (2 * Math.PI * moved * strength) / TURN_MS) % (2 * Math.PI);
+    for (const mesh of turning) {
+      mesh.rotation.z = angle;
+    }
+    elapsed += moved;
     if (frames.length > 1) {
       const shown = Math.floor(elapsed / FRAME_MS) % frames.length;
       for (const [rank, mesh] of frames.entries()) {

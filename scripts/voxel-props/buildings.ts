@@ -624,7 +624,7 @@ function harbourLight(): VoxelModel {
   return model;
 }
 
-/** Four sails on a plaster tower. */
+/** A plaster tower and its axle; the sails turn on their own. */
 function windmill(): VoxelModel {
   const model = new VoxelModel();
   tower(model, [0, 10], [22, 21], (z) => (z % 5 === 0 ? "#6d727c" : "#9a9fa6"));
@@ -640,24 +640,27 @@ function windmill(): VoxelModel {
   model.box([-4, -17, 40], [3, -13, 49], "#fff7e2");
   model.box([-3, -17, 41], [2, -17, 48], "#6fb7de");
   limb(model, [0, -10, 60], [0, -26, 60], 2.6, 2.6, "#6b4029");
-  for (let sail = 0; sail < 4; sail++) {
-    const angle = 0.5 + (sail * Math.PI) / 2;
-    for (let along = 3; along < 36; along++) {
-      for (let across = -1; across <= 9; across++) {
-        const isWood = across === 0 || (along > 8 && (along % 6 === 0 || across === 9));
-        const isCloth = along > 8 && across > 0;
-        if (isWood || isCloth) {
-          for (const nudge of [0, 0.5]) {
-            const [u, w] = [
-              Math.cos(angle) * (along + nudge) - Math.sin(angle) * across,
-              Math.sin(angle) * (along + nudge) + Math.cos(angle) * across,
-            ];
-            model.set(Math.round(u), -25, Math.round(60 + w), isWood ? "#8a5636" : "#fff7e2");
-          }
-        }
+  return model;
+}
+
+/** Four sails, drawn upright and the same all around the axle: their middle is where they turn. */
+function windmillSails(): VoxelModel {
+  const model = new VoxelModel();
+  for (let along = 0; along < 36; along++) {
+    for (let across = 0; across < 10; across++) {
+      const isCloth = along > 8;
+      const isWood = across < 2 || (isCloth && (along % 6 === 5 || across === 9));
+      if (!(isWood || isCloth)) {
+        continue;
+      }
+      let [u, w] = [along, across];
+      for (let sail = 0; sail < 4; sail++) {
+        model.set(u, -25, 60 + w, isWood ? "#8a5636" : "#fff7e2");
+        [u, w] = [-w - 1, u];
       }
     }
   }
+  model.box([-3, -26, 57], [2, -25, 62], "#6b4029");
   return model;
 }
 
@@ -872,10 +875,11 @@ export const BUILDINGS: readonly Prop[] = [
   building({
     id: "moulin",
     name: "Moulin",
-    note: "Pour les champs de fleurs. Ses ailes pourraient tourner.",
+    note: "Pour les champs de fleurs. Ses ailes tournent avec le vent.",
     footprint: [2, 2],
     height: 4,
     build: windmill,
+    turning: windmillSails,
   }),
   building({
     id: "tour",
