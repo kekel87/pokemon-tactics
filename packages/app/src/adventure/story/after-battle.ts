@@ -215,20 +215,22 @@ export async function giveSiteReward(
   dialogue: Pick<DialogueBox, "say" | "sayAll">,
   site: StorySite<StoryKey>,
 ): Promise<void> {
+  const { keyItem, text, ifOwned } = site.reward;
+  const owned = keyItem !== undefined && requireAdventure().keyItems.includes(keyItem);
   const save = updateAdventure((draft) => receiveSiteReward(draft, site));
   const { championFlag, congratulations } = regionOf(save).story;
   if (site.reward.flag === championFlag) {
     await dialogue.sayAll([
       ...visitLines(save, congratulations),
-      narrationLine(site.reward.text, {
+      narrationLine(text, {
         team: save.team.map((pokemon) => pokemonName(pokemon.species)).join(", "),
       }),
       narrationLine(regionalKey(save, "travel.open")),
     ]);
     return;
   }
-  await dialogue.say(obtainedLine(site.reward.text));
-  if (site.reward.keyItem === BICYCLE) {
+  await dialogue.say(obtainedLine(owned && ifOwned !== undefined ? ifOwned.text : text));
+  if (keyItem === BICYCLE && !owned) {
     await dialogue.say(narrationLine("ride.howTo"));
   }
 }

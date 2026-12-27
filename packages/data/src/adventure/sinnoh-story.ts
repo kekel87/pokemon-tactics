@@ -335,6 +335,7 @@ export const SINNOH_STORY = {
         keyItem: BICYCLE,
         flag: SinnohFlag.EternaBuildingFreed,
         text: "sinnoh.reward.eternaBuilding",
+        ifOwned: { item: "super-potion", text: "sinnoh.reward.eternaBuildingOwned" },
       },
     },
     {

@@ -5,12 +5,14 @@ import type { AdventureSave } from "../campaign/adventure-save";
 import { addItem, setFlag } from "../campaign/adventure-store";
 import type { StoryKey } from "./story-text";
 
-/** Ce qu'une visite donne et reprend ; un objet clé déjà en poche n'y entre pas deux fois. */
+/** Ce qu'une visite donne et reprend ; un objet clé déjà en poche laisse la place à `ifOwned`. */
 export function receiveGain(save: AdventureSave, gain: StoryGain): void {
   save.keyItems = save.keyItems.filter((item) => item !== gain.takes);
   for (const item of gain.keyItems ?? []) {
     if (!save.keyItems.includes(item)) {
       save.keyItems.push(item);
+    } else if (gain.ifOwned !== undefined) {
+      addItem(save, gain.ifOwned);
     }
   }
   for (const [item, count] of Object.entries(gain.items ?? {})) {
@@ -29,10 +31,11 @@ export function receiveGain(save: AdventureSave, gain: StoryGain): void {
 /** La récompense d'un lieu à étapes ; sans drapeau à lui, le lieu se marque fait par son id. */
 export function receiveSiteReward(
   save: AdventureSave,
-  { id, reward: { keyItem, item, flag = id } }: StorySite<StoryKey>,
+  { id, reward: { keyItem, item, ifOwned, flag = id } }: StorySite<StoryKey>,
 ): void {
   receiveGain(save, {
     keyItems: keyItem === undefined ? [] : [keyItem],
+    ...(ifOwned === undefined ? {} : { ifOwned: ifOwned.item }),
     items: item === undefined ? {} : { [item]: 1 },
     flag,
   });

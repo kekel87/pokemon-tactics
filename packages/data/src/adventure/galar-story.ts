@@ -234,9 +234,18 @@ export const GALAR_STORY = {
       nodeId: "galar-route-5-3",
       label: "galar.visit.bike",
       busy: "galar.bike.busy",
-      before: [{ text: "galar.bike.thanks" }],
-      gives: { keyItems: [BICYCLE], flag: GalarFlag.Bike },
-      after: [{ text: "galar.bike.got", obtained: true }, { text: "ride.howTo" }],
+      before: [
+        { text: "galar.bike.thanks", ifOwned: { item: BICYCLE, text: "galar.bike.thanksOwned" } },
+      ],
+      gives: { keyItems: [BICYCLE], ifOwned: "poke-ball", flag: GalarFlag.Bike },
+      after: [
+        {
+          text: "galar.bike.got",
+          obtained: true,
+          ifOwned: { item: BICYCLE, text: "galar.bike.gotOwned" },
+        },
+        { text: "ride.howTo", ifOwned: { item: BICYCLE } },
+      ],
     },
     {
       id: "galar-rose",
