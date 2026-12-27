@@ -1,5 +1,6 @@
 /*
- * Mega sign : une sphère irisée traversée d'une double hélice, dessinée en CSS (aucun asset).
+ * Mega sign : un S de deux brins reliés par des barreaux, dessiné en CSS (aucun asset), sur un bord sombre
+ * qui le garde lisible partout. Mêmes points et mêmes couleurs que `scripts/mega-evolution-art.ts`.
  * Taille en `em` : elle suit le texte ou le conteneur qui la porte.
  */
 @layer components {
@@ -7,18 +8,11 @@
     flex: none;
     display: inline-block;
     position: relative;
-    inline-size: 0.8em;
-    block-size: 0.8em;
-    border-radius: 50%;
-    border: max(1px, 0.05em) solid var(--color-text-primary);
-    background: conic-gradient(
-      from 45deg,
-      var(--type-fairy),
-      var(--type-electric),
-      var(--type-ice),
-      var(--type-dragon),
-      var(--type-fairy)
-    );
+    inline-size: 0.77em;
+    block-size: 1em;
+    background: var(--color-text-dark);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-85 -110 170 220'%3E%3Cpath stroke='black' stroke-width='18' stroke-linejoin='round' d='M16 -100L-18 -90L-50 -68L-71 -42L-76 -20L-70 2L-55 20L-35 35L-17 49L-6 63L-2 78L-4 95L-16 100L18 90L50 68L71 42L76 20L70 -2L55 -20L35 -35L17 -49L6 -63L2 -78L4 -95z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
 
     &[hidden] {
       display: none;
@@ -27,9 +21,9 @@
     &::after {
       content: "";
       position: absolute;
-      inset: 8%;
-      background: var(--color-text-dark);
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 1c0 7 8 7 8 14M12 1c0 7-8 7-8 14'/%3E%3C/svg%3E")
+      inset: 0;
+      background: linear-gradient(107deg, var(--color-mega-orange) 8%, var(--color-mega-green) 36%, var(--color-mega-blue) 62%, var(--color-mega-pink) 92%);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-85 -110 170 220'%3E%3Cpath fill-rule='evenodd' d='M16 -100L-18 -90L-50 -68L-71 -42L-76 -20L-70 2L-55 20L-35 35L-17 49L-6 63L-2 78L-4 95L-16 100L18 90L50 68L71 42L76 20L70 -2L55 -20L35 -35L17 -49L6 -63L2 -78L4 -95zM-34 -58L-21 -66L-6 -73L-6 -58L-2 -44L-18 -51zM34 58L21 66L6 73L6 58L2 44L18 51zM-48 -45L-52 -38L-55 -30L-30 -19L0 -8L46 6L34 -7L18 -19L-15 -29zM48 45L52 38L55 30L30 19L0 8L-46 -6L-34 7L-18 19L15 29z'/%3E%3C/svg%3E")
         center / contain no-repeat;
     }
   }

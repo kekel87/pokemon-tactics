@@ -133,6 +133,12 @@
   --color-text-dim: var(--gray-500);
   --color-text-faint: var(--gray-600);
   --color-text-dark: #222;
+
+  /* Signe Méga : les mêmes que `SIGN_COLORS` de `scripts/mega-evolution-art.ts`. */
+  --color-mega-orange: #e2923e;
+  --color-mega-green: #b3cc53;
+  --color-mega-blue: #5cb9e7;
+  --color-mega-pink: #d24189;
   --color-backdrop: rgb(0 0 0 / 0.7);
   /* Preview attaque/buff/soin — miroir TILE_PREVIEW_*_COLOR (render-babylon/constants.ts).
      Aligne la grille du MoveTooltip sur les surbrillances de tiles au sol. */

@@ -28,7 +28,8 @@ const ROOT_DIR = resolve(import.meta.dirname, "..");
 const CACHE_DIR = join(ROOT_DIR, "assets-src/effects/pmdo");
 const SHEET_PATH = join(ROOT_DIR, "packages/app/public/assets/effects/move-effects.png");
 /** As tall as the status icons it stands beside. */
-const MEGA_ICON_SIZE = 36;
+/** Close to its size on screen: shrunk further, unfiltered, its rungs would break. */
+const MEGA_ICON_SIZE = 18;
 const MEGA_ICON_PATH = join(ROOT_DIR, "packages/app/public/assets/ui/statuses/icon-mega.png");
 const ATLAS_MODULE_PATH = join(ROOT_DIR, "packages/render-babylon/src/move-effect-atlas.ts");
 const RAW_ASSET_URL = "https://raw.githubusercontent.com/PMDCollab/RawAsset/master";

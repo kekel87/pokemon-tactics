@@ -19,14 +19,60 @@ export interface DrawnStrip {
 }
 
 const WHITE: Rgb = [255, 255, 255];
-/** The four colours of the `.mega-sign` of `packages/ui-dom/src/styles/mega-sign.css`, in its order. */
+/** The colours of the Mega sign, from its left edge to its right one; the same as `mega-sign.css`. */
 const SIGN_COLORS: readonly Rgb[] = [
-  [232, 112, 232],
-  [248, 192, 0],
-  [56, 216, 248],
-  [80, 96, 224],
+  [226, 146, 62],
+  [179, 204, 83],
+  [92, 185, 231],
+  [210, 65, 137],
 ];
-const SIGN_HELIX: Rgb = [34, 34, 34];
+/** Where each colour stands along the slanted gradient, 0 to 1. */
+const SIGN_STOPS = [0, 0.34, 0.64, 1] as const;
+const SIGN_EDGE: Rgb = [34, 34, 51];
+
+type Point = readonly [number, number];
+/**
+ * The Mega sign: an S of two strands joined by rungs. Drawn from its centre, 1 up and down; turned half
+ * a turn it is itself, so only half of its edge and two of its four holes are written.
+ */
+const SIGN_HALF_EDGE: readonly Point[] = [
+  [0.16, -1],
+  [-0.18, -0.9],
+  [-0.5, -0.68],
+  [-0.71, -0.42],
+  [-0.755, -0.2],
+  [-0.7, 0.02],
+  [-0.55, 0.2],
+  [-0.35, 0.35],
+  [-0.17, 0.49],
+  [-0.06, 0.63],
+  [-0.02, 0.78],
+  [-0.04, 0.95],
+];
+const SIGN_HALF_HOLES: readonly (readonly Point[])[] = [
+  [
+    [-0.34, -0.585],
+    [-0.21, -0.665],
+    [-0.06, -0.73],
+    [-0.06, -0.58],
+    [-0.02, -0.445],
+    [-0.18, -0.51],
+  ],
+  [
+    [-0.475, -0.45],
+    [-0.52, -0.38],
+    [-0.55, -0.3],
+    [-0.3, -0.19],
+    [0, -0.075],
+    [0.46, 0.065],
+    [0.34, -0.07],
+    [0.18, -0.19],
+    [-0.15, -0.29],
+  ],
+];
+const halfTurn = (points: readonly Point[]): readonly Point[] => points.map(([x, y]) => [-x, -y]);
+const SIGN_EDGE_POINTS = [...SIGN_HALF_EDGE, ...halfTurn(SIGN_HALF_EDGE)];
+const SIGN_HOLES = [...SIGN_HALF_HOLES, ...SIGN_HALF_HOLES.map(halfTurn)];
 const SHELL_LIGHTS: readonly Rgb[] = [
   [150, 240, 255],
   [255, 255, 255],
@@ -100,27 +146,42 @@ function drawStrip(
   return { width, height: size, frames, pixels };
 }
 
-/** The sign of `mega-sign.css`: a rainbow sphere crossed by a double helix, `radius` wide. */
-function signAt(x: number, y: number, radius: number): Rgb | null {
-  const distance = Math.hypot(x, y) / radius;
-  if (distance > 1) {
-    return null;
+function isInside(points: readonly Point[], x: number, y: number): boolean {
+  let inside = false;
+  points.forEach(([x1, y1], index) => {
+    const [x2, y2] = points[(index + 1) % points.length] ?? [x1, y1];
+    if (y1 > y !== y2 > y && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1) {
+      inside = !inside;
+    }
+  });
+  return inside;
+}
+
+function isOnSign(x: number, y: number): boolean {
+  return isInside(SIGN_EDGE_POINTS, x, y) && !SIGN_HOLES.some((hole) => isInside(hole, x, y));
+}
+
+/** The Mega sign, `radius` high from its centre, on a dark edge that keeps it readable anywhere. */
+function signAt(x: number, y: number, radius: number, edge = 0.09): Rgb | null {
+  const [u, v] = [x / radius, y / radius];
+  if (isOnSign(u, v)) {
+    const along = Math.min(1, Math.max(0, 0.5 + 0.6 * u + 0.18 * v));
+    const next = Math.max(
+      1,
+      SIGN_STOPS.findIndex((stop) => along <= stop),
+    );
+    const [from = 0, to = 1] = [SIGN_STOPS[next - 1], SIGN_STOPS[next]];
+    return mix(
+      SIGN_COLORS[next - 1] ?? WHITE,
+      SIGN_COLORS[next] ?? WHITE,
+      (along - from) / (to - from),
+    );
   }
-  if (distance > 0.86) {
-    return WHITE;
-  }
-  // The two strands run from top to bottom and cross in the middle.
-  const down = y / radius / 0.72;
-  const strand = 0.36 * Math.sin((down * Math.PI) / 2);
-  const isHelix =
-    Math.abs(down) <= 1 &&
-    Math.min(Math.abs(x / radius - strand), Math.abs(x / radius + strand)) < 0.13;
-  // Clockwise from the top right corner, blended, as the CSS cone.
-  const turn = Math.atan2(x, -y) / (Math.PI * 2) - 1 / 8;
-  const next = turn * SIGN_COLORS.length - Math.floor(turn * SIGN_COLORS.length);
-  return isHelix
-    ? SIGN_HELIX
-    : mix(band(SIGN_COLORS, turn), band(SIGN_COLORS, turn + 1 / SIGN_COLORS.length), next);
+  const isEdge = [0, 1, 2, 3, 4, 5, 6, 7].some((step) => {
+    const angle = (step * Math.PI) / 4;
+    return isInside(SIGN_EDGE_POINTS, u + Math.cos(angle) * edge, v + Math.sin(angle) * edge);
+  });
+  return isEdge ? SIGN_EDGE : null;
 }
 
 /** The sign alone, for the icons beside a Pokémon's HP bar. */
@@ -129,7 +190,7 @@ export function drawMegaSignIcon(size: number): DrawnStrip {
     size,
     1,
     () => (x, y) => {
-      const color = signAt(x, y, 1);
+      const color = signAt(x, y, 0.92);
       return color && { color, alpha: 1 };
     },
     4,
@@ -139,25 +200,29 @@ export function drawMegaSignIcon(size: number): DrawnStrip {
 /** The sign lighting up above the Mega: a spark, a flash, the sign and its rays, gone in light. */
 function drawSignReveal(): DrawnStrip {
   const frames = 10;
-  return drawStrip(48, frames, (frame) => (x, y) => {
-    const distance = Math.hypot(x, y);
-    const spark = Math.abs(x) * Math.abs(y);
-    if (frame < 2) {
-      const reach = frame === 0 ? 0.4 : 0.95;
-      return distance < reach && spark < 0.012 * reach ? { color: WHITE, alpha: 1 } : null;
-    }
-    const whiteness = [0.85, 0.4, 0, 0, 0, 0, 0.45, 0.9][frame - 2] ?? 0;
-    const color = signAt(x, y, 0.6);
-    if (color) {
-      return { color: mix(color, WHITE, whiteness), alpha: frame === frames - 1 ? 0.6 : 1 };
-    }
-    const turn = (Math.atan2(y, x) / (Math.PI * 2) + 1) * 8 + frame * 0.25;
-    const isRay = Math.abs(turn - Math.round(turn)) < 0.1 && distance > 0.68;
-    const reach = frame % 2 === 0 ? 0.98 : 0.88;
-    return isRay && distance < reach && frame < frames - 1
-      ? { color: band(SIGN_COLORS, Math.round(turn) / 4), alpha: 0.9 }
-      : null;
-  });
+  // Drawn at its shown size, a pixel for a sprite's: shrunk, its rungs would break.
+  const paint =
+    (frame: number): Painter =>
+    (x, y) => {
+      const distance = Math.hypot(x, y);
+      const spark = Math.abs(x) * Math.abs(y);
+      if (frame < 2) {
+        const reach = frame === 0 ? 0.4 : 0.95;
+        return distance < reach && spark < 0.03 * reach ? { color: WHITE, alpha: 1 } : null;
+      }
+      const whiteness = [0.85, 0.4, 0, 0, 0, 0, 0.45, 0.9][frame - 2] ?? 0;
+      const color = signAt(x, y, 0.72, 0.13);
+      if (color) {
+        return { color: mix(color, WHITE, whiteness), alpha: frame === frames - 1 ? 0.6 : 1 };
+      }
+      const turn = (Math.atan2(y, x) / (Math.PI * 2) + 1) * 8 + frame * 0.25;
+      const isRay = Math.abs(turn - Math.round(turn)) < 0.1 && distance > 0.84;
+      const reach = frame % 2 === 0 ? 1.1 : 0.98;
+      return isRay && distance < reach && frame < frames - 1
+        ? { color: band(SIGN_COLORS, Math.round(turn) / 4), alpha: 0.9 }
+        : null;
+    };
+  return drawStrip(20, frames, paint, 4);
 }
 
 /** The plates of the stone shell: each point of it belongs to the nearest of these. */
