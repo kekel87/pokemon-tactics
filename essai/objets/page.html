@@ -4,7 +4,7 @@ nav,aside{overflow:auto;padding:12px}nav{border-right:1px solid #445}aside{borde
 nav button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;color:#eee;font:inherit;padding:5px 8px;border-radius:6px;cursor:pointer}nav button:hover{background:#2c2c48}nav button[aria-current=true]{background:#355a86}
 main{position:relative;min-width:0}canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;image-rendering:pixelated}canvas:active{cursor:grabbing}
 .outils{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}.outils>*{pointer-events:auto;background:#1a1a2ee6;border:1px solid #556;border-radius:8px;padding:7px 12px}
-.outils label{display:flex;gap:8px;align-items:center;cursor:pointer}.outils label[hidden]{display:none}#usage{display:inline-block;margin:8px 0 0;padding:3px 10px;border-radius:99px;font-weight:600;background:#6b4a2a}#usage[data-usage=inside]{background:#24603a}#usage[data-usage=on]{background:#355a86}#usage[data-usage=under]{background:#5a4386}.outils select,.outils input{font:inherit;color:#eee;background:transparent;border:0}.outils option{background:#1a1a2e}#mesure{color:#aab}
+.outils label{display:flex;gap:8px;align-items:center;cursor:pointer}.outils label[hidden]{display:none}#usage{display:inline-block;margin:8px 0 0;padding:3px 10px;border-radius:99px;font-weight:600;background:#6b4a2a}#usage[data-usage=inside]{background:#24603a}#usage[data-usage=on]{background:#355a86}#usage[data-usage=under]{background:#5a4386}.outils select,.outils input{font:inherit;color:#eee;background:transparent;border:0}.outils option{background:#1a1a2e}#mesure{color:#aab}#lieu{color:#ffd36b}#lieu:empty{display:none}
 h1{margin:0;font-size:26px;line-height:1.2}p{margin:8px 0}.dim{color:#aab}
 .bar{display:flex;gap:10px;margin:14px 0}.bar button{flex:1;font:inherit;color:#eee;background:#2c2c48;border:1px solid #556;border-radius:8px;padding:10px 8px;cursor:pointer}.bar button:hover{background:#3a3a5c}
 .ok[aria-pressed=true]{background:#24603a;border-color:#7ee08a}.no[aria-pressed=true]{background:#7a2f36;border-color:#ff8f98}
@@ -12,12 +12,12 @@ textarea{width:100%;min-height:120px;font:inherit;color:#eee;background:#12121f;
 @media(max-width:1000px){body{grid-template-columns:190px 1fr;grid-template-rows:1fr auto}aside{grid-column:1/3;max-height:45vh;border-left:0;border-top:1px solid #445}}</style></head><body>
 <nav id="nav" aria-label="Objets"></nav>
 <main><canvas id="vue" aria-label="Objet en 3D"></canvas><div class="outils">
-<label>Sol <select id="sol"><option value="grass">Herbe</option><option value="snow">Neige</option><option value="sand">Sable</option><option value="rock">Roche</option><option value="paving">Pavé</option></select></label>
+<label>Sol <select id="sol"><option value="grass">Herbe</option><option value="snow">Neige</option><option value="sand">Sable</option><option value="rock">Roche</option><option value="paving">Pavé</option><option value="wood">Bois</option><option value="path">Terre</option><option value="water">Eau</option><option value="magma">Magma</option></select></label>
 <label>Vent <select id="vent"><option value="0">Aucun</option><option value="1" selected>Normal</option><option value="2.5">Fort</option></select></label>
 <label id="face"><input type="checkbox" id="rival" checked> <span id="rivalNom"></span></label>
 <label id="taille" hidden>Échelle du bâtiment <select id="echelle"><option value="1">Actuelle</option><option value="1.5">1,5 fois</option><option value="2">2 fois</option></select></label>
 <label><input type="checkbox" id="champ"> En remplir la carte</label><span id="mesure" hidden></span></div></main>
-<aside><p class="dim" id="compte"></p><h1 id="nom"></h1><p id="usage"></p><p id="note"></p><p id="refait"></p><p class="dim" id="avant"></p><p class="dim" id="fiche"></p>
+<aside><p class="dim" id="compte"></p><h1 id="nom"></h1><p id="lieu"></p><p id="usage"></p><p id="note"></p><p id="refait"></p><p class="dim" id="avant"></p><p class="dim" id="fiche"></p>
 <div class="bar"><button id="ok" class="ok">Je garde</button><button id="no" class="no">À refaire</button></div>
 <label for="txt">Ta remarque</label><textarea id="txt" placeholder="Enregistrée toute seule"></textarea><p id="etat" class="dim" role="status"></p>
 <div class="bar"><button id="prec">← Précédent</button><button id="suiv">Suivant →</button></div>
@@ -30,11 +30,12 @@ const rivalDe = (x) => RIVAUX[x.family === "Arbres" ? "arbre" : x.family === "Ro
 const USAGES = { inside: "On entre dedans : esquive +1", on: "On marche dessus : simple décor", under: "On passe dessous", bloque: "Bloque le passage" };
 const [liste, remarques] = await Promise.all(["/modeles/liste.json", "/remarques"].map((u) => fetch(u).then((r) => r.json())));
 const scene = await createPropStage($("vue"), "pikachu", "trainer-red");
-const REFAITS = "Refaits après tes remarques";
+const REFAITS = "Refaits après tes remarques"; const NOUVEAUX = "Nouveaux, par lieu";
 // Un objet refait se juge à neuf ; l'ancien avis reste affiché à côté.
-for (const x of liste) { x.cle = x.redone ? `${x.id}-2` : x.id; x.groupe = x.redone ? REFAITS : x.family; }
-liste.sort((a, b) => Number(Boolean(b.redone)) - Number(Boolean(a.redone)));
-let rang = 0; let minuteur = 0;
+for (const x of liste) { x.cle = x.redone ? `${x.id}-2` : x.id; x.groupe = x.place ? NOUVEAUX : x.redone ? REFAITS : x.family; }
+const rangDe = (x) => (x.place ? 0 : x.redone ? 1 : 2);
+liste.sort((a, b) => rangDe(a) - rangDe(b));
+let solImpose = false; let rang = 0; let minuteur = 0;
 const marque = (r) => (r?.avis === "ok" ? "✓" : r?.avis === "non" ? "✗" : "") + (r?.texte ? " ✎" : "");
 const remarque = () => (remarques[liste[rang].cle] ??= { nom: liste[rang].name });
 function peindre() {
@@ -64,6 +65,7 @@ async function montrer() {
 function aller(i) {
   rang = (i + liste.length) % liste.length; const x = liste[rang]; delete document.body.dataset.pret;
   $("compte").textContent = `${rang + 1} sur ${liste.length} · ${x.family}`; $("nom").textContent = x.name; $("note").textContent = x.note;
+  $("lieu").textContent = x.place ? `Lieu : ${x.place}` : ""; if (x.ground) $("sol").value = x.ground; else if (solImpose) $("sol").value = "grass"; solImpose = Boolean(x.ground);
   $("usage").dataset.usage = x.stand ?? "bloque"; $("usage").textContent = USAGES[x.stand ?? "bloque"];
   $("refait").textContent = x.redone ? `Ce qui a changé : ${x.redone}` : ""; const ancien = x.redone ? remarques[x.id]?.texte : ""; $("avant").textContent = ancien ? `Ta remarque d'avant : « ${ancien} »` : "";
   const [l, p] = x.footprint; $("fiche").textContent = `${l} × ${p} case${l * p > 1 ? "s" : ""}, ${x.height ? `${String(x.height).replace(".", ",")} bloc${x.height >= 2 ? "s" : ""} de haut` : "au ras du sol"}${x.wind ? ", bouge au vent" : ""}.`;
