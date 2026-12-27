@@ -1,9 +1,20 @@
 import type { MapDefinition } from "@pokemon-tactic/core";
-import type { DecorationObject, ElevationLayer, TiledTileset } from "@pokemon-tactic/data";
 import {
+  type CustomMap,
+  checkCustomMap,
+  type DecorationObject,
   decodeTiledGid,
+  decorationObjectOf,
+  type ElevationLayer,
+  getBlock,
+  isCustomMapFile,
+  mapDefinitionOf,
   parseTiledMap,
+  pileHeight,
+  readCustomMap,
   type TiledMap,
+  type TiledTileset,
+  type VisualTerrainGroup,
   validateTiledMap,
 } from "@pokemon-tactic/data";
 
@@ -13,27 +24,7 @@ import {
  * DOM/engine import. Returns a `LoadedTiledMap` each renderer turns into meshes.
  */
 
-/**
- * Visual terrain group of a tile, derived from its tileset row (NOT the gameplay
- * `terrain` property — herbe/roche/brique/pavé/path/wood all share gameplay
- * `normal` but are visually distinct). Drives which flat texture is applied.
- */
-export type VisualTerrainGroup =
-  | "herbe"
-  | "tall_grass"
-  | "roche"
-  | "brique"
-  | "sable"
-  | "pave"
-  | "path"
-  | "wood"
-  | "snow"
-  | "ice"
-  | "magma"
-  | "water"
-  | "deep_water"
-  | "lava"
-  | "swamp";
+export type { VisualTerrainGroup };
 
 /** Raw VISUAL tile (from the terrain tilelayer GID), before any gameplay stamping. */
 export interface VisualTile {
@@ -126,6 +117,30 @@ export interface LoadedTiledMap {
   readonly decorationObjects: readonly DecorationObject[];
   /** Per-cell slope marker (row-major, `width × height`); non-null = a ramp tile (drives Walk-not-Hop). */
   readonly slopeData: readonly (string | null)[];
+  /** Set on a map from the game's editor: its piles are drawn block by block, not as one column. */
+  readonly customMap?: CustomMap;
+}
+
+/** A map of the editor, ready to be drawn and played like a Tiled one. */
+export function loadedMapOf(customMap: CustomMap): LoadedTiledMap {
+  const { width, height, columns } = customMap;
+  const tops = columns.map((column) => {
+    const top = column.at(-1);
+    return top === undefined ? undefined : getBlock(top);
+  });
+  return {
+    map: mapDefinitionOf(customMap),
+    elevationLayers: [],
+    visualTiles: Array.from({ length: height }, (_, y) =>
+      Array.from({ length: width }, (_, x) => ({
+        group: tops[y * width + x]?.texture ?? "herbe",
+        height: pileHeight(columns[y * width + x] ?? []),
+      })),
+    ),
+    decorationObjects: customMap.decorations.map(decorationObjectOf),
+    slopeData: tops.map((top) => top?.slope ?? null),
+    customMap,
+  };
 }
 
 async function resolveExternalTilesets(tiledMap: TiledMap, mapUrl: string): Promise<TiledMap> {
@@ -206,14 +221,30 @@ function buildVisualTiles(
   return visualTiles;
 }
 
+function playableMapOf(content: unknown): LoadedTiledMap {
+  const reading = readCustomMap(content);
+  if (!reading.ok) {
+    throw new Error(`Map refused: ${reading.error} ${reading.detail}`);
+  }
+  const { errors } = checkCustomMap(reading.map);
+  if (errors.length > 0) {
+    throw new Error(`Validation failure: ${errors.map(({ code }) => code).join(", ")}`);
+  }
+  return loadedMapOf(reading.map);
+}
+
+/** Loads a map by address, whatever wrote it: Tiled or the game's editor. */
 export async function loadTiledMap(url: string): Promise<LoadedTiledMap> {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Failed to fetch ${url}: ${response.status}`);
   }
 
-  let tiledMap = (await response.json()) as TiledMap;
-  tiledMap = await resolveExternalTilesets(tiledMap, url);
+  const content: unknown = await response.json();
+  if (isCustomMapFile(content)) {
+    return playableMapOf(content);
+  }
+  const tiledMap = await resolveExternalTilesets(content as TiledMap, url);
 
   const parseResult = parseTiledMap(tiledMap);
   if (!parseResult.ok) {
