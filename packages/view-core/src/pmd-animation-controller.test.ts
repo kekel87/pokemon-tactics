@@ -216,6 +216,18 @@ describe("PmdAnimationController posed before its atlas", () => {
     expect(controller.currentFrame()?.frame.x).toBe(21);
   });
 
+  it("lays down a Pokémon that fainted behind a Clone doll with no fall of its own", () => {
+    const controller = controllerWithoutAtlas();
+    const doll = makeAtlas();
+    doll.framesByKey.delete("Faint-South");
+    controller.bindAtlas(doll);
+    controller.setKnockedOut(true);
+
+    controller.bindAtlas(makeAtlas());
+
+    expect(controller.currentAnimation).toBe("Faint");
+  });
+
   it("leaves a pose asked for since alone", () => {
     const controller = controllerWithoutAtlas();
     controller.playFirstAvailable(["FlyingIdle"], "Walk");
