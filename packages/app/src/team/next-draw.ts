@@ -1,5 +1,6 @@
 import { createPrng } from "@pokemon-tactic/core";
 import { deriveTeamSeedsBySeat } from "@pokemon-tactic/network";
+import { readStored, writeStored } from "../app/game-storage";
 import {
   findBattleTrack,
   isRandomMusicId,
@@ -31,7 +32,7 @@ function freshTeamSeed(): number {
 
 function storedDraw(): NextDraw | null {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    const parsed: unknown = JSON.parse(readStored(STORAGE_KEY) ?? "null");
     if (typeof parsed !== "object" || parsed === null) {
       return null;
     }
@@ -49,11 +50,8 @@ function storedDraw(): NextDraw | null {
 
 function keep(draw: NextDraw): NextDraw {
   current = draw;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(draw));
-  } catch {
-    // Storage full or refused: the draw lives as long as the page.
-  }
+  // Refused by the browser, the draw lives as long as the page.
+  writeStored(STORAGE_KEY, JSON.stringify(draw));
   return draw;
 }
 
