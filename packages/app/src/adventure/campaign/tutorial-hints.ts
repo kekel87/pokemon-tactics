@@ -4,7 +4,7 @@ import {
   type BattleState,
   PlayerId,
 } from "@pokemon-tactic/core";
-import { t } from "../../i18n/index.js";
+import { onLanguageChange, t } from "../../i18n/index.js";
 import type { TranslationKey } from "../../i18n/types.js";
 
 /** Les bulles d'aide du tutoriel, dans l'ordre où elles peuvent apparaître. */
@@ -33,12 +33,20 @@ export function mountTutorialHints(
   signal.addEventListener("abort", () => bubble.remove(), { once: true });
 
   const shown = new Set<Hint>();
+  let current: Hint | undefined;
+  const write = (): void => {
+    if (current !== undefined) {
+      bubble.textContent = t(HINTS[current]);
+    }
+  };
+  signal.addEventListener("abort", onLanguageChange(write), { once: true });
   const show = (hint: Hint): void => {
     if (shown.has(hint)) {
       return;
     }
     shown.add(hint);
-    bubble.textContent = t(HINTS[hint]);
+    current = hint;
+    write();
     bubble.hidden = false;
   };
   const hide = (): void => {
