@@ -6,7 +6,6 @@ import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { LinesMesh } from "@babylonjs/core/Meshes/linesMesh";
 import { Scene } from "@babylonjs/core/scene";
 import { type CustomMap, columnAt, getBlock, pileHeight } from "@pokemon-tactic/data";
-import type { SpawnZoneHighlight } from "@pokemon-tactic/render-ports";
 import { type GridRay, type LoadedTiledMap, loadedMapOf } from "@pokemon-tactic/view-core";
 import {
   BABYLON_CLEAR_COLOR,
@@ -18,10 +17,10 @@ import { createDecorations, type Decorations } from "./babylon-decorations.js";
 // Side effect: registers the ray builders behind `createPickingRay`.
 import "@babylonjs/core/Culling/ray";
 import { hexToColor3 } from "./babylon-color.js";
-import { createTileHighlights, type TileHighlights } from "./babylon-tile-highlights.js";
 import { MAP_GRID_ALPHA, MAP_GRID_COLOR } from "./constants.js";
 import { IsometricCamera } from "./isometric-camera.js";
 import { createMapGhostView, type MapGhost } from "./map-ghost.js";
+import { createMapMarks, type MapMark } from "./map-marks.js";
 import { createTerrainMaterials, createTileGrid, tileTopCenter } from "./terrain-extruder.js";
 import { createVoxelTerrain, type VoxelTerrain } from "./voxel-terrain.js";
 
@@ -35,7 +34,7 @@ export interface MapEditorStage {
   clientPointOf(x: number, y: number, up: number): { x: number; y: number };
   setGhost(ghost: MapGhost | null): void;
   /** Coloured cells: starting zones and faults. */
-  setZones(zones: readonly SpawnZoneHighlight[]): void;
+  setMarks(marks: readonly MapMark[]): void;
   /** Slides the camera to a cell. */
   showCell(x: number, y: number): void;
   rotateCamera(step: -1 | 1): void;
@@ -88,18 +87,18 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
     heightAt,
   );
   let grid = createGrid(loaded);
-  let highlights: TileHighlights = createHighlights();
-  let zones: readonly SpawnZoneHighlight[] = [];
+  let shownMarks: readonly MapMark[] = [];
+  const marks = createMapMarks(scene, {
+    topAt: (x, y) => tileTopCenter(x, y, heightAt(x, y), map.width, map.height),
+    isLiquidAt,
+  });
+  isoCamera.onRotated(marks.faceCamera);
 
   function createGrid(of: LoadedTiledMap): LinesMesh {
     const lines = createTileGrid(scene, of);
     lines.color = hexToColor3(MAP_GRID_COLOR);
     lines.alpha = MAP_GRID_ALPHA;
     return lines;
-  }
-
-  function createHighlights(): TileHighlights {
-    return createTileHighlights(scene, heightAt, isLiquidAt, map.width, map.height);
   }
 
   function recenter(): void {
@@ -131,12 +130,8 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
       decorations.update(nextLoaded.map, nextLoaded.decorationObjects);
       grid.dispose();
       grid = createGrid(nextLoaded);
-      if (isResized) {
-        highlights.dispose();
-        highlights = createHighlights();
-      }
       // Laid again: the ground under them may have moved.
-      highlights.setSpawnZones(zones);
+      marks.show(shownMarks);
       if (isResized || options.recenter === true) {
         recenter();
       }
@@ -175,9 +170,9 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
       };
     },
     setGhost: (ghost) => ghostView.show(ghost, map.width, map.height),
-    setZones(next) {
-      zones = next;
-      highlights.setSpawnZones(next);
+    setMarks(next) {
+      shownMarks = next;
+      marks.show(next);
     },
     showCell(x, y) {
       const top = tileTopCenter(x, y, heightAt(x, y), map.width, map.height);
@@ -192,7 +187,7 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
     dispose() {
       resizeObserver.disconnect();
       engine.stopRenderLoop();
-      highlights.dispose();
+      marks.dispose();
       ghostView.dispose();
       ghostMaterials.dispose();
       decorations.dispose();

@@ -325,4 +325,8 @@ export const SUBSTITUTE_SPRITE_ID = "dummy";
 /** Map editor (plan 344): cells the checker complains about, and those it only points out. */
 export const MAP_FAULT_COLOR = 0xff3344;
 export const MAP_WARNING_COLOR = 0xffaa33;
-export const MAP_FAULT_ALPHA = 0.75;
+/** Light: what is under a faulty cell must still show. */
+export const MAP_FAULT_ALPHA = 0.3;
+/** Starting zones, while they are painted and while something else is. */
+export const MAP_ZONE_ALPHA = 0.7;
+export const MAP_ZONE_IDLE_ALPHA = 0.3;

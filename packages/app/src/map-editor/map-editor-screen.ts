@@ -7,8 +7,7 @@ import {
   type MapFinding,
   pileHeight,
 } from "@pokemon-tactic/data";
-import type { MapEditorStage } from "@pokemon-tactic/render-babylon";
-import type { SpawnZoneHighlight } from "@pokemon-tactic/render-ports";
+import type { MapEditorStage, MapMark } from "@pokemon-tactic/render-babylon";
 import { teamColorByIndex } from "@pokemon-tactic/render-ports";
 import type { Modal } from "@pokemon-tactic/ui-dom";
 import { type MapPick, pickOnMap } from "@pokemon-tactic/view-core";
@@ -18,8 +17,8 @@ import {
   MAP_FAULT_ALPHA,
   MAP_FAULT_COLOR,
   MAP_WARNING_COLOR,
-  TILE_SPAWN_ZONE_ALPHA,
-  TILE_SPAWN_ZONE_INACTIVE_ALPHA,
+  MAP_ZONE_ALPHA,
+  MAP_ZONE_IDLE_ALPHA,
 } from "../constants";
 import { t } from "../i18n";
 import type { BoardInputConsumer } from "../input/input-router";
@@ -145,7 +144,7 @@ export function createMapEditorScreen(
   function select(change: Partial<EditorSelection>): void {
     state.selection = { ...state.selection, ...change };
     renderPalette();
-    paintZones();
+    paintMarks();
     aim();
   }
 
@@ -162,7 +161,7 @@ export function createMapEditorScreen(
     focusedFinding = null;
     notice = saveDraft(map) ? null : t("mapEditor.saveFailed");
     stage?.setMap(map, options);
-    paintZones();
+    paintMarks();
     renderHeader();
     renderPalette();
     renderChecker();
@@ -288,7 +287,7 @@ export function createMapEditorScreen(
     } else if (finding.code === "no-spawns") {
       select({ mode: "spawns", team: 0 });
     }
-    paintZones();
+    paintMarks();
     const [cell] = finding.cells;
     if (cell !== undefined) {
       stage?.showCell(cell.x, cell.y);
@@ -297,31 +296,37 @@ export function createMapEditorScreen(
 
   // --- Scene ---------------------------------------------------------------
 
-  /** Each cell gets one colour at most: a fault hides the zone it is in. */
-  function paintZones(): void {
+  /** Each cell gets one mark at most: a fault takes the place of the zone it is in. */
+  function paintMarks(): void {
     const { mode, teamCount } = state.selection;
-    const marks: SpawnZoneHighlight[] = [];
+    const marks: MapMark[] = [];
     const taken = new Set<string>();
-    const mark = (cells: readonly Point[], color: number, alpha: number): void => {
-      const positions = cells.filter(({ x, y }) => !taken.has(`${x},${y}`));
-      for (const { x, y } of positions) {
+    const mark = (points: readonly Point[], look: Omit<MapMark, "cells">): void => {
+      const cells = points.filter(({ x, y }) => !taken.has(`${x},${y}`));
+      for (const { x, y } of cells) {
         taken.add(`${x},${y}`);
       }
-      marks.push({ positions, color, alpha });
+      marks.push({ ...look, cells });
     };
+    const markFinding = (finding: MapFinding, color: number): void =>
+      mark(finding.cells, {
+        color,
+        alpha: MAP_FAULT_ALPHA,
+        ...("team" in finding ? { label: String(finding.team + 1) } : {}),
+      });
     for (const finding of check.errors) {
       if (finding === focusedFinding || CELL_FAULTS.has(finding.code)) {
-        mark(finding.cells, MAP_FAULT_COLOR, MAP_FAULT_ALPHA);
+        markFinding(finding, MAP_FAULT_COLOR);
       }
     }
     if (focusedFinding !== null && check.warnings.includes(focusedFinding)) {
-      mark(focusedFinding.cells, MAP_WARNING_COLOR, MAP_FAULT_ALPHA);
+      markFinding(focusedFinding, MAP_WARNING_COLOR);
     }
-    const alpha = mode === "spawns" ? TILE_SPAWN_ZONE_ALPHA : TILE_SPAWN_ZONE_INACTIVE_ALPHA;
+    const alpha = mode === "spawns" ? MAP_ZONE_ALPHA : MAP_ZONE_IDLE_ALPHA;
     map.spawns[teamCount]?.forEach((cells, team) => {
-      mark(cells, teamColorByIndex(team + 1), alpha);
+      mark(cells, { color: teamColorByIndex(team + 1), alpha, label: String(team + 1) });
     });
-    stage?.setZones(marks);
+    stage?.setMarks(marks);
   }
 
   function pickAt(from: CustomMap, point: Point, action: EditorAction): MapPick | null {
@@ -393,7 +398,7 @@ export function createMapEditorScreen(
       last = point;
       if (isChanged) {
         preview(map);
-        paintZones();
+        paintMarks();
       }
     };
 
@@ -595,7 +600,7 @@ export function createMapEditorScreen(
       host.append(root);
 
       stage = backend.createMapEditorStage(canvas, map);
-      paintZones();
+      paintMarks();
       if (params?.loadFailure !== undefined) {
         notice = t(LOAD_FAILURE_KEYS[params.loadFailure]);
       }
