@@ -57,10 +57,36 @@ test("§6.2 Aventure après la Ligue : le menu ne propose plus la Ligue Pokémon
 }) => {
   // La sauvegarde s'ouvre à Azuria : on prouve le menu du lieu, pas le trajet jusqu'à Cramois'Île.
   await adventureMap.openSave("apres-ligue");
+  await adventureMap.advanceUntil("Pierre Rochard");
+  await adventureMap.closeDialogue();
   await adventureMap.openPlaceMenu();
 
   await expect(adventureMap.placeEntry("Centre Pokémon")).toBeVisible();
   await expect(adventureMap.placeEntry("Ligue Pokémon")).toHaveCount(0);
+});
+
+test("§6.2 Aventure première Ligue : le Méga-Anneau survit à une page fermée, puis une gemme se ramasse", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("apres-ligue");
+  await adventureMap.advanceUntil("serti d'une Gemme Sésame");
+
+  // Page fermée avant le don : la scène reprend, là où Red se tient.
+  await adventureMap.continueFrom("route-24-1");
+  await adventureMap.advanceUntil("Tu obtiens le Méga-Anneau");
+  await adventureMap.closeDialogue();
+
+  await adventureMap.openPlaceMenu();
+  await adventureMap.placeEntry("Ramasser la Méga-Gemme").click();
+  await adventureMap.advanceUntil("Tu obtiens une Alakazamite");
+  await adventureMap.closeDialogue();
+
+  // La carte rouverte : ni second anneau, ni seconde gemme.
+  await adventureMap.continueFrom("route-24-1");
+  await adventureMap.openPlaceMenu();
+  await expect(adventureMap.dialogue).toBeHidden();
+  await expect(adventureMap.placeEntry("Chercher des Pokémon")).toBeVisible();
+  await expect(adventureMap.placeEntry("Ramasser la Méga-Gemme")).toHaveCount(0);
 });
 
 test("§6.2 Aventure Pokédex : le panneau compte sur 151", async ({ adventureMap }) => {
@@ -94,6 +120,8 @@ test.describe("§6.2 Aventure sur un petit téléphone", () => {
   }) => {
     await adventureMap.openSave("galar-maitre");
     await adventureMap.continueFrom("galar-route-6-3");
+    await adventureMap.advanceUntil("Pierre Rochard");
+    await adventureMap.closeDialogue();
     await adventureMap.openPlaceMenu();
     await adventureMap.placeEntry("Parler à la chercheuse").click();
 
