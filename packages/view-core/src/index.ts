@@ -32,6 +32,7 @@ export * from "./movement-animation.js";
 export * from "./pmd-animation-controller.js";
 export * from "./SandboxSetup.js";
 export * from "./sandbox-config.js";
+export * from "./scenery-sight.js";
 export * from "./secondary-effect-chip.js";
 export * from "./sprite-atlas.js";
 export * from "./sprite-bundle.js";

@@ -3,6 +3,7 @@ import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { type Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
+import type { LinesMesh } from "@babylonjs/core/Meshes/linesMesh";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { Scene } from "@babylonjs/core/scene";
 import { Direction, directionFromTo, TerrainType } from "@pokemon-tactic/core";
@@ -41,6 +42,7 @@ import { BabylonCompass, type TimelineFirstCell } from "./babylon-compass.js";
 import {
   BABYLON_ATTACK_ANIMATION_MAX_MS,
   BABYLON_BALL_SIZE,
+  BABYLON_CAMERA_DISTANCE,
   BABYLON_CLEAR_COLOR,
   BABYLON_DIRECTION_ARROW_TILE_FRACTION,
   BABYLON_DIRECTIONAL_LIGHT_INTENSITY,
@@ -67,6 +69,7 @@ import {
   BABYLON_MEGA_SIGN,
   BABYLON_SPRITE_HEAD_LIFT_FALLBACK,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
+  BABYLON_ZOOM_LEVELS,
 } from "./babylon-constants.js";
 import { createDecorations, type Decorations } from "./babylon-decorations.js";
 import { createDirectionArrows } from "./babylon-direction-picker.js";
@@ -82,6 +85,7 @@ import {
 } from "./babylon-field-terrains.js";
 import { BabylonHoverCursor } from "./babylon-hover-cursor.js";
 import { createIconPlane } from "./babylon-icon-plane.js";
+import { createMapWalls, type MapWalls } from "./babylon-map-walls.js";
 import { createMoveEffects, type MoveEffects } from "./babylon-move-effects.js";
 import { pickTile, type TilePick } from "./babylon-picking.js";
 import { createSpriteHud, type SpriteHudHandle } from "./babylon-sprite-hud.js";
@@ -94,6 +98,8 @@ import {
 import {
   BATTLE_TEXT_DURATION_MS,
   BATTLE_TEXT_STROKE_COLOR,
+  MAP_GRID_ALPHA,
+  MAP_GRID_COLOR,
   MOVE_TWEEN_DURATION_MS,
   SUBSTITUTE_SPRITE_ID,
   TILE_PREVIEW_BUFF_COLOR,
@@ -103,6 +109,7 @@ import { DirectionalBillboard } from "./directional-billboard.js";
 import { installE2eSceneHook } from "./e2e-debug-hook.js";
 import { IsometricCamera } from "./isometric-camera.js";
 import {
+  createTileGrid,
   type ExtrudedTerrain,
   extrudeTerrain,
   tileBodyHeight,
@@ -134,6 +141,8 @@ export interface CombatSceneOptions {
    * the renderer must not read the chrome.
    */
   timelineFirstCell?: () => TimelineFirstCell | null;
+  /** Factors from the furthest zoom notch to the closest (default: those of a battle). */
+  zoomLevels?: readonly number[];
 }
 
 const ALL_DIRECTIONS = [Direction.North, Direction.South, Direction.East, Direction.West] as const;
@@ -256,6 +265,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     pokemon: pokemonSpawns,
     showHoverCursor = true,
     timelineFirstCell = () => null,
+    zoomLevels = BABYLON_ZOOM_LEVELS,
   } = options;
 
   const engine = new Engine(canvas, false, {
@@ -303,7 +313,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   );
   let sceneIsReady = false;
 
-  const isoCamera = new IsometricCamera(scene, engine);
+  const isoCamera = new IsometricCamera(scene, engine, zoomLevels);
   // Raw Babylon camera handle for projection/picking consumers (compass, arrows).
   const camera = isoCamera.camera;
 
@@ -518,6 +528,11 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
 
   let terrain: ExtrudedTerrain | null = null;
   let decorations: Decorations | null = null;
+  let walls: MapWalls | null = null;
+  let grid: LinesMesh | null = null;
+  let isGridShown = false;
+  let showGrid = (): void => undefined;
+  let frameWholeMap = (): void => undefined;
   let highlights: TileHighlights | null = null;
   let fieldTerrains: FieldTerrains | null = null;
   // Field-terrain zones requested before the map finished loading (replayed on load).
@@ -548,6 +563,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     heightAt: (x: number, y: number) => number;
     terrainAt: (x: number, y: number) => TerrainType | undefined;
     isSlopeAt: (x: number, y: number) => boolean;
+    isInside: (x: number, y: number) => boolean;
   } | null = null;
   let loadCancelled = false;
   const ready = loadTiledMap(mapUrl)
@@ -582,9 +598,23 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         height,
         heightAt: surfaceHeightAt,
         terrainAt: (x, y) => loaded.map.tiles[y]?.[x]?.terrain,
+        isInside: (x, y) => {
+          const tile = loaded.visualTiles[y]?.[x];
+          return tile !== undefined && tile.isOutside !== true;
+        },
         isSlopeAt: (x, y) => loaded.slopeData[y * width + x] != null,
       };
-      decorations = createDecorations(scene, loaded.map, loaded.decorationObjects, heightAt);
+      decorations = createDecorations(scene, loaded, heightAt);
+      walls = createMapWalls(scene, loaded, directional);
+      showGrid = () => {
+        if (grid === null && isGridShown) {
+          grid = createTileGrid(scene, loaded);
+          grid.color = hexToColor3(MAP_GRID_COLOR);
+          grid.alpha = MAP_GRID_ALPHA;
+        }
+        grid?.setEnabled(isGridShown);
+      };
+      showGrid();
       highlights = createTileHighlights(scene, surfaceHeightAt, isLiquidAt, width, height);
       fieldTerrains = createFieldTerrains(scene, heightAt, width, height);
       fieldTerrains.set(pendingFieldTerrains);
@@ -611,6 +641,16 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         height,
       );
       isoCamera.frameOn(mapCenter.x, mapCenter.y, mapCenter.z);
+      const relief = Math.max(...loaded.visualTiles.flat().map((tile) => tile.height));
+      const extent = width + height + 4 * loaded.margin;
+      if (extent * Math.SQRT1_2 > 2 * BABYLON_CAMERA_DISTANCE) {
+        // Slid to one end of so large a map, the camera has the other end behind it.
+        camera.minZ = -camera.maxZ;
+      }
+      frameWholeMap = () => {
+        isoCamera.panTo(mapCenter.x, mapCenter.y, mapCenter.z);
+        isoCamera.zoomToFit(width, height, relief);
+      };
     })
     .catch((error) => {
       // biome-ignore lint/suspicious/noConsole: surfacing a fatal asset load failure
@@ -661,7 +701,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     const best = bestNeighborForScreenVector(origin, aim.x, aim.y);
     // At a board edge the best candidate points off the grid: leave the cursor where it is rather
     // than sliding it sideways along the rim.
-    if (best && best.x >= 0 && best.y >= 0 && best.x < map.width && best.y < map.height) {
+    if (best && map.isInside(best.x, best.y)) {
       applyHover({ x: best.x, y: best.y });
     }
   }
@@ -800,6 +840,8 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   const advanceFrame = (deltaMs: number, render: boolean): void => {
     combatClock.frame(clockDriver, deltaMs);
     isoCamera.tick(deltaMs);
+    decorations?.faceCamera(isoCamera.azimuth, deltaMs);
+    walls?.faceCamera(isoCamera.azimuth);
 
     camera.getViewMatrix().multiplyToRef(camera.getProjectionMatrix(), viewProjection);
     for (const { billboard } of billboards) {
@@ -1177,7 +1219,15 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     // Re-computed over the *current* billboards, so it also covers sprites added after the map
     // (sandbox auto-spawns) — the overlay awaits this before fading.
     whenReady: () =>
-      Promise.all([sceneReady, ...billboards.map((entry) => entry.ready)]).then(() => undefined),
+      Promise.all([
+        sceneReady.then(() => Promise.all([decorations?.whenLaid(), walls?.whenBuilt()])),
+        ...billboards.map((entry) => entry.ready),
+      ]).then(() => undefined),
+    setGridVisible: (isVisible) => {
+      isGridShown = isVisible;
+      showGrid();
+    },
+    frameMap: () => frameWholeMap(),
     setTileHighlights: (kind, positions) => highlights?.set(kind, positions),
     setSpawnZoneHighlights: (zones) => highlights?.setSpawnZones(zones),
     addPokemon: (entry) => {
@@ -1594,6 +1644,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         billboard.dispose();
       }
       decorations?.dispose();
+      walls?.dispose();
       terrain?.dispose();
       engine.stopRenderLoop();
       scene.dispose();

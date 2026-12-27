@@ -63,6 +63,9 @@ export function mapDefinitionOf(map: CustomMap): MapDefinition {
     formats: formatsOf(map),
   };
   // Its complaints are the checker's job (`checkCustomMap`), which names the cells.
-  applyDecorationsToMap(definition, map.decorations.map(decorationObjectOf));
+  applyDecorationsToMap(
+    definition,
+    map.decorations.map((decoration) => decorationObjectOf(map, decoration)),
+  );
   return definition;
 }

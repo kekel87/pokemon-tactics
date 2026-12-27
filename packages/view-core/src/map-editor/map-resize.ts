@@ -84,7 +84,7 @@ export function resizeMap(
       : [fill];
   });
   const decorations = map.decorations
-    .filter((decoration) => decorationCells(decoration).every(stays))
+    .filter((decoration) => decorationCells(map, decoration).every(stays))
     .map((decoration) => ({ ...decoration, ...moved(decoration) }));
   const spawns: Partial<Record<SpawnTeamCount, readonly (readonly Cell[])[]>> = {};
   for (const [format, zones] of Object.entries(map.spawns)) {
@@ -94,7 +94,9 @@ export function resizeMap(
       Object.assign(spawns, { [format]: kept });
     }
   }
-  return { ...map, ...size, columns, decorations, spawns };
+  // Drawn around the former outline, the scenery would no longer meet the new one.
+  const { surroundings: _, ...bare } = map;
+  return { ...bare, ...size, columns, decorations, spawns };
 }
 
 /** What the rows taken away carry off. */
@@ -113,8 +115,9 @@ export function lostToResize(
     cells: map.columns.filter(
       (_, index) => !stays({ x: index % map.width, y: Math.floor(index / map.width) }),
     ).length,
-    decorations: map.decorations.filter((decoration) => !decorationCells(decoration).every(stays))
-      .length,
+    decorations: map.decorations.filter(
+      (decoration) => !decorationCells(map, decoration).every(stays),
+    ).length,
     spawns: spawns.size,
   };
 }

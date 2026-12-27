@@ -36,7 +36,7 @@ function sentence(finding: MapFinding): string {
     case "decoration-ground":
     case "decoration-uneven":
       return t(`mapEditor.finding.${finding.code}`, {
-        name: getDecoration(finding.kind).name[getLanguage()],
+        name: finding.name[getLanguage()],
       });
     case "empty-cells":
     case "no-spawns":

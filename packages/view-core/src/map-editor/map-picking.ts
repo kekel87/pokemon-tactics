@@ -2,8 +2,8 @@ import {
   type CustomMap,
   columnAt,
   decorationCells,
+  decorationSheet,
   getBlock,
-  getDecoration,
   isInside,
   type MapDecoration,
   pileHeight,
@@ -120,8 +120,8 @@ export function pickOnMap(
   if (options.withDecorations) {
     for (const decoration of map.decorations) {
       const foot = pileHeight(columnAt(map, decoration.x, decoration.y));
-      const top = foot + getDecoration(decoration.kind).heightUnits;
-      for (const { x, y } of decorationCells(decoration)) {
+      const top = foot + decorationSheet(map, decoration.kind).heightUnits;
+      for (const { x, y } of decorationCells(map, decoration)) {
         if (isInside(map, x, y)) {
           keep(enterBox(ray, x, y, foot, top), () => ({
             x,

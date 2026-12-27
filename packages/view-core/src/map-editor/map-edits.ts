@@ -81,12 +81,12 @@ export function removeDecoration(map: CustomMap, decoration: MapDecoration): Edi
 /** Puts a decoration down, taking the place of any it would overlap. */
 export function placeDecoration(map: CustomMap, cell: Cell, kind: PlaceableDecorationKind): Edit {
   const decoration: MapDecoration = { kind, x: cell.x, y: cell.y };
-  const footprint = decorationCells(decoration);
+  const footprint = decorationCells(map, decoration);
   if (footprint.some(({ x, y }) => !isInside(map, x, y))) {
     return null;
   }
   const isFree = (other: MapDecoration): boolean =>
-    !decorationCells(other).some((taken) =>
+    !decorationCells(map, other).some((taken) =>
       footprint.some(({ x, y }) => x === taken.x && y === taken.y),
     );
   return { ...map, decorations: [...map.decorations.filter(isFree), decoration] };

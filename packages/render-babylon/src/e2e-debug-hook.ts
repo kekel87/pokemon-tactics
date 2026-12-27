@@ -112,7 +112,11 @@ function readTerrainTiles(scene: Scene): E2eTerrainTile[] {
   for (const mesh of scene.meshes) {
     const metadata = mesh.metadata as Partial<TileMeshMetadata> | null;
     const positions = mesh.getVerticesData(VertexBuffer.PositionKind) ?? [];
-    metadata?.tileOfQuad?.forEach(({ x, y }, quad) => {
+    metadata?.tileOfQuad?.forEach((cell, quad) => {
+      if (cell === null) {
+        return;
+      }
+      const { x, y } = cell;
       const key = `${x},${y}`;
       const tile = tiles.get(key) ?? { x, y, top: 0, meshes: [] };
       tiles.set(key, tile);

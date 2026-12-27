@@ -52,7 +52,8 @@ const DISTINCT_SIDE_GROUPS: ReadonlySet<VisualTerrainGroup> = new Set<VisualTerr
 
 /** What a terrain mesh carries to decode a pick back to the grid: the tile of each of its quads. */
 export interface TileMeshMetadata {
-  readonly tileOfQuad: readonly { readonly x: number; readonly y: number }[];
+  /** Null for the ground of the scenery, which is no tile. */
+  readonly tileOfQuad: readonly ({ readonly x: number; readonly y: number } | null)[];
 }
 
 export interface ExtrudedTerrain {
@@ -245,9 +246,9 @@ class FaceBatch {
   private readonly indices: number[] = [];
   /** Only for liquids, see `LIQUID_BOB_ATTRIBUTE`. */
   private readonly bobs: number[] = [];
-  private readonly tiles: { x: number; y: number }[] = [];
+  private readonly tiles: TileMeshMetadata["tileOfQuad"][number][] = [];
 
-  add(face: TerrainFace, map: MapDefinition): void {
+  add(face: TerrainFace, map: MapDefinition, isPlayable: boolean): void {
     const world = gridToWorldXZ(face.x, face.y, map.width, map.height);
     const bottom = face.bottom * BABYLON_TILE_HEIGHT_SCALE;
     const height = (face.top - face.bottom) * BABYLON_TILE_HEIGHT_SCALE;
@@ -280,7 +281,7 @@ class FaceBatch {
     for (let index = firstIndex; index < firstIndex + INDICES_PER_FACE; index++) {
       this.indices.push(offset + (BOX.indices?.[index] ?? 0));
     }
-    this.tiles.push({ x: face.x, y: face.y });
+    this.tiles.push(isPlayable ? { x: face.x, y: face.y } : null);
   }
 
   toMesh(name: string, scene: Scene): Mesh {
@@ -333,7 +334,8 @@ export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerr
       const key = `terrain_${face.material}_${look}`;
       const entry = batches.get(key) ?? { face, batch: new FaceBatch() };
       batches.set(key, entry);
-      entry.batch.add(face, next.map);
+      const tile = next.visualTiles[face.y]?.[face.x];
+      entry.batch.add(face, next.map, tile !== undefined && tile.isOutside !== true);
     }
     meshes = [...batches].map(([name, { face, batch }]) => {
       const mesh = batch.toMesh(name, scene);
@@ -420,7 +422,7 @@ export function createTileGrid(
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const tile = visualTiles[y]?.[x];
-      if (!tile) {
+      if (!tile || tile.isOutside === true) {
         continue;
       }
       const center = tileTopCenter(x, y, tile.height, width, height);

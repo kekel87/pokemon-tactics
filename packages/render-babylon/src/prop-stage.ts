@@ -7,6 +7,7 @@ import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { Scene } from "@babylonjs/core/scene";
+import { Direction } from "@pokemon-tactic/core";
 import { createFlatMap } from "@pokemon-tactic/data";
 import { teamColorByIndex } from "@pokemon-tactic/render-ports";
 import {
@@ -14,6 +15,7 @@ import {
   loadedMapOf,
   loadSpriteBundle,
   loadSprites,
+  worldFacingFromDirection,
 } from "@pokemon-tactic/view-core";
 import { hexToColor3 } from "./babylon-color.js";
 import {
@@ -29,8 +31,12 @@ import { loadVoxelMesh, WIND_PERIOD_MS } from "./babylon-decorations.js";
 import { MAP_GRID_ALPHA, MAP_GRID_COLOR } from "./constants.js";
 import { DirectionalBillboard } from "./directional-billboard.js";
 import { DecorationWindPlugin } from "./shaders/decoration-wind-plugin.js";
-import { createTileGrid, tileTopCenter } from "./terrain-extruder.js";
-import { createVoxelTerrain, type VoxelTerrain } from "./voxel-terrain.js";
+import {
+  createTileGrid,
+  type ExtrudedTerrain,
+  extrudeTerrain,
+  tileTopCenter,
+} from "./terrain-extruder.js";
 
 /** A model to look at. */
 export interface StagedProp {
@@ -109,7 +115,7 @@ export async function createPropStage(
         scene,
         atlas: getResolvedAtlas(id),
         animation: "Idle",
-        worldFacing: BABYLON_CAMERA_AZIMUTH,
+        worldFacing: worldFacingFromDirection(Direction.East),
         pixelsPerWorldUnit: BABYLON_SPRITE_PIXELS_PER_UNIT,
         teamColor: teamColorByIndex(1),
       }),
@@ -223,7 +229,7 @@ export async function createPropStage(
       height: side,
       blockId: ground,
     });
-    const terrain: VoxelTerrain = createVoxelTerrain(scene, map);
+    const terrain: ExtrudedTerrain = extrudeTerrain(scene, loadedMapOf(map));
     const grid = createTileGrid(scene, loadedMapOf(map));
     grid.color = hexToColor3(MAP_GRID_COLOR);
     grid.alpha = MAP_GRID_ALPHA;

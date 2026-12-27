@@ -1,0 +1,101 @@
+import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
+import { Plane } from "@babylonjs/core/Maths/math.plane";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import type { Mesh } from "@babylonjs/core/Meshes/mesh";
+import type { Scene } from "@babylonjs/core/scene";
+import { MAP_EDGES, type MapEdge, type MapWall } from "@pokemon-tactic/data";
+import type { LoadedTiledMap } from "@pokemon-tactic/view-core";
+import {
+  BABYLON_DIRECTIONAL_LIGHT_INTENSITY,
+  BABYLON_SPRITE_PIXELS_PER_UNIT,
+} from "./babylon-constants.js";
+import { loadDecorationMesh } from "./babylon-decorations.js";
+import { tileTopCenter } from "./terrain-extruder.js";
+
+/** World direction each side looks away from the map: the grid runs along Z for x, along X for y. */
+const OUTWARD: Readonly<Record<MapEdge, readonly [number, number]>> = {
+  "x-min": [0, -1],
+  "y-min": [-1, 0],
+  "x-max": [0, 1],
+  "y-max": [1, 0],
+};
+const WALL_LIGHT_INTENSITY = BABYLON_DIRECTIONAL_LIGHT_INTENSITY * 1.4;
+
+export interface MapWalls {
+  /** Puts down the walls between the camera and the map. Once per frame. */
+  faceCamera(azimuth: number): void;
+  whenBuilt(): Promise<void>;
+  dispose(): void;
+}
+
+/** 0 for a side in front of the map, 1 behind it: down before it hides, up once it no longer can. */
+function raisedShare(edge: MapEdge, azimuth: number): number {
+  const [x, z] = OUTWARD[edge];
+  const towardsCamera = x * Math.cos(azimuth) + z * Math.sin(azimuth);
+  const share = Math.min(1, Math.max(0, -towardsCamera / Math.SQRT1_2));
+  return share * share * (3 - 2 * share);
+}
+
+/** The walls or the fronts along the sides of a map. The one the camera would look through goes down. */
+export function createMapWalls(
+  scene: Scene,
+  { map, walls }: LoadedTiledMap,
+  sun: DirectionalLight,
+): MapWalls {
+  // They always face the camera: lit from where it stands, none is ever in the shade.
+  const light = new DirectionalLight("walls", new Vector3(-1, -2, -1), scene);
+  light.intensity = WALL_LIGHT_INTENSITY;
+  const ground = tileTopCenter(0, 0, 1, map.width, map.height).y;
+  const standing: { mesh: Mesh; edge: MapEdge; drop: number }[] = [];
+  let isDisposed = false;
+
+  async function build(edge: MapEdge, { kind, keep, offset }: MapWall): Promise<void> {
+    const loaded = await loadDecorationMesh(scene, kind, () => isDisposed);
+    if (loaded === null) {
+      return;
+    }
+    const { mesh, material } = loaded;
+    mesh.isPickable = false;
+    sun.excludedMeshes.push(mesh);
+    light.includedOnlyMeshes.push(mesh);
+    const [x, z] = OUTWARD[edge];
+    mesh.position.set(x * (map.height / 2 + offset), ground, z * (map.width / 2 + offset));
+    mesh.rotationQuaternion = null;
+    mesh.rotation.y = Math.atan2(-x, -z);
+    const top = mesh.getBoundingInfo().boundingBox.maximum.y;
+    const drop = Math.max(0, top - keep / BABYLON_SPRITE_PIXELS_PER_UNIT);
+    // What has gone under the ground is not drawn: the map has no thickness to hide it.
+    material.clipPlane = new Plane(0, -1, 0, ground);
+    standing.push({ mesh, edge, drop });
+  }
+
+  const built = Promise.all(
+    MAP_EDGES.map((edge) => {
+      const wall = walls[edge];
+      return wall === undefined ? undefined : build(edge, wall);
+    }),
+  ).then(
+    () => undefined,
+    (error) => {
+      // biome-ignore lint/suspicious/noConsole: surfacing a fatal decoration-asset load failure
+      console.error("Failed to load the walls of the map", error);
+    },
+  );
+
+  return {
+    whenBuilt: () => built,
+    faceCamera(azimuth) {
+      light.direction.set(-Math.SQRT2 * Math.cos(azimuth), -2, -Math.SQRT2 * Math.sin(azimuth));
+      for (const { mesh, edge, drop } of standing) {
+        mesh.position.y = ground - drop * (1 - raisedShare(edge, azimuth));
+      }
+    },
+    dispose() {
+      isDisposed = true;
+      for (const { mesh } of standing) {
+        mesh.dispose(false, true);
+      }
+      light.dispose();
+    },
+  };
+}

@@ -2,10 +2,12 @@ import {
   type CustomMap,
   columnAt,
   decorationCells,
+  decorationSheet,
   findBlock,
   getBlock,
   getDecoration,
   isInside,
+  isPropKind,
   type PlaceableDecorationKind,
   pileHeight,
   type SpawnTeamCount,
@@ -175,7 +177,7 @@ function fillWithDecorations(
   const cells: Cell[] = [];
   let next = map;
   for (const cell of zone) {
-    const footprint = decorationCells({ kind, x: cell.x, y: cell.y });
+    const footprint = decorationCells(map, { kind, x: cell.x, y: cell.y });
     const changed = footprint.every((part) => free.has(keyOf(part)))
       ? placeDecoration(next, cell, kind)
       : null;
@@ -250,7 +252,7 @@ export function ghostOf(
 function frameOf(map: CustomMap, pick: MapPick): Omit<MapGhost, "tone"> {
   if (pick.decoration !== null) {
     const { x, y, kind } = pick.decoration;
-    const { footprintWidth, footprintHeight, heightUnits } = getDecoration(kind);
+    const { footprintWidth, footprintHeight, heightUnits } = decorationSheet(map, kind);
     const bottom = pileHeight(columnAt(map, x, y));
     return {
       x,
@@ -284,6 +286,10 @@ export function pickedSelection(
 ): EditorSelection | null {
   if (pick.decoration !== null) {
     const { kind } = pick.decoration;
+    if (isPropKind(kind)) {
+      // Drawn for this map alone: the palette has no such object.
+      return null;
+    }
     return { ...selection, mode: "decorations", tool: "place", decorationKind: kind };
   }
   const block = findBlock(columnAt(map, pick.x, pick.y)[pick.index] ?? "");

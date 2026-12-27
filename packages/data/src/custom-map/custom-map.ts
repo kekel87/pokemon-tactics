@@ -2,6 +2,8 @@ import type { Position } from "@pokemon-tactic/core";
 import { REQUIRED_TEAM_COUNTS } from "../tiled/validate-tiled-map";
 import { getBlock } from "./block-catalog";
 import type { PlaceableDecorationKind } from "./decoration-catalog";
+import type { MapProp, PropKind } from "./map-prop";
+import type { MapSurroundings } from "./map-surroundings";
 
 /** Team counts a map can declare starting zones for. */
 export const SPAWN_TEAM_COUNTS = REQUIRED_TEAM_COUNTS;
@@ -17,9 +19,11 @@ export const MAP_MAX_SIZE = 32;
 export const MAP_MAX_HEIGHT = 8;
 
 export interface MapDecoration {
-  readonly kind: PlaceableDecorationKind;
+  readonly kind: PlaceableDecorationKind | PropKind;
   readonly x: number;
   readonly y: number;
+  /** Quarter turns, for the look only: what covers a rectangle cannot turn. */
+  readonly turns?: number;
 }
 
 /** Starting cells of each team, in team order. */
@@ -40,6 +44,12 @@ export interface CustomMap {
   readonly spawns: Readonly<Partial<Record<SpawnTeamCount, SpawnZones>>>;
   /** Whether some cells wear a spare picture of their ground. Left out of a map that does not. */
   readonly hasVariedGround?: true;
+  /** Whether its outline is free: the empty cells that reach an edge are out of the map. */
+  readonly hasFreeOutline?: true;
+  /** The objects drawn for this map, by the kind its decorations name them with. */
+  readonly props?: Readonly<Record<PropKind, MapProp>>;
+  /** What is seen around the playable cells, which the rules know nothing of. */
+  readonly surroundings?: MapSurroundings;
 }
 
 export function columnAt(map: CustomMap, x: number, y: number): readonly string[] {
