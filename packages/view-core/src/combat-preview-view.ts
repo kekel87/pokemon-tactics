@@ -445,9 +445,9 @@ export function buildCombatPreviewView(
   const hasDamage = damage !== null && damage.max > 0;
   const loss = damage && ownLossOf(damage);
   const shownImmunity = visibleOhkoImmunity(preview, abilityKnown);
-  const isIdle = asPlayerSees(() =>
-    engine.isStatusMoveIdleOn(attackerId, moveId, target.id, targetPosition),
-  );
+  const isIdle =
+    preview.isStoppedByDefense ||
+    asPlayerSees(() => engine.isStatusMoveIdleOn(attackerId, moveId, target.id, targetPosition));
   const { outcome, verdictLabel } = buildVerdict(
     context,
     preview,

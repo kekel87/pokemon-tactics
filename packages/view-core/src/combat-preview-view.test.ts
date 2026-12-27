@@ -2,6 +2,7 @@ import {
   type BattleEngine,
   type BattleState,
   DefensiveKind,
+  Direction,
   HeldItemId,
   PlayerId,
   type PokemonInstance,
@@ -219,6 +220,23 @@ describe("buildCombatPreviewView", () => {
     expect(known?.target?.preview?.damage).toBeNull();
     expect(known?.target?.preview?.verdictLabel).toBe("combatPreview.noEffect");
     expect(build(scene, ["defender"], 0, TACKLE, foggedContext)?.attack.outcome).toBe("survives");
+  });
+
+  it("announces nothing against Abri from the front, not even a one-hit K.O., and damage from behind", () => {
+    const scene = scenario({ orientation: Direction.West });
+    const defender = pokemonOf(scene, "defender");
+    defender.activeDefense = { kind: DefensiveKind.Protect, appliedAtAction: 0 };
+    for (const moveId of [TACKLE, GUILLOTINE]) {
+      const guarded = build(scene, ["defender"], 0, moveId, foggedContext);
+      expect(guarded?.attack.outcome).toBe("no-effect");
+      expect(guarded?.attack.damageValue).toBe("—");
+      expect(guarded?.target?.preview?.damage).toBeNull();
+      expect(guarded?.target?.preview?.verdictLabel).toBe("combatPreview.noEffect");
+      expect(guarded?.target?.preview?.remainingLabel).toBe("");
+    }
+
+    defender.orientation = Direction.East;
+    expect(build(scene, ["defender"])?.attack.outcome).toBe("survives");
   });
 
   it("keeps Ballon a surprise, and announces no damage once it is revealed", () => {

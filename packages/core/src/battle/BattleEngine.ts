@@ -1208,6 +1208,12 @@ export class BattleEngine {
     return {
       damage,
       isStoppedByAbility: this.isStoppedByAbility(attacker, defender, move),
+      isStoppedByDefense: this.isGuardedFrom(
+        attacker,
+        defender,
+        move,
+        targetPosition ?? defender.position,
+      ),
       isOhko: ohko,
       ohkoImmunity,
       accuracy: this.effectiveAccuracyOf(attacker, move, defender),
@@ -2253,16 +2259,7 @@ export class BattleEngine {
       (move.cannotKo === true && target.currentHp === 1 && target.substituteHp === undefined) ||
       ((isStoppedByTypeImmunity(move) || move.respectsTypeImmunity === true) &&
         this.isImmuneByType(attacker, target, move)) ||
-      (isOffensive &&
-        !this.leavesTargetUntouched(attacker, move) &&
-        this.isStoppedByDefense(attacker, target, move, aim ?? target.position)) ||
-      (!isOffensive &&
-        this.stopsStatusMove(
-          attacker,
-          target,
-          move,
-          this.impactOf(attacker, move, aim ?? target.position),
-        )) ||
+      this.isGuardedFrom(attacker, target, move, aim ?? target.position) ||
       this.screenTargetByAbility(
         attacker,
         target,
@@ -2564,6 +2561,19 @@ export class BattleEngine {
     return move.targeting.kind === TargetingKind.Blast
       ? resolveBlastEpicenter(attacker.position, aim, this.grid, move)
       : aim;
+  }
+
+  /** Abri, Garde Large, Vigilance and the like stop this move, attack or not. */
+  private isGuardedFrom(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+    aim: Position,
+  ): boolean {
+    return isOffensiveMove(move)
+      ? !this.leavesTargetUntouched(attacker, move) &&
+          this.isStoppedByDefense(attacker, target, move, aim)
+      : this.stopsStatusMove(attacker, target, move, this.impactOf(attacker, move, aim));
   }
 
   /** Abri and the like, or an ally's Garde Large, between this attack and its target. */

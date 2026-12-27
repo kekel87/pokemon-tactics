@@ -62,6 +62,7 @@ function throughUnknownClone(
 /**
  * What the move does to the target, as the player may know it. Absorbe-Eau, Anti-Bruit and the like,
  * once known, read as an immunity; unrevealed, they stay a surprise and the forecast keeps its damage.
+ * Abri is no surprise: whoever put it up said so.
  */
 export function forecastAsShown(
   context: Pick<PresentationContext, "isEnemyInfoHidden">,
@@ -80,9 +81,13 @@ export function forecastAsShown(
       ? throughUnknownClone(engine, state, target, read)
       : read(target);
   const isAbilityKnown = !isHidden || target.revealedAbility === true;
-  return isAbilityKnown && preview?.isStoppedByAbility === true && preview.damage !== null
+  const isStopped =
+    preview?.isStoppedByDefense === true ||
+    (isAbilityKnown && preview?.isStoppedByAbility === true);
+  return isStopped && preview.damage !== null
     ? {
         ...preview,
+        isOhko: preview.isOhko && !preview.isStoppedByDefense,
         damage: {
           ...preview.damage,
           min: 0,
