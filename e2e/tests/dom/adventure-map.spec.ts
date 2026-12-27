@@ -112,6 +112,37 @@ test("§6.2 Aventure Céladopole : le Manoir Céladon donne Évoli puis dispara�
   await expect(adventureMap.placeEntry("Manoir Céladon")).toHaveCount(0);
 });
 
+test("§6.2 Aventure : marteler « Nouvelle partie » n'efface pas la partie en cours", async ({
+  page,
+  adventureMap,
+}) => {
+  await adventureMap.openSave("celadopole");
+  const badges = await adventureMap.savedBadges();
+  expect(badges).toBeGreaterThan(0);
+
+  const newGame = await adventureMap.openNewGame();
+  const box = await newGame.boundingBox();
+  const [x, y] = [(box?.x ?? 0) + 20, (box?.y ?? 0) + (box?.height ?? 0) / 2];
+  await page.mouse.click(x, y, { clickCount: 4 });
+  // Le choix de la région, ouvert par un clic voulu : le double clic ne choisit pas ce qui apparaît dessous.
+  const kanto = page.getByRole("button", { name: "Kanto", exact: true });
+  await expect(async () => {
+    await page.mouse.dblclick(x, y);
+    await expect(kanto).toBeVisible({ timeout: 100 });
+  }).toPass({ timeout: 5000 });
+  await expect(adventureMap.worldMap).toHaveCount(0);
+  expect(await adventureMap.savedBadges()).toBe(badges);
+
+  await (await adventureMap.openNewGame()).focus();
+  for (let repeat = 0; repeat < 30; repeat++) {
+    await page.keyboard.down("Enter");
+    await page.waitForTimeout(40);
+  }
+  await page.keyboard.up("Enter");
+  await expect(adventureMap.worldMap).toHaveCount(0);
+  expect(await adventureMap.savedBadges()).toBe(badges);
+});
+
 test.describe("§6.2 Aventure sur un petit téléphone", () => {
   test.use({ viewport: { width: 568, height: 320 }, hasTouch: true });
 
