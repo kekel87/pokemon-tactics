@@ -22,7 +22,7 @@ export interface MapDecoration {
   readonly kind: PlaceableDecorationKind | PropKind;
   readonly x: number;
   readonly y: number;
-  /** Quarter turns, for the look only: what covers a rectangle cannot turn. */
+  /** Quarter turns. An odd one swaps the sides of what it covers, still from its lower left cell. */
   readonly turns?: number;
 }
 
