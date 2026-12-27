@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildCtTestEngine } from "../testing/build-ct-test-engine";
+import { endActiveTurn } from "../testing/end-active-turn";
 import { MockBattle } from "../testing/mock-battle";
 import { MockMove } from "../testing/mock-move";
-import { endTurnsUntil, playMove, setupMove } from "../testing/play-move";
+import { ALLY_TILE, endTurnsUntil, FOE_TILE, playMove, setupMove } from "../testing/play-move";
 import { BattleEngine } from "./BattleEngine";
 
 const TACKLE_ID = MockMove.physical.id;
@@ -107,4 +108,24 @@ describe("BattleEngine.predictCtTimeline", () => {
       expect(endTurnsUntil(battle, "caster")).toEqual(order.slice(0, order.indexOf("caster")));
     },
   );
+
+  const BULKY = { currentHp: 9999, maxHp: 9999 };
+
+  it.each([
+    { moveId: "after-you", at: ALLY_TILE },
+    { moveId: "quash", at: FOE_TILE },
+    { moveId: "spite", at: FOE_TILE },
+  ])("tells what $moveId does to the order as soon as it is played", ({ moveId, at }) => {
+    const battle = playMove(moveId, { at, foe: BULKY, ally: BULKY });
+    const told = battle.engine.predictCtTimeline(8).map(({ pokemonId }) => pokemonId);
+
+    const played: string[] = [];
+    while (played.length < told.length) {
+      const active = battle.state.pokemon.get(battle.state.activePokemonId);
+      endActiveTurn(battle.engine, active?.orientation);
+      played.push(battle.state.activePokemonId);
+    }
+
+    expect(told).toEqual(played);
+  });
 });
