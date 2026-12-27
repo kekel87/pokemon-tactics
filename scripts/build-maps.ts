@@ -12,7 +12,7 @@ import {
   mapDefinitionOf,
   propNameOf,
   stringifyCustomMap,
-} from "@pokemon-tactic/data";
+} from "../packages/data/src/index.js";
 import { balanceOf } from "./maps/balance.js";
 import { mapFiles } from "./maps/catalog.js";
 import { buildMap, type MapSheet } from "./maps/map-kit.js";

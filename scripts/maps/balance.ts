@@ -3,7 +3,7 @@ import {
   isTerrainPassable,
   type MapDefinition,
   type Position,
-} from "@pokemon-tactic/core";
+} from "../../packages/core/src/index.js";
 
 const STEPS = [
   [1, 0],
