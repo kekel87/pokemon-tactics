@@ -50,7 +50,14 @@ export const sheet: MapSheet = {
   ],
   draw: () => ({
     heights: halfTurn(Array.from({ length: 6 }, () => "222222222222")),
-    grounds: halfTurn(Array.from({ length: 6 }, () => "vvvvvvvvvvvv")),
+    grounds: halfTurn([
+      "CCCCCCCCCCCC",
+      "CVVVVVVVVVVC",
+      "CVVVVVVVVVVC",
+      "CVVCCCCCCVVC",
+      "CVVCCCCCCVVC",
+      "CVVCCCCCCVVC",
+    ]),
     // Written whole: half a turn would leave the desks, two cells long, one cell off.
     objects: [
       "..........cc",
