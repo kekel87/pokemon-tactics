@@ -9,7 +9,7 @@ import {
 import { LIQUID_DEPTH_RATIO, LIQUID_SURFACE_RATIO } from "../constants";
 
 /** Sides of a cube as steps on the grid, in the order of the faces of a Babylon box. */
-export const SIDE_STEPS = [
+const SIDE_STEPS = [
   { dx: 1, dy: 0 },
   { dx: -1, dy: 0 },
   { dx: 0, dy: 1 },
