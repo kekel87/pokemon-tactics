@@ -47,6 +47,7 @@ famille ne change rien au combat.
 | `P` | Terre battue | neutre | Cour, arène rustique, sous-bois ; plus sombre que `p` |
 | `r` | Roche | neutre | Montagne, plein air |
 | `R` | Pierre de grotte | neutre | Grotte, souterrain |
+| `O` | Roche brune | neutre | Falaise, canyon, arène de roche ; se marie avec `P` |
 | `N` | Roche volcanique | neutre | Volcan, coulée froide ; fait ressortir la lave et le magma |
 | `k` | Brique | neutre | Ville, soubassement |
 | `v` | Pavé | neutre | Place, ruine, allée |
