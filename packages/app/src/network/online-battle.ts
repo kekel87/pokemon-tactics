@@ -96,7 +96,7 @@ export type OnlineBattleOrchestrator = Pick<
   | "interruptBattle"
   | "isBattleOver"
   | "actionsSince"
-  | "currentActorPlayerId"
+  | "ownerOf"
   | "appliedActionCount"
   | "emitStateChecksum"
 >;
@@ -772,7 +772,11 @@ export function createWiring(
        * `actionsSince` est un membre mince de l'orchestrateur — la vue n'expose pas son moteur.
        */
       const unsubscribeResyncRequest = room.onResyncRequest((message) => {
-        room.sendResync(message.actionIndex, orchestrator.actionsSince(message.actionIndex));
+        room.sendResync(
+          message.seat,
+          message.actionIndex,
+          orchestrator.actionsSince(message.actionIndex),
+        );
       });
 
       /*
@@ -780,18 +784,21 @@ export function createWiring(
        * chemin, les mêmes quatre contrôles, le même barème. **Aucun mode « confiance »** — une
        * divergence pendant un rattrapage est justement le moment où on veut la voir.
        *
-       * Les actions arrivent NUES, sans place d'auteur : le revenant rejoue un état déterministe,
-       * donc son propre moteur sait qui doit agir à chaque index. On lit donc l'acteur courant à
-       * chaque tour de boucle — jamais une fois avant, l'acteur changeant à chaque action appliquée.
+       * Les actions arrivent NUES, sans place d'auteur : c'est le Pokemon qui agit qui la donne. Pas
+       * l'acteur courant : les actions gardées pendant une animation seraient toutes mises au compte de
+       * celui dont c'est le tour maintenant, et refusées quand vient le leur.
        */
       const unsubscribeResync = room.onResync((message) => {
         // La réponse est arrivée : plus rien à réclamer, même si un pair se rebranche ensuite.
         resyncSettled = true;
         for (const [offset, action] of message.actions.entries()) {
           const actionIndex = message.fromIndex + offset;
-          const playerId = orchestrator.currentActorPlayerId();
+          if (actionIndex < orchestrator.appliedActionCount) {
+            // Déjà jouée : à trois camps et plus, chaque pair resté répond, et répond la même chose.
+            continue;
+          }
+          const playerId = orchestrator.ownerOf(action.pokemonId);
           if (playerId === null) {
-            // Plus d'acteur : le combat s'est terminé pendant le rattrapage. Rien à appliquer.
             return;
           }
           const actorSeat = seatForPlayer(playerId);

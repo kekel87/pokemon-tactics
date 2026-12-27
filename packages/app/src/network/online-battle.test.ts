@@ -11,7 +11,7 @@ import {
   type Room,
   type RoomTimers,
 } from "@pokemon-tactic/network";
-import type { BattleOrchestrator, RemoteActionRejection } from "@pokemon-tactic/view-core";
+import type { RemoteActionRejection } from "@pokemon-tactic/view-core";
 import { describe, expect, it } from "vitest";
 import {
   type ConnectionNotice,
@@ -60,7 +60,7 @@ function fakeRoom(): {
   emitResyncRequest: (seat: number, actionIndex: number) => void;
   emitResync: (seat: number, fromIndex: number, actions: readonly Action[]) => void;
   sentResyncRequests: number[];
-  sentResyncs: { fromIndex: number; actions: readonly Action[] }[];
+  sentResyncs: { toSeat: number; fromIndex: number; actions: readonly Action[] }[];
   emitChecksum: (seat: number, actionIndex: number, digest: string) => void;
   sentChecksums: { actionIndex: number; digest: string }[];
 } {
@@ -77,7 +77,7 @@ function fakeRoom(): {
   const checksumListeners = new Set<(message: ChecksumMessage) => void>();
   const sentChecksums: { actionIndex: number; digest: string }[] = [];
   const sentResyncRequests: number[] = [];
-  const sentResyncs: { fromIndex: number; actions: readonly Action[] }[] = [];
+  const sentResyncs: { toSeat: number; fromIndex: number; actions: readonly Action[] }[] = [];
   return {
     room: {
       sendAction: (actionIndex, sent, timedOut) =>
@@ -120,7 +120,7 @@ function fakeRoom(): {
         return () => resyncListeners.delete(listener);
       },
       sendResyncRequest: (actionIndex) => sentResyncRequests.push(actionIndex),
-      sendResync: (fromIndex, actions) => sentResyncs.push({ fromIndex, actions }),
+      sendResync: (toSeat, fromIndex, actions) => sentResyncs.push({ toSeat, fromIndex, actions }),
       onChecksum: (listener) => {
         checksumListeners.add(listener);
         return () => checksumListeners.delete(listener);
@@ -245,7 +245,7 @@ function fakeOrchestrator(): {
       },
       isBattleOver: () => false,
       actionsSince: () => [],
-      currentActorPlayerId: () => null,
+      ownerOf: (pokemonId) => `player-${pokemonId[1]}`,
       appliedActionCount: 0,
       emitStateChecksum: () => {
         counters.emitted += 1;
@@ -789,17 +789,10 @@ describe("createWiring — rattrapage du revenant (plan 202)", () => {
       { kind: ActionKind.EndTurn, pokemonId: "p1-venusaur", direction: Direction.North },
       { kind: ActionKind.EndTurn, pokemonId: "p2-crobat", direction: Direction.South },
     ];
-    let actor = "player-2";
     const orchestrator = {
       ...base.orchestrator,
       appliedActionCount: options?.appliedActionCount ?? 0,
       actionsSince: (index: number) => journal.slice(index),
-      currentActorPlayerId: () => actor,
-      submitRemoteAction: (envelope: Parameters<BattleOrchestrator["submitRemoteAction"]>[0]) => {
-        const accepted = base.orchestrator.submitRemoteAction(envelope);
-        actor = actor === "player-2" ? "player-1" : "player-2";
-        return accepted;
-      },
     };
     const wiring = createWiring(room.room, "player-2", PLAYERS, ["player-1", "player-2"], {
       ...(options?.resuming === undefined ? {} : { resuming: options.resuming }),
@@ -826,6 +819,7 @@ describe("createWiring — rattrapage du revenant (plan 202)", () => {
     room.emitResyncRequest(1, 1);
 
     expect(room.sentResyncs).toHaveLength(1);
+    expect(room.sentResyncs[0]?.toSeat).toBe(1);
     expect(room.sentResyncs[0]?.fromIndex).toBe(1);
     expect(room.sentResyncs[0]?.actions).toHaveLength(1);
   });
@@ -849,7 +843,18 @@ describe("createWiring — rattrapage du revenant (plan 202)", () => {
     expect(received.map((entry) => entry.actionIndex)).toEqual([3, 4]);
   });
 
-  it("lit l'acteur courant à chaque action — les actions rattrapées voyagent nues", () => {
+  it("saute ce qu'un autre pair a déjà fait rattraper", () => {
+    const { room, received } = resyncHarness({ resuming: true, appliedActionCount: 4 });
+
+    room.emitResync(1, 3, [
+      { kind: ActionKind.EndTurn, pokemonId: "p1-venusaur", direction: Direction.North },
+      { kind: ActionKind.EndTurn, pokemonId: "p2-crobat", direction: Direction.South },
+    ]);
+
+    expect(received.map((entry) => entry.actionIndex)).toEqual([4]);
+  });
+
+  it("rend chaque action rattrapée au camp du Pokemon qui agit", () => {
     const { room, received } = resyncHarness({ resuming: true, appliedActionCount: 0 });
 
     room.emitResync(1, 0, [
@@ -945,7 +950,7 @@ describe("createWiring — l'hôte revenu réclame la suite quand son canal arri
       applyForfeit: () => true,
       isBattleOver: () => false,
       actionsSince: () => [],
-      currentActorPlayerId: () => "player-1",
+      ownerOf: () => "player-1",
       appliedActionCount: 0,
       emitStateChecksum: () => undefined,
     } as unknown as Parameters<ReturnType<typeof createWiring>["attach"]>[0];
