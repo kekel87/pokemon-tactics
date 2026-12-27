@@ -287,5 +287,8 @@ export interface Prop {
   readonly frames?: number;
   /** What changed since the first review: judged anew, at the top of the list. */
   readonly redone?: string;
+  /** The place of the Adventure it was drawn for, and the block it is shown on. */
+  readonly place?: string;
+  readonly ground?: string;
   readonly build: (frame: number) => VoxelModel;
 }
