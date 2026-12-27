@@ -151,23 +151,23 @@ const EFFECT_SOUNDS: Readonly<Record<string, string>> = {
  */
 const MEGA_VIDEO_ID = "DPfDUQQ0GXk";
 /**
- * Effect key → its cut of that recording, as an ffmpeg graph from `[0:a]` to `[out]`. The two halves
- * are as long as our animation's (`BABYLON_MEGA_BURST_MS`, `BABYLON_MEGA_REVEAL_MS`), which is
- * shorter than the games': the rise keeps its attack and its last second, joined by a crossfade, and
- * the tail fades under the cry. The burst is pressed by a limiter, and the rise played lower
- * (`MEGA_GATHER_VOLUME`): the burst must land.
+ * Effect key → its cut of that recording, as an ffmpeg graph from `[0:a]` to `[out]`. Our animation
+ * (`BABYLON_MEGA_BURST_MS`, `BABYLON_MEGA_REVEAL_MS`) is shorter than the games': the rise starts where
+ * the recording is already loud and skips to its last second. The burst is heard 0.18 s before it is
+ * seen, or it sounds late: it begins in the first cut, and the second takes over under it.
  */
 const MEGA_SOUND_CUTS: Readonly<Record<string, string>> = {
   "mega-gather":
     "[0:a]asplit[a][b];" +
-    "[a]atrim=0.70:1.35,asetpts=PTS-STARTPTS,afade=t=in:d=0.03[attack];" +
-    "[b]atrim=3.10:4.29,asetpts=PTS-STARTPTS[rise];" +
-    "[attack][rise]acrossfade=d=0.24:c1=tri:c2=tri,afade=t=out:st=1.57:d=0.03[out]",
+    "[a]atrim=1.10:1.87,asetpts=PTS-STARTPTS,afade=t=in:d=0.02[attack];" +
+    "[b]atrim=3.40:4.65,asetpts=PTS-STARTPTS[rise];" +
+    "[attack][rise]acrossfade=d=0.24:c1=tri:c2=tri," +
+    "volume='if(lt(t,1.4),1.7,2.8)':eval=frame,alimiter=limit=0.9:level=disabled," +
+    "afade=t=out:st=1.6:d=0.18[out]",
   "mega-burst":
-    "[0:a]atrim=4.29:5.64,asetpts=PTS-STARTPTS,afade=t=in:d=0.005,afade=t=out:st=0.85:d=0.5," +
+    "[0:a]atrim=4.47:5.67,asetpts=PTS-STARTPTS,afade=t=in:d=0.05,afade=t=out:st=0.7:d=0.5," +
     "volume=9dB,alimiter=limit=0.9:level=disabled[out]",
 };
-const MEGA_GATHER_VOLUME = 0.7;
 
 /**
  * Moves PokeRogue animates without any sound (or does not animate at all), given the sounds of a
@@ -444,8 +444,7 @@ async function main(): Promise<void> {
   });
   for (const [effect, cut] of Object.entries(MEGA_SOUND_CUTS)) {
     sources.set(`effect:${effect}`, cutMegaSound(effect, cut));
-    const volume = effect === "mega-gather" ? MEGA_GATHER_VOLUME : 1;
-    effectEvents[effect] = [[0, `effect:${effect}`, volume, 1]];
+    effectEvents[effect] = [[0, `effect:${effect}`, 1, 1]];
   }
   const soundIds = [
     ...new Set(
