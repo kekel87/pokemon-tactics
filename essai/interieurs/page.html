@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Intérieurs et façades</title><style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:grid;grid-template-rows:auto 1fr auto;background:#1a1a2e;color:#eee;font:16px/1.45 system-ui,sans-serif}
+nav{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid #445;align-items:center;flex-wrap:wrap}nav p{margin:0 0 0 auto;color:#aab}
+button{font:inherit;color:#eee;background:#2c2c48;border:1px solid #556;border-radius:8px;padding:8px 14px;cursor:pointer}button:hover{background:#3a3a5c}button[aria-pressed=true]{background:#355a86;border-color:#8fc0f5}
+main{position:relative;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.tourner{position:absolute;bottom:14px;right:16px;display:flex;gap:10px}
+footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:12px 16px;border-top:1px solid #445}footer p{margin:0 0 4px}
+label{color:#aab}textarea{display:block;width:100%;height:64px;font:inherit;color:#eee;background:#12121f;border:1px solid #556;border-radius:8px;padding:8px;resize:vertical}:focus-visible{outline:2px solid #ffd36b;outline-offset:2px}#etat{color:#aab}#etat.err{color:#ff8f98}
+@media(max-width:800px){footer{grid-template-columns:1fr}}</style></head><body>
+<nav id="nav" aria-label="Scènes"></nav>
+<main><canvas id="vue" aria-label="Scène en 3D"></canvas><div class="tourner"><button id="gauche">↺ Tourner (A)</button><button id="droite">Tourner (E) ↻</button></div></main>
+<footer><div><p id="lieu"></p><p id="but"></p></div><div><label for="txt">Ta remarque <span id="etat" role="status"></span></label><textarea id="txt" placeholder="Enregistrée toute seule"></textarea></div></footer>
+<script type="module">
+import { createDecorStage } from "/@fs%RACINE%/packages/render-babylon/src/decor-stage.ts";
+const $ = (id) => document.getElementById(id);
+const [scenes, remarques] = await Promise.all(["/modeles/scenes.json", "/remarques"].map((u) => fetch(u).then((r) => r.json())));
+const scene = await createDecorStage($("vue"));
+let rang = 0; let minuteur = 0;
+async function aller(i) {
+  rang = i; delete document.body.dataset.pret; const x = scenes[i];
+  scenes.forEach((s, j) => $(`s${j}`).setAttribute("aria-pressed", i === j));
+  $("lieu").textContent = x.place; $("but").textContent = x.intent; $("txt").value = remarques[x.id]?.texte ?? ""; $("etat").textContent = "";
+  await scene.show(x.view); document.body.dataset.pret = x.id;
+}
+scenes.forEach((x, i) => { const b = document.createElement("button"); b.id = `s${i}`; b.textContent = x.name; b.onclick = () => aller(i); $("nav").append(b); });
+const aide = document.createElement("p"); aide.textContent = "A et E pour tourner, molette pour zoomer"; $("nav").append(aide);
+$("txt").oninput = (e) => {
+  const x = scenes[rang]; remarques[x.id] = { nom: x.name, texte: e.target.value }; clearTimeout(minuteur);
+  minuteur = setTimeout(async () => {
+    try {
+      const reponse = await fetch("/remarques", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(remarques) });
+      if (!reponse.ok) throw new Error();
+      $("etat").className = ""; $("etat").textContent = "· Enregistrée, Claude la lira.";
+    } catch { $("etat").className = "err"; $("etat").textContent = "· Pas enregistrée : le serveur ne répond plus. Garde cette page ouverte."; }
+  }, 400);
+};
+$("gauche").onclick = () => scene.rotate(-1); $("droite").onclick = () => scene.rotate(1);
+$("vue").addEventListener("wheel", (e) => { e.preventDefault(); scene.zoom(e.deltaY); }, { passive: false });
+addEventListener("keydown", (e) => {
+  if (e.target.matches("textarea") || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  if (e.key === "a") scene.rotate(-1); else if (e.key === "e") scene.rotate(1);
+});
+aller(0);
+</script></body></html>
