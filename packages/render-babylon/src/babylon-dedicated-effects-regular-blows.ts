@@ -82,19 +82,20 @@ export function leechLifeReturn(scene: DedicatedScene): Particle[] {
 }
 
 /** Exécu-Son: the edge of a dark hand cuts across the throat, and the notes drop out of it, dead. */
-export function throatChopStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+export function throatChopStrike(scene: DedicatedScene): Particle[] {
+  const { context, origin, strength } = scene;
+  const side = Math.cos(approachAngle(scene)) >= 0 ? 1 : -1;
   const throat = raised(context.worldAt(origin), 0.15);
   const chopMs = 90;
   return [
-    // Right across the tile: a blow without a melee mark does not know where it comes from.
     particle(
       "mark-chop",
-      throat.add(context.screenOffset(-0.6, 0.12)),
-      throat.add(context.screenOffset(0.5, -0.08)),
+      throat.add(context.screenOffset(-0.6 * side, 0.12)),
+      throat.add(context.screenOffset(0.5 * side, -0.08)),
       0,
       chopMs * 2,
       HUSH_TINT,
-      { angle: -Math.PI / 2, scale: 0.7 * strength, inFront: true },
+      { angle: (-side * Math.PI) / 2, scale: 0.7 * strength, inFront: true },
     ),
     picture("sucker-hit", throat, chopMs, {
       scale: 0.5 * strength,

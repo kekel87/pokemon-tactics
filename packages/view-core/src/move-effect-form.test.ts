@@ -43,7 +43,6 @@ describe("moveEffectForm", () => {
     ["u-turn", MoveEffectForm.Melee],
     ["tackle", MoveEffectForm.Melee],
     ["lick", MoveEffectForm.Melee],
-    ["bonemerang", MoveEffectForm.Melee],
   ])("gives %s the %s form", (id, form) => {
     expect(formOf(id)).toBe(form);
   });
@@ -82,6 +81,7 @@ describe("moveEffectForm", () => {
     ["vine-whip", MoveEffectForm.Projectile],
     // One drill for the whole line, not a mark on each target.
     ["drill-peck", MoveEffectForm.Beam],
+    ["bonemerang", MoveEffectForm.Projectile],
   ])("reads the melee family of %s from its flags or lists: %s", (id, form) => {
     expect(formOf(id)).toBe(form);
   });

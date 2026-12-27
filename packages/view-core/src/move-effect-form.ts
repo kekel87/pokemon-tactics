@@ -31,7 +31,14 @@ const KICK_MOVES = new Set([
   "axe-kick",
   "stomp",
 ]);
-const CHOP_MOVES = new Set(["karate-chop", "brick-break", "cross-chop", "dual-chop", "knock-off"]);
+const CHOP_MOVES = new Set([
+  "karate-chop",
+  "brick-break",
+  "cross-chop",
+  "dual-chop",
+  "knock-off",
+  "throat-chop",
+]);
 const JAB_MOVES = new Set([
   "poison-sting",
   "twineedle",
@@ -47,9 +54,15 @@ const JAB_MOVES = new Set([
 ]);
 /**
  * Moves struck from where the caster stands, with something it sends out: no lunge, whose
- * sprite would hide the drill's point or the vines, or end up past the horn and the icicles.
+ * sprite would hide the drill's point or the vines, or end up past the horn, the icicles and the bone.
  */
-const REACHING_MOVES = new Set(["vine-whip", "drill-peck", "megahorn", "icicle-spear"]);
+const REACHING_MOVES = new Set([
+  "vine-whip",
+  "drill-peck",
+  "megahorn",
+  "icicle-spear",
+  "bonemerang",
+]);
 /** Bites and punches PMD Origins draws as such beyond our `bite` / `punch` flags. */
 const EXTRA_BITE_MOVES = new Set(["super-fang", "leech-life", "bug-bite"]);
 const EXTRA_PUNCH_MOVES = new Set(["rock-smash", "feint"]);

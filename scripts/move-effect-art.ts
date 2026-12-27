@@ -3,13 +3,13 @@
  * pixel by pixel: no picture of the games is copied. `build-move-effects.ts` packs them with the rest.
  */
 
-type Rgb = readonly [number, number, number];
+export type Rgb = readonly [number, number, number];
 interface Dot {
   color: Rgb;
   alpha: number;
 }
 /** What a picture shows at a point, in pixels from its top left corner; null where it is empty. */
-type Painter = (x: number, y: number) => Dot | null;
+export type Painter = (x: number, y: number) => Dot | null;
 
 export interface DrawnStrip {
   width: number;
@@ -19,31 +19,31 @@ export interface DrawnStrip {
   pixels: Uint8Array;
 }
 
-const WHITE: Rgb = [255, 255, 255];
-const OUTLINE: Rgb = [58, 42, 44];
+export const WHITE: Rgb = [255, 255, 255];
+export const OUTLINE: Rgb = [58, 42, 44];
 
 /** A repeatable number in 0..1 for a seed: the same pictures at every build. */
-function noise(seed: number): number {
+export function noise(seed: number): number {
   const value = Math.sin(seed * 127.1 + 11.7) * 43758.5453;
   return value - Math.floor(value);
 }
 
-function clamp(value: number): number {
+export function clamp(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
-function solid(color: Rgb, alpha = 1): Dot {
+export function solid(color: Rgb, alpha = 1): Dot {
   return { color, alpha };
 }
 
 /** One of `shades`, darkest first, for a light of 0..1: flat steps, as pixel art has. */
-function shaded(shades: readonly Rgb[], light: number): Rgb {
+export function shaded(shades: readonly Rgb[], light: number): Rgb {
   const step = Math.floor(clamp(light) * shades.length);
   return shades[Math.min(shades.length - 1, step)] ?? WHITE;
 }
 
 /** Paints `frames` pictures side by side, one point a pixel. */
-function drawStrip(
+export function drawStrip(
   frameWidth: number,
   height: number,
   frames: number,
@@ -108,7 +108,7 @@ function drawDrill(): DrawnStrip {
 }
 
 /** Gashes torn from the top right to the bottom left, their heart white, then thinning out. */
-function drawGash({
+export function drawGash({
   cuts,
   width,
   glow,
@@ -154,21 +154,22 @@ const GLOVE_SHADES: readonly Rgb[] = [
   [255, 206, 122],
 ];
 
+export const FIST_SIZE = 30;
+
 /** A clenched fist seen from the front: four knuckles, and the thumb folded under them. */
-function drawFist(): DrawnStrip {
-  const size = 30;
+export function fistPainter(shades: readonly Rgb[]): Painter {
   /** How far outside a round-cornered block a point is; negative inside. */
   const block = (x: number, y: number, half: readonly [number, number], corner: number): number => {
     const outX = Math.max(0, Math.abs(x) - half[0] + corner);
     const outY = Math.max(0, Math.abs(y) - half[1] + corner);
     return Math.hypot(outX, outY) - corner;
   };
-  return drawStrip(size, size, 1, () => (x, y) => {
-    const dx = x - size / 2;
-    const dy = y - size / 2;
+  return (x, y) => {
+    const dx = x - FIST_SIZE / 2;
+    const dy = y - FIST_SIZE / 2;
     const thumb = block(dx + 2, dy - 6.5, [8, 3.4], 3.2);
     if (thumb < 0) {
-      return solid(thumb > -1.1 ? OUTLINE : shaded(GLOVE_SHADES, 0.7 - (dy - 6.5) / 9));
+      return solid(thumb > -1.1 ? OUTLINE : shaded(shades, 0.7 - (dy - 6.5) / 9));
     }
     const finger = Math.min(3, Math.max(0, Math.floor((dx + 12.8) / 6.4)));
     const middle = finger * 6.4 - 9.6;
@@ -179,10 +180,10 @@ function drawFist(): DrawnStrip {
       return null;
     }
     if (knuckle < -1 || (palm < -1 && dy > 3)) {
-      return solid(shaded(GLOVE_SHADES, 0.62 - (dx - middle) / 16 - dy / 22));
+      return solid(shaded(shades, 0.62 - (dx - middle) / 16 - dy / 22));
     }
     return solid(OUTLINE);
-  });
+  };
 }
 
 const GRIME_SHADES: readonly Rgb[] = [
@@ -815,8 +816,8 @@ const IVORY_SHADES: readonly Rgb[] = [
 ];
 const BLOOD: Rgb = [204, 28, 44];
 
-/** Vampirisme's two fangs, their tips down; they redden from the tip as they drink. */
-function drawFangs(): DrawnStrip {
+/** Two fangs, their tips down; `stain` climbs from the tip: the blood they drink, the venom they give. */
+export function drawFangs(stain: Rgb): DrawnStrip {
   const width = 26;
   const height = 22;
   const frames = 5;
@@ -833,7 +834,7 @@ function drawFangs(): DrawnStrip {
       return solid(OUTLINE);
     }
     const isDrinking = along > 1 - (frame / (frames - 1)) * 0.6;
-    return solid(isDrinking ? BLOOD : shaded(IVORY_SHADES, 0.75 - across / 8));
+    return solid(isDrinking ? stain : shaded(IVORY_SHADES, 0.75 - across / 8));
   });
 }
 
@@ -863,9 +864,9 @@ function drawGlassShards(): DrawnStrip {
 }
 
 const HOOF_SHADES: readonly Rgb[] = [
-  [96, 70, 56],
-  [146, 110, 84],
-  [204, 168, 128],
+  [96, 110, 138],
+  [158, 174, 202],
+  [236, 244, 255],
 ];
 
 /** Cavalerie Lourde's mark: a horseshoe, open at the bottom, with its nail holes. */
@@ -968,12 +969,12 @@ export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
   "brick-chunk": drawBrickChunk,
   drill: drawDrill,
   "fire-glyph": drawFireGlyph,
-  fangs: drawFangs,
+  fangs: () => drawFangs(BLOOD),
   "glass-shard": drawGlassShards,
   globe: drawGlobe,
   hoof: drawHoof,
   "nose-bubble": drawNoseBubble,
-  fist: drawFist,
+  fist: () => drawStrip(FIST_SIZE, FIST_SIZE, 1, () => fistPainter(GLOVE_SHADES)),
   "dragon-scale": drawDragonScale,
   "garbage-ball": drawGarbageBall,
   gear: drawGear,

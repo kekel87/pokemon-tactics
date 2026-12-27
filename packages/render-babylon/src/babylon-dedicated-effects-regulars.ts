@@ -279,8 +279,8 @@ export function psychicNoiseCast(scene: DedicatedScene): EffectLayout {
   const reach = Math.max(1, ...tiles.map((tile) => tileDistance(origin, tile)));
   const back = launch.subtract(end);
   return {
-    particles: Array.from({ length: 5 }, (_, ring) =>
-      swelling("jagged-ring", launch, end, ring * 75, 330, [0.35, 0.6 * reach], {
+    particles: Array.from({ length: 3 }, (_, ring) =>
+      swelling("jagged-ring", launch, end, ring * 125, 330, [0.35, 0.6 * reach], {
         ...ringFacing(angle),
         loop: null,
         heldFrame: 6,

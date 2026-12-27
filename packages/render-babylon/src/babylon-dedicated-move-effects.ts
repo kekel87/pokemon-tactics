@@ -6,6 +6,8 @@ import * as classics from "./babylon-dedicated-effects-classics.js";
 import * as contact from "./babylon-dedicated-effects-contact.js";
 import * as electric from "./babylon-dedicated-effects-electric.js";
 import * as energy from "./babylon-dedicated-effects-energy.js";
+import * as familiarBlows from "./babylon-dedicated-effects-familiar-blows.js";
+import * as familiars from "./babylon-dedicated-effects-familiars.js";
 import * as ground from "./babylon-dedicated-effects-ground.js";
 import * as blows from "./babylon-dedicated-effects-mainstay-blows.js";
 import * as mainstays from "./babylon-dedicated-effects-mainstays.js";
@@ -465,6 +467,69 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     cast: regularBlows.bulletPunchCast,
     strike: regularBlows.bulletPunchStrike,
   },
+  // Eleventh lot.
+  "hyper-fang": { type: PokemonType.Normal, strike: familiarBlows.hyperFangStrike },
+  "poison-fang": { type: PokemonType.Poison, strike: familiarBlows.poisonFangStrike },
+  "fury-swipes": { type: PokemonType.Normal, strike: familiarBlows.furySwipesStrike },
+  "cross-chop": { type: PokemonType.Fighting, strike: familiarBlows.crossChopStrike },
+  screech: { type: PokemonType.Normal, cast: familiars.screechCast },
+  counter: { type: PokemonType.Fighting, cast: familiars.counterCast },
+  "toxic-spikes": { type: PokemonType.Poison, cast: familiars.toxicSpikesCast },
+  "fake-out": { type: PokemonType.Normal, strike: familiarBlows.fakeOutStrike },
+  "morning-sun": { type: PokemonType.Normal, cast: familiars.morningSunCast },
+  acrobatics: { type: PokemonType.Flying, strike: familiarBlows.acrobaticsStrike },
+  "mach-punch": {
+    type: PokemonType.Fighting,
+    cast: familiarBlows.machPunchCast,
+    strike: familiarBlows.machPunchStrike,
+  },
+  "dual-wingbeat": { type: PokemonType.Flying, strike: familiarBlows.dualWingbeatStrike },
+  "ice-shard": {
+    type: PokemonType.Ice,
+    cast: familiarBlows.iceShardCast,
+    strike: familiarBlows.iceShardStrike,
+  },
+  "psycho-cut": {
+    type: PokemonType.Psychic,
+    cast: familiars.psychoCutCast,
+    strike: familiars.psychoCutStrike,
+  },
+  "revelation-dance": {
+    type: PokemonType.Normal,
+    alsoTypes: Object.values(PokemonType),
+    cast: familiars.revelationDanceCast,
+    strike: familiars.revelationDanceStrike,
+  },
+  "ivy-cudgel": {
+    type: PokemonType.Grass,
+    alsoTypes: [PokemonType.Water, PokemonType.Fire, PokemonType.Rock],
+    cast: familiars.ivyCudgelCast,
+    strike: familiars.ivyCudgelStrike,
+  },
+  bonemerang: {
+    type: PokemonType.Ground,
+    cast: familiarBlows.bonemerangCast,
+    strike: familiarBlows.bonemerangStrike,
+  },
+  "gyro-ball": {
+    type: PokemonType.Steel,
+    cast: familiarBlows.gyroBallCast,
+    strike: familiarBlows.gyroBallStrike,
+  },
+  crabhammer: { type: PokemonType.Water, strike: familiarBlows.crabhammerStrike },
+  "light-screen": { type: PokemonType.Psychic, cast: familiars.lightScreenCast },
+  "icy-wind": {
+    type: PokemonType.Ice,
+    cast: familiars.icyWindCast,
+    strike: familiars.icyWindStrike,
+  },
+  "high-jump-kick": { type: PokemonType.Fighting, strike: familiarBlows.highJumpKickStrike },
+  "sacred-fire": {
+    type: PokemonType.Fire,
+    cast: familiars.sacredFireCast,
+    strike: familiars.sacredFireStrike,
+  },
+  "meteor-mash": { type: PokemonType.Steel, strike: familiarBlows.meteorMashStrike },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */
