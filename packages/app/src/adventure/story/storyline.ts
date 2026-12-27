@@ -44,6 +44,7 @@ export function meets(save: AdventureSave, condition: StoryCondition | undefined
     lacks,
     flag,
     flags = [],
+    until,
     rivalFought,
     seen,
     caught,
@@ -55,6 +56,7 @@ export function meets(save: AdventureSave, condition: StoryCondition | undefined
     (lacks === undefined || !hasKeyItem(save, lacks)) &&
     (flag === undefined || hasFlag(save, flag)) &&
     flags.every((each) => hasFlag(save, each)) &&
+    (until === undefined || !hasFlag(save, until)) &&
     (rivalFought === undefined || hasFoughtRival(save, rivalFought)) &&
     (seen === undefined || seen.some((species) => save.seen.includes(species))) &&
     (caught === undefined || caught.some((species) => save.caught.includes(species)))

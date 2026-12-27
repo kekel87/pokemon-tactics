@@ -284,7 +284,8 @@ export const GALAR_STORY = {
       id: "galar-heir",
       nodeId: "hammerlocke",
       label: "galar.visit.heir",
-      needs: { badge: "galar-fairy-badge" },
+      // Travis revient au tournoi en champion d'Arène.
+      needs: { badge: "galar-fairy-badge", until: GalarFlag.FinalsWon },
       before: [
         { by: OPAL, text: "galar.opal.heir" },
         { by: BEDE, text: "galar.bede.heir" },
