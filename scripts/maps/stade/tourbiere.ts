@@ -352,7 +352,7 @@ function around(x: number, y: number, distance: number): Ground {
   }
   const ground: Ground = isBank
     ? { block: "grass", halves: 3 }
-    : { block: distance > 1.5 && swell < -0.3 ? "water" : "swamp", halves: 2 };
+    : { block: distance > 1.5 && swell < -0.3 ? "water" : "mud", halves: 2 };
   if (!isClear) {
     return ground;
   }
@@ -381,20 +381,20 @@ export const sheet: MapSheet = {
   draw: () => {
     const grounds = halfTurn([
       "      gggggggg      ",
-      "   qgggggggggggqq   ",
-      "  qggqqggggggqqqggq ",
-      " qggqqqqbbqqqqqggggq",
-      " qgqqqqqbbqqwwqqgggq",
-      "qqqgggqqbbqwwwwqqggq",
-      "qqggggqqbbwwwwwqqqqq",
-      "qqggggbbbbbbwwwqqqqq",
-      "qqqggqqqwbbbwwwqqggq",
+      "   QgggggggggggQQ   ",
+      "  QggQQggggggQQQggQ ",
+      " QggQQQQBBQQQQQggggQ",
+      " QgQQQQQBBQQwwQQgggQ",
+      "QQQgggQQBBQwwwwQQggQ",
+      "QQggggQQBBwwwwwQQQQQ",
+      "QQggggBBBBBBwwwQQQQQ",
+      "QQQggQQQwBBBwwwQQggQ",
     ]);
     return {
       margin: 6,
       around,
       grounds,
-      heights: grounds.map((line) => line.replace(/[gb]/g, "3").replace(/[qw]/g, "2")),
+      heights: grounds.map((line) => line.replace(/[gB]/g, "3").replace(/[Qw]/g, "2")),
       // Written whole: the logs, two cells long, start from their left cell.
       objects: [
         "      ........      ",
