@@ -169,12 +169,7 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
   };
   const loaded = loadedMapOf(map);
   const terrain = extrudeTerrain(scene, loaded);
-  const decorations: Decorations = createDecorations(
-    scene,
-    loaded.map,
-    loaded.decorationObjects,
-    heightAt,
-  );
+  const decorations: Decorations = createDecorations(scene, loaded, heightAt);
   let grid = createGrid(loaded);
   let shownMarks: readonly MapMark[] = [];
   const marks = createMapMarks(scene, {
@@ -224,7 +219,7 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
       map = next;
       const nextLoaded = loadedMapOf(next);
       terrain.update(nextLoaded);
-      decorations.update(nextLoaded.map, nextLoaded.decorationObjects);
+      decorations.update(nextLoaded);
       const previousGrid = grid;
       grid = createGrid(nextLoaded, previousGrid.material);
       previousGrid.dispose(false, false, true);

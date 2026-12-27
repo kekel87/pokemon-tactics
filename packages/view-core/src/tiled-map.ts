@@ -8,8 +8,10 @@ import {
   type ElevationLayer,
   getBlock,
   isCustomMapFile,
+  type MapSurroundings,
   mapDefinitionOf,
   parseTiledMap,
+  pictureColumnAt,
   pileHeight,
   readCustomMap,
   type TiledMap,
@@ -31,6 +33,8 @@ export type { VisualTerrainGroup };
 export interface VisualTile {
   readonly group: VisualTerrainGroup;
   readonly height: number;
+  /** Out of the map: its outline is free and this cell is not in it. */
+  readonly isOutside?: true;
 }
 
 /**
@@ -119,17 +123,31 @@ export interface LoadedTiledMap {
   /** Per-cell slope marker (row-major, `width × height`); non-null = a ramp tile (drives Walk-not-Hop). */
   readonly slopeData: readonly (string | null)[];
   /**
-   * What the ground is drawn from, one pile per cell, bottom to top, row by row. A Tiled cell is a
-   * single block as high as its column: only the look of its top is known.
+   * What the ground is drawn from, one pile per cell, bottom to top, row by row, `margin` cells of
+   * scenery included on each side. A Tiled cell is a single block as high as its column: only the
+   * look of its top is known.
    */
   readonly piles: readonly (readonly VisualTile[])[];
+  readonly margin: number;
+  /** The objects and the walls around the playable cells. */
+  readonly scenery: readonly DecorationObject[];
+  readonly walls: MapSurroundings["walls"];
   /** Whether some cells wear a spare picture of their ground (`groundVariantAt`). */
   readonly hasVariedGround: boolean;
 }
 
 /** A map of the editor, ready to be drawn and played like a Tiled one. */
 export function loadedMapOf(customMap: CustomMap): LoadedTiledMap {
-  const { width, height, columns } = customMap;
+  const { width, height, columns, surroundings } = customMap;
+  const margin = surroundings?.margin ?? 0;
+  const pictureWidth = width + 2 * margin;
+  const picture = Array.from({ length: pictureWidth * (height + 2 * margin) }, (_, index) =>
+    pictureColumnAt(
+      customMap,
+      (index % pictureWidth) - margin,
+      Math.floor(index / pictureWidth) - margin,
+    ),
+  );
   const blocks = columns.map((column) => column.map(getBlock));
   const tops = blocks.map((column) => column.at(-1));
   return {
@@ -139,13 +157,17 @@ export function loadedMapOf(customMap: CustomMap): LoadedTiledMap {
       Array.from({ length: width }, (_, x) => ({
         group: tops[y * width + x]?.texture ?? "herbe",
         height: pileHeight(columns[y * width + x] ?? []),
+        ...(tops[y * width + x] === undefined ? { isOutside: true } : {}),
       })),
     ),
-    decorationObjects: customMap.decorations.map(decorationObjectOf),
+    decorationObjects: customMap.decorations.map((each) => decorationObjectOf(customMap, each)),
     slopeData: tops.map((top) => top?.slope ?? null),
-    piles: blocks.map((column) =>
-      column.map(({ texture, height: rise }) => ({ group: texture, height: rise })),
+    piles: picture.map((column) =>
+      column.map(getBlock).map(({ texture, height: rise }) => ({ group: texture, height: rise })),
     ),
+    margin,
+    scenery: (surroundings?.scenery ?? []).map((each) => decorationObjectOf(customMap, each)),
+    walls: surroundings?.walls ?? {},
     hasVariedGround: customMap.hasVariedGround === true,
   };
 }
@@ -275,6 +297,9 @@ export async function loadTiledMap(url: string): Promise<LoadedTiledMap> {
       // A liquid is always a full block (decision #697); an empty cell still shows a thin ground.
       { group, height: Math.max(isLiquidGroup(group) ? 1 : TILE_MIN_HEIGHT, height) },
     ]),
+    margin: 0,
+    scenery: [],
+    walls: {},
     decorationObjects: parseResult.decorationObjects,
     slopeData: parseResult.slopeData,
     hasVariedGround: false,

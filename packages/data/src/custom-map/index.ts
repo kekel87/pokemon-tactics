@@ -42,9 +42,19 @@ export {
   type DecorationDefinition,
   decorationCells,
   decorationObjectOf,
+  decorationSheet,
   findDecoration,
   getDecoration,
   type PlaceableDecorationKind,
 } from "./decoration-catalog";
 export { customMapFromTiled, type TiledMapView } from "./from-tiled-map";
+export { isPropKind, type MapProp, type PropKind, propKindOf, propNameOf } from "./map-prop";
+export {
+  MAP_EDGES,
+  type MapEdge,
+  type MapSurroundings,
+  type MapWall,
+  pictureColumnAt,
+  SURROUNDINGS_MAX_MARGIN,
+} from "./map-surroundings";
 export type { VisualTerrainGroup } from "./terrain-texture";

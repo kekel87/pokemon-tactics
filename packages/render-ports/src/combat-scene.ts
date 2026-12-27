@@ -326,6 +326,10 @@ export interface CombatScene {
   rotateCamera(step: -1 | 1): void;
   /** Step one notch of the discrete zoom (`1` closer, `-1` further). */
   zoomCamera(step: -1 | 1): void;
+  /** Bring the whole map into the frame, as large as it fits. */
+  frameMap(): void;
+  /** Outline every cell. */
+  setGridVisible(isVisible: boolean): void;
   /** Jump straight to a zoom notch (the `1`/`2`/`3` keys); the index is clamped in range. */
   setZoomLevel(index: number): void;
   /**

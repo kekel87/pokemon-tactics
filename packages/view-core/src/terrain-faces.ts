@@ -49,7 +49,10 @@ export function isBottomless(group: VisualTerrainGroup): boolean {
 }
 
 /** What is needed of a map to draw its ground. */
-export type TerrainPiles = Pick<LoadedTiledMap, "map" | "piles" | "hasVariedGround">;
+export type TerrainPiles = Pick<
+  LoadedTiledMap,
+  "map" | "visualTiles" | "piles" | "margin" | "hasVariedGround"
+>;
 
 interface Pile {
   readonly height: number;
@@ -58,9 +61,11 @@ interface Pile {
   readonly hasLiquid: boolean;
 }
 
-function blocksAt({ map, piles }: TerrainPiles, x: number, y: number): readonly VisualTile[] {
-  const isInside = x >= 0 && x < map.width && y >= 0 && y < map.height;
-  return isInside ? (piles[y * map.width + x] ?? []) : [];
+function blocksAt(terrain: TerrainPiles, x: number, y: number): readonly VisualTile[] {
+  const { map, piles, margin } = terrain;
+  const width = map.width + 2 * margin;
+  const [column, row] = [x + margin, y + margin];
+  return column >= 0 && column < width ? (piles[row * width + column] ?? []) : [];
 }
 
 function describePile(blocks: readonly VisualTile[]): Pile {
@@ -73,11 +78,15 @@ function describePile(blocks: readonly VisualTile[]): Pile {
   return { height, solidHeight: height - 1 + bed, hasLiquid: true };
 }
 
-/** Every face of the ground that can be seen, those hidden by a neighbour left out. */
+/**
+ * Every face of the ground that can be seen, those hidden by a neighbour left out. Those of the
+ * scenery have negative cells before the first one of the map.
+ */
 export function planTerrainFaces(terrain: TerrainPiles): TerrainFace[] {
   const faces: TerrainFace[] = [];
-  for (let y = 0; y < terrain.map.height; y++) {
-    for (let x = 0; x < terrain.map.width; x++) {
+  const { map, margin } = terrain;
+  for (let y = -margin; y < map.height + margin; y++) {
+    for (let x = -margin; x < map.width + margin; x++) {
       planPile(terrain, x, y, faces);
     }
   }

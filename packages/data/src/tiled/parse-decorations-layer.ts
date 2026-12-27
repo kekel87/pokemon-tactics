@@ -1,5 +1,6 @@
 import type { MapDefinition } from "@pokemon-tactic/core";
 import { TerrainType } from "@pokemon-tactic/core";
+import type { PropKind } from "../custom-map/map-prop";
 import type { TiledLayer, TiledTileset } from "./tiled-types";
 import { decodeTiledGid, findProperty } from "./tiled-utils";
 
@@ -25,12 +26,17 @@ function isDecorationKind(value: string): value is DecorationKind {
 
 export interface DecorationObject {
   readonly gid: number;
-  readonly kind: DecorationKind;
+  readonly kind: DecorationKind | PropKind;
   readonly anchorX: number;
   readonly anchorY: number;
   readonly footprintWidth: number;
   readonly footprintHeight: number;
   readonly heightUnits: number;
+  /** Quarter turns, for the look only. */
+  readonly turns?: number;
+  /** Only for the objects a map brings, see `MapProp`. */
+  readonly wind?: number;
+  readonly isTallGrass?: true;
 }
 
 interface ParseDecorationsResult {
@@ -173,6 +179,11 @@ export function applyDecorationsToMap(
           errors.push(
             `Decoration ${object.kind} at anchor (${anchorX}, ${anchorY}) overlaps impassable terrain "${tile.terrain}" at (${x}, ${y})`,
           );
+          continue;
+        }
+
+        if (object.isTallGrass === true) {
+          tile.terrain = TerrainType.TallGrass;
           continue;
         }
 

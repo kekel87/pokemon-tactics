@@ -1,4 +1,4 @@
-import type { Position } from "@pokemon-tactic/core";
+import type { LocalizedText, Position } from "@pokemon-tactic/core";
 import { findBlock, getBlock } from "./block-catalog";
 import {
   type CustomMap,
@@ -12,6 +12,14 @@ import {
   type SpawnZones,
 } from "./custom-map";
 import { findDecoration } from "./decoration-catalog";
+import { isPropKind, type MapProp, type PropKind } from "./map-prop";
+import {
+  MAP_EDGES,
+  type MapEdge,
+  type MapSurroundings,
+  type MapWall,
+  SURROUNDINGS_MAX_MARGIN,
+} from "./map-surroundings";
 
 export const CUSTOM_MAP_FORMAT = "pokemon-tactics-map";
 export const CUSTOM_MAP_SCHEMA_VERSION = 1;
@@ -154,23 +162,132 @@ function readColumns(
   });
 }
 
-function readDecorations(value: unknown, width: number, height: number): MapDecoration[] {
-  return readCellList(value, width * height, "decorations").map((entry, index) => {
+/** A finite number in `[min, max]`. */
+function readNumber(value: unknown, min: number, max: number, field: string): number {
+  if (typeof value !== "number" || !(value >= min && value <= max)) {
+    throw damaged(field);
+  }
+  return value;
+}
+
+type Props = NonNullable<CustomMap["props"]>;
+
+function readName(value: unknown, field: string): LocalizedText {
+  if (!isRecord(value)) {
+    throw damaged(field);
+  }
+  return { fr: readText(value, "fr"), en: readText(value, "en"), es: readText(value, "es") };
+}
+
+function readProps(value: unknown): Props {
+  if (value === undefined) {
+    return {};
+  }
+  if (!isRecord(value)) {
+    throw damaged("props");
+  }
+  const props: Record<PropKind, MapProp> = {};
+  for (const [kind, sheet] of Object.entries(value)) {
+    if (!isPropKind(kind) || !isRecord(sheet)) {
+      throw damaged(`props.${kind}`);
+    }
+    props[kind] = {
+      name: readName(sheet.name, `props.${kind}`),
+      footprintWidth: readSize(sheet, "footprintWidth"),
+      footprintHeight: readSize(sheet, "footprintHeight"),
+      heightUnits: readNumber(sheet.heightUnits, 0, MAP_MAX_HEIGHT, kind),
+      ...(sheet.wind === undefined ? {} : { wind: readNumber(sheet.wind, 0, 1, kind) }),
+      ...(readFlag(sheet, "isTallGrass") ? { isTallGrass: true } : {}),
+    };
+  }
+  return props;
+}
+
+/** What a decoration is, wherever it stands. */
+function readLook(
+  entry: unknown,
+  props: Props,
+  field: string,
+): { entry: JsonRecord; look: Pick<MapDecoration, "kind" | "turns"> } {
+  if (!isRecord(entry)) {
+    throw damaged(field);
+  }
+  const name = nameOf(entry.kind);
+  const kind = isPropKind(name) && Object.hasOwn(props, name) ? name : findDecoration(name)?.kind;
+  if (kind === undefined) {
+    throw new MapRefused(MapFileError.UnknownDecoration, name);
+  }
+  const turns = entry.turns === undefined ? 0 : readIndex(entry.turns, 4, field);
+  return { entry, look: { kind, ...(turns === 0 ? {} : { turns }) } };
+}
+
+function readDecorations(
+  value: unknown,
+  props: Props,
+  width: number,
+  height: number,
+): MapDecoration[] {
+  return readCellList(value, width * height, "decorations").map((each, index) => {
     const field = `decorations[${index}]`;
-    if (!isRecord(entry)) {
-      throw damaged(field);
-    }
-    const kind = nameOf(entry.kind);
-    const definition = findDecoration(kind);
-    if (definition === undefined) {
-      throw new MapRefused(MapFileError.UnknownDecoration, kind);
-    }
+    const { entry, look } = readLook(each, props, field);
     return {
-      kind: definition.kind,
+      ...look,
       x: readIndex(entry.x, width, field),
       y: readIndex(entry.y, height, field),
     };
   });
+}
+
+function readWalls(value: unknown, props: Props): MapSurroundings["walls"] {
+  if (!isRecord(value)) {
+    throw damaged("walls");
+  }
+  const walls: Partial<Record<MapEdge, MapWall>> = {};
+  for (const [name, wall] of Object.entries(value)) {
+    const field = `walls.${name}`;
+    const edge = MAP_EDGES.find((candidate) => candidate === name);
+    if (edge === undefined || !isRecord(wall)) {
+      throw damaged(field);
+    }
+    const kind = nameOf(wall.kind);
+    if (!isPropKind(kind) || !Object.hasOwn(props, kind)) {
+      throw new MapRefused(MapFileError.UnknownDecoration, kind);
+    }
+    walls[edge] = {
+      kind,
+      keep: readNumber(wall.keep, 0, 1000, field),
+      offset: readNumber(wall.offset, -MAP_MAX_SIZE, MAP_MAX_SIZE, field),
+    };
+  }
+  return walls;
+}
+
+function readSurroundings(
+  value: unknown,
+  palette: readonly string[],
+  props: Props,
+  width: number,
+  height: number,
+): MapSurroundings {
+  if (!isRecord(value)) {
+    throw damaged("surroundings");
+  }
+  const margin = readIndex(value.margin, SURROUNDINGS_MAX_MARGIN + 1, "margin");
+  const [across, along] = [width + 2 * margin, height + 2 * margin];
+  return {
+    margin,
+    columns: readColumns(value.columns, palette, across, along),
+    scenery: readCellList(value.scenery, across * along, "scenery").map((each, index) => {
+      const field = `scenery[${index}]`;
+      const { entry, look } = readLook(each, props, field);
+      return {
+        ...look,
+        x: readNumber(entry.x, -margin, width - 1 + margin, field),
+        y: readNumber(entry.y, -margin, height - 1 + margin, field),
+      };
+    }),
+    walls: readWalls(value.walls, props),
+  };
 }
 
 function readSpawns(value: unknown, width: number, height: number): CustomMap["spawns"] {
@@ -210,6 +327,8 @@ export function readCustomMap(value: unknown): CustomMapReading {
   try {
     const width = readSize(value, "width");
     const height = readSize(value, "height");
+    const palette = readPalette(value.palette);
+    const props = readProps(value.props);
     return {
       ok: true,
       map: {
@@ -217,10 +336,17 @@ export function readCustomMap(value: unknown): CustomMapReading {
         name: readText(value, "name"),
         width,
         height,
-        columns: readColumns(value.columns, readPalette(value.palette), width, height),
-        decorations: readDecorations(value.decorations, width, height),
+        columns: readColumns(value.columns, palette, width, height),
+        decorations: readDecorations(value.decorations, props, width, height),
         spawns: readSpawns(value.spawns, width, height),
         ...(readFlag(value, "hasVariedGround") ? { hasVariedGround: true } : {}),
+        ...(readFlag(value, "hasFreeOutline") ? { hasFreeOutline: true } : {}),
+        ...(value.props === undefined ? {} : { props }),
+        ...(value.surroundings === undefined
+          ? {}
+          : {
+              surroundings: readSurroundings(value.surroundings, palette, props, width, height),
+            }),
       },
     };
   } catch (error) {
@@ -246,17 +372,20 @@ export function parseCustomMap(text: string): CustomMapReading {
  * so that a git diff shows which rows moved.
  */
 export function stringifyCustomMap(map: CustomMap): string {
-  const palette = [...new Set(map.columns.flat())].sort();
+  const { surroundings } = map;
+  const palette = [...new Set([...map.columns, ...(surroundings?.columns ?? [])].flat())].sort();
   const indexOf = new Map(palette.map((id, index) => [id, index]));
-  const rows = Array.from({ length: map.height }, (_, y) =>
-    map.columns
-      .slice(y * map.width, (y + 1) * map.width)
-      .map((column) => JSON.stringify(column.map((id) => indexOf.get(id))))
-      .join(", "),
-  );
-  const decorations = [...map.decorations]
-    .sort((a, b) => a.y - b.y || a.x - b.x || a.kind.localeCompare(b.kind))
-    .map(({ kind, x, y }) => JSON.stringify({ kind, x, y }));
+  const rowsOf = (columns: CustomMap["columns"], width: number): string[] =>
+    Array.from({ length: columns.length / width }, (_, y) =>
+      columns
+        .slice(y * width, (y + 1) * width)
+        .map((column) => JSON.stringify(column.map((id) => indexOf.get(id))))
+        .join(", "),
+    );
+  const linesOf = (decorations: readonly MapDecoration[]): string[] =>
+    [...decorations]
+      .sort((a, b) => a.y - b.y || a.x - b.x || a.kind.localeCompare(b.kind))
+      .map(({ kind, x, y, turns }) => JSON.stringify({ kind, x, y, turns }));
   const formats = SPAWN_TEAM_COUNTS.flatMap((teamCount) => {
     const zones = map.spawns[teamCount];
     if (zones === undefined) {
@@ -273,16 +402,37 @@ export function stringifyCustomMap(map: CustomMap): string {
   "id": ${JSON.stringify(map.id)},
   "name": ${JSON.stringify(map.name)},
   "width": ${map.width},
-  "height": ${map.height},${map.hasVariedGround === true ? '\n  "hasVariedGround": true,' : ""}
+  "height": ${map.height},${map.hasVariedGround === true ? '\n  "hasVariedGround": true,' : ""}${map.hasFreeOutline === true ? '\n  "hasFreeOutline": true,' : ""}
   "palette": ${block(
     palette.map((id) => JSON.stringify(id)),
     "  ",
   )},
-  "columns": ${block(rows, "  ")},
-  "decorations": ${block(decorations, "  ")},
-  "spawns": ${formats.length === 0 ? "{}" : `{\n${formats.join(",\n")}\n  }`}
+  "columns": ${block(rowsOf(map.columns, map.width), "  ")},
+${propLines(map)}  "decorations": ${block(linesOf(map.decorations), "  ")},
+${
+  surroundings === undefined
+    ? ""
+    : `  "surroundings": {
+    "margin": ${surroundings.margin},
+    "walls": ${JSON.stringify(surroundings.walls)},
+    "columns": ${block(rowsOf(surroundings.columns, map.width + 2 * surroundings.margin), "    ")},
+    "scenery": ${block(linesOf(surroundings.scenery), "    ")}
+  },
+`
+}  "spawns": ${formats.length === 0 ? "{}" : `{\n${formats.join(",\n")}\n  }`}
 }
 `;
+}
+
+/** The objects of the map, one per line. */
+function propLines({ props }: CustomMap): string {
+  if (props === undefined) {
+    return "";
+  }
+  const lines = Object.entries(props)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([kind, sheet]) => `    ${JSON.stringify(kind)}: ${JSON.stringify(sheet)}`);
+  return `  "props": {\n${lines.join(",\n")}\n  },\n`;
 }
 
 /** A JSON list with one entry per line. */

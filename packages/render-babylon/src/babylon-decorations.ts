@@ -1,20 +1,30 @@
 import { loadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader";
 import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { Observer } from "@babylonjs/core/Misc/observable";
 import type { Scene } from "@babylonjs/core/scene";
-import type { MapDefinition } from "@pokemon-tactic/core";
-import { DecorationKind, type DecorationObject } from "@pokemon-tactic/data";
+import {
+  DecorationKind,
+  type DecorationObject,
+  isPropKind,
+  type PropKind,
+  propNameOf,
+} from "@pokemon-tactic/data";
 import {
   type DecorationPlacement,
+  groundHeightAt,
+  hidesMapFrom,
+  type LoadedTiledMap,
   planDecorations,
   voxelWorldSize,
 } from "@pokemon-tactic/view-core";
 // Side-effect: registers the glTF 2.0 loader used by loadAssetContainerAsync.
 import "@babylonjs/loaders/glTF/2.0";
 import {
+  BABYLON_CAMERA_AZIMUTH,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
   BABYLON_SPRITE_RENDERING_GROUP,
   BABYLON_TILE_HEIGHT_SCALE,
@@ -40,8 +50,12 @@ const DECORATION_MODEL_FILE: Readonly<Record<DecorationKind, string>> = {
 };
 const DECORATION_MODEL_BASE = "assets/decorations";
 
-const decorationModelUrl = (kind: DecorationKind): string =>
-  `${DECORATION_MODEL_BASE}/${DECORATION_MODEL_FILE[kind]}.glb`;
+type ModelKind = DecorationKind | PropKind;
+
+const decorationModelUrl = (kind: ModelKind): string =>
+  isPropKind(kind)
+    ? `${DECORATION_MODEL_BASE}/props/${propNameOf(kind)}.glb`
+    : `${DECORATION_MODEL_BASE}/${DECORATION_MODEL_FILE[kind]}.glb`;
 
 /**
  * Idle wind for the tree foliage + tall-grass (FFTA "alive" feel). Applied as a GPU vertex
@@ -54,6 +68,19 @@ const decorationModelUrl = (kind: DecorationKind): string =>
 export const WIND_PERIOD_MS = 2600;
 const TREE_WIND_AMPLITUDE = 0.035;
 const GRASS_WIND_AMPLITUDE = 0.07;
+
+/** How long the scenery takes to get out of the way of the camera, or to come back. */
+const SCENERY_FOLD_MS = 260;
+
+/** An object around the map, folded flat while it would hide some of its cells. */
+interface SceneryPiece {
+  readonly mesh: Mesh;
+  readonly groundY: number;
+  readonly lift: number;
+  /** For each quarter turn of the camera, whether it stands in the way. */
+  readonly isInTheWay: readonly boolean[];
+  raised: number;
+}
 
 interface DecorationTemplate {
   readonly mesh: Mesh;
@@ -76,7 +103,11 @@ export interface Decorations {
    */
   decorationHeightAt(x: number, y: number): number;
   /** Lays the decorations of a changed map, keeping the models already loaded. */
-  update(map: MapDefinition, decorationObjects: readonly DecorationObject[]): void;
+  update(loaded: LoadedTiledMap): void;
+  /** Folds the scenery that would hide the map from there. Once per frame. */
+  faceCamera(azimuth: number, deltaMs: number): void;
+  /** Resolves once the decorations asked for so far stand on the map. */
+  whenLaid(): Promise<void>;
   dispose(): void;
 }
 
@@ -89,20 +120,21 @@ export interface Decorations {
  */
 export function createDecorations(
   scene: Scene,
-  map: MapDefinition,
-  decorationObjects: readonly DecorationObject[],
+  loadedMap: LoadedTiledMap,
   heightAt: TileHeightLookup,
 ): Decorations {
   const root = new TransformNode("decorations", scene);
-  const templates = new Map<DecorationKind, Promise<DecorationTemplate | null>>();
+  const templates = new Map<ModelKind, Promise<DecorationTemplate | null>>();
   /** One mesh per decoration, by model and position: a change of the map leaves the others alone. */
   let instances = new Map<string, Mesh>();
+  let scenery: SceneryPiece[] = [];
   const windPlugins: DecorationWindPlugin[] = [];
   // Rendered top (world units above the tile) per footprint cell so the cursor rests on the art and
   // flyers rise onto it. Filled once the templates load (their bounding box gives the true height).
   const obstacleHeightByCell = new Map<string, number>();
   let disposed = false;
   let latestUpdate = 0;
+  let laid: Promise<void> = Promise.resolve();
 
   function cloneTemplate({ mesh }: DecorationTemplate, key: string, isGrass: boolean): Mesh {
     const instance = mesh.clone(`decoration_${key}`);
@@ -136,17 +168,18 @@ export function createDecorations(
     previous: Map<string, Mesh>,
     next: Map<string, Mesh>,
   ): void {
-    const { kind, anchorX, anchorY, footprintWidth, footprintHeight } = placement;
+    const { kind, anchorX, anchorY, footprintWidth, footprintHeight, turns = 0 } = placement;
     const centreCol = anchorX + (footprintWidth - 1) / 2;
     const centreRow = anchorY - (footprintHeight - 1) / 2;
     const { x: worldX, z: worldZ } = gridToWorldXZ(centreCol, centreRow, mapWidth, mapHeight);
     const top = tileTopCenter(anchorX, anchorY, heightAt(anchorX, anchorY), mapWidth, mapHeight);
 
-    const isGrass = kind === DecorationKind.TallGrass;
+    const isGrass = placement.isTallGrass;
     const y = top.y + template.lift;
-    const key = `${kind}_${worldX}_${y}_${worldZ}`;
+    const key = `${kind}_${worldX}_${y}_${worldZ}_${turns}`;
     const instance = previous.get(key) ?? next.get(key) ?? cloneTemplate(template, key, isGrass);
     instance.position.set(worldX, y, worldZ);
+    turnMesh(instance, turns);
     previous.delete(key);
     next.set(key, instance);
 
@@ -159,7 +192,40 @@ export function createDecorations(
     }
   }
 
-  async function loadTemplate(kind: DecorationKind): Promise<DecorationTemplate | null> {
+  /** One object of the scenery, on the ground of its nearest cell. */
+  function placeScenery(
+    template: DecorationTemplate,
+    object: DecorationObject,
+    of: LoadedTiledMap,
+    next: Map<string, Mesh>,
+  ): SceneryPiece {
+    const { kind, anchorX, anchorY, footprintWidth, footprintHeight, turns = 0 } = object;
+    const { width, height } = of.map;
+    const x = anchorX + (footprintWidth - 1) / 2;
+    const y = anchorY - (footprintHeight - 1) / 2;
+    const up = groundHeightAt(of, Math.round(x), Math.round(y));
+    const ground = tileTopCenter(x, y, up, width, height);
+    const key = `scenery_${kind}_${x}_${y}_${next.size}`;
+    const mesh = cloneTemplate(template, key, false);
+    mesh.position.set(ground.x, ground.y + template.lift, ground.z);
+    turnMesh(mesh, turns);
+    next.set(key, mesh);
+    const { extendSize } = mesh.getBoundingInfo().boundingBox;
+    const top = up + template.blockHeight;
+    const radius = Math.min(extendSize.x, extendSize.z);
+    return {
+      mesh,
+      groundY: ground.y,
+      lift: template.lift,
+      isInTheWay: [0, 1, 2, 3].map((quarter) => hidesMapFrom(of, { x, y, top, radius }, quarter)),
+      raised: 1,
+    };
+  }
+
+  async function loadTemplate(
+    kind: ModelKind,
+    wind: number | undefined,
+  ): Promise<DecorationTemplate | null> {
     const loaded = await loadDecorationMesh(scene, kind, () => disposed);
     if (loaded === null) {
       return null;
@@ -172,9 +238,13 @@ export function createDecorations(
     // Tree + tall-grass sway in the wind: attach the height-weighted vertex-displacement plugin to
     // their (shared, per-kind) material, keyed on the mesh's own vertical bounds so weight 0 sits at
     // the exact floor. Every clone of this template inherits it automatically.
-    if (kind === DecorationKind.Tree || kind === DecorationKind.TallGrass) {
-      const amplitude =
-        kind === DecorationKind.TallGrass ? GRASS_WIND_AMPLITUDE : TREE_WIND_AMPLITUDE;
+    const amplitude =
+      kind === DecorationKind.TallGrass
+        ? GRASS_WIND_AMPLITUDE
+        : kind === DecorationKind.Tree
+          ? TREE_WIND_AMPLITUDE
+          : wind;
+    if (amplitude !== undefined) {
       windPlugins.push(
         new DecorationWindPlugin(
           material,
@@ -191,8 +261,11 @@ export function createDecorations(
     };
   }
 
-  function templateOf(kind: DecorationKind): Promise<DecorationTemplate | null> {
-    const template = templates.get(kind) ?? loadTemplate(kind);
+  function templateOf({
+    kind,
+    wind,
+  }: Pick<DecorationPlacement, "kind" | "wind">): Promise<DecorationTemplate | null> {
+    const template = templates.get(kind) ?? loadTemplate(kind, wind);
     templates.set(kind, template);
     return template;
   }
@@ -204,20 +277,18 @@ export function createDecorations(
     instances.clear();
   }
 
-  async function layOut(
-    nextMap: MapDefinition,
-    objects: readonly DecorationObject[],
-  ): Promise<void> {
+  async function layOut(nextLoaded: LoadedTiledMap): Promise<void> {
     latestUpdate += 1;
     const thisUpdate = latestUpdate;
     // Placement plan (explicit rocks/trees + auto-placed tall-grass) is pure map data, shared across
     // engine adapters. Deferred until every referenced template has loaded.
-    const placements = planDecorations(nextMap, objects);
+    const { map: nextMap, decorationObjects } = nextLoaded;
+    const placements = planDecorations(nextMap, decorationObjects);
     const loaded = await Promise.all(
-      placements.map(async (placement) => ({
-        placement,
-        template: await templateOf(placement.kind),
-      })),
+      placements.map(async (placement) => ({ placement, template: await templateOf(placement) })),
+    );
+    const loadedScenery = await Promise.all(
+      nextLoaded.scenery.map(async (object) => ({ object, template: await templateOf(object) })),
     );
     if (disposed || thisUpdate !== latestUpdate) {
       return;
@@ -229,18 +300,37 @@ export function createDecorations(
         place(template, placement, nextMap.width, nextMap.height, instances, next);
       }
     }
+    scenery = loadedScenery.flatMap(({ object, template }) =>
+      template === null ? [] : [placeScenery(template, object, nextLoaded, next)],
+    );
     disposeInstances();
     instances = next;
   }
 
-  function update(nextMap: MapDefinition, objects: readonly DecorationObject[]): void {
-    layOut(nextMap, objects).catch((error) => {
+  function update(nextLoaded: LoadedTiledMap): void {
+    laid = layOut(nextLoaded).catch((error) => {
       // biome-ignore lint/suspicious/noConsole: surfacing a fatal decoration-asset load failure
       console.error("Failed to load decoration models", error);
     });
   }
 
-  update(map, decorationObjects);
+  update(loadedMap);
+
+  function faceCamera(azimuth: number, deltaMs: number): void {
+    const quarter = quarterOf(azimuth);
+    const step = deltaMs / SCENERY_FOLD_MS;
+    for (const piece of scenery) {
+      const goal = piece.isInTheWay[quarter] === true ? 0 : 1;
+      if (piece.raised === goal) {
+        continue;
+      }
+      piece.raised =
+        goal === 1 ? Math.min(1, piece.raised + step) : Math.max(0, piece.raised - step);
+      piece.mesh.setEnabled(piece.raised > 0);
+      piece.mesh.scaling.y = piece.raised;
+      piece.mesh.position.y = piece.groundY + piece.lift * piece.raised;
+    }
+  }
 
   // Advance the wind clock once per frame and push it to every wind material. Elapsed wraps at the
   // period so the shader's sine argument (and float precision) stays bounded over long sessions.
@@ -259,6 +349,8 @@ export function createDecorations(
   return {
     decorationHeightAt: (x, y) => obstacleHeightByCell.get(`${x},${y}`) ?? 0,
     update,
+    faceCamera,
+    whenLaid: () => laid,
     dispose: () => {
       disposed = true;
       scene.onBeforeRenderObservable.remove(windObserver);
@@ -271,13 +363,25 @@ export function createDecorations(
   };
 }
 
+/** Which of the four views the camera is in, or is about to reach. */
+function quarterOf(azimuth: number): number {
+  const turned = Math.round((azimuth - BABYLON_CAMERA_AZIMUTH) / (Math.PI / 2));
+  return ((turned % 4) + 4) % 4;
+}
+
+/** A loaded model carries a quaternion, which wins over plain angles. */
+export function turnMesh(mesh: Mesh, turns: number): void {
+  mesh.rotationQuaternion = null;
+  mesh.rotation.y = (turns * Math.PI) / 2;
+}
+
 /**
  * The model of a decoration as one mesh, at world scale, in the flat material it is played with.
  * Null when the scene went away meanwhile.
  */
 export async function loadDecorationMesh(
   scene: Scene,
-  kind: DecorationKind,
+  kind: ModelKind,
   isCancelled?: () => boolean,
 ): Promise<{ mesh: Mesh; material: StandardMaterial } | null> {
   return loadVoxelMesh(scene, decorationModelUrl(kind), kind, isCancelled);
@@ -338,6 +442,8 @@ function replaceWithStandardMaterial(mesh: Mesh, scene: Scene, key: string): Sta
     standard.diffuseColor = source.albedoColor.clone();
     standard.diffuseTexture = source.albedoTexture ?? null;
   }
+  // The white Babylon starts with would mirror the sun: a whole side turns pale from one view.
+  standard.specularColor = Color3.Black();
   mesh.material = standard;
   source?.dispose();
   return standard;

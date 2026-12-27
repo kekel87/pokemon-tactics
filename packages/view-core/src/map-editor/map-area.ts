@@ -40,7 +40,7 @@ export function decorationAt(
   cell: Cell,
 ): CustomMap["decorations"][number] | undefined {
   return map.decorations.find((decoration) =>
-    decorationCells(decoration).some(({ x, y }) => x === cell.x && y === cell.y),
+    decorationCells(map, decoration).some(({ x, y }) => x === cell.x && y === cell.y),
   );
 }
 

@@ -1,6 +1,7 @@
 import {
   canTraverse,
   isTerrainPassable,
+  type LocalizedText,
   type MapDefinition,
   type Position,
   TerrainType,
@@ -15,7 +16,7 @@ import {
   type SpawnZones,
 } from "./custom-map";
 import { mapDefinitionOf, pokemonPerTeam } from "./custom-map-definition";
-import { decorationCells, type PlaceableDecorationKind } from "./decoration-catalog";
+import { decorationCells, decorationSheet } from "./decoration-catalog";
 
 const NEIGHBOUR_STEPS: readonly Position[] = [
   { x: 1, y: 0 },
@@ -55,7 +56,7 @@ export type MapFinding =
         | "decoration-ground"
         | "decoration-uneven";
       readonly cells: readonly Position[];
-      readonly kind: PlaceableDecorationKind;
+      readonly name: LocalizedText;
     }
   | {
       readonly code: "uneven-zones";
@@ -195,43 +196,51 @@ function checkDecorations(
   const errors: MapFinding[] = [];
   const warnings: MapFinding[] = [];
   const covered = new Set<string>();
+  const taken = new Set<string>();
   for (const decoration of map.decorations) {
-    const { kind } = decoration;
-    const footprint = decorationCells(decoration);
+    const { name, isTallGrass } = decorationSheet(map, decoration.kind);
+    const footprint = decorationCells(map, decoration);
     const cells = footprint.filter(({ x, y }) => isInside(map, x, y));
     if (cells.length < footprint.length) {
-      errors.push({ code: "decoration-outside", cells, kind });
+      errors.push({ code: "decoration-outside", cells, name });
     }
-    const taken = cells.filter((cell) => covered.has(keyOf(cell)));
-    if (taken.length > 0) {
-      errors.push({ code: "decoration-overlap", cells: taken, kind });
+    const shared = cells.filter((cell) => taken.has(keyOf(cell)));
+    if (shared.length > 0) {
+      errors.push({ code: "decoration-overlap", cells: shared, name });
     }
     const terrains = cells.map(({ x, y }) => bare.tiles[y]?.[x]?.terrain);
     const groundless = cells.filter(
       (_, index) =>
-        terrains[index] === TerrainType.DeepWater || terrains[index] === TerrainType.Lava,
+        terrains[index] === TerrainType.DeepWater ||
+        terrains[index] === TerrainType.Lava ||
+        // Tall grass takes the place of the terrain under it: only plain ground has none to lose.
+        (isTallGrass === true && terrains[index] !== TerrainType.Normal),
     );
     if (groundless.length > 0) {
-      errors.push({ code: "decoration-ground", cells: groundless, kind });
+      errors.push({ code: "decoration-ground", cells: groundless, name });
     }
     if (new Set(cells.map(({ x, y }) => bare.tiles[y]?.[x]?.height)).size > 1) {
-      warnings.push({ code: "decoration-uneven", cells, kind });
+      warnings.push({ code: "decoration-uneven", cells, name });
     }
     for (const cell of cells) {
-      covered.add(keyOf(cell));
+      taken.add(keyOf(cell));
+      if (isTallGrass !== true) {
+        covered.add(keyOf(cell));
+      }
     }
   }
   return { errors, warnings, covered };
 }
 
 /** Cells on either side of a step too high to jump down from, decorations left out. */
-function heightJumps(bare: MapDefinition): Position[] {
+function heightJumps(map: CustomMap, bare: MapDefinition): Position[] {
   const cells = new Map<string, Position>();
   for (const row of bare.tiles) {
     for (const { position, height } of row) {
       for (const next of neighboursOf(position)) {
         const other = bare.tiles[next.y]?.[next.x];
-        if (other !== undefined && height - other.height > MAX_HEIGHT_JUMP) {
+        const isOutside = columnAt(map, next.x, next.y).length === 0;
+        if (!isOutside && other !== undefined && height - other.height > MAX_HEIGHT_JUMP) {
           cells.set(keyOf(position), position);
           cells.set(keyOf(next), next);
         }
@@ -239,6 +248,31 @@ function heightJumps(bare: MapDefinition): Position[] {
     }
   }
   return [...cells.values()];
+}
+
+/** Empty cells, less those a free outline leaves out of the map. */
+function holesOf(map: CustomMap): Position[] {
+  const isEmpty = ({ x, y }: Position): boolean =>
+    isInside(map, x, y) && columnAt(map, x, y).length === 0;
+  const empty = map.columns
+    .map((_, index) => ({ x: index % map.width, y: Math.floor(index / map.width) }))
+    .filter(isEmpty);
+  if (map.hasFreeOutline !== true) {
+    return empty;
+  }
+  const queue = empty.filter(
+    ({ x, y }) => x === 0 || y === 0 || x === map.width - 1 || y === map.height - 1,
+  );
+  const outside = new Set(queue.map(keyOf));
+  for (const current of queue) {
+    for (const next of neighboursOf(current)) {
+      if (isEmpty(next) && !outside.has(keyOf(next))) {
+        outside.add(keyOf(next));
+        queue.push(next);
+      }
+    }
+  }
+  return empty.filter((cell) => !outside.has(keyOf(cell)));
 }
 
 /** Everything wrong with a map: what the editor paints red, and what a battle refuses to start on. */
@@ -249,10 +283,7 @@ export function checkCustomMap(map: CustomMap): MapCheck {
   const errors: MapFinding[] = [];
   const warnings: MapFinding[] = [];
 
-  const emptyCells = bare.tiles
-    .flat()
-    .map(({ position }) => position)
-    .filter(({ x, y }) => columnAt(map, x, y).length === 0);
+  const emptyCells = holesOf(map);
   if (emptyCells.length > 0) {
     errors.push({ code: "empty-cells", cells: emptyCells });
   }
@@ -274,7 +305,7 @@ export function checkCustomMap(map: CustomMap): MapCheck {
   }
 
   warnings.push(...decorations.warnings);
-  const jumps = heightJumps(bare);
+  const jumps = heightJumps(map, bare);
   if (jumps.length > 0) {
     warnings.push({ code: "height-jumps", cells: jumps });
   }

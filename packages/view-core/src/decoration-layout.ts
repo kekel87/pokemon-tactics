@@ -1,5 +1,5 @@
 import { type MapDefinition, TerrainType } from "@pokemon-tactic/core";
-import { DecorationKind, type DecorationObject } from "@pokemon-tactic/data";
+import { DecorationKind, type DecorationObject, type PropKind } from "@pokemon-tactic/data";
 
 /**
  * Engine-agnostic decoration placement planning (plan 126 hoist). Pure map data:
@@ -11,11 +11,15 @@ import { DecorationKind, type DecorationObject } from "@pokemon-tactic/data";
 
 /** One decoration to spawn: a kind standing on a footprint anchored at (anchorX, anchorY). */
 export interface DecorationPlacement {
-  readonly kind: DecorationKind;
+  readonly kind: DecorationKind | PropKind;
   readonly anchorX: number;
   readonly anchorY: number;
   readonly footprintWidth: number;
   readonly footprintHeight: number;
+  readonly turns?: number;
+  readonly wind?: number;
+  /** Stood in, not on: drawn with the Pokemon and out of the way of the cursor. */
+  readonly isTallGrass: boolean;
 }
 
 /**
@@ -39,13 +43,8 @@ export function planDecorations(
         occupied.add(`${object.anchorX + dx},${object.anchorY - dy}`);
       }
     }
-    placements.push({
-      kind: object.kind,
-      anchorX: object.anchorX,
-      anchorY: object.anchorY,
-      footprintWidth: object.footprintWidth,
-      footprintHeight: object.footprintHeight,
-    });
+    const { gid: _gid, heightUnits: _heightUnits, isTallGrass = false, ...placement } = object;
+    placements.push({ ...placement, isTallGrass });
   }
 
   // Tall-grass auto-placement: every free TallGrass terrain tile (matches the 2D renderer).
@@ -58,6 +57,7 @@ export function planDecorations(
           anchorY: y,
           footprintWidth: 1,
           footprintHeight: 1,
+          isTallGrass: true,
         });
       }
     }

@@ -1,6 +1,7 @@
 import type { LocalizedText } from "@pokemon-tactic/core";
 import { DecorationKind, type DecorationObject } from "../tiled/parse-decorations-layer";
-import type { MapDecoration } from "./custom-map";
+import type { CustomMap, MapDecoration } from "./custom-map";
+import { isPropKind, type MapProp } from "./map-prop";
 
 /** Tall grass is absent on purpose: it grows by itself on every tall-grass block. */
 export type PlaceableDecorationKind = Exclude<DecorationKind, typeof DecorationKind.TallGrass>;
@@ -78,9 +79,27 @@ export function getDecoration(kind: PlaceableDecorationKind): DecorationDefiniti
   return definition;
 }
 
+/** The sheet of a decoration of this map, an object of its own included. */
+export function decorationSheet(
+  map: Pick<CustomMap, "props">,
+  kind: MapDecoration["kind"],
+): MapProp {
+  if (!isPropKind(kind)) {
+    return getDecoration(kind);
+  }
+  const prop = map.props?.[kind];
+  if (prop === undefined) {
+    throw new Error(`Unknown object "${kind}"`);
+  }
+  return prop;
+}
+
 /** Cells under a decoration: from its anchor toward +x and −y, like the Tiled maps. */
-export function decorationCells(decoration: MapDecoration): { x: number; y: number }[] {
-  const { footprintWidth, footprintHeight } = getDecoration(decoration.kind);
+export function decorationCells(
+  map: Pick<CustomMap, "props">,
+  decoration: MapDecoration,
+): { x: number; y: number }[] {
+  const { footprintWidth, footprintHeight } = decorationSheet(map, decoration.kind);
   const cells: { x: number; y: number }[] = [];
   for (let dy = 0; dy < footprintHeight; dy++) {
     for (let dx = 0; dx < footprintWidth; dx++) {
@@ -91,15 +110,22 @@ export function decorationCells(decoration: MapDecoration): { x: number; y: numb
 }
 
 /** A decoration as the game's renderer and rules read it. `gid` is Tiled's own: 0, no tile. */
-export function decorationObjectOf(decoration: MapDecoration): DecorationObject {
-  const { kind, footprintWidth, footprintHeight, heightUnits } = getDecoration(decoration.kind);
+export function decorationObjectOf(
+  map: Pick<CustomMap, "props">,
+  decoration: MapDecoration,
+): DecorationObject {
+  const sheet = decorationSheet(map, decoration.kind);
+  const { footprintWidth, footprintHeight, heightUnits, wind, isTallGrass } = sheet;
   return {
     gid: 0,
-    kind,
+    kind: decoration.kind,
     anchorX: decoration.x,
     anchorY: decoration.y,
     footprintWidth,
     footprintHeight,
     heightUnits,
+    ...(decoration.turns === undefined ? {} : { turns: decoration.turns }),
+    ...(wind === undefined ? {} : { wind }),
+    ...(isTallGrass === undefined ? {} : { isTallGrass }),
   };
 }
