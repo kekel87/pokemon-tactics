@@ -24,6 +24,10 @@ test("éditeur : bâtir une carte, l'enregistrer, la rouvrir et l'essayer", asyn
     expect(await editor.pile({ x: 5, y: 5 })).toEqual(["grass"]);
     await editor.undo.click();
     expect(await editor.pile({ x: 5, y: 5 })).toEqual(["grass", "rock"]);
+    await page.keyboard.press("Control+y");
+    expect(await editor.pile({ x: 5, y: 5 })).toEqual(["grass"]);
+    await page.keyboard.press("Control+z");
+    expect(await editor.pile({ x: 5, y: 5 })).toEqual(["grass", "rock"]);
   });
 
   await test.step("chercher un bloc, puis tirer une zone d'un seul geste", async () => {
@@ -85,4 +89,44 @@ test.describe("sur un petit téléphone", () => {
     await expect(editor.hint).toBeHidden();
     await expect(editor.turnLeft).toBeInViewport({ ratio: 1 });
   });
+});
+
+test("éditeur : changer la taille, prévenu d'une perte, d'une seule étape", async ({ page }) => {
+  const editor = new MapEditor(page);
+  await editor.open();
+  await editor.choose("map-block-rock");
+  await editor.drag({ x: 0, y: 3 }, { x: 0, y: 3 });
+
+  await editor.choose("map-resize");
+  await editor.choose("map-resize-add-west");
+  await editor.choose("map-resize-add-north");
+  await expect(page.getByTestId("map-resize-loss")).toBeHidden();
+  await editor.choose("map-resize-apply");
+  expect(await editor.size()).toBe("13x13");
+  expect(await editor.pile({ x: 1, y: 4 })).toEqual(["grass", "rock"]);
+  await page.keyboard.press("Control+z");
+  expect(await editor.size()).toBe("12x12");
+
+  await editor.choose("map-resize");
+  await editor.choose("map-resize-cut-west");
+  await expect(page.getByTestId("map-resize-loss")).toContainText("12");
+  await editor.choose("map-resize-apply");
+  expect(await editor.size()).toBe("11x12");
+});
+
+test("éditeur : la grille ne clignote pas quand on pose un bloc", async ({ page }) => {
+  const editor = new MapEditor(page);
+  await editor.open();
+  await editor.choose("map-block-rock");
+  // Le fantôme s'efface pendant l'appui, une case ; la grille entière en couvre plusieurs fois plus.
+  expect(await editor.strayShareWhileClicking({ x: 3, y: 5 })).toBeLessThan(0.007);
+});
+
+test("éditeur : couper la musique garde le réglage", async ({ page }) => {
+  const editor = new MapEditor(page);
+  await editor.open();
+  await editor.mute.click();
+  await expect(editor.mute).toHaveAccessibleName(/^Remettre/);
+  await editor.open();
+  await expect(editor.mute).toHaveAccessibleName(/^Remettre/);
 });
