@@ -83,6 +83,5 @@ test("§6.4 le hook suit la scène vivante : absent en sélection d'équipe, ré
   // La scène que `waitReady()` a validée porte de la géométrie : une scène détruite a un graphe
   // vidé, donc c'est ce qui distingue « prête » d'un hook resté branché sur l'aperçu.
   await scene.waitReady();
-  const tiles = (await scene.meshNames()).filter((name) => name.startsWith("tile_"));
-  expect(tiles.length).toBeGreaterThan(0);
+  expect((await scene.terrainTiles()).length).toBeGreaterThan(0);
 });

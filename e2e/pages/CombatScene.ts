@@ -38,6 +38,15 @@ export interface LogLineAnimation {
   animation: string | null;
 }
 
+export interface TerrainTile {
+  readonly x: number;
+  readonly y: number;
+  /** Hauteur monde du point le plus haut dessiné sur la case. */
+  readonly top: number;
+  /** Les mesh qui la dessinent : `terrain_<top|side|liquid>_<texture>`. */
+  readonly meshes: readonly string[];
+}
+
 /** Page Object for the Babylon combat scene — queries the read-only `__ptE2e__` scene-graph
  *  hook (semantic assertions: mesh count / group / position), never pixels. */
 export class CombatScene {
@@ -301,31 +310,14 @@ export class CombatScene {
     );
   }
 
-  /** Distinct elevations (rounded world-Y) across all terrain tiles — >1 means a multi-level map.
-   *  Computed in a single page.evaluate (no per-tile round-trip). */
-  tileElevations(): Promise<number[]> {
-    return this.page.evaluate(() => {
-      const api = (
-        globalThis as {
-          __ptE2e__?: {
-            meshNames(): string[];
-            meshInfo(n: string): { position: { y: number } } | null;
-          };
-        }
-      ).__ptE2e__;
-      if (!api) {
-        return [];
-      }
-      const tiles = api.meshNames().filter((n) => n.startsWith("tile_"));
-      const ys = new Set<number>();
-      for (const name of tiles) {
-        const info = api.meshInfo(name);
-        if (info) {
-          ys.add(Math.round(info.position.y * 100) / 100);
-        }
-      }
-      return [...ys];
-    });
+  /** Les cases du plateau telles que dessinées : le sol est un mesh par matériau, pas un par case. */
+  terrainTiles(): Promise<TerrainTile[]> {
+    return this.page.evaluate(
+      () =>
+        (
+          globalThis as { __ptE2e__?: { terrainTiles(): TerrainTile[] } }
+        ).__ptE2e__?.terrainTiles() ?? [],
+    );
   }
 
   /** Noms de mesh commençant par `prefix` (familles nommées `<famille>_<clé>` : anneaux d'aura,

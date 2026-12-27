@@ -291,24 +291,20 @@ export class OnlineDuel {
    * La case libre, à portée de Téléport, qui rapproche le plus de l'ennemi — ou `null` si aucune ne
    * rapproche.
    *
-   * L'étendue de la grille est LUE sur la scène (`tile_<x>_<y>`) au lieu d'être supposée : le
+   * L'étendue de la grille est LUE sur la scène (`terrainTiles`) au lieu d'être supposée : le
    * scénario ne choisit pas sa carte, donc coder 12×20 en dur le rendrait faux le jour où la carte
    * par défaut change.
    */
   private async bestLanding(peer: OnlinePeer, from: Tile, foe: Tile): Promise<Tile | null> {
-    const [tileNames, sprites] = await Promise.all([
-      peer.scene.meshNamesStartingWith("tile_"),
+    const [tiles, sprites] = await Promise.all([
+      peer.scene.terrainTiles(),
       peer.scene.spriteStates(),
     ]);
     const occupied = new Set(sprites.map((sprite) => `${sprite.tile.x},${sprite.tile.y}`));
     let best: Tile | null = null;
     let bestDistance = manhattan(from, foe);
-    for (const name of tileNames) {
-      const parsed = /^tile_(\d+)_(\d+)$/.exec(name);
-      if (parsed === null) {
-        continue;
-      }
-      const candidate: Tile = { x: Number(parsed[1]), y: Number(parsed[2]) };
+    for (const { x, y } of tiles) {
+      const candidate: Tile = { x, y };
       const reach = manhattan(from, candidate);
       if (reach < 1 || reach > TELEPORT_RANGE || occupied.has(`${candidate.x},${candidate.y}`)) {
         continue;

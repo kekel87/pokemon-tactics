@@ -22,8 +22,7 @@ for (const map of MAPS) {
       moves: ["tackle"],
       mapUrl: `assets/maps/${map}.tmj`,
     });
-    const tiles = (await scene.meshNames()).filter((n) => n.startsWith("tile_")).length;
-    expect(tiles).toBeGreaterThan(0);
+    expect((await scene.terrainTiles()).length).toBeGreaterThan(0);
   });
 }
 
@@ -34,6 +33,6 @@ test("§8.3 hauteur : « Le Mur » a des tuiles à plusieurs élévations", asyn
     moves: ["tackle"],
     mapUrl: "assets/maps/le-mur.tmj",
   });
-  const elevations = await scene.tileElevations();
-  expect(elevations.length).toBeGreaterThan(1);
+  const elevations = new Set((await scene.terrainTiles()).map(({ top }) => top.toFixed(2)));
+  expect(elevations.size).toBeGreaterThan(1);
 });

@@ -132,23 +132,20 @@ interface Tile {
  * `data-enabled` porte le `hasTargets` calculé par le core — une cible `Single` accepte toute case à
  * portée, vide comprise (`getValidTargetPositions`), donc le move est lançable dès le premier tour.
  *
- * La case est choisie parmi les tuiles RÉELLES de la scène (`tile_<x>_<y>`), jamais supposée.
+ * La case est choisie parmi les tuiles RÉELLES de la scène (`terrainTiles`), jamais supposée.
  */
 export async function castHealingWishOnEmptyNeighbour(
   page: Page,
   scene: CombatScene,
 ): Promise<void> {
-  const [tileNames, sprites] = await Promise.all([
-    scene.meshNamesStartingWith("tile_"),
-    scene.spriteStates(),
-  ]);
+  const [terrain, sprites] = await Promise.all([scene.terrainTiles(), scene.spriteStates()]);
   const caster = sprites.find((sprite) => sprite.pokemonId === SACRIFICE_SPECIES);
   if (caster === undefined) {
     throw new Error(
       `le plateau ne montre pas ${SACRIFICE_NAME} (${sprites.map((sprite) => sprite.pokemonId).join(", ") || "aucun sprite"})`,
     );
   }
-  const tiles = new Set(tileNames);
+  const tiles = new Set(terrain.map((tile) => `${tile.x},${tile.y}`));
   const occupied = new Set(sprites.map((sprite) => `${sprite.tile.x},${sprite.tile.y}`));
   const neighbours: Tile[] = [
     { x: caster.tile.x + 1, y: caster.tile.y },
@@ -157,7 +154,7 @@ export async function castHealingWishOnEmptyNeighbour(
     { x: caster.tile.x, y: caster.tile.y - 1 },
   ];
   const target = neighbours.find(
-    (tile) => tiles.has(`tile_${tile.x}_${tile.y}`) && !occupied.has(`${tile.x},${tile.y}`),
+    (tile) => tiles.has(`${tile.x},${tile.y}`) && !occupied.has(`${tile.x},${tile.y}`),
   );
   if (target === undefined) {
     throw new Error(
