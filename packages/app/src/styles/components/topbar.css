@@ -33,6 +33,7 @@
     opacity: 0;
     transition: opacity var(--duration-base);
     &[data-visible="true"] { opacity: 1; }
+    &[data-state="refused"] { color: var(--color-feedback-error-text); }
   }
 
   .tb-content {

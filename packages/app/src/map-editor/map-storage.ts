@@ -4,7 +4,7 @@ import {
   parseCustomMap,
   stringifyCustomMap,
 } from "@pokemon-tactic/data";
-import { readStored, writeStored } from "../app/unreadable-copies";
+import { readStored, removeStored, storedKeys, writeStored } from "../app/game-storage";
 
 /** One entry per map: a damaged map never takes the others with it. */
 const MAP_KEY_PREFIX = "pokemon-tactics:map:";
@@ -20,22 +20,10 @@ export interface SavedMap {
   readonly reading: CustomMapReading;
 }
 
-function savedMapKeys(): string[] {
-  try {
-    return Array.from(
-      { length: localStorage.length },
-      (_, index) => localStorage.key(index) ?? "",
-    ).filter((key) => key.startsWith(MAP_KEY_PREFIX));
-  } catch (error) {
-    // biome-ignore lint/suspicious/noConsole: un stockage refusé doit laisser une trace
-    console.error("storage unavailable", error);
-    return [];
-  }
-}
-
 export function listSavedMaps(): SavedMap[] {
   const nameOf = ({ id, reading }: SavedMap): string => (reading.ok ? reading.map.name : id);
-  return savedMapKeys()
+  return storedKeys()
+    .filter((key) => key.startsWith(MAP_KEY_PREFIX))
     .flatMap((key): SavedMap[] => {
       const text = readStored(key);
       return text === null
@@ -87,7 +75,7 @@ export function saveMap(map: CustomMap): boolean {
 }
 
 export function deleteSavedMap(id: string): void {
-  localStorage.removeItem(MAP_KEY_PREFIX + id);
+  removeStored(MAP_KEY_PREFIX + id);
 }
 
 /** Whether what is stored under this map's id is this very map. */
@@ -124,7 +112,7 @@ export function loadDraft(): MapDraft | null {
     return { map, knownText: knownText === "" ? null : knownText };
   }
   if (writeStored(MAP_KEY_PREFIX + newMapId(), text)) {
-    localStorage.removeItem(DRAFT_KEY);
+    removeStored(DRAFT_KEY);
   }
   return null;
 }

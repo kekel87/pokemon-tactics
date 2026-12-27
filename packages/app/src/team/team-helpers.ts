@@ -92,13 +92,14 @@ export class SaveDebouncer {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private pending: TeamSet | null = null;
   private readonly delayMs: number;
-  private readonly listeners: Set<(team: TeamSet) => void> = new Set();
+  private readonly listeners: Set<(isSaved: boolean) => void> = new Set();
 
   constructor(delayMs = 300) {
     this.delayMs = delayMs;
   }
 
-  onSaved(listener: (team: TeamSet) => void): () => void {
+  /** `isSaved` is false when the browser refused to write the team. */
+  onFlushed(listener: (isSaved: boolean) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
@@ -121,9 +122,9 @@ export class SaveDebouncer {
     }
     const team = this.pending;
     this.pending = null;
-    saveTeam(team);
+    const isSaved = saveTeam(team);
     for (const listener of this.listeners) {
-      listener(team);
+      listener(isSaved);
     }
   }
 }

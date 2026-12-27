@@ -431,6 +431,7 @@ export interface Translations {
   "replay.bar.position": string;
   "menu.resumeBattle": string;
   "menu.resumeBattle.connecting": string;
+  "menu.storageRefused": string;
   "menu.resumeBattle.lost": string;
   "menu.resumeBattle.error.addressBusy": string;
   "menu.settings": string;
@@ -1256,6 +1257,7 @@ export interface Translations {
   "teamBuilder.clearAllConfirmYes": string;
   "teamBuilder.clearAllConfirmNo": string;
   "teamBuilder.saved": string;
+  "teamBuilder.notSaved": string;
   "teamBuilder.slot": string;
   "teamBuilder.startTitle": string;
   "teamBuilder.startHint": string;

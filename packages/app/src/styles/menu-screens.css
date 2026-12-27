@@ -71,6 +71,24 @@
     text-align: center;
   }
 
+  /* Stockage refusé par le navigateur : l'avis et sa croix sur une ligne, plus large que les boutons
+     pour tenir en peu de hauteur sur un téléphone. */
+  .mn-storage-notice {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    max-inline-size: min(92vw, 42em);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--color-state-danger);
+    border-radius: var(--radius-md);
+
+    & .mn-error {
+      max-inline-size: none;
+      font-size: clamp(12px, 1.9vmin, 28px);
+      text-align: start;
+    }
+  }
+
   .mn-version {
     position: absolute;
     inset-block-end: var(--spacing-xl);
