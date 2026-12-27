@@ -291,7 +291,7 @@ const isUnderFallen = (x: number, y: number): boolean =>
   (x === 8 && y >= 10 && y <= 13) || (x === 18 && y >= 3 && y <= 6);
 
 function groundAt(x: number, y: number): string {
-  return isInWood(x, y) ? (isPond(x, y) ? "w" : isWalk(x, y) ? "p" : "g") : " ";
+  return isInWood(x, y) ? (isPond(x, y) ? "w" : isWalk(x, y) ? "P" : "g") : " ";
 }
 
 function heightAt(x: number, y: number): number {
@@ -342,7 +342,7 @@ function wood(x: number, y: number, distance: number): Ground | null {
   // The shrine and the elder keep their clearing.
   if (Math.abs(x - 13.5) < 4.2 && y < 1) {
     const isApproach = Math.abs(x - 13.5) < 1.2 && y > -4;
-    return { block: isApproach ? "path" : "grass", halves: 2 };
+    return { block: isApproach ? "packed-dirt" : "grass", halves: 2 };
   }
   if (distance >= 2 && isScattered(x, y, 2, 8)) {
     const variant = OAKS[Math.floor(grain(x, y, 2) * OAKS.length)];
