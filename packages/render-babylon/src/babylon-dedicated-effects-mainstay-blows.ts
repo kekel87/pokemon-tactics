@@ -7,6 +7,7 @@ import {
   jet,
   looped,
   picture,
+  planted,
   raised,
   splash,
   stray,
@@ -28,6 +29,7 @@ import { type Particle, particle } from "./babylon-move-effect-particle.js";
 const MIGHT_TINT = new Color4(1, 0.35, 0.25, 1);
 const HAND_TINT = new Color4(1, 0.86, 0.66, 1);
 const BRICK_TINT = new Color4(1, 0.5, 0.36, 1);
+const BARK_TINT = new Color4(0.86, 0.95, 0.6, 1);
 const RIME_TINT = new Color4(0.62, 0.9, 1, 1);
 const VOLTAGE_TINT = new Color4(1, 0.92, 0.3, 1);
 
@@ -261,6 +263,73 @@ export function icicleSpearStrike({ context, origin, strength }: DedicatedScene)
       arc: 0.25,
       variants: true,
       scale: 0.9 * strength,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Martobois: a body as hard as a trunk; the wood splinters on the target. */
+export function woodHammerStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    picture("hit-strong", point, 0, {
+      scale: 0.6 * strength,
+      lifeMs: 150,
+      tint: BARK_TINT,
+      inFront: true,
+    }),
+    picture("wood-sticks", point, 30, { scale: 0.75 * strength, frameMs: 38, inFront: true }),
+    picture("ring", context.groundAt(origin), 0, {
+      scale: 0.5 * strength,
+      laid: true,
+      tint: BARK_TINT,
+    }),
+  ];
+}
+
+/** Cryo-Pirouette: a whirl of ice spins on the spot, its skates scoring rings on the ground. */
+export function iceSpinnerStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const ground = context.groundAt(origin);
+  const spinMs = 330;
+  return [
+    ...[0, 120].map((startMs) =>
+      picture("ring", ground, startMs, {
+        scale: 0.52 * strength,
+        frameMs: 40,
+        laid: true,
+        tint: RIME_TINT,
+      }),
+    ),
+    planted("twister", ground, 0, {
+      scale: 0.52 * strength,
+      frameMs: 28,
+      loop: looped("twister"),
+      lifeMs: spinMs,
+      tint: RIME_TINT,
+      inFront: true,
+    }),
+    ...splash("snowflake", context.worldAt(origin), {
+      count: 7,
+      reach: 0.65,
+      start: 0.25,
+      lifeMs: 260,
+      startMs: spinMs - 90,
+      heldFrame: 0,
+      scale: 0.8 * strength,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Plaie-Croix: two blades close on the target like a pair of scissors, and its X flies apart. */
+export function xScissorStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const frameMs = 30;
+  return [
+    picture("x-scissor", context.worldAt(origin), 0, {
+      scale: 0.72 * strength,
+      frameMs,
+      // Up to where its halves fly off the tile.
+      lifeMs: 13 * frameMs,
       inFront: true,
     }),
   ];

@@ -3,6 +3,7 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "./babylon-constants.js";
 import {
   type DedicatedScene,
+  fall,
   farthestTile,
   gather,
   jet,
@@ -35,7 +36,11 @@ const MYSTIC_TINT = new Color4(1, 0.5, 0.95, 1);
 const VERDANT_TINT = new Color4(0.55, 1, 0.4, 1);
 const COIL_TINT = new Color4(0.86, 0.6, 1, 1);
 const REVERIE_TINT = new Color4(1, 0.82, 0.93, 1);
+const POLLEN_TINT = new Color4(1, 0.88, 0.3, 1);
+const HAZE_TINT = new Color4(1, 0.88, 0.3, 0.65);
 const CURSE_TINT = new Color4(0.78, 0.62, 1, 1);
+const SHOCK_TINT = new Color4(1, 0.95, 0.5, 1);
+
 /** How far a weaving shot strays from its line at a progress: nil where it leaves and lands. */
 function weave(progress: number, waves: number, width: number): number {
   return Math.sin(progress * Math.PI * waves) * width * Math.sin(progress * Math.PI);
@@ -602,5 +607,80 @@ export function curseCast({ context, origin }: DedicatedScene): EffectLayout {
       }),
     ],
     impactMs: 0,
+  };
+}
+
+/** Changement de Vitesse: two cogs come together behind the Pokémon, mesh, and race. */
+export function shiftGearCast({ context, origin }: DedicatedScene): EffectLayout {
+  const center = context.worldAt(origin);
+  const joinMs = 130;
+  const lifeMs = 640;
+  return {
+    particles: [
+      ...[
+        { side: -0.48, up: -0.12, scale: 0.85, mirrored: false },
+        { side: 0.48, up: 0.24, scale: 0.68, mirrored: true },
+      ].flatMap(({ side, up, scale, mirrored }) => {
+        const seat = center.add(context.screenOffset(side, up));
+        const apart = center.add(context.screenOffset(side * 1.7, up));
+        const look = { scale, mirrored, loop: looped("gear"), inFront: true };
+        return [
+          particle("gear", apart, seat, 0, joinMs, UNTINTED, { ...look, frameMs: 60 }),
+          particle("gear", seat, seat, joinMs, lifeMs - joinMs, UNTINTED, {
+            ...look,
+            frameMs: 22,
+          }),
+        ];
+      }),
+      picture("glint", center.add(context.screenOffset(0.06, 0.1)), joinMs, {
+        scale: 0.8,
+        frameMs: 45,
+        tint: SHOCK_TINT,
+        inFront: true,
+      }),
+    ],
+    impactMs: 0,
+  };
+}
+
+/** Boule Pollen: a fluffy golden ball, lobbed, that goes up in a puff of pollen on every tile. */
+export function pollenPuffCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, launch, target, tiles } = scene;
+  const distance = tileDistance(origin, target);
+  const flight = Math.max(240, flightMs(distance));
+  const landing = context.worldAt(target);
+  return {
+    particles: [
+      particle("pollen-ball", launch, landing, 0, flight, POLLEN_TINT, {
+        heldFrame: 0,
+        scale: 1.1,
+        scaleTo: 2,
+        arc: 0.4 + distance / 4,
+        inFront: true,
+      }),
+      ...tiles.flatMap((tile, index) => {
+        const foot = raised(context.groundAt(tile), 0.3);
+        const startMs = flight + tileDistance(target, tile) * 70;
+        return [
+          picture("puff", foot, startMs, { scale: 0.75, frameMs: 34, tint: HAZE_TINT }),
+          ...[0, 1].map((grain) =>
+            fall(
+              "pollen-ball",
+              foot.add(context.screenOffset(stray(index * 3 + grain) * 0.35, -0.2)),
+              {
+                landsAtMs: startMs + 380 + grain * 40,
+                fallMs: 330,
+                height: 0.6,
+                heldFrame: 2,
+                scale: 0.8,
+                tint: POLLEN_TINT,
+                inFront: true,
+              },
+            ),
+          ),
+        ];
+      }),
+    ],
+    impactMs: flight,
   };
 }
