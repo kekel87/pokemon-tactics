@@ -8,6 +8,8 @@ export const BattleScenery = {
   Route: "route",
   /** Une Arène, une Ligue : le terrain officiel d'un combat de dresseurs. */
   Gym: "gym",
+  /** L'intérieur d'un bâtiment, d'une tour, d'un repaire. */
+  Building: "building",
   Forest: "forest",
   /** Une grotte, ou un terrain rocheux à ciel ouvert. */
   Rock: "rock",
@@ -42,7 +44,8 @@ export function battleSceneryException(
   return siteScenery ?? sceneries[node.id] ?? sceneries[battleSceneryPlace(node)];
 }
 
-const { Plain, Route, Gym, Forest, Rock, Water, Desert, Snow, Volcano, Swamp } = BattleScenery;
+const { Plain, Route, Gym, Building, Forest, Rock, Water, Desert, Snow, Volcano, Swamp } =
+  BattleScenery;
 
 // Terrain de chaque lieu : pages de Bulbapedia, relevé du 2026-12-25 (plan 335).
 
@@ -53,9 +56,9 @@ export const KANTO_SCENERIES: BattleSceneries = {
   "route-12": Water,
   // La plage au sud de Parmanie.
   "route-19": Water,
-  "pokemon-mansion": Plain,
+  "pokemon-mansion": Building,
   // Le rival se bat dans le labo du Prof. Chen.
-  "pallet-town": Plain,
+  "pallet-town": Building,
 };
 
 export const JOHTO_SCENERIES: BattleSceneries = {
@@ -76,8 +79,8 @@ export const HOENN_SCENERIES: BattleSceneries = {
   "route-120": Forest,
   "route-123": Forest,
   // Une épave et un cimetière en étages : l'icône de grotte n'en fait pas des grottes.
-  "abandoned-ship": Plain,
-  "mt-pyre": Plain,
+  "abandoned-ship": Building,
+  "mt-pyre": Building,
   "mt-pyre-summit": Plain,
   // Timmy attend devant l'Arène.
   "wally-mauville": Plain,
@@ -122,10 +125,10 @@ export const UNOVA_SCENERIES: BattleSceneries = {
   "route-18": Rock,
   // Les hangars sont dehors ; la Team Plasma se cache dans un conteneur.
   "cold-storage": Plain,
-  "cold-storage-plasma": Plain,
+  "cold-storage-plasma": Building,
   "castelia-dancers": Plain,
   "nimbasa-plasma": Plain,
-  "unova-cynthia-villa": Plain,
+  "unova-cynthia-villa": Building,
 };
 
 export const KALOS_SCENERIES: BattleSceneries = {
@@ -136,7 +139,7 @@ export const KALOS_SCENERIES: BattleSceneries = {
   "route-17": Snow,
   "frost-cavern": Snow,
   "route-20": Forest,
-  "lost-hotel": Plain,
+  "lost-hotel": Building,
 };
 
 export const ALOLA_SCENERIES: BattleSceneries = {
@@ -159,9 +162,9 @@ export const ALOLA_SCENERIES: BattleSceneries = {
   "altar-of-the-sunne": Plain,
   "blush-mountain": Plain,
   "mount-hokulani": Plain,
-  "trial-sophocles": Plain,
-  "thrifty-megamart": Plain,
-  "shady-house": Plain,
+  "trial-sophocles": Building,
+  "thrifty-megamart": Building,
+  "shady-house": Building,
 };
 
 export const GALAR_SCENERIES: BattleSceneries = {
