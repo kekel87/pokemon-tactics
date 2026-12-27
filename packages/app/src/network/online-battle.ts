@@ -742,8 +742,9 @@ export function createWiring(
       attached = orchestrator;
 
       /*
-       * Réclamer les actions manquées, sur une REPRISE seulement : une partie qui démarre
-       * normalement est à l'index 0 des deux côtés, il n'y a rien à rattraper.
+       * Réclamer les actions manquées : à la reprise d'une partie, et au retour de n'importe quel
+       * pair. Une coupure sans rechargement perd aussi ce qui était en vol, et rien d'autre ne le
+       * dirait : si c'est l'action attendue, aucune suivante n'arrive pour révéler le trou.
        *
        * 🔴 **Réémissible, parce qu'un hôte revenu n'a encore AUCUN canal.**
        *
@@ -757,11 +758,7 @@ export function createWiring(
        * Déclaré ici, avant les écouteurs qui l'appellent : les closures ne s'exécutent que plus tard,
        * mais lire une `const` déclarée cent lignes plus bas est un piège gratuit.
        */
-      let resyncSettled = false;
       const requestResync = (): void => {
-        if (deps.resuming !== true || resyncSettled) {
-          return;
-        }
         room.sendResyncRequest(orchestrator.appliedActionCount);
       };
 
@@ -789,8 +786,6 @@ export function createWiring(
        * celui dont c'est le tour maintenant, et refusées quand vient le leur.
        */
       const unsubscribeResync = room.onResync((message) => {
-        // La réponse est arrivée : plus rien à réclamer, même si un pair se rebranche ensuite.
-        resyncSettled = true;
         for (const [offset, action] of message.actions.entries()) {
           const actionIndex = message.fromIndex + offset;
           if (actionIndex < orchestrator.appliedActionCount) {
@@ -1002,7 +997,9 @@ export function createWiring(
        * La demande part **après** les écouteurs, et c'est l'ordre qui compte : une action jouée par
        * le pair resté peut croiser la demande, et sans l'abonnement déjà en place elle serait perdue.
        */
-      requestResync();
+      if (deps.resuming === true) {
+        requestResync();
+      }
 
       signal.addEventListener(
         "abort",

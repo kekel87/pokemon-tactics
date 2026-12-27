@@ -479,7 +479,7 @@ export class OnlineSession {
    * 🔴 **Un chemin différent de {@link loseGuestTab}, pas son symétrique.** Qui compose est
    * asymétrique : l'invité appelle l'hôte, jamais l'inverse. Un hôte qui revient reprend bien son
    * adresse — le code EST son adresse (#904) — puis se contente d'écouter ; c'est l'invité resté qui
-   * le rappelle toutes les deux secondes (`scheduleHostRedial`, décision #957). Et son salon revenu
+   * le rappelle toutes les deux secondes (`scheduleRedial`, décision #957). Et son salon revenu
    * est NEUF, donc sans grâce en cours : sans les places attendues passées à `Room.rejoin`, il
    * referme le canal de son invité à chaque tentative (décision #960). Les deux trous n'existaient
    * QUE dans ce sens, et aucun test du retour de l'invité ne pouvait les voir.

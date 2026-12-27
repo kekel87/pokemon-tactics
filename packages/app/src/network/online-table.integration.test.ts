@@ -71,7 +71,7 @@ describe("an online battle of three camps and more", () => {
   it.each([
     [3, 3],
     [4, 2],
-    [6, 6],
+    [6, 3],
   ])("is the same on every screen (%i camps, %i players)", async (camps, humans) => {
     const table = await openTable(1, camps, humans);
     const players = [...table.players.values()];
@@ -97,5 +97,23 @@ describe("an online battle of three camps and more", () => {
     expectSameBattle(players);
     expect(players.flatMap(forfeitsSeenBy)).toEqual([]);
     expect(warnings).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [1, 2],
+    [2, 3],
+    [3, 1],
+  ])("survives a passing network cut (seed %i, seat %i)", async (seed, cutSeat) => {
+    const table = await openTable(seed, 3);
+    await vi.advanceTimersByTimeAsync(20_000);
+    table.network.isolate(table.peerIdOf(cutSeat));
+    await vi.advanceTimersByTimeAsync(9_000);
+    table.network.restore(table.peerIdOf(cutSeat));
+    const players = [...table.players.values()];
+
+    await playToTheEnd(players);
+
+    expectSameBattle(players);
+    expect(players.flatMap(forfeitsSeenBy)).toEqual([]);
   });
 });
