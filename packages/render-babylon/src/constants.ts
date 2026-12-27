@@ -101,3 +101,7 @@ export const MAP_GHOST_TINT_ALPHA = 0.3;
 /** Cell borders: without them a flat map is one plain surface. */
 export const MAP_GRID_COLOR = 0x0a0a14;
 export const MAP_GRID_ALPHA = 0.35;
+/** Starting zones and faults of the editor: a frame that shows on any ground, and a number. */
+export const MAP_MARK_RIM_COLOR = 0xffffff;
+export const MAP_MARK_LABEL_COLOR = 0xffffff;
+export const MAP_MARK_LABEL_EDGE_COLOR = 0x0a0a14;

@@ -23,6 +23,7 @@ export * from "./directional-billboard.js";
 export * from "./isometric-camera.js";
 export * from "./map-editor-stage.js";
 export * from "./map-ghost.js";
+export * from "./map-marks.js";
 export * from "./map-preview-stage.js";
 export * from "./sprite-depth-plugin.js";
 export * from "./terrain-extruder.js";
