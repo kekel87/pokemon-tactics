@@ -8,9 +8,8 @@ const SPARE_SHARES: Partial<Record<VisualTerrainGroup, readonly number[]>> = {
   herbe: [0.1, 0.08, 0.04],
   tall_grass: [0.14],
   brique: [0.16],
-  sable: [0.07, 0.07],
+  sable: [0.1],
   path: [0.03, 0.03],
-  snow: [0.03],
   ice: [0.16],
 };
 
