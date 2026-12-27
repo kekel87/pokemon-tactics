@@ -183,6 +183,54 @@ if(navigator.sendBeacon&&navigator.sendBeacon(${JSON.stringify(TELEMETRY_ENDPOIN
   };
 }
 
+/**
+ * What the reference files hold and the game never reads: Pokédex texts, long descriptions, the notes
+ * of the builds… They stay in the files, for the scripts and the tests; the players do not download
+ * them. A field the game starts to read must leave this list, or it would be missing from the build.
+ */
+const UNREAD_REFERENCE_FIELDS: Readonly<Record<string, readonly string[]>> = {
+  "packages/data/reference/pokemon.json": [
+    "pokedexEntries",
+    "genus",
+    "cry",
+    "evolutions",
+    "evYields",
+    "baseFriendship",
+    "color",
+    "shape",
+    "habitat",
+  ],
+  "packages/data/reference/moves.json": [
+    "longDescription",
+    "secondary",
+    "drain",
+    "recoil",
+    "maxPp",
+    "isSignatureOf",
+    "ignoresAbility",
+  ],
+  "packages/data/reference/items.json": ["longDescription", "price", "flingEffect", "naturalGift"],
+  "packages/data/reference/abilities.json": ["longDescription"],
+  "packages/data/op-sets/op-sets.json": ["notes", "source", "sourceUrl"],
+};
+
+function stripUnreadReferenceFieldsPlugin(): Plugin {
+  return {
+    name: "strip-unread-reference-fields",
+    // Before Vite turns the JSON into a module.
+    enforce: "pre",
+    transform(code, id) {
+      const file = Object.keys(UNREAD_REFERENCE_FIELDS).find((path) => id.endsWith(`/${path}`));
+      if (file === undefined) {
+        return null;
+      }
+      const unread = new Set(UNREAD_REFERENCE_FIELDS[file]);
+      const stripped = JSON.parse(code, (key, value) => (unread.has(key) ? undefined : value));
+      return { code: JSON.stringify(stripped), map: null };
+    },
+  };
+}
+
 export default defineConfig({
   /*
    * `/pokemon-tactics/` est le chemin des GitHub Pages, déduit de `GITHUB_ACTIONS`. Mais cette
@@ -200,7 +248,12 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
-  plugins: [visitBeaconPlugin(), stripNonShippedAssetsPlugin(), ...bundleAuditPlugins()],
+  plugins: [
+    visitBeaconPlugin(),
+    stripUnreadReferenceFieldsPlugin(),
+    stripNonShippedAssetsPlugin(),
+    ...bundleAuditPlugins(),
+  ],
   server: {
     port: resolveDevPort(),
     /*
