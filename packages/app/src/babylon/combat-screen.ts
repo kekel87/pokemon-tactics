@@ -89,6 +89,7 @@ import type { Navigate, Screen } from "../app/screen-manager.js";
 import type { CombatSetup, ScreenParamsById } from "../app/screens.js";
 import { battleAudioReady } from "../audio/audio-preload";
 import { createBattleAudio } from "../audio/battle-audio";
+import { cryId } from "../audio/cry-id";
 import {
   continueBattleMusic,
   MusicDim,
@@ -97,8 +98,7 @@ import {
   stopBattleMusic,
   stopMusic,
 } from "../audio/music-player";
-import { resolveMusicId } from "../audio/music-tracks";
-import { ADVENTURE_SOUND_IDS } from "../audio/sound-bank";
+import { ADVENTURE_SOUND_IDS, soundBundleReady } from "../audio/sound-bank";
 import { forcedBattleSeed } from "../capture-seed";
 import {
   FIELD_TERRAIN_COLOR_ELECTRIC,
@@ -137,7 +137,9 @@ import {
   getTypeIconUrl,
   getWeatherIconUrl,
 } from "../team/asset-paths.js";
+import { nextMusicId, takeMusicId } from "../team/next-draw.js";
 import { getItemIconUrl, getPortraitUrl } from "../team/team-builder-data.js";
+import { warmBattleFiles } from "../team/warm-battle-files.js";
 import { type AbandonLabels, CombatMenuVariant, createCombatMenu } from "../ui/dom/combat-menu.js";
 import { mountReplayBar, type ReplayBar } from "../ui/dom/replay-bar.js";
 import { type LoadingOverlayHandle, showLoadingOverlay } from "../ui/LoadingOverlay.js";
@@ -395,7 +397,7 @@ function setupForReplay(setup: CombatSetup): CombatSetup {
   // en ligne le tirage appartient à l'hôte, et chaque pair retirerait la sienne.
   return rest.musicChoiceId === undefined
     ? rest
-    : { ...rest, musicId: resolveMusicId(rest.musicChoiceId) };
+    : { ...rest, musicId: takeMusicId(rest.musicChoiceId) };
 }
 
 /** L'écran où l'on revient d'un combat du Stade, ou de l'essai d'une carte. */
@@ -409,6 +411,18 @@ function exitScreenOf(setup: CombatSetup | undefined): "main-menu" | "map-editor
  * dresseurs, les rencontres et les textes de toutes les régions au démarrage du jeu.
  */
 type AdventureBattleLayer = typeof import("../adventure/story/after-battle-layer.js");
+
+/**
+ * The next local game's files, once this battle has all of its own: its sounds may still be on their
+ * way when it opens (see `battleAudioReady`).
+ */
+async function warmNextGame(
+  fighters: readonly string[],
+  nextGame: NonNullable<ScreenParamsById["combat"]["nextGame"]>,
+): Promise<void> {
+  await soundBundleReady(fighters.map(cryId));
+  await warmBattleFiles(() => nextGame.teams, nextMusicId(nextGame.musicChoiceId));
+}
 
 /** Mixed into the battle seed so the medley's draws never line up with the battle's own. */
 const MEDLEY_SEED_SALT = 0x4d45444c;
@@ -2544,6 +2558,9 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
     }
     overlay.setProgress(1);
     await overlay.finish();
+    if (params.nextGame !== undefined) {
+      void warmNextGame(fighters, params.nextGame);
+    }
     // "Replay" re-runs the whole placement→battle flow with the same config — an
     // internal re-mount, NOT an FSM navigation (plan 120 victory contract).
     const replay = (): void => {

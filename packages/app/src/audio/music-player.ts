@@ -99,11 +99,49 @@ function getMixer(): MusicOutput | null {
   return mixer;
 }
 
+/** A track's file; null when it fails. */
+async function fetchTrackFile(trackId: string, init?: RequestInit): Promise<ArrayBuffer | null> {
+  try {
+    const response = await fetch(`${MUSIC_PATH}/${trackId}.mp3`, init);
+    return response.ok ? await response.arrayBuffer() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The file of the next battle's track, downloaded or on its way, not decoded. One at most. */
+let aheadFile: { trackId: string; file: Promise<ArrayBuffer | null> } | null = null;
+
+/**
+ * Download the track of a battle not launched yet, for the loading veil to find it there. Its file
+ * only: decoded, it would sit in memory next to the track playing. Behind the sprites on the line, and
+ * nothing for a music silenced nor for the medley (see `preloadMusic`).
+ */
+export function fetchMusicAhead(musicId: string): void {
+  const track = findBattleTrack(musicId);
+  if (track === undefined || aheadFile?.trackId === track.id || !isMusicWanted(MusicBus.Battle)) {
+    return;
+  }
+  const ahead = { trackId: track.id, file: fetchTrackFile(track.id, { priority: "low" }) };
+  aheadFile = ahead;
+  // A failed download is not kept: the battle asks again.
+  void ahead.file.then((file) => {
+    if (file === null && aheadFile === ahead) {
+      aheadFile = null;
+    }
+  });
+}
+
 /** Fetch and decode a track; null when it fails — a silent track, never an error. */
 async function fetchTrack(context: AudioContext, track: MusicTrack): Promise<AudioBuffer | null> {
+  const ahead = aheadFile?.trackId === track.id ? aheadFile.file : null;
+  if (ahead !== null) {
+    // Decoding empties the buffer: the file serves once.
+    aheadFile = null;
+  }
+  const file = (await ahead) ?? (await fetchTrackFile(track.id));
   try {
-    const response = await fetch(`${MUSIC_PATH}/${track.id}.mp3`);
-    return response.ok ? await context.decodeAudioData(await response.arrayBuffer()) : null;
+    return file === null ? null : await context.decodeAudioData(file);
   } catch {
     return null;
   }

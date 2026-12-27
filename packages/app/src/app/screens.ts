@@ -5,6 +5,7 @@ import type {
   AdventureReturn,
 } from "../adventure/campaign/adventure-combat";
 import type { TelemetryTeam } from "../analytics/telemetry";
+import type { KnownTeams } from "../team/warm-battle-files";
 import type { BattleResumeSave } from "./battle-persistence";
 import type { LoadFailure } from "./load-failure";
 import type { ReplayFailure, SharedReplay } from "./replay-code";
@@ -200,6 +201,11 @@ export interface ScreenParamsById {
     resume?: BattleResumeSave;
     /** Rejoue un combat terminé (plan 242) au lieu d'en jouer un. */
     replay?: SharedReplay;
+    /**
+     * La partie locale suivante, si rien ne change : ses fichiers se téléchargent pendant celle-ci.
+     * Hors du setup, que la sauvegarde et le code de replay écrivent : ce tirage reste secret.
+     */
+    nextGame?: { readonly teams: KnownTeams; readonly musicChoiceId: string };
   };
 }
 
