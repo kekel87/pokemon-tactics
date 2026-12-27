@@ -7,6 +7,8 @@ import * as contact from "./babylon-dedicated-effects-contact.js";
 import * as electric from "./babylon-dedicated-effects-electric.js";
 import * as energy from "./babylon-dedicated-effects-energy.js";
 import * as ground from "./babylon-dedicated-effects-ground.js";
+import * as blows from "./babylon-dedicated-effects-mainstay-blows.js";
+import * as mainstays from "./babylon-dedicated-effects-mainstays.js";
 import * as self from "./babylon-dedicated-effects-self.js";
 import type { DedicatedScene } from "./babylon-effect-bricks.js";
 import {
@@ -327,6 +329,24 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     type: PokemonType.Electric,
     cast: classics.thunderShockCast,
     strike: classics.thunderShockStrike,
+  },
+  // Plan 323, ninth lot: the most played left.
+  "ancient-power": {
+    type: PokemonType.Rock,
+    cast: mainstays.ancientPowerCast,
+    strike: mainstays.ancientPowerStrike,
+  },
+  "foul-play": { type: PokemonType.Dark, cast: blows.foulPlayCast, strike: blows.foulPlayStrike },
+  megahorn: { type: PokemonType.Bug, strike: blows.megahornStrike },
+  "scale-shot": {
+    type: PokemonType.Dragon,
+    cast: mainstays.scaleShotCast,
+    strike: mainstays.scaleShotStrike,
+  },
+  "mystical-fire": {
+    type: PokemonType.Fire,
+    cast: mainstays.mysticalFireCast,
+    strike: mainstays.mysticalFireStrike,
   },
 };
 
