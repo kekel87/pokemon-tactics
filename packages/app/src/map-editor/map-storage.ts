@@ -18,10 +18,22 @@ export interface SavedMap {
   readonly reading: CustomMapReading;
 }
 
+function savedMapKeys(): string[] {
+  try {
+    return Array.from(
+      { length: localStorage.length },
+      (_, index) => localStorage.key(index) ?? "",
+    ).filter((key) => key.startsWith(MAP_KEY_PREFIX));
+  } catch (error) {
+    // biome-ignore lint/suspicious/noConsole: un stockage refusé doit laisser une trace
+    console.error("storage unavailable", error);
+    return [];
+  }
+}
+
 export function listSavedMaps(): SavedMap[] {
-  const keys = Object.keys(localStorage).filter((key) => key.startsWith(MAP_KEY_PREFIX));
   const nameOf = ({ id, reading }: SavedMap): string => (reading.ok ? reading.map.name : id);
-  return keys
+  return savedMapKeys()
     .flatMap((key): SavedMap[] => {
       const text = readStored(key);
       return text === null
@@ -64,10 +76,20 @@ export function saveDraft(map: CustomMap): boolean {
   return writeStored(DRAFT_KEY, stringifyCustomMap(map));
 }
 
+/** A draft the game cannot read joins the saved maps, to be exported: the next gesture writes over it. */
 export function loadDraft(): CustomMap | null {
   const text = readStored(DRAFT_KEY);
-  const reading = text === null ? null : parseCustomMap(text);
-  return reading?.ok === true ? reading.map : null;
+  if (text === null) {
+    return null;
+  }
+  const reading = parseCustomMap(text);
+  if (reading.ok) {
+    return reading.map;
+  }
+  if (writeStored(MAP_KEY_PREFIX + newMapId(), text)) {
+    localStorage.removeItem(DRAFT_KEY);
+  }
+  return null;
 }
 
 /** An id no other map has, so that saving a copy never writes over its model. */
