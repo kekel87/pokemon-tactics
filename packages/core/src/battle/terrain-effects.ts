@@ -30,16 +30,26 @@ export function isTerrainImmune(
   return types.some((t) => immuneTypes.includes(t));
 }
 
+const immuneTerrainsByKey = new Map<string, ReadonlySet<TerrainType>>();
+
+/** Kept once worked out: a path search asks for it on every tile. */
 export function getImmuneTerrains(
   types: PokemonTypeValue[],
   isFlying = false,
 ): ReadonlySet<TerrainType> {
+  // "airborne", not "flying": that is the key of a Flying type kept on the ground.
+  const key = isFlying ? "airborne" : types.join();
+  const known = immuneTerrainsByKey.get(key);
+  if (known) {
+    return known;
+  }
   const result = new Set<TerrainType>();
   for (const terrain of Object.values(TerrainType) as TerrainType[]) {
     if (isTerrainImmune(terrain, types, isFlying)) {
       result.add(terrain);
     }
   }
+  immuneTerrainsByKey.set(key, result);
   return result;
 }
 
