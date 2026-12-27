@@ -914,6 +914,7 @@ export const MAP_NAMES: Record<string, string> = {
   route: "Route",
   gym: "Arène de champion",
   building: "Intérieur de bâtiment",
+  town: "Place de ville",
 };
 export const SCREEN_LABELS: Record<string, string> = {
   "main-menu": "Menu principal",
