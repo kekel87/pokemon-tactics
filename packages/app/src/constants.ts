@@ -1,4 +1,3 @@
-
 export const TILE_WIDTH = 32;
 export const TILE_HEIGHT = 16;
 export const TILE_ELEVATION_STEP = 16;
