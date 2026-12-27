@@ -168,7 +168,8 @@ export function createDecorations(
     previous: Map<string, Mesh>,
     next: Map<string, Mesh>,
   ): void {
-    const { kind, anchorX, anchorY, footprintWidth, footprintHeight, turns = 0 } = placement;
+    const { kind, anchorX, anchorY, footprintWidth, footprintHeight } = placement;
+    const turns = modelTurns(placement);
     const centreCol = anchorX + (footprintWidth - 1) / 2;
     const centreRow = anchorY - (footprintHeight - 1) / 2;
     const { x: worldX, z: worldZ } = gridToWorldXZ(centreCol, centreRow, mapWidth, mapHeight);
@@ -199,7 +200,8 @@ export function createDecorations(
     of: LoadedTiledMap,
     next: Map<string, Mesh>,
   ): SceneryPiece {
-    const { kind, anchorX, anchorY, footprintWidth, footprintHeight, turns = 0 } = object;
+    const { kind, anchorX, anchorY, footprintWidth, footprintHeight } = object;
+    const turns = modelTurns(object);
     const { width, height } = of.map;
     const x = anchorX + (footprintWidth - 1) / 2;
     const y = anchorY - (footprintHeight - 1) / 2;
@@ -367,6 +369,15 @@ export function createDecorations(
 function quarterOf(azimuth: number): number {
   const turned = Math.round((azimuth - BABYLON_CAMERA_AZIMUTH) / (Math.PI / 2));
   return ((turned % 4) + 4) % 4;
+}
+
+/**
+ * How a model turns to stand as the map says. The code draws a prop with its x along the columns and
+ * its front towards -y; loaded as is, its x lies along the rows. At 0 a prop faces the bottom of the
+ * map, then the right, the top and the left. The models of the game keep the way they always had.
+ */
+function modelTurns({ kind, turns = 0 }: Pick<DecorationPlacement, "kind" | "turns">): number {
+  return isPropKind(kind) ? (5 - turns) % 4 : turns;
 }
 
 /** A loaded model carries a quaternion, which wins over plain angles. */

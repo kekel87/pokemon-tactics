@@ -94,12 +94,23 @@ export function decorationSheet(
   return prop;
 }
 
+/** What a decoration covers once turned: a quarter turn swaps the sides of a rectangle. */
+function footprintOf(
+  map: Pick<CustomMap, "props">,
+  { kind, turns = 0 }: MapDecoration,
+): Pick<DecorationObject, "footprintWidth" | "footprintHeight"> {
+  const { footprintWidth, footprintHeight } = decorationSheet(map, kind);
+  return turns % 2 === 0
+    ? { footprintWidth, footprintHeight }
+    : { footprintWidth: footprintHeight, footprintHeight: footprintWidth };
+}
+
 /** Cells under a decoration: from its anchor toward +x and −y, like the Tiled maps. */
 export function decorationCells(
   map: Pick<CustomMap, "props">,
   decoration: MapDecoration,
 ): { x: number; y: number }[] {
-  const { footprintWidth, footprintHeight } = decorationSheet(map, decoration.kind);
+  const { footprintWidth, footprintHeight } = footprintOf(map, decoration);
   const cells: { x: number; y: number }[] = [];
   for (let dy = 0; dy < footprintHeight; dy++) {
     for (let dx = 0; dx < footprintWidth; dx++) {
@@ -115,14 +126,13 @@ export function decorationObjectOf(
   decoration: MapDecoration,
 ): DecorationObject {
   const sheet = decorationSheet(map, decoration.kind);
-  const { footprintWidth, footprintHeight, heightUnits, wind, isTallGrass } = sheet;
+  const { heightUnits, wind, isTallGrass } = sheet;
   return {
     gid: 0,
     kind: decoration.kind,
     anchorX: decoration.x,
     anchorY: decoration.y,
-    footprintWidth,
-    footprintHeight,
+    ...footprintOf(map, decoration),
     heightUnits,
     ...(decoration.turns === undefined ? {} : { turns: decoration.turns }),
     ...(wind === undefined ? {} : { wind }),

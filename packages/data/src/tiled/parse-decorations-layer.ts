@@ -32,7 +32,7 @@ export interface DecorationObject {
   readonly footprintWidth: number;
   readonly footprintHeight: number;
   readonly heightUnits: number;
-  /** Quarter turns, for the look only. */
+  /** Quarter turns, already counted in the footprint. */
   readonly turns?: number;
   /** Only for the objects a map brings, see `MapProp`. */
   readonly wind?: number;
