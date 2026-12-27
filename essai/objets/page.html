@@ -33,7 +33,7 @@ const scene = await createPropStage($("vue"), "pikachu", "trainer-red");
 const REFAITS = "Refaits après tes remarques"; const NOUVEAUX = "Nouveaux, par lieu";
 // Un objet refait se juge à neuf ; l'ancien avis reste affiché à côté.
 for (const x of liste) { x.cle = x.redone ? `${x.id}-2` : x.id; x.groupe = x.place ? NOUVEAUX : x.redone ? REFAITS : x.family; }
-const rangDe = (x) => (x.place ? 0 : x.redone ? 1 : 2);
+const rangDe = (x) => (x.place ? 1 : x.redone ? 0 : 2);
 liste.sort((a, b) => rangDe(a) - rangDe(b));
 let solImpose = false; let rang = 0; let minuteur = 0;
 const marque = (r) => (r?.avis === "ok" ? "✓" : r?.avis === "non" ? "✗" : "") + (r?.texte ? " ✎" : "");
