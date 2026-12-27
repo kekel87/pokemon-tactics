@@ -1328,13 +1328,16 @@ export class BattleEngine {
     }
     const copies = targets.flatMap(({ id }) => board.pokemon.get(id) ?? []);
     const effectEvents = this.dryRun(attacker, copies, move, board, () => 0.5, impact);
-    const struck = targets.filter((target) => {
-      const copy = board.pokemon.get(target.id);
-      return (
-        copy !== undefined &&
-        (copy.currentHp < target.currentHp || (copy.substituteHp ?? 0) < (target.substituteHp ?? 0))
-      );
-    });
+    // Not read from the HP left: a berry may have given back more than the hit took.
+    const struck = targets.filter(({ id }) =>
+      effectEvents.some(
+        (event) =>
+          event.type === BattleEventType.DamageDealt &&
+          event.targetId === id &&
+          event.recoil !== true &&
+          event.amount > 0,
+      ),
+    );
     return { effectEvents, struck, isStifled };
   }
 
