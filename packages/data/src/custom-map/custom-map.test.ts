@@ -65,6 +65,25 @@ describe("custom map file", () => {
     ).toMatchObject({ error: MapFileError.UnknownDecoration, detail: "lamp" });
   });
 
+  it("refuses, without failing, objects where names are expected", () => {
+    const trap = { toString: 1, valueOf: 1 };
+    expect(
+      refusal((file) => {
+        file.palette = [trap];
+      }),
+    ).toMatchObject({ error: MapFileError.UnknownBlock });
+    expect(
+      refusal((file) => {
+        file.decorations = [{ kind: trap, x: 0, y: 0 }];
+      }),
+    ).toMatchObject({ error: MapFileError.UnknownDecoration });
+    expect(
+      refusal((file) => {
+        file.schemaVersion = trap;
+      }),
+    ).toMatchObject({ error: MapFileError.UnsupportedVersion });
+  });
+
   it("refuses missing cells and cells outside the map", () => {
     expect(
       refusal((file) => {
