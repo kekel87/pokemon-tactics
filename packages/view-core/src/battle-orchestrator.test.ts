@@ -2664,6 +2664,20 @@ describe("BattleOrchestrator — les repères du son (plan 238)", () => {
     expect(setKnockedOut).toHaveBeenCalledWith(TARGET_ID, true);
   });
 
+  it("takes the Clone doll off a Pokémon that faints behind it", async () => {
+    const setSubstitute = vi.fn();
+    const staging = stageEvents([KO], { board: { setSubstitute } });
+    staging.harness.state.pokemon.set(TARGET_ID, {
+      ...activePokemon(),
+      id: TARGET_ID,
+      playerId: "player-2",
+      currentHp: 0,
+    });
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(setSubstitute).toHaveBeenCalledWith(TARGET_ID, false);
+  });
+
   it("ranks the blows of an area attack landing on the same beat", async () => {
     const staging = await playWholeAttack([
       moveStarted(),
@@ -2752,7 +2766,11 @@ describe("BattleOrchestrator — pose au sol sous Zone Magique (plan 249)", () =
     durationTurns: 5,
   };
 
-  async function playGrounding(overrides: { floats: boolean; airborneAfterPost: boolean }) {
+  async function playGrounding(overrides: {
+    floats: boolean;
+    airborneAfterPost: boolean;
+    fainted?: boolean;
+  }) {
     let zonePosted = false;
     const grounded: [string, boolean][] = [];
     const staging = stageEvents([magicRoomPosted], {
@@ -2766,6 +2784,14 @@ describe("BattleOrchestrator — pose au sol sous Zone Magique (plan 249)", () =
         },
       },
     });
+    if (overrides.fainted === true) {
+      staging.harness.state.pokemon.set(TARGET_ID, {
+        ...activePokemon(),
+        id: TARGET_ID,
+        currentHp: 0,
+      });
+      grounded.length = 0;
+    }
     staging.impact.resolve();
     staging.done.resolve();
     await vi.advanceTimersByTimeAsync(5000);
@@ -2785,6 +2811,12 @@ describe("BattleOrchestrator — pose au sol sous Zone Magique (plan 249)", () =
 
     expect(grounded.length).toBeGreaterThan(0);
     expect(grounded.every(([, value]) => value === false)).toBe(true);
+  });
+
+  it("leaves a fainted flyer lying on the ground", async () => {
+    const grounded = await playGrounding({ floats: true, airborneAfterPost: true, fainted: true });
+
+    expect(grounded.map(([id]) => id)).not.toContain(TARGET_ID);
   });
 
   it("leaves the pose alone for a mon that never floats", async () => {
