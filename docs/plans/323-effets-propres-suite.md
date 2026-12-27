@@ -326,8 +326,8 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
    Boule Pollen, Pouvoir Antique et Dynamo-Poing.
    Lot 10 : quatre directions pour onze attaques orientées (cônes, lignes, charges, Exécu-Son, Balayage, Encornebois,
    Cru-Ailes) ; vitesse Normale seulement ; pas de vue de téléphone ni de relief.
-   Lot 11 : quatre directions pour douze attaques orientées ; Steelix pour lanceur des 24, Pichu pour huit ; les quatre
-   masques de Massue Liane, trois types de Danse Éveil ; vitesse Normale seulement ; pas de vue de téléphone ni de relief.
+   Lot 11 : quatre directions pour douze attaques orientées ; Steelix pour lanceur des 24, Pichu pour huit ; les
+   quatre types de Massue Liane (trois forcés, l'atelier n'a pas les autres masques), quatre de Danse Éveil ; vitesse Normale seulement ; pas de vue de téléphone ni de relief.
 3. Reste à faire par l'humain : les regarder avec le son.
 
 ## Couverture
