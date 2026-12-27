@@ -7653,7 +7653,16 @@ export class BattleEngine {
     // Simulée sur une copie du planificateur : la frise suit exactement ses règles, cadence des
     // dresseurs comprise (plan 255).
     const simulation = this.chargeTimeTurnSystem.clone();
-    simulation.onActionComplete(activePokemonId, actionCost);
+    // Dépit: a one-time tax on the next turn each of its victims ends.
+    const taxes = new Map(
+      [...this.state.pokemon.values()].map((mon) => [mon.id, mon.pendingCtPenalty ?? 0]),
+    );
+    const endTurnOf = (pokemonId: string, cost: number): void => {
+      simulation.onActionComplete(pokemonId, cost + (taxes.get(pokemonId) ?? 0));
+      taxes.delete(pokemonId);
+    };
+    endTurnOf(activePokemonId, actionCost);
+    this.applyPendingOrder(simulation);
     for (const pokemon of this.state.pokemon.values()) {
       if (pokemon.currentHp <= 0) {
         simulation.onPokemonKO(pokemon.id);
@@ -7664,10 +7673,32 @@ export class BattleEngine {
     while (result.length < count && simulation.hasActors()) {
       const nextId = simulation.getNextActorId();
       result.push({ pokemonId: nextId, ct: simulation.ctOf(nextId) });
-      simulation.onActionComplete(nextId, CT_WAIT);
+      endTurnOf(nextId, CT_WAIT);
     }
 
     return result;
+  }
+
+  /**
+   * Après Vous (after-you, plan 155) and À la Queue (quash) act before the next actor is picked. The
+   * cost of the turn that just ended is already paid, so promoting the ally to max+1 makes it strictly
+   * the next actor without disturbing anyone else's gauge.
+   */
+  private applyPendingOrder(ctSystem: ChargeTimeTurnSystem): void {
+    const mons = [...this.state.pokemon.values()];
+    for (const mon of mons) {
+      if (mon.pendingCtPromotion === true) {
+        ctSystem.promoteToImmediateNext(mon.id);
+      }
+    }
+    for (const mon of mons) {
+      if (mon.pendingCtDemotion === true) {
+        ctSystem.demoteBehind(
+          mon.id,
+          mons.filter((other) => other.id !== mon.id && other.currentHp > 0).map(({ id }) => id),
+        );
+      }
+    }
   }
 
   private advanceTurn(events: BattleEvent[]): void {
@@ -7676,27 +7707,10 @@ export class BattleEngine {
     // Gaz Inhibiteur (plan 163): refresh the r2 suppression each turn so it tracks movement and KOs.
     this.report(this.recomputeGasSuppression(), events);
 
-    // Après Vous (after-you, plan 155): consume any pending CT promotion before picking the next
-    // actor. The just-acted caster's cost is already applied (onActionComplete ran before this), so
-    // promoting the flagged ally to max+1 makes it strictly the next actor without disturbing anyone
-    // else's gauge.
+    this.applyPendingOrder(ctSystem);
     for (const mon of this.state.pokemon.values()) {
-      if (mon.pendingCtPromotion === true) {
-        ctSystem.promoteToImmediateNext(mon.id);
-        mon.pendingCtPromotion = undefined;
-      }
-    }
-    for (const mon of this.state.pokemon.values()) {
-      if (mon.pendingCtDemotion === true) {
-        const others = [...this.state.pokemon.values()].filter(
-          (other) => other.id !== mon.id && other.currentHp > 0,
-        );
-        ctSystem.demoteBehind(
-          mon.id,
-          others.map((other) => other.id),
-        );
-        mon.pendingCtDemotion = undefined;
-      }
+      mon.pendingCtPromotion = undefined;
+      mon.pendingCtDemotion = undefined;
     }
 
     const MAX_SKIP_ITERATIONS = 50;
