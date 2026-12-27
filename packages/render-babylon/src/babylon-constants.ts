@@ -112,7 +112,7 @@ export const BABYLON_TILE_PREVIEW_ALPHA_INDEX = 3;
 /**
  * Opacity of each translucent liquid surface (plan 166) — lower = more see-through.
  * Tunable per liquid: swamp stays murky (barely translucent), deep water is the clearest,
- * shallow water sits in between. Groups absent here render opaque (lava).
+ * shallow water sits in between. Groups absent here take `BABYLON_LIQUID_WATER_ALPHA`.
  */
 export const BABYLON_LIQUID_ALPHA_BY_GROUP: Readonly<Record<string, number>> = {
   water: 0.84,
