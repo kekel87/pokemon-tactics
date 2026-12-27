@@ -1,0 +1,35 @@
+#!/usr/bin/env tsx
+/**
+ * build-voxel-lot : dessine les objets à juger, dans `essai/objets/modeles/`, avec leur fiche.
+ *
+ *   ./node_modules/.bin/tsx scripts/build-voxel-lot.ts [nom…]
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { BUILDINGS } from "./voxel-props/buildings.js";
+import { ROCKS } from "./voxel-props/rocks.js";
+import { TREES } from "./voxel-props/trees.js";
+
+const OUTPUT = resolve(import.meta.dirname, "../essai/objets/modeles");
+const PROPS = [...TREES, ...ROCKS, ...BUILDINGS];
+
+mkdirSync(OUTPUT, { recursive: true });
+const wanted = process.argv.slice(2);
+for (const { id, wind, build } of PROPS) {
+  if (wanted.length > 0 && !wanted.includes(id)) {
+    continue;
+  }
+  const model = build();
+  const glb = model.toGlb({ isSwaying: wind !== undefined });
+  writeFileSync(resolve(OUTPUT, `${id}.glb`), glb);
+  writeFileSync(resolve(OUTPUT, `${id}.gox`), await model.toGox(id));
+  console.log(id, `${Math.round(glb.length / 1024)} Ko`);
+}
+writeFileSync(
+  resolve(OUTPUT, "liste.json"),
+  `${JSON.stringify(
+    PROPS.map(({ build: _, ...sheet }) => sheet),
+    null,
+    1,
+  )}\n`,
+);
