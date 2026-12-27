@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStorageStub } from "../testing/local-storage-stub";
+// Loaded once outside the clock of the tests: the first reading takes seconds on a busy machine.
+import "../i18n";
+import "../settings";
+import "../input/bindings-store";
+import "../team/team-storage";
+import "../team/last-selection";
+import "./screen-persistence";
 
 const refuse = () => {
   throw new DOMException("denied", "SecurityError");
