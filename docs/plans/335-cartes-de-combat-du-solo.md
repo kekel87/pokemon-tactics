@@ -16,7 +16,7 @@ La question TACHE-5 (quelles cartes de combat pour le solo) reste ouverte.
 
 | Décor | Carte | Par défaut | Exceptions écrites |
 |---|---|---|---|
-| Plaine | Arène Simple | villes, tours, centrales, ruines, routes à pied | Hoenn : Épave, Mont Mémoria · Alola : jardins, prairie et plaine, Ranch Ohana, Côte Reculée d'Akala · Galar : prairies des Terres Sauvages, fin de la Route 10 |
+| Plaine | Arène Simple | ruines (avant : villes, tours, centrales et routes ; voir « Carte de route » et « Trois lieux de plus ») | Hoenn : sommet du Mont Mémoria · Alola : jardins, prairie et plaine, Ranch Ohana, Côte Reculée d'Akala · Galar : prairies des Terres Sauvages, fin de la Route 10 |
 | Forêt | Forêt Dense | forêts, parcs | Kanto : Route 2 · Hoenn : Routes 119, 120, 123 · Sinnoh : fin de la Route 212 · Unys : Routes 2, 5, 8, 9 · Kalos : Routes 14, 20 · Galar : Route 7 · Paldea : Forêt Toastée, Zone Nord n° 2 |
 | Roche | Grotte Exiguë | grottes | Kanto : Route 9 · Johto : Route 45 · Hoenn : Route 112 · Sinnoh : Routes 207, 211, 227 · Unys : Route 18 · Kalos : Route 9 · Alola : Routes 7, 12 · Paldea : Zones Sud n° 3, Est n° 3, Nord n° 1 |
 | Eau | Archipel des Pontons | étapes en mer, lacs, baies, plages nommées | Kanto : Routes 12, 19 · Johto : Route 40 · Sinnoh : Routes 213, 219 · Unys : Route 13 · Alola : Route 14 |
@@ -123,9 +123,66 @@ autres starters baissent (Poussacha perd aussi plus de combats sauvages, à surv
 
 Pour la retirer : annuler le commit du branchement, puis celui de la carte.
 
+## Trois lieux de plus : Arène, bâtiment, place de ville
+
+**Proposition, à regarder.** Trois cartes d'exemple pour juger le style. Des 952 dresseurs qui restaient sur l'Arène
+Simple, 853 la quittent ; il en reste 99, dans les prairies, les ruines et les lieux à découvert.
+
+| Carte | Dresseurs | Où |
+|---|---|---|
+| Arène de champion (`gym`, 13×15) | 386 | élèves et champions d'Arène, Conseil 4, Maîtres, stade de Winscor |
+| Intérieur de bâtiment (`building`, 14×14) | 339 | tours, repaires, centrales, navires, manoirs, labo du Prof. Chen |
+| Place de ville (`town`, 14×14) | 128 | rivaux et sbires affrontés dans la rue |
+
+- **Arène** : un terrain tracé au sol avec une Poké Ball au centre, deux rangées de gradins où l'on peut monter, une
+  estrade à chaque bout pour les dresseurs, une statue de pierre à chaque coin.
+- **Bâtiment** : un long tapis, une mezzanine avec un escalier et une marche à chaque bout, des caisses, quatre piliers,
+  des murs bas.
+- **Place** : une fontaine peu profonde, quatre parterres derrière un muret de brique, une terrasse de brique avec un
+  escalier, une estrade de bois.
+- La moitié sud est le miroir de la moitié nord. Rien ne dépasse d'un niveau le sol : aucune des quatre vues n'a de mur
+  haut devant. Toute case se rejoint à pied, aller et retour.
+- Comme `route` : hors du choix de terrain et du tirage du mode Combat, proposées par le bac à sable.
+
+**Comment le jeu distingue les trois dans une même ville.** Sans donnée nouvelle, avec le premier dresseur adverse : le
+Conseil 4 et le Maître sont en Arène ; un dresseur qui porte un `site` est dans un bâtiment ; sans `site`, un champion ou
+un élève est en Arène, un rival est dans la rue. Les exceptions de `battle-scenery.ts` acceptent maintenant un `site`.
+
+Les mêmes 116 combats de dresseurs, avec deux graines (232 par carte), aucun bloqué :
+
+| Carte | Gagnés sur 232 | Par graine | Tours en moyenne | Combat le plus long | PV restants de l'équipe |
+|---|---|---|---|---|---|
+| Arène Simple | 180 | 90 et 90 | 29 | 96 | 45 % |
+| Arène de champion | 179 | 92 et 87 | 29 | 130 | 44 % |
+| Intérieur de bâtiment | 177 | 89 et 88 | 30 | 100 | 44 % |
+| Place de ville | 176 | 90 et 86 | 32 | 160 | 44 % |
+
+L'Arène Simple a été rejouée le même jour : ses 170 du tableau précédent datent d'avant les derniers réglages du jeu.
+Un premier bâtiment, aux zones de départ plus étroites, rendait les combats plus durs (165 gagnés) : elles ont été élargies.
+Le robot des neuf régions n'a pas été relancé.
+
+Pour les voir (`?aventure=1&sauvegarde=…`, puis « Aventure ») :
+
+- Arène : `argenta`, menu du lieu, « Arène ». Avec trois dresseurs à la fois : `parmanie`, « Arène ».
+- Bâtiment : `manoir`, « Explorer le Manoir ».
+- Place : `alola-maitre`, cliquer l'étape à droite d'Ekaeka : Guzma arrête le joueur.
+
+Choix par défaut, à reprendre :
+
+1. Pas d'arbre sur la place : le modèle fait trois niveaux et cacherait des Pokémon dans une des vues.
+2. Une seule carte d'Arène pour tous les types, et un seul intérieur pour une tour comme pour un repaire.
+3. Tuiles les plus proches, faute de mieux : gradins en pavé, statues en rochers, caisses et mezzanine du même bois.
+4. Parc Éolien et Forge Fuego gardent l'Arène Simple : leurs hautes herbes sont dehors et le jeu ne sépare pas
+   l'extérieur de l'intérieur.
+5. Intérieur ou extérieur vient des textes de l'histoire déjà dans le jeu quand ils le disent, sinon de mémoire :
+   Bulbapedia refuse la lecture automatique. À relire en premier : danseurs de Volucité, Hangar Frigorifique, Smashings.
+
+Pour en retirer une : annuler les deux derniers commits (place), puis les deux d'avant (bâtiment), puis ceux de l'Arène.
+
 ## Tests
 
 - `battle-scenery.test.ts` : chaque lieu cité existe sur la carte de sa région ; aucune étape en mer ne quitte l'eau.
-- `battle-map.test.ts` : la règle de choix ; une carte par décor, et son fichier existe.
+- `load-tiled-map.test.ts` : chaque carte de l'Aventure passe la validation, et ses deux moitiés sont en miroir.
+- `battle-map.test.ts` : la règle de choix, Arène, bâtiment ou rue d'une même ville ; une carte par décor, et son fichier existe.
 - `adventure-format.test.ts` : tous les combats de dresseurs des neuf régions, dresseurs compris, trouvent chacun leur
   case, sans feu, poison ni eau profonde dessous.
