@@ -152,6 +152,8 @@ export interface NavigationCandidate {
   readonly box: NavigationBox;
   /** Posé dans la même grille `data-nav-grid` que le contrôle de départ. */
   readonly sharesGrid: boolean;
+  /** Marqué `data-nav-last` : collé au bas d'une liste qui défile, dont il couvre la suite. */
+  readonly comesLast: boolean;
 }
 
 /**
@@ -160,6 +162,9 @@ export interface NavigationCandidate {
  * Dans une grille `data-nav-grid`, ← → épuisent d'abord la rangée : une case grisée n'est pas
  * candidate, et le trou qu'elle laisse rendait un contrôle posé au-dessus de la grille plus proche que
  * la case libre suivante.
+ *
+ * ↓ épuise de même la liste avant un contrôle `data-nav-last` : posé par-dessus elle, il est toujours
+ * plus proche que les lignes qu'il cache.
  */
 export function nearestInDirection<Candidate extends NavigationCandidate>(
   from: NavigationBox,
@@ -169,17 +174,19 @@ export function nearestInDirection<Candidate extends NavigationCandidate>(
   const horizontal = direction === "left" || direction === "right";
   let best: Candidate | null = null;
   let bestScore = Number.POSITIVE_INFINITY;
-  let bestInRow = false;
+  let bestComesFirst = false;
   for (const candidate of candidates) {
     const score = directionalScore(from, candidate.box, direction);
     if (score === null) {
       continue;
     }
-    const inRow = horizontal && candidate.sharesGrid && sharesRow(from, candidate.box);
-    if (inRow === bestInRow ? score < bestScore : inRow) {
+    const comesFirst = horizontal
+      ? candidate.sharesGrid && sharesRow(from, candidate.box)
+      : direction === "down" && !candidate.comesLast;
+    if (comesFirst === bestComesFirst ? score < bestScore : comesFirst) {
       best = candidate;
       bestScore = score;
-      bestInRow = inRow;
+      bestComesFirst = comesFirst;
     }
   }
   return best;
@@ -218,6 +225,7 @@ export function focusInDirection(direction: ScreenDirection, host?: ParentNode):
         control,
         box: control.getBoundingClientRect(),
         sharesGrid: grid?.contains(control) ?? false,
+        comesLast: control.dataset.navLast !== undefined,
       })),
     direction,
   );

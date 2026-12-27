@@ -115,6 +115,27 @@ test("§6.2 Aventure Céladopole : le Manoir Céladon donne Évoli puis dispara�
 test.describe("§6.2 Aventure sur un petit téléphone", () => {
   test.use({ viewport: { width: 568, height: 320 }, hasTouch: true });
 
+  test("la Boutique se descend aux flèches sans qu'un achat passe sous « Fermer »", async ({
+    adventureMap,
+  }) => {
+    await adventureMap.openSave("celadopole");
+    await adventureMap.openPlaceMenu();
+    await adventureMap.placeEntry("Boutique").click();
+
+    const purchases = await adventureMap.purchases.count();
+    expect(purchases).toBeGreaterThan(5);
+    for (let step = 1; step < purchases; step++) {
+      await adventureMap.pressDown();
+      const [focused, close] = [
+        await adventureMap.focusedPurchase.boundingBox(),
+        await adventureMap.closePanel.boundingBox(),
+      ];
+      expect((focused?.y ?? Number.NaN) + (focused?.height ?? 0)).toBeLessThanOrEqual(
+        close?.y ?? 0,
+      );
+    }
+  });
+
   test("les quatre fossiles de Galar tiennent dans l'écran, sans couvrir la question", async ({
     adventureMap,
   }) => {
