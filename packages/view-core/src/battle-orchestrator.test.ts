@@ -870,7 +870,12 @@ describe("BattleOrchestrator", () => {
     const damage = { min: 0, max: 0, likely: 0, effectiveness: 0 };
     const harness = setup([useMoveAction("volt-switch", target)], voltSwitch, {
       engineOverrides: {
-        previewMove: () => ({ damage, isStoppedByAbility: false, survivalGuard: null }),
+        previewMove: () => ({
+          damage,
+          isStoppedByAbility: false,
+          isStoppedByDefense: false,
+          survivalGuard: null,
+        }),
         isStatusMoveIdleOn: () => false,
       },
     });

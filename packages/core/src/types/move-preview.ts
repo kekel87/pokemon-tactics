@@ -21,6 +21,8 @@ export interface MovePreview {
    * whether the player is allowed to KNOW about it.
    */
   readonly isStoppedByAbility: boolean;
+  /** Abri, Garde Large, Vigilance and the like stop the move: told to everybody as they go up. */
+  readonly isStoppedByDefense: boolean;
   /** Tout ou Rien would knock the target out. Its damage is never told, `damage` stays at zero. */
   readonly isFatalGambit: boolean;
   /** Effective hit chance in percent; `null` means the move cannot miss. */
