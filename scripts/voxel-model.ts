@@ -70,26 +70,39 @@ const FACES: readonly { normal: Vector; corners: readonly Vector[] }[] = [
   },
 ];
 
-type Vector = readonly [number, number, number];
+export type Vector = readonly [number, number, number];
 
 function channels(color: VoxelColor): [number, number, number, number] {
   const value = Number.parseInt(color.slice(1), 16);
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255, 255];
 }
 
+/** One number per place, for coordinates within 512 of the origin. */
+function keyOf(x: number, y: number, z: number): number {
+  return ((x + 512) * 1024 + y + 512) * 1024 + z + 512;
+}
+
 export class VoxelModel {
-  private readonly voxels = new Map<string, { position: Vector; color: VoxelColor }>();
+  private readonly voxels = new Map<number, { position: Vector; color: VoxelColor }>();
 
   set(x: number, y: number, z: number, color: VoxelColor): void {
-    this.voxels.set(`${x},${y},${z}`, { position: [x, y, z], color });
+    this.voxels.set(keyOf(x, y, z), { position: [x, y, z], color });
   }
 
   has(x: number, y: number, z: number): boolean {
-    return this.voxels.has(`${x},${y},${z}`);
+    return this.voxels.has(keyOf(x, y, z));
+  }
+
+  colorAt(x: number, y: number, z: number): VoxelColor | undefined {
+    return this.voxels.get(keyOf(x, y, z))?.color;
   }
 
   remove(x: number, y: number, z: number): void {
-    this.voxels.delete(`${x},${y},${z}`);
+    this.voxels.delete(keyOf(x, y, z));
+  }
+
+  positions(): Vector[] {
+    return [...this.voxels.values()].map(({ position }) => position);
   }
 
   /** Fills a box, both corners included. */
@@ -113,20 +126,64 @@ export class VoxelModel {
     }
   }
 
-  toGlb(): Buffer {
+  /**
+   * `isSwaying`: keeps one face per voxel, since the wind bends the model at its corners. Otherwise
+   * faces of one colour side by side become one.
+   */
+  toGlb({ isSwaying = false } = {}): Buffer {
     const positions: number[] = [];
     const normals: number[] = [];
     const colors: number[] = [];
     const indices: number[] = [];
-    for (const { position, color } of this.voxels.values()) {
-      const [x, y, z] = position;
-      for (const { normal, corners } of FACES) {
-        if (this.has(x + normal[0], y + normal[1], z + normal[2])) {
+    for (const { normal, corners } of FACES) {
+      const axis = normal.findIndex((value) => value !== 0);
+      const [across, along] = [0, 1, 2].filter((other) => other !== axis) as [number, number];
+      const exposed = new Map<number, { position: Vector; color: VoxelColor }>();
+      for (const voxel of this.voxels.values()) {
+        const [x, y, z] = voxel.position;
+        if (!this.has(x + normal[0], y + normal[1], z + normal[2])) {
+          exposed.set(keyOf(x, y, z), voxel);
+        }
+      }
+      const ordered = [...exposed.values()].sort(
+        (a, b) =>
+          a.position[axis as 0] - b.position[axis as 0] ||
+          a.position[along as 0] - b.position[along as 0] ||
+          a.position[across as 0] - b.position[across as 0],
+      );
+      for (const { position, color } of ordered) {
+        if (!exposed.has(keyOf(...position))) {
           continue;
+        }
+        const at = (u: number, v: number): Vector => {
+          const cell: [number, number, number] = [...position];
+          cell[across as 0] += u;
+          cell[along as 0] += v;
+          return cell;
+        };
+        const isSame = (u: number, v: number): boolean =>
+          exposed.get(keyOf(...at(u, v)))?.color === color;
+        let width = 1;
+        let depth = 1;
+        if (!isSwaying) {
+          while (isSame(width, 0)) {
+            width++;
+          }
+          while (Array.from({ length: width }, (_, u) => u).every((u) => isSame(u, depth))) {
+            depth++;
+          }
+        }
+        for (let u = 0; u < width; u++) {
+          for (let v = 0; v < depth; v++) {
+            exposed.delete(keyOf(...at(u, v)));
+          }
         }
         const first = positions.length / 3;
         for (const corner of corners) {
-          positions.push(x + corner[0], y + corner[1], z + corner[2]);
+          const size: [number, number, number] = [1, 1, 1];
+          size[across as 0] = width;
+          size[along as 0] = depth;
+          positions.push(...position.map((value, i) => value + (corner[i] ?? 0) * (size[i] ?? 1)));
           normals.push(...normal);
           colors.push(...channels(color));
         }
