@@ -164,6 +164,69 @@ describe("PmdAnimationController fallbacks", () => {
   });
 });
 
+// A resumed battle poses its Pokémon before their images have loaded.
+describe("PmdAnimationController posed before its atlas", () => {
+  function controllerWithoutAtlas(): PmdAnimationController {
+    return new PmdAnimationController(CONFIG, {
+      animation: "Idle",
+      worldFacing: 0,
+      pixelsPerWorldUnit: 24,
+    });
+  }
+
+  function atlasWith(...animations: string[]): AtlasIndex {
+    const atlas = makeAtlas();
+    for (const [index, animation] of animations.entries()) {
+      atlas.framesByKey.set(`${animation}-South`, [frame(100 + index)]);
+    }
+    return atlas;
+  }
+
+  it("stands still a landed flyer instead of walking on the spot", () => {
+    const controller = controllerWithoutAtlas();
+    const resting = controller.playFirstAvailable(["Idle", "Walk"], "Walk");
+    controller.setRestingAnimation(resting);
+    controller.setAnimation(resting);
+
+    controller.bindAtlas(atlasWith("Walk"));
+
+    expect(controller.currentAnimation).toBe("Idle");
+    expect(controller.currentRestingAnimation).toBe("Idle");
+  });
+
+  it("keeps a flyer gliding over water", () => {
+    const controller = controllerWithoutAtlas();
+    controller.setRestingAnimation(controller.playFirstAvailable(["FlyingIdle", "Hover"], "Idle"));
+
+    controller.bindAtlas(atlasWith("FlyingIdle"));
+
+    expect(controller.currentAnimation).toBe("FlyingIdle");
+    expect(controller.currentRestingAnimation).toBe("FlyingIdle");
+  });
+
+  it("lays a fainted Pokémon down, its fall already over", () => {
+    const controller = controllerWithoutAtlas();
+    controller.setKnockedOut(true);
+
+    controller.bindAtlas(makeAtlas());
+
+    expect(controller.currentAnimation).toBe("Faint");
+    expect(controller.currentFrame()?.frame.x).toBe(21);
+    controller.tick(1000, 0);
+    expect(controller.currentFrame()?.frame.x).toBe(21);
+  });
+
+  it("leaves a pose asked for since alone", () => {
+    const controller = controllerWithoutAtlas();
+    controller.playFirstAvailable(["FlyingIdle"], "Walk");
+    controller.setAnimation("Idle");
+
+    controller.bindAtlas(atlasWith("FlyingIdle", "Walk"));
+
+    expect(controller.currentAnimation).toBe("Idle");
+  });
+});
+
 describe("PmdAnimationController metrics", () => {
   it("derives frame world size from pixels-per-unit and frame size", () => {
     const controller = makeController("Idle");

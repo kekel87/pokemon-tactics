@@ -189,6 +189,8 @@ export class PmdAnimationController {
   private currentFrameIndex = 0;
   private animation: string;
   private restingAnimation: string;
+  /** The pose picked blind, before the atlas said which animations it carries: picked again then. */
+  private blindPick: { candidates: readonly string[]; fallback: string } | null = null;
   private currentLoops: boolean;
   private oneShotComplete = false;
   private freezeOnComplete = false;
@@ -246,6 +248,7 @@ export class PmdAnimationController {
 
   /** Point the controller at a freshly-indexed atlas (real sprite or Clonage doll). */
   bindAtlas(index: AtlasIndex): void {
+    const isFirstAtlas = this.framesByKey.size === 0;
     this.framesByKey = index.framesByKey;
     this.durationsByAnimation = index.durationsByAnimation;
     this.hitFrameByAnimation = index.hitFrameByAnimation;
@@ -254,6 +257,33 @@ export class PmdAnimationController {
     this.atlasHeight = index.atlasHeight;
     this.footOffsetY = index.footOffsetY;
     this.headOffsetY = index.headOffsetY;
+    if (isFirstAtlas) {
+      this.catchUpWithAtlas();
+    }
+  }
+
+  /**
+   * A resumed battle poses its Pokémon while their images are still loading: take up here the pose
+   * that could not be found then. The fall of a Pokémon already fainted is not played again.
+   */
+  private catchUpWithAtlas(): void {
+    if (this.blindPick !== null) {
+      const { candidates, fallback } = this.blindPick;
+      this.blindPick = null;
+      const chosen = candidates.find((candidate) => this.hasAnimation(candidate)) ?? fallback;
+      if (this.restingAnimation === fallback) {
+        this.restingAnimation = chosen;
+      }
+      if (this.animation === fallback) {
+        this.setAnimation(chosen);
+      }
+    }
+    const fall = this.framesByKey.get(`Faint-${this.currentDirection}`);
+    if (this.knockedOut && fall !== undefined) {
+      this.playOnce("Faint", { freeze: true });
+      this.currentFrameIndex = fall.length - 1;
+      this.oneShotComplete = true;
+    }
   }
 
   /**
@@ -410,6 +440,9 @@ export class PmdAnimationController {
 
   /** Play the first available candidate (looping), else the fallback. Used for the flying glide. */
   playFirstAvailable(candidates: readonly string[], fallback: string): string {
+    if (this.framesByKey.size === 0) {
+      this.blindPick = { candidates, fallback };
+    }
     const chosen = candidates.find((candidate) => this.hasAnimation(candidate)) ?? fallback;
     this.setAnimation(chosen);
     return chosen;
