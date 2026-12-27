@@ -67,6 +67,12 @@ garder en tête pour l'éditeur de map 3D (Phase 6) :
   l'autotiling de l'éditeur, il faudra extraire l'ensemble du bloc de variantes de
   chaque terrain (ex. la colonne « Lava » de Magma Cavern = centre + coins/bords,
   **pas** des frames d'animation — corrigé 2026-07-23).
+- **Variantes d'un même sol** (demandées pour l'éditeur) : certaines sheets ont, en
+  plus, des centres de rechange (« Ground Alt. 1 », « Ground Alt. 2 » : touffes et
+  fleurs de Tiny Meadow, herbe sèche de Mt. Thunder). Le jeu n'a qu'une texture par
+  bloc. Il faudrait : relever quelles sheets en ont, extraire ces centres
+  à côté de `public/assets/tilesets/terrain-3d`, choisir l'image selon la case (tirage
+  fixe sur `x,y`, sans rien enregistrer), et un champ dans le format de carte pour un choix à la main.
 - **Animation par palette-cycling (source PMD, non retenue)** : PMD anime l'eau/la
   lave **par rotation de palette** (pas par frames multiples). Les sheets exposent,
   à droite, les **bandes de palette** (une colonne = un slot de couleur, une ligne
