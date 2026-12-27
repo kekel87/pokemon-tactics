@@ -1,5 +1,5 @@
 import { VoxelModel } from "../../../voxel-model.js";
-import { boulder, grain, type Prop, type Ramp } from "../../../voxel-props/kit.js";
+import { blob, boulder, grain, type Prop, type Ramp } from "../../../voxel-props/kit.js";
 import { type Ground, isScattered, kit, type MapSheet, rectangle } from "../../map-kit.js";
 
 const CLIFF: Ramp = ["#3d4660", "#59657f", "#7f8ca3"];
@@ -38,21 +38,21 @@ function cavern(): VoxelModel {
       if (far > 1.06) {
         continue;
       }
-      for (let y = -48; y <= -14; y++) {
+      for (let y = -48; y <= -24; y++) {
         model.remove(x, y, z);
       }
       if (far > 0.9) {
-        model.box([x, -34, z], [x, -15, z], CLIFF[z % 8 < 4 ? 0 : 1]);
+        model.box([x, -34, z], [x, -25, z], CLIFF[z % 8 < 4 ? 0 : 1]);
       }
       const glow = Math.hypot((x + 0.5) / 13, (z - 8) / 28);
       model.set(
         x,
-        -14,
+        -24,
         z,
         glow < 0.4 ? GOLD[2] : glow < 0.8 ? GOLD[1] : glow < 1.1 ? GOLD[0] : "#2a2c40",
       );
       if (z === 0 && far < 0.9) {
-        model.box([x, -34, 0], [x, -15, 0], Math.abs(x + 0.5) < 8 ? GOLD[0] : CLIFF[0]);
+        model.box([x, -34, 0], [x, -25, 0], Math.abs(x + 0.5) < 8 ? GOLD[0] : CLIFF[0]);
       }
     }
   }
@@ -73,6 +73,23 @@ function peak(seed: number, top: number): VoxelModel {
   boulder(model, [side * 28, -14], [24, 28, top * 0.58], CLIFF, { ...cut, seed: seed + 3 });
   boulder(model, [side * -30, -12], [20, 24, top * 0.36], CLIFF, { ...cut, seed: seed + 5 });
   snowed(model, top * 0.55, seed);
+  return model;
+}
+
+/** Snow the wind heaped up, long and low, on the banks. */
+function drift(half: number, seed: number): VoxelModel {
+  const model = new VoxelModel();
+  for (const [x, y, share, high] of [
+    [0, 0, 1, 4],
+    [-half * 0.35, -half * 0.3, 0.6, 8],
+    [half * 0.4, half * 0.3, 0.55, 5],
+  ] as const) {
+    blob(model, [x, y, 0], [half * share, half * share * 0.8, high], SNOW[2]);
+  }
+  model.paint((x, y, z) => {
+    const ridge = z + Math.sin((x + seed * 5) * 0.16) * 1.4 + y * 0.08;
+    return ridge > 4.5 ? "#e6eff3" : ridge > 1.8 ? SNOW[2] : SNOW[1];
+  });
   return model;
 }
 
@@ -99,6 +116,10 @@ const PEAKS = [
   { prop: own("pic-2", "Pic enneigé", [4, 4], 5, () => peak(15, 122)) },
 ] as const;
 const SLABS = { prop: own("plaques", "Plaques de glace", [1, 1], 1, slabs) };
+const DRIFTS = [
+  { prop: own("congere-1", "Congère", [2, 2], 0.5, () => drift(23, 1)) },
+  { prop: own("congere-2", "Petite congère", [1, 1], 0.5, () => drift(12, 4)) },
+] as const;
 const FIR = { prop: kit("sapin-neige") };
 const STONE = { prop: kit("rocher-neige") };
 
@@ -153,10 +174,17 @@ const CHOSEN = new Map([
   ["3,16", "n"],
 ]);
 
+const farFromLake = (x: number, y: number): number => Math.hypot(x - MIDDLE, (y - 6.5) * 1.02);
+/** Past the ragged end of the scenery. */
+const isBeyond = (x: number, y: number): boolean =>
+  farFromLake(x, y) > 16.6 + grain(x >> 1, y >> 1, 5) * 1.6;
+/** The banks rise away from the lake, in half blocks. */
+const bankAt = (x: number, y: number): number =>
+  3 + Math.min(2, Math.floor((farFromLake(x, y) - 10) / 2.2));
+
 /** The lake closes behind the islet, then the banks, the firs and the peaks of the north. */
 function shore(x: number, y: number, distance: number): Ground | null {
-  const far = Math.hypot(x - MIDDLE, (y - 6.5) * 1.02);
-  if (far > 16.6 + grain(x >> 1, y >> 1, 5) * 1.6) {
+  if (isBeyond(x, y)) {
     return null;
   }
   if (islandAt(x, y) < 1.12) {
@@ -166,12 +194,21 @@ function shore(x: number, y: number, distance: number): Ground | null {
     const isShelf = !isLake(x, y) || grain(x >> 1, y >> 1, 12) < 0.16;
     return isShelf ? { block: "ice", halves: 2 } : { block: "deep-water", halves: 2 };
   }
-  const halves = 3 + Math.min(2, Math.floor((far - 10) / 2.2));
-  const ground = { block: grain(x >> 1, y >> 1, 8) < 0.2 ? "rock" : "packed-snow", halves };
+  const halves = bankAt(x, y);
+  const ground = { block: grain(x >> 1, y >> 1, 8) < 0.12 ? "ice" : "packed-snow", halves };
   const isPeak = y < -3 && Math.abs(x - MIDDLE) < 14;
-  return !isPeak && distance > 1.5 && isScattered(x, y, 1, 27)
-    ? { ...ground, object: FIR }
-    : ground;
+  if (isPeak || distance <= 1.5) {
+    return ground;
+  }
+  if (isScattered(x, y, 1, 27)) {
+    return { ...ground, object: FIR };
+  }
+  // A wide drift also lies on the cells to the right and behind: all of them, at one height.
+  const isWide = [1, 2, 3].every((cell) => {
+    const [right, back] = [x + (cell & 1), y - (cell >> 1)];
+    return !isBeyond(right, back) && bankAt(right, back) === halves;
+  });
+  return grain(x, y, 31) < 0.42 ? { ...ground, object: DRIFTS[isWide ? 0 : 1] } : ground;
 }
 
 const drawn = (pick: (x: number, y: number) => string): string[] =>
