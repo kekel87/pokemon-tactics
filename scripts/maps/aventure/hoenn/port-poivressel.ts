@@ -329,6 +329,6 @@ export const sheet: MapSheet = {
       { prop: own("phare", "Phare", 6, lighthouse), x: 25.5, y: 14, turns: 1 },
     ],
     walls,
-    spawns: { 2: [rectangle(8, 0, 6, 2), rectangle(8, 13, 6, 2)] },
+    spawns: { 2: [rectangle(8, 1, 6, 2), rectangle(8, 13, 6, 2)] },
   }),
 };
