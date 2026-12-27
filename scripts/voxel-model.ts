@@ -8,6 +8,8 @@ import sharp from "sharp";
 export type VoxelColor = `#${string}`;
 
 const BLOCK_SIZE = 16;
+/** Voxels a side: over so little, the bend of the wind is far below a pixel. */
+const SWAYING_PATCH = 4;
 /** Goxel's own export: the model lies Z-up, its node stands it up. */
 const Z_UP_TO_Y_UP = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1];
 const GL = { arrayBuffer: 34962, elementBuffer: 34963, float: 5126, uint8: 5121, uint32: 5125 };
@@ -127,10 +129,11 @@ export class VoxelModel {
   }
 
   /**
-   * `isSwaying`: keeps one face per voxel, since the wind bends the model at its corners. Otherwise
-   * faces of one colour side by side become one.
+   * Faces of one colour side by side become one. `isSwaying`: only by small patches, since the wind
+   * bends the model at the corners of its faces.
    */
   toGlb({ isSwaying = false } = {}): Buffer {
+    const longest = isSwaying ? SWAYING_PATCH : Number.POSITIVE_INFINITY;
     const positions: number[] = [];
     const normals: number[] = [];
     const colors: number[] = [];
@@ -165,13 +168,14 @@ export class VoxelModel {
           exposed.get(keyOf(...at(u, v)))?.color === color;
         let width = 1;
         let depth = 1;
-        if (!isSwaying) {
-          while (isSame(width, 0)) {
-            width++;
-          }
-          while (Array.from({ length: width }, (_, u) => u).every((u) => isSame(u, depth))) {
-            depth++;
-          }
+        while (width < longest && isSame(width, 0)) {
+          width++;
+        }
+        while (
+          depth < longest &&
+          Array.from({ length: width }, (_, u) => u).every((u) => isSame(u, depth))
+        ) {
+          depth++;
         }
         for (let u = 0; u < width; u++) {
           for (let v = 0; v < depth; v++) {
