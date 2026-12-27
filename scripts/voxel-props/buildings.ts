@@ -1,7 +1,10 @@
 import { type VoxelColor, VoxelModel } from "../voxel-model.js";
-import { blob, grain, limb, type Prop } from "./kit.js";
+import { blob, boulder, grain, limb, type Prop } from "./kit.js";
 
 type Tones = readonly [VoxelColor, VoxelColor, VoxelColor];
+const GLASS = ["#6fb7de", "#c9ecfb"] as const;
+const WHITE: VoxelColor = "#f7f3ea";
+
 type Side = "front" | "back" | "left" | "right";
 
 /** Draws on one wall of a box as on a sheet: `u` along the wall from its middle, `z` up. */
@@ -95,6 +98,24 @@ function gable(
   );
 }
 
+/** A door a trainer walks through, wider than it should be; `centre` along the front wall. */
+function arched(model: VoxelModel, half: readonly [number, number], centre: number): void {
+  onWall(model, "front", half, (put) => {
+    for (let u = -8; u < 8; u++) {
+      for (let z = 0; z < 25; z++) {
+        if (z > 18 && Math.abs(u + 0.5) + (z - 18) * 1.1 > 9) {
+          continue;
+        }
+        const isFrame = u < -6 || u >= 6 || z > 21;
+        const plank = (u + 40) % 4 === 0 ? "#a5502f" : "#c96a3c";
+        put(centre + u, z, isFrame ? 1 : 0, isFrame ? "#8a5636" : plank);
+      }
+    }
+    put(centre + 4, 11, 1, "#ffd75e");
+    put(centre + 4, 12, 1, "#ffd75e");
+  });
+}
+
 /** The house of any small town: plaster on a stone foot, wooden corners, a big coloured roof. */
 function house(
   roof: Tones,
@@ -131,14 +152,13 @@ function house(
     }
     return z > wallTop - 6 && z < wallTop - 2 ? plasterShade : null;
   });
-  const glass = ["#6fb7de", "#c9ecfb"] as const;
   for (const side of ["left", "right"] as const) {
-    windowOn(model, side, half, [-6, 15], [12, 10], "#fff7e2", glass);
-    windowOn(model, side, half, [-4, 41], [8, 8], "#fff7e2", glass);
+    windowOn(model, side, half, [-6, 15], [12, 10], "#fff7e2", GLASS);
+    windowOn(model, side, half, [-4, 41], [8, 8], "#fff7e2", GLASS);
   }
-  windowOn(model, "back", half, [-18, 15], [12, 10], "#fff7e2", glass);
-  windowOn(model, "back", half, [6, 15], [12, 10], "#fff7e2", glass);
-  windowOn(model, "front", half, [8, 15], [12, 10], "#fff7e2", glass);
+  windowOn(model, "back", half, [-18, 15], [12, 10], "#fff7e2", GLASS);
+  windowOn(model, "back", half, [6, 15], [12, 10], "#fff7e2", GLASS);
+  windowOn(model, "front", half, [8, 15], [12, 10], "#fff7e2", GLASS);
   // A flower box under the front window.
   model.box([6, -d - 3, 10], [21, -d - 1, 12], beam);
   for (let x = 6; x <= 21; x++) {
@@ -147,21 +167,7 @@ function house(
       model.set(x, -d - 2, 14, x % 2 === 0 ? "#ff6b6b" : "#ffd75e");
     }
   }
-  // A door a trainer walks through, wider than it should be.
-  onWall(model, "front", half, (put) => {
-    for (let u = -18; u < -2; u++) {
-      for (let z = 0; z < 25; z++) {
-        const arch = z > 18 ? Math.abs(u + 10.5) + (z - 18) * 1.1 > 9 : false;
-        if (arch) {
-          continue;
-        }
-        const isFrame = u < -16 || u >= -4 || z > 21;
-        put(u, z, isFrame ? 1 : 0, isFrame ? beam : (u + 40) % 4 === 0 ? "#a5502f" : "#c96a3c");
-      }
-    }
-    put(-6, 11, 1, "#ffd75e");
-    put(-6, 12, 1, "#ffd75e");
-  });
+  arched(model, half, -10);
   model.box([-19, -d - 5, 0], [-2, -d - 1, 1], stoneLight);
   // The chimney.
   model.box([13, 6, wallTop + 14], [20, 13, wallTop + 38], "#b5654a");
@@ -174,8 +180,159 @@ function house(
   return model;
 }
 
-const GLASS = ["#6fb7de", "#c9ecfb"] as const;
-const WHITE: VoxelColor = "#f7f3ea";
+/** Narrow and tall: a stone shop floor, and above it a timbered storey that juts out. */
+function townHouse(roof: Tones): VoxelModel {
+  const model = new VoxelModel();
+  const low = [21, 21] as const;
+  const high = [24, 24] as const;
+  const plaster: VoxelColor = "#f3e6c8";
+  model.box([-21, -21, 0], [20, 20, 29], "#a7adb2");
+  model.paint((x, y, z) => {
+    const row = z >> 2;
+    const isJoint = z % 4 === 0 || (x + y + row * 5 + 200) % 9 === 0;
+    return isJoint
+      ? "#8a8f98"
+      : grain(((x + y + row * 5 + 200) / 9) | 0, row, 6) > 0.7
+        ? "#c4c9ca"
+        : null;
+  });
+  model.box([-24, -24, 30], [23, 23, 58], plaster);
+  gable(model, high, 58, 30, roof, plaster);
+  model.paint((x, y, z) => {
+    if (model.colorAt(x, y, z) !== plaster) {
+      return null;
+    }
+    const along = Math.abs(y + 0.5) > 23 ? x : y;
+    const isFrame = z < 33 || (z > 55 && z < 59) || Math.abs(along + 0.5) > 21;
+    const isPost = Math.abs(Math.abs(along + 0.5) - 1) < 1.2 && z < 60;
+    // Braces: the crossed timbers one knows such a house by.
+    const isBrace = z > 32 && z < 44 && Math.abs(Math.abs(along + 0.5) - 20 + (z - 33)) < 1.6;
+    return isFrame || isPost || isBrace ? "#7d4a30" : null;
+  });
+  arched(model, low, -8);
+  windowOn(model, "front", low, [6, 11], [9, 10], "#fff7e2", GLASS);
+  for (const side of ["front", "back", "left", "right"] as const) {
+    windowOn(model, side, high, [-14, 44], [8, 9], "#fff7e2", GLASS);
+    windowOn(model, side, high, [6, 44], [8, 9], "#fff7e2", GLASS);
+  }
+  // A sign hung over the street.
+  model.box([18, -31, 29], [19, -25, 30], "#6b4029");
+  model.box([18, -31, 20], [19, -26, 27], roof[1]);
+  model.box([17, -30, 22], [20, -27, 25], "#ffd75e");
+  model.box([8, 6, 74], [14, 12, 92], "#b5654a");
+  model.box([7, 5, 91], [15, 13, 93], "#a7adb2");
+  return model;
+}
+
+/** Low walls lost under a thick straw roof, rounded like a loaf. */
+function thatchedHouse(): VoxelModel {
+  const model = new VoxelModel();
+  const half = [27, 22] as const;
+  const wall: VoxelColor = "#f3e6c8";
+  model.box([-27, -22, 0], [26, 21, 30], wall);
+  model.paint((x, y, z) =>
+    z < 6
+      ? grain((x + y + 100) >> 2, z >> 1, 8) > 0.5
+        ? "#a7adb2"
+        : "#8a8f98"
+      : (Math.abs(x + 0.5) > 24 && Math.abs(y + 0.5) > 19) || z === 6
+        ? "#8a5636"
+        : null,
+  );
+  arched(model, half, -8);
+  for (const side of ["left", "right"] as const) {
+    windowOn(model, side, half, [-5, 11], [10, 8], "#8a5636", GLASS);
+  }
+  windowOn(model, "front", half, [7, 11], [11, 8], "#8a5636", GLASS);
+  windowOn(model, "back", half, [-6, 11], [11, 8], "#8a5636", GLASS);
+  for (let x = -34; x < 34; x++) {
+    for (let y = -30; y < 30; y++) {
+      const away = (Math.abs(x + 0.5) / 34) ** 4 + (Math.abs(y + 0.5) / 30) ** 2;
+      if (away > 1) {
+        continue;
+      }
+      const top = 26 + Math.round(32 * (1 - away) ** 0.6);
+      // The eave lifts over the door.
+      const lift = y < -20 ? Math.max(0, 7 - Math.abs(x + 8) * 0.45) : 0;
+      for (let z = Math.max(24 + Math.round(lift), top - 7); z <= top; z++) {
+        const layer = (z + Math.floor(grain(x >> 1, y >> 1, 4) * 2.5)) % 9;
+        model.set(
+          x,
+          y,
+          z,
+          layer < 2 ? "#a8803a" : grain(x >> 1, y >> 2, z >> 2) > 0.72 ? "#f0d587" : "#d9b25a",
+        );
+      }
+    }
+  }
+  // A plaited ridge.
+  for (let x = -24; x < 24; x++) {
+    const top = 27 + Math.round(32 * (1 - (Math.abs(x + 0.5) / 34) ** 4) ** 0.6);
+    model.box([x, -3, top - 1], [x, 2, top], (x + 48) % 6 < 3 ? "#8a6128" : "#b98f42");
+  }
+  model.box([-26, -26, 0], [-20, -24, 5], "#8a5636");
+  for (let x = -26; x <= -20; x++) {
+    model.box([x, -26, 6], [x, -24, x % 2 === 0 ? 8 : 7], x % 3 === 0 ? "#ff6b6b" : "#3f9a45");
+  }
+  return model;
+}
+
+/** Two whitewashed cubes, a terrace and a striped awning: the hot towns by the sea. */
+function terraceHouse(): VoxelModel {
+  const model = new VoxelModel();
+  const half = [30, 24] as const;
+  const clay: VoxelColor = "#f0d9b5";
+  model.box([-30, -24, 0], [29, 23, 32], clay);
+  model.box([-30, -24, 33], [29, 23, 36], "#fbeed2");
+  model.box([-27, -21, 34], [26, 20, 36], "#000001");
+  for (const [x, y, z] of model.positions()) {
+    if (model.colorAt(x, y, z) === "#000001") {
+      model.remove(x, y, z);
+    }
+  }
+  model.box([-27, -21, 33], [26, 20, 33], "#c9825a");
+  const upper = [14, 17] as const;
+  const shift = 13;
+  const hut = new VoxelModel();
+  hut.box([-14, -17, 34], [13, 16, 58], clay);
+  hut.box([-15, -18, 59], [14, 17, 61], "#c9825a");
+  windowOn(hut, "front", upper, [-6, 42], [11, 9], "#3f7f9a", GLASS);
+  windowOn(hut, "right", upper, [-5, 42], [10, 9], "#3f7f9a", GLASS);
+  windowOn(hut, "back", upper, [-6, 42], [11, 9], "#3f7f9a", GLASS);
+  for (const [x, y, z] of hut.positions()) {
+    model.set(x + shift, y + 3, z, hut.colorAt(x, y, z) ?? clay);
+  }
+  model.paint((x, y, z) =>
+    model.colorAt(x, y, z) === clay && z < 5
+      ? "#c9825a"
+      : model.colorAt(x, y, z) === clay && grain((x + y) >> 2, z >> 2, 3) > 0.86
+        ? "#dfc297"
+        : null,
+  );
+  arched(model, half, -10);
+  for (const side of ["left", "right"] as const) {
+    windowOn(model, side, half, [-15, 13], [10, 10], "#3f7f9a", GLASS);
+    windowOn(model, side, half, [5, 13], [10, 10], "#3f7f9a", GLASS);
+  }
+  windowOn(model, "front", half, [8, 12], [13, 10], "#3f7f9a", GLASS);
+  // Beam ends under the terrace, then the awning.
+  for (let x = -26; x < 28; x += 8) {
+    model.box([x, -27, 29], [x + 1, -25, 30], "#8a5636");
+  }
+  for (let y = 0; y < 9; y++) {
+    for (let x = -21; x < 1; x++) {
+      const color = Math.floor((x + 21) / 4) % 2 === 0 ? "#e2604a" : WHITE;
+      model.box([x, -25 - y, 27 - (y >> 1)], [x, -25 - y, 28 - (y >> 1)], color);
+    }
+  }
+  // Pots on the terrace.
+  for (const x of [-24, -14]) {
+    blob(model, [x, -14, 36], [3, 3, 3], "#b5522f");
+    blob(model, [x, -14, 41], [4, 4, 4], "#3f9a45");
+    blob(model, [x - 1, -15, 43], [2, 2, 2], "#74c24a");
+  }
+  return model;
+}
 
 /** A box whose four upright edges are rounded by `round`. */
 function roundedBox(
@@ -296,79 +453,120 @@ function publicHouse(roof: Tones, sign: "care" | "shop"): VoxelModel {
   return model;
 }
 
-/** Columns, steps and a heavy pediment: where a badge is won. */
-function gym(accent: Tones): VoxelModel {
+/** Of a gym, from its middle (0) to its rim (1). */
+const domeHeight = (away: number): number => Math.round(15 * Math.sqrt(1 - away ** 2));
+
+type GymKind = "rock" | "water" | "electric";
+
+/**
+ * A round hall under a wide coloured dome, glass doors and the Ball above them. The body never
+ * changes: the colour and what grows on the roof tell the type.
+ */
+function gym(accent: Tones, kind: GymKind): VoxelModel {
   const model = new VoxelModel();
-  const half = [40, 27] as const;
-  const stone: VoxelColor = "#d9cfc0";
-  for (let step = 0; step < 4; step++) {
-    roundedBox(
-      model,
-      [46 - step * 2, 35 - step * 2],
-      [step * 2, step * 2 + 1],
-      2,
-      step % 2 === 0 ? "#a7a29a" : "#c4beb3",
-    );
-  }
-  model.box([-half[0], -half[1] + 8, 8], [half[0] - 1, half[1] - 1, 42], stone);
-  model.paint((x, y, z) =>
-    model.colorAt(x, y, z) === stone && (z % 8 === 0 || (x + y + (z >> 3) * 6 + 300) % 12 === 0)
-      ? "#bfb4a4"
-      : null,
-  );
-  for (const x of [-36, -21, 20, 35]) {
-    for (let z = 8; z <= 42; z++) {
-      const wide = z < 11 || z > 39 ? 4.6 : 3.4;
-      blob(
-        model,
-        [x + 0.5, -half[1] + 2, z + 0.5],
-        [wide, wide, 0.6],
-        z < 11 || z > 39 ? "#c4beb3" : WHITE,
-      );
+  const [w, d] = [42, 31];
+  roundedBox(model, [w + 3, d + 3], [0, 2], 12, "#a7adb2");
+  roundedBox(model, [w, d], [3, 30], 11, WHITE);
+  model.paint((x, y, z) => {
+    if (model.colorAt(x, y, z) !== WHITE) {
+      return null;
+    }
+    const isPillar = (Math.abs(x + 0.5) + 2) % 14 < 3;
+    return z < 7
+      ? "#6d727c"
+      : z > 25
+        ? accent[1]
+        : z === 25
+          ? accent[0]
+          : isPillar
+            ? "#d5d6d2"
+            : z > 13 && z < 21
+              ? x + z - y > 4 && (x + z - y + 600) % 17 < 5
+                ? GLASS[1]
+                : GLASS[0]
+              : null;
+  });
+  // The dome: two rings and a pale crown.
+  for (let x = -w - 2; x < w + 2; x++) {
+    for (let y = -d - 2; y < d + 2; y++) {
+      const square =
+        ((Math.abs(x + 0.5) / (w + 2)) ** 3.4 + (Math.abs(y + 0.5) / (d + 2)) ** 3.4) ** (1 / 3.4);
+      if (square > 1) {
+        continue;
+      }
+      const top = 31 + domeHeight(square);
+      const isJoint = Math.abs(square - 0.62) < 0.03 || Math.abs(square - 0.3) < 0.03;
+      const color =
+        square < 0.27 ? WHITE : isJoint ? accent[0] : square < 0.62 ? accent[2] : accent[1];
+      model.box([x, y, 31], [x, y, top], color);
     }
   }
-  model.box([-half[0] - 3, -half[1] - 4, 43], [half[0] + 2, half[1] + 1, 48], WHITE);
-  model.box([-half[0] - 3, -half[1] - 4, 45], [half[0] + 2, half[1] + 1, 46], accent[1]);
-  // The pediment runs front to back.
-  for (let x = -half[0] - 3; x < half[0] + 3; x++) {
-    const rise = Math.round(24 * (1 - Math.abs(x + 0.5) / (half[0] + 3)));
-    for (let z = 0; z <= rise; z++) {
-      for (let y = -half[1] - 3; y <= half[1]; y++) {
-        const isRoof = z > rise - 4;
-        const stripe = (y + 60) % 6 === 0 ? accent[0] : z === rise ? accent[2] : accent[1];
-        model.set(x, y, 49 + z, isRoof ? stripe : stone);
+  // The gatehouse in front, tall enough for the sign.
+  const front = [15, d + 5] as const;
+  model.box([-15, -d - 5, 0], [14, -d + 8, 40], WHITE);
+  model.box([-16, -d - 6, 41], [15, -d + 9, 43], accent[0]);
+  model.box([-15, -d - 5, 0], [-13, -d - 4, 40], accent[1]);
+  model.box([12, -d - 5, 0], [14, -d - 4, 40], accent[1]);
+  glassDoors(model, front, accent[1]);
+  ballOn(model, front, [0, 32], 7, accent[1]);
+  if (kind === "rock") {
+    for (const [x, y, size, seed] of [
+      [-24, -4, 12, 5],
+      [24, 6, 14, 9],
+      [-6, 16, 10, 14],
+      [30, -15, 8, 19],
+    ] as const) {
+      const stone = new VoxelModel();
+      boulder(stone, [0, 0], [size, size, size * 1.7], ["#6b5a4c", "#94806a", "#c9b494"], { seed });
+      for (const [u, v, t] of stone.positions()) {
+        model.set(x + u, y + v, 36 + t, stone.colorAt(u, v, t) ?? WHITE);
       }
     }
-  }
-  const wall = [half[0], half[1] - 8] as const;
-  onWall(model, "front", wall, (put) => {
-    for (let u = -11; u < 11; u++) {
-      for (let z = 8; z < 36; z++) {
-        const arch = z > 26 && Math.hypot(u + 0.5, z - 26) > 11;
-        if (!arch) {
-          const isFrame = Math.abs(u + 0.5) > 9 || Math.hypot(u + 0.5, Math.max(0, z - 26)) > 9;
-          put(
-            u,
-            z,
-            isFrame ? 1 : 0,
-            isFrame ? accent[1] : u === -1 || u === 0 ? "#5a3a2a" : "#7d5236",
-          );
+  } else if (kind === "water") {
+    // Water runs from the crown to the rim on both sides, into two basins.
+    for (const side of [-1, 1]) {
+      for (let x = 12; x < w + 8; x++) {
+        for (let y = -5; y < 5; y++) {
+          const square = Math.min(1, (x + 0.5) / (w + 2));
+          const z = x < w + 2 ? 32 + domeHeight(square) : 31;
+          const color = (x * 2 + y * 5 + 100) % 11 < 3 ? "#e6faff" : "#8fd0f0";
+          if (x < w + 2) {
+            model.set(side < 0 ? -x - 1 : x, y, z, color);
+          } else if (x < w + 4) {
+            model.box([side < 0 ? -x - 1 : x, y, 3], [side < 0 ? -x - 1 : x, y, 32], color);
+          }
         }
       }
     }
-  });
-  ballOn(model, [half[0], half[1] + 3], [0, 58], 8, accent[1]);
-  for (const [x, y] of [
-    [-42, -31],
-    [41, -31],
-  ] as const) {
-    limb(model, [x, y, 2], [x, y, 34], 0.9, 0.9, "#8a8f98");
-    for (let z = 20; z < 34; z++) {
-      model.box(
-        [x, y - 8, z],
-        [x, y - 1, z],
-        z > 31 || (z < 23 && z % 2 === 0) ? accent[2] : accent[1],
-      );
+    blob(model, [0, 0, 46], [12, 10, 3], "#8fd0f0");
+    blob(model, [0, 0, 51], [3, 3, 8], "#e6faff");
+  } else {
+    // A mast with its two coils, and a bolt on top.
+    for (const x of [-26, 26]) {
+      limb(model, [x, 0, 40], [x, 0, 66], 2.4, 2, "#6d727c");
+      for (const z of [50, 55, 60]) {
+        blob(model, [x, 0, z], [5, 5, 1.4], accent[2]);
+      }
+      blob(model, [x, 0, 68], [4, 4, 4], "#fff8d8");
+    }
+    const bolt = [
+      "...###",
+      "..###.",
+      ".###..",
+      "######",
+      "..###.",
+      ".###..",
+      ".##...",
+      "##....",
+      "#.....",
+    ];
+    for (const [row, line] of bolt.entries()) {
+      for (const [column, cell] of [...line].entries()) {
+        if (cell === "#") {
+          const [x, z] = [(column - 3) * 4, 82 - row * 4];
+          model.box([x, -2, z], [x + 3, 1, z + 3], row < 3 ? "#fff2a8" : "#ffd75e");
+        }
+      }
     }
   }
   return model;
@@ -396,31 +594,33 @@ function tower(
   }
 }
 
-function lighthouse(): VoxelModel {
+/** The small light at the end of a pier: a striped drum, a gallery and its lantern. */
+function harbourLight(): VoxelModel {
   const model = new VoxelModel();
-  tower(model, [0, 8], [21, 20], (z) => (z % 4 === 0 ? "#6d727c" : "#8a8f98"));
-  tower(model, [8, 86], [16, 10], (z) => (Math.floor((z - 8) / 13) % 2 === 0 ? WHITE : "#d6504a"));
-  tower(model, [86, 89], [14, 14], () => "#6d727c");
-  tower(model, [89, 101], [8, 8], (z, angle) =>
-    Math.floor(((angle + Math.PI) * 6) / Math.PI) % 3 === 0
+  tower(model, [0, 5], [11.5, 11.5], (z) => (z === 4 ? "#a7adb2" : "#8a8f98"));
+  tower(model, [5, 35], [8.4, 6.4], (z) =>
+    Math.floor((z - 5) / 10) % 2 === 0 ? WHITE : "#d6504a",
+  );
+  tower(model, [35, 37], [9.4, 9.4], () => "#6d727c");
+  tower(model, [37, 46], [4.6, 4.6], (z, angle) =>
+    Math.floor(((angle + Math.PI) * 4) / Math.PI) % 2 === 0 && (z < 39 || z > 43)
       ? "#6d727c"
-      : z > 92 && z < 98
-        ? "#fff2a8"
+      : z > 39 && z < 44
+        ? "#fff8d8"
         : "#ffd75e",
   );
-  tower(model, [101, 112], [11, 1], (z) => (z < 103 ? "#f07f63" : "#a8363a"));
-  for (let i = 0; i < 20; i++) {
-    const angle = (i * Math.PI) / 10;
-    const [x, y] = [Math.round(Math.cos(angle) * 13 - 0.5), Math.round(Math.sin(angle) * 13 - 0.5)];
-    model.box([x, y, 89], [x, y, 92], i % 2 === 0 ? WHITE : "#c7ccd0");
+  tower(model, [46, 53], [7, 1], (z) => (z < 48 ? "#f07f63" : "#a8363a"));
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * Math.PI) / 6;
+    const [x, y] = [
+      Math.round(Math.cos(angle) * 8.4 - 0.5),
+      Math.round(Math.sin(angle) * 8.4 - 0.5),
+    ];
+    model.box([x, y, 37], [x, y, 39], WHITE);
   }
-  for (const z of [34, 60]) {
-    model.box([-3, -16, z], [2, -9, z + 8], WHITE);
-    model.box([-2, -16, z + 1], [1, -16, z + 7], "#6fb7de");
-  }
-  model.box([-6, -21, 0], [5, -14, 21], "#8a5636");
-  model.box([-4, -21, 0], [3, -21, 18], "#c96a3c");
-  model.set(2, -22, 9, "#ffd75e");
+  model.box([-4, -11, 5], [3, -7, 17], "#8a5636");
+  model.box([-3, -11, 5], [2, -11, 15], "#c96a3c");
+  model.set(1, -12, 10, "#ffd75e");
   return model;
 }
 
@@ -583,6 +783,33 @@ export const BUILDINGS: readonly Prop[] = [
     build: () => house(["#a8363a", "#d6504a", "#f07f63"]),
   }),
   building({
+    id: "maison-etage",
+    name: "Maison à étage",
+    note: "Étroite et haute, rez-de-chaussée en pierre, colombages et enseigne. Pour une rue commerçante.",
+    footprint: [2, 2],
+    height: 4,
+    redone: "Première variante de la maison de village.",
+    build: () => townHouse(["#3f6b4f", "#5a9468", "#93c48a"]),
+  }),
+  building({
+    id: "chaumiere",
+    name: "Chaumière",
+    note: "Des murs bas sous un gros toit de paille. Pour les hameaux de Johto, Sinnoh ou Galar.",
+    footprint: [3, 3],
+    height: 2.5,
+    redone: "Deuxième variante de la maison de village.",
+    build: thatchedHouse,
+  }),
+  building({
+    id: "maison-sud",
+    name: "Maison à terrasse",
+    note: "Deux cubes clairs, un auvent rayé, des pots sur le toit. Pour Hoenn, Alola et Paldea.",
+    footprint: [3, 2],
+    height: 2.5,
+    redone: "Troisième variante de la maison de village.",
+    build: terraceHouse,
+  }),
+  building({
     id: "maison-bleue",
     name: "Maison du port",
     note: "La même charpente, tuiles bleues et murs blanchis par le sel.",
@@ -608,19 +835,39 @@ export const BUILDINGS: readonly Prop[] = [
   }),
   building({
     id: "arene",
-    name: "Arène",
-    note: "Marches, colonnes et fronton. Ses bandes prennent la couleur du type.",
+    name: "Arène Roche",
+    note: "Le bâtiment commun à toutes les Arènes : un dôme, des vitres, la Ball. Ici des rochers percent le toit.",
     footprint: [4, 3],
-    height: 3.5,
-    build: () => gym(["#a8622a", "#e0913a", "#ffc866"]),
+    height: 3,
+    redone: "Plus de style grec. Le même bâtiment change de couleur et de décor selon le type.",
+    build: () => gym(["#6e4f3a", "#a87a52", "#d9ab78"], "rock"),
+  }),
+  building({
+    id: "arene-eau",
+    name: "Arène Eau",
+    note: "Le même bâtiment, une cascade de chaque côté du dôme.",
+    footprint: [4, 3],
+    height: 3,
+    redone: "Le même bâtiment, décliné pour le type Eau.",
+    build: () => gym(["#2f5fa8", "#3f8fd6", "#86c6f2"], "water"),
+  }),
+  building({
+    id: "arene-electrik",
+    name: "Arène Électrik",
+    note: "Le même bâtiment, deux bobines et un éclair au-dessus de l'entrée.",
+    footprint: [4, 3],
+    height: 3,
+    redone: "Le même bâtiment, décliné pour le type Électrik.",
+    build: () => gym(["#a8751f", "#e8b02e", "#ffe07a"], "electric"),
   }),
   building({
     id: "phare",
-    name: "Phare",
-    note: "Celui d'une ville de la côte, lanterne allumée.",
-    footprint: [2, 2],
-    height: 5,
-    build: lighthouse,
+    name: "Feu de port",
+    note: "Un petit phare de bout de jetée, sur une seule case : il se pose au bord d'un combat sur la côte.",
+    footprint: [1, 1],
+    height: 2,
+    redone: "Une case au lieu de quatre, et deux fois moins haut.",
+    build: harbourLight,
   }),
   building({
     id: "moulin",

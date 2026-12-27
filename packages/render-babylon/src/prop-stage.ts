@@ -23,6 +23,7 @@ import {
   BABYLON_DIRECTIONAL_LIGHT_INTENSITY,
   BABYLON_HEMI_LIGHT_INTENSITY,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
+  BABYLON_SPRITE_RENDERING_GROUP,
 } from "./babylon-constants.js";
 import { loadVoxelMesh, WIND_PERIOD_MS } from "./babylon-decorations.js";
 import { MAP_GRID_ALPHA, MAP_GRID_COLOR } from "./constants.js";
@@ -33,10 +34,13 @@ import { createVoxelTerrain, type VoxelTerrain } from "./voxel-terrain.js";
 
 /** A model to look at. */
 export interface StagedProp {
-  readonly url: string;
+  /** Several for a moving prop: its drawings, shown one after the other. */
+  readonly urls: readonly string[];
   readonly footprint: readonly [number, number];
   /** World units its top moves in the wind; still without it. */
   readonly wind?: number | undefined;
+  /** Where the Pokemon goes: in front of the prop unless said otherwise. */
+  readonly stand?: "inside" | "on" | "under" | undefined;
 }
 
 export interface PropStageView {
@@ -46,6 +50,10 @@ export interface PropStageView {
   /** A whole field of it instead of one. */
   readonly isField: boolean;
   readonly ground: string;
+  /** Size of the prop against the one it was drawn at. */
+  readonly scale: number;
+  /** A trainer stands at its door. */
+  readonly hasTrainer: boolean;
 }
 
 /** The workbench of the voxel props: one model on real ground, beside a real Pokemon. */
@@ -60,10 +68,18 @@ export interface PropStage {
 
 const FIELD_SIDE = 12;
 const CAMERA_DISTANCE = 60;
+const FRAME_MS = 110;
+/** Blades of the cell a Pokemon stands in are laid down to this height (world units), to its hips. */
+const PARTED_HEIGHT = 0.44;
+/** Taller than this, a plant grows around its cell and leaves the middle free: nothing to part. */
+const PARTED_MAX = 1.2;
+
+const cellsOf = (cells: number, size: number): number => Math.ceil(cells * size - 0.01);
 
 export async function createPropStage(
   canvas: HTMLCanvasElement,
   pokemon: string,
+  trainer: string,
 ): Promise<PropStage> {
   const engine = new Engine(canvas, false, { stencil: false, antialias: false });
   const scene = new Scene(engine);
@@ -81,16 +97,19 @@ export async function createPropStage(
   camera.maxZ = 2 * CAMERA_DISTANCE;
 
   await loadSpriteBundle({ version: "objets" });
-  await loadSprites([pokemon]);
-  const billboard = new DirectionalBillboard({
-    scene,
-    atlas: getResolvedAtlas(pokemon),
-    animation: "Idle",
-    worldFacing: BABYLON_CAMERA_AZIMUTH,
-    pixelsPerWorldUnit: BABYLON_SPRITE_PIXELS_PER_UNIT,
-    teamColor: teamColorByIndex(1),
-  });
-  await billboard.load();
+  await loadSprites([pokemon, trainer]);
+  const [billboard, companion] = [pokemon, trainer].map(
+    (id) =>
+      new DirectionalBillboard({
+        scene,
+        atlas: getResolvedAtlas(id),
+        animation: "Idle",
+        worldFacing: BABYLON_CAMERA_AZIMUTH,
+        pixelsPerWorldUnit: BABYLON_SPRITE_PIXELS_PER_UNIT,
+        teamColor: teamColorByIndex(1),
+      }),
+  ) as [DirectionalBillboard, DirectionalBillboard];
+  await Promise.all([billboard.load(), companion.load()]);
 
   let azimuth = BABYLON_CAMERA_AZIMUTH;
   let height = 6;
@@ -99,6 +118,8 @@ export async function createPropStage(
   let strength = 1;
   let latest = 0;
   let laid: { dispose(): void }[] = [];
+  let frames: Mesh[] = [];
+  let elapsed = 0;
   let winds: { plugin: DecorationWindPlugin; amplitude: number }[] = [];
 
   function aim(): void {
@@ -116,36 +137,50 @@ export async function createPropStage(
     camera.setTarget(centre);
   }
 
-  async function show({ prop, rival, isField, ground }: PropStageView): Promise<void> {
+  async function show(view: PropStageView): Promise<void> {
+    const { prop, rival, isField, ground, scale, hasTrainer } = view;
     latest += 1;
     const thisOne = latest;
-    const load = async (staged: StagedProp) => {
-      const loaded = await loadVoxelMesh(scene, staged.url, staged.url);
-      if (loaded === null) {
-        throw new Error(`Model lost: ${staged.url}`);
+    const load = async (staged: StagedProp, size: number) => {
+      const loaded = await Promise.all(staged.urls.map((url) => loadVoxelMesh(scene, url, url)));
+      const drawings = loaded.filter((drawing) => drawing !== null);
+      const [first] = drawings;
+      if (first === undefined || drawings.length < loaded.length) {
+        throw new Error(`Model lost: ${staged.urls.join(", ")}`);
       }
-      const { minimum, maximum } = loaded.mesh.getBoundingInfo().boundingBox;
+      const { minimum, maximum } = first.mesh.getBoundingInfo().boundingBox;
       const plugin =
         staged.wind === undefined
           ? null
-          : new DecorationWindPlugin(
-              loaded.material,
-              staged.wind,
-              minimum.y,
-              maximum.y - minimum.y,
-            );
+          : new DecorationWindPlugin(first.material, staged.wind, minimum.y, maximum.y - minimum.y);
+      for (const { mesh } of drawings) {
+        mesh.scaling.setAll(size);
+        // As in combat: what a Pokemon stands in is drawn with the sprites, or the silhouette of the
+        // hidden Pokemon would show through the blades.
+        mesh.renderingGroupId =
+          staged.stand === "inside" || staged.stand === "on" ? BABYLON_SPRITE_RENDERING_GROUP : 0;
+      }
       return {
         ...staged,
-        mesh: loaded.mesh,
+        // A model looks down the grid's x axis: its width lies along y.
+        footprint: [
+          cellsOf(staged.footprint[1], size),
+          cellsOf(staged.footprint[0], size),
+        ] as const,
+        mesh: first.mesh,
+        meshes: drawings.map(({ mesh }) => mesh),
         plugin,
-        lift: -minimum.y,
-        height: maximum.y - minimum.y,
+        lift: -minimum.y * size,
+        height: (maximum.y - minimum.y) * size,
       };
     };
-    const [main, other] = await Promise.all([load(prop), rival === null ? null : load(rival)]);
+    const [main, other] = await Promise.all([
+      load(prop, scale),
+      rival === null ? null : load(rival, 1),
+    ]);
     const models = other === null ? [main] : [main, other];
     if (thisOne !== latest) {
-      for (const { mesh } of models) {
+      for (const mesh of models.flatMap(({ meshes }) => meshes)) {
         mesh.dispose(false, true);
       }
       return;
@@ -154,7 +189,8 @@ export async function createPropStage(
       old.dispose();
     }
 
-    const [cellsWide, cellsDeep] = prop.footprint;
+    const [cellsWide, cellsDeep] = main.footprint;
+    const isCover = prop.stand === "inside" || prop.stand === "on";
     const side = isField
       ? FIELD_SIDE
       : Math.max(cellsWide, cellsDeep) + 4 + (rival?.footprint[0] ?? 0);
@@ -182,24 +218,55 @@ export async function createPropStage(
     };
     // The grid's first cell is at the back of the default view: the Pokemon stands in front.
     const start = 1;
+    const middle = Math.floor(FIELD_SIDE / 2);
+    const besideField = isCover ? { x: middle, y: middle } : { x: side - 1, y: side - 1 };
+    const door = { x: start + cellsWide, y: start + Math.floor(cellsDeep / 2) };
+    const spot = isField
+      ? besideField
+      : prop.stand === "under"
+        ? { x: start, y: start + Math.floor(cellsDeep / 2) }
+        : hasTrainer
+          ? { x: door.x, y: door.y + 1 }
+          : { x: start, y: start + cellsDeep };
+    const layCopy = (x: number, y: number): void => {
+      const copy = main.mesh.clone(`prop_${x}_${y}`);
+      place(copy, main, x, y);
+      if (prop.stand === "inside" && main.height < PARTED_MAX && x === spot.x && y === spot.y) {
+        copy.scaling.y = Math.min(1, PARTED_HEIGHT / main.height);
+      }
+    };
     if (isField) {
       const step = Math.max(cellsWide, cellsDeep);
-      let first = true;
       for (let x = 0; x + cellsWide <= side; x += step) {
         for (let y = 0; y + cellsDeep <= side; y += step) {
-          place(first ? main.mesh : main.mesh.clone(`prop_${x}_${y}`), main, x, y);
-          first = false;
+          layCopy(x, y);
         }
       }
+      main.mesh.setEnabled(false);
     } else {
-      place(main.mesh, main, start, start);
+      for (const mesh of main.meshes) {
+        place(mesh, main, start, start);
+      }
+      if (isCover) {
+        layCopy(spot.x, spot.y);
+      }
+    }
+    frames = isField ? [] : main.meshes;
+    for (const [rank, mesh] of main.meshes.entries()) {
+      mesh.setEnabled(rank === 0 && !isField);
     }
     if (other !== null) {
       place(other.mesh, other, start + cellsWide + 1, start);
     }
-    const spot = isField ? { x: side - 1, y: side - 1 } : { x: start, y: start + cellsDeep };
-    const foot = tileTopCenter(spot.x, spot.y, 1, side, side);
-    billboard.root.position.set(foot.x, foot.y, foot.z);
+    const stands = [
+      { who: billboard, at: spot },
+      { who: companion, at: door },
+    ];
+    for (const { who, at } of stands) {
+      const foot = tileTopCenter(at.x, at.y, 1, side, side);
+      who.root.position.set(foot.x, foot.y, foot.z);
+    }
+    companion.root.setEnabled(hasTrainer && !isField);
 
     laid = [
       terrain,
@@ -211,7 +278,9 @@ export async function createPropStage(
           }
         },
       },
-      ...models.map(({ mesh }) => ({ dispose: () => mesh.dispose(false, true) })),
+      ...models.flatMap(({ meshes }) =>
+        meshes.map((mesh) => ({ dispose: () => mesh.dispose(false, true) })),
+      ),
     ];
     winds = models.flatMap(({ plugin, wind }) =>
       plugin === null || wind === undefined ? [] : [{ plugin, amplitude: wind }],
@@ -224,8 +293,8 @@ export async function createPropStage(
           x: start + (cellsWide + (other === null ? 0 : other.footprint[0])) / 2,
           y: start + cellsDeep / 2,
         };
-    const middle = tileTopCenter(seen.x, seen.y, 1, side, side);
-    centre = new Vector3(middle.x, middle.y + tallest * 0.38, middle.z);
+    const target = tileTopCenter(seen.x, seen.y, 1, side, side);
+    centre = new Vector3(target.x, target.y + tallest * 0.38, target.z);
     const wide = cellsWide + cellsDeep + (other === null ? 0 : other.footprint[0]);
     height = isField ? side * 0.95 : tallest * 0.9 + wide * 0.55 + 1;
     aim();
@@ -248,7 +317,16 @@ export async function createPropStage(
     for (const { plugin } of winds) {
       plugin.time = wave;
     }
-    billboard.update(delta, azimuth, scene.getTransformMatrix());
+    elapsed += delta;
+    if (frames.length > 1) {
+      const shown = Math.floor(elapsed / FRAME_MS) % frames.length;
+      for (const [rank, mesh] of frames.entries()) {
+        mesh.setEnabled(rank === shown);
+      }
+    }
+    for (const who of [billboard, companion]) {
+      who.update(delta, azimuth, scene.getTransformMatrix());
+    }
     scene.render();
   });
 
@@ -271,6 +349,7 @@ export async function createPropStage(
       resizeObserver.disconnect();
       engine.stopRenderLoop();
       billboard.dispose();
+      companion.dispose();
       scene.dispose();
       engine.dispose();
     },
