@@ -456,109 +456,112 @@ function snorlaxStatue(): VoxelModel {
   return model;
 }
 
-/** All bronze, leaping out of the water: the pride of a town with nothing else to show. */
+/** Painted like a shop sign and seen from its flank, round eye and gold crown: a town's whole pride. */
 function magikarpStatue(): VoxelModel {
   const model = plinth(true);
+  // The wave that carries it.
   for (const [x, height, wide] of [
-    [-7, 11, 4],
-    [0, 14, 5],
-    [7, 10, 4],
+    [-6, 9, 5],
+    [1, 12, 5.5],
+    [7, 8, 4],
   ] as const) {
-    blob(model, [x, 1, 6], [wide, 5, height - 5], "#8fb4cf");
+    blob(model, [x, 0, 6], [wide, 6, height - 5], "#4a9ad8");
+    blob(model, [x - 1, 0, height], [wide * 0.6, 4, 1.6], "#e6faff");
   }
-  blob(model, [0, 1, 26], [11.5, 5.5, 9.5], SKIN);
-  // The crown on its back, the tail and the belly fin.
-  plate(
-    model,
-    ["...#..#..#", "..##.##.##", "..########", ".#########", "##########"],
-    [-5, 0, 40],
-    false,
+  const gold: VoxelColor = "#ff00fe";
+  const plain = (rows: readonly string[], x: number, top: number, thick: number): void => {
+    for (const [row, line] of rows.entries()) {
+      for (const [column, cell] of [...line].entries()) {
+        if (cell === "#") {
+          model.box([x + column, -thick, top - row], [x + column, thick - 1, top - row], gold);
+        }
+      }
+    }
+  };
+  plain(
+    [
+      "#....",
+      "##...",
+      "###..",
+      "####.",
+      "#####",
+      ".####",
+      "#####",
+      "####.",
+      "###..",
+      "##...",
+      "#....",
+    ],
+    -14,
+    32,
+    2,
   );
-  plate(
-    model,
-    ["##....", "###...", "####..", ".#####", ".#####", ".#####", "####..", "###...", "##...."],
-    [-16, 0, 31],
-    false,
+  plain(
+    ["..#...#...#", "..##..##..#", ".###.###.##", ".##########", "###########", "###########"],
+    -4,
+    41,
+    2,
   );
-  for (const y of [-6, 6]) {
-    limb(model, [1, y, 24], [-5, y * 1.6, 19], 2.4, 1.4, SKIN);
-    limb(model, [10, y * 0.7, 23], [12, y * 1.5, 15], 0.9, 0.7, SKIN);
-  }
-  carved(model, BRONZE);
+  plain(["#####", ".####", "..###"], -3, 16, 1);
+  blob(model, [1, 0, 26], [11, 6.5, 10], SKIN, 2.2);
+  carved(model, ["#a83038", "#e2503f", "#ff8462"]);
+  // Rows of scales behind the head.
   model.paint((x, y, z) => {
-    const isScale = x < 4 && x > -11 && z > 18 && z < 35 && y !== 0;
-    return isScale && (x + (z >> 2) * 2 + 60) % 4 === 0 && z % 4 !== 3 ? BRONZE[0] : null;
+    const isBody = x < 4 && x > -9 && z > 18 && z < 34 && Math.abs(y + 0.5) > 2;
+    const across = (x + 40 + (Math.floor(z / 4) % 2) * 2) % 4;
+    return isBody && ((z % 4 === 0 && across !== 0) || (z % 4 === 1 && across === 0))
+      ? "#b8383c"
+      : null;
   });
   for (const side of [-1, 1]) {
-    blob(model, [6.5, 1 + side * 4.6, 28], [2.8, 1.6, 2.8], "#f7f3ea");
-    blob(model, [7, 1 + side * 6, 28], [1.2, 0.8, 1.2], CARVED_DARK);
+    blob(model, [6.5, side * 5, 29], [3.4, 1.8, 3.4], "#ffffff");
+    blob(model, [7, side * 6.5, 29], [1.5, 0.9, 1.5], "#2f2838");
+    // A side fin and a whisker.
+    limb(model, [0, side * 6, 23], [-5, side * 9, 19], 2.2, 1.2, gold);
+    limb(model, [11, side * 3, 23], [12, side * 7, 20], 0.8, 0.8, gold);
+    limb(model, [12, side * 7, 20], [10, side * 8, 13], 0.8, 0.7, gold);
   }
-  blob(model, [11, 1, 24], [1.8, 2.8, 1.8], "#c4623a");
+  // Thick lips around an open mouth.
+  blob(model, [12, 0, 24], [2, 4, 3.6], "#ffc2a0");
+  blob(model, [13.5, 0, 24], [1.5, 2, 1.8], "#8a2f3a");
+  shade(model, gold, ["#c98a2c", "#f2b93c", "#ffe28a"], { light: 0.5, shade: -0.1, rough: 0 });
   return model;
 }
 
-/** Wings raised, taller than any trainer: the guardian of a harbour or a tower. */
+/** White marble and blue: neck up, both hand-shaped wings open, over a harbour or a tower. */
 function lugiaStatue(): VoxelModel {
-  const model = sculpt(
-    [
-      [
-        [0, 1, 18],
-        [7.5, 7, 12],
-      ],
-      [
-        [0, -0.5, 32],
-        [4, 4, 8],
-      ],
-      [
-        [0, -3, 41],
-        [4.4, 5.5, 4],
-      ],
-      [
-        [0, -8, 39.5],
-        [2.4, 3.4, 2],
-      ],
-      [
-        [0, 9, 9],
-        [2.6, 4.5, 2.6],
-      ],
-    ],
-    [
-      [
-        [4, -2, 8],
-        [3.2, 4.4, 2.6],
-      ],
-    ],
-  );
-  // Each wing is an open hand.
-  const wing = [
-    ".........##...",
-    "......##.###..",
-    "...##.##.###..",
-    "...##.######..",
-    "...#########.#",
-    "...##########.",
-    "..###########.",
-    "..###########.",
-    ".############.",
-    ".###########..",
-    "############..",
-    "###########...",
-    "##########....",
-    "########......",
-    "######........",
-  ];
-  const crest = ["..##", ".###", ".##.", "##..", "##.."];
-  for (const isMirrored of [false, true]) {
-    plate(model, wing, [4, 1, 41], isMirrored);
-    plate(model, crest, [1, -1, 47], isMirrored);
+  const model = plinth(true);
+  blob(model, [0, 2, 16], [7.5, 7, 10.5], SKIN);
+  limb(model, [0, 2, 22], [0, 0, 36], 4.4, 3.4, SKIN);
+  blob(model, [0, -1, 40], [5, 5.6, 4.4], SKIN);
+  limb(model, [0, -5, 39], [0, -11, 37.5], 3, 1.6, SKIN);
+  for (const side of [-1, 1]) {
+    blob(model, [side * 4.5, -4, 7.5], [3, 4.4, 2], SKIN);
+    // One broad sheet of wing, cut in three round fingers.
+    limb(model, [side * 5, 2, 23], [side * 12, 3, 25], 3, 3, SKIN);
+    for (const [x, z] of [
+      [12, 37],
+      [17, 34],
+      [20, 28],
+    ] as const) {
+      limb(model, [side * 11, 3, 25], [side * x, 4, z], 3, 2, SKIN);
+    }
   }
-  carved(model, ["#8d99ad", "#b8c2cd", "#e2e8ea"]);
+  carved(model, ["#9db0cf", "#e3eaf2", "#ffffff"]);
+  const blue: VoxelColor = "#3f66b8";
   model.paint((x, y, z) => {
     const across = Math.abs(x + 0.5);
-    const isBelly = y < -2 && z < 29 && Math.hypot(across / 5, (z - 17) / 9.5) < 1;
-    const isMask = y < -4 && y > -9 && z > 40 && z < 44 && across > 1;
-    return isMask ? "#3f5f94" : isBelly ? "#86a6cc" : null;
+    return y < 0 && z > 7 && z < 26 && Math.hypot(across / 5.4, (z - 15) / 10.5) < 1
+      ? "#7fa8e0"
+      : null;
   });
+  for (const side of [-1, 1]) {
+    // The mask around the eye, swept back in one point.
+    blob(model, [side * 4, -3.5, 40.5], [2, 3, 2.2], blue);
+    limb(model, [side * 4.4, -2, 41.5], [side * 5.5, 6, 45], 1.6, 0.8, blue);
+    const eye = side > 0 ? 5 : -6;
+    model.box([eye, -5, 40], [eye, -4, 41], "#ffffff");
+  }
   return model;
 }
 
@@ -699,10 +702,11 @@ export const FURNITURE: readonly Prop[] = [
   furniture({
     id: "statue-magicarpe",
     name: "Statue de Magicarpe",
-    note: "En bronze, il jaillit de l'eau : la fierté d'un village de pêcheurs.",
+    note: "Peint, il jaillit de l'eau : la fierté d'un village de pêcheurs.",
     footprint: [1, 1],
     height: 2,
-    redone: "Nouvelle statue, tu en voulais d'autres.",
+    redone:
+      "Redessinée : peinte au lieu d'être en bronze, de profil, l'œil rond et la couronne se voient.",
     build: magikarpStatue,
   }),
   furniture({
@@ -711,7 +715,7 @@ export const FURNITURE: readonly Prop[] = [
     note: "Ailes levées, pour un port ou une tour de Johto.",
     footprint: [1, 1],
     height: 2,
-    redone: "Nouvelle statue, tu en voulais d'autres.",
+    redone: "Redessinée : marbre blanc et bleu, un vrai long cou et des ailes en forme de main.",
     build: lugiaStatue,
   }),
   furniture({

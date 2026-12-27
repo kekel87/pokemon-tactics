@@ -14,10 +14,10 @@ import {
 } from "./kit.js";
 
 const MATTER: VoxelColor = "#ff00ff";
-const WOOD = ["#5a3826", "#8a5a38", "#b9824c", "#dcab6c"] as const;
-const GREYED_WOOD = ["#5b5048", "#83756a", "#a89a88", "#cbbfa8"] as const;
+export const WOOD = ["#5a3826", "#8a5a38", "#b9824c", "#dcab6c"] as const;
+export const GREYED_WOOD = ["#5b5048", "#83756a", "#a89a88", "#cbbfa8"] as const;
 const BARK: Ramp = ["#5a3a30", "#84573c", "#ab7a4c"];
-const IRON: Ramp = ["#39404f", "#59657a", "#8c9bad"];
+export const IRON: Ramp = ["#39404f", "#59657a", "#8c9bad"];
 const PLASTER: Ramp = ["#a9b3c4", "#d5dce4", "#f6f8f6"];
 const MOSS = ["#5b9c42", "#8ac04c"] as const;
 const DRY_STONE: Ramp = ["#6f6a72", "#9b958f", "#c9c1b0"];
@@ -25,7 +25,7 @@ const DRY_STONE: Ramp = ["#6f6a72", "#9b958f", "#c9c1b0"];
 type Planking = readonly [VoxelColor, VoxelColor, VoxelColor, VoxelColor];
 
 /** A sawn plank: grain along its length, a dark underside, a light edge and pale cut ends. */
-function plank(
+export function plank(
   model: VoxelModel,
   from: Vector,
   to: Vector,
@@ -85,6 +85,87 @@ function fence(): VoxelModel {
     for (const z of [5, 12]) {
       model.box([x + 1, -4, z], [x + 2, -4, z + 1], IRON[0]);
     }
+  }
+  return model;
+}
+
+/** The same fence turning a corner: its rails leave towards two edges of the cell. */
+function fenceCorner(): VoxelModel {
+  const model = new VoxelModel();
+  for (const z of [4, 11]) {
+    plank(model, [-12, -2, z], [1, -1, z + 3], 0, z);
+    plank(model, [-2, -12, z], [-1, 1, z + 3], 1, z + 2);
+  }
+  plank(model, [-4, -4, 0], [1, 1, 20], 2, 31, [WOOD[0], WOOD[0], WOOD[1], WOOD[2]]);
+  model.box([-4, -4, 21], [1, 1, 21], WOOD[3]);
+  model.box([-3, -3, 22], [0, 0, 22], WOOD[3]);
+  for (const z of [5, 12]) {
+    model.box([-2, -5, z], [-1, -5, z + 1], IRON[0]);
+    model.box([-5, -2, z], [-5, -1, z + 1], IRON[0]);
+  }
+  return model;
+}
+
+/** Boards across the walk, a mooring post on each side: piers join along x. */
+function pier(): VoxelModel {
+  const model = new VoxelModel();
+  for (const y of [-9, 7]) {
+    model.box([-12, y, 0], [11, y + 1, 0], WOOD[0]);
+  }
+  for (let part = 0; part < 4; part++) {
+    const x = -12 + part * 6;
+    const short = part % 3;
+    model.box([x, -11, 0], [x + 5, 10, 0], WOOD[0]);
+    plank(
+      model,
+      [x, -11 + (short === 1 ? 1 : 0), 1],
+      [x + 4, 10 - (short === 2 ? 1 : 0), 2],
+      1,
+      part + 12,
+    );
+    for (const y of [-8, 7]) {
+      model.box([x + 2, y, 2], [x + 2, y, 2], IRON[0]);
+    }
+  }
+  for (const y of [-10.5, 10.5]) {
+    limb(model, [0, y, 0], [0, y, 10], 2.4, 2.2, MATTER);
+    blob(model, [0, y, 11.5], [2.4, 2.4, 0.9], WOOD[3]);
+  }
+  paintBark(model, MATTER, BARK, 3);
+  for (const y of [-10.5, 10.5]) {
+    blob(model, [0, y, 7], [3.2, 3.2, 1.3], "#f0dcae", 3);
+  }
+  return model;
+}
+
+/** Two old stones, the tall one leaning a little, rings cut in it by somebody nobody remembers. */
+function standingStones(): VoxelModel {
+  const model = new VoxelModel();
+  const old: Ramp = ["#6d7183", "#969cab", "#c3c9cc"];
+  boulder(model, [-2, 2], [9, 8, 41], old, { seed: 27, sides: 6, slope: 0.22, top: 0.6 });
+  boulder(model, [7, -7], [4, 3.6, 13], old, { seed: 5, sides: 5, slope: 0.3, top: 0.6 });
+  // One face split flat, then cut: rings around a hollow, and a line down to the ground.
+  const flat = -3;
+  for (const [x, y, z] of model.positions()) {
+    if (y < flat && x < 6 && z > 6) {
+      model.remove(x, y, z);
+    }
+  }
+  for (const [x, y, z] of model.positions()) {
+    if (y !== flat || x > 5 || z < 7) {
+      continue;
+    }
+    const far = Math.hypot(x + 2, z - 23);
+    const isCut = far < 1.5 || Math.abs(far - 4.2) < 0.8 || (x === -2 && z < 19 && z > 9);
+    model.set(x, y, z, isCut ? "#3d4258" : grain(x >> 2, z >> 2, 3) > 0.6 ? old[2] : "#b1b7c0");
+  }
+  lay(model, MOSS, { share: 0.6, seed: 3, from: 6 });
+  for (const [x, y] of [
+    [-9, -3],
+    [2, -5],
+    [-5, 8],
+  ] as const) {
+    blob(model, [x, y, 0.5], [3, 2.4, 1.8], MOSS[0]);
   }
   return model;
 }
@@ -255,66 +336,65 @@ function hayBale(): VoxelModel {
   return model;
 }
 
-/** The low wall around a battlefield: padded panels under a lit rail. No order, no type. */
+/** The low wall around a battlefield, thick at the foot and painted like a Ball. No order, no type. */
 function arenaBarrier(): VoxelModel {
   const model = new VoxelModel();
-  model.box([-12, -3, 0], [11, 2, 2], IRON[0]);
-  model.box([-12, -2, 3], [11, 1, 11], PLASTER[2]);
-  model.box([-12, -2, 3], [11, 1, 3], PLASTER[0]);
-  model.box([-12, -3, 12], [11, 2, 13], IRON[1]);
-  model.box([-12, -3, 14], [11, 2, 14], IRON[2]);
-  for (const y of [-2, 1]) {
-    // One slanted band of colour, that goes on from a cell to the next.
-    for (let x = -12; x <= 11; x++) {
-      for (let z = 4; z <= 11; z++) {
-        const slant = (x + z + 48) % 12;
-        if (slant < 5) {
-          model.set(x, y, z, slant === 0 ? "#ffb08a" : "#ff6a50");
+  for (let z = 0; z <= 16; z++) {
+    // A wide foot, a straight body, a padded top.
+    const half = z < 3 ? 7 : z < 6 ? 6 : z < 15 ? 5 : z === 15 ? 4 : 3;
+    const color = z < 3 ? IRON[0] : z < 8 ? "#f4f2ec" : z < 10 ? "#2f3242" : "#e2453c";
+    model.box([-12, -half, z], [11, half - 1, z], z > 14 ? "#ff7d62" : color);
+  }
+  for (const side of [-1, 1]) {
+    for (let x = -5; x <= 4; x++) {
+      for (let z = 4; z <= 13; z++) {
+        const far = Math.hypot(x + 0.5, z - 8.5);
+        const y = side < 0 ? -6 : 5;
+        if (far < 4.8) {
+          model.set(x, y, z, far < 3 ? "#ffffff" : "#2f3242");
+        }
+        if (far < 2) {
+          model.set(x, y + side, z, "#ffffff");
         }
       }
     }
   }
-  model.box([-12, -4, 13], [11, -4, 13], "#8ff0ff");
-  model.box([-12, 3, 13], [11, 3, 13], "#8ff0ff");
-  for (const x of [-12, 10]) {
-    model.box([x, -4, 0], [x + 1, 3, 14], IRON[0]);
-    model.box([x, -4, 15], [x + 1, 3, 15], IRON[2]);
-  }
   return model;
 }
 
-/** Six lamps on a mast, the light of a stadium. */
+/** One big drum on a yoke, aimed up: its lens faces the sky, so it never falls in the shade. */
 function floodlight(): VoxelModel {
   const model = new VoxelModel();
-  model.box([-7, -7, 0], [6, 6, 2], IRON[0]);
-  model.box([-6, -6, 3], [5, 5, 3], IRON[2]);
-  for (const [x, y] of [
-    [-6, -6],
-    [4, -6],
-    [-6, 4],
-    [4, 4],
-  ] as const) {
-    limb(model, [x + 1, y + 1, 4], [0, 0, 13], 1.2, 1.2, IRON[1]);
+  model.box([-11, -7, 0], [10, 6, 2], IRON[0]);
+  model.box([-10, -6, 3], [9, 5, 3], IRON[2]);
+  for (const side of [-1, 1]) {
+    limb(model, [side * 10, 0, 4], [side * 10, 0, 15], 1.7, 1.7, IRON[1]);
+    blob(model, [side * 10.5, 0, 15], [1.6, 2.8, 2.8], "#e2453c");
   }
-  limb(model, [0, 0, 4], [0, 0, 37], 2.6, 2.2, IRON[1]);
-  model.box([-2, -3, 4], [1, -3, 34], IRON[2]);
-  for (const z of [14, 24, 34]) {
-    blob(model, [0, 0, z], [3.6, 3.6, 1.4], IRON[0], 4);
-  }
-  // Two rows of three round lamps in a dark housing, under a visor.
-  model.box([-12, -2, 36], [11, 2, 53], IRON[0]);
-  model.box([-10, 3, 38], [9, 4, 51], IRON[1]);
-  model.box([-12, -5, 54], [11, 2, 55], IRON[2]);
-  for (const left of [-11, -4, 3]) {
-    for (const low of [37, 45]) {
-      for (let u = 0; u < 7; u++) {
-        for (let w = 0; w < 8; w++) {
-          const far = Math.hypot(u - 3, w - 3.5);
-          if (far < 3.7) {
-            const color = far < 1.8 ? "#ffffff" : far < 2.9 ? "#fff0a0" : "#ffc84a";
-            model.set(left + u + 1, -3, low + w, color);
-          }
+  const [lean, rise] = [-0.5, 0.866];
+  for (let x = -9; x <= 8; x++) {
+    for (let y = -16; y <= 16; y++) {
+      for (let z = 4; z <= 32; z++) {
+        const [u, v, w] = [x + 0.5, y + 0.5, z - 15];
+        const along = v * lean + w * rise;
+        const far = Math.hypot(u, v * rise - w * lean);
+        const reach = along < -4 ? 8.6 + (along + 4) * 0.7 : 8.6;
+        if (along < -10 || along > 8 || far > reach) {
+          continue;
         }
+        const isLens = along > 5;
+        if (isLens && far < 7 && along > 6.4) {
+          // The lens is sunk in its rim.
+          continue;
+        }
+        const glow = far < 3 ? "#ffffff" : far < 5.4 ? "#fff3a6" : "#ffd44f";
+        const isFin = Math.floor(along + 20) % 3 === 0;
+        model.set(
+          x,
+          y,
+          z,
+          isLens ? (far < 7 ? glow : IRON[2]) : isFin && along < 3 ? IRON[0] : IRON[1],
+        );
       }
     }
   }
@@ -519,58 +599,58 @@ function computer(frame: number): VoxelModel {
 
 const TANK_FRAMES = 6;
 
-/** A glass column of something green that bubbles, empty for now. */
+/** A square glass tank of something green that bubbles, empty for now. Flat panes: round bubbles. */
 function tank(frame: number): VoxelModel {
   const model = new VoxelModel();
+  // Across the pane, height at the start, radius.
   const bubbles = [
-    [-4, -7, 0, 1.6],
-    [3, -7.4, 9, 1.9],
-    [-1, -8, 17, 1.2],
-    [6, -5, 21, 1.4],
-    [-7, -3, 13, 1.7],
-    [7, 1, 4, 1.5],
-    [-7, 3, 25, 1.4],
-    [1, 8, 12, 1.7],
+    [-4, 2, 2.3],
+    [3, 9, 1],
+    [1, 15, 2.9],
+    [-5, 21, 1],
+    [5, 27, 1.5],
   ] as const;
-  const [bottom, top] = [8, 38];
-  const span = top - bottom;
+  const [bottom, top] = [7, 39];
+  const surface = 35;
+  const span = surface - bottom + 6;
+  const liquid = (across: number, z: number): VoxelColor => {
+    if (z >= surface) {
+      return z === surface ? "#d6ffe2" : "#a9d3d8";
+    }
+    for (const [at, start, radius] of bubbles) {
+      const height = Math.round(bottom - 3 + ((start + (frame * span) / TANK_FRAMES) % span));
+      // Whole discs centred on a voxel: a ring this small would look broken.
+      if (Math.hypot(across - at, z - height) <= radius) {
+        return "#b4ffd0";
+      }
+    }
+    return z < 16 ? "#2f9c86" : z < 26 ? "#3db08d" : "#4fc597";
+  };
   for (let z = bottom; z <= top; z++) {
-    for (let x = -10; x < 10; x++) {
-      for (let y = -10; y < 10; y++) {
-        const far = Math.hypot(x + 0.5, y + 0.5);
-        if (far > 9) {
-          continue;
+    for (let x = -9; x <= 8; x++) {
+      for (let y = -9; y <= 8; y++) {
+        const isSide = x === -9 || x === 8;
+        const isFront = y === -9 || y === 8;
+        const isPost = Math.abs(x + 0.5) > 7 && Math.abs(y + 0.5) > 7;
+        if (isPost) {
+          model.set(x, y, z, IRON[1]);
+        } else if (isSide || isFront) {
+          model.set(x, y, z, liquid(isSide ? y : x, z));
         }
-        const angle = Math.atan2(y + 0.5, x + 0.5);
-        const isGlint = Math.abs(angle + 2.2) < 0.07 || Math.abs(angle + 0.75) < 0.05;
-        const isBubble = bubbles.some(([bx, by, rise, size]) => {
-          const height = bottom + ((rise + (frame * span) / TANK_FRAMES) % span);
-          return Math.hypot(x + 0.5 - bx, y + 0.5 - by, z - height) < size + 0.4;
-        });
-        const deep = z < 18 ? "#2f9c86" : z < 29 ? "#43bd92" : "#66d8a0";
-        const isAir = z > 35;
-        model.set(
-          x,
-          y,
-          z,
-          isGlint ? "#e9fff4" : isAir ? "#c9eef0" : z === 35 || isBubble ? "#c4ffd9" : deep,
-        );
       }
     }
   }
-  const collar = (z: number, radius: number, color: VoxelColor): void =>
-    blob(model, [0, 0, z + 0.5], [radius, radius, 0.6], color);
-  for (let z = 0; z < bottom; z++) {
-    collar(z, z < 3 ? 11.5 : 10.4, z === 2 || z === 7 ? IRON[2] : z < 3 ? IRON[0] : IRON[1]);
-  }
-  for (let z = top; z <= top + 6; z++) {
-    collar(z, z > top + 4 ? 7 : 10.4, z === top + 4 || z === top + 6 ? IRON[2] : IRON[1]);
-  }
+  model.box([-11, -11, 0], [10, 10, 2], IRON[0]);
+  model.box([-10, -10, 3], [9, 9, 5], IRON[1]);
+  model.box([-10, -10, 6], [9, 9, 6], IRON[2]);
+  model.box([-10, -10, top + 1], [9, 9, top + 3], IRON[1]);
+  model.box([-10, -10, top + 4], [9, 9, top + 4], IRON[2]);
+  blob(model, [0, 0, top + 6], [5, 5, 2.4], IRON[1], 4);
   // A gauge at the front, and the pipe that feeds it.
-  model.box([-3, -12, 3], [2, -10, 6], IRON[0]);
-  model.box([-2, -12, 4], [frame % 2 === 0 ? 0 : 1, -12, 5], "#ffd75e");
-  limb(model, [9.5, 5, 1], [9.5, 5, 42], 1.3, 1.3, "#c8743f");
-  limb(model, [9.5, 5, 42], [4, 2, 43], 1.3, 1.3, "#c8743f");
+  model.box([-3, -12, 2], [2, -11, 5], IRON[0]);
+  model.box([-2, -12, 3], [frame % 2 === 0 ? 0 : 1, -12, 4], "#ffd75e");
+  limb(model, [0, 0, top + 7], [0, 10.4, top + 7], 1.2, 1.2, "#c8743f");
+  limb(model, [0, 10.4, top + 7], [0, 10.4, 1], 1.2, 1.2, "#c8743f");
   return model;
 }
 
@@ -856,25 +936,19 @@ function cactus(): VoxelModel {
   return model;
 }
 
-/** Slate under a thick pad of snow that overhangs it, and a drift at its foot. */
+/** A broad slate crag: the snow lies on what is flat, the steep sides stay bare. */
 function snowyRock(): VoxelModel {
   const model = new VoxelModel();
   const stone: Ramp = ["#454a68", "#666d8c", "#8d97b4"];
-  for (const [x, y, wide, height, seed] of [
-    [-2, 1, 9.5, 17, 33],
-    [6, -5, 5.5, 9, 14],
-  ] as const) {
-    boulder(model, [x, y], [wide, wide, height], stone, { seed, sides: 6, slope: 0.15, top: 0 });
-    blob(model, [x, y, height - 1.5], [wide * 0.92, wide * 0.92, 4], MATTER, 3);
-    // Tongues of snow that slid a little lower.
-    for (const turn of [0.3, 2.1, 3.6, 5]) {
-      const [u, v] = [Math.cos(turn) * wide * 0.78, Math.sin(turn) * wide * 0.78];
-      blob(model, [x + u, y + v, height - 4], [2.6, 2.6, 3.4], MATTER);
-    }
+  boulder(model, [-1, 2], [11, 9.5, 23], stone, { seed: 65, sides: 7, slope: 0.6 });
+  boulder(model, [5, -6], [6.5, 5.5, 11], stone, { seed: 19, sides: 5, slope: 0.6 });
+  boulder(model, [-7, -7], [4.5, 4, 6], stone, { seed: 8, sides: 5, slope: 0.6 });
+  const caught = model
+    .positions()
+    .filter(([x, y, z]) => (upwardness(model, x, y, z) ?? 0) > 0.3 && !model.has(x, y, z + 1));
+  for (const [x, y, z] of caught) {
+    model.box([x, y, z], [x, y, z + 2], z % 5 === 0 ? "#dcecfb" : "#ffffff");
   }
-  blob(model, [-7, -7, 0], [4.5, 4, 3], MATTER);
-  blob(model, [8, 4, 0], [3.5, 6, 3], MATTER);
-  shade(model, MATTER, ["#a9c6ea", "#dcecfb", "#ffffff"], { light: 0.45, shade: 0, rough: 0.1 });
   return model;
 }
 
@@ -906,7 +980,7 @@ function lavaRock(): VoxelModel {
   return model;
 }
 
-type Sheet = Prop & Required<Pick<Prop, "place" | "ground">>;
+export type Sheet = Prop & Required<Pick<Prop, "place" | "ground">>;
 
 /** What the places of the Adventure still lacked, the most fought in first. */
 export const PLACES: readonly Sheet[] = [
@@ -920,6 +994,17 @@ export const PLACES: readonly Sheet[] = [
     footprint: [1, 1],
     height: 0.5,
     build: fence,
+  },
+  {
+    id: "cloture-angle",
+    name: "Angle de clôture",
+    family: "Mobilier",
+    place: "Routes, 900 combats, et les ranchs d'Alola",
+    ground: "grass",
+    note: "Pour fermer un enclos : il se raccorde à la clôture par deux côtés.",
+    footprint: [1, 1],
+    height: 0.5,
+    build: fenceCorner,
   },
   {
     id: "muret",
@@ -949,9 +1034,10 @@ export const PLACES: readonly Sheet[] = [
     family: "Mobilier",
     place: "Arènes et Ligues, 386 combats",
     ground: "paving",
-    note: "Le bord du terrain officiel. Sans type : la bande rouge prendra la couleur de l'Arène.",
+    note: "Le bord du terrain officiel, un bourrelet rouge au-dessus. Sans type : le rouge prendra la couleur de l'Arène.",
     footprint: [1, 1],
     height: 0.5,
+    redone: "Elle faisait vitrine de magasin : un muret plein, peint comme une Ball.",
     build: arenaBarrier,
   },
   {
@@ -960,9 +1046,11 @@ export const PLACES: readonly Sheet[] = [
     family: "Mobilier",
     place: "Arènes, Ligues et stades de Galar",
     ground: "paving",
-    note: "Six lampes sur un mât, un à chaque coin du terrain.",
+    note: "Un par coin de terrain, il éclaire les gradins et les entrées.",
     footprint: [1, 1],
-    height: 2,
+    height: 1,
+    redone:
+      "Ses lampes viraient au gris à l'ombre : un gros projecteur posé au sol, tourné vers le haut.",
     build: floodlight,
   },
   {
@@ -1021,6 +1109,7 @@ export const PLACES: readonly Sheet[] = [
     footprint: [1, 1],
     height: 2,
     frames: TANK_FRAMES,
+    redone: "Un bac carré à vitres plates, aux bulles plus simples et plus nettes.",
     build: tank,
   },
   {
@@ -1035,6 +1124,17 @@ export const PLACES: readonly Sheet[] = [
     build: grave,
   },
   {
+    id: "pierres-dressees",
+    name: "Pierres dressées",
+    family: "Rochers",
+    place: "Ruines, prés et sommets, 99 combats dont 50 à Alola",
+    ground: "grass",
+    note: "Une grande et une petite, des cercles gravés. À poser en cercle.",
+    footprint: [1, 1],
+    height: 1.5,
+    build: standingStones,
+  },
+  {
     id: "barque",
     name: "Barque",
     family: "Mobilier",
@@ -1044,6 +1144,18 @@ export const PLACES: readonly Sheet[] = [
     footprint: [2, 1],
     height: 0.5,
     build: rowingBoat,
+  },
+  {
+    id: "ponton",
+    name: "Ponton",
+    family: "Mobilier",
+    place: "Mer, lacs et plages, 281 combats dont 106 à Hoenn",
+    ground: "water",
+    note: "Des planches au ras de l'eau, une bitte d'amarrage de chaque côté. Il se prolonge case par case.",
+    footprint: [1, 1],
+    height: 0,
+    stand: "on",
+    build: pier,
   },
   {
     id: "bouee",
@@ -1107,9 +1219,11 @@ export const PLACES: readonly Sheet[] = [
     family: "Rochers",
     place: "Neige, 79 combats : Sinnoh, Kalos, Galar et Paldea",
     ground: "snow",
-    note: "Une ardoise sombre sous une épaisse couche de neige.",
+    note: "Une ardoise sombre, la neige posée sur ses replats.",
     footprint: [1, 1],
     height: 1,
+    redone:
+      "Il ressemblait à un champignon : large au pied, la neige seulement sur ce qui est plat.",
     build: snowyRock,
   },
   {
