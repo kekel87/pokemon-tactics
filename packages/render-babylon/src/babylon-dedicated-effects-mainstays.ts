@@ -35,6 +35,7 @@ const MYSTIC_TINT = new Color4(1, 0.5, 0.95, 1);
 const VERDANT_TINT = new Color4(0.55, 1, 0.4, 1);
 const COIL_TINT = new Color4(0.86, 0.6, 1, 1);
 const REVERIE_TINT = new Color4(1, 0.82, 0.93, 1);
+const CURSE_TINT = new Color4(0.78, 0.62, 1, 1);
 /** How far a weaving shot strays from its line at a progress: nil where it leaves and lands. */
 function weave(progress: number, waves: number, width: number): number {
   return Math.sin(progress * Math.PI * waves) * width * Math.sin(progress * Math.PI);
@@ -400,6 +401,41 @@ export function seedBombCast({ context, origin, launch, target }: DedicatedScene
   };
 }
 
+/** Balle Graine: a burst of small hard seeds, as straight as bullets. */
+export function bulletSeedCast({ context, origin, launch, target }: DedicatedScene): EffectLayout {
+  const flight = flightMs(tileDistance(origin, target));
+  return {
+    particles: jet("seed-shot", launch, context.worldAt(target), {
+      shots: 5,
+      everyMs: 48,
+      flightMs: flight,
+      scales: [1.1, 1.3],
+      spread: 0.2,
+      frameMs: 30,
+      inFront: true,
+    }),
+    impactMs: flight,
+  };
+}
+
+export function bulletSeedStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    picture("vine-star", point, 0, { scale: 0.85 * strength, frameMs: 48, inFront: true }),
+    ...splash("seed-shot", point, {
+      count: 4,
+      reach: 0.6,
+      start: 0.15,
+      lifeMs: 240,
+      arc: 0.35,
+      loop: looped("seed-shot"),
+      frameMs: 30,
+      scale: 1.3 * strength,
+      inFront: true,
+    }),
+  ];
+}
+
 /** Encore: two claps from the caster, and the spotlight comes on over the target. */
 export function encoreCast({ context, origin, target }: DedicatedScene): EffectLayout {
   const hands = raised(context.worldAt(origin), 0.45);
@@ -517,4 +553,54 @@ export function triAttackStrike({ context, origin, strength }: DedicatedScene): 
       inFront: true,
     }),
   ];
+}
+
+/** Provoc: a finger beckons from the caster's side, and the target sees red. */
+export function tauntCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, target } = scene;
+  const from = context.worldAt(origin);
+  const to = context.worldAt(target);
+  const goesLeft = Math.cos(context.screenAngle(from, to)) < 0;
+  const beckonMs = 220;
+  return {
+    particles: [
+      picture("taunt", from.add(context.screenOffset(goesLeft ? -0.45 : 0.45, 0.55)), 0, {
+        scale: 1.6,
+        frameMs: 55,
+        mirrored: goesLeft,
+        inFront: true,
+      }),
+      picture("veins", to.add(context.screenOffset(0, -0.12)), beckonMs, {
+        scale: 0.85,
+        frameMs: 48,
+        inFront: true,
+      }),
+    ],
+    impactMs: beckonMs,
+  };
+}
+
+/** Malédiction: shadows close in on the Pokémon, and a ghost comes out of them over its head. */
+export function curseCast({ context, origin }: DedicatedScene): EffectLayout {
+  const center = context.worldAt(origin);
+  return {
+    particles: [
+      ...gather("shadow-puff", center, {
+        count: 8,
+        radius: 0.75,
+        everyMs: 18,
+        lifeMs: 220,
+        heldFrame: 0,
+        scale: 0.7,
+        inFront: true,
+      }),
+      picture("ghost-face", raised(center, 0.95), 150, {
+        scale: 0.95,
+        frameMs: 40,
+        tint: CURSE_TINT,
+        inFront: true,
+      }),
+    ],
+    impactMs: 0,
+  };
 }

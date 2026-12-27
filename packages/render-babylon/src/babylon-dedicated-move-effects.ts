@@ -379,6 +379,19 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     cast: mainstays.triAttackCast,
     strike: mainstays.triAttackStrike,
   },
+  "dynamic-punch": { type: PokemonType.Fighting, strike: blows.dynamicPunchStrike },
+  "icicle-spear": {
+    type: PokemonType.Ice,
+    cast: blows.icicleSpearCast,
+    strike: blows.icicleSpearStrike,
+  },
+  taunt: { type: PokemonType.Dark, cast: mainstays.tauntCast },
+  curse: { type: PokemonType.Ghost, cast: mainstays.curseCast },
+  "bullet-seed": {
+    type: PokemonType.Grass,
+    cast: mainstays.bulletSeedCast,
+    strike: mainstays.bulletSeedStrike,
+  },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */
