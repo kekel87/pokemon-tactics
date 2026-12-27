@@ -104,6 +104,12 @@ test("§11.17 en ligne : pendant le tour d'en face, le curseur répond aux flèc
     await expect(actionMenuEntry(observer)).toHaveCount(0);
 
     // — Acte 1 : le clavier ————————————————————————————————————————————————————————————————————————
+    // Le menu est absent dès que l'écran se fige pour une animation, avant même `watching` : une flèche
+    // tombée là est perdue. On appuie jusqu'à ce que le curseur naisse.
+    await expect(async () => {
+      await observer.page.keyboard.press(ARROW_KEYS[0]);
+      expect(await observer.scene.cursorTile()).not.toBeNull();
+    }).toPass({ timeout: 5000 });
     const keyboardTiles = await tilesVisited(
       observer,
       ARROW_KEYS.map((key) => () => observer.page.keyboard.press(key)),
