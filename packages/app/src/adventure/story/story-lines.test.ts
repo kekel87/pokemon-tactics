@@ -4,9 +4,12 @@ import * as store from "../campaign/adventure-store";
 import { buildTestSave } from "../campaign/test-saves";
 import { ALOLA_EN, ALOLA_ES, ALOLA_FR } from "./alola-text";
 import { GALAR_EN, GALAR_ES, GALAR_FR } from "./galar-text";
+import { KALOS_FR } from "./kalos-text";
+import { PALDEA_EN, PALDEA_ES, PALDEA_FR } from "./paldea-text";
 import { ALL_REGIONS } from "./regions";
 import { leaderSpeech, narrationLine, obtainedLine, rivalLine, spokenLine } from "./story-lines";
 import { rivalAt } from "./storyline";
+import { UNOVA_EN, UNOVA_ES, UNOVA_FR } from "./unova-text";
 
 describe("story lines", () => {
   beforeEach(() => {
@@ -57,5 +60,28 @@ describe("story lines", () => {
     for (const texts of [GALAR_FR, GALAR_EN, GALAR_ES]) {
       expect(texts["galar.hop.won"]).not.toMatch(/encore|again|vuelto/i);
     }
+  });
+
+  it("lets Nemona wait without counting badges: she may be met with more, or after the League", () => {
+    for (const texts of [PALDEA_FR, PALDEA_EN, PALDEA_ES]) {
+      const said = [
+        texts["paldea.nemona.thirdBadge"],
+        texts["paldea.nemona.fifthBadge"],
+        texts["paldea.nemona.seventhBadge"],
+      ];
+      expect(said.join(" ")).not.toMatch(
+        /trois|cinq|qu'un badge|three|five|one more|\btres\b|cinco|solo te falta/i,
+      );
+    }
+  });
+
+  it("does not send to the Striaton Gym a player who already won there", () => {
+    for (const texts of [UNOVA_FR, UNOVA_EN, UNOVA_ES]) {
+      expect(texts["unova.gift.monkey.text"]).not.toMatch(/tu vas défier|are you taking|vas a/i);
+    }
+  });
+
+  it("calls Frost Cavern by its official French name", () => {
+    expect(KALOS_FR["leader.kalos-mable-lysandre-labs.intro"]).toContain("Caverne Gelée");
   });
 });

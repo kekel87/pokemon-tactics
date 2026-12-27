@@ -315,7 +315,7 @@ export const KALOS_FR = {
     "Tu tombes mal : ce Blizzaroi déborde d'énergie, et la Team Flare en a besoin. Je ne laisserai personne gâcher mon travail !",
   "leader.kalos-mable-frost-flare.won": "Quoi ? Tout ce froid pour rien ?",
   "leader.kalos-mable-lysandre-labs.intro":
-    "Toi ! Je n'ai pas oublié la Grotte Gelée. Ici, au moins, il fait chaud : je suis en pleine forme !",
+    "Toi ! Je n'ai pas oublié la Caverne Gelée. Ici, au moins, il fait chaud : je suis en pleine forme !",
   "leader.kalos-mable-lysandre-labs.won": "Encore ? Le chaud ne me réussit pas mieux que le froid…",
   "leader.kalos-xerosic-lysandre-labs.intro":
     "Je suis Xanthin, et l'arme ultime est prête grâce à ma science. Le bouton est juste là : bats-moi, si tu veux l'atteindre !",
