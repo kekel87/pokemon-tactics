@@ -125,28 +125,28 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Éclair | un mince fil d'électricité crépite du lanceur à la cible |
 | Pouvoir Antique | des pierres s'arrachent du sol, tournent autour du lanceur, puis partent sur la cible |
 | Tricherie | la force de la cible lui est tirée du corps en perles rouges, vire au noir et lui retombe dessus |
-| Mégacorne | une grande corne s'enfonce dans la cible, dans l'axe de la charge |
+| Mégacorne | le lanceur reste sur sa case, une grande corne part de lui et s'enfonce dans la cible |
 | Rafale Écailles | des écailles bleues partent en tournoyant, à la file |
 | Feu Ensorcelé | une roue de feu à cœur mauve roule jusqu'à la cible et se referme sur elle |
 | Bang Sonique | des anneaux de son rouges et jaunes courent au sol jusqu'au bord de la zone |
 | Laser Météore | une lumière tombe du ciel sur le lanceur, puis un rayon blanc, ocre et violet emporte des roches |
 | Éclair Fou | le lanceur court dans une cage d'étincelles, le sol crépite derrière lui |
 | Croissance | des pousses sortent de terre autour du lanceur et grandissent |
-| Casse-Brique | le tranchant de la main fend une brique en deux |
+| Casse-Brique | le tranchant de la main tombe d'un coup sec, quelques éclats de brique volent |
 | Enroulement | un anneau mauve monte autour du lanceur, devant et derrière lui |
 | Boul'Armure | une coquille verte roule autour du lanceur |
 | Amnésie | un nuage de points d'interrogation se forme au-dessus de la tête et s'envole |
-| Acidarmure | le corps fond en flaque violette, puis se redresse |
+| Acidarmure | le corps goutte, une flaque violette s'étale à ses pieds, puis se résorbe |
 | Canon Graine | trois grosses graines lobées, qui éclatent l'une après l'autre |
 | Fracass'Tête | un choc qui brise la pierre, une seule onde au sol |
-| Encore | deux mains applaudissent, un projecteur s'allume sur la cible |
+| Encore | deux mains applaudissent, un rond de lumière s'allume sous la cible |
 | Feu Follet | trois feux pâles flottent jusqu'à la cible, qui s'embrase |
 | Onde Folie | un disque lumineux avance en ondulant, puis tourne devant la cible |
 | Triplattaque | un triangle feu, glace et foudre tourne jusqu'à la cible, qui prend les trois |
-| Dynamo-Poing | un poing grossit sur la cible et explose |
+| Dynamo-Poing | un poing frappe, puis une boule de feu ronde s'ouvre aussitôt en anneau |
 | Stalactite | des stalactites partent la pointe en avant, l'une derrière l'autre |
 | Provoc | une main fait signe d'approcher, une veine de colère bat sur la cible |
-| Malédiction | des ombres se referment sur le lanceur, un fantôme en sort |
+| Malédiction | des ombres se referment sur le lanceur ; lancée par un type Spectre, elles prennent la cible et un fantôme en sort |
 | Balle Graine | des graines tirées à la file |
 | Martobois | le choc fait voler des éclats de bois |
 | Cryo-Pirouette | un tourbillon de glace sur la cible, deux anneaux gravés au sol, des flocons |
@@ -228,8 +228,10 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
   (`audinowho/DumpAsset`, `Data/Skill`) et du code public de Pokémon Showdown (`battle-animations-moves.ts`).
 - Lot 9 : mêmes sources que le lot 8. Croissance, Boul'Armure et Acidarmure n'ont pas de texte qui dise plus que « le
   corps grandit, se roule, se liquéfie » : l'effet montre ce mot-là.
-- Casse-Brique montre une brique même quand il n'y a pas d'écran à briser : c'est le nom de l'attaque.
-- Malédiction montre les ombres et le fantôme pour tous, alors que seul un type Spectre maudit vraiment dans les jeux.
+- Malédiction : seul un type Spectre vise un autre Pokémon, l'effet le reconnaît donc à sa cible, sans connaître le
+  type du lanceur.
+- Mégacorne et Stalactite ne font plus bondir le lanceur, comme Bec Vrille et Fouet Lianes : il finissait devant la
+  corne ou les pointes.
 - Attaques en plusieurs coups (Rafale Écailles, Balle Graine, Stalactite) : la salve entière part au premier coup, les
   suivants ne rejouent que le choc.
 - Colère : la flamme suit le bond, et le troisième coup part 320 ms environ après le premier, avant son troisième bruit : le lanceur serait déjà rentré.
@@ -256,7 +258,8 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
    d'un cran pour Cradovague, Surchauffe et Luminocanon ; vitesse Normale seulement (Explosion, au ralenti).
    Lot 9 : quatre directions pour quatorze attaques orientées (les charges, les tirs, Tricherie, Provoc) ; marche d'un
    cran pour quatorze attaques, dont toutes celles qui posent une image au sol ; vitesse Normale seulement. Plus grand
-   écart de durée : +233 ms, Pouvoir Antique.
+   écart de durée : +233 ms, Pouvoir Antique. À la taille d'un téléphone (667 sur 375) : Laser Météore, Bang Sonique,
+   Boule Pollen, Pouvoir Antique et Dynamo-Poing.
 3. Reste à faire par l'humain : les regarder avec le son.
 
 ## Couverture

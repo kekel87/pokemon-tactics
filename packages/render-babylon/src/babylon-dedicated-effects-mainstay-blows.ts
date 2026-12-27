@@ -1,7 +1,7 @@
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "./babylon-constants.js";
 import {
-  approachAngle,
   crossedTiles,
   type DedicatedScene,
   jet,
@@ -23,12 +23,12 @@ import {
   tileDistance,
 } from "./babylon-move-effect-layouts.js";
 import { type Particle, particle } from "./babylon-move-effect-particle.js";
+import { MOVE_EFFECT_STRIPS } from "./move-effect-atlas.js";
 
-/* Dedicated effects of the next most played blows, struck in person (plan 323, ninth lot). */
+/* Dedicated effects of the next most played blows (plan 323, ninth lot). */
 
 const MIGHT_TINT = new Color4(1, 0.35, 0.25, 1);
 const HAND_TINT = new Color4(1, 0.86, 0.66, 1);
-const BRICK_TINT = new Color4(1, 0.5, 0.36, 1);
 const BARK_TINT = new Color4(0.86, 0.95, 0.6, 1);
 const RIME_TINT = new Color4(0.62, 0.9, 1, 1);
 const VOLTAGE_TINT = new Color4(1, 0.92, 0.3, 1);
@@ -74,22 +74,33 @@ export function foulPlayStrike({ context, origin, strength }: DedicatedScene): P
   ];
 }
 
-/** Mégacorne: a huge horn runs the target through, along the charge. */
-export function megahornStrike(scene: DedicatedScene): Particle[] {
-  const { context, origin, strength } = scene;
-  const point = context.worldAt(origin);
-  const angle = approachAngle(scene);
-  const along = (reach: number): Vector3 =>
-    point.add(context.screenOffset(Math.cos(angle) * reach, Math.sin(angle) * reach));
+/** Mégacorne: the caster stands its ground, and a huge horn thrusts out of it into the target. */
+export function megahornCast({ context, origin, target }: DedicatedScene): EffectLayout {
+  // Low, out of the head bent for the thrust rather than over it.
+  const from = raised(context.worldAt(origin), -0.22);
+  const to = raised(context.worldAt(target), -0.22);
+  const angle = context.screenAngle(from, to);
+  const scale = 0.56;
+  const half = (MOVE_EFFECT_STRIPS.horn.frameHeight * scale) / BABYLON_SPRITE_PIXELS_PER_UNIT / 2;
+  const back = context.screenOffset(-Math.cos(angle) * half, -Math.sin(angle) * half);
+  const thrustMs = 110;
+  return {
+    particles: [
+      particle("horn", from, to.add(back), 0, 300, UNTINTED, {
+        travelMs: thrustMs,
+        angle: pointAlong(angle),
+        scale,
+        inFront: true,
+      }),
+    ],
+    impactMs: thrustMs,
+  };
+}
+
+export function megahornStrike({ context, origin, strength }: DedicatedScene): Particle[] {
   return [
-    particle("horn", along(-0.75), along(-0.28), 0, 290, UNTINTED, {
-      travelMs: 90,
-      angle: pointAlong(angle),
-      scale: 0.62 * strength,
-      inFront: true,
-    }),
-    picture("horn-star", along(0.15), 80, {
-      scale: 1.05 * strength,
+    picture("horn-star", context.worldAt(origin), 0, {
+      scale: 0.95 * strength,
       lifeMs: 210,
       frameMs: 70,
       inFront: true,
@@ -152,44 +163,31 @@ export function wildChargeStrike({ context, origin, strength }: DedicatedScene):
   ];
 }
 
-/** Casse-Brique: the edge of the hand comes straight down, and what it meets flies to pieces. */
+/** Casse-Brique: the edge of the hand comes straight down, and a few chunks of brick fly off. */
 export function brickBreakStrike({ context, origin, strength }: DedicatedScene): Particle[] {
   const point = context.worldAt(origin);
   const chopMs = 100;
   return [
-    picture("brick", point, 0, {
-      heldFrame: 0,
-      lifeMs: chopMs,
-      scale: 0.75 * strength,
-      inFront: true,
-    }),
-    particle("mark-chop", raised(point, 1), raised(point, 0.3), 0, chopMs + 70, HAND_TINT, {
+    particle("mark-chop", raised(point, 1), raised(point, 0.35), 0, chopMs + 70, HAND_TINT, {
       travelMs: chopMs,
-      scale: 0.95 * strength,
+      scale: 0.7 * strength,
       inFront: true,
     }),
-    // Its two halves tip over and drop on either side.
-    ...[-1, 1].map((side) =>
-      particle(
-        "brick",
-        point,
-        point.add(context.screenOffset(side * 0.35, -0.3)),
-        chopMs,
-        300,
-        UNTINTED,
-        {
-          heldFrame: side < 0 ? 1 : 2,
-          angle: side * -0.5,
-          arc: 0.15,
-          scale: 0.72 * strength,
-          inFront: true,
-        },
-      ),
-    ),
-    picture("wall-break", point, chopMs, {
-      scale: 0.45 * strength,
-      frameMs: 28,
-      tint: BRICK_TINT,
+    picture("hit", raised(point, 0.2), chopMs, {
+      scale: 0.4 * strength,
+      lifeMs: 120,
+      inFront: true,
+    }),
+    ...splash("brick-chunk", raised(point, 0.2), {
+      count: 6,
+      reach: 0.7,
+      start: 0.25,
+      startMs: chopMs,
+      lifeMs: 300,
+      arc: 0.3,
+      loop: looped("brick-chunk"),
+      frameMs: 45,
+      scale: 0.75 * strength,
       inFront: true,
     }),
   ];
@@ -214,14 +212,14 @@ export function dynamicPunchStrike({ context, origin, strength }: DedicatedScene
   const point = context.worldAt(origin);
   const burstMs = 110;
   return [
-    swelling("fist", point, point, 0, burstMs + 40, [0.5 * strength, 0.9 * strength], {
+    swelling("fist", point, point, 0, burstMs, [0.35 * strength, 0.65 * strength], {
       loop: null,
       heldFrame: 0,
       inFront: true,
     }),
-    picture("blast-seed", point, burstMs, {
-      scale: 0.95 * strength,
-      frameMs: 70,
+    picture("round-blast", point, burstMs, {
+      scale: 0.72 * strength,
+      frameMs: 50,
       inFront: true,
     }),
   ];

@@ -36,7 +36,6 @@ const JAB_MOVES = new Set([
   "poison-sting",
   "twineedle",
   "peck",
-  "megahorn",
   "horn-attack",
   "fell-stinger",
   "fury-attack",
@@ -47,10 +46,10 @@ const JAB_MOVES = new Set([
   "horn-drill",
 ]);
 /**
- * Contact moves struck from where the caster stands, with something it sends out: no lunge, whose
- * sprite would hide the drill's point or the vines.
+ * Moves struck from where the caster stands, with something it sends out: no lunge, whose
+ * sprite would hide the drill's point or the vines, or end up past the horn and the icicles.
  */
-const REACHING_MOVES = new Set(["vine-whip", "drill-peck"]);
+const REACHING_MOVES = new Set(["vine-whip", "drill-peck", "megahorn", "icicle-spear"]);
 /** Bites and punches PMD Origins draws as such beyond our `bite` / `punch` flags. */
 const EXTRA_BITE_MOVES = new Set(["super-fang", "leech-life", "bug-bite"]);
 const EXTRA_PUNCH_MOVES = new Set(["rock-smash", "feint"]);
@@ -166,7 +165,10 @@ export function moveEffectForm(move: MoveDefinition, relation: TargetRelation): 
 /** Shapes that strike next to the caster, or carry it to its target. */
 function isMeleeShape(move: MoveDefinition): boolean {
   const { targeting } = move;
-  const isContact = move.flags?.contact === true && !REACHING_MOVES.has(move.id);
+  if (REACHING_MOVES.has(move.id)) {
+    return false;
+  }
+  const isContact = move.flags?.contact === true;
   switch (targeting.kind) {
     case TargetingKind.Dash:
     case TargetingKind.HitAndRun:
