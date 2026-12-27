@@ -92,7 +92,7 @@ import {
 } from "./constants.js";
 import { hpShownAfter, pendingDisplay } from "./event-playback.js";
 import { forecastAsShown } from "./forecast-as-shown.js";
-import { hpShareRange } from "./hp-share-range.js";
+import { figureRange, hpShareRange } from "./hp-share-range.js";
 import { buildMoveContextualView } from "./move-contextual-view.js";
 import {
   CastPose,
@@ -4172,7 +4172,7 @@ export class BattleOrchestrator {
 
 /** "12" when min===max, else "8-12" (port of GameController.showDamageText range). */
 export function formatDamageRange(min: number, max: number): string {
-  return min === max ? `${min}` : `${min}-${max}`;
+  return figureRange(min, max, "-");
 }
 
 /** " (+25%)" / " (-25%)" facing modifier suffix, or "" when neutral. */
