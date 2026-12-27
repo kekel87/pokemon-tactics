@@ -10,6 +10,7 @@ import { basename, join } from "node:path";
 import {
   checkCustomMap,
   mapDefinitionOf,
+  parseCustomMap,
   propNameOf,
   stringifyCustomMap,
 } from "../packages/data/src/index.js";
@@ -52,6 +53,12 @@ async function main(): Promise<void> {
       for (const { code, cells } of warnings) {
         say(`  attention ${code} ${JSON.stringify(cells.map(({ x, y }) => [x, y]))}`);
       }
+      // What the game says when it opens the file: a liquid under a block only shows there.
+      const reading = parseCustomMap(stringifyCustomMap(map));
+      if (!reading.ok) {
+        say(`  ERREUR ${reading.error} ${reading.detail ?? ""}`);
+        faults += 1;
+      }
       const definition = mapDefinitionOf(map);
       for (const teamCount of Object.keys(map.spawns).map(Number)) {
         const { apart, nearer, stranded } = balanceOf(definition, teamCount);
@@ -65,7 +72,7 @@ async function main(): Promise<void> {
         }
       }
       faults += errors.length;
-      if (sheet.isShipped === true && isWriting && errors.length === 0) {
+      if (sheet.isShipped === true && isWriting && errors.length === 0 && reading.ok) {
         writeFileSync(join(ASSETS, "maps", `${id}.json`), stringifyCustomMap(map));
         for (const [kind, prop] of props) {
           shipped.set(
