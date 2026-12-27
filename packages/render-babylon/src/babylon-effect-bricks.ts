@@ -93,6 +93,20 @@ export function farthestTile({ origin, tiles }: DedicatedScene): Position {
   );
 }
 
+/**
+ * On-screen angle from the caster's tile to its target's: a lunging caster's mouth can already be past
+ * its target.
+ */
+export function approachAngle({ context, caster, target }: DedicatedScene): number {
+  return context.screenAngle(context.worldAt(caster), context.worldAt(target));
+}
+
+/** The tiles a dash crosses, its target's included. */
+export function crossedTiles({ origin, target, tiles }: DedicatedScene): readonly Position[] {
+  const reach = tileDistance(origin, target);
+  return tiles.filter((tile) => tileDistance(origin, tile) <= reach);
+}
+
 /** One strip played once in place. */
 export function picture(
   strip: MoveEffectStripKey,

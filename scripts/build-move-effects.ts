@@ -201,6 +201,34 @@ const SOURCES: Readonly<Record<string, string>> = {
   icicle: "Particle/Icicle_Spear.Dir8.png",
   aura: "Particle/Aura_Sphere.None.png",
   "aura-burst": "Particle/Aura_Sphere_Shoot.Dir8.png",
+  // Ninth lot.
+  "assurance-hit": "Particle/Assurance_Hit.None.png",
+  "horn-star": "Particle/Megahorn_Front.None.png",
+  "flame-wheel": "Particle/Flame_Wheel.None.png",
+  "uproar-red": "Particle/Circle_Uproar_Red_Out.None.png",
+  "uproar-yellow": "Particle/Circle_Uproar_Yellow_Out.None.png",
+  "uproar-note": "Particle/Music_Notes_Uproar.None.png",
+  "wrap-back": "Particle/Wrap_White_Back.None.png",
+  "wrap-front": "Particle/Wrap_White_Front.None.png",
+  "curl-shell": "Particle/Defense_Curl.None.png",
+  think: "Particle/Nasty_Plot_Think.None.png",
+  "wall-break": "Particle/Wall_Break.None.png",
+  "head-smash": "Particle/Head_Smash_Front.None.png",
+  clap: "Particle/Encore_Clap.None.png",
+  "wisp-burst": "Particle/Will_O_Wisp.None.png",
+  "confuse-ray": "Particle/Confuse_Ray.None.png",
+  "tri-ball": "Particle/Tri_Attack.None.png",
+  "tri-hit": "Particle/Tri_Attack_Hit.None.png",
+  "blast-seed": "Particle/Blast_Seed.None.png",
+  taunt: "Particle/Taunt.Flip.png",
+  veins: "Particle/Taunt_Veins.None.png",
+  seed: "Particle/Seed_RSE.None.png",
+  "seed-blast": "Particle/Seed_Bomb_Blast.None.png",
+  "seed-shot": "Particle/Bullet_Seed_Seed.None.png",
+  "vine-star": "Particle/Vine_Whip_2.None.png",
+  "wood-sticks": "Particle/Wood_Hammer_Sticks.None.png",
+  "x-scissor": "Particle/X_Scissor.None.png",
+  "pollen-ball": "Particle/Spore.None.png",
 };
 
 /**
@@ -224,6 +252,9 @@ const GREYED = new Set([
   "whip-lash",
   "gem",
   "huge-fist",
+  "wall-break",
+  "wrap-back",
+  "wrap-front",
 ]);
 
 /**

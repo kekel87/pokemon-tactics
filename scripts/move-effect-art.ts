@@ -508,6 +508,174 @@ function drawRazorLeaf(): DrawnStrip {
   });
 }
 
+const HORN_SHADES: readonly Rgb[] = [
+  [92, 52, 128],
+  [148, 96, 190],
+  [206, 160, 236],
+  [250, 236, 255],
+];
+
+/** Mégacorne's horn, its point down: smooth, ringed near its root. */
+function drawHorn(): DrawnStrip {
+  const width = 18;
+  const height = 44;
+  return drawStrip(width, height, 1, () => (x, y) => {
+    const along = y / height;
+    const half = 8.2 * (1 - along) ** 0.8 + 0.5;
+    const across = (x - width / 2) / half;
+    if (Math.abs(across) > 1) {
+      return null;
+    }
+    if (Math.abs(x - width / 2) > half - 1.1 || y < 1) {
+      return solid(OUTLINE);
+    }
+    const isRing = along < 0.42 && (y + across * across * 3) % 6 < 1.4;
+    return solid(shaded(HORN_SHADES, isRing ? 0.1 : 0.66 - across * 0.5));
+  });
+}
+
+const SCALE_SHADES: readonly Rgb[] = [
+  [54, 40, 150],
+  [92, 84, 220],
+  [140, 160, 255],
+  [226, 240, 255],
+];
+
+/** One dragon scale, tumbling end over end: a rounded shield with a ridge down its middle. */
+function drawDragonScale(): DrawnStrip {
+  const size = 18;
+  const frames = 8;
+  return drawStrip(size, size, frames, (frame) => (x, y) => {
+    const spin = (frame / frames) * Math.PI * 2;
+    const dx = x - size / 2;
+    const dy = y - size / 2;
+    const along = (dx * Math.cos(spin) + dy * Math.sin(spin)) / 7.6;
+    const across = dy * Math.cos(spin) - dx * Math.sin(spin);
+    const half = along < 0 ? 5.4 * Math.sqrt(Math.max(0, 1 - along * along)) : 5.4 * (1 - along);
+    if (Math.abs(along) >= 1 || Math.abs(across) > half) {
+      return null;
+    }
+    if (Math.abs(across) > half - 1.2 || along < -0.84) {
+      return solid(OUTLINE);
+    }
+    return solid(shaded(SCALE_SHADES, Math.abs(across) < 0.7 ? 0.95 : across < 0 ? 0.7 : 0.4));
+  });
+}
+
+const MELT_SHADES: readonly Rgb[] = [
+  [88, 34, 122],
+  [138, 66, 176],
+  [190, 116, 220],
+  [240, 200, 255],
+];
+
+/** Acidarmure: the body runs like wax, a dome that sinks into a puddle, then stands up again. */
+function drawMelt(): DrawnStrip {
+  const width = 40;
+  const height = 40;
+  const heights = [34, 31, 24, 15, 8, 6, 9, 19, 30, 34];
+  return drawStrip(width, height, heights.length, (frame) => (x, y) => {
+    const tall = heights[frame] ?? 0;
+    // What it loses in height, it gains in girth.
+    const girth = 19.5 - tall * 0.2;
+    const across = (x - width / 2) / girth;
+    if (Math.abs(across) > 1) {
+      return null;
+    }
+    const foot = height - 1 - 4 * across * across;
+    const lumps = 1.2 * Math.sin(x * 0.7 + frame * 1.7);
+    const surface = foot - tall * (1 - across ** 4) ** 0.5 + lumps;
+    if (y < surface || y > foot) {
+      return null;
+    }
+    const isRim = y < surface + 1.3 || y > foot - 1.2 || Math.abs(across) > 0.95;
+    if (isRim) {
+      return solid(MELT_SHADES[0] ?? WHITE, 0.95);
+    }
+    // Drips running down, each at its own height.
+    const drip = noise(Math.floor(x / 3) * 5 + 3) * tall * 0.8 + ((frame * 4) % 9);
+    const isDrip = y - surface < drip && Math.floor(x / 3) % 2 === 0;
+    const isShine = Math.hypot(across + 0.4, (y - surface - 5) / 14) < 0.24;
+    return solid(shaded(MELT_SHADES, isShine ? 0.95 : isDrip ? 0.6 : 0.35), isShine ? 0.8 : 0.5);
+  });
+}
+
+const CLAY_SHADES: readonly Rgb[] = [
+  [140, 58, 40],
+  [186, 84, 56],
+  [222, 118, 80],
+  [246, 166, 120],
+];
+
+/** Casse-Brique's brick: whole, then its left and its right half, broken along a jagged edge. */
+function drawBrick(): DrawnStrip {
+  const width = 34;
+  const height = 34;
+  return drawStrip(width, height, 3, (frame) => (x, y) => {
+    const dx = Math.abs(x - width / 2);
+    const dy = y - height / 2;
+    if (dx > 16 || Math.abs(dy) > 8) {
+      return null;
+    }
+    const side = x - width / 2 - 2.4 * Math.sin(y * 1.5);
+    if ((frame === 1 && side > 0) || (frame === 2 && side < 0)) {
+      return null;
+    }
+    const isBreak = frame > 0 && Math.abs(side) < 1.3;
+    if (dx > 14.8 || Math.abs(dy) > 6.8 || isBreak) {
+      return solid(OUTLINE);
+    }
+    const grain = noise(Math.floor(x / 2) * 3 + Math.floor(y / 2) * 17) * 0.25;
+    return solid(shaded(CLAY_SHADES, 0.62 - dy / 14 - grain));
+  });
+}
+
+/** Encore's spotlight, its lamp at the top: a pale cone the Pokémon shows through. */
+function drawSpotlight(): DrawnStrip {
+  const width = 44;
+  const height = 72;
+  return drawStrip(width, height, 1, () => (x, y) => {
+    const dx = Math.abs(x - width / 2);
+    const pool = Math.hypot(dx / 21, (y - 63) / 8);
+    const half = 1.5 + (y / 63) * 19.5;
+    if (y > 63 ? pool > 1 : dx > half) {
+      return null;
+    }
+    const isEdge = y > 63 ? pool > 0.9 : dx > half - 1.4;
+    const color: Rgb = isEdge ? [255, 206, 84] : [255, 246, 190];
+    return solid(color, isEdge ? 0.9 : pool < 0.9 ? 0.5 : 0.32);
+  });
+}
+
+const GEAR_SHADES: readonly Rgb[] = [
+  [96, 108, 128],
+  [146, 160, 182],
+  [198, 210, 226],
+  [246, 250, 255],
+];
+
+/** Changement de Vitesse's cog: eight teeth, a hole in its middle, turning by one tooth. */
+function drawGear(): DrawnStrip {
+  const size = 30;
+  const teeth = 8;
+  const frames = 6;
+  return drawStrip(size, size, frames, (frame) => (x, y) => {
+    const dx = x - size / 2;
+    const dy = y - size / 2;
+    const distance = Math.hypot(dx, dy);
+    const turn = (Math.atan2(dy, dx) / (Math.PI * 2)) * teeth + frame / frames;
+    const edge = turn - Math.floor(turn) < 0.52 ? 14.4 : 10.6;
+    if (distance > edge || distance < 3.6) {
+      return null;
+    }
+    if (distance > edge - 1.3 || distance < 4.9) {
+      return solid(OUTLINE);
+    }
+    const light = 0.55 - (dx + dy) / 34;
+    return solid(shaded(GEAR_SHADES, distance > 6.4 && distance < 7.8 ? light - 0.3 : light));
+  });
+}
+
 /** Sheet entry key → its pictures, among the strips of `build-move-effects.ts`. */
 export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
   "dragon-gash": () =>
@@ -521,16 +689,22 @@ export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
       glow: [90, 200, 255],
       rim: [86, 60, 220],
     }),
+  brick: drawBrick,
   drill: drawDrill,
   fist: drawFist,
+  "dragon-scale": drawDragonScale,
   "garbage-ball": drawGarbageBall,
+  gear: drawGear,
   "heat-wave": drawHeatWave,
+  horn: drawHorn,
   "leaf-cut": () =>
     drawGash({ cuts: [[0, 0.48]], width: 7, glow: [178, 246, 96], rim: [40, 150, 56] }),
+  melt: drawMelt,
   "razor-leaf": drawRazorLeaf,
   rubbish: drawRubbish,
   "sludge-crest": drawSludgeCrest,
   snowflake: drawSnowflakes,
+  spotlight: drawSpotlight,
   sprout: drawSprout,
   twister: drawTwister,
   vine: drawVine,
