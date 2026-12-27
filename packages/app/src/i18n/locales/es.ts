@@ -516,6 +516,7 @@ const es: Translations = {
   "mapEditor.openMap.delete": "Eliminar",
   "mapEditor.openMap.import": "Importar un archivo",
   "mapEditor.openMap.failed": "No se ha podido cargar este mapa.",
+  "mapEditor.openMap.unreadable": "Mapa ilegible {number}",
   "mapEditor.confirm.discardTitle": "Mapa sin guardar",
   "mapEditor.confirm.discard": "«{name}» no está guardado. ¿Descartarlo?",
   "mapEditor.confirm.discardYes": "Descartar",
