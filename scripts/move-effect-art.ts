@@ -808,6 +808,150 @@ function drawFireGlyph(): DrawnStrip {
   });
 }
 
+const IVORY_SHADES: readonly Rgb[] = [
+  [170, 160, 150],
+  [226, 218, 200],
+  [255, 252, 240],
+];
+const BLOOD: Rgb = [204, 28, 44];
+
+/** Vampirisme's two fangs, their tips down; they redden from the tip as they drink. */
+function drawFangs(): DrawnStrip {
+  const width = 26;
+  const height = 22;
+  const frames = 5;
+  return drawStrip(width, height, frames, (frame) => (x, y) => {
+    const along = y / height;
+    const fromMiddle = Math.abs(x - width / 2);
+    // Each fang leans in towards the other at its tip.
+    const across = fromMiddle - (8.2 - along * along * 3.4);
+    const half = 4.2 * (1 - along) ** 0.75 + 0.4;
+    if (Math.abs(across) > half) {
+      return null;
+    }
+    if (Math.abs(across) > half - 1 || y < 1) {
+      return solid(OUTLINE);
+    }
+    const isDrinking = along > 1 - (frame / (frames - 1)) * 0.6;
+    return solid(isDrinking ? BLOOD : shaded(IVORY_SHADES, 0.75 - across / 8));
+  });
+}
+
+const GLASS_SHADES: readonly Rgb[] = [
+  [196, 196, 210],
+  [232, 232, 240],
+  [255, 255, 255],
+];
+
+/** Splinters of a broken screen, a different one on each picture. */
+function drawGlassShards(): DrawnStrip {
+  const size = 14;
+  const frames = 6;
+  return drawStrip(size, size, frames, (frame) => (x, y) => {
+    const spin = noise(frame + 3) * Math.PI * 2;
+    const dx = x - size / 2;
+    const dy = y - size / 2;
+    const along = dx * Math.cos(spin) + dy * Math.sin(spin);
+    const across = dy * Math.cos(spin) - dx * Math.sin(spin);
+    // A lopsided triangle.
+    const half = ((6 - along) / 12) * (3 + noise(frame) * 2.5);
+    if (Math.abs(along) > 6 || Math.abs(across) > half) {
+      return null;
+    }
+    return solid(shaded(GLASS_SHADES, across > 0 ? 0.9 : 0.3 + noise(frame + 9) * 0.3));
+  });
+}
+
+const HOOF_SHADES: readonly Rgb[] = [
+  [96, 70, 56],
+  [146, 110, 84],
+  [204, 168, 128],
+];
+
+/** Cavalerie Lourde's mark: a horseshoe, open at the bottom, with its nail holes. */
+function drawHoof(): DrawnStrip {
+  const size = 32;
+  return drawStrip(size, size, 1, () => (x, y) => {
+    const dx = x - size / 2;
+    const dy = y - 14;
+    const bend = dy < 0 ? Math.hypot(dx, dy * 1.05) : Math.abs(dx) + dy * 0.18;
+    if (bend > 13 || bend < 5.6 || y > 29) {
+      return null;
+    }
+    if (bend > 11.7 || bend < 6.9 || y > 27.8) {
+      return solid(OUTLINE);
+    }
+    const isNail = [-0.45, 0.3, 1].some(
+      (nail) => Math.hypot(Math.abs(dx) - Math.cos(nail) * 9.3, -dy - Math.sin(nail) * 9.3) < 1.1,
+    );
+    return solid(isNail ? OUTLINE : shaded(HOOF_SHADES, 0.62 - dy / 40 - dx / 50));
+  });
+}
+
+const SEA_SHADES: readonly Rgb[] = [
+  [28, 62, 140],
+  [48, 104, 196],
+  [96, 160, 236],
+];
+const LAND_SHADES: readonly Rgb[] = [
+  [44, 104, 48],
+  [86, 156, 66],
+  [150, 206, 98],
+];
+
+/** Frappe Atlas's globe, seas and lands turning. */
+function drawGlobe(): DrawnStrip {
+  const size = 48;
+  const frames = 8;
+  const radius = 22.5;
+  return drawStrip(size, size, frames, (frame) => (x, y) => {
+    const dx = (x - size / 2) / radius;
+    const dy = (y - size / 2) / radius;
+    const distance = Math.hypot(dx, dy);
+    if (distance > 1) {
+      return null;
+    }
+    if (distance > 0.94) {
+      return solid(OUTLINE);
+    }
+    const longitude =
+      Math.atan2(dx, Math.sqrt(1 - distance * distance)) + (frame / frames) * Math.PI * 2;
+    const isLand =
+      Math.sin(longitude * 2 + dy * 2.2) + 0.7 * Math.sin(longitude * 3 - dy * 4 + 1) > 0.45;
+    const light = 0.62 - dx * 0.35 - dy * 0.4;
+    if (Math.abs(dy) > 0.84) {
+      return solid(WHITE);
+    }
+    return solid(shaded(isLand ? LAND_SHADES : SEA_SHADES, light));
+  });
+}
+
+const BUBBLE_RIM: Rgb = [104, 168, 226];
+const BUBBLE_SKIN: Rgb = [200, 232, 255];
+
+/** The bubble at a sleeper's nose, then its burst. */
+function drawNoseBubble(): DrawnStrip {
+  const size = 28;
+  return drawStrip(size, size, 2, (frame) => (x, y) => {
+    const dx = x - size / 2;
+    const dy = y - size / 2;
+    const distance = Math.hypot(dx, dy);
+    if (frame === 1) {
+      const spoke = Math.abs(((Math.atan2(dy, dx) / Math.PI) * 4 + 8.5) % 1) - 0.5;
+      return distance > 7 && distance < 13 && Math.abs(spoke) * distance < 1.3
+        ? solid(BUBBLE_RIM)
+        : null;
+    }
+    if (distance > 12.5) {
+      return null;
+    }
+    if (distance > 11) {
+      return solid(BUBBLE_RIM);
+    }
+    return Math.hypot(dx + 4, dy + 4.5) < 2.6 ? solid(WHITE) : solid(BUBBLE_SKIN, 0.55);
+  });
+}
+
 /** Sheet entry key → its pictures, among the strips of `build-move-effects.ts`. */
 export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
   "dragon-gash": () =>
@@ -824,6 +968,11 @@ export const DRAWN_MOVE_STRIPS: Readonly<Record<string, () => DrawnStrip>> = {
   "brick-chunk": drawBrickChunk,
   drill: drawDrill,
   "fire-glyph": drawFireGlyph,
+  fangs: drawFangs,
+  "glass-shard": drawGlassShards,
+  globe: drawGlobe,
+  hoof: drawHoof,
+  "nose-bubble": drawNoseBubble,
   fist: drawFist,
   "dragon-scale": drawDragonScale,
   "garbage-ball": drawGarbageBall,

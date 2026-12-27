@@ -229,6 +229,21 @@ const SOURCES: Readonly<Record<string, string>> = {
   "wood-sticks": "Particle/Wood_Hammer_Sticks.None.png",
   "x-scissor": "Particle/X_Scissor.None.png",
   "pollen-ball": "Particle/Spore.None.png",
+  // Tenth lot.
+  "fang-set": "Particle/Fire_Fang_Fang.None.png",
+  "poison-stabs": "Particle/Poison_Jab.None.png",
+  "shadow-drops": "Particle/Shadow_Claw_Hit.None.png",
+  "gleam-line": "Particle/Dragon_Pulse_Particle_Purple.Dir2.png",
+  "bullet-fists": "Particle/Bullet_Punch.None.png",
+  "ice-shard": "Particle/Ice_Shard_Pieces.None.png",
+  "ice-crackle": "Particle/Ice_Fang_Hit.None.png",
+  "dragon-star": "Particle/Dragon_Pulse_Charge.None.png",
+  "jagged-ring": "Particle/Metal_Sound_Wave.Dir5.png",
+  "aurora-ring": "Particle/Aurora_Beam_Custom.Dir8.png",
+  volcano: "Particle/Eruption.None.png",
+  "lava-rock": "Particle/Eruption_Rocks.None.png",
+  "lava-burst": "Particle/Lava_Plume_Fire.None.png",
+  "moon-dust": "Particle/Moonlight_Sparkles_2.None.png",
 };
 
 /**
@@ -255,6 +270,8 @@ const GREYED = new Set([
   "wall-break",
   "wrap-back",
   "wrap-front",
+  "jagged-ring",
+  "gleam-line",
 ]);
 
 /**
