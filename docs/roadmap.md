@@ -145,9 +145,9 @@ d'apparition n'indique une priorité.
       `tile.height` flottant) ; chaque variation de texture/prop = un nouveau bloc ; décorations =
       entités posables réutilisant le pipeline voxel `.glb`.
       **À trancher au démarrage** : `tile.height` → pile de blocs par case (le core ne voit toujours
-      qu'un `MapDefinition`) ; **thin instances** Babylon — **solde gratuitement la dette des ~1500
-      draw calls** (~10 draws) ; picking `thinInstanceIndex → (x,y,z)` remplaçant `mesh.metadata` ;
-      `terrain-extruder.ts` **remplacé**, pas optimisé. Recherche d'abord (éditeurs voxel existants,
+      qu'un `MapDefinition`) ; `terrain-extruder.ts` **remplacé** : fait, un mesh par matériau qui ne
+      garde que les faces visibles, pour les `.tmj` comme pour l'éditeur (moins de dessins qu'avec des
+      thin instances), case visée par `tileOfQuad[faceId / 2]`. Recherche d'abord (éditeurs voxel existants,
       `best-practices` rendu instancié).
 - [x] **Génération 2 (Johto)** : 98 espèces jouables sur 100 (plan 256, 2026-12-08 ; Zarbi et Queulorior
       hors roster). Publiée en `v2026.12.1`. Graphe : `plan-256`.
