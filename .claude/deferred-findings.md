@@ -4,6 +4,7 @@ Une ligne par problème : `chemin | quoi | pourquoi laissé | date`. Avant de mo
 chercher son chemin ici ; quand une revue ou une implémentation laisse un problème de côté, ajouter sa ligne ;
 retirer la ligne une fois le problème réglé.
 
+`packages/render-babylon/src/terrain-extruder.ts` (`buildTile`) | chaque face des cartes `.tmj` est dessinée deux fois : `new SubMesh(…, box)` s'ajoute déjà à `box.subMeshes`, puis `push` l'ajoute encore (3 072 dessins pour le terrain de Le Mur, 1 536 suffisent). Retirer le doublon demande `createTerrainMaterials(scene, 2)`, sinon l'eau pâlit | change le combat, hors du plan 344 | 2026-12-27
 `packages/view-core/src/move-effect-form.ts` | Jugement et Fatal-Foudre n'ont pas d'effet de rayon tombant du ciel (Jugement en projectile, Fatal-Foudre jugé moche par Michaël) ; à traiter avec la personnalisation des effets de capacités | demandé « plus tard » par Michaël en recette 4G | 2026-12-10
 `packages/ui-dom/src/move-tooltip.ts` | bulles d'aide figées sur une valeur : météo requise (neige), talent imposé (Insomnie ou Simple) | un seul cas chacun aujourd'hui, à paramétrer au suivant | 2026-12-22
 `packages/core/src/battle/BattleEngine.ts` | la prévision d'un coup multiple ignore la Baie Sitrus mangée entre deux coups : « K.O. garanti » possible à tort sur un porteur très bas | cas étroit, et l'annoncer révélerait un objet caché : choix de design | 2026-12-22

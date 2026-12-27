@@ -12,6 +12,7 @@ import {
   BABYLON_SPRITE_RENDERING_GROUP,
   BABYLON_TILE_HEIGHT_SCALE,
 } from "./babylon-constants.js";
+import { LIQUID_BOB_ATTRIBUTE } from "./shaders/liquid-shimmer-plugin.js";
 import {
   animateLiquids,
   createTerrainMaterials,
@@ -41,6 +42,8 @@ class FaceBatch {
   private readonly normals: number[] = [];
   private readonly uvs: number[] = [];
   private readonly indices: number[] = [];
+  /** Only for liquids: the box of a Tiled map bobs by a share of its height, at its top alone. */
+  private readonly bobs: number[] = [];
   private readonly tiles: { x: number; y: number }[] = [];
 
   add(face: VoxelFace, map: CustomMap): void {
@@ -62,6 +65,9 @@ class FaceBatch {
         bottom + (at(BOX.positions, vertex * 3 + 1) + 0.5) * height,
         world.z + at(BOX.positions, vertex * 3 + 2),
       );
+      if (face.material === "liquid") {
+        this.bobs.push(at(BOX.positions, vertex * 3 + 1) > 0 ? height : 0);
+      }
       this.normals.push(
         at(BOX.normals, vertex * 3),
         at(BOX.normals, vertex * 3 + 1),
@@ -84,6 +90,9 @@ class FaceBatch {
     data.uvs = this.uvs;
     data.indices = this.indices;
     data.applyToMesh(mesh);
+    if (this.bobs.length > 0) {
+      mesh.setVerticesData(LIQUID_BOB_ATTRIBUTE, this.bobs, false, 1);
+    }
     mesh.metadata = { tileOfQuad: this.tiles } satisfies TileMeshMetadata;
     return mesh;
   }
@@ -96,7 +105,7 @@ class FaceBatch {
  */
 export function createVoxelTerrain(scene: Scene, map: CustomMap): VoxelTerrain {
   const root = new TransformNode("terrain", scene);
-  const materials = createTerrainMaterials(scene);
+  const materials = createTerrainMaterials(scene, true);
   const stopLiquids = animateLiquids(scene, materials);
   let meshes: Mesh[] = [];
 
