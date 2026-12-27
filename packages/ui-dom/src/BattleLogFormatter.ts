@@ -446,7 +446,10 @@ export function formatBattleEvent(
     }
 
     case BattleEventType.MultiHitComplete: {
-      const message = translate("battleLog.multiHitComplete", { totalHits: event.totalHits });
+      const message =
+        event.totalHits === 1
+          ? translate("battleLog.multiHitCompleteOne")
+          : translate("battleLog.multiHitComplete", { totalHits: event.totalHits });
       return { message, color: BattleLogColors.multiHit, pokemonIds: [] };
     }
 

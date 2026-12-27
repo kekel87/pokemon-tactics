@@ -1508,6 +1508,7 @@ const es: Translations = {
   "battleLog.bide.unleashed": "¡{name} ha liberado su energía!",
   "battleLog.moveStarted.used": "¡{name} ha usado {moveName}!",
   "battleLog.multiHitComplete": "¡Ha golpeado {totalHits} veces!",
+  "battleLog.multiHitCompleteOne": "¡Ha golpeado 1 vez!",
   "battleLog.oneHitKo": "¡K.O. de un golpe!",
   "battleLog.painSplitApplied": "{caster} y {target} se reparten sus PS ({pooledHp} cada uno).",
   "battleLog.perishAuraPosted":

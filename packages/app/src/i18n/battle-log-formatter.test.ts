@@ -488,6 +488,27 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       ) as BattleLogEntry;
       expect(result.message).toBe("Hit 5 times!");
     });
+
+    it.each([
+      [Language.French, "Touché 1 fois !"],
+      [Language.English, "Hit 1 time!"],
+      [Language.Spanish, "¡Ha golpeado 1 vez!"],
+    ])("a single hit reads in the singular (%s)", (language, expected) => {
+      const result = formatBattleEvent(
+        {
+          type: BattleEventType.MultiHitComplete,
+          attackerId: "pika",
+          targetId: "bulba",
+          totalHits: 1,
+        },
+        {
+          ...frContext,
+          language,
+          translate: (key, params) => translateIn(language, key as TranslationKey, params),
+        },
+      ) as BattleLogEntry;
+      expect(result.message).toBe(expected);
+    });
   });
 
   describe("RechargeStarted", () => {
