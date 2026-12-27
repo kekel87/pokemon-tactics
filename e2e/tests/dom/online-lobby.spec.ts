@@ -5,6 +5,7 @@ import { readActivePokemon } from "../../pages/combat-queries";
 import { LobbyScreen, WaitingRoom } from "../../pages/lobby";
 import { MainMenu } from "../../pages/MainMenu";
 import { DUEL_ATTACKER_TEAM_ID, DUEL_TEAM_STORAGE } from "../../pages/online-duel";
+import { OnlinePeer } from "../../pages/online-session";
 import { BattleModeScreen, MapSelectScreen, TeamSelectScreen } from "../../pages/screens";
 
 // Cahier §11 — jeu en ligne (plan 199). UN SEUL scénario à deux contextes de navigateur : la suite
@@ -455,4 +456,27 @@ test("§11.20 solo → en ligne : « Rester en solo » ne détruit rien", async 
   await expect(room.code).toHaveCount(0);
   // Et l'issue est toujours là : refuser n'est pas renoncer.
   await expect(teams.goOnline).toBeVisible();
+});
+
+test("en ligne : l'arrivée d'un invité ne fait pas perdre le focus à l'hôte", async ({
+  browser,
+}) => {
+  const hostContext = await newHarnessContext(browser);
+  const guestContext = await newHarnessContext(browser);
+  try {
+    const host = new OnlinePeer(await hostContext.newPage());
+    const guest = new OnlinePeer(await guestContext.newPage());
+    const code = await host.openRoom();
+    const ownTeam = host.page.getByTestId("player-team-button").first();
+    const difficulty = host.teams.controllerButton(1, "ai", "hard");
+
+    // Le focus attend sur la place libre, que l'arrivée remplace par « Joueur distant ».
+    await difficulty.focus();
+    await guest.joinRoom(code);
+    await expect(host.room.remoteSeats).toHaveCount(1);
+    await expect(ownTeam).toBeFocused();
+  } finally {
+    await hostContext.close();
+    await guestContext.close();
+  }
 });
