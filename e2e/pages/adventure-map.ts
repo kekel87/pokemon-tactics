@@ -41,6 +41,20 @@ export class AdventureMap {
     await this.worldMap.waitFor();
   }
 
+  /** Rouvre l'écran « Aventure » sur la partie en cours et rend son bouton « Nouvelle partie ». */
+  async openNewGame(): Promise<Locator> {
+    const menu = new MainMenu(this.page);
+    await menu.goto("?aventure=1");
+    await menu.adventure.click();
+    return this.page.getByRole("button", { name: /^Nouvelle partie/ });
+  }
+
+  savedBadges(): Promise<number> {
+    return this.page.evaluate(
+      () => JSON.parse(localStorage.getItem("pt-adventure-save") ?? "{}").badges?.length ?? 0,
+    );
+  }
+
   /** Pose Red à l'étape `node` de la partie ouverte, puis la rouvre par « Continuer ». */
   async continueFrom(node: string): Promise<void> {
     const menu = new MainMenu(this.page);

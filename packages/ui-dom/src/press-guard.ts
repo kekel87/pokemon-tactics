@@ -3,6 +3,8 @@
  * sinon sur le contrôle qui venait d'apparaître (starter choisi sans le voir, bilan fermé sans le lire).
  */
 export const ARMING_DELAY_MS = 250;
+/** Un choix (starter, région, oui/non) attend plus : il engage la partie et doit avoir été lu. */
+export const CHOICE_ARMING_DELAY_MS = 800;
 
 /**
  * Protège un bouton qui prend le focus en s'affichant : une touche d'activation restée enfoncée ne le

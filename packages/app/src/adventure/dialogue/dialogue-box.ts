@@ -1,4 +1,4 @@
-import { ARMING_DELAY_MS, guardPress } from "@pokemon-tactic/ui-dom";
+import { ARMING_DELAY_MS, CHOICE_ARMING_DELAY_MS, guardPress } from "@pokemon-tactic/ui-dom";
 import { playJingle } from "../../audio/music-player";
 import { getInputSystem, InputSource, ScreenDirection } from "../../input";
 import { el } from "../../ui/dom/screens/elements";
@@ -23,8 +23,6 @@ export interface ChoiceCard {
 
 /** Lettres par seconde du texte qui défile. */
 const TYPE_SPEED = 60;
-/** Un choix (starter, oui/non) attend plus : il engage la partie et doit avoir été lu. */
-const CHOICE_ARMING_DELAY_MS = 800;
 
 /** L'espace d'avant « ? », « ! », « : », « ; » et celles des guillemets ne se coupent pas : le signe irait seul à la ligne. */
 const bindPunctuation = (text: string): string =>

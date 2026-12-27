@@ -1,4 +1,5 @@
 import type { AdventureRegionId } from "@pokemon-tactic/data";
+import { CHOICE_ARMING_DELAY_MS, guardPress } from "@pokemon-tactic/ui-dom";
 import {
   type AdventureSave,
   exportAdventureSave,
@@ -84,11 +85,21 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
   /** Où commence la nouvelle partie ; rien n'est écrasé avant ce choix. */
   const showRegions = (host: HTMLElement): void => {
     const back = (): void => showMenu(host);
+    // Une région choisie efface la partie en cours ; sans partie, rien à perdre, rien à attendre.
+    const armingDelay = currentAdventure() === null ? 0 : CHOICE_ARMING_DELAY_MS;
     const question = el("p", "mn-status");
     question.textContent = story("region.choose");
     const buttons = el("nav", "mn-buttons");
     buttons.append(
-      ...ALL_REGIONS.map(({ id, name }) => menuButton(story(name), () => newGame(id))),
+      ...ALL_REGIONS.map(({ id, name }) => {
+        const button = menuButton(story(name), () => {
+          if (pressIsAccepted()) {
+            newGame(id);
+          }
+        });
+        const pressIsAccepted = guardPress(button, armingDelay);
+        return button;
+      }),
       menuButton(t("battleMode.back"), back),
     );
     show(host, back, question, buttons);
@@ -151,15 +162,20 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
   };
 }
 
-/** « Nouvelle partie » sur une sauvegarde existante : un premier appui demande confirmation. */
+/**
+ * « Nouvelle partie » sur une sauvegarde existante : un premier appui demande confirmation, que le reste
+ * d'un double clic ou une Entrée maintenue ne donne pas.
+ */
 function confirmedButton(run: () => void): HTMLButtonElement {
-  let armed = false;
+  let pressIsAccepted: (() => boolean) | null = null;
   const button = menuButton(story("adventure.newConfirm"), () => {
-    if (armed) {
-      run();
+    if (pressIsAccepted !== null) {
+      if (pressIsAccepted()) {
+        run();
+      }
       return;
     }
-    armed = true;
+    pressIsAccepted = guardPress(button, CHOICE_ARMING_DELAY_MS);
     button.textContent = story("adventure.newSure");
   });
   return button;
