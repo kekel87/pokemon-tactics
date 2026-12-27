@@ -81,6 +81,7 @@ import {
   playerShortLabel,
   type SlotState,
   setSlotController,
+  speciesOfCamps,
   teamColorToHex,
   teamSelectionOf,
 } from "../../team-select/slot-state";
@@ -131,6 +132,12 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
   let formatOptions: Omit<FormatOption, "label">[] = [];
   let formatKey = "";
   let slots: SlotState[] = [];
+  /**
+   * La graine de chaque camp « Aléatoire » d'une partie locale, tirée une fois par écran : les fichiers
+   * de l'équipe se téléchargent d'avance, et rebasculer un camp ne la change pas. Comme la carte
+   * tirée, elle reste secrète jusqu'au lancement.
+   */
+  const teamSeeds = new Map<number, number>();
   /*
    * Les deux paramètres de partie (plan 198). Initialisés depuis les préférences persistées et
    * réécrits à chaque bascule : c'est ce qui corrige l'oubli de « Placement auto », jusqu'ici une
@@ -276,12 +283,8 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
     if (!isLaunchable()) {
       return;
     }
-    // Le tirage des camps aléatoires a lieu ICI, pas au choix (plan 216, bug 2). Graine locale : en
-    // solo il n'y a personne avec qui s'accorder, seulement « Recommencer » à ne pas re-tirer.
-    const teams = buildTeamSelections(
-      slots,
-      new Map(slots.map((_, index) => [index, freshSeed()])),
-    );
+    // Les camps aléatoires deviennent des équipes ICI, pas au choix (plan 216, bug 2).
+    const teams = buildTeamSelections(slots, localTeamSeeds());
     if (teams === null) {
       return;
     }
@@ -757,6 +760,15 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
   function freshSeed(): number {
     return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
   }
+
+  const localTeamSeeds = (): ReadonlyMap<number, number> => {
+    for (const index of slots.keys()) {
+      if (!teamSeeds.has(index)) {
+        teamSeeds.set(index, freshSeed());
+      }
+    }
+    return teamSeeds;
+  };
 
   /** L'occupation que le SALON déclare pour ce camp, ou `undefined` hors ligne. */
   const seatOccupancyFor = (slotIndex: number): NetworkSeatOccupancy | undefined =>
@@ -1387,8 +1399,9 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
   const isSelfReady = (): boolean =>
     roomView?.seats.find((seat) => seat.seat === room?.seat)?.ready === true;
 
+  /** En ligne, les équipes aléatoires naissent de la graine du `start` : rien à tirer d'avance. */
   const knownTeams = (): KnownTeams =>
-    slots.map((slot) => slot.assignedTeam?.slots.map(({ pokemonId }) => pokemonId) ?? null);
+    speciesOfCamps(slots, isOnline() ? new Map() : localTeamSeeds());
 
   const render = (): void => {
     if (!root) {
