@@ -91,7 +91,8 @@ export function createDecorations(
 ): Decorations {
   const root = new TransformNode("decorations", scene);
   const templates = new Map<DecorationKind, Promise<DecorationTemplate | null>>();
-  const instances: Mesh[] = [];
+  /** One mesh per decoration, by model and position: a change of the map leaves the others alone. */
+  let instances = new Map<string, Mesh>();
   const windPlugins: DecorationWindPlugin[] = [];
   // Rendered top (world units above the tile) per footprint cell so the cursor rests on the art and
   // flyers rise onto it. Filled once the templates load (their bounding box gives the true height).
@@ -99,28 +100,10 @@ export function createDecorations(
   let disposed = false;
   let latestUpdate = 0;
 
-  /**
-   * Place one instance of `kind` centred over its footprint: XZ = footprint centre, Y = anchor tile
-   * top + the model's lift (its floor lands on the tile). Records the rendered top per cell (rocks/
-   * trees only — units stand IN tall-grass, so it adds no cursor height).
-   */
-  function place(
-    template: DecorationTemplate,
-    placement: DecorationPlacement,
-    mapWidth: number,
-    mapHeight: number,
-  ): void {
-    const { kind, anchorX, anchorY, footprintWidth, footprintHeight } = placement;
-    const centreCol = anchorX + (footprintWidth - 1) / 2;
-    const centreRow = anchorY - (footprintHeight - 1) / 2;
-    const { x: worldX, z: worldZ } = gridToWorldXZ(centreCol, centreRow, mapWidth, mapHeight);
-    const top = tileTopCenter(anchorX, anchorY, heightAt(anchorX, anchorY), mapWidth, mapHeight);
-
-    const isGrass = kind === DecorationKind.TallGrass;
-    const instance = template.mesh.clone(`decoration_${kind}_${anchorX}_${anchorY}`);
+  function cloneTemplate({ mesh }: DecorationTemplate, key: string, isGrass: boolean): Mesh {
+    const instance = mesh.clone(`decoration_${key}`);
     instance.setEnabled(true);
     instance.isPickable = false;
-    instance.position.set(worldX, top.y + template.lift, worldZ);
     // Rocks/trees: group 0 (with the terrain) — they occlude via the real depth buffer, so a Pokémon
     // behind one is hidden like the terrain hides it, and its silhouette (group 1, depth-tested vs the
     // terrain group) IS revealed through it (intentional, matches terrain). Tall-grass: the SPRITE
@@ -129,9 +112,39 @@ export function createDecorations(
     // depth-sorted with the sprites. A different group clears the depth buffer, hence exactly these two.
     instance.renderingGroupId = isGrass ? BABYLON_SPRITE_RENDERING_GROUP : 0;
     instance.parent = root;
-    instances.push(instance);
     // Wind lives on the shared per-kind material (GPU vertex displacement), so a cloned instance needs
     // no per-instance wiring here — the plugin was attached to the template's material at load time.
+    return instance;
+  }
+
+  /**
+   * Place one instance of `kind` centred over its footprint: XZ = footprint centre, Y = anchor tile
+   * top + the model's lift (its floor lands on the tile). Records the rendered top per cell (rocks/
+   * trees only — units stand IN tall-grass, so it adds no cursor height). An instance of `previous`
+   * already there is moved to `next` as is: a clone copies the vertices of its model, and a gesture
+   * on a forest would fill the memory of the page.
+   */
+  function place(
+    template: DecorationTemplate,
+    placement: DecorationPlacement,
+    mapWidth: number,
+    mapHeight: number,
+    previous: Map<string, Mesh>,
+    next: Map<string, Mesh>,
+  ): void {
+    const { kind, anchorX, anchorY, footprintWidth, footprintHeight } = placement;
+    const centreCol = anchorX + (footprintWidth - 1) / 2;
+    const centreRow = anchorY - (footprintHeight - 1) / 2;
+    const { x: worldX, z: worldZ } = gridToWorldXZ(centreCol, centreRow, mapWidth, mapHeight);
+    const top = tileTopCenter(anchorX, anchorY, heightAt(anchorX, anchorY), mapWidth, mapHeight);
+
+    const isGrass = kind === DecorationKind.TallGrass;
+    const y = top.y + template.lift;
+    const key = `${kind}_${worldX}_${y}_${worldZ}`;
+    const instance = previous.get(key) ?? next.get(key) ?? cloneTemplate(template, key, isGrass);
+    instance.position.set(worldX, y, worldZ);
+    previous.delete(key);
+    next.set(key, instance);
 
     if (!isGrass) {
       for (let dy = 0; dy < footprintHeight; dy++) {
@@ -180,12 +193,11 @@ export function createDecorations(
     return template;
   }
 
-  function clearInstances(): void {
-    for (const instance of instances) {
+  function disposeInstances(): void {
+    for (const instance of instances.values()) {
       instance.dispose();
     }
-    instances.length = 0;
-    obstacleHeightByCell.clear();
+    instances.clear();
   }
 
   async function layOut(
@@ -206,12 +218,15 @@ export function createDecorations(
     if (disposed || thisUpdate !== latestUpdate) {
       return;
     }
-    clearInstances();
+    obstacleHeightByCell.clear();
+    const next = new Map<string, Mesh>();
     for (const { placement, template } of loaded) {
       if (template !== null) {
-        place(template, placement, nextMap.width, nextMap.height);
+        place(template, placement, nextMap.width, nextMap.height, instances, next);
       }
     }
+    disposeInstances();
+    instances = next;
   }
 
   function update(nextMap: MapDefinition, objects: readonly DecorationObject[]): void {
@@ -243,7 +258,8 @@ export function createDecorations(
     dispose: () => {
       disposed = true;
       scene.onBeforeRenderObservable.remove(windObserver);
-      clearInstances();
+      disposeInstances();
+      obstacleHeightByCell.clear();
       windPlugins.length = 0;
       templates.clear();
       root.dispose(false, true);
