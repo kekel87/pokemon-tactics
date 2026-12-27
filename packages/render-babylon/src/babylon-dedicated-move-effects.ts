@@ -348,6 +348,23 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     cast: mainstays.mysticalFireCast,
     strike: mainstays.mysticalFireStrike,
   },
+  boomburst: {
+    type: PokemonType.Normal,
+    cast: mainstays.boomburstCast,
+    strike: mainstays.boomburstStrike,
+  },
+  "meteor-beam": {
+    type: PokemonType.Rock,
+    cast: mainstays.meteorBeamCast,
+    strike: mainstays.ancientPowerStrike,
+  },
+  "wild-charge": {
+    type: PokemonType.Electric,
+    cast: blows.wildChargeCast,
+    strike: blows.wildChargeStrike,
+  },
+  growth: { type: PokemonType.Grass, cast: mainstays.growthCast },
+  "brick-break": { type: PokemonType.Fighting, strike: blows.brickBreakStrike },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */

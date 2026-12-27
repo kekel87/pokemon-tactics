@@ -2,18 +2,31 @@ import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import {
   approachAngle,
+  crossedTiles,
   type DedicatedScene,
   looped,
   picture,
+  raised,
   stray,
+  streak,
+  swelling,
   UNTINTED,
 } from "./babylon-effect-bricks.js";
-import { type EffectLayout, ORB_MIDDLE_FRAMES, pointAlong } from "./babylon-move-effect-layouts.js";
+import {
+  type EffectLayout,
+  ORB_MIDDLE_FRAMES,
+  pointAlong,
+  tileDistance,
+} from "./babylon-move-effect-layouts.js";
 import { type Particle, particle } from "./babylon-move-effect-particle.js";
 
 /* Dedicated effects of the next most played blows, struck in person (plan 323, ninth lot). */
 
 const MIGHT_TINT = new Color4(1, 0.35, 0.25, 1);
+const HAND_TINT = new Color4(1, 0.86, 0.66, 1);
+const BRICK_TINT = new Color4(1, 0.5, 0.36, 1);
+const VOLTAGE_TINT = new Color4(1, 0.92, 0.3, 1);
+
 /** Tricherie: the target's own strength is drawn out of it, turns dark, and falls back on it. */
 export function foulPlayCast({ context, origin, target }: DedicatedScene): EffectLayout {
   const point = context.worldAt(target);
@@ -73,6 +86,101 @@ export function megahornStrike(scene: DedicatedScene): Particle[] {
       scale: 1.05 * strength,
       lifeMs: 210,
       frameMs: 70,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Éclair Fou: the runner is a ball of sparks, and the ground crackles where it went by. */
+export function wildChargeCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, target } = scene;
+  const from = context.worldAt(origin);
+  const to = context.worldAt(target);
+  const runMs = 120 + 70 * tileDistance(origin, target);
+  return {
+    particles: [
+      ...[0, 60].map((startMs, cloak) =>
+        swelling("status-paralyzed", from, to, startMs, runMs, [0.42, 0.5], {
+          frameMs: 38,
+          mirrored: cloak === 1,
+          inFront: true,
+        }),
+      ),
+      ...[origin, ...crossedTiles(scene)].slice(0, -1).flatMap((tile, index) =>
+        [-1, 1].map((side) =>
+          streak(
+            "crack",
+            context,
+            context.groundAt(tile).add(context.screenOffset(side * 0.4, 0)),
+            context.groundAt(tile).add(context.screenOffset(side * -0.25, 0.12 * side)),
+            {
+              startMs: 70 + index * 70,
+              lifeMs: 190,
+              travelMs: 50,
+              heldFrame: 2,
+              scale: 0.6,
+              tint: VOLTAGE_TINT,
+            },
+          ),
+        ),
+      ),
+    ],
+    impactMs: 0,
+  };
+}
+
+export function wildChargeStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    // Only its bolts: the bare white disc they leave behind says nothing.
+    picture("bolt-hit", point, 0, {
+      scale: 0.42 * strength,
+      frameMs: 45,
+      lifeMs: 4 * 45,
+      inFront: true,
+    }),
+    picture("status-paralyzed", point, 80, { scale: 0.5 * strength, frameMs: 45, inFront: true }),
+  ];
+}
+
+/** Casse-Brique: the edge of the hand comes straight down, and what it meets flies to pieces. */
+export function brickBreakStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  const chopMs = 100;
+  return [
+    picture("brick", point, 0, {
+      heldFrame: 0,
+      lifeMs: chopMs,
+      scale: 0.75 * strength,
+      inFront: true,
+    }),
+    particle("mark-chop", raised(point, 1), raised(point, 0.3), 0, chopMs + 70, HAND_TINT, {
+      travelMs: chopMs,
+      scale: 0.95 * strength,
+      inFront: true,
+    }),
+    // Its two halves tip over and drop on either side.
+    ...[-1, 1].map((side) =>
+      particle(
+        "brick",
+        point,
+        point.add(context.screenOffset(side * 0.35, -0.3)),
+        chopMs,
+        300,
+        UNTINTED,
+        {
+          heldFrame: side < 0 ? 1 : 2,
+          angle: side * -0.5,
+          arc: 0.15,
+          scale: 0.72 * strength,
+          inFront: true,
+        },
+      ),
+    ),
+    picture("wall-break", point, chopMs, {
+      scale: 0.45 * strength,
+      frameMs: 28,
+      tint: BRICK_TINT,
       inFront: true,
     }),
   ];
