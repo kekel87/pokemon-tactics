@@ -368,6 +368,24 @@ function gestureEntry(role: "zoomIn" | "zoomOut"): HTMLElement {
   return group;
 }
 
+export type CameraControl = Role;
+
+/**
+ * Les mêmes dessins et capuchons que la légende, à poser DANS des boutons (éditeur de cartes) : là,
+ * ils se cliquent au lieu de seulement s'annoncer. Au doigt, le dessin reste seul.
+ */
+export function createCameraControlHint(
+  config: Pick<UiDomConfig, "getInputPromptSheetUrl" | "getCursorSheetUrl" | "getCameraKeyLabels">,
+  control: CameraControl,
+): HTMLElement {
+  const hint = entry(control, config.getCameraKeyLabels()[control]);
+  hint.classList.add("cl-control");
+  hint.setAttribute("aria-hidden", "true");
+  hint.style.setProperty("--cl-prompt-sheet", cssUrl(config.getInputPromptSheetUrl()));
+  hint.style.setProperty("--cl-cursor-sheet", cssUrl(config.getCursorSheetUrl()));
+  return hint;
+}
+
 /**
  * Ce que la légende rend depuis le plan 189 : deux morceaux montés à deux endroits.
  *

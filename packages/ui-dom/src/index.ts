@@ -18,7 +18,12 @@ export * from "./constants.js";
  * seule sa fabrique de capuchon sort — c'est elle qui garantit qu'un indice sous un bouton dessine la
  * même touche que la légende (plan 189).
  */
-export { createKeyHint, type KeyHintSpec } from "./control-legend.js";
+export {
+  type CameraControl,
+  createCameraControlHint,
+  createKeyHint,
+  type KeyHintSpec,
+} from "./control-legend.js";
 export * from "./form-controls.js";
 export * from "./fullscreen-button.js";
 export * from "./game-stage.js";
