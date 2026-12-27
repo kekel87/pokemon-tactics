@@ -128,10 +128,14 @@ async function copyOfGameMap(entry: MapEntry): Promise<CustomMap> {
 }
 
 export function openOpenMapModal(onOpen: (map: CustomMap) => void, onDelete: () => void): Modal {
+  let isClosed = false;
   const modal = new Modal({
     title: t("mapEditor.openMap.title"),
     closeAriaLabel: t("teamBuilder.aria.close"),
     size: "picker",
+    onClose: () => {
+      isClosed = true;
+    },
   });
   const feedback = el("p", "me-dialog-error", "map-open-error");
   feedback.setAttribute("role", "alert");
@@ -140,9 +144,12 @@ export function openOpenMapModal(onOpen: (map: CustomMap) => void, onDelete: () 
     feedback.textContent = text;
     feedback.hidden = false;
   };
+  /** A map still loading when the window closes is given up: another one is being edited by then. */
   const open = (map: CustomMap): void => {
-    modal.close();
-    onOpen(map);
+    if (!isClosed) {
+      modal.close();
+      onOpen(map);
+    }
   };
 
   const mine = el("ul", "me-map-list", "map-list-mine");
