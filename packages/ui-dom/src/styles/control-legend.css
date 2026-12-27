@@ -511,4 +511,20 @@
   :where([data-input-source="gamepad"]) .cl-tap {
     display: none;
   }
+
+  /* Dans un bouton (`createCameraControlHint`) : `--ui-scale` n'existe qu'en combat, taille fixe. */
+  .cl-control {
+    --cl-size: 24px;
+    pointer-events: none;
+  }
+
+  @media (pointer: coarse) {
+    :where(:root:not([data-input-source])) .cl-control .cl-cap {
+      display: none;
+    }
+  }
+
+  :where([data-input-source="touch"]) .cl-control .cl-cap {
+    display: none;
+  }
 }

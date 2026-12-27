@@ -256,12 +256,24 @@
     pointer-events: none;
   }
 
+  /* Au-dessus des boutons de vue quand les deux ne tiennent plus côte à côte. */
+  @media (width < 1400px) {
+    .me-hint {
+      inset-block-end: calc(var(--spacing-md) + 3.5rem);
+    }
+  }
+
   .me-field {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-lg);
     margin-block-end: var(--spacing-md);
+  }
+
+  .me-icon-btn {
+    font-size: var(--font-size-lg);
+    line-height: 1;
   }
 
   .me-dialog-text {

@@ -9,8 +9,13 @@ import {
 } from "@pokemon-tactic/data";
 import type { MapEditorStage, MapMark } from "@pokemon-tactic/render-babylon";
 import { teamColorByIndex } from "@pokemon-tactic/render-ports";
-import type { Modal } from "@pokemon-tactic/ui-dom";
-import { type Cell, cellAtLevel, type MapPick, pickOnMap } from "@pokemon-tactic/view-core";
+import { type CameraControl, createCameraControlHint, type Modal } from "@pokemon-tactic/ui-dom";
+import {
+  type Cell,
+  cellAtLevel,
+  type MapPick,
+  pickOnMap,
+} from "@pokemon-tactic/view-core";
 import { LOAD_FAILURE_KEYS } from "../app/load-failure";
 import type { Navigate, Screen } from "../app/screen-manager";
 import {
@@ -25,7 +30,10 @@ import {
 } from "../constants";
 import { t } from "../i18n";
 import type { BoardInputConsumer } from "../input/input-router";
+import { cameraKeyLabels } from "../input/key-legend";
 import type { RendererBackend } from "../renderer-backend";
+import { getCursorSheetUrl, getInputPromptSheetUrl } from "../team/asset-paths";
+import { createMenuMusicMuteButton } from "../ui/dom/panels/settings-panel";
 import { renderPreservingFocus } from "../ui/dom/preserve-focus";
 import {
   cancelToModalOrBack,
@@ -47,7 +55,12 @@ import {
   targetCell,
 } from "./editor-tools";
 import { findingText } from "./finding-text";
-import { newFlatMap, openConfirmModal, openNewMapModal, openOpenMapModal } from "./map-dialogs";
+import {
+  newFlatMap,
+  openConfirmModal,
+  openNewMapModal,
+  openOpenMapModal,
+} from "./map-dialogs";
 import { createMapHistory, type MapHistory } from "./map-history";
 import {
   freeMapName,
@@ -83,6 +96,13 @@ interface EditorSession {
   /** What the map's entry held when last opened or saved here: anything else comes from another tab. */
   knownText: string | null;
 }
+
+/** What the drawings and key caps of the battle's camera legend are made from. */
+const cameraLegend = {
+  getInputPromptSheetUrl,
+  getCursorSheetUrl,
+  getCameraKeyLabels: cameraKeyLabels,
+};
 
 const FIRST_SELECTION: EditorSelection = {
   mode: "blocks",
@@ -158,8 +178,10 @@ export function createMapEditorScreen(
   const nameInput = el("input", "me-input me-name", "map-name");
   const searchInput = el("input", "me-input", "map-search");
   const saveState = el("span", "me-save-state", "map-save-state");
-  const undoButton = headerButton(t("mapEditor.undo"), "map-undo", () => undo());
-  const redoButton = headerButton(t("mapEditor.redo"), "map-redo", () => redo());
+  const undoButton = iconButton("↶", t("mapEditor.undo"), "map-undo", () => undo());
+  undoButton.title = `${t("mapEditor.undo")} (Ctrl+Z)`;
+  const redoButton = iconButton("↷", t("mapEditor.redo"), "map-redo", () => redo());
+  redoButton.title = `${t("mapEditor.redo")} (Ctrl+Y)`;
   const tryButton = headerButton(t("mapEditor.try"), "map-try", () => tryMap());
   tryButton.dataset.variant = "primary";
 
@@ -168,6 +190,20 @@ export function createMapEditorScreen(
     node.type = "button";
     node.textContent = label;
     node.addEventListener("click", action);
+    return node;
+  }
+
+  function iconButton(
+    icon: string | HTMLElement,
+    label: string,
+    testId: string,
+    action: () => void,
+  ): HTMLButtonElement {
+    const node = headerButton("", testId, action);
+    node.classList.add("me-icon-btn");
+    node.append(icon);
+    node.setAttribute("aria-label", label);
+    node.title = label;
     return node;
   }
 
@@ -705,16 +741,26 @@ export function createMapEditorScreen(
 
   function buildViewControls(): HTMLElement {
     const controls = el("div", "me-view-controls");
-    const control = (glyph: string, label: string, testId: string, action: () => void): void => {
-      const node = headerButton(glyph, testId, action);
-      node.setAttribute("aria-label", label);
-      node.title = label;
-      controls.append(node);
-    };
-    control("↺", t("mapEditor.view.left"), "map-turn-left", () => stage?.rotateCamera(-1));
-    control("↻", t("mapEditor.view.right"), "map-turn-right", () => stage?.rotateCamera(1));
-    control("+", t("mapEditor.view.closer"), "map-zoom-in", () => stage?.zoomCamera(1));
-    control("−", t("mapEditor.view.further"), "map-zoom-out", () => stage?.zoomCamera(-1));
+    const control = (
+      of: CameraControl,
+      label: string,
+      testId: string,
+      action: () => void,
+    ): HTMLButtonElement =>
+      iconButton(createCameraControlHint(cameraLegend, of), label, testId, action);
+    const music = createMenuMusicMuteButton();
+    music.className = "tb-btn me-icon-btn";
+    controls.append(
+      music,
+      control("rotateLeft", t("mapEditor.view.left"), "map-turn-left", () =>
+        stage?.rotateCamera(-1),
+      ),
+      control("rotateRight", t("mapEditor.view.right"), "map-turn-right", () =>
+        stage?.rotateCamera(1),
+      ),
+      control("zoomIn", t("mapEditor.view.closer"), "map-zoom-in", () => stage?.zoomCamera(1)),
+      control("zoomOut", t("mapEditor.view.further"), "map-zoom-out", () => stage?.zoomCamera(-1)),
+    );
     return controls;
   }
 

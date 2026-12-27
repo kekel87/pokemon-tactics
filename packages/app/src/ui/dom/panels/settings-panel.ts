@@ -50,6 +50,14 @@ interface VolumeLine {
   changed: TelemetryAction;
 }
 
+const MENU_MUSIC_LINE: VolumeLine = {
+  label: "settings.menuMusicVolume",
+  keys: VOLUME_SETTINGS.menuMusic,
+  sliderTestId: "setting-menu-music-volume",
+  muteTestId: "setting-menu-music-mute",
+  changed: TelemetryAction.MenuMusicVolumeChange,
+};
+
 /** The overall volume first — its mute silences everything — then one line per kind of sound. */
 const VOLUME_LINES: readonly VolumeLine[] = [
   {
@@ -73,13 +81,7 @@ const VOLUME_LINES: readonly VolumeLine[] = [
     muteTestId: "setting-music-mute",
     changed: TelemetryAction.MusicVolumeChange,
   },
-  {
-    label: "settings.menuMusicVolume",
-    keys: VOLUME_SETTINGS.menuMusic,
-    sliderTestId: "setting-menu-music-volume",
-    muteTestId: "setting-menu-music-mute",
-    changed: TelemetryAction.MenuMusicVolumeChange,
-  },
+  MENU_MUSIC_LINE,
   {
     label: "settings.interfaceVolume",
     keys: VOLUME_SETTINGS.interface,
@@ -103,12 +105,21 @@ function mutedPatch(line: VolumeLine, muted: boolean): Partial<GameSettings> {
   return patch;
 }
 
+interface MuteControl {
+  readonly button: HTMLButtonElement;
+  toggle(): void;
+  /** Reads the settings again, changed elsewhere (the slider). */
+  refresh(): void;
+}
+
 /**
  * A mute button — a speaker glyph (a text glyph like the chrome's other icon buttons, until the
- * icon pack) named by what a press does — and its volume slider. Muting keeps the volume; touching
- * the slider brings the sound back.
+ * icon pack) named by what a press does. Muting keeps the volume.
  */
-function createVolumeControl(line: VolumeLine): HTMLElement {
+function createMuteControl(
+  line: VolumeLine,
+  onVolumeGiven?: (volume: number) => void,
+): MuteControl {
   const label = t(line.label);
   const refreshMute = (): void => {
     const settings = getSettings();
@@ -127,7 +138,7 @@ function createVolumeControl(line: VolumeLine): HTMLElement {
     if (!settings[line.keys.muted] && settings[line.keys.volume] === 0) {
       // A slider at zero has nothing to give back: the button gives an audible volume.
       updateSettings(volumePatch(line, UNMUTED_VOLUME));
-      slider.value = String(UNMUTED_VOLUME);
+      onVolumeGiven?.(UNMUTED_VOLUME);
     } else {
       if (line.keys === VOLUME_SETTINGS.overall && !settings.muted) {
         countAction(TelemetryAction.VolumeMute);
@@ -138,6 +149,21 @@ function createVolumeControl(line: VolumeLine): HTMLElement {
   };
   const mute = menuButton("", toggleMute);
   mute.dataset.testid = line.muteTestId;
+  refreshMute();
+  return { button: mute, toggle: toggleMute, refresh: refreshMute };
+}
+
+/** The menu music's own button, for a screen that plays it without showing the settings. */
+export function createMenuMusicMuteButton(): HTMLButtonElement {
+  return createMuteControl(MENU_MUSIC_LINE).button;
+}
+
+/** A mute button and its volume slider; touching the slider brings the sound back. */
+function createVolumeControl(line: VolumeLine): HTMLElement {
+  const label = t(line.label);
+  const mute = createMuteControl(line, (volume) => {
+    slider.value = String(volume);
+  });
   const slider = el("input", undefined, line.sliderTestId);
   slider.type = "range";
   slider.min = "0";
@@ -150,23 +176,22 @@ function createVolumeControl(line: VolumeLine): HTMLElement {
   // produit un `click()` synthétique (`detail` nul), qu'un vrai clic de souris n'est pas.
   slider.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
-      toggleMute();
+      mute.toggle();
     }
   });
   slider.addEventListener("click", (event) => {
     if (event.detail === 0) {
-      toggleMute();
+      mute.toggle();
     }
   });
   slider.addEventListener("input", () => {
     updateSettings({ ...volumePatch(line, Number(slider.value)), ...mutedPatch(line, false) });
-    refreshMute();
+    mute.refresh();
   });
   // Une fois par ouverture du panneau : au clavier et à la manette, `change` part à chaque cran.
   slider.addEventListener("change", () => countAction(line.changed), { once: true });
-  refreshMute();
   const control = el("div", "mn-volume");
-  control.append(mute, slider);
+  control.append(mute.button, slider);
   return control;
 }
 
