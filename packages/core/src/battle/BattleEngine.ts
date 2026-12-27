@@ -92,7 +92,7 @@ import { abilityScaledStages } from "./ability-scaled-stages";
 import { holdsAbilityShield } from "./ability-shield";
 import { abilityStatusBlock } from "./ability-status-block";
 import { resolveDefensiveAbility } from "./ability-suppression";
-import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
+import { checkAccuracy, computeEffectiveAccuracy, spendLockedOn } from "./accuracy-check";
 import {
   applyAdventureItem,
   countsForSide,
@@ -4783,7 +4783,7 @@ export class BattleEngine {
         }
         const hits =
           neverMisses(this.abilityRegistry ?? undefined, pokemon, target) ||
-          consumeLockedOn(pokemon) ||
+          hasLockedOn ||
           isExposed(target) ||
           this.random() * 100 < ohkoAccuracy(effectiveMove, this.effectiveTypesOf(pokemon));
         if (hits) {
@@ -4811,6 +4811,10 @@ export class BattleEngine {
         this.emit(missEvent);
         events.push(missEvent);
       }
+    }
+
+    if (targets.length > 0) {
+      spendLockedOn(pokemon);
     }
 
     // Assurance Échec (blunder-policy): a miss on accuracy wakes the holder's item; a one-hit KO
@@ -8107,6 +8111,9 @@ export class BattleEngine {
         return false;
       });
       const reached = exposed.filter((target) => this.landsOn(dancer, target, own));
+      if (reached.length > 0) {
+        spendLockedOn(dancer);
+      }
       const missed = exposed.filter((target) => !reached.includes(target));
       this.report(
         missed.map((target) => ({
