@@ -19,13 +19,18 @@ const PROPS = [...PLACES, ...GYMS, ...TREES, ...PLANTS, ...ROCKS, ...BUILDINGS, 
 
 mkdirSync(OUTPUT, { recursive: true });
 const wanted = process.argv.slice(2);
-for (const { id, wind, frames, build } of PROPS) {
+for (const { id, wind, frames, build, turning } of PROPS) {
   if (wanted.length > 0 && !wanted.includes(id)) {
     continue;
   }
-  for (let frame = 0; frame < (frames ?? 1); frame++) {
-    const file = frame === 0 ? id : `${id}-${frame}`;
-    const model = build(frame);
+  const drawings = Array.from({ length: frames ?? 1 }, (_, frame) => ({
+    file: frame === 0 ? id : `${id}-${frame}`,
+    model: build(frame),
+  }));
+  if (turning !== undefined) {
+    drawings.push({ file: `${id}-tourne`, model: turning() });
+  }
+  for (const { file, model } of drawings) {
     const glb = model.toGlb({ isSwaying: wind !== undefined });
     writeFileSync(resolve(OUTPUT, `${file}.glb`), glb);
     writeFileSync(resolve(OUTPUT, `${file}.gox`), await model.toGox(file));
@@ -35,7 +40,10 @@ for (const { id, wind, frames, build } of PROPS) {
 writeFileSync(
   resolve(OUTPUT, "liste.json"),
   `${JSON.stringify(
-    PROPS.map(({ build: _, ...sheet }) => sheet),
+    PROPS.map(({ build: _, turning, ...sheet }) => ({
+      ...sheet,
+      isTurning: turning !== undefined,
+    })),
     null,
     1,
   )}\n`,

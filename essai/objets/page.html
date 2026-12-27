@@ -59,7 +59,7 @@ async function montrer() {
   $("rivalNom").textContent = rival.nom; $("face").hidden = enChamp;
   const bati = x.family === "Bâtiments"; $("taille").hidden = !bati;
   const urls = Array.from({ length: x.frames ?? 1 }, (_, i) => `/modeles/${x.id}${i ? `-${i}` : ""}.glb`);
-  await scene.show({ prop: { urls, footprint: x.footprint, wind: x.wind, stand: x.stand }, rival: $("rival").checked && !enChamp ? rival.prop : null, isField: enChamp, ground: $("sol").value, scale: bati ? Number($("echelle").value) : 1, hasTrainer: bati });
+  await scene.show({ prop: { urls, turning: x.isTurning ? `/modeles/${x.id}-tourne.glb` : undefined, footprint: x.footprint, wind: x.wind, stand: x.stand }, rival: $("rival").checked && !enChamp ? rival.prop : null, isField: enChamp, ground: $("sol").value, scale: bati ? Number($("echelle").value) : 1, hasTrainer: bati });
   document.body.dataset.pret = `${x.id}`;
 }
 function aller(i) {
