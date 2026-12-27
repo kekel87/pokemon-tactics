@@ -1,7 +1,9 @@
+import type { AssetContainer } from "@babylonjs/core/assetContainer";
 import { loadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader";
 import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
+import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { Observer } from "@babylonjs/core/Misc/observable";
@@ -21,6 +23,8 @@ import {
   planDecorations,
   voxelWorldSize,
 } from "@pokemon-tactic/view-core";
+// Side-effect: Mesh.createInstance.
+import "@babylonjs/core/Meshes/instancedMesh";
 // Side-effect: registers the glTF 2.0 loader used by loadAssetContainerAsync.
 import "@babylonjs/loaders/glTF/2.0";
 import {
@@ -74,7 +78,7 @@ const SCENERY_FOLD_MS = 260;
 
 /** An object around the map, folded flat while it would hide some of its cells. */
 interface SceneryPiece {
-  readonly mesh: Mesh;
+  readonly mesh: AbstractMesh;
   readonly groundY: number;
   readonly lift: number;
   /** For each quarter turn of the camera, whether it stands in the way. */
@@ -84,6 +88,7 @@ interface SceneryPiece {
 
 interface DecorationTemplate {
   readonly mesh: Mesh;
+  readonly faces: ModelFaces;
   /** World-unit lift so the model's floor lands on the tile top (`-boundingBox.min.y`). */
   readonly lift: number;
   /**
@@ -113,8 +118,8 @@ export interface Decorations {
 
 /**
  * Static voxel decoration meshes (rocks/trees + auto-placed tall-grass) resting on the tile top —
- * same pipeline as the entry-hazard props (plan 131): each GLB is loaded once as a disabled template
- * and cloned as a lightweight instance per placement. They occlude via the real depth buffer in
+ * same pipeline as the entry-hazard props (plan 131): each GLB is loaded once, and the copies turned
+ * the same way are drawn in one go, with only the faces that side of the camera sees. They occlude via the real depth buffer in
  * rendering group 0 (terrain group), so a Pokémon behind a rock/tree is hidden like the terrain hides
  * it. Décision #475 (billboards 2D) remplacée par le voxel (re-modélisation Goxel). Pure map data.
  */
@@ -125,8 +130,12 @@ export function createDecorations(
 ): Decorations {
   const root = new TransformNode("decorations", scene);
   const templates = new Map<ModelKind, Promise<DecorationTemplate | null>>();
+  /** What the copies are drawn from: one mesh per model, way it is turned and rendering group. */
+  const sources = new Map<string, DecorationSource>();
+  /** The side the camera rests on; null while it turns. */
+  let restingQuarter: number | null = null;
   /** One mesh per decoration, by model and position: a change of the map leaves the others alone. */
-  let instances = new Map<string, Mesh>();
+  let instances = new Map<string, AbstractMesh>();
   let scenery: SceneryPiece[] = [];
   const windPlugins: DecorationWindPlugin[] = [];
   // Rendered top (world units above the tile) per footprint cell so the cursor rests on the art and
@@ -136,20 +145,39 @@ export function createDecorations(
   let latestUpdate = 0;
   let laid: Promise<void> = Promise.resolve();
 
-  function cloneTemplate({ mesh }: DecorationTemplate, key: string, isGrass: boolean): Mesh {
-    const instance = mesh.clone(`decoration_${key}`);
-    instance.setEnabled(true);
-    instance.isPickable = false;
+  function sourceOf({ mesh, faces }: DecorationTemplate, turns: number, isGrass: boolean): Mesh {
+    const key = `${mesh.name}_${turns}${isGrass ? "_grass" : ""}`;
+    const known = sources.get(key);
+    if (known !== undefined) {
+      return known.mesh;
+    }
+    const source = mesh.clone(`source_${key}`);
+    source.setEnabled(false);
     // Rocks/trees: group 0 (with the terrain) — they occlude via the real depth buffer, so a Pokémon
     // behind one is hidden like the terrain hides it, and its silhouette (group 1, depth-tested vs the
     // terrain group) IS revealed through it (intentional, matches terrain). Tall-grass: the SPRITE
     // group (2) instead — units stand IN it, so it must NOT feed the silhouette pass (else a unit in
     // the grass shows an X-ray silhouette through the blades). It still occludes the lower body,
     // depth-sorted with the sprites. A different group clears the depth buffer, hence exactly these two.
-    instance.renderingGroupId = isGrass ? BABYLON_SPRITE_RENDERING_GROUP : 0;
+    source.renderingGroupId = isGrass ? BABYLON_SPRITE_RENDERING_GROUP : 0;
+    source.parent = root;
+    const added = { mesh: source, faces, turns };
+    sources.set(key, added);
+    showSide(added, restingQuarter);
+    return source;
+  }
+
+  function copyTemplate(
+    template: DecorationTemplate,
+    key: string,
+    turns: number,
+    isGrass: boolean,
+  ): AbstractMesh {
+    // Wind lives on the per-kind material (GPU vertex displacement): a copy needs no wiring of its own.
+    const instance = sourceOf(template, turns, isGrass).createInstance(`decoration_${key}`);
+    instance.isPickable = false;
     instance.parent = root;
-    // Wind lives on the shared per-kind material (GPU vertex displacement), so a cloned instance needs
-    // no per-instance wiring here — the plugin was attached to the template's material at load time.
+    turnMesh(instance, turns);
     return instance;
   }
 
@@ -157,16 +185,15 @@ export function createDecorations(
    * Place one instance of `kind` centred over its footprint: XZ = footprint centre, Y = anchor tile
    * top + the model's lift (its floor lands on the tile). Records the rendered top per cell (rocks/
    * trees only — units stand IN tall-grass, so it adds no cursor height). An instance of `previous`
-   * already there is moved to `next` as is: a clone copies the vertices of its model, and a gesture
-   * on a forest would fill the memory of the page.
+   * already there is moved to `next` as is: a gesture on a forest leaves its trees alone.
    */
   function place(
     template: DecorationTemplate,
     placement: DecorationPlacement,
     mapWidth: number,
     mapHeight: number,
-    previous: Map<string, Mesh>,
-    next: Map<string, Mesh>,
+    previous: Map<string, AbstractMesh>,
+    next: Map<string, AbstractMesh>,
   ): void {
     const { kind, anchorX, anchorY, footprintWidth, footprintHeight, turns = 0 } = placement;
     const centreCol = anchorX + (footprintWidth - 1) / 2;
@@ -177,9 +204,9 @@ export function createDecorations(
     const isGrass = placement.isTallGrass;
     const y = top.y + template.lift;
     const key = `${kind}_${worldX}_${y}_${worldZ}_${turns}`;
-    const instance = previous.get(key) ?? next.get(key) ?? cloneTemplate(template, key, isGrass);
+    const instance =
+      previous.get(key) ?? next.get(key) ?? copyTemplate(template, key, turns, isGrass);
     instance.position.set(worldX, y, worldZ);
-    turnMesh(instance, turns);
     previous.delete(key);
     next.set(key, instance);
 
@@ -197,7 +224,7 @@ export function createDecorations(
     template: DecorationTemplate,
     object: DecorationObject,
     of: LoadedTiledMap,
-    next: Map<string, Mesh>,
+    next: Map<string, AbstractMesh>,
   ): SceneryPiece {
     const { kind, anchorX, anchorY, footprintWidth, footprintHeight, turns = 0 } = object;
     const { width, height } = of.map;
@@ -206,9 +233,8 @@ export function createDecorations(
     const up = groundHeightAt(of, Math.round(x), Math.round(y));
     const ground = tileTopCenter(x, y, up, width, height);
     const key = `scenery_${kind}_${x}_${y}_${next.size}`;
-    const mesh = cloneTemplate(template, key, false);
+    const mesh = copyTemplate(template, key, turns, false);
     mesh.position.set(ground.x, ground.y + template.lift, ground.z);
-    turnMesh(mesh, turns);
     next.set(key, mesh);
     const { extendSize } = mesh.getBoundingInfo().boundingBox;
     const top = up + template.blockHeight;
@@ -230,7 +256,7 @@ export function createDecorations(
     if (loaded === null) {
       return null;
     }
-    const { mesh: merged, material } = loaded;
+    const { mesh: merged, material, faces } = loaded;
     merged.isPickable = false;
     merged.setEnabled(false);
     merged.parent = root;
@@ -256,6 +282,7 @@ export function createDecorations(
     }
     return {
       mesh: merged,
+      faces,
       lift: -bounds.minimum.y,
       blockHeight: (bounds.maximum.y - bounds.minimum.y) / BABYLON_TILE_HEIGHT_SCALE,
     };
@@ -294,7 +321,7 @@ export function createDecorations(
       return;
     }
     obstacleHeightByCell.clear();
-    const next = new Map<string, Mesh>();
+    const next = new Map<string, AbstractMesh>();
     for (const { placement, template } of loaded) {
       if (template !== null) {
         place(template, placement, nextMap.width, nextMap.height, instances, next);
@@ -318,6 +345,13 @@ export function createDecorations(
 
   function faceCamera(azimuth: number, deltaMs: number): void {
     const quarter = quarterOf(azimuth);
+    const resting = isAtRest(azimuth) ? quarter : null;
+    if (resting !== restingQuarter) {
+      restingQuarter = resting;
+      for (const source of sources.values()) {
+        showSide(source, resting);
+      }
+    }
     const step = deltaMs / SCENERY_FOLD_MS;
     for (const piece of scenery) {
       const goal = piece.isInTheWay[quarter] === true ? 0 : 1;
@@ -358,6 +392,7 @@ export function createDecorations(
       obstacleHeightByCell.clear();
       windPlugins.length = 0;
       templates.clear();
+      sources.clear();
       root.dispose(false, true);
     },
   };
@@ -369,11 +404,99 @@ function quarterOf(azimuth: number): number {
   return ((turned % 4) + 4) % 4;
 }
 
+/** Whether the camera stands on one of its four sides, and not on its way to one. */
+function isAtRest(azimuth: number): boolean {
+  const turned = (azimuth - BABYLON_CAMERA_AZIMUTH) / (Math.PI / 2);
+  return Math.abs(turned - Math.round(turned)) < 1e-6;
+}
+
 /** A loaded model carries a quaternion, which wins over plain angles. */
-export function turnMesh(mesh: Mesh, turns: number): void {
+export function turnMesh(mesh: AbstractMesh, turns: number): void {
   mesh.rotationQuaternion = null;
   mesh.rotation.y = (turns * Math.PI) / 2;
 }
+
+/** A run of indices of a model. */
+interface FaceRange {
+  readonly start: number;
+  readonly count: number;
+}
+
+/** The faces of a model to draw from each side the camera rests on, and all of them while it turns. */
+interface ModelFaces {
+  readonly all: FaceRange;
+  readonly bySide: readonly FaceRange[];
+}
+
+interface DecorationSource {
+  readonly mesh: Mesh;
+  readonly faces: ModelFaces;
+  readonly turns: number;
+}
+
+export interface VoxelMesh {
+  readonly mesh: Mesh;
+  readonly material: StandardMaterial;
+  readonly faces: ModelFaces;
+}
+
+/** glTF stands the model back to front: its first side is the third of the camera. */
+const FIRST_SIDE = 2;
+
+/** Draws the faces seen from that quarter turn of the camera; all of them when it is on its way. */
+function showSide({ mesh, faces, turns }: DecorationSource, quarter: number | null): void {
+  const side = quarter === null ? undefined : faces.bySide[(quarter + turns + FIRST_SIDE) % 4];
+  const { start, count } = side ?? faces.all;
+  for (const part of mesh.subMeshes) {
+    part.indexStart = start;
+    part.indexCount = count;
+  }
+}
+
+/** How many indices each set of sides holds (`VoxelModel.toGlb`); absent from a model drawn by hand. */
+function readViews(container: AssetContainer): readonly number[] {
+  for (const node of [...container.meshes, ...container.transformNodes]) {
+    const views: unknown = node.metadata?.gltf?.extras?.views;
+    if (Array.isArray(views) && views.every((count) => typeof count === "number")) {
+      return views;
+    }
+  }
+  return [];
+}
+
+/** Lines up after the faces of the model those of each side, for a side to be a single run. */
+function sortFaces(mesh: Mesh, views: readonly number[]): ModelFaces {
+  const indices = mesh.getIndices() ?? [];
+  const all = { start: 0, count: indices.length };
+  if (views.length === 0) {
+    return { all, bySide: [] };
+  }
+  const sorted = Array.from(indices);
+  const bySide = [0, 1, 2, 3].map((side) => {
+    const start = sorted.length;
+    let from = 0;
+    for (const [sides, count] of views.entries()) {
+      if ((sides >> side) & 1) {
+        for (let index = from; index < from + count; index++) {
+          sorted.push(indices[index] ?? 0);
+        }
+      }
+      from += count;
+    }
+    return { start, count: sorted.length - start };
+  });
+  const vertexCount = mesh.getTotalVertices();
+  mesh.setIndices(
+    vertexCount <= MAX_SHORT_INDEX ? new Uint16Array(sorted) : new Uint32Array(sorted),
+    vertexCount,
+  );
+  for (const part of mesh.subMeshes) {
+    part.indexCount = all.count;
+  }
+  return { all, bySide };
+}
+
+const MAX_SHORT_INDEX = 65_535;
 
 /**
  * The model of a decoration as one mesh, at world scale, in the flat material it is played with.
@@ -383,7 +506,7 @@ export async function loadDecorationMesh(
   scene: Scene,
   kind: ModelKind,
   isCancelled?: () => boolean,
-): Promise<{ mesh: Mesh; material: StandardMaterial } | null> {
+): Promise<VoxelMesh | null> {
   return loadVoxelMesh(scene, decorationModelUrl(kind), kind, isCancelled);
 }
 
@@ -393,12 +516,13 @@ export async function loadVoxelMesh(
   url: string,
   kind: string,
   isCancelled: () => boolean = () => false,
-): Promise<{ mesh: Mesh; material: StandardMaterial } | null> {
+): Promise<VoxelMesh | null> {
   const container = await loadAssetContainerAsync(url, scene);
   if (isCancelled() || scene.isDisposed) {
     container.dispose();
     return null;
   }
+  const views = readViews(container);
   container.addAllToScene();
   const geometryMeshes = container.meshes.filter(
     (mesh): mesh is Mesh => mesh instanceof Mesh && mesh.getTotalVertices() > 0,
@@ -410,6 +534,7 @@ export async function loadVoxelMesh(
   }
   mesh.name = `decoration_template_${kind}`;
   normalizeMesh(mesh);
+  const faces = sortFaces(mesh, views);
   const material = replaceWithStandardMaterial(mesh, scene, kind);
   // VEC4 vertex colours auto-enable transparency + show back faces; the props are opaque.
   mesh.hasVertexAlpha = false;
@@ -418,7 +543,7 @@ export async function loadVoxelMesh(
       node.dispose();
     }
   }
-  return { mesh, material };
+  return { mesh, material, faces };
 }
 
 /**

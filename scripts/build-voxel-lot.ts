@@ -26,12 +26,13 @@ for (const { id, wind, frames, build, turning } of PROPS) {
   const drawings = Array.from({ length: frames ?? 1 }, (_, frame) => ({
     file: frame === 0 ? id : `${id}-${frame}`,
     model: build(frame),
+    isTurning: false,
   }));
   if (turning !== undefined) {
-    drawings.push({ file: `${id}-tourne`, model: turning() });
+    drawings.push({ file: `${id}-tourne`, model: turning(), isTurning: true });
   }
-  for (const { file, model } of drawings) {
-    const glb = model.toGlb({ isSwaying: wind !== undefined });
+  for (const { file, model, isTurning } of drawings) {
+    const glb = model.toGlb({ isSwaying: wind !== undefined, isTurning });
     writeFileSync(resolve(OUTPUT, `${file}.glb`), glb);
     writeFileSync(resolve(OUTPUT, `${file}.gox`), await model.toGox(file));
     console.log(file, `${Math.round(glb.length / 1024)} Ko`);

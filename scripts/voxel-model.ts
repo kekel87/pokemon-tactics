@@ -4,6 +4,7 @@
  * the model stands on `z = 0`, centred on `x = y = 0`.
  */
 import sharp from "sharp";
+import { PASSING, viewsOf } from "./voxel-visibility.js";
 
 export type VoxelColor = `#${string}`;
 
@@ -12,7 +13,16 @@ const BLOCK_SIZE = 16;
 const SWAYING_PATCH = 4;
 /** Goxel's own export: the model lies Z-up, its node stands it up. */
 const Z_UP_TO_Y_UP = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1];
-const GL = { arrayBuffer: 34962, elementBuffer: 34963, float: 5126, uint8: 5121, uint32: 5125 };
+const GL = {
+  arrayBuffer: 34962,
+  elementBuffer: 34963,
+  int8: 5120,
+  uint8: 5121,
+  int16: 5122,
+  uint16: 5123,
+  uint32: 5125,
+};
+const QUANTIZED = ["KHR_mesh_quantization"];
 
 /** Each face: its normal, then its corners counter-clockwise seen from outside. */
 const FACES: readonly { normal: Vector; corners: readonly Vector[] }[] = [
@@ -129,132 +139,87 @@ export class VoxelModel {
   }
 
   /**
-   * Faces of one colour side by side become one. `isSwaying`: only by small patches, since the wind
-   * bends the model at the corners of its faces.
+   * Faces of one colour side by side become one, spreading over what no one sees; faces the camera
+   * never shows are left out. `isSwaying`: only by small patches, since the wind bends the model at
+   * the corners of its faces. `isTurning`: a part seen from all sides.
+   *
+   * The faces come sorted by the sides they show from, and `extras.views` says how many indices each
+   * of the 16 sets of sides holds: the game then draws those of the side it looks from.
    */
-  toGlb({ isSwaying = false } = {}): Buffer {
+  toGlb({ isSwaying = false, isTurning = false } = {}): Buffer {
     const longest = isSwaying ? SWAYING_PATCH : Number.POSITIVE_INFINITY;
-    const positions: number[] = [];
-    const normals: number[] = [];
-    const colors: number[] = [];
-    const indices: number[] = [];
+    const facesOf = viewsOf(this.positions(), { isSwaying, isTurning });
+    const quads: { views: number; corners: Vector[]; normal: Vector; color: VoxelColor }[] = [];
     for (const { normal, corners } of FACES) {
       const axis = normal.findIndex((value) => value !== 0);
       const [across, along] = [0, 1, 2].filter((other) => other !== axis) as [number, number];
-      const exposed = new Map<number, { position: Vector; color: VoxelColor }>();
-      for (const voxel of this.voxels.values()) {
-        const [x, y, z] = voxel.position;
-        if (!this.has(x + normal[0], y + normal[1], z + normal[2])) {
-          exposed.set(keyOf(x, y, z), voxel);
+      const viewsAt = facesOf(normal);
+      const shown = new Map<number, { position: Vector; color: VoxelColor; views: number }>();
+      for (const [key, { position, color }] of this.voxels) {
+        const [x, y, z] = position;
+        const isBuried = this.has(x + normal[0], y + normal[1], z + normal[2]);
+        const views = isBuried ? 0 : viewsAt(position);
+        if (views !== 0) {
+          shown.set(key, { position, color, views });
         }
       }
-      const ordered = [...exposed.values()].sort(
-        (a, b) =>
+      const left = new Set(shown.keys());
+      const ordered = [...shown.entries()].sort(
+        ([, a], [, b]) =>
           a.position[axis as 0] - b.position[axis as 0] ||
           a.position[along as 0] - b.position[along as 0] ||
           a.position[across as 0] - b.position[across as 0],
       );
-      for (const { position, color } of ordered) {
-        if (!exposed.has(keyOf(...position))) {
+      for (const [start, { position, color }] of ordered) {
+        if (!left.has(start)) {
           continue;
         }
-        const at = (u: number, v: number): Vector => {
+        const keyAt = (u: number, v: number): number => {
           const cell: [number, number, number] = [...position];
           cell[across as 0] += u;
           cell[along as 0] += v;
-          return cell;
+          return keyOf(...cell);
         };
-        const isSame = (u: number, v: number): boolean =>
-          exposed.get(keyOf(...at(u, v)))?.color === color;
+        /** Same colour, or a face nobody sees: the voxel is there and its face is not shown. */
+        const canCover = (key: number): boolean =>
+          (shown.get(key)?.color ?? (this.voxels.has(key) ? color : null)) === color;
+        const rowAt = (v: number, length: number): number[] =>
+          Array.from({ length }, (_, u) => keyAt(u, v));
+        const isUseful = (key: number): boolean => left.has(key);
         let width = 1;
+        for (let u = 1; u < longest && canCover(keyAt(u, 0)); u++) {
+          width = isUseful(keyAt(u, 0)) ? u + 1 : width;
+        }
         let depth = 1;
-        while (width < longest && isSame(width, 0)) {
-          width++;
+        for (let v = 1; v < longest && rowAt(v, width).every(canCover); v++) {
+          depth = rowAt(v, width).some(isUseful) ? v + 1 : depth;
         }
-        while (
-          depth < longest &&
-          Array.from({ length: width }, (_, u) => u).every((u) => isSame(u, depth))
-        ) {
-          depth++;
-        }
-        for (let u = 0; u < width; u++) {
-          for (let v = 0; v < depth; v++) {
-            exposed.delete(keyOf(...at(u, v)));
+        let views = 0;
+        for (let v = 0; v < depth; v++) {
+          for (const key of rowAt(v, width)) {
+            views |= shown.get(key)?.views ?? 0;
+            left.delete(key);
           }
         }
-        const first = positions.length / 3;
-        for (const corner of corners) {
-          const size: [number, number, number] = [1, 1, 1];
-          size[across as 0] = width;
-          size[along as 0] = depth;
-          positions.push(...position.map((value, i) => value + (corner[i] ?? 0) * (size[i] ?? 1)));
-          normals.push(...normal);
-          colors.push(...channels(color));
-        }
-        indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+        quads.push({
+          views: views & (PASSING - 1),
+          normal,
+          color,
+          corners: corners.map((corner) => {
+            const size: [number, number, number] = [1, 1, 1];
+            size[across as 0] = width;
+            size[along as 0] = depth;
+            return [
+              position[0] + corner[0] * size[0],
+              position[1] + corner[1] * size[1],
+              position[2] + corner[2] * size[2],
+            ];
+          }),
+        });
       }
     }
-    const count = positions.length / 3;
-    const axis = (offset: number): number[] => positions.filter((_, i) => i % 3 === offset);
-    const bound = (pick: (a: number, b: number) => number): number[] =>
-      [0, 1, 2].map((offset) => axis(offset).reduce((a, b) => pick(a, b)));
-    const parts = [
-      Buffer.from(new Float32Array(positions).buffer),
-      Buffer.from(new Float32Array(normals).buffer),
-      Buffer.from(new Uint8Array(colors).buffer),
-      Buffer.from(new Uint32Array(indices).buffer),
-    ];
-    const offsets = parts.map((_, i) => parts.slice(0, i).reduce((sum, p) => sum + p.length, 0));
-    const accessor = (bufferView: number, componentType: number, size: number, type: string) => ({
-      bufferView,
-      componentType,
-      count: size,
-      type,
-    });
-    const json = {
-      asset: { generator: "pokemon-tactics", version: "2.0" },
-      scene: 0,
-      scenes: [{ nodes: [0] }],
-      nodes: [{ matrix: Z_UP_TO_Y_UP, mesh: 0 }],
-      meshes: [
-        {
-          primitives: [
-            { attributes: { POSITION: 0, NORMAL: 1, COLOR_0: 2 }, indices: 3, material: 0 },
-          ],
-        },
-      ],
-      materials: [{ pbrMetallicRoughness: { metallicFactor: 0.2, roughnessFactor: 0.5 } }],
-      accessors: [
-        {
-          ...accessor(0, GL.float, count, "VEC3"),
-          min: bound((a, b) => Math.min(a, b)),
-          max: bound((a, b) => Math.max(a, b)),
-        },
-        accessor(1, GL.float, count, "VEC3"),
-        { ...accessor(2, GL.uint8, count, "VEC4"), normalized: true },
-        accessor(3, GL.uint32, indices.length, "SCALAR"),
-      ],
-      bufferViews: parts.map((part, i) => ({
-        buffer: 0,
-        byteOffset: offsets[i],
-        byteLength: part.length,
-        target: i === 3 ? GL.elementBuffer : GL.arrayBuffer,
-      })),
-      buffers: [{ byteLength: parts.reduce((sum, part) => sum + part.length, 0) }],
-    };
-    const text = Buffer.from(JSON.stringify(json));
-    const padded = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, " ")]);
-    const binary = Buffer.concat(parts);
-    const total = 12 + 8 + padded.length + 8 + binary.length;
-    return Buffer.concat([
-      Buffer.from("glTF"),
-      uint32(2, total, padded.length),
-      Buffer.from("JSON"),
-      padded,
-      uint32(binary.length),
-      Buffer.from("BIN\0"),
-      binary,
-    ]);
+    quads.sort((a, b) => a.views - b.views);
+    return glbOf(quads);
   }
 
   /** Goxel's format, version 2: 16-voxel blocks stored as 64×64 pictures, then one layer. */
@@ -310,4 +275,98 @@ function entry(key: string, value: Buffer): Buffer {
 
 function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([Buffer.from(type), uint32(data.length), data, uint32(0)]);
+}
+
+interface Quad {
+  readonly views: number;
+  readonly normal: Vector;
+  readonly corners: readonly Vector[];
+  readonly color: VoxelColor;
+}
+
+/** Whole numbers all along: 16 bytes a corner instead of 28, and the same model once read. */
+function glbOf(quads: readonly Quad[]): Buffer {
+  const all = quads.flatMap(({ corners }) => corners);
+  const count = all.length;
+  const isSmall = count <= 65_535;
+  const indices = quads.flatMap((_, quad) => [0, 1, 2, 0, 2, 3].map((corner) => quad * 4 + corner));
+  const views = Array.from({ length: PASSING }, (_, set) =>
+    quads.reduce((sum, quad) => sum + (quad.views === set ? 6 : 0), 0),
+  );
+  const parts = [
+    bytesOf(new Int16Array(all.flatMap((corner) => [...corner, 0]))),
+    bytesOf(
+      new Int8Array(
+        quads.flatMap(({ normal, corners }) =>
+          corners.flatMap(() => [...normal.map((value) => value * 127), 0]),
+        ),
+      ),
+    ),
+    bytesOf(
+      new Uint8Array(quads.flatMap(({ color, corners }) => corners.flatMap(() => channels(color)))),
+    ),
+    bytesOf(isSmall ? new Uint16Array(indices) : new Uint32Array(indices)),
+  ];
+  const strides = [8, 4, 4];
+  const offsets = parts.map((_, i) => parts.slice(0, i).reduce((sum, p) => sum + p.length, 0));
+  const bound = (pick: (a: number, b: number) => number): number[] =>
+    [0, 1, 2].map((axis) => all.map((corner) => corner[axis as 0]).reduce((a, b) => pick(a, b)));
+  const accessor = (bufferView: number, componentType: number, size: number, type: string) => ({
+    bufferView,
+    componentType,
+    count: size,
+    type,
+  });
+  const json = {
+    asset: { generator: "pokemon-tactics", version: "2.0" },
+    extensionsUsed: QUANTIZED,
+    extensionsRequired: QUANTIZED,
+    scene: 0,
+    scenes: [{ nodes: [0] }],
+    nodes: [{ matrix: Z_UP_TO_Y_UP, mesh: 0, extras: { views } }],
+    meshes: [
+      {
+        primitives: [
+          { attributes: { POSITION: 0, NORMAL: 1, COLOR_0: 2 }, indices: 3, material: 0 },
+        ],
+      },
+    ],
+    materials: [{ pbrMetallicRoughness: { metallicFactor: 0.2, roughnessFactor: 0.5 } }],
+    accessors: [
+      {
+        ...accessor(0, GL.int16, count, "VEC3"),
+        min: bound((a, b) => Math.min(a, b)),
+        max: bound((a, b) => Math.max(a, b)),
+      },
+      { ...accessor(1, GL.int8, count, "VEC3"), normalized: true },
+      { ...accessor(2, GL.uint8, count, "VEC4"), normalized: true },
+      accessor(3, isSmall ? GL.uint16 : GL.uint32, indices.length, "SCALAR"),
+    ],
+    bufferViews: parts.map((part, i) => ({
+      buffer: 0,
+      byteOffset: offsets[i],
+      byteLength: part.length,
+      ...(strides[i] === undefined ? {} : { byteStride: strides[i] }),
+      target: i === 3 ? GL.elementBuffer : GL.arrayBuffer,
+    })),
+    buffers: [{ byteLength: parts.reduce((sum, part) => sum + part.length, 0) }],
+  };
+  const text = Buffer.from(JSON.stringify(json));
+  const padded = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, " ")]);
+  const binary = Buffer.concat(parts);
+  return Buffer.concat([
+    Buffer.from("glTF"),
+    uint32(2, 12 + 8 + padded.length + 8 + binary.length, padded.length),
+    Buffer.from("JSON"),
+    padded,
+    uint32(binary.length),
+    Buffer.from("BIN\0"),
+    binary,
+  ]);
+}
+
+/** Padded to four bytes, as glTF wants each part. */
+function bytesOf(data: ArrayBufferView): Buffer {
+  const bytes = Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+  return Buffer.concat([bytes, Buffer.alloc((4 - (bytes.length % 4)) % 4)]);
 }
