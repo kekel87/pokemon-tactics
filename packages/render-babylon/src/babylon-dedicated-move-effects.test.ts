@@ -375,17 +375,22 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     expect(new Set(flames.map((item) => `${item.from.x},${item.from.z}`)).size).toBe(tiles.length);
   });
 
-  it.each(["poltergeist", "sticky-web", "icicle-crash", "aura-sphere"])(
-    "%s ne retarde pas le coup de plus de 400 ms, de près comme de loin",
-    (moveId) => {
-      for (const reach of [1, 2, 3, 4]) {
-        const targetPosition = { x: CASTER.x + reach, y: CASTER.y };
-        const effect = layout(moveId, { ...lineCast(moveId), targetPosition });
+  it.each([
+    "poltergeist",
+    "sticky-web",
+    "icicle-crash",
+    "aura-sphere",
+    "ivy-cudgel",
+    "sacred-fire",
+    "bonemerang",
+  ])("%s ne retarde pas le coup de plus de 400 ms, de près comme de loin", (moveId) => {
+    for (const reach of [1, 2, 3, 4]) {
+      const targetPosition = { x: CASTER.x + reach, y: CASTER.y };
+      const effect = layout(moveId, { ...lineCast(moveId), targetPosition });
 
-        expect(effect?.impactMs).toBeLessThanOrEqual(flightMs(reach) + 400);
-      }
-    },
-  );
+      expect(effect?.impactMs).toBeLessThanOrEqual(flightMs(reach) + 400);
+    }
+  });
 
   it("Chute Glace tombe du ciel, le premier glaçon avec le coup", () => {
     const effect = layout("icicle-crash", lineCast("icicle-crash"));
@@ -394,6 +399,42 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
 
     expect(falling.every((item) => item.from.y > item.to.y + 1)).toBe(true);
     expect(Math.min(...falling.map((item) => item.startMs + item.lifeMs))).toBe(effect?.impactMs);
+  });
+
+  it("Osmerang passe à travers la cible et revient dans la main", () => {
+    const bone = layout("bonemerang", {
+      ...lineCast("bonemerang"),
+      targetPosition: { x: 6, y: 5 },
+    })?.particles.find((item) => item.strip === "spinning-bone");
+    const reachAt = (progress: number): number => bone?.track?.(progress).x ?? Number.NaN;
+
+    expect(reachAt(0)).toBeCloseTo(0);
+    expect(reachAt(0.5)).toBeGreaterThan(1);
+    expect(reachAt(1)).toBeCloseTo(0);
+  });
+
+  it("Danse Éveil garde ses rubans quel que soit le type du danseur, dans sa couleur", () => {
+    const ribbonTint = (type: PokemonType) =>
+      layout("revelation-dance", { ...lineCast("revelation-dance"), type })?.particles.find(
+        (item) => item.strip === "ribbon",
+      )?.tint;
+
+    expect(ribbonTint(PokemonType.Fire)).toBeDefined();
+    expect(ribbonTint(PokemonType.Fire)).not.toEqual(ribbonTint(PokemonType.Electric));
+  });
+
+  it("Massue Liane garde sa massue sous chaque masque, et change ce qu'elle soulève", () => {
+    const bits = (type: PokemonType) =>
+      layout("ivy-cudgel", {
+        ...lineCast("ivy-cudgel"),
+        form: MoveEffectForm.Impact,
+        type,
+      })?.particles.at(-1)?.strip;
+
+    expect(
+      [PokemonType.Grass, PokemonType.Water, PokemonType.Fire, PokemonType.Rock].map(bits),
+    ).toEqual(["leaf", "water-drop", "flame-lick", "projectile-rock"]);
+    expect(bits(PokemonType.Ghost)).toBeUndefined();
   });
 
   it("Tour Rapide chasse la poussière du lanceur vers les cases autour, pas l'inverse", () => {
