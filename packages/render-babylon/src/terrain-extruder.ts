@@ -102,12 +102,19 @@ export function tileTopCenter(
 }
 
 /**
+ * `extrudeTerrain` lists every face of its boxes twice, so its liquids are two coats thick. A merged
+ * mesh draws them once, with the opacity of both.
+ */
+const BOX_LIQUID_COATS = 2;
+
+/**
  * Per-terrain flat textures applied to the 3D tiles. The top face uses the
  * top-down PMD texture; sides use the matching wall texture, or a darkened copy
  * of the top texture when no dedicated wall exists. Materials/textures are
  * cached per terrain type so a map allocates at most one pair per terrain.
+ * `isMerged`: for meshes that hold the liquids of many tiles, see `LIQUID_BOB_ATTRIBUTE`.
  */
-export function createTerrainMaterials(scene: Scene) {
+export function createTerrainMaterials(scene: Scene, isMerged = false) {
   const textures: Texture[] = [];
   const topByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
   const sideByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
@@ -179,11 +186,12 @@ export function createTerrainMaterials(scene: Scene) {
     material.disableLighting = true;
     material.specularColor = new Color3(0, 0, 0);
     material.transparencyMode = Material.MATERIAL_ALPHABLEND;
-    material.alpha = BABYLON_LIQUID_ALPHA_BY_GROUP[group] ?? BABYLON_LIQUID_WATER_ALPHA;
+    const coatAlpha = BABYLON_LIQUID_ALPHA_BY_GROUP[group] ?? BABYLON_LIQUID_WATER_ALPHA;
+    material.alpha = isMerged ? 1 - (1 - coatAlpha) ** BOX_LIQUID_COATS : coatAlpha;
     material.disableDepthWrite = true;
     const shimmer = BABYLON_LIQUID_SHIMMER_BY_GROUP[group];
     if (shimmer) {
-      shimmerPlugins.push(new LiquidShimmerPlugin(material, shimmer));
+      shimmerPlugins.push(new LiquidShimmerPlugin(material, shimmer, isMerged));
     }
     waterByGroup.set(group, material);
     return material;

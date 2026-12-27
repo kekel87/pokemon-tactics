@@ -8,6 +8,12 @@ import {
 } from "../babylon-constants.js";
 
 /**
+ * Vertex attribute of a mesh holding many liquids at once: how far each vertex bobs, in world units
+ * of `ripple` (0 at the foot of a wall). Such a mesh has no box of its own to tell top from bottom.
+ */
+export const LIQUID_BOB_ATTRIBUTE = "liquidBob";
+
+/**
  * Subtle "life" for a liquid SURFACE material (2026-07-23). A `StandardMaterial` plugin that
  * animates the surface over its static texture — NOT palette-cycling nor frame animation (the
  * PMD source rips carry no animation frames; see `docs/tileset-mapping.md` § Provenance). Three
@@ -29,13 +35,15 @@ import {
 export class LiquidShimmerPlugin extends MaterialPluginBase {
   time = 0;
   private readonly params: LiquidShimmerParams;
+  private readonly isMerged: boolean;
 
-  constructor(material: StandardMaterial, params: LiquidShimmerParams) {
+  constructor(material: StandardMaterial, params: LiquidShimmerParams, isMerged: boolean) {
     // Attached only to liquid surface materials for their whole lifetime → define always on.
     // Priority 210 runs after StandardMaterial's built-in plugins (and after the decoration
     // wind plugin at 200), so it composes on top of the base shading.
-    super(material, "LiquidShimmer", 210, { LIQUID_SHIMMER: true });
+    super(material, "LiquidShimmer", 210, { LIQUID_SHIMMER: true, LIQUID_MERGED: isMerged });
     this.params = params;
+    this.isMerged = isMerged;
     this._enable(true);
   }
 
@@ -45,6 +53,13 @@ export class LiquidShimmerPlugin extends MaterialPluginBase {
 
   prepareDefines(defines: MaterialDefines): void {
     defines.LIQUID_SHIMMER = true;
+    defines.LIQUID_MERGED = this.isMerged;
+  }
+
+  getAttributes(attributes: string[]): void {
+    if (this.isMerged) {
+      attributes.push(LIQUID_BOB_ATTRIBUTE);
+    }
   }
 
   getUniforms(): {
@@ -89,13 +104,21 @@ uniform vec4 liquidFlow;    // (flowX, flowZ, blobDrift, patternMode) — world-
       return {
         CUSTOM_VERTEX_DEFINITIONS: `#ifdef LIQUID_SHIMMER
 varying vec2 vLiquidWorldXZ;
+#ifdef LIQUID_MERGED
+attribute float ${LIQUID_BOB_ATTRIBUTE};
+#endif
 #endif`,
         CUSTOM_VERTEX_UPDATE_POSITION: `#ifdef LIQUID_SHIMMER
         vec3 lqWorld = (world * vec4(positionUpdated, 1.0)).xyz;
         vLiquidWorldXZ = lqWorld.xz;
-        if (positionUpdated.y > 0.0) {
+        #ifdef LIQUID_MERGED
+        float lqBob = ${LIQUID_BOB_ATTRIBUTE};
+        #else
+        float lqBob = positionUpdated.y > 0.0 ? 1.0 : 0.0;
+        #endif
+        if (lqBob > 0.0) {
           float lqPhase = lqWorld.x * liquidVertex.w + lqWorld.z * liquidVertex.w * 0.8;
-          positionUpdated.y += liquidVertex.y * sin(liquidVertex.x * liquidVertex.z + lqPhase);
+          positionUpdated.y += lqBob * liquidVertex.y * sin(liquidVertex.x * liquidVertex.z + lqPhase);
         }
       #endif`,
       };
