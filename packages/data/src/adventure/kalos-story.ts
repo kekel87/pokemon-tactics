@@ -262,11 +262,15 @@ export const KALOS_STORY = {
       needs: { rivalFought: KORRINA_TOWER },
       before: [
         { by: GURKINN, text: "kalos.gurkinn.mega" },
-        { by: GURKINN, text: "kalos.gurkinn.bond" },
+        {
+          by: GURKINN,
+          text: "kalos.gurkinn.bond",
+          ifOwned: { item: MEGA_RING, text: "kalos.gurkinn.owned" },
+        },
       ],
       gives: { keyItems: [MEGA_RING], flag: KalosFlag.MegaScene, heals: true },
       after: [
-        { text: "kalos.megaRing.got", obtained: true },
+        { text: "megaRing.got", obtained: true, ifOwned: { item: MEGA_RING } },
         { by: KORRINA, text: "kalos.korrina.lucario" },
       ],
     },

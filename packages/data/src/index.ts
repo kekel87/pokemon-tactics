@@ -61,6 +61,7 @@ export {
   type Legend,
   legendFlag,
   MEGA_RING,
+  MEGA_RING_SCENE,
   type ObedienceStep,
   type OtherRival,
   onRoute,
