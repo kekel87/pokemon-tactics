@@ -75,7 +75,8 @@ garder en tête pour l'éditeur de map 3D (Phase 6) :
   Écartés, parce qu'ils se lisent comme un objet ou un danger, ou sautent aux yeux répétés : fruits de tall_grass,
   touffe de roche, trou et dalles de brique, os et tourbillon du sable, terre qui perce la neige, pave, planches cassées de wood, fissure de ice, magma.
 - **Sols dessinés par nous** : `weathered_wood`, `dark_wood`, `slab`, `concrete`, `tiling`, `dry_grass`, `packed_dirt`,
-  `wet_sand`, `cave_rock`, `volcanic_rock`, `packed_snow` et `mud` ne viennent d'aucune planche. `scripts/build-grounds.ts` les écrit dans
+  `wet_sand`, `cave_rock`, `brown_rock`, `volcanic_rock`, `packed_snow` et `mud` ne viennent d'aucune planche.
+  `scripts/build-grounds.ts` les écrit dans
   `terrain-3d/` ; quand s'en servir : `scripts/maps/METHODE.md`, « Sols ».
 - **Animation par palette-cycling (source PMD, non retenue)** : PMD anime l'eau/la
   lave **par rotation de palette** (pas par frames multiples). Les sheets exposent,

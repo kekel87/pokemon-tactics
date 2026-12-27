@@ -190,6 +190,29 @@ function facets(tones: Tones, ground: number, picture: number, count: number): P
   });
 }
 
+/** Bare rock worn in steps: no joints, a lit lip on each step and its shade below. */
+function ledges(tones: Tones, ground: number, picture: number): Picture {
+  const [wide, fine, rough] = [
+    ownPatches(ground, picture, 8, 6),
+    ownPatches(ground + 1, picture, 4, 3),
+    ownPatches(ground + 2, picture, 3, 2),
+  ];
+  const stepAt = (x: number, y: number): number => {
+    const [column, row] = [wrap(x), wrap(y)];
+    return Math.floor((wide(column, row) * 0.68 + fine(column, row) * 0.32) * 4.5);
+  };
+  return new Picture((x, y) => {
+    const step = stepAt(x, y);
+    if (stepAt(x, y - 1) > step || stepAt(x - 1, y - 1) > step) {
+      return tones[0];
+    }
+    if (stepAt(x, y + 1) < step) {
+      return tones[3];
+    }
+    return toneAt(tones, rough(x, y) * 0.5 + step * 0.1, [-1, 0.52, 1.1]);
+  });
+}
+
 /** Short leaning blades over a base: those crossing the border are the same in every picture. */
 function blades(tones: Tones, ground: number, picture: number): Picture {
   const base = ownPatches(ground, picture, 4);
@@ -226,6 +249,7 @@ const DRY_GRASS: Tones = ["#7f6229", "#a58238", "#b8964a", "#cfb365"];
 const PACKED_DIRT: Tones = ["#66472f", "#7f5b3d", "#8f6946", "#a07a54"];
 const WET_SAND: Tones = ["#86704e", "#9d855d", "#ad956b", "#beab84"];
 const CAVE_ROCK: Tones = ["#45414d", "#59545f", "#69636e", "#7b7580"];
+const BROWN_ROCK: Tones = ["#5b4335", "#86664e", "#9b7a5f", "#b59679"];
 const VOLCANIC_ROCK: Tones = ["#2e2a2e", "#494244", "#544c4e", "#665c5b"];
 const PACKED_SNOW: Tones = ["#8fa9c2", "#a9c0d3", "#bccedc", "#cddbe4"];
 
@@ -465,6 +489,33 @@ const GROUNDS: readonly OwnGround[] = [
     },
   },
   { group: "cave_rock", pictures: 5, draw: (picture) => facets(CAVE_ROCK, 91, picture, 9) },
+  {
+    group: "brown_rock",
+    pictures: 5,
+    draw: (picture) => {
+      const rock = ledges(BROWN_ROCK, 113, picture);
+      if (picture === 4) {
+        // A vein of ochre.
+        rock.line(
+          [
+            [5, 8],
+            [9, 10],
+            [13, 9],
+            [18, 13],
+          ],
+          "#c98d4e",
+        );
+        rock.line(
+          [
+            [9, 11],
+            [13, 10],
+          ],
+          "#a9703d",
+        );
+      }
+      return rock;
+    },
+  },
   {
     group: "volcanic_rock",
     pictures: 5,

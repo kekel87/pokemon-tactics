@@ -20,6 +20,7 @@ const SPARE_SHARES: Partial<Record<VisualTerrainGroup, readonly number[]>> = {
   packed_dirt: [0.4, 0.07, 0.05],
   wet_sand: [0.32, 0.32, 0.02],
   cave_rock: [0.2, 0.2, 0.2, 0.2],
+  brown_rock: [0.22, 0.22, 0.22, 0.05],
   volcanic_rock: [0.2, 0.2, 0.2, 0.2],
   packed_snow: [0.32, 0.04, 0.3],
   mud: [0.07, 0.09, 0.4],

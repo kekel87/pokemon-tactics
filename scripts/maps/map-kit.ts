@@ -108,6 +108,7 @@ const GROUNDS: Readonly<Record<string, string>> = {
   P: "packed-dirt",
   A: "wet-sand",
   R: "cave-rock",
+  O: "brown-rock",
   N: "volcanic-rock",
   S: "packed-snow",
   Q: "mud",
