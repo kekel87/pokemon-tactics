@@ -19,6 +19,7 @@ const toundraPath = resolve(mapsDir, "toundra.tmj");
 const routePath = resolve(mapsDir, "route.tmj");
 const gymPath = resolve(mapsDir, "gym.tmj");
 const buildingPath = resolve(mapsDir, "building.tmj");
+const townPath = resolve(mapsDir, "town.tmj");
 
 describe("simple-arena.tmj", () => {
   it("parses into a valid MapDefinition", () => {
@@ -326,6 +327,7 @@ describe.each([
   ["route", routePath],
   ["gym", gymPath],
   ["building", buildingPath],
+  ["town", townPath],
 ])("%s.tmj", (id, path) => {
   it("passes validateTiledMap with requireAllFormats", () => {
     const parsed = parseTiledMap(loadTiledMapSync(path));
@@ -391,6 +393,7 @@ describe("zones d'apparition — disjointes sur toutes les cartes livrées", () 
     ["route", routePath],
     ["gym", gymPath],
     ["building", buildingPath],
+    ["town", townPath],
   ] as const;
 
   it.each(allMaps)("%s : aucun camp ne partage une case avec un autre", (_name, path) => {
