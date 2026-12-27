@@ -1,4 +1,3 @@
-import type { DecorationKind } from "@pokemon-tactic/data";
 
 export const TILE_WIDTH = 32;
 export const TILE_HEIGHT = 16;
@@ -286,20 +285,6 @@ export const TILE_SPRITE_SCALE = 1;
 export const TILE_ORIGIN_Y = 1.0;
 
 export const TILESET_KEY = "terrain";
-
-export const DECORATIONS_TEXTURE_KEYS = {
-  tall_grass: "decoration-tall-grass",
-  rock_1: "decoration-rock-1x1x1",
-  rock_2x2: "decoration-rock-2x2x2",
-  tree: "decoration-tree-1x1x3",
-} as const satisfies Record<DecorationKind, string>;
-
-export const DECORATIONS_ASSET_PATHS = {
-  tall_grass: "assets/tilesets/decorations/tall-grass.png",
-  rock_1: "assets/tilesets/decorations/rock-1x1x1.png",
-  rock_2x2: "assets/tilesets/decorations/rock-2x2x2.png",
-  tree: "assets/tilesets/decorations/tree-1x1x3.png",
-} as const satisfies Record<DecorationKind, string>;
 
 // Depth offsets added on top of the iso (gridX + gridY) * DEPTH_TILE_MAX_ELEVATION ladder.
 // Shared with Pokemon sprites (DEPTH_POKEMON_BASE) so obstacles and Pokemon inter-sort naturally.

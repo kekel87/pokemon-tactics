@@ -8,6 +8,10 @@ export const DecorationKind = {
   Rock1: "rock_1",
   Rock2x2: "rock_2x2",
   Tree: "tree",
+  Stump: "stump",
+  Fence: "fence",
+  MossyRock: "mossy_rock",
+  Crate: "crate",
 } as const;
 export type DecorationKind = (typeof DecorationKind)[keyof typeof DecorationKind];
 
