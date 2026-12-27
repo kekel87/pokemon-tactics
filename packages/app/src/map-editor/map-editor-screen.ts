@@ -468,6 +468,7 @@ export function createMapEditorScreen(
     };
     canvas.addEventListener("pointerup", end, { signal });
     canvas.addEventListener("pointercancel", end, { signal });
+    canvas.addEventListener("lostpointercapture", end, { signal });
   }
 
   function onPointerDown(event: PointerEvent): void {
@@ -507,16 +508,21 @@ export function createMapEditorScreen(
       // Takes the name being typed before saving.
       nameInput.blur();
     }
-    if (key === "z" && !event.shiftKey) {
-      undo();
-    } else if (key === "y" || key === "z") {
-      redo();
-    } else if (key === "s") {
-      save();
-    } else {
+    if (key !== "z" && key !== "y" && key !== "s") {
       return;
     }
     event.preventDefault();
+    if (isPressed) {
+      // The gesture under way is not a step yet: it must end before anything is taken back or saved.
+      return;
+    }
+    if (key === "s") {
+      save();
+    } else if (key === "z" && !event.shiftKey) {
+      undo();
+    } else {
+      redo();
+    }
   }
 
   /** The camera answers the same keys as in battle; the rest of the board has no meaning here. */
@@ -647,7 +653,7 @@ export function createMapEditorScreen(
         { signal, passive: false },
       );
       window.addEventListener("keydown", onKeyDown, { signal });
-      unbindInput = registerMenuInput(() => cancelToModalOrBack(goBack), board);
+      unbindInput = registerMenuInput(() => isPressed || cancelToModalOrBack(goBack), board);
       installTestHook();
     },
     dispose() {
