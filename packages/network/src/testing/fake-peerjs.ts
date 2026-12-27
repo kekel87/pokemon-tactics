@@ -141,6 +141,19 @@ export class FakeDataConnection extends FakeEventEmitter {
 export class FakePeer extends FakeEventEmitter {
   readonly connections: FakeDataConnection[] = [];
   destroyed = false;
+  reconnectCalls = 0;
+  private disconnected = false;
+
+  /** L'annuaire est perdu : plus rien ne se compose tant que `reconnect` n'a pas été appelé. */
+  emitDisconnected(): void {
+    this.disconnected = true;
+    this.emit("disconnected", this.id);
+  }
+
+  reconnect(): void {
+    this.reconnectCalls += 1;
+    this.disconnected = false;
+  }
 
   /**
    * Une erreur émise sur LE PAIR, et non sur une connexion — c'est là que `peerjs` les met.
@@ -172,7 +185,10 @@ export class FakePeer extends FakeEventEmitter {
     queueMicrotask(() => this.emit("open"));
   }
 
-  connect(peerId: string, options?: { reliable?: boolean }): FakeDataConnection {
+  connect(peerId: string, options?: { reliable?: boolean }): FakeDataConnection | undefined {
+    if (this.disconnected) {
+      return undefined;
+    }
     const connection = new FakeDataConnection(peerId, options);
     this.connections.push(connection);
     return connection;

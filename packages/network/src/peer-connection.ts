@@ -41,6 +41,9 @@ export interface IceServerConfig {
  */
 const TEARDOWN_DRAIN_MS = 500;
 
+/** Entre la perte de l'annuaire et l'essai suivant pour s'y réinscrire. */
+export const DIRECTORY_RECONNECT_DELAY_MS = 2_000;
+
 export interface PeerJsTransportOptions {
   /** Annuaire à joindre. Absent = le service public de PeerJS. Renseigné par l'e2e, qui lance le sien. */
   host?: string;
@@ -126,6 +129,18 @@ export class PeerJsTransport implements NetworkTransport {
 
     this.peer = peer;
     peer.on("connection", (connection) => this.acceptIncoming(connection));
+    /*
+     * `peerjs` ne se réinscrit jamais seul : sans annuaire, `connect` ne rend plus rien et personne ne
+     * peut nous joindre. Une coupure de réseau l'emporte avec les canaux, donc aucun rappel n'aboutirait.
+     * Un essai manqué repasse par `disconnected`, d'où l'attente avant le suivant.
+     */
+    peer.on("disconnected", () => {
+      setTimeout(() => {
+        if (!this.destroyed) {
+          peer.reconnect();
+        }
+      }, DIRECTORY_RECONNECT_DELAY_MS);
+    });
   }
 
   async connect(peerId: string, options?: { timeoutMs?: number }): Promise<NetworkChannel> {
@@ -139,7 +154,11 @@ export class PeerJsTransport implements NetworkTransport {
 
     // `reliable: true` demande un canal ordonné et retransmis : le protocole suppose qu'un
     // `room_state` arrive après le `welcome` qui le précède, et qu'un `start` n'est jamais perdu.
-    const connection = peer.connect(peerId, { reliable: true });
+    // Sans annuaire, `peerjs` ne rend rien, malgré son type.
+    const connection: DataConnection | undefined = peer.connect(peerId, { reliable: true });
+    if (connection === undefined) {
+      throw new NetworkTransportError(NetworkErrorCode.ConnexionImpossible, "annuaire perdu");
+    }
     await waitForConnectionOpen(peer, connection, options?.timeoutMs);
 
     const channel = new PeerJsChannel(connection, () => this.channels.delete(channel));
