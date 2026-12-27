@@ -185,3 +185,17 @@ export function brickBreakStrike({ context, origin, strength }: DedicatedScene):
     }),
   ];
 }
+
+/** Fracass'Tête: a reckless crash that shatters stone; one shock wave leaves it. */
+export function headSmashStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const frameMs = 38;
+  return [
+    picture("head-smash", context.worldAt(origin), 0, {
+      scale: 0.6 * strength,
+      frameMs,
+      lifeMs: 9 * frameMs,
+      inFront: true,
+    }),
+    picture("ring", context.groundAt(origin), 40, { scale: 0.55 * strength, laid: true }),
+  ];
+}

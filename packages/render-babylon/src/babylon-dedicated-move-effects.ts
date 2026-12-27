@@ -370,6 +370,15 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
   amnesia: { type: PokemonType.Psychic, cast: mainstays.amnesiaCast },
   "acid-armor": { type: PokemonType.Poison, cast: mainstays.acidArmorCast },
   "seed-bomb": { type: PokemonType.Grass, cast: mainstays.seedBombCast },
+  "head-smash": { type: PokemonType.Rock, strike: blows.headSmashStrike },
+  encore: { type: PokemonType.Normal, cast: mainstays.encoreCast },
+  "will-o-wisp": { type: PokemonType.Fire, cast: mainstays.willOWispCast },
+  "confuse-ray": { type: PokemonType.Ghost, cast: mainstays.confuseRayCast },
+  "tri-attack": {
+    type: PokemonType.Normal,
+    cast: mainstays.triAttackCast,
+    strike: mainstays.triAttackStrike,
+  },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */

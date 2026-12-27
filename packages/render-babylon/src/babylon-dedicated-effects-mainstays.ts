@@ -7,6 +7,7 @@ import {
   gather,
   jet,
   looped,
+  orbit,
   picture,
   planted,
   type RayLane,
@@ -34,6 +35,11 @@ const MYSTIC_TINT = new Color4(1, 0.5, 0.95, 1);
 const VERDANT_TINT = new Color4(0.55, 1, 0.4, 1);
 const COIL_TINT = new Color4(0.86, 0.6, 1, 1);
 const REVERIE_TINT = new Color4(1, 0.82, 0.93, 1);
+/** How far a weaving shot strays from its line at a progress: nil where it leaves and lands. */
+function weave(progress: number, waves: number, width: number): number {
+  return Math.sin(progress * Math.PI * waves) * width * Math.sin(progress * Math.PI);
+}
+
 /** Pouvoir Antique: old stones wrench themselves out of the ground around the caster, then fly. */
 export function ancientPowerCast({ context, origin, target }: DedicatedScene): EffectLayout {
   const ground = context.groundAt(origin);
@@ -392,4 +398,123 @@ export function seedBombCast({ context, origin, launch, target }: DedicatedScene
     }),
     impactMs: flight,
   };
+}
+
+/** Encore: two claps from the caster, and the spotlight comes on over the target. */
+export function encoreCast({ context, origin, target }: DedicatedScene): EffectLayout {
+  const hands = raised(context.worldAt(origin), 0.45);
+  const lightsMs = 150;
+  return {
+    particles: [
+      picture("clap", hands, 0, {
+        scale: 0.9,
+        frameMs: 60,
+        loop: [0, 2],
+        lifeMs: 420,
+        inFront: true,
+      }),
+      planted("spotlight", context.groundAt(target).add(context.screenOffset(0, -0.3)), lightsMs, {
+        scale: 0.85,
+        lifeMs: 520,
+        inFront: true,
+      }),
+    ],
+    impactMs: lightsMs,
+  };
+}
+
+/** Feu Follet: three pale wisps wander up to the target, then flare up as one ghostly flame. */
+export function willOWispCast({ context, origin, launch, target }: DedicatedScene): EffectLayout {
+  const point = context.worldAt(target);
+  const flight = 260 + 40 * tileDistance(origin, target);
+  const across = context.screenAngle(launch, point) + Math.PI / 2;
+  const back = launch.subtract(point);
+  return {
+    particles: [
+      ...[0, 1, 2].map((wisp) =>
+        particle("ghost-wisp", launch, point, wisp * 60, flight, UNTINTED, {
+          track: (progress) => {
+            const aside = weave(progress, 3, (wisp - 1) * 0.3 + 0.15);
+            return back
+              .scale(1 - progress)
+              .addInPlace(context.screenOffset(Math.cos(across) * aside, Math.sin(across) * aside));
+          },
+          loop: looped("ghost-wisp"),
+          frameMs: 40,
+          scale: 0.9,
+          inFront: true,
+        }),
+      ),
+      picture("wisp-burst", raised(point, 0.1), flight, {
+        scale: 0.62,
+        frameMs: 42,
+        inFront: true,
+      }),
+    ],
+    impactMs: flight,
+  };
+}
+
+/** Onde Folie: a spinning light sways up to the target and dances around its head. */
+export function confuseRayCast({ context, origin, launch, target }: DedicatedScene): EffectLayout {
+  const point = raised(context.worldAt(target), 0.2);
+  const flight = 220 + 40 * tileDistance(origin, target);
+  const across = context.screenAngle(launch, point) + Math.PI / 2;
+  const back = launch.subtract(point);
+  const look = { loop: looped("confuse-ray"), frameMs: 36, inFront: true };
+  return {
+    particles: [
+      particle("confuse-ray", launch, point, 0, flight, UNTINTED, {
+        ...look,
+        track: (progress) => {
+          const aside = weave(progress, 3, 0.35);
+          return back
+            .scale(1 - progress)
+            .addInPlace(context.screenOffset(Math.cos(across) * aside, Math.sin(across) * aside));
+        },
+        scale: 1.3,
+        scaleTo: 1.7,
+      }),
+      ...orbit("confuse-ray", point, {
+        count: 3,
+        radius: [0.1, 0.55],
+        turns: 0.8,
+        lifeMs: 420,
+        startMs: flight,
+        loop: look.loop,
+        frameMs: look.frameMs,
+        scale: 1.2,
+      }),
+    ],
+    impactMs: flight,
+  };
+}
+
+/** Triplattaque: a triangle of fire, ice and lightning turns on itself, and strikes with all three. */
+export function triAttackCast({ context, origin, launch, target }: DedicatedScene): EffectLayout {
+  const chargeMs = 150;
+  const flight = flightMs(tileDistance(origin, target));
+  return {
+    particles: [
+      swelling("tri-ball", launch, launch, 0, chargeMs, [0.3, 1.1], {
+        frameMs: 38,
+        inFront: true,
+      }),
+      swelling("tri-ball", launch, context.worldAt(target), chargeMs, flight, [1.1, 1.4], {
+        frameMs: 38,
+        inFront: true,
+      }),
+    ],
+    impactMs: chargeMs + flight,
+  };
+}
+
+export function triAttackStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  return [
+    picture("tri-hit", context.worldAt(origin), 0, {
+      scale: 0.58 * strength,
+      frameMs: 32,
+      inFront: true,
+    }),
+  ];
 }
