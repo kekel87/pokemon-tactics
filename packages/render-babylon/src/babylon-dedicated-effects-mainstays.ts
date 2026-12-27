@@ -23,7 +23,7 @@ import {
   ORB_MIDDLE_FRAMES,
   tileDistance,
 } from "./babylon-move-effect-layouts.js";
-import { type Particle, particle } from "./babylon-move-effect-particle.js";
+import { type Particle, particle, stripLifeMs } from "./babylon-move-effect-particle.js";
 import { MOVE_EFFECT_STRIPS } from "./move-effect-atlas.js";
 
 /* Dedicated effects of the next most played moves: sent off, or on oneself (plan 323, ninth lot). */
@@ -32,6 +32,8 @@ const COSMIC_TINT = new Color4(0.78, 0.6, 1, 1);
 const OCHRE_TINT = new Color4(1, 0.78, 0.4, 1);
 const MYSTIC_TINT = new Color4(1, 0.5, 0.95, 1);
 const VERDANT_TINT = new Color4(0.55, 1, 0.4, 1);
+const COIL_TINT = new Color4(0.86, 0.6, 1, 1);
+const REVERIE_TINT = new Color4(1, 0.82, 0.93, 1);
 /** Pouvoir Antique: old stones wrench themselves out of the ground around the caster, then fly. */
 export function ancientPowerCast({ context, origin, target }: DedicatedScene): EffectLayout {
   const ground = context.groundAt(origin);
@@ -283,5 +285,111 @@ export function growthCast({ context, origin }: DedicatedScene): EffectLayout {
       ),
     ],
     impactMs: 0,
+  };
+}
+
+/** Enroulement: a long coil winds up around the body, behind it and before it, and tightens. */
+export function coilCast({ context, origin }: DedicatedScene): EffectLayout {
+  const center = raised(context.worldAt(origin), 0.2);
+  const look = { frameMs: 32, tint: COIL_TINT };
+  const windMs = stripLifeMs("wrap-front", look.frameMs);
+  return {
+    particles: (["wrap-back", "wrap-front"] as const).flatMap((strip) => {
+      const depth = strip === "wrap-back" ? { behind: true } : { inFront: true };
+      return [
+        picture(strip, center, 0, { ...look, ...depth, scale: 0.72 }),
+        picture(strip, center, windMs, {
+          ...look,
+          ...depth,
+          heldFrame: MOVE_EFFECT_STRIPS[strip].frames - 1,
+          scale: 0.72,
+          scaleTo: 0.55,
+          lifeMs: 200,
+        }),
+      ];
+    }),
+    impactMs: 0,
+  };
+}
+
+/** Boul'Armure: a shell of light rolls around the curled up body. */
+export function defenseCurlCast({ context, origin }: DedicatedScene): EffectLayout {
+  const center = context.worldAt(origin);
+  return {
+    particles: [
+      picture("curl-shell", center, 0, {
+        scale: 1.1,
+        frameMs: 42,
+        loop: looped("curl-shell"),
+        lifeMs: 2 * stripLifeMs("curl-shell", 42),
+        inFront: true,
+      }),
+      picture("ring", context.groundAt(origin), 0, { scale: 0.55, frameMs: 60, laid: true }),
+    ],
+    impactMs: 0,
+  };
+}
+
+/** Amnésie: the questions in its head cloud over, then the cloud drifts off and nothing is left. */
+export function amnesiaCast({ context, origin }: DedicatedScene): EffectLayout {
+  const overhead = raised(context.worldAt(origin), 0.85);
+  const look = { frameMs: 45, tint: REVERIE_TINT, inFront: true };
+  const cloudMs = 180;
+  const wonderMs = 360;
+  return {
+    particles: [
+      picture("think", overhead, 0, { ...look, scale: 0.68, loop: [2, 5], lifeMs: cloudMs }),
+      picture("think", overhead, cloudMs, {
+        ...look,
+        scale: 0.68,
+        loop: [14, 21],
+        lifeMs: wonderMs,
+      }),
+      particle(
+        "think",
+        overhead,
+        overhead.add(context.screenOffset(0.35, 0.45)),
+        cloudMs + wonderMs,
+        260,
+        REVERIE_TINT,
+        { scale: 0.65, scaleTo: 0.15, heldFrame: 13, inFront: true },
+      ),
+    ],
+    impactMs: 0,
+  };
+}
+
+/** Acidarmure: the body runs down into a puddle, then stands up again. */
+export function acidArmorCast({ context, origin }: DedicatedScene): EffectLayout {
+  return {
+    particles: [
+      planted("melt", context.groundAt(origin), 0, { scale: 0.92, frameMs: 72, inFront: true }),
+    ],
+    impactMs: 0,
+  };
+}
+
+/** Canon Graine: big seeds lobbed up, that burst one after the other as they come down. */
+export function seedBombCast({ context, origin, launch, target }: DedicatedScene): EffectLayout {
+  const flight = Math.max(260, flightMs(tileDistance(origin, target)));
+  const point = context.worldAt(target);
+  return {
+    particles: [
+      [0, 0.12],
+      [-0.3, -0.12],
+      [0.28, -0.08],
+    ].flatMap(([right = 0, up = 0], seed) => {
+      const spot = point.add(context.screenOffset(right, up));
+      const startMs = seed * 90;
+      return [
+        particle("seed", launch, spot, startMs, flight, UNTINTED, {
+          scale: 0.8,
+          arc: 1.1,
+          inFront: true,
+        }),
+        picture("seed-blast", spot, startMs + flight, { scale: 0.8, frameMs: 30, inFront: true }),
+      ];
+    }),
+    impactMs: flight,
   };
 }

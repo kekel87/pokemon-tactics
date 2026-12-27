@@ -365,6 +365,11 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
   },
   growth: { type: PokemonType.Grass, cast: mainstays.growthCast },
   "brick-break": { type: PokemonType.Fighting, strike: blows.brickBreakStrike },
+  coil: { type: PokemonType.Poison, cast: mainstays.coilCast },
+  "defense-curl": { type: PokemonType.Normal, cast: mainstays.defenseCurlCast },
+  amnesia: { type: PokemonType.Psychic, cast: mainstays.amnesiaCast },
+  "acid-armor": { type: PokemonType.Poison, cast: mainstays.acidArmorCast },
+  "seed-bomb": { type: PokemonType.Grass, cast: mainstays.seedBombCast },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */
