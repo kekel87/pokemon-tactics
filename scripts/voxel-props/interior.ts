@@ -11,8 +11,6 @@ const WALL_HEIGHT = 58;
 const WALL_THICK = 7;
 /** What a sunk wall leaves above the floor: its red cap. */
 export const WALL_CAP = 4;
-/** In voxels. */
-export const STEP_HEIGHT = 12;
 
 const RED = "#d6504a";
 const RED_DARK = "#a8363a";
@@ -288,9 +286,7 @@ export function careFloor(): VoxelModel {
       const isMat = x > halfWide - 58 && Math.abs(y + 0.5) < 30;
       if (isMat) {
         const rim = Math.min(x - halfWide + 57, 30 - Math.abs(y + 0.5));
-        // Not red: the cells of an attack would vanish on it.
-        color =
-          rim < 3 ? "#3f7f63" : rim < 5 ? "#f2c14e" : (x >> 1) % 2 === 0 ? "#6fb58c" : "#67ab83";
+        color = rim < 3 ? RED_DARK : rim < 5 ? "#f2c14e" : (x >> 1) % 2 === 0 ? RED : "#cc4842";
       }
       model.set(x, y, 0, color);
     }
@@ -298,48 +294,17 @@ export function careFloor(): VoxelModel {
   return model;
 }
 
-/**
- * What a room stands on, seen under the sunk walls. `apron`: how far it reaches past the main wall
- * and the one that faces it, when what stands there is deeper than a wall.
- */
-export function roomBase(
-  [across, away]: readonly [number, number],
-  [rim, base, joint]: readonly [VoxelColor, VoxelColor, VoxelColor],
-  apron = WALL_THICK,
-): VoxelModel {
+/** What the room stands on, seen under the sunk walls. */
+export function careBase(): VoxelModel {
   const model = new VoxelModel();
-  const [halfX, halfY] = [(across * CELL) / 2, (away * CELL) / 2];
-  const [x1, y1] = [halfX + WALL_THICK, halfY + apron];
+  const [x1, y1] = [WIDE / 2 + WALL_THICK, DEEP / 2 + WALL_THICK];
   for (let z = -21; z < 0; z++) {
-    const color = z > -4 ? rim : z % 6 === 0 ? joint : base;
+    const color: VoxelColor = z > -4 ? "#8a8f98" : z % 6 === 0 ? "#565c68" : "#6d727c";
     model.box([-x1, -y1, z], [x1 - 1, -y1 + 1, z], color);
     model.box([-x1, y1 - 2, z], [x1 - 1, y1 - 1, z], color);
     model.box([-x1, -y1, z], [-x1 + 1, y1 - 1, z], color);
     model.box([x1 - 2, -y1, z], [x1 - 1, y1 - 1, z], color);
   }
-  if (apron > WALL_THICK) {
-    for (let x = -x1; x < x1; x++) {
-      for (let y = halfY; y < y1; y++) {
-        const isJoint = (x + halfX) % 24 === 0 || (y - halfY) % 14 === 0;
-        const color = isJoint ? joint : (y - halfY) % 14 > 9 ? base : rim;
-        model.set(x, y, -1, color);
-        model.set(x, -1 - y, -1, color);
-      }
-    }
-  }
-  return model;
-}
-
-export function careBase(): VoxelModel {
-  return roomBase(ROOM_CELLS, ["#8a8f98", "#6d727c", "#565c68"]);
-}
-
-/** Where the nurse stands, tall enough for her to be seen over the counter. */
-export function careStep(): VoxelModel {
-  const model = new VoxelModel();
-  model.box([-11, -8, 0], [10, 10, STEP_HEIGHT - 2], WOOD);
-  model.box([-11, -8, STEP_HEIGHT - 1], [10, 10, STEP_HEIGHT - 1], WOOD_LIGHT);
-  model.box([-11, 10, 0], [10, 10, 4], WOOD_DARK);
   return model;
 }
 
