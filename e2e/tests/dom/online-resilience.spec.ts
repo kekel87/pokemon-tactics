@@ -314,7 +314,7 @@ test("§11.4 en ligne : « Abandonner » termine la partie chez les DEUX pairs",
     await guest.combatMenu.confirm.click();
 
     // Chez celui qui reste : la partie se termine tout de suite, sans attendre aucun délai. C'est
-    // dit AVANT d'être appliqué (`sendForfeit` puis `applyForfeit`) parce qu'après, il n'y a plus de
+    // dit AVANT d'être appliqué (`sendForfeit` puis `withdraw`) parce qu'après, il n'y a plus de
     // canal pour le dire.
     await expect(host.victory).toBeVisible({ timeout: 30_000 });
     await expect(host.victoryHeading).toHaveText("Joueur 1 gagne !");

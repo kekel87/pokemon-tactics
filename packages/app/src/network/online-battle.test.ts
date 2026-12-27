@@ -6,6 +6,7 @@ import {
   type ChecksumMessage,
   type ForfeitMessage,
   NetworkForfeitReason,
+  type ResyncForfeit,
   type ResyncMessage,
   type ResyncRequestMessage,
   type Room,
@@ -50,7 +51,7 @@ type FakeRoomSurface = Pick<
 function fakeRoom(): {
   room: FakeRoomSurface;
   sentActions: { actionIndex: number; action: Action; timedOut?: true }[];
-  sentForfeits: { forfeitedSeat: number; reason: string }[];
+  sentForfeits: { forfeitedSeat: number; reason: string; actionIndex: number }[];
   emitAction: (message: ActionMessage) => void;
   emitForfeit: (message: ForfeitMessage) => void;
   emitPeerAbsent: (seat: number) => void;
@@ -58,14 +59,24 @@ function fakeRoom(): {
   emitPeerReturned: (seat: number) => void;
   emitPeerHealth: (seat: number, health: ChannelHealth) => void;
   emitResyncRequest: (seat: number, actionIndex: number) => void;
-  emitResync: (seat: number, fromIndex: number, actions: readonly Action[]) => void;
+  emitResync: (
+    seat: number,
+    fromIndex: number,
+    actions: readonly Action[],
+    forfeits?: readonly ResyncForfeit[],
+  ) => void;
   sentResyncRequests: number[];
-  sentResyncs: { toSeat: number; fromIndex: number; actions: readonly Action[] }[];
+  sentResyncs: {
+    toSeat: number;
+    fromIndex: number;
+    actions: readonly Action[];
+    forfeits: readonly ResyncForfeit[];
+  }[];
   emitChecksum: (seat: number, actionIndex: number, digest: string) => void;
   sentChecksums: { actionIndex: number; digest: string }[];
 } {
   const sentActions: { actionIndex: number; action: Action; timedOut?: true }[] = [];
-  const sentForfeits: { forfeitedSeat: number; reason: string }[] = [];
+  const sentForfeits: { forfeitedSeat: number; reason: string; actionIndex: number }[] = [];
   const actionListeners = new Set<(message: ActionMessage) => void>();
   const forfeitListeners = new Set<(message: ForfeitMessage) => void>();
   const absentListeners = new Set<(seat: number) => void>();
@@ -77,7 +88,12 @@ function fakeRoom(): {
   const checksumListeners = new Set<(message: ChecksumMessage) => void>();
   const sentChecksums: { actionIndex: number; digest: string }[] = [];
   const sentResyncRequests: number[] = [];
-  const sentResyncs: { toSeat: number; fromIndex: number; actions: readonly Action[] }[] = [];
+  const sentResyncs: {
+    toSeat: number;
+    fromIndex: number;
+    actions: readonly Action[];
+    forfeits: readonly ResyncForfeit[];
+  }[] = [];
   return {
     room: {
       sendAction: (actionIndex, sent, timedOut) =>
@@ -86,7 +102,8 @@ function fakeRoom(): {
           action: sent,
           ...(timedOut === undefined ? {} : { timedOut }),
         }),
-      sendForfeit: (forfeitedSeat, reason) => sentForfeits.push({ forfeitedSeat, reason }),
+      sendForfeit: (forfeitedSeat, reason, actionIndex) =>
+        sentForfeits.push({ forfeitedSeat, reason, actionIndex }),
       onAction: (listener) => {
         actionListeners.add(listener);
         return () => actionListeners.delete(listener);
@@ -120,7 +137,8 @@ function fakeRoom(): {
         return () => resyncListeners.delete(listener);
       },
       sendResyncRequest: (actionIndex) => sentResyncRequests.push(actionIndex),
-      sendResync: (toSeat, fromIndex, actions) => sentResyncs.push({ toSeat, fromIndex, actions }),
+      sendResync: (toSeat, fromIndex, actions, forfeits) =>
+        sentResyncs.push({ toSeat, fromIndex, actions, forfeits }),
       onChecksum: (listener) => {
         checksumListeners.add(listener);
         return () => checksumListeners.delete(listener);
@@ -172,9 +190,9 @@ function fakeRoom(): {
         listener({ type: "resync_request", seat, actionIndex });
       }
     },
-    emitResync: (seat, fromIndex, actions) => {
+    emitResync: (seat, fromIndex, actions, forfeits = []) => {
       for (const listener of resyncListeners) {
-        listener({ type: "resync", seat, fromIndex, actions });
+        listener({ type: "resync", seat, fromIndex, actions, forfeits });
       }
     },
   };
@@ -235,9 +253,8 @@ function fakeOrchestrator(): {
         });
         return "applied";
       },
-      applyForfeit: (playerId) => {
+      withdraw: (playerId) => {
         forfeited.push(playerId);
-        return true;
       },
       interruptBattle: () => {
         counters.interrupted += 1;
@@ -344,7 +361,7 @@ describe("createWiring — élimination", () => {
 
     wiring.onRejection(rejection(2, 3));
 
-    expect(room.sentForfeits).toEqual([
+    expect(room.sentForfeits).toMatchObject([
       { forfeitedSeat: 2, reason: NetworkForfeitReason.EtatDivergent },
     ]);
     expect(orchestrator.forfeited).toEqual(["player-2"]);
@@ -366,6 +383,7 @@ describe("createWiring — élimination", () => {
       seat: 2,
       forfeitedSeat: 3,
       reason: NetworkForfeitReason.EtatDivergent,
+      actionIndex: 0,
     });
 
     expect(orchestrator.forfeited).toEqual(["player-3"]);
@@ -385,6 +403,7 @@ describe("createWiring — élimination", () => {
       seat: 2,
       forfeitedSeat: 1,
       reason: NetworkForfeitReason.Absent,
+      actionIndex: 0,
     });
 
     expect(orchestrator.forfeited).toEqual(["player-1"]);
@@ -404,6 +423,7 @@ describe("createWiring — élimination", () => {
       seat: 2,
       forfeitedSeat: 2,
       reason: NetworkForfeitReason.EtatDivergent,
+      actionIndex: 0,
     });
 
     expect(orchestrator.interrupted).toBe(1);
@@ -420,6 +440,7 @@ describe("createWiring — élimination", () => {
       seat: 2,
       forfeitedSeat: 3,
       reason: NetworkForfeitReason.EtatDivergent,
+      actionIndex: 0,
     });
 
     expect(orchestrator.forfeited).toEqual(["player-3"]);
@@ -434,6 +455,7 @@ describe("createWiring — élimination", () => {
       seat: 2,
       forfeitedSeat: 9,
       reason: NetworkForfeitReason.EtatDivergent,
+      actionIndex: 0,
     });
 
     expect(orchestrator.forfeited).toEqual([]);
@@ -453,6 +475,7 @@ describe("createWiring — élimination", () => {
       seat: 2,
       forfeitedSeat: 2,
       reason: NetworkForfeitReason.EtatDivergent,
+      actionIndex: 0,
     });
 
     expect(orchestrator.received).toEqual([]);
@@ -486,7 +509,9 @@ describe("createWiring — chien de garde du silence (plan 202)", () => {
     wiring.onWaitingRemote("player-2");
     clock.run();
 
-    expect(room.sentForfeits).toEqual([{ forfeitedSeat: 2, reason: NetworkForfeitReason.Absent }]);
+    expect(room.sentForfeits).toMatchObject([
+      { forfeitedSeat: 2, reason: NetworkForfeitReason.Absent },
+    ]);
     expect(orchestrator.forfeited).toEqual(["player-2"]);
   });
 
@@ -544,7 +569,9 @@ describe("createWiring — chien de garde du silence (plan 202)", () => {
 
     room.emitPeerAbsent(2);
 
-    expect(room.sentForfeits).toEqual([{ forfeitedSeat: 2, reason: NetworkForfeitReason.Absent }]);
+    expect(room.sentForfeits).toMatchObject([
+      { forfeitedSeat: 2, reason: NetworkForfeitReason.Absent },
+    ]);
     expect(orchestrator.forfeited).toEqual(["player-2"]);
   });
 });
@@ -594,7 +621,9 @@ describe("createWiring — tours manqués consécutifs (plan 202)", () => {
     room.emitAction(timedOutAction(2, 1));
     room.emitAction(timedOutAction(2, 2));
 
-    expect(room.sentForfeits).toEqual([{ forfeitedSeat: 2, reason: NetworkForfeitReason.Absent }]);
+    expect(room.sentForfeits).toMatchObject([
+      { forfeitedSeat: 2, reason: NetworkForfeitReason.Absent },
+    ]);
     expect(orchestrator.forfeited).toEqual(["player-2"]);
   });
 
@@ -733,6 +762,7 @@ describe("createWiring — bandeau d'état du réseau (plan 202)", () => {
       seat: 2,
       forfeitedSeat: 2,
       reason: NetworkForfeitReason.Abandon,
+      actionIndex: 0,
     });
     expect(notices.at(-1)).toBeNull();
 
@@ -798,7 +828,7 @@ describe("createWiring — rattrapage du revenant (plan 202)", () => {
       ...(options?.resuming === undefined ? {} : { resuming: options.resuming }),
     });
     wiring.attach(orchestrator, new AbortController().signal);
-    return { room, wiring, received: base.received };
+    return { room, wiring, received: base.received, forfeited: base.forfeited };
   }
 
   it("réclame la suite depuis son propre index quand il reprend", () => {
@@ -822,6 +852,17 @@ describe("createWiring — rattrapage du revenant (plan 202)", () => {
     expect(room.sentResyncs[0]?.toSeat).toBe(1);
     expect(room.sentResyncs[0]?.fromIndex).toBe(1);
     expect(room.sentResyncs[0]?.actions).toHaveLength(1);
+  });
+
+  it("dit au revenant quels camps sont partis sans lui, et l'apprend de même", () => {
+    const { room, forfeited } = resyncHarness({ resuming: true });
+    const departure = { seat: 1, reason: NetworkForfeitReason.Abandon, actionIndex: 4 };
+
+    room.emitResync(1, 0, [], [departure]);
+    room.emitResyncRequest(1, 0);
+
+    expect(forfeited).toEqual(["player-1"]);
+    expect(room.sentResyncs[0]?.forfeits).toEqual([departure]);
   });
 
   it("rend une liste vide quand le demandeur n'a rien manqué", () => {
@@ -890,9 +931,8 @@ describe("createWiring — le bandeau se tait sur une partie finie (plan 202)", 
     const base = fakeOrchestrator();
     const orchestrator = {
       ...base.orchestrator,
-      applyForfeit: (_playerId: string, reason?: string) => {
+      withdraw: (_playerId: string, { reason }: { reason: ForfeitReason }) => {
         forfeitedWith.push(reason);
-        return true;
       },
     };
     const wiring = createWiring(room.room, "player-1", PLAYERS, ["player-1", "player-2"]);
@@ -903,12 +943,14 @@ describe("createWiring — le bandeau se tait sur une partie finie (plan 202)", 
       seat: 2,
       forfeitedSeat: 2,
       reason: NetworkForfeitReason.Abandon,
+      actionIndex: 0,
     });
     room.emitForfeit({
       type: "forfeit",
       seat: 2,
       forfeitedSeat: 2,
       reason: NetworkForfeitReason.Absent,
+      actionIndex: 0,
     });
 
     expect(forfeitedWith).toEqual([ForfeitReason.Resigned, ForfeitReason.Disconnected]);
@@ -947,7 +989,7 @@ describe("createWiring — l'hôte revenu réclame la suite quand son canal arri
         received.push(envelope.actionIndex);
         return envelope.actionIndex === 0 ? "applied" : "kept";
       },
-      applyForfeit: () => true,
+      withdraw: () => undefined,
       isBattleOver: () => false,
       actionsSince: () => [],
       ownerOf: () => "player-1",
@@ -1084,6 +1126,7 @@ describe("createWiring — somme de contrôle d'état (plan 203, Lot B4)", () =>
       seat: 1,
       forfeitedSeat: 3,
       reason: NetworkForfeitReason.Absent,
+      actionIndex: 0,
     });
     expect(orchestrator.forfeited).toEqual(["player-3"]);
 
@@ -1093,6 +1136,7 @@ describe("createWiring — somme de contrôle d'état (plan 203, Lot B4)", () =>
       seat: 1,
       forfeitedSeat: 1,
       reason: NetworkForfeitReason.EtatDivergent,
+      actionIndex: 0,
     });
 
     expect(orchestrator.interrupted).toBe(1);
@@ -1109,6 +1153,7 @@ describe("createWiring — somme de contrôle d'état (plan 203, Lot B4)", () =>
       seat: 1,
       forfeitedSeat: 3,
       reason: NetworkForfeitReason.EtatDivergent,
+      actionIndex: 0,
     });
 
     expect(orchestrator.forfeited).toEqual(["player-3"]);
@@ -1124,7 +1169,7 @@ describe("createWiring — somme de contrôle d'état (plan 203, Lot B4)", () =>
 
     // La place 3 est seule contre deux : c'est elle qui sort, et elle seule.
     expect(forfeited).toEqual(["player-3"]);
-    expect(room.sentForfeits).toEqual([{ forfeitedSeat: 3, reason: "diverged" }]);
+    expect(room.sentForfeits).toMatchObject([{ forfeitedSeat: 3, reason: "diverged" }]);
   });
 
   it("se reconnaît minoritaire — et s'élimine soi-même plutôt que les deux autres", () => {
@@ -1136,7 +1181,7 @@ describe("createWiring — somme de contrôle d'état (plan 203, Lot B4)", () =>
 
     // 🔴 Le cœur du Lot C2 : l'ancienne version aurait forfaité les places 1 ET 3, honnêtes.
     expect(forfeited).toEqual(["player-2"]);
-    expect(room.sentForfeits).toEqual([{ forfeitedSeat: 2, reason: "diverged" }]);
+    expect(room.sentForfeits).toMatchObject([{ forfeitedSeat: 2, reason: "diverged" }]);
   });
 
   it("attend que tout le monde ait parlé avant de trancher", () => {
@@ -1175,7 +1220,13 @@ describe("createWiring — somme de contrôle d'état (plan 203, Lot B4)", () =>
     const { wiring, room, forfeited } = trioWiring();
 
     // La place 3 quitte le combat : son empreinte ne bougera plus.
-    room.emitForfeit({ type: "forfeit", seat: 1, forfeitedSeat: 3, reason: "resigned" });
+    room.emitForfeit({
+      type: "forfeit",
+      seat: 1,
+      forfeitedSeat: 3,
+      reason: "resigned",
+      actionIndex: 0,
+    });
     room.emitChecksum(3, 4, DIGEST_THEIRS);
 
     wiring.reportChecksum(4, DIGEST_MINE);
@@ -1219,7 +1270,7 @@ describe("createWiring — somme de contrôle d'état (plan 203, Lot B4)", () =>
     expect(forfeited).toEqual([]);
     // On prévient quand même le pair, au cas où il n'ait pas encore vu la divergence — en annonçant
     // NOTRE place, pas la sienne : on cesse de jouer, on n'accuse personne.
-    expect(room.sentForfeits).toEqual([{ forfeitedSeat: 2, reason: "diverged" }]);
+    expect(room.sentForfeits).toMatchObject([{ forfeitedSeat: 2, reason: "diverged" }]);
   });
 
   it("catches a divergence whichever side arrives first", () => {
@@ -1312,7 +1363,7 @@ describe("createWiring — les correctifs de la revue du Lot B4", () => {
     room.emitChecksum(1, 4, DIGEST_THEIRS);
     room.emitChecksum(1, 4, DIGEST_THEIRS);
 
-    expect(room.sentForfeits).toEqual([{ forfeitedSeat: 2, reason: "diverged" }]);
+    expect(room.sentForfeits).toMatchObject([{ forfeitedSeat: 2, reason: "diverged" }]);
     expect(orchestrator.interrupted).toBe(1);
     expect(orchestrator.forfeited).toEqual([]);
   });

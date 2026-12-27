@@ -1170,7 +1170,7 @@ describe("Room — les actions de combat (Lot B2)", () => {
     const atGuest: ForfeitMessage[] = [];
     guest.onForfeit((message) => atGuest.push(message));
 
-    host.sendForfeit(2, NetworkForfeitReason.EtatDivergent);
+    host.sendForfeit(2, NetworkForfeitReason.EtatDivergent, 0);
     await flush();
 
     expect(atGuest).toEqual([
@@ -1179,6 +1179,7 @@ describe("Room — les actions de combat (Lot B2)", () => {
         seat: HOST_SEAT,
         forfeitedSeat: 2,
         reason: NetworkForfeitReason.EtatDivergent,
+        actionIndex: 0,
       },
     ]);
   });
@@ -1193,7 +1194,7 @@ describe("Room — les actions de combat (Lot B2)", () => {
     const atThird: ForfeitMessage[] = [];
     third.onForfeit((message) => atThird.push(message));
 
-    host.sendForfeit(second.seat, NetworkForfeitReason.EtatDivergent);
+    host.sendForfeit(second.seat, NetworkForfeitReason.EtatDivergent, 0);
     await flush();
 
     expect(atThird).toHaveLength(1);
@@ -1210,7 +1211,13 @@ describe("Room — les actions de combat (Lot B2)", () => {
     const atHost: ForfeitMessage[] = [];
     host.onForfeit((message) => atHost.push(message));
 
-    liar.channel.send({ type: "forfeit", seat: 2, forfeitedSeat: 1, reason: "diverged" });
+    liar.channel.send({
+      type: "forfeit",
+      seat: 2,
+      forfeitedSeat: 1,
+      reason: "diverged",
+      actionIndex: 0,
+    });
     await flush();
 
     expect(atHost).toEqual([]);
@@ -1481,10 +1488,12 @@ describe("Room — reconnexion et rattrapage (Lot B3)", () => {
     const requests: number[] = [];
     host.onResyncRequest((message) => {
       requests.push(message.actionIndex);
-      host.sendResync(message.seat, message.actionIndex, [
-        endTurn("p1-venusaur"),
-        endTurn("p2-charizard"),
-      ]);
+      host.sendResync(
+        message.seat,
+        message.actionIndex,
+        [endTurn("p1-venusaur"), endTurn("p2-charizard")],
+        [],
+      );
     });
     const received: ResyncMessage[] = [];
     returning.onResync((message) => received.push(message));
@@ -1505,7 +1514,7 @@ describe("Room — reconnexion et rattrapage (Lot B3)", () => {
     const returning = await Room.rejoin(depsFor(directory), ROOM_CODE, 2, [HOST_SEAT]);
     await flush();
 
-    host.sendResync(2, 0, [endTurn("p1-venusaur")]);
+    host.sendResync(2, 0, [endTurn("p1-venusaur")], []);
     await flush();
 
     const received: ResyncMessage[] = [];
