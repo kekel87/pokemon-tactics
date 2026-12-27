@@ -291,4 +291,6 @@ export interface Prop {
   readonly place?: string;
   readonly ground?: string;
   readonly build: (frame: number) => VoxelModel;
+  /** What turns with the wind, drawn where it stands, around the middle of its own box. */
+  readonly turning?: () => VoxelModel;
 }
