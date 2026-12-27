@@ -224,16 +224,16 @@ export const sheet: MapSheet = {
   draw: () => ({
     margin: 2,
     around: () => ({ block: "tiling", halves: 2 }),
-    // C: the walkway, the pads and the stage.
+    // b: the walkway, the pads and the stage, in pale boards.
     grounds: halfTurn([
       "TTTTTTTTTTTTTT",
       "TTTTTTTTTTTTTT",
       "TTTTTTTTTTTTTT",
-      "TTwwwwCwwwwwTT",
-      "TTwwwwCwwwCwTT",
-      "TTwCwwCwwwwwTT",
-      "TTwwwCCCCwwwTT",
-      "TTwwCCCCCCwwTT",
+      "TTwwwwbwwwwwTT",
+      "TTwwwwbwwwbwTT",
+      "TTwbwwbwwwwwTT",
+      "TTwwwbbbbwwwTT",
+      "TTwwbbbbbbwwTT",
     ]),
     heights: halfTurn([
       "22222222222222",
