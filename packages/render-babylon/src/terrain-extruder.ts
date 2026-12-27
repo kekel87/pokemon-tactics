@@ -406,7 +406,11 @@ export function createTileCenterMarkers(scene: Scene, loaded: LoadedTiledMap): T
  * and judge how sprites sit on the tiles. Returns a LinesMesh (toggle via
  * `setEnabled`).
  */
-export function createTileGrid(scene: Scene, loaded: LoadedTiledMap): LinesMesh {
+export function createTileGrid(
+  scene: Scene,
+  loaded: LoadedTiledMap,
+  material: Material | null = null,
+): LinesMesh {
   const { map, visualTiles } = loaded;
   const { width, height } = map;
   const lines: Vector3[][] = [];
@@ -433,7 +437,11 @@ export function createTileGrid(scene: Scene, loaded: LoadedTiledMap): LinesMesh 
     }
   }
 
-  const grid = MeshBuilder.CreateLineSystem("tile_grid", { lines }, scene);
+  const grid = MeshBuilder.CreateLineSystem(
+    "tile_grid",
+    { lines, ...(material === null ? {} : { material }) },
+    scene,
+  );
   grid.color = new Color3(
     BABYLON_TILE_GRID_COLOR.r,
     BABYLON_TILE_GRID_COLOR.g,

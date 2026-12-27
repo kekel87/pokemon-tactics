@@ -1,12 +1,14 @@
 import { Engine } from "@babylonjs/core/Engines/engine";
 import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
+import type { Material } from "@babylonjs/core/Materials/material";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { LinesMesh } from "@babylonjs/core/Meshes/linesMesh";
 import { CreateScreenshotUsingRenderTargetAsync } from "@babylonjs/core/Misc/screenshotTools";
 import { Scene } from "@babylonjs/core/scene";
 import {
+  BLOCK_CATALOG,
   type CustomMap,
   columnAt,
   type DecorationKind,
@@ -146,6 +148,10 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
   isoCamera.camera.minZ = -isoCamera.camera.maxZ;
   const ghostMaterials = createTerrainMaterials(scene);
   const ghostView = createMapGhostView(scene, ghostMaterials);
+  // Fetched ahead: the walls of the first block of a look would otherwise be missing for a moment.
+  for (const { texture } of BLOCK_CATALOG) {
+    ghostMaterials.sideMaterial(texture);
+  }
 
   let map = first;
   const heightAt = (x: number, y: number): number => pileHeight(columnAt(map, x, y));
@@ -169,8 +175,12 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
   });
   isoCamera.onRotated(marks.faceCamera);
 
-  function createGrid(of: LoadedTiledMap): LinesMesh {
-    const lines = createTileGrid(scene, of);
+  /**
+   * `material`: that of the grid it takes the place of. A new one takes a few frames to be ready, and
+   * the grid would blink at each block laid.
+   */
+  function createGrid(of: LoadedTiledMap, material: Material | null = null): LinesMesh {
+    const lines = createTileGrid(scene, of, material);
     lines.color = hexToColor3(MAP_GRID_COLOR);
     lines.alpha = MAP_GRID_ALPHA;
     return lines;
@@ -203,8 +213,9 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
       const nextLoaded = loadedMapOf(next);
       terrain.update(nextLoaded);
       decorations.update(nextLoaded.map, nextLoaded.decorationObjects);
-      grid.dispose();
-      grid = createGrid(nextLoaded);
+      const previousGrid = grid;
+      grid = createGrid(nextLoaded, previousGrid.material);
+      previousGrid.dispose(false, false, true);
       // Laid again: the ground under them may have moved.
       marks.show(shownMarks);
       if (isResized || options.recenter === true) {
