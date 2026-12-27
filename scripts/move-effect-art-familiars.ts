@@ -48,32 +48,6 @@ function capsule(x: number, y: number, from: Point, to: Point, half: number): nu
   return nearestOn([from, to], x, y).distance - half;
 }
 
-const ENAMEL_SHADES: readonly Rgb[] = [
-  [196, 178, 150],
-  [240, 228, 200],
-  [255, 252, 238],
-];
-
-/** Croc de Mort: a rodent's two flat front teeth, their edge down. */
-function drawIncisors(): DrawnStrip {
-  const width = 30;
-  const height = 26;
-  return drawStrip(width, height, 1, () => (x, y) => {
-    const fromMiddle = Math.abs(x - width / 2);
-    // Each tooth is a tall block, a little wider at its cutting edge, its corners rounded.
-    const half = 5.4 + (y / height) * 1.2;
-    const outX = Math.max(0, Math.abs(fromMiddle - 7) - half + 3);
-    const outY = Math.max(0, Math.abs(y - height / 2) - height / 2 + 3.5);
-    const outside = Math.hypot(outX, outY) - 3;
-    if (outside > 0) {
-      return null;
-    }
-    return solid(
-      outside > -1.2 ? OUTLINE : shaded(ENAMEL_SHADES, 0.35 + y / 40 - (fromMiddle - 7) / 20),
-    );
-  });
-}
-
 /** Grincement: a jagged streak of sound, shivering. */
 function drawShriek(): DrawnStrip {
   const width = 24;
@@ -693,7 +667,6 @@ export const DRAWN_FAMILIAR_STRIPS: Readonly<Record<string, () => DrawnStrip>> =
     }),
   "gold-star": drawGoldStar,
   "gyro-spin": drawGyroSpin,
-  incisors: drawIncisors,
   "ivy-club": drawIvyClub,
   "light-cells": drawLightCells,
   "meteor-fist": drawMeteorFist,

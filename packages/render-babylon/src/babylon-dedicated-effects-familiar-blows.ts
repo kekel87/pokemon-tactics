@@ -27,36 +27,6 @@ const STEEL_TINT = new Color4(0.8, 0.9, 1, 1);
 const DUST_TINT = new Color4(0.93, 0.8, 0.62, 1);
 const KNEE_TINT = new Color4(1, 0.62, 0.3, 0.9);
 
-/** Croc de Mort: a rodent's four front teeth meet in the target, and chips fly. */
-export function hyperFangStrike({ context, origin, strength }: DedicatedScene): Particle[] {
-  const point = context.worldAt(origin);
-  const shutMs = 90;
-  const jaw = (side: 1 | -1): Particle =>
-    particle(
-      "incisors",
-      point.add(context.screenOffset(0, 0.75 * side)),
-      point.add(context.screenOffset(0, 0.24 * side)),
-      0,
-      240,
-      UNTINTED,
-      { travelMs: shutMs, flipped: side < 0, scale: 0.46 * strength, inFront: true },
-    );
-  return [
-    jaw(1),
-    jaw(-1),
-    ...splash("glint", point, {
-      count: 6,
-      reach: 0.7,
-      start: 0.4,
-      startMs: shutMs,
-      lifeMs: 210,
-      frameMs: 42,
-      scale: 0.7 * strength,
-      inFront: true,
-    }),
-  ];
-}
-
 /** Crochet Venin: two long fangs go in white, and turn purple with the venom they give. */
 export function poisonFangStrike({ context, origin, strength }: DedicatedScene): Particle[] {
   const point = context.worldAt(origin);

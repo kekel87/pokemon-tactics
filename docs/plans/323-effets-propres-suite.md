@@ -11,7 +11,7 @@ Reprises et lot 8 : branche `effets-retouches`. Lot 7 : branche `effets-lot-7`. 
 `combat-suite` ; lot 6 : branche `effets-lot-6`, partie de `grande-reunion`.
 Lot 9 (30 attaques) : branche `effets-lot-9`, codé (2026-12-27), à lui montrer.
 Lot 10 (24 attaques) : branche `effets-lot-10`, codé (2026-12-27), à lui montrer.
-Lot 11 (24 attaques) : branche `effets-lot-11`, codé (2026-12-27), à lui montrer.
+Lot 11 (23 attaques) : branche `effets-lot-11`, codé (2026-12-27), à lui montrer.
 Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effet ? »
 
 ## Ce que tu verras à l'écran
@@ -179,7 +179,6 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Rayon Lune | la lune se lève au-dessus du lanceur, sa lumière descend sur lui avec des étincelles bleues |
 | Frappe Atlas | le globe terrestre tombe sur la cible, deux ondes au sol et de la poussière |
 | Pisto-Poing | des traits d'acier filent, puis une volée de poings gris sur la cible |
-| Croc de Mort | quatre grandes incisives se referment sur la cible, des éclats blancs jaillissent |
 | Crochet Venin | deux longs crochets s'enfoncent, blancs puis violets de venin, quelques bulles de poison |
 | Combo-Griffe | trois griffures claires d'une patte, puis de l'autre, à chaque coup |
 | Coup Croix | deux mains s'abattent en se croisant et laissent un X de feu orange |
@@ -224,7 +223,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 | 8, fait | les plus jouées : Vampi-Poing, Mégaphone, Détricanon, Lame Feuille, Luminocanon, Vent Violent, Cradovague, Canicule, Draco-Griffe, Blizzard ; les plus connues : Lance-Soleil, Surchauffe, Colère, Explosion, Vampigraine, Tranch'Herbe, Fouet Lianes, Pistolet à O, Flammèche, Éclair |
 | 9, fait | 7 places : Pouvoir Antique, Tricherie, Mégacorne, Rafale Écailles, Feu Ensorcelé, Bang Sonique, Laser Météore, Éclair Fou ; 6 places : Croissance, Casse-Brique, Enroulement, Boul'Armure, Amnésie, Acidarmure, Canon Graine, Fracass'Tête ; 5 places : Encore, Feu Follet, Onde Folie, Triplattaque, Dynamo-Poing, Stalactite, Provoc, Malédiction, Balle Graine, Martobois, Cryo-Pirouette, Plaie Croix, Chgt Vitesse, Boule Pollen |
 | 10, fait | 11 places : Vampirisme ; 10 places : Exécu-Son ; 9 places : Psycho-Croc, Lyophilisation ; 8 places : Draco-Choc ; 7 places : Morsure, Repos ; 6 places : Direct Toxik ; 5 places : Protection, Dissonance Psy, Paresse, Balayage, Voix Envoûtante, Aquatacle, Encornebois, Cavalerie Lourde ; 4 places : Rafale Psy, Berceuse, Éruption, Griffe Ombre, Cru-Ailes, Rayon Lune, Frappe Atlas, Pisto-Poing |
-| 11, fait | 4 places : Croc de Mort, Crochet Venin, Combo-Griffe, Coup Croix, Grincement, Riposte, Pics Toxik, Bluff, Aurore, Acrobatie, Mach Punch, Double Volée, Éclats Glace, Coupe Psycho, Danse Éveil, Massue Liane ; 3 places : Osmerang, Gyroballe, Pince-Masse, Mur Lumière, Vent Glace, Pied Voltige ; 2 places : Feu Sacré, Poing Météore |
+| 11, fait | 4 places : Crochet Venin, Combo-Griffe, Coup Croix, Grincement, Riposte, Pics Toxik, Bluff, Aurore, Acrobatie, Mach Punch, Double Volée, Éclats Glace, Coupe Psycho, Danse Éveil, Massue Liane ; 3 places : Osmerang, Gyroballe, Pince-Masse, Mur Lumière, Vent Glace, Pied Voltige ; 2 places : Feu Sacré, Poing Météore |
 | Reprises, fait | les 25 attaques refusées par Michaël ; Ultralaser en plus, à sa demande |
 
 ## Comment c'est fait
@@ -285,8 +284,9 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
   l'effet suit le texte des jeux.
 - Lot 10 : aucune attaque ne dure plus longtemps qu'avant. Dans un cône ou une zone (Dissonance Psy, Voix Envoûtante,
   Berceuse, Éruption), les dégâts tombent au départ de l'effet, comme avant, pendant que le son ou les roches avancent.
-- Lot 11 : les seize attaques à 4 places qui restaient (Vive-Attaque exceptée), puis huit choisies parmi celles à 3 et
-  2 places pour leur notoriété. Textes officiels des jeux seulement ; les 24 images nouvelles sont dessinées par nous
+- Lot 11 : quinze des seize attaques à 4 places qui restaient (Vive-Attaque exceptée ; Croc de Mort reprend son effet de famille, deux
+  essais n'ont pas suffi), puis huit choisies parmi celles à 3 et
+  2 places pour leur notoriété. Textes officiels des jeux seulement ; les 23 images nouvelles sont dessinées par nous
   (`scripts/move-effect-art-familiars.ts`), aucune image ajoutée d'ailleurs.
 - Osmerang ne fait plus bondir le lanceur : il lance l'os et le rattrape. Exécu-Son connaît maintenant le côté d'où
   vient son coup. Cavalerie Lourde a des fers d'acier clair, Dissonance Psy trois anneaux au lieu de cinq.
@@ -326,7 +326,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
    Boule Pollen, Pouvoir Antique et Dynamo-Poing.
    Lot 10 : quatre directions pour onze attaques orientées (cônes, lignes, charges, Exécu-Son, Balayage, Encornebois,
    Cru-Ailes) ; vitesse Normale seulement ; pas de vue de téléphone ni de relief.
-   Lot 11 : quatre directions pour douze attaques orientées ; Steelix pour lanceur des 24, Pichu pour huit ; les
+   Lot 11 : quatre directions pour douze attaques orientées ; Steelix pour lanceur des 23, Pichu pour huit ; les
    quatre types de Massue Liane (trois forcés, l'atelier n'a pas les autres masques), quatre de Danse Éveil ; vitesse Normale seulement ; pas de vue de téléphone ni de relief.
 3. Reste à faire par l'humain : les regarder avec le son.
 
@@ -352,8 +352,9 @@ Il reste 608 attaques jouables sur 770 sans effet propre, dont 243 figurent dans
 telle quelle) : Croc de Mort, Crochet Venin, Combo-Griffe, Coup Croix, Grincement, Riposte, Pics Toxik, Bluff, Aurore,
 Acrobatie, Mach Punch, Double Volée, Éclats Glace, Coupe Psycho, Danse Éveil, Massue Liane. Toutes les autres : 3 et moins.
 
-Relevé du 2026-12-27, après le lot 11, mêmes sets : les 186 attaques à effet propre tiennent 2703 places, soit 89,7 %.
-Il reste 584 attaques jouables sur 770 sans effet propre, dont 219 figurent dans un set, toutes à 3 places et moins sauf Vive-Attaque.
+Relevé du 2026-12-27, après le lot 11, mêmes sets : les 185 attaques à effet propre tiennent 2699 places, soit 89,6 %.
+Il reste 585 attaques jouables sur 770 sans effet propre, dont 220 figurent dans un set, toutes à 3 places et moins sauf Vive-Attaque
+et Croc de Mort (4), dont l'effet propre a été retiré : ses incisives se lisaient comme une fenêtre.
 
 Vues pour le lot 9 et laissées, faites au lot 10 : Repos (7) et Paresse (5), dont le Z et les traits de soin disent déjà l'attaque ;
 Direct Toxik (6) et Protection (5), dard et mur parlants ; Dissonance Psy, Voix Envoûtante, Balayage, Aquatacle,
