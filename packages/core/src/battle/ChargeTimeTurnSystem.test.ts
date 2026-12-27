@@ -156,6 +156,19 @@ describe("ChargeTimeTurnSystem trainer cadence (plan 255)", () => {
     expect(playActions(system, 2)).toEqual(["fast", "trainer"]);
   });
 
+  it("stops waiting for a fallen Pokémon whose weather keeps it on the clock", () => {
+    const system = buildChargeTimeSystem({ fast: 90, slow: 1, trainer: 50 });
+    system.registerTrainer("trainer", ["fast", "slow"]);
+    system.keepClockOf("slow");
+    expect(playActions(system.clone(), 2)).toEqual(["fast", "trainer"]);
+    expect(playActions(system, 4)).toEqual(["fast", "trainer", "fast", "trainer"]);
+    expect(system.getCtSnapshot()).toHaveProperty("slow");
+
+    system.onPokemonRevived("slow");
+    const played = playActions(system, 200);
+    expect(played.indexOf("slow")).toBeLessThan(played.indexOf("trainer"));
+  });
+
   it("waits again for a Pokémon revived after its knock-out", () => {
     const system = buildChargeTimeSystem({ fast: 90, slow: 1, trainer: 50 });
     system.registerTrainer("trainer", ["fast", "slow"]);

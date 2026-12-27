@@ -7273,7 +7273,9 @@ export class BattleEngine {
     // Ghost clock: a KO'd mon that set environmental effects (weather / field zones) stays in the
     // CT scheduler so those durations keep counting down on its would-be turns (advanceTurn). Auras
     // (team barriers) die with their caster — removeAurasOfCaster below — so they grant no ghost.
-    if (!this.hasEnvironmentalEffectSetBy(pokemonId)) {
+    if (this.hasEnvironmentalEffectSetBy(pokemonId)) {
+      this.chargeTimeTurnSystem.keepClockOf(pokemonId);
+    } else {
       this.chargeTimeTurnSystem.onPokemonKO(pokemonId);
     }
 
