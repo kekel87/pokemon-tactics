@@ -229,6 +229,27 @@ function combatMusicFor(save: AdventureSave, trainer: AdventureTrainer | undefin
   return music.trainer;
 }
 
+/** Une épreuve oppose des Pokémon sans dresseur : personne derrière eux sur la grille. */
+function humanTrainers(encounter: AdventureEncounter): AdventureTrainer[] {
+  return encounterTrainers(encounter).filter((trainer) => trainer.kind !== "trial");
+}
+
+/** La langue a changé en plein combat : les dresseurs d'en face prennent leur nom dans la nouvelle. */
+export function renameFoeTrainers(
+  state: BattleState,
+  { encounter, trainerIds }: Pick<AdventureCombatContext, "encounter" | "trainerIds">,
+): void {
+  const names = battleNames(humanTrainers(encounter));
+  // Le premier est le joueur, qui garde le sien.
+  trainerIds.slice(1).forEach((id, index) => {
+    const trainer = state.pokemon.get(id);
+    const name = names[index];
+    if (trainer !== undefined && name !== undefined) {
+      trainer.displayName = name;
+    }
+  });
+}
+
 export function buildAdventureCombat(
   save: AdventureSave,
   encounter: AdventureEncounter,
@@ -257,8 +278,7 @@ export function buildAdventureCombat(
     ...deployed.map((pokemon) => pokemon.species),
     spriteId(PLAYER_SPRITE),
   ];
-  // Une épreuve oppose des Pokémon sans dresseur : personne derrière eux sur la grille.
-  const humans = trainers.filter((trainer) => trainer.kind !== "trial");
+  const humans = humanTrainers(encounter);
   const characterOf = (trainer: AdventureTrainer) =>
     trainerCharacterFor(trainer.classId, trainer.id);
   const foeDefinitions = [

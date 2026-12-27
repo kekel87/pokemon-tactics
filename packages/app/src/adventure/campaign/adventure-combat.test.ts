@@ -1,12 +1,14 @@
 import { Category, PlayerId, WorldMapGraph } from "@pokemon-tactic/core";
+import { MockBattle, MockPokemon } from "@pokemon-tactic/core/testing";
 import {
   AdventureRegionId,
   loadAlolaWorldMap,
   loadData,
   loadKantoWorldMap,
+  loadUnovaWorldMap,
 } from "@pokemon-tactic/data";
-import { describe, expect, it } from "vitest";
-import { t } from "../../i18n";
+import { afterEach, describe, expect, it } from "vitest";
+import { getLanguage, Language, setLanguage, t } from "../../i18n";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { gymLineup, nextSiteOpponents } from "../story/storyline";
 import {
@@ -15,6 +17,7 @@ import {
   applyAdventureOutcome,
   buildAdventureCombat,
   evolveWithItem,
+  renameFoeTrainers,
   victoryMusicOf,
 } from "./adventure-combat";
 import { createOwnedPokemon, maxHpOf, newAdventureSave, syncPokedex } from "./adventure-save";
@@ -88,6 +91,46 @@ describe("buildAdventureCombat, portraits of the trainers", () => {
       "p1-trainer-red": "portrait:red",
       "p2-trainer-gamin": "portrait:koga",
     });
+  });
+});
+
+describe("renameFoeTrainers, the language changed in the middle of a battle", () => {
+  const before = getLanguage();
+  afterEach(() => setLanguage(before));
+
+  it.each([
+    [["leader-clay"], ["Clay"]],
+    [
+      ["unova-team-plasma-grunt-2", "unova-team-plasma-grunt-3"],
+      ["Team Plasma Grunt 1", "Team Plasma Grunt 2"],
+    ],
+  ])("names %j again, and leaves the player's name alone", async (trainerIds, english) => {
+    setLanguage(Language.French);
+    const city = new WorldMapGraph(await loadUnovaWorldMap()).node("driftveil-city");
+    const { setup } = buildAdventureCombat(
+      buildTestSave("unova-bardane"),
+      { kind: "trainer", nodeId: "driftveil-city", trainerIds },
+      city,
+    );
+    const context = setup.adventure;
+    if (context === undefined) {
+      throw new Error("no adventure in this battle");
+    }
+    const state = MockBattle.stateFrom(
+      context.trainerIds.map((id) => ({
+        ...MockPokemon.base,
+        id,
+        displayName: context.trainerNames[id],
+      })),
+    );
+    const names = () => context.trainerIds.map((id) => state.pokemon.get(id)?.displayName);
+    const [player, ...french] = names();
+    expect(french).not.toEqual(english);
+
+    setLanguage(Language.English);
+    renameFoeTrainers(state, context);
+
+    expect(names()).toEqual([player, ...english]);
   });
 });
 
