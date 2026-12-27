@@ -99,17 +99,29 @@ export function blockThumbnail(block: BlockDefinition): HTMLCanvasElement {
 type DecorationPictures = ReadonlyMap<PlaceableDecorationKind, string>;
 
 let decorationPictures: Promise<DecorationPictures> | null = null;
+let areDecorationsPictured = false;
 
-/** Has `take` picture the models, once per visit of the game. */
+/**
+ * Has `take` picture the models, once per visit of the game. Asked again until it succeeds: leaving
+ * the editor takes away the scene the pictures were being taken in, and they never come.
+ */
 export function loadDecorationPictures(
   take: (kinds: readonly PlaceableDecorationKind[]) => Promise<DecorationPictures>,
 ): void {
-  decorationPictures ??= take(DECORATION_CATALOG.map(({ kind }) => kind)).catch((error) => {
-    // biome-ignore lint/suspicious/noConsole: une vignette absente doit laisser une trace, le nom de la décoration reste lisible
-    console.error("decoration thumbnails failed", error);
-    decorationPictures = null;
-    return new Map();
-  });
+  if (areDecorationsPictured) {
+    return;
+  }
+  const kinds = DECORATION_CATALOG.map(({ kind }) => kind);
+  decorationPictures = take(kinds)
+    .then((pictures) => {
+      areDecorationsPictured = pictures.size === kinds.length;
+      return pictures;
+    })
+    .catch((error) => {
+      // biome-ignore lint/suspicious/noConsole: une vignette absente doit laisser une trace, le nom de la décoration reste lisible
+      console.error("decoration thumbnails failed", error);
+      return new Map();
+    });
 }
 
 /** A decoration as it looks in the scene. */

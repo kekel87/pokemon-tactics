@@ -106,6 +106,11 @@ async function pictureDecorations<Kind extends DecorationKind>(
       );
       loaded.mesh.dispose(false, true);
     }
+  } catch (error) {
+    // The editor was left meanwhile: the pictures already taken are all there will be.
+    if (!scene.isDisposed) {
+      throw error;
+    }
   } finally {
     scene.dispose();
   }

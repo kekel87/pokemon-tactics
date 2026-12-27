@@ -448,7 +448,6 @@ const es: Translations = {
   "menu.settings": "Ajustes",
   "menu.credits": "Créditos",
   "menu.mapEditor": "Editor de mapas",
-  "mapEditor.title": "Editor de mapas",
   "mapEditor.name": "Nombre del mapa",
   "mapEditor.defaultName": "Mi mapa",
   "mapEditor.copyName": "{name} (copia)",
