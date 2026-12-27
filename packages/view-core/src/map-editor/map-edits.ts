@@ -117,3 +117,9 @@ export function paintSpawn(
   const isEmpty = zones.every((cells) => cells.length === 0);
   return { ...map, spawns: isEmpty ? otherFormats : { ...map.spawns, [teamCount]: zones } };
 }
+
+/** Lets the grounds of the map vary from cell to cell, or not. */
+export function varyGround(map: CustomMap, isVaried: boolean): CustomMap {
+  const { hasVariedGround: _, ...plain } = map;
+  return isVaried ? { ...plain, hasVariedGround: true } : plain;
+}

@@ -30,6 +30,16 @@ test("éditeur : bâtir une carte, l'enregistrer, la rouvrir et l'essayer", asyn
     expect(await editor.pile({ x: 5, y: 5 })).toEqual(["grass", "rock"]);
   });
 
+  await test.step("varier les sols : allumé sur une carte neuve, un geste comme un autre", async () => {
+    const vary = page.getByTestId("map-vary-ground");
+    await expect(vary).toHaveAttribute("aria-pressed", "true");
+    await vary.press("Enter");
+    await expect(vary).toHaveAttribute("aria-pressed", "false");
+    await expect(vary).toBeFocused();
+    await editor.undo.click();
+    await expect(vary).toHaveAttribute("aria-pressed", "true");
+  });
+
   await test.step("chercher un bloc, puis tirer une zone d'un seul geste", async () => {
     await page.getByTestId("map-search").fill("PAVE");
     await expect(page.getByTestId("map-block-paving")).toBeVisible();
@@ -64,6 +74,7 @@ test("éditeur : bâtir une carte, l'enregistrer, la rouvrir et l'essayer", asyn
     await expect(editor.saveState).toHaveText("Enregistrée");
     await editor.open();
     await expect(editor.name).toHaveValue("Falaise");
+    await expect(page.getByTestId("map-vary-ground")).toHaveAttribute("aria-pressed", "true");
     expect(await editor.pile({ x: 4, y: 5 })).toEqual(["grass", "rock"]);
   });
 

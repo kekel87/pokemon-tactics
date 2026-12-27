@@ -15,7 +15,12 @@ import {
   getBlock,
   pileHeight,
 } from "@pokemon-tactic/data";
-import { type GridRay, type LoadedTiledMap, loadedMapOf } from "@pokemon-tactic/view-core";
+import {
+  type GridRay,
+  groundVariantsOf,
+  type LoadedTiledMap,
+  loadedMapOf,
+} from "@pokemon-tactic/view-core";
 import {
   BABYLON_CLEAR_COLOR,
   BABYLON_DIRECTIONAL_LIGHT_INTENSITY,
@@ -148,9 +153,12 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
   isoCamera.camera.minZ = -isoCamera.camera.maxZ;
   const ghostMaterials = createTerrainMaterials(scene);
   const ghostView = createMapGhostView(scene, ghostMaterials);
-  // Fetched ahead: the walls of the first block of a look would otherwise be missing for a moment.
+  // Fetched ahead: what a look shows for the first time would otherwise be missing for a moment.
   for (const { texture } of BLOCK_CATALOG) {
     ghostMaterials.sideMaterial(texture);
+    for (const variant of groundVariantsOf(texture)) {
+      ghostMaterials.topMaterial(texture, variant);
+    }
   }
 
   let map = first;

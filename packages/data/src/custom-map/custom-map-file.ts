@@ -96,6 +96,15 @@ function readSize(record: JsonRecord, field: string): number {
   return size;
 }
 
+/** A yes or no the file may leave out: older maps know nothing of it. */
+function readFlag(record: JsonRecord, field: string): boolean {
+  const value = record[field] ?? false;
+  if (typeof value !== "boolean") {
+    throw damaged(field);
+  }
+  return value;
+}
+
 /** A value of the file, as told to the player. Not `String`, which fails on some objects. */
 function nameOf(value: unknown): string {
   return typeof value === "string" ? value : (JSON.stringify(value) ?? "");
@@ -211,6 +220,7 @@ export function readCustomMap(value: unknown): CustomMapReading {
         columns: readColumns(value.columns, readPalette(value.palette), width, height),
         decorations: readDecorations(value.decorations, width, height),
         spawns: readSpawns(value.spawns, width, height),
+        ...(readFlag(value, "hasVariedGround") ? { hasVariedGround: true } : {}),
       },
     };
   } catch (error) {
@@ -263,7 +273,7 @@ export function stringifyCustomMap(map: CustomMap): string {
   "id": ${JSON.stringify(map.id)},
   "name": ${JSON.stringify(map.name)},
   "width": ${map.width},
-  "height": ${map.height},
+  "height": ${map.height},${map.hasVariedGround === true ? '\n  "hasVariedGround": true,' : ""}
   "palette": ${block(
     palette.map((id) => JSON.stringify(id)),
     "  ",

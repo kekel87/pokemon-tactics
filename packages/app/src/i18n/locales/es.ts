@@ -473,6 +473,9 @@ const es: Translations = {
   "mapEditor.area.cell": "Casilla",
   "mapEditor.area.square": "Cuadrado",
   "mapEditor.area.round": "Redondo",
+  "mapEditor.varyGround": "Variar los suelos",
+  "mapEditor.varyGround.hint":
+    "Algunas casillas toman otra imagen del mismo suelo: matas, flores, piedras.",
   "mapEditor.search": "Buscar",
   "mapEditor.search.none": "Nada tiene ese nombre.",
   "mapEditor.spawns.format": "Número de equipos",

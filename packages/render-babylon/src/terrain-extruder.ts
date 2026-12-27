@@ -111,7 +111,7 @@ export function tileTopCenter(
  */
 export function createTerrainMaterials(scene: Scene) {
   const textures: Texture[] = [];
-  const topByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
+  const topByName = new Map<string, StandardMaterial>();
   const sideByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
   const waterByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
   // Animated glow/ripple plugins on the liquid surface materials; the scene advances their
@@ -129,17 +129,18 @@ export function createTerrainMaterials(scene: Scene) {
     return texture;
   }
 
-  function topMaterial(group: VisualTerrainGroup): StandardMaterial {
-    const cached = topByGroup.get(group);
+  function topMaterial(group: VisualTerrainGroup, variant = 0): StandardMaterial {
+    const name = variant === 0 ? `${group}-top` : `${group}-top-${variant}`;
+    const cached = topByName.get(name);
     if (cached) {
       return cached;
     }
-    const material = new StandardMaterial(`top_${group}`, scene);
-    material.diffuseTexture = loadTexture(`${TERRAIN_TEXTURE_BASE}/${group}-top.png`);
+    const material = new StandardMaterial(`top_${name}`, scene);
+    material.diffuseTexture = loadTexture(`${TERRAIN_TEXTURE_BASE}/${name}.png`);
     material.emissiveColor = new Color3(1, 1, 1);
     material.disableLighting = true;
     material.specularColor = new Color3(0, 0, 0);
-    topByGroup.set(group, material);
+    topByName.set(name, material);
     return material;
   }
 
@@ -195,7 +196,7 @@ export function createTerrainMaterials(scene: Scene) {
     for (const texture of textures) {
       texture.dispose();
     }
-    for (const material of topByGroup.values()) {
+    for (const material of topByName.values()) {
       material.dispose();
     }
     for (const material of sideByGroup.values()) {
@@ -309,10 +310,10 @@ export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerr
   const stopLiquids = animateLiquids(scene, materials);
   let meshes: Mesh[] = [];
 
-  function materialOf({ material, group }: TerrainFace): StandardMaterial | null {
+  function materialOf({ material, group, variant }: TerrainFace): StandardMaterial | null {
     switch (material) {
       case "top":
-        return materials.topMaterial(group);
+        return materials.topMaterial(group, variant);
       case "side":
         return materials.sideMaterial(group);
       case "liquid":
@@ -328,7 +329,8 @@ export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerr
     }
     const batches = new Map<string, { face: TerrainFace; batch: FaceBatch }>();
     for (const face of planTerrainFaces(next)) {
-      const key = `terrain_${face.material}_${face.group}`;
+      const look = face.variant === 0 ? face.group : `${face.group}_${face.variant}`;
+      const key = `terrain_${face.material}_${look}`;
       const entry = batches.get(key) ?? { face, batch: new FaceBatch() };
       batches.set(key, entry);
       entry.batch.add(face, next.map);

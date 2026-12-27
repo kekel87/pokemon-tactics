@@ -38,6 +38,8 @@ export interface CustomMap {
   readonly columns: readonly (readonly string[])[];
   readonly decorations: readonly MapDecoration[];
   readonly spawns: Readonly<Partial<Record<SpawnTeamCount, SpawnZones>>>;
+  /** Whether some cells wear a spare picture of their ground. Left out of a map that does not. */
+  readonly hasVariedGround?: true;
 }
 
 export function columnAt(map: CustomMap, x: number, y: number): readonly string[] {

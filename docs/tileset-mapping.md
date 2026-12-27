@@ -57,7 +57,7 @@ spriters.
 
 ## Phase 6 — variants d'autotile & animation (à exploiter plus tard)
 
-Deux choses présentes dans les sheets source mais **pas encore extraites**, à
+Ce que les sheets source offrent en plus du centre plein, à
 garder en tête pour l'éditeur de map 3D (Phase 6) :
 
 - **Variants d'autotile** : chaque section de terrain d'une sheet PMD contient un
@@ -67,12 +67,13 @@ garder en tête pour l'éditeur de map 3D (Phase 6) :
   l'autotiling de l'éditeur, il faudra extraire l'ensemble du bloc de variantes de
   chaque terrain (ex. la colonne « Lava » de Magma Cavern = centre + coins/bords,
   **pas** des frames d'animation — corrigé 2026-07-23).
-- **Variantes d'un même sol** (demandées pour l'éditeur) : certaines sheets ont, en
-  plus, des centres de rechange (« Ground Alt. 1 », « Ground Alt. 2 » : touffes et
-  fleurs de Tiny Meadow, herbe sèche de Mt. Thunder). Le jeu n'a qu'une texture par
-  bloc. Il faudrait : relever quelles sheets en ont, extraire ces centres
-  à côté de `public/assets/tilesets/terrain-3d`, choisir l'image selon la case (tirage
-  fixe sur `x,y`, sans rien enregistrer), et un champ dans le format de carte pour un choix à la main.
+- **Variantes d'un même sol** (éditeur de cartes, « Varier les sols ») : les centres de rechange (« Ground Alt. »,
+  « Unused Ground », « Wall Alt. ») retenus sont à côté des autres, `terrain-3d/<groupe>-top-<n>.png`. La case choisit
+  le sien par tirage fixe (`packages/view-core/src/ground-variants.ts`, avec la part de chacun) ; seul
+  `hasVariedGround` est enregistré, et une carte Tiled ne varie jamais. Extraits par `extract-pmd-tile.py --row 1`,
+  `--col` : herbe 16, 22, 19 · tall_grass 10 · brique 22 · sable 16, 22 · path 16, 19 · snow 16 · ice 19.
+  Écartés, parce qu'ils se lisent comme un objet ou un danger, ou sautent aux yeux répétés : fruits de tall_grass,
+  touffe de roche, trou et dalles de brique, os du sable, pave, planches cassées de wood, fissure de ice, magma.
 - **Animation par palette-cycling (source PMD, non retenue)** : PMD anime l'eau/la
   lave **par rotation de palette** (pas par frames multiples). Les sheets exposent,
   à droite, les **bandes de palette** (une colonne = un slot de couleur, une ligne

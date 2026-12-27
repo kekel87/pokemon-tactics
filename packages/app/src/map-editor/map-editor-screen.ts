@@ -17,6 +17,7 @@ import {
   type MapPick,
   type MapSide,
   pickOnMap,
+  varyGround,
 } from "@pokemon-tactic/view-core";
 import { LOAD_FAILURE_KEYS } from "../app/load-failure";
 import type { Navigate, Screen } from "../app/screen-manager";
@@ -307,6 +308,11 @@ export function createMapEditorScreen(
     }
   }
 
+  function toggleVariedGround(): void {
+    state.history.push(varyGround(map, map.hasVariedGround !== true));
+    settle();
+  }
+
   function save(): void {
     const { name: ownName } = map;
     const { id, name, isApart } = identityToSave(map, state.knownText);
@@ -359,7 +365,9 @@ export function createMapEditorScreen(
   function renderPalette(): void {
     const scrollTop = palette.querySelector(".me-items")?.scrollTop ?? 0;
     renderPreservingFocus(palette, () => {
-      palette.replaceChildren(...buildPalette(map, state.selection, searchInput, select));
+      palette.replaceChildren(
+        ...buildPalette(map, state.selection, searchInput, select, toggleVariedGround),
+      );
       filterPalette(palette, searchInput.value);
     });
     const items = palette.querySelector(".me-items");

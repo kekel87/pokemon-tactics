@@ -1,4 +1,5 @@
 import { LIQUID_DEPTH_RATIO, LIQUID_SURFACE_RATIO } from "./constants";
+import { groundVariantAt } from "./ground-variants";
 import {
   isLiquidGroup,
   type LoadedTiledMap,
@@ -35,6 +36,8 @@ export interface TerrainFace {
   readonly top: number;
   /** Where the side texture starts: blocks of one look share it, so their texture flows on. */
   readonly textureBottom: number;
+  /** Which spare picture of its ground a top wears; 0, the usual one. */
+  readonly variant: number;
 }
 
 /** Deep water and lava have no bed: one body, drawn from its foot to its surface. */
@@ -46,7 +49,7 @@ export function isBottomless(group: VisualTerrainGroup): boolean {
 }
 
 /** What is needed of a map to draw its ground. */
-export type TerrainPiles = Pick<LoadedTiledMap, "map" | "piles">;
+export type TerrainPiles = Pick<LoadedTiledMap, "map" | "piles" | "hasVariedGround">;
 
 interface Pile {
   readonly height: number;
@@ -97,9 +100,9 @@ function planPile(terrain: TerrainPiles, x: number, y: number, faces: TerrainFac
       // Two liquids side by side make one pool: no wall under the water.
       const isPool = isLiquid && neighbour.hasLiquid && neighbour.height >= pile.height;
       if (!isHidden && !isPool) {
-        faces.push({ x, y, face, ...part });
+        faces.push({ x, y, face, variant: 0, ...part });
       } else if (!isHidden && isBottomless(part.group) && neighbour.solidHeight > 0) {
-        faces.push({ x, y, face, ...part, material: "aim" });
+        faces.push({ x, y, face, variant: 0, ...part, material: "aim" });
       }
     });
   };
@@ -119,7 +122,9 @@ function planPile(terrain: TerrainPiles, x: number, y: number, faces: TerrainFac
       const above = blocks[index + 1];
       if (above === undefined || isBottomless(above.group)) {
         const { group } = block;
-        faces.push({ x, y, face: TOP_FACE, material: "top", group, bottom, top, textureBottom });
+        const variant = terrain.hasVariedGround ? groundVariantAt(group, x, y) : 0;
+        const span = { bottom, top, textureBottom };
+        faces.push({ x, y, face: TOP_FACE, material: "top", group, variant, ...span });
       }
     }
     bottom += block.height;
@@ -136,7 +141,7 @@ function planPile(terrain: TerrainPiles, x: number, y: number, faces: TerrainFac
         textureBottom: foot,
       };
       addSides({ material: "side", ...bed }, true);
-      faces.push({ x, y, face: TOP_FACE, material: "top", ...bed });
+      faces.push({ x, y, face: TOP_FACE, material: "top", variant: 0, ...bed });
       surfaceFoot = bed.top;
     }
     const surface = {
@@ -147,6 +152,6 @@ function planPile(terrain: TerrainPiles, x: number, y: number, faces: TerrainFac
       textureBottom: surfaceFoot,
     } as const;
     addSides(surface, true);
-    faces.push({ x, y, face: TOP_FACE, ...surface });
+    faces.push({ x, y, face: TOP_FACE, variant: 0, ...surface });
   }
 }
