@@ -139,6 +139,18 @@ Constantes dans `packages/renderer/src/constants.ts` :
 
 Les anciennes constantes `TILE_SPAWN_ZONE_ACTIVE_COLOR` / `TILE_SPAWN_ZONE_OCCUPIED_COLOR` ont été supprimées (code mort — la couleur est celle de l'équipe injectée à l'appel `setSpawnZones`).
 
+### Éditeur de cartes (plan 344)
+
+| Constante | Valeur | Usage |
+|---|---|---|
+| `MAP_GHOST_PLACE_COLOR` | `0xffffff` | Contour et voile du cube qui va être posé |
+| `MAP_GHOST_REMOVE_COLOR` | `0xff5566` | Cube qui va être supprimé |
+| `MAP_GHOST_BLOCKED_COLOR` | `0x8888aa` | Pose impossible ici |
+| `MAP_GHOST_ALPHA` / `MAP_GHOST_TINT_ALPHA` | 0.65 / 0.3 | Bloc fantôme / voile de couleur |
+| `MAP_GRID_COLOR` / `MAP_GRID_ALPHA` | `0x0a0a14` / 0.35 | Bords des cases, dans l'éditeur seulement |
+| `MAP_FAULT_COLOR` / `MAP_FAULT_ALPHA` | `0xff3344` / 0.75 | Case fautive |
+| `MAP_WARNING_COLOR` | `0xffaa33` | Case à vérifier, montrée au clic sur le message |
+
 ### Direction picker (placement)
 
 Le picker de direction (composant DOM `ui/dom/combat/direction-picker.ts`) place 4 flèches autour du Pokemon à poser. Chaque flèche est positionnée par **projection iso-correcte de la tuile voisine** dans la direction correspondante :

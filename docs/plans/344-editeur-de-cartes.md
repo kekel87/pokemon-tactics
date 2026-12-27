@@ -48,9 +48,19 @@ Le catalogue des blocs vit dans `packages/data` : identifiant, terrain de jeu, t
    - un seul point de chargement : la fonction actuelle regarde le contenu, `.tmj` d'un côté, notre format de l'autre. Le chemin des `.tmj` ne change pas.
    - **Critère** : pour les dix cartes du registre, ouvrir, convertir, relire donne la même `MapDefinition`, les mêmes blocs visibles et les mêmes décorations.
 2. **Vérificateur** : `validateTiledMap` rend ses constats avec les cases fautives (les messages actuels ne changent pas). Règles : départ manquant, trop petit, sur une case infranchissable ou sous une décoration, sur une case partagée ; deux camps sans chemin, **hauteurs comprises** ; case vide ; décoration qui dépasse ou se superpose. Avertissements : zones de tailles différentes, saut de plus de deux cubes.
-3. **Rendu** : cubes empilés, instanciés (décision 682), pour les cartes du nouveau format seulement ; mêmes textures, mêmes liquides, mêmes flancs que `terrain-extruder.ts`. `pick` rend la case, le cube visé et la face. Le même rendu sert à l'éditeur et au combat.
+3. **Rendu** : cubes empilés, pour les cartes du nouveau format seulement, en un maillage par matériau qui ne garde que les faces visibles, reconstruit à chaque geste. Écart avec la décision 682 (cubes instanciés) : moins d'appels de dessin, et pas de mur entre deux cases d'eau ; mêmes textures, mêmes liquides, mêmes flancs que `terrain-extruder.ts`. `pick` rend la case, le cube visé et la face. Le même rendu sert à l'éditeur et au combat.
 4. **Écran** : nouvel écran `map-editor`, chargé à l'ouverture. Outils : poser, remplacer, supprimer, pipette ; annuler et rétablir ; décorations ; départs par format et par équipe ; carte vide de taille choisie ; ouvrir une carte du jeu ou une des siennes ; enregistrer, renommer, supprimer, exporter et importer un fichier.
 5. **Essayer** : passe par l'écran de combat normal, placement compris, avec des équipes tirées au hasard, l'humain contre l'IA ; « Quitter » ramène à l'éditeur, carte et outil intacts.
+
+## Où ça en est
+
+- Fait : étapes 1, 3, 4 et 5, et le vérificateur de l'éditeur (`check-custom-map.ts`).
+- Reste : `validateTiledMap` ne rend pas encore ses constats avec les cases fautives ; e2e court ; les dix cartes du registre comparées en image puis essayées ; page de préparation pour Michaël ; vignettes des décorations tirées des vrais modèles (celles du tileset ne leur ressemblent pas).
+
+## Recherche
+
+- Goxel (GPL, application de bureau) et [Voxel Builder](https://github.com/nimadez/voxel-builder) (MIT, Babylon) : référence pour les gestes, aucun code repris.
+- La face visée est calculée, pas demandée à Babylon : `getNormal` s'est déjà trompé sur les instances légères ([forum](https://forum.babylonjs.com/t/wrong-result-of-pickinginfo-getnormal-with-thin-instances/57393)).
 
 ## Hors de cette version
 
