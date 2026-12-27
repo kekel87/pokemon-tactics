@@ -321,4 +321,40 @@
       --me-thumbnail: 40px;
     }
   }
+
+  /* « Essayer » sortait de l'écran d'un petit téléphone. */
+  @media (width < 760px) {
+    .me-root {
+      --me-palette-width: 236px;
+      --me-thumbnail: 32px;
+      --font-size-sm: 12px;
+      --font-size-md: 13px;
+      --spacing-md: 5px;
+      --spacing-lg: 5px;
+      --spacing-xl: 8px;
+      --pad-control-y: 4px;
+      --pad-control-x: 6px;
+
+      font-size: var(--font-size-md);
+
+      .tb-btn {
+        white-space: nowrap;
+      }
+    }
+
+    .me-name {
+      flex: 1 1 0;
+      min-width: 72px;
+    }
+
+    .me-save-state {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    /* L'aide ne parle que de souris, et couvrirait les boutons de vue. */
+    .me-hint {
+      display: none;
+    }
+  }
 }
