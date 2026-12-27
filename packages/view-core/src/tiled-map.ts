@@ -17,6 +17,7 @@ import {
   type VisualTerrainGroup,
   validateTiledMap,
 } from "@pokemon-tactic/data";
+import { TILE_MIN_HEIGHT } from "./constants";
 
 /**
  * Engine-agnostic Tiled `.tmj` loader (plan 125 — hoisted from render-babylon so
@@ -117,17 +118,18 @@ export interface LoadedTiledMap {
   readonly decorationObjects: readonly DecorationObject[];
   /** Per-cell slope marker (row-major, `width × height`); non-null = a ramp tile (drives Walk-not-Hop). */
   readonly slopeData: readonly (string | null)[];
-  /** Set on a map from the game's editor: its piles are drawn block by block, not as one column. */
-  readonly customMap?: CustomMap;
+  /**
+   * What the ground is drawn from, one pile per cell, bottom to top, row by row. A Tiled cell is a
+   * single block as high as its column: only the look of its top is known.
+   */
+  readonly piles: readonly (readonly VisualTile[])[];
 }
 
 /** A map of the editor, ready to be drawn and played like a Tiled one. */
 export function loadedMapOf(customMap: CustomMap): LoadedTiledMap {
   const { width, height, columns } = customMap;
-  const tops = columns.map((column) => {
-    const top = column.at(-1);
-    return top === undefined ? undefined : getBlock(top);
-  });
+  const blocks = columns.map((column) => column.map(getBlock));
+  const tops = blocks.map((column) => column.at(-1));
   return {
     map: mapDefinitionOf(customMap),
     elevationLayers: [],
@@ -139,7 +141,9 @@ export function loadedMapOf(customMap: CustomMap): LoadedTiledMap {
     ),
     decorationObjects: customMap.decorations.map(decorationObjectOf),
     slopeData: tops.map((top) => top?.slope ?? null),
-    customMap,
+    piles: blocks.map((column) =>
+      column.map(({ texture, height: rise }) => ({ group: texture, height: rise })),
+    ),
   };
 }
 
@@ -259,10 +263,15 @@ export async function loadTiledMap(url: string): Promise<LoadedTiledMap> {
     throw new Error(`Validation failure: ${validation.errors.join(", ")}`);
   }
 
+  const visualTiles = buildVisualTiles(tiledMap, parseResult.map, parseResult.elevationLayers);
   return {
     map: parseResult.map,
     elevationLayers: parseResult.elevationLayers,
-    visualTiles: buildVisualTiles(tiledMap, parseResult.map, parseResult.elevationLayers),
+    visualTiles,
+    piles: visualTiles.flat().map(({ group, height }) => [
+      // A liquid is always a full block (decision #697); an empty cell still shows a thin ground.
+      { group, height: Math.max(isLiquidGroup(group) ? 1 : TILE_MIN_HEIGHT, height) },
+    ]),
     decorationObjects: parseResult.decorationObjects,
     slopeData: parseResult.slopeData,
   };

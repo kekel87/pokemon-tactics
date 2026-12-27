@@ -29,8 +29,12 @@ import { MAP_GRID_ALPHA, MAP_GRID_COLOR } from "./constants.js";
 import { IsometricCamera } from "./isometric-camera.js";
 import { createMapGhostView, type MapGhost } from "./map-ghost.js";
 import { createMapMarks, type MapMark } from "./map-marks.js";
-import { createTerrainMaterials, createTileGrid, tileTopCenter } from "./terrain-extruder.js";
-import { createVoxelTerrain, type VoxelTerrain } from "./voxel-terrain.js";
+import {
+  createTerrainMaterials,
+  createTileGrid,
+  extrudeTerrain,
+  tileTopCenter,
+} from "./terrain-extruder.js";
 
 const DECORATION_PICTURE_SIZE = 128;
 /** The notches of a battle, and two further ones: the largest map must fit whole. */
@@ -149,8 +153,8 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
     const top = columnAt(map, x, y).at(-1);
     return top !== undefined && getBlock(top).isLiquid;
   };
-  const terrain: VoxelTerrain = createVoxelTerrain(scene, map);
   const loaded = loadedMapOf(map);
+  const terrain = extrudeTerrain(scene, loaded);
   const decorations: Decorations = createDecorations(
     scene,
     loaded.map,
@@ -196,8 +200,8 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
     setMap(next, options = {}) {
       const isResized = next.width !== map.width || next.height !== map.height;
       map = next;
-      terrain.update(next);
       const nextLoaded = loadedMapOf(next);
+      terrain.update(nextLoaded);
       decorations.update(nextLoaded.map, nextLoaded.decorationObjects);
       grid.dispose();
       grid = createGrid(nextLoaded);

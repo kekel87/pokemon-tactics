@@ -1,6 +1,7 @@
-import { MultiMaterial } from "@babylonjs/core/Materials/multiMaterial";
+import { VertexBuffer } from "@babylonjs/core/Buffers/buffer";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { Scene } from "@babylonjs/core/scene";
+import type { TileMeshMetadata } from "./terrain-extruder.js";
 
 /**
  * E2E scene-graph hook (plan 127). Exposes a **read-only, frozen** surface for Playwright to
@@ -40,6 +41,8 @@ export interface E2eSceneApi {
   cursorTile(): { x: number; y: number } | null;
   meshNames(): string[];
   countByName(name: string): number;
+  /** The cells of the board, as drawn: the ground is one mesh per material, not one per cell. */
+  terrainTiles(): E2eTerrainTile[];
   meshInfo(name: string): {
     isVisible: boolean;
     isEnabled: boolean;
@@ -85,12 +88,44 @@ export interface E2eSceneApi {
   }[];
 }
 
+export interface E2eTerrainTile {
+  x: number;
+  y: number;
+  /** World height of the highest point drawn on the cell. */
+  top: number;
+  /** Names of the meshes the cell is drawn by (`terrain_<top|side|liquid>_<texture>`). */
+  meshes: string[];
+}
+
 export interface E2eSpriteState {
   pokemonId: string;
   animation: string;
   restingAnimation: string;
   tile: { x: number; y: number };
   terrain: string | undefined;
+}
+
+const FLOATS_PER_QUAD = 12;
+
+function readTerrainTiles(scene: Scene): E2eTerrainTile[] {
+  const tiles = new Map<string, E2eTerrainTile>();
+  for (const mesh of scene.meshes) {
+    const metadata = mesh.metadata as Partial<TileMeshMetadata> | null;
+    const positions = mesh.getVerticesData(VertexBuffer.PositionKind) ?? [];
+    metadata?.tileOfQuad?.forEach(({ x, y }, quad) => {
+      const key = `${x},${y}`;
+      const tile = tiles.get(key) ?? { x, y, top: 0, meshes: [] };
+      tiles.set(key, tile);
+      if (!tile.meshes.includes(mesh.name)) {
+        tile.meshes.push(mesh.name);
+      }
+      const first = quad * FLOATS_PER_QUAD;
+      for (let index = first + 1; index < first + FLOATS_PER_QUAD; index += 3) {
+        tile.top = Math.max(tile.top, positions[index] ?? 0);
+      }
+    });
+  }
+  return [...tiles.values()];
 }
 
 export function installE2eSceneHook(
@@ -117,24 +152,18 @@ export function installE2eSceneHook(
     cursorTile,
     meshNames: (): string[] => scene.meshes.map((mesh) => mesh.name),
     countByName: (name: string): number => scene.meshes.filter((mesh) => mesh.name === name).length,
+    terrainTiles: () => readTerrainTiles(scene),
     meshInfo: (name: string) => {
       const mesh = scene.getMeshByName(name);
       if (!mesh) {
         return null;
       }
-      // A MultiMaterial (culled liquid boxes) doesn't delegate `needAlphaBlending`, so
-      // inspect its sub-materials; a plain material answers directly.
-      const material = mesh.material;
-      const transparent =
-        material instanceof MultiMaterial
-          ? material.subMaterials.some((sub) => sub?.needAlphaBlending() ?? false)
-          : (material?.needAlphaBlending() ?? false);
       return {
         isVisible: mesh.isVisible,
         isEnabled: mesh.isEnabled(),
         renderingGroupId: mesh.renderingGroupId,
         position: { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z },
-        transparent,
+        transparent: mesh.material?.needAlphaBlending() ?? false,
       };
     },
     meshBounds: (name: string) => {

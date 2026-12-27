@@ -36,5 +36,6 @@ export * from "./sprite-atlas.js";
 export * from "./sprite-bundle.js";
 export * from "./sprite-facing.js";
 export * from "./sprite-preload.js";
+export * from "./terrain-faces.js";
 export * from "./tiled-map.js";
 export * from "./view-geometry.js";

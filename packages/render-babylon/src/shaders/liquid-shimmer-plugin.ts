@@ -8,8 +8,8 @@ import {
 } from "../babylon-constants.js";
 
 /**
- * Vertex attribute of a mesh holding many liquids at once: how far each vertex bobs, in world units
- * of `ripple` (0 at the foot of a wall). Such a mesh has no box of its own to tell top from bottom.
+ * Vertex attribute of the liquids, which share one mesh: how far each vertex bobs, in world units of
+ * `ripple` (the height of its slab at the surface, 0 at the foot of a wall).
  */
 export const LIQUID_BOB_ATTRIBUTE = "liquidBob";
 
@@ -25,9 +25,8 @@ export const LIQUID_BOB_ATTRIBUTE = "liquidBob";
  *   (`> 0`, lava) or darken (`< 0`, swamp) — moving "bubbles", not a gradient sweeping the pool.
  * - **Sparkle wave** (`sparkle`): a travelling thin bright band + twinkling glints — a shimmer
  *   wave crossing the water.
- * - **Ripple** (`ripple`): a tiny vertical bob of the TOP face vertices (a unit box has local y
- *   at ±0.5, so gating on `positionUpdated.y > 0.0` moves only the top ring — floor stays pinned,
- *   no gaps under the map).
+ * - **Ripple** (`ripple`): a tiny vertical bob of the surface (`LIQUID_BOB_ATTRIBUTE`); the foot of the walls stays
+ *   pinned, no gaps under the map.
  *
  * Injected at `CUSTOM_VERTEX_UPDATE_POSITION` (has `positionUpdated` + the `world` uniform) and
  * `CUSTOM_FRAGMENT_MAIN_END` (has `gl_FragColor` set).
@@ -35,15 +34,13 @@ export const LIQUID_BOB_ATTRIBUTE = "liquidBob";
 export class LiquidShimmerPlugin extends MaterialPluginBase {
   time = 0;
   private readonly params: LiquidShimmerParams;
-  private readonly isMerged: boolean;
 
-  constructor(material: StandardMaterial, params: LiquidShimmerParams, isMerged: boolean) {
+  constructor(material: StandardMaterial, params: LiquidShimmerParams) {
     // Attached only to liquid surface materials for their whole lifetime → define always on.
     // Priority 210 runs after StandardMaterial's built-in plugins (and after the decoration
     // wind plugin at 200), so it composes on top of the base shading.
-    super(material, "LiquidShimmer", 210, { LIQUID_SHIMMER: true, LIQUID_MERGED: isMerged });
+    super(material, "LiquidShimmer", 210, { LIQUID_SHIMMER: true });
     this.params = params;
-    this.isMerged = isMerged;
     this._enable(true);
   }
 
@@ -53,13 +50,10 @@ export class LiquidShimmerPlugin extends MaterialPluginBase {
 
   prepareDefines(defines: MaterialDefines): void {
     defines.LIQUID_SHIMMER = true;
-    defines.LIQUID_MERGED = this.isMerged;
   }
 
   getAttributes(attributes: string[]): void {
-    if (this.isMerged) {
-      attributes.push(LIQUID_BOB_ATTRIBUTE);
-    }
+    attributes.push(LIQUID_BOB_ATTRIBUTE);
   }
 
   getUniforms(): {
@@ -104,22 +98,13 @@ uniform vec4 liquidFlow;    // (flowX, flowZ, blobDrift, patternMode) — world-
       return {
         CUSTOM_VERTEX_DEFINITIONS: `#ifdef LIQUID_SHIMMER
 varying vec2 vLiquidWorldXZ;
-#ifdef LIQUID_MERGED
 attribute float ${LIQUID_BOB_ATTRIBUTE};
-#endif
 #endif`,
         CUSTOM_VERTEX_UPDATE_POSITION: `#ifdef LIQUID_SHIMMER
         vec3 lqWorld = (world * vec4(positionUpdated, 1.0)).xyz;
         vLiquidWorldXZ = lqWorld.xz;
-        #ifdef LIQUID_MERGED
-        float lqBob = ${LIQUID_BOB_ATTRIBUTE};
-        #else
-        float lqBob = positionUpdated.y > 0.0 ? 1.0 : 0.0;
-        #endif
-        if (lqBob > 0.0) {
-          float lqPhase = lqWorld.x * liquidVertex.w + lqWorld.z * liquidVertex.w * 0.8;
-          positionUpdated.y += lqBob * liquidVertex.y * sin(liquidVertex.x * liquidVertex.z + lqPhase);
-        }
+        float lqPhase = lqWorld.x * liquidVertex.w + lqWorld.z * liquidVertex.w * 0.8;
+        positionUpdated.y += ${LIQUID_BOB_ATTRIBUTE} * liquidVertex.y * sin(liquidVertex.x * liquidVertex.z + lqPhase);
       #endif`,
       };
     }

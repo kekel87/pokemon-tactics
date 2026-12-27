@@ -1,12 +1,10 @@
+import { LIQUID_DEPTH_RATIO, LIQUID_SURFACE_RATIO } from "./constants";
 import {
-  type BlockDefinition,
-  type CustomMap,
-  columnAt,
-  getBlock,
-  pileHeight,
+  isLiquidGroup,
+  type LoadedTiledMap,
   type VisualTerrainGroup,
-} from "@pokemon-tactic/data";
-import { LIQUID_DEPTH_RATIO, LIQUID_SURFACE_RATIO } from "../constants";
+  type VisualTile,
+} from "./tiled-map";
 
 /** Sides of a cube as steps on the grid, in the order of the faces of a Babylon box. */
 const SIDE_STEPS = [
@@ -19,16 +17,19 @@ const SIDE_STEPS = [
 /** Index of the top face, after the four sides. */
 export const TOP_FACE = 4;
 
-/** `top` and `side` are opaque ground, `liquid` the see-through surface. */
-export type VoxelFaceMaterial = "top" | "side" | "liquid";
+/**
+ * `top` and `side` are opaque ground, `liquid` the see-through surface. `aim` is never drawn: the
+ * wall of deep water met by a ray going under the surface of the shallow water beside it.
+ */
+export type TerrainFaceMaterial = "top" | "side" | "liquid" | "aim";
 
-/** One visible face of a map drawn block by block. Heights in cubes. */
-export interface VoxelFace {
+/** One visible face of the ground. Heights in cubes. */
+export interface TerrainFace {
   readonly x: number;
   readonly y: number;
   /** 0-3: `SIDE_STEPS`; 4: top. */
   readonly face: number;
-  readonly material: VoxelFaceMaterial;
+  readonly material: TerrainFaceMaterial;
   readonly group: VisualTerrainGroup;
   readonly bottom: number;
   readonly top: number;
@@ -40,6 +41,13 @@ export interface VoxelFace {
 const BOTTOMLESS_GROUPS: ReadonlySet<VisualTerrainGroup> = new Set(["deep_water", "lava"]);
 const LIQUID_BED: VisualTerrainGroup = "sable";
 
+export function isBottomless(group: VisualTerrainGroup): boolean {
+  return BOTTOMLESS_GROUPS.has(group);
+}
+
+/** What is needed of a map to draw its ground. */
+export type TerrainPiles = Pick<LoadedTiledMap, "map" | "piles">;
+
 interface Pile {
   readonly height: number;
   /** Height of what cannot be seen through. */
@@ -47,36 +55,41 @@ interface Pile {
   readonly hasLiquid: boolean;
 }
 
-function describePile(map: CustomMap, x: number, y: number): Pile {
-  const column = columnAt(map, x, y);
-  const height = pileHeight(column);
-  const top = column.at(-1);
-  const block = top === undefined ? undefined : getBlock(top);
-  if (block === undefined || !block.isLiquid) {
+function blocksAt({ map, piles }: TerrainPiles, x: number, y: number): readonly VisualTile[] {
+  const isInside = x >= 0 && x < map.width && y >= 0 && y < map.height;
+  return isInside ? (piles[y * map.width + x] ?? []) : [];
+}
+
+function describePile(blocks: readonly VisualTile[]): Pile {
+  const height = blocks.reduce((sum, block) => sum + block.height, 0);
+  const top = blocks.at(-1);
+  if (top === undefined || !isLiquidGroup(top.group)) {
     return { height, solidHeight: height, hasLiquid: false };
   }
-  const bed = BOTTOMLESS_GROUPS.has(block.texture) ? 0 : LIQUID_DEPTH_RATIO;
+  const bed = isBottomless(top.group) ? 0 : LIQUID_DEPTH_RATIO;
   return { height, solidHeight: height - 1 + bed, hasLiquid: true };
 }
 
-/** Every face of a map that can be seen, those hidden by a neighbour left out. */
-export function planVoxelFaces(map: CustomMap): VoxelFace[] {
-  const faces: VoxelFace[] = [];
-  for (let y = 0; y < map.height; y++) {
-    for (let x = 0; x < map.width; x++) {
-      planPile(map, x, y, faces);
+/** Every face of the ground that can be seen, those hidden by a neighbour left out. */
+export function planTerrainFaces(terrain: TerrainPiles): TerrainFace[] {
+  const faces: TerrainFace[] = [];
+  for (let y = 0; y < terrain.map.height; y++) {
+    for (let x = 0; x < terrain.map.width; x++) {
+      planPile(terrain, x, y, faces);
     }
   }
   return faces;
 }
 
-function planPile(map: CustomMap, x: number, y: number, faces: VoxelFace[]): void {
-  const blocks = columnAt(map, x, y).map(getBlock);
-  const pile = describePile(map, x, y);
-  const neighbours = SIDE_STEPS.map(({ dx, dy }) => describePile(map, x + dx, y + dy));
+function planPile(terrain: TerrainPiles, x: number, y: number, faces: TerrainFace[]): void {
+  const blocks = blocksAt(terrain, x, y);
+  const pile = describePile(blocks);
+  const neighbours = SIDE_STEPS.map(({ dx, dy }) =>
+    describePile(blocksAt(terrain, x + dx, y + dy)),
+  );
 
   const addSides = (
-    part: Pick<VoxelFace, "material" | "group" | "bottom" | "top" | "textureBottom">,
+    part: Pick<TerrainFace, "material" | "group" | "bottom" | "top" | "textureBottom">,
     isLiquid: boolean,
   ): void => {
     neighbours.forEach((neighbour, face) => {
@@ -85,25 +98,27 @@ function planPile(map: CustomMap, x: number, y: number, faces: VoxelFace[]): voi
       const isPool = isLiquid && neighbour.hasLiquid && neighbour.height >= pile.height;
       if (!isHidden && !isPool) {
         faces.push({ x, y, face, ...part });
+      } else if (!isHidden && isBottomless(part.group) && neighbour.solidHeight > 0) {
+        faces.push({ x, y, face, ...part, material: "aim" });
       }
     });
   };
 
   let bottom = 0;
   let textureBottom = 0;
-  let previous: BlockDefinition | undefined;
+  let previous: VisualTile | undefined;
   blocks.forEach((block, index) => {
-    if (previous?.texture !== block.texture) {
+    if (previous?.group !== block.group) {
       textureBottom = bottom;
     }
-    if (block.isLiquid) {
-      planLiquid(block.texture, bottom);
+    if (isLiquidGroup(block.group)) {
+      planLiquid(block.group, bottom);
     } else {
       const top = bottom + block.height;
-      addSides({ material: "side", group: block.texture, bottom, top, textureBottom }, false);
+      addSides({ material: "side", group: block.group, bottom, top, textureBottom }, false);
       const above = blocks[index + 1];
-      if (above === undefined || (above.isLiquid && BOTTOMLESS_GROUPS.has(above.texture))) {
-        const { texture: group } = block;
+      if (above === undefined || isBottomless(above.group)) {
+        const { group } = block;
         faces.push({ x, y, face: TOP_FACE, material: "top", group, bottom, top, textureBottom });
       }
     }
@@ -113,7 +128,7 @@ function planPile(map: CustomMap, x: number, y: number, faces: VoxelFace[]): voi
 
   function planLiquid(group: VisualTerrainGroup, foot: number): void {
     let surfaceFoot = foot;
-    if (!BOTTOMLESS_GROUPS.has(group)) {
+    if (!isBottomless(group)) {
       const bed = {
         group: LIQUID_BED,
         bottom: foot,

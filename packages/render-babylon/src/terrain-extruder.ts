@@ -1,28 +1,32 @@
 import { Material } from "@babylonjs/core/Materials/material";
-import { MultiMaterial } from "@babylonjs/core/Materials/multiMaterial";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3, Vector4 } from "@babylonjs/core/Maths/math.vector";
+import { CreateBoxVertexData } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import type { LinesMesh } from "@babylonjs/core/Meshes/linesMesh";
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
+import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
 import { MeshBuilder } from "@babylonjs/core/Meshes/meshBuilder";
-import { SubMesh } from "@babylonjs/core/Meshes/subMesh";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { Scene } from "@babylonjs/core/scene";
+import type { MapDefinition } from "@pokemon-tactic/core";
 import {
-  isLiquidGroup,
+  isBottomless,
   type LoadedTiledMap,
+  planTerrainFaces,
   gridToWorldXZ as sharedGridToWorldXZ,
   tileBodyHeight as sharedTileBodyHeight,
   tileTopCenter as sharedTileTopCenter,
+  type TerrainFace,
+  type TerrainPiles,
+  TOP_FACE,
   type VisualTerrainGroup,
 } from "@pokemon-tactic/view-core";
 import {
   BABYLON_LIQUID_ALPHA_BY_GROUP,
-  BABYLON_LIQUID_DEPTH_RATIO,
   BABYLON_LIQUID_SHIMMER_BY_GROUP,
   BABYLON_LIQUID_SURFACE_ALPHA_INDEX,
-  BABYLON_LIQUID_SURFACE_RATIO,
   BABYLON_LIQUID_WATER_ALPHA,
   BABYLON_SIDE_DARKEN,
   BABYLON_SPRITE_RENDERING_GROUP,
@@ -32,7 +36,7 @@ import {
   BABYLON_TILE_HEIGHT_SCALE,
   BABYLON_TILE_MIN_HEIGHT,
 } from "./babylon-constants.js";
-import { LiquidShimmerPlugin } from "./shaders/liquid-shimmer-plugin.js";
+import { LIQUID_BOB_ATTRIBUTE, LiquidShimmerPlugin } from "./shaders/liquid-shimmer-plugin.js";
 
 /** Base URL of the flat top-down PMD terrain textures (one per visual group). */
 const TERRAIN_TEXTURE_BASE = "assets/tilesets/terrain-3d";
@@ -46,19 +50,17 @@ const DISTINCT_SIDE_GROUPS: ReadonlySet<VisualTerrainGroup> = new Set<VisualTerr
   "water",
 ]);
 
-/**
- * What a terrain mesh carries to decode a pick back to the grid: its tile, or for a mesh gathering
- * many cells (`voxel-terrain.ts`) the tile of each of its quads, in order.
- */
+/** What a terrain mesh carries to decode a pick back to the grid: the tile of each of its quads. */
 export interface TileMeshMetadata {
-  readonly tile?: { readonly x: number; readonly y: number };
-  readonly tileOfQuad?: readonly { readonly x: number; readonly y: number }[];
+  readonly tileOfQuad: readonly { readonly x: number; readonly y: number }[];
 }
 
 export interface ExtrudedTerrain {
   readonly root: TransformNode;
   readonly worldWidth: number;
   readonly worldDepth: number;
+  /** Redraws for a changed map, keeping textures and materials. */
+  update(loaded: TerrainPiles): void;
   /** Disposes the terrain root and all its meshes/materials/textures. */
   dispose(): void;
 }
@@ -102,19 +104,12 @@ export function tileTopCenter(
 }
 
 /**
- * `extrudeTerrain` lists every face of its boxes twice, so its liquids are two coats thick. A merged
- * mesh draws them once, with the opacity of both.
- */
-const BOX_LIQUID_COATS = 2;
-
-/**
  * Per-terrain flat textures applied to the 3D tiles. The top face uses the
  * top-down PMD texture; sides use the matching wall texture, or a darkened copy
  * of the top texture when no dedicated wall exists. Materials/textures are
  * cached per terrain type so a map allocates at most one pair per terrain.
- * `isMerged`: for meshes that hold the liquids of many tiles, see `LIQUID_BOB_ATTRIBUTE`.
  */
-export function createTerrainMaterials(scene: Scene, isMerged = false) {
+export function createTerrainMaterials(scene: Scene) {
   const textures: Texture[] = [];
   const topByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
   const sideByGroup = new Map<VisualTerrainGroup, StandardMaterial>();
@@ -186,33 +181,13 @@ export function createTerrainMaterials(scene: Scene, isMerged = false) {
     material.disableLighting = true;
     material.specularColor = new Color3(0, 0, 0);
     material.transparencyMode = Material.MATERIAL_ALPHABLEND;
-    const coatAlpha = BABYLON_LIQUID_ALPHA_BY_GROUP[group] ?? BABYLON_LIQUID_WATER_ALPHA;
-    material.alpha = isMerged ? 1 - (1 - coatAlpha) ** BOX_LIQUID_COATS : coatAlpha;
+    material.alpha = BABYLON_LIQUID_ALPHA_BY_GROUP[group] ?? BABYLON_LIQUID_WATER_ALPHA;
     material.disableDepthWrite = true;
     const shimmer = BABYLON_LIQUID_SHIMMER_BY_GROUP[group];
     if (shimmer) {
-      shimmerPlugins.push(new LiquidShimmerPlugin(material, shimmer, isMerged));
+      shimmerPlugins.push(new LiquidShimmerPlugin(material, shimmer));
     }
     waterByGroup.set(group, material);
-    return material;
-  }
-
-  /**
-   * A single fully-transparent material for culled side faces (plan 166): the interior
-   * walls between two adjacent liquid tiles are hidden so they don't read as submerged
-   * "walls" through the translucent surface. Shared across every tile.
-   */
-  let invisible: StandardMaterial | undefined;
-  function invisibleMaterial(): StandardMaterial {
-    if (invisible) {
-      return invisible;
-    }
-    const material = new StandardMaterial("liquid_culled_side", scene);
-    material.disableLighting = true;
-    material.alpha = 0;
-    material.transparencyMode = Material.MATERIAL_ALPHABLEND;
-    material.disableDepthWrite = true;
-    invisible = material;
     return material;
   }
 
@@ -229,10 +204,9 @@ export function createTerrainMaterials(scene: Scene, isMerged = false) {
     for (const material of waterByGroup.values()) {
       material.dispose();
     }
-    invisible?.dispose();
   }
 
-  return { topMaterial, sideMaterial, waterMaterial, invisibleMaterial, shimmerPlugins, dispose };
+  return { topMaterial, sideMaterial, waterMaterial, shimmerPlugins, dispose };
 }
 
 export type TerrainMaterials = ReturnType<typeof createTerrainMaterials>;
@@ -252,196 +226,141 @@ export function animateLiquids(scene: Scene, materials: TerrainMaterials): () =>
   return () => scene.onBeforeRenderObservable.remove(observer);
 }
 
+const VERTICES_PER_FACE = 4;
+const INDICES_PER_FACE = 6;
+
+/** The faces of the ground are those of this box: its winding, corners and texture axes. */
+const BOX = CreateBoxVertexData({
+  size: 1,
+  wrap: true,
+  faceUV: Array.from({ length: 6 }, () => new Vector4(0, 0, 1, 1)),
+});
+
+/** The faces of one material, gathered into one mesh. */
+class FaceBatch {
+  private readonly positions: number[] = [];
+  private readonly normals: number[] = [];
+  private readonly uvs: number[] = [];
+  private readonly indices: number[] = [];
+  /** Only for liquids, see `LIQUID_BOB_ATTRIBUTE`. */
+  private readonly bobs: number[] = [];
+  private readonly tiles: { x: number; y: number }[] = [];
+
+  add(face: TerrainFace, map: MapDefinition): void {
+    const world = gridToWorldXZ(face.x, face.y, map.width, map.height);
+    const bottom = face.bottom * BABYLON_TILE_HEIGHT_SCALE;
+    const height = (face.top - face.bottom) * BABYLON_TILE_HEIGHT_SCALE;
+    // One texture per world unit up a side: a half cube keeps its pixel size.
+    const isTop = face.face === TOP_FACE;
+    const vFrom = isTop ? 0 : (face.bottom - face.textureBottom) * BABYLON_TILE_HEIGHT_SCALE;
+    const vAlong = isTop ? 1 : height;
+
+    const firstVertex = face.face * VERTICES_PER_FACE;
+    const offset = this.positions.length / 3 - firstVertex;
+    for (let vertex = firstVertex; vertex < firstVertex + VERTICES_PER_FACE; vertex++) {
+      const at = (values: ArrayLike<number> | null | undefined, index: number): number =>
+        values?.[index] ?? 0;
+      this.positions.push(
+        world.x + at(BOX.positions, vertex * 3),
+        bottom + (at(BOX.positions, vertex * 3 + 1) + 0.5) * height,
+        world.z + at(BOX.positions, vertex * 3 + 2),
+      );
+      if (face.material === "liquid") {
+        this.bobs.push(at(BOX.positions, vertex * 3 + 1) > 0 ? height : 0);
+      }
+      this.normals.push(
+        at(BOX.normals, vertex * 3),
+        at(BOX.normals, vertex * 3 + 1),
+        at(BOX.normals, vertex * 3 + 2),
+      );
+      this.uvs.push(at(BOX.uvs, vertex * 2), vFrom + at(BOX.uvs, vertex * 2 + 1) * vAlong);
+    }
+    const firstIndex = face.face * INDICES_PER_FACE;
+    for (let index = firstIndex; index < firstIndex + INDICES_PER_FACE; index++) {
+      this.indices.push(offset + (BOX.indices?.[index] ?? 0));
+    }
+    this.tiles.push({ x: face.x, y: face.y });
+  }
+
+  toMesh(name: string, scene: Scene): Mesh {
+    const mesh = new Mesh(name, scene);
+    const data = new VertexData();
+    data.positions = this.positions;
+    data.normals = this.normals;
+    data.uvs = this.uvs;
+    data.indices = this.indices;
+    data.applyToMesh(mesh);
+    if (this.bobs.length > 0) {
+      mesh.setVerticesData(LIQUID_BOB_ATTRIBUTE, this.bobs, false, 1);
+    }
+    mesh.metadata = { tileOfQuad: this.tiles } satisfies TileMeshMetadata;
+    return mesh;
+  }
+}
+
 /**
- * Extrudes a `MapDefinition` into a grid of boxes. Each tile is a unit box scaled
- * on Y by its height; the top face is textured with the flat top-down PMD terrain
- * texture and the four sides with the matching wall texture.
+ * Draws the ground of a map, from Tiled or from the game's editor. One mesh per material holding
+ * only the faces that can be seen: a dozen draws for a whole map, fewer than with one instance per
+ * cube, and no wall left between two cells of a pool.
  */
-export function extrudeTerrain(scene: Scene, loaded: LoadedTiledMap): ExtrudedTerrain {
-  const { map, visualTiles } = loaded;
-  const { width, height } = map;
+export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerrain {
   const root = new TransformNode("terrain", scene);
-  const factory = createTerrainMaterials(scene);
+  const materials = createTerrainMaterials(scene);
+  const stopLiquids = animateLiquids(scene, materials);
+  let meshes: Mesh[] = [];
 
-  const liquidNeighbour = (nx: number, ny: number): boolean => {
-    const group = visualTiles[ny]?.[nx]?.group;
-    return group !== undefined && isLiquidGroup(group);
-  };
-
-  /**
-   * Side faces to hide for a liquid tile (plan 166): a wall shared with an adjacent
-   * liquid tile would read as a "wall under the water", so it's culled — only walls
-   * against solid ground / the map edge stay. Order matches Babylon box side faces
-   * 0-3 (see `buildTile`): [+Z (x+1), −Z (x−1), +X (y+1), −X (y−1)] in this left-handed
-   * binding (gridX→worldZ, gridY→worldX). Non-liquid tiles cull nothing.
-   */
-  const liquidCulledSides = (x: number, y: number): [boolean, boolean, boolean, boolean] => [
-    liquidNeighbour(x + 1, y),
-    liquidNeighbour(x - 1, y),
-    liquidNeighbour(x, y + 1),
-    liquidNeighbour(x, y - 1),
-  ];
-
-  /**
-   * A textured box occupying `[baseY, baseY + boxHeight]` on Y — the building block for
-   * every tile (full terrain, or a liquid floor / body / surface). `topMaterial` textures
-   * the top + bottom, `sideMaterial` the four walls, except walls flagged in `culledSides`
-   * (hidden via a transparent material). `transparent` routes the box into the sprite group
-   * with an alpha index so a translucent surface draws over a submerged sprite.
-   */
-  function buildTile(options: {
-    name: string;
-    world: { x: number; z: number };
-    baseY: number;
-    boxHeight: number;
-    topMaterial: StandardMaterial;
-    sideMaterial: StandardMaterial;
-    culledSides: readonly [boolean, boolean, boolean, boolean];
-    metadata: TileMeshMetadata | undefined;
-    transparent: boolean;
-  }): void {
-    const { name, world, baseY, boxHeight, culledSides, metadata, transparent } = options;
-    // Side faces (0-3) tile the texture vertically over the box height so a half or
-    // tall box keeps the same pixel size; top/bottom (4,5) stay 0..1.
-    const sideUv = new Vector4(0, 0, 1, boxHeight);
-    const topUv = new Vector4(0, 0, 1, 1);
-    const faceUV = [sideUv, sideUv, sideUv, sideUv, topUv, topUv];
-
-    const box = MeshBuilder.CreateBox(name, { size: 1, faceUV, wrap: true }, scene);
-    box.scaling.set(1, boxHeight, 1);
-    box.position.set(world.x, baseY + boxHeight / 2, world.z);
-    box.parent = root;
-
-    const culled = factory.invisibleMaterial();
-    const wallOf = (index: number): StandardMaterial =>
-      culledSides[index] ? culled : options.sideMaterial;
-    const multi = new MultiMaterial(`${name}_mat`, scene);
-    multi.subMaterials = [
-      wallOf(0),
-      wallOf(1),
-      wallOf(2),
-      wallOf(3),
-      options.topMaterial,
-      options.topMaterial,
-    ];
-    box.material = multi;
-
-    // Split the box into one SubMesh per face (6 verts each) so the 6-entry
-    // MultiMaterial maps correctly — a default box has a single submesh that
-    // would only ever use the first sub-material.
-    const verticesCount = box.getTotalVertices();
-    box.subMeshes = [];
-    for (let faceIndex = 0; faceIndex < 6; faceIndex++) {
-      box.subMeshes.push(new SubMesh(faceIndex, 0, verticesCount, faceIndex * 6, 6, box));
-    }
-
-    // Pickable for ray-cast tile selection (3b); the grid coord rides on the mesh so a
-    // pick decodes straight back to (x, y). A liquid's floor/body carries the pick; the
-    // separate translucent surface slab stays non-pickable. Frozen world matrix is still
-    // valid for picking — it just skips the per-frame recompute.
-    box.isPickable = metadata !== undefined;
-    if (metadata) {
-      box.metadata = metadata;
-    }
-    if (transparent) {
-      box.alphaIndex = BABYLON_LIQUID_SURFACE_ALPHA_INDEX;
-      // Draw in the sprite group so the surface renders AFTER the billboards → a submerged
-      // sprite is seen THROUGH the water. Depth stays shared (autoclear off) so terrain in
-      // front still occludes it; the water material's `disableDepthWrite` keeps it from
-      // burying the sprites drawn before it.
-      box.renderingGroupId = BABYLON_SPRITE_RENDERING_GROUP;
-    }
-    box.freezeWorldMatrix();
-  }
-
-  const noCull = [false, false, false, false] as const;
-
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const tile = visualTiles[y]?.[x];
-      if (!tile) {
-        continue;
-      }
-
-      // Liquids are always full-height bodies (decision #697): depth is read from the submerged
-      // sprite, never from a shorter tile. Clamp guards against a stray height < 1 (legacy half-a
-      // liquid tiles) rendering a broken half-column (plan 169).
-      const bodyHeight = isLiquidGroup(tile.group) ? Math.max(1, tile.height) : tile.height;
-      const totalHeight = tileBodyHeight(bodyHeight);
-      const world = gridToWorldXZ(x, y, width, height);
-      const name = `tile_${x}_${y}`;
-      const meta = { tile: { x, y } } satisfies TileMeshMetadata;
-
-      if (tile.group === "deep_water" || tile.group === "lava") {
-        // Deep/full liquids (deep water, lava): one single column 0→5/6, no separate floor —
-        // deep water reads bottomless, lava reads as a solid molten body (both would show an
-        // ugly two-tone half-block seam at 3/6 if split like shallow water). Drawn over
-        // submerged sprites; interior walls culled so a pool merges seamlessly. Lava's near-
-        // opaque alpha (0.99) hides a submerged sprite's legs; deep water's stays see-through.
-        buildTile({
-          name,
-          world,
-          baseY: 0,
-          boxHeight: totalHeight * BABYLON_LIQUID_SURFACE_RATIO,
-          topMaterial: factory.waterMaterial(tile.group),
-          sideMaterial: factory.waterMaterial(tile.group),
-          culledSides: liquidCulledSides(x, y),
-          metadata: meta,
-          transparent: true,
-        });
-      } else if (isLiquidGroup(tile.group)) {
-        // Shallow liquids (water, swamp): a sand floor 0→3/6 (carries the pick, sits below the
-        // sprite's feet so it never X-ray-silhouettes the body, and reads as a bank through the
-        // translucent water) + a translucent surface slab 3/6→5/6 drawn over the submerged
-        // sprite. Lava and deep water take the single full-column branch above instead.
-        buildTile({
-          name,
-          world,
-          baseY: 0,
-          boxHeight: totalHeight * BABYLON_LIQUID_DEPTH_RATIO,
-          topMaterial: factory.topMaterial("sable"),
-          sideMaterial: factory.sideMaterial("sable"),
-          culledSides: liquidCulledSides(x, y),
-          metadata: meta,
-          transparent: false,
-        });
-        buildTile({
-          name: `liquid_surface_${x}_${y}`,
-          world,
-          baseY: totalHeight * BABYLON_LIQUID_DEPTH_RATIO,
-          boxHeight: totalHeight * (BABYLON_LIQUID_SURFACE_RATIO - BABYLON_LIQUID_DEPTH_RATIO),
-          topMaterial: factory.waterMaterial(tile.group),
-          sideMaterial: factory.waterMaterial(tile.group),
-          culledSides: liquidCulledSides(x, y),
-          metadata: undefined,
-          transparent: true,
-        });
-      } else {
-        buildTile({
-          name,
-          world,
-          baseY: 0,
-          boxHeight: totalHeight,
-          topMaterial: factory.topMaterial(tile.group),
-          sideMaterial: factory.sideMaterial(tile.group),
-          culledSides: noCull,
-          metadata: meta,
-          transparent: false,
-        });
-      }
+  function materialOf({ material, group }: TerrainFace): StandardMaterial | null {
+    switch (material) {
+      case "top":
+        return materials.topMaterial(group);
+      case "side":
+        return materials.sideMaterial(group);
+      case "liquid":
+        return materials.waterMaterial(group);
+      case "aim":
+        return null;
     }
   }
 
-  const stopLiquids = animateLiquids(scene, factory);
+  function update(next: TerrainPiles): void {
+    for (const mesh of meshes) {
+      mesh.dispose();
+    }
+    const batches = new Map<string, { face: TerrainFace; batch: FaceBatch }>();
+    for (const face of planTerrainFaces(next)) {
+      const key = `terrain_${face.material}_${face.group}`;
+      const entry = batches.get(key) ?? { face, batch: new FaceBatch() };
+      batches.set(key, entry);
+      entry.batch.add(face, next.map);
+    }
+    meshes = [...batches].map(([name, { face, batch }]) => {
+      const mesh = batch.toMesh(name, scene);
+      mesh.material = materialOf(face);
+      mesh.parent = root;
+      mesh.isVisible = face.material !== "aim";
+      if (face.material === "liquid") {
+        // Drawn in the sprite group, after the billboards: a submerged sprite is seen THROUGH the
+        // liquid. Depth stays shared, so terrain in front still hides it.
+        mesh.alphaIndex = BABYLON_LIQUID_SURFACE_ALPHA_INDEX;
+        mesh.renderingGroupId = BABYLON_SPRITE_RENDERING_GROUP;
+        // Aiming goes through shallow water, to the bed below; deep water and lava have none.
+        mesh.isPickable = isBottomless(face.group);
+      }
+      mesh.freezeWorldMatrix();
+      return mesh;
+    });
+  }
 
+  update(loaded);
   return {
     root,
-    worldWidth: width,
-    worldDepth: height,
+    worldWidth: loaded.map.width,
+    worldDepth: loaded.map.height,
+    update,
     dispose: () => {
       stopLiquids();
       root.dispose(false, true);
-      factory.dispose();
+      materials.dispose();
     },
   };
 }
