@@ -3735,6 +3735,8 @@ export class BattleOrchestrator {
       this.shownMaxHp.set(id, maxHp);
       if (hp <= 0 && (this.faintsPlayed.has(id) || !pending.faints.has(id))) {
         this.board.setSemiInvulnerable(id, null);
+        // Poison or a forfeit fells it behind its Clone, with no event for the doll.
+        this.board.setSubstitute(id, false);
         this.board.setKnockedOut(id, true);
         continue;
       }
@@ -3875,10 +3877,11 @@ export class BattleOrchestrator {
    * Land every mon that would float (Vol / Lévitation / Ballon) but is grounded on its tile — Gravité,
    * Anti-Air, or a Zone Magique suppressing its Ballon — and let the others float again. Keeps the
    * sprite pose in sync with the core grounding as zones are posted, expire, or mons move in and out.
+   * A fainted one stays lying: its fall is the last pose it takes.
    */
   private refreshGroundingPose(): void {
-    for (const id of this.state.pokemon.keys()) {
-      if (!this.engine.isAirborneIgnoringZones(id)) {
+    for (const { id, currentHp } of this.state.pokemon.values()) {
+      if (currentHp <= 0 || !this.engine.isAirborneIgnoringZones(id)) {
         continue;
       }
       this.board.setGroundedByGravity(id, !this.engine.isAirborne(id));

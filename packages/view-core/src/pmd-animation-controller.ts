@@ -248,7 +248,6 @@ export class PmdAnimationController {
 
   /** Point the controller at a freshly-indexed atlas (real sprite or Clonage doll). */
   bindAtlas(index: AtlasIndex): void {
-    const isFirstAtlas = this.framesByKey.size === 0;
     this.framesByKey = index.framesByKey;
     this.durationsByAnimation = index.durationsByAnimation;
     this.hitFrameByAnimation = index.hitFrameByAnimation;
@@ -257,14 +256,13 @@ export class PmdAnimationController {
     this.atlasHeight = index.atlasHeight;
     this.footOffsetY = index.footOffsetY;
     this.headOffsetY = index.headOffsetY;
-    if (isFirstAtlas) {
-      this.catchUpWithAtlas();
-    }
+    this.catchUpWithAtlas();
   }
 
   /**
-   * A resumed battle poses its Pokémon while their images are still loading: take up here the pose
-   * that could not be found then. The fall of a Pokémon already fainted is not played again.
+   * A resumed battle poses its Pokémon while their images are still loading, and one may faint behind
+   * a Clone doll: take up here the pose the atlas can now show. A fall missed is not played, the
+   * Pokémon already lies.
    */
   private catchUpWithAtlas(): void {
     if (this.blindPick !== null) {
@@ -279,7 +277,7 @@ export class PmdAnimationController {
       }
     }
     const fall = this.framesByKey.get(`Faint-${this.currentDirection}`);
-    if (this.knockedOut && fall !== undefined) {
+    if (this.knockedOut && this.animation !== "Faint" && fall !== undefined) {
       this.playOnce("Faint", { freeze: true });
       this.currentFrameIndex = fall.length - 1;
       this.oneShotComplete = true;
