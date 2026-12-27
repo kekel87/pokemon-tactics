@@ -371,6 +371,12 @@ function quarterOf(azimuth: number): number {
   return ((turned % 4) + 4) % 4;
 }
 
+/** A loaded model carries a quaternion, which wins over plain angles. */
+export function turnMesh(mesh: Mesh, turns: number): void {
+  mesh.rotationQuaternion = null;
+  mesh.rotation.y = (turns * Math.PI) / 2;
+}
+
 /**
  * How a model turns to stand as the map says. The code draws a prop with its x along the columns and
  * its front towards -y; loaded as is, its x lies along the rows. At 0 a prop faces the bottom of the
@@ -378,12 +384,6 @@ function quarterOf(azimuth: number): number {
  */
 function modelTurns({ kind, turns = 0 }: Pick<DecorationPlacement, "kind" | "turns">): number {
   return isPropKind(kind) ? (5 - turns) % 4 : turns;
-}
-
-/** A loaded model carries a quaternion, which wins over plain angles. */
-export function turnMesh(mesh: Mesh, turns: number): void {
-  mesh.rotationQuaternion = null;
-  mesh.rotation.y = (turns * Math.PI) / 2;
 }
 
 /**
