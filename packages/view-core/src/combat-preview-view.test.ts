@@ -129,6 +129,13 @@ describe("buildCombatPreviewView", () => {
     expect(view?.target?.preview?.remainingLabel).toMatch(/^combatPreview\.remaining\(\d+–\d+\)$/);
   });
 
+  it("writes a single figure when both bounds meet, as Fantômasque takes a set share", () => {
+    const view = build(scenario({ abilityId: "disguise" }), ["defender"]);
+
+    expect(view?.attack.damageValue).toMatch(/^\d+$/);
+    expect(view?.target?.preview?.remainingLabel).toMatch(/^combatPreview\.remaining\(\d+\)$/);
+  });
+
   it("names the move and its resolved type on the arrow card", () => {
     const view = build(scenario(), ["defender"]);
 

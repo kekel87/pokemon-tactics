@@ -25,7 +25,7 @@ import {
 } from "@pokemon-tactic/render-ports";
 import { buildInfoPanelView } from "./battle-views.js";
 import { forecastAsShown } from "./forecast-as-shown.js";
-import { hpPercent, hpShareRange } from "./hp-share-range.js";
+import { figureRange, hpPercent, hpShareRange } from "./hp-share-range.js";
 import { buildSecondaryEffectChip } from "./secondary-effect-chip.js";
 
 /** The two halves of the forecast: the arrow card, and the cursor card showing the victim. */
@@ -304,7 +304,7 @@ function buildRemainingLabel(
   }
   const worst = hpPercent(target.currentHp - loss.max, target.maxHp);
   const best = hpPercent(target.currentHp - loss.min, target.maxHp);
-  return left(`${worst}–${best}`);
+  return left(figureRange(worst, best, "–"));
 }
 
 /**
@@ -493,7 +493,7 @@ export function buildCombatPreviewView(
           : hasDamage
             ? fogged
               ? hpShareRange(damage, target.maxHp, "–")
-              : `${damage.min}–${damage.max}`
+              : figureRange(damage.min, damage.max, "–")
             : "—",
       damageUnitLabel:
         hasDamage && !preview.isOhko
