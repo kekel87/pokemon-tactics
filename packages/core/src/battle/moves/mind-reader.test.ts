@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ActionError } from "../../enums/action-error";
 import { ActionKind } from "../../enums/action-kind";
+import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
 import { StatusType } from "../../enums/status-type";
 import { buildMoveTestEngine, MockPokemon } from "../../testing";
@@ -47,5 +48,32 @@ describe("mind-reader", () => {
     const { result } = fire(5);
     expect(result.success).toBe(false);
     expect(result.error).toBe(ActionError.InvalidTarget);
+  });
+
+  it.each(["blizzard", "sheer-cold"])("carries every foe %s reaches, then wears off", (moveId) => {
+    const attacker = MockPokemon.fresh(MockPokemon.base, {
+      id: "attacker",
+      playerId: PlayerId.Player1,
+      position: { x: 2, y: 0 },
+      moveIds: [moveId],
+      volatileStatuses: [{ type: StatusType.LockedOn, remainingTurns: 1 }],
+    });
+    const foes = [1, 2, 3].map((x) =>
+      MockPokemon.fresh(MockPokemon.base, {
+        id: `foe-${x}`,
+        playerId: PlayerId.Player2,
+        position: { x, y: 2 },
+      }),
+    );
+    const { engine } = buildMoveTestEngine([attacker, ...foes], { random: () => 0.99 });
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: attacker.id,
+      moveId,
+      targetPosition: { x: 2, y: 1 },
+    });
+
+    expect(events.filter(({ type }) => type === BattleEventType.MoveMissed)).toEqual([]);
+    expect(attacker.volatileStatuses).toEqual([]);
   });
 });
