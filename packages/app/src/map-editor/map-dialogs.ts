@@ -178,7 +178,16 @@ export function openOpenMapModal(
   const mine = el("ul", "me-map-list", "map-list-mine");
   const showMine = (): void => {
     const maps = listSavedMaps();
-    mine.replaceChildren(...maps.map(savedMapRow));
+    let unreadableCount = 0;
+    mine.replaceChildren(
+      ...maps.map((saved) => {
+        const { reading } = saved;
+        const name = reading.ok
+          ? reading.map.name
+          : t("mapEditor.openMap.unreadable", { number: String(++unreadableCount) });
+        return savedMapRow(saved, name);
+      }),
+    );
     if (maps.length === 0) {
       const none = el("li", "me-dialog-text");
       none.textContent = t("mapEditor.openMap.none");
@@ -186,10 +195,9 @@ export function openOpenMapModal(
     }
   };
 
-  const savedMapRow = (saved: SavedMap): HTMLLIElement => {
+  const savedMapRow = (saved: SavedMap, name: string): HTMLLIElement => {
     const { id, text, reading } = saved;
     const row = el("li", "me-map-row");
-    const name = reading.ok ? reading.map.name : id;
     const label = reading.ok ? `${name} (${reading.map.width}×${reading.map.height})` : name;
     const openButton = button(label, "map-open-mine", () => {
       if (reading.ok) {

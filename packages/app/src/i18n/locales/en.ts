@@ -512,6 +512,7 @@ const en: Translations = {
   "mapEditor.openMap.delete": "Delete",
   "mapEditor.openMap.import": "Import a file",
   "mapEditor.openMap.failed": "This map could not be loaded.",
+  "mapEditor.openMap.unreadable": "Unreadable map {number}",
   "mapEditor.confirm.discardTitle": "Map not saved",
   "mapEditor.confirm.discard": "“{name}” is not saved. Discard it?",
   "mapEditor.confirm.discardYes": "Discard",

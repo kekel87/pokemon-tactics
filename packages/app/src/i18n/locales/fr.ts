@@ -517,6 +517,7 @@ const fr: Translations = {
   "mapEditor.openMap.delete": "Supprimer",
   "mapEditor.openMap.import": "Importer un fichier",
   "mapEditor.openMap.failed": "Cette carte n'a pas pu se charger.",
+  "mapEditor.openMap.unreadable": "Carte illisible {number}",
   "mapEditor.confirm.discardTitle": "Carte pas enregistrée",
   "mapEditor.confirm.discard": "« {name} » n'est pas enregistrée. L'abandonner ?",
   "mapEditor.confirm.discardYes": "Abandonner",
