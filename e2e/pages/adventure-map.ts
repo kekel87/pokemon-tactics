@@ -9,6 +9,7 @@ export class AdventureMap {
   readonly worldMap: Locator;
   readonly placeMenu: Locator;
   readonly dialogue: Locator;
+  readonly nameInput: Locator;
   readonly panel: Locator;
   /** Les « Acheter » de la Boutique que l'argent de la partie permet. */
   readonly purchases: Locator;
@@ -23,6 +24,7 @@ export class AdventureMap {
     this.worldMap = page.getByTestId("world-map-screen");
     this.placeMenu = page.getByRole("menu");
     this.dialogue = page.getByTestId("adventure-dialogue");
+    this.nameInput = this.dialogue.getByRole("textbox");
     this.panel = page.getByTestId("adventure-panel");
     this.purchases = page.locator('[data-testid="adv-shop-buy"]:enabled');
     this.focusedPurchase = page.locator('[data-testid="adv-shop-buy"]:focus');

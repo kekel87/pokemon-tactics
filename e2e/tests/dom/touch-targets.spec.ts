@@ -171,4 +171,23 @@ test.describe("§6.10 plancher tactile des écrans de menu", () => {
     await expect(edit.name).toHaveText("Florizarre");
     await expectTouchFloorHeld(page, "fiche d'un Pokemon");
   });
+
+  test("§6.10 le prénom de l'Aventure tient le plancher, « OK » compris", async ({
+    page,
+    adventureMap,
+  }) => {
+    const menu = new MainMenu(page);
+    await menu.goto("?aventure=1");
+    await menu.adventure.click();
+    await page.getByRole("button", { name: "Nouvelle aventure" }).click();
+    await page.getByRole("button", { name: "Kanto", exact: true }).click();
+    await adventureMap.worldMap.waitFor();
+    await expect(async () => {
+      if ((await adventureMap.nameInput.count()) === 0) {
+        await adventureMap.pressEnter();
+      }
+      await expect(adventureMap.nameInput).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 20_000 });
+    await expectTouchFloorHeld(page, "prénom du joueur");
+  });
 });

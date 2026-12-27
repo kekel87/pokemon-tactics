@@ -215,6 +215,7 @@
 
   .adv-dialogue-choice {
     min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
   }
 
   .adv-dialogue-choice,
