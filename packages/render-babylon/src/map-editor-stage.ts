@@ -17,8 +17,9 @@ import {
 import { createDecorations, type Decorations } from "./babylon-decorations.js";
 // Side effect: registers the ray builders behind `createPickingRay`.
 import "@babylonjs/core/Culling/ray";
+import { hexToColor3 } from "./babylon-color.js";
 import { createTileHighlights, type TileHighlights } from "./babylon-tile-highlights.js";
-import { MAP_GRID_ALPHA } from "./constants.js";
+import { MAP_GRID_ALPHA, MAP_GRID_COLOR } from "./constants.js";
 import { IsometricCamera } from "./isometric-camera.js";
 import { createMapGhostView, type MapGhost } from "./map-ghost.js";
 import { createTerrainMaterials, createTileGrid, tileTopCenter } from "./terrain-extruder.js";
@@ -92,6 +93,7 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
 
   function createGrid(of: LoadedTiledMap): LinesMesh {
     const lines = createTileGrid(scene, of);
+    lines.color = hexToColor3(MAP_GRID_COLOR);
     lines.alpha = MAP_GRID_ALPHA;
     return lines;
   }
@@ -105,6 +107,7 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
     const midY = (map.height - 1) / 2;
     const { x, y, z } = tileTopCenter(midX, midY, 1, map.width, map.height);
     isoCamera.panTo(x, y, z);
+    isoCamera.zoomToFit(map.width, map.height);
   }
   recenter();
 

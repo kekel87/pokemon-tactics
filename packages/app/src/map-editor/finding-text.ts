@@ -1,8 +1,18 @@
-import { getDecoration, type MapFinding } from "@pokemon-tactic/data";
+import { type CustomMap, getDecoration, type MapFinding } from "@pokemon-tactic/data";
 import { getLanguage, t } from "../i18n";
 
-/** A finding of the checker in one short sentence. Teams are counted from 1 on screen. */
-export function findingText(finding: MapFinding): string {
+/**
+ * A finding of the checker in one short sentence. Teams are counted from 1 on screen. The number of
+ * teams is only told when the map is painted for several of them: "team 2" is then ambiguous.
+ */
+export function findingText(finding: MapFinding, map: CustomMap): string {
+  const text = sentence(finding);
+  return "teamCount" in finding && Object.keys(map.spawns).length > 1
+    ? t("mapEditor.finding.format", { text, count: finding.teamCount })
+    : text;
+}
+
+function sentence(finding: MapFinding): string {
   switch (finding.code) {
     case "missing-spawns":
       return t(

@@ -113,6 +113,15 @@ export class IsometricCamera {
     this.zoomTarget = BABYLON_ZOOM_LEVELS[this.zoomIndex] ?? this.zoomTarget;
   }
 
+  /** Pick the closest zoom notch that still shows a flat `width` × `height` map whole, or the furthest. */
+  zoomToFit(width: number, height: number): void {
+    const diagonal = (width + height) * Math.SQRT1_2;
+    const aspect = this.engine.getRenderWidth() / this.engine.getRenderHeight();
+    const needed = Math.max(diagonal / aspect, diagonal * Math.sin(BABYLON_DIMETRIC_ELEVATION));
+    const fitting = BABYLON_ZOOM_LEVELS.filter((zoom) => BABYLON_VIEW_SIZE / zoom >= needed);
+    this.setZoomIndex(fitting.length - 1);
+  }
+
   /** Pan the centre in the view plane by a pointer drag delta (pixels). */
   panByPixels(deltaX: number, deltaY: number, canvasClientHeight: number): void {
     const worldPerPixel = BABYLON_VIEW_SIZE / this.zoom / canvasClientHeight;

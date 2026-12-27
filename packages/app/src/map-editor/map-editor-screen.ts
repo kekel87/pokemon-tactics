@@ -65,6 +65,8 @@ interface Point {
 interface EditorSession {
   history: MapHistory;
   selection: EditorSelection;
+  /** The map as it was created or opened: leaving it untouched loses nothing. */
+  untouched: CustomMap | null;
 }
 
 const FIRST_SELECTION: EditorSelection = {
@@ -77,6 +79,17 @@ const FIRST_SELECTION: EditorSelection = {
 };
 
 let session: EditorSession | null = null;
+
+/** The map left in the draft, whose changes are of unknown age, or a new one. */
+function openSession(): EditorSession {
+  const draft = loadDraft();
+  const map = draft ?? newFlatMap();
+  return {
+    history: createMapHistory(map),
+    selection: FIRST_SELECTION,
+    untouched: draft === null ? map : null,
+  };
+}
 
 /** Findings whose cells are wrong in themselves; the others point at a whole zone. */
 const CELL_FAULTS: ReadonlySet<MapFinding["code"]> = new Set([
@@ -100,10 +113,7 @@ export function createMapEditorScreen(
   let unbindInput: (() => void) | null = null;
   const listeners = new AbortController();
 
-  session ??= {
-    history: createMapHistory(loadDraft() ?? newFlatMap()),
-    selection: FIRST_SELECTION,
-  };
+  session ??= openSession();
   const state = session;
   let map = state.history.current();
   let check: MapCheck = checkCustomMap(map);
@@ -173,12 +183,13 @@ export function createMapEditorScreen(
 
   function openMap(next: CustomMap): void {
     state.history = createMapHistory(next);
+    state.untouched = next;
     settle({ recenter: true });
   }
 
   /** Goes on at once if the map is safe, asks first otherwise. */
   function leavingMap(goOn: () => void): void {
-    if (isMapSaved(map) || !(state.history.canUndo() || state.history.canRedo())) {
+    if (map === state.untouched || isMapSaved(map)) {
       goOn();
       return;
     }
@@ -238,7 +249,7 @@ export function createMapEditorScreen(
     const row = el("li");
     const node = el("button", "me-finding", `map-finding-${finding.code}`);
     node.type = "button";
-    node.textContent = findingText(finding);
+    node.textContent = findingText(finding, state.history.current());
     node.addEventListener("click", () => showFinding(finding));
     row.append(node);
     return row;

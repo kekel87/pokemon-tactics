@@ -227,6 +227,8 @@
     inset-inline-start: var(--spacing-md);
     max-width: 60%;
     margin: 0;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--color-bg-surface);
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
     pointer-events: none;

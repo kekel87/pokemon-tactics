@@ -484,6 +484,9 @@ export interface Translations {
   "mapEditor.finding.decoration-uneven": string;
   "mapEditor.finding.uneven-zones": string;
   "mapEditor.finding.height-jumps": string;
+  "mapEditor.finding.format": string;
+  "mapEditor.trial.back": string;
+  "mapEditor.trial.confirmBack": string;
   "mapEditor.newMap.title": string;
   "mapEditor.newMap.width": string;
   "mapEditor.newMap.depth": string;
