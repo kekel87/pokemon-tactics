@@ -171,6 +171,14 @@ const FR = {
   "item.hm-strength": "CS Force",
   "item.secret-key": "Clé Secrète",
   "item.mega-ring": "Méga-Anneau",
+  "megaRing.steven.hello":
+    "Te voilà Maître de la Ligue, {name} ! Je cours le monde à la recherche de pierres rares, et la nouvelle est arrivée jusqu'à moi.",
+  "megaRing.steven.gift":
+    "Tes Pokémon et toi, vous êtes liés pour de bon : ça se voit. Ce Méga-Anneau est serti d'une Gemme Sésame. Il te revient.",
+  "megaRing.got":
+    "Tu obtiens le Méga-Anneau ! Un Pokémon qui porte sa Méga-Gemme peut maintenant méga-évoluer en combat.",
+  "megaRing.steven.stones":
+    "Il lui faut des Méga-Gemmes. Cherche là où vivent les Pokémon : dans bien des régions, l'une d'elles brille pour qui porte l'anneau.",
   "megaStone.pickUp": "Ramasser la Méga-Gemme",
   "megaStone.shines": "Une pierre brille par terre. Le Méga-Anneau lui répond.",
   "megaStone.got": "Tu obtiens une {item} !",
@@ -515,6 +523,14 @@ const EN: Partial<Record<StoryKey, string>> = {
   "item.hm-strength": "HM Strength",
   "item.secret-key": "Secret Key",
   "item.mega-ring": "Mega Ring",
+  "megaRing.steven.hello":
+    "So you're the new Pokémon League Champion, {name}! I travel the world looking for rare stones, and the news reached even me.",
+  "megaRing.steven.gift":
+    "You and your Pokémon share a true bond. Anyone can see it. This Mega Ring is set with a Key Stone. It belongs with you.",
+  "megaRing.got":
+    "You got the Mega Ring! A Pokémon holding its Mega Stone can now Mega Evolve in battle.",
+  "megaRing.steven.stones":
+    "It needs Mega Stones. Look where Pokémon live: in many regions, one of them shines for whoever wears the ring.",
   "megaStone.pickUp": "Pick up the Mega Stone",
   "megaStone.shines": "A stone shines on the ground. Your Mega Ring responds to it.",
   "megaStone.got": "You obtained the {item}!",
@@ -937,6 +953,14 @@ const ES: Record<StoryKey, string> = {
   "item.hm-strength": "MO Fuerza",
   "item.secret-key": "Llave Secreta",
   "item.mega-ring": "Mega-Aro",
+  "megaRing.steven.hello":
+    "¡Así que has ganado la Liga Pokémon, {name}! Recorro el mundo en busca de piedras raras, y la noticia ha llegado hasta mí.",
+  "megaRing.steven.gift":
+    "Tus Pokémon y tú tenéis un lazo de verdad: salta a la vista. Este Mega-Aro lleva engarzada una Piedra Activadora. Es para ti.",
+  "megaRing.got":
+    "¡Has obtenido el Mega-Aro! Un Pokémon que lleve su megapiedra ya puede megaevolucionar en combate.",
+  "megaRing.steven.stones":
+    "Necesita megapiedras. Busca donde viven los Pokémon: en muchas regiones, alguna brilla para quien lleva el aro.",
   "megaStone.pickUp": "Recoger la megapiedra",
   "megaStone.shines": "Una piedra brilla en el suelo. El Mega-Aro le responde.",
   "megaStone.got": "¡Has obtenido una {item}!",

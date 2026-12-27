@@ -1,3 +1,4 @@
+import { gotStones } from "./habitat-mega-stones";
 import { MEGA_RING, type StoryCondition, type StoryPerson, type StoryVisit } from "./region-story";
 import { TRAINER_CHARACTERS } from "./trainer-characters";
 
@@ -40,7 +41,7 @@ const stones = <const Text extends string>({
     needs,
     before: [{ ...(by === undefined ? {} : { by }), text }],
     gives: { keyItems: gives },
-    after: gives.map((item) => ({ text: "megaStone.got", item, obtained: true }) as const),
+    after: gotStones(gives),
   }) as const satisfies StoryVisit<string>;
 
 /** Une gemme cachée : dans le jeu, elle ne brille que de 20 h à 21 h ; ici, à toute heure. */

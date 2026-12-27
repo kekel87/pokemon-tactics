@@ -7,6 +7,7 @@ import {
   KantoKeyItem,
   type Legend,
   legendFlag,
+  MEGA_RING,
   openQuestSteps,
   type QuestGoal,
   type QuestStep,
@@ -66,6 +67,14 @@ export function meets(save: AdventureSave, condition: StoryCondition | undefined
 /** Le combat du rival a-t-il eu lieu ? Le perdre compte aussi. */
 function hasFoughtRival(save: AdventureSave, trainerPrefix: string): boolean {
   return save.defeatedTrainers.some((id) => id.startsWith(trainerPrefix));
+}
+
+/** Une Ligue gagnée, où que ce soit, sans Méga-Anneau : quelqu'un vient le remettre. */
+export function awaitsMegaRing(save: AdventureSave): boolean {
+  return (
+    !hasKeyItem(save, MEGA_RING) &&
+    Object.values(REGIONS).some(({ story }) => hasFlag(save, story.championFlag))
+  );
 }
 
 const STARTER_FLAG = "starter:";
