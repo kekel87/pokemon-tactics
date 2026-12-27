@@ -17,6 +17,7 @@ import {
 } from "./custom-map";
 import { mapDefinitionOf, pokemonPerTeam } from "./custom-map-definition";
 import { decorationCells, decorationSheet } from "./decoration-catalog";
+import { isPropKind } from "./map-prop";
 
 const NEIGHBOUR_STEPS: readonly Position[] = [
   { x: 1, y: 0 },
@@ -198,7 +199,7 @@ function checkDecorations(
   const covered = new Set<string>();
   const taken = new Set<string>();
   for (const decoration of map.decorations) {
-    const { name, isTallGrass } = decorationSheet(map, decoration.kind);
+    const { name, isTallGrass, heightUnits } = decorationSheet(map, decoration.kind);
     const footprint = decorationCells(map, decoration);
     const cells = footprint.filter(({ x, y }) => isInside(map, x, y));
     if (cells.length < footprint.length) {
@@ -224,7 +225,7 @@ function checkDecorations(
     }
     for (const cell of cells) {
       taken.add(keyOf(cell));
-      if (isTallGrass !== true) {
+      if (!isPropKind(decoration.kind) || heightUnits > 0) {
         covered.add(keyOf(cell));
       }
     }

@@ -1,4 +1,4 @@
-import { type CustomMap, getDecoration, type MapFinding } from "@pokemon-tactic/data";
+import type { CustomMap, MapFinding } from "@pokemon-tactic/data";
 import { getLanguage, t } from "../i18n";
 
 /**

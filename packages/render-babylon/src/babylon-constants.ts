@@ -443,3 +443,6 @@ export const BABYLON_MOVE_EFFECT_GAZE_SCALE = 0.6;
 export const BABYLON_MOVE_EFFECT_IN_FRONT_PULL = 2;
 /** Live particles at once (one sprite manager, one draw call). */
 export const BABYLON_MOVE_EFFECT_CAPACITY = 256;
+
+/** The ground around a map is drawn darker: where one can walk must be seen at a glance. */
+export const BABYLON_SCENERY_GROUND_SHADE = 0.68;
