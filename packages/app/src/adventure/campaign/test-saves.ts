@@ -24,6 +24,7 @@ import {
   createOwnedPokemon,
   isPlayableMove,
   newAdventureSave,
+  receivePokemon,
   withLateKeyItems,
 } from "./adventure-save";
 
@@ -3032,7 +3033,7 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
     if (checkpoint.asPlayed !== true && best.length > 0) {
       owned.moveIds = best;
     }
-    save.team.push(owned);
+    receivePokemon(save, owned);
   }
   const visits = story.visits.filter(({ id }) => checkpoint.visits.includes(id));
   for (const visit of visits) {
