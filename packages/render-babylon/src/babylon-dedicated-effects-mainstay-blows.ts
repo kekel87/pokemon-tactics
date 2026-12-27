@@ -99,10 +99,13 @@ export function megahornStrike(scene: DedicatedScene): Particle[] {
 
 /** Éclair Fou: the runner is a ball of sparks, and the ground crackles where it went by. */
 export function wildChargeCast(scene: DedicatedScene): EffectLayout {
-  const { context, origin, target } = scene;
+  const { context, origin } = scene;
+  const run = [origin, ...crossedTiles(scene)];
+  // Where the run really stops, a step can cut it short of its target.
+  const end = run.at(-1) ?? origin;
   const from = context.worldAt(origin);
-  const to = context.worldAt(target);
-  const runMs = 120 + 70 * tileDistance(origin, target);
+  const to = context.worldAt(end);
+  const runMs = 120 + 70 * tileDistance(origin, end);
   return {
     particles: [
       ...[0, 60].map((startMs, cloak) =>
@@ -112,7 +115,7 @@ export function wildChargeCast(scene: DedicatedScene): EffectLayout {
           inFront: true,
         }),
       ),
-      ...[origin, ...crossedTiles(scene)].slice(0, -1).flatMap((tile, index) =>
+      ...run.slice(0, -1).flatMap((tile, index) =>
         [-1, 1].map((side) =>
           streak(
             "crack",
@@ -321,7 +324,7 @@ export function iceSpinnerStrike({ context, origin, strength }: DedicatedScene):
   ];
 }
 
-/** Plaie-Croix: two blades close on the target like a pair of scissors, and its X flies apart. */
+/** Plaie Croix: two blades close on the target like a pair of scissors, and its X flies apart. */
 export function xScissorStrike({ context, origin, strength }: DedicatedScene): Particle[] {
   const frameMs = 30;
   return [

@@ -150,7 +150,7 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Balle Graine | des graines tirées à la file |
 | Martobois | le choc fait voler des éclats de bois |
 | Cryo-Pirouette | un tourbillon de glace sur la cible, deux anneaux gravés au sol, des flocons |
-| Plaie-Croix | deux lames se croisent en X sur la cible |
+| Plaie Croix | deux lames se croisent en X sur la cible |
 | Chgt Vitesse | deux engrenages s'emboîtent et tournent de part et d'autre du lanceur |
 | Boule Pollen | une boule de pollen lobée, qui s'ouvre en nuage sur la zone |
 
@@ -172,7 +172,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 | 6, fait | Esprit Frappeur, Ébullition, Ombre Portée, Aqua-Jet, Tacle Lourd, Mégafouet, Vampibaiser, Nœud Herbe, Synthèse, Coup d'Jus, Tempête Verte, Triple Axel, Rayon Gemme, Eau Revoir |
 | 7, fait | Surpuissance, Façade, Psykoud'Boul, Queue de Fer, Tour Rapide, Toile Gluante, Chute Glace, Toxik, Aurasphère |
 | 8, fait | les plus jouées : Vampi-Poing, Mégaphone, Détricanon, Lame Feuille, Luminocanon, Vent Violent, Cradovague, Canicule, Draco-Griffe, Blizzard ; les plus connues : Lance-Soleil, Surchauffe, Colère, Explosion, Vampigraine, Tranch'Herbe, Fouet Lianes, Pistolet à O, Flammèche, Éclair |
-| 9, fait | 7 places : Pouvoir Antique, Tricherie, Mégacorne, Rafale Écailles, Feu Ensorcelé, Bang Sonique, Laser Météore, Éclair Fou ; 6 places : Croissance, Casse-Brique, Enroulement, Boul'Armure, Amnésie, Acidarmure, Canon Graine, Fracass'Tête ; 5 places : Encore, Feu Follet, Onde Folie, Triplattaque, Dynamo-Poing, Stalactite, Provoc, Malédiction, Balle Graine, Martobois, Cryo-Pirouette, Plaie-Croix, Chgt Vitesse, Boule Pollen |
+| 9, fait | 7 places : Pouvoir Antique, Tricherie, Mégacorne, Rafale Écailles, Feu Ensorcelé, Bang Sonique, Laser Météore, Éclair Fou ; 6 places : Croissance, Casse-Brique, Enroulement, Boul'Armure, Amnésie, Acidarmure, Canon Graine, Fracass'Tête ; 5 places : Encore, Feu Follet, Onde Folie, Triplattaque, Dynamo-Poing, Stalactite, Provoc, Malédiction, Balle Graine, Martobois, Cryo-Pirouette, Plaie Croix, Chgt Vitesse, Boule Pollen |
 | Reprises, fait | les 25 attaques refusées par Michaël ; Ultralaser en plus, à sa demande |
 
 ## Comment c'est fait
@@ -255,7 +255,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
    Lot 8 : quatre directions pour Bec Vrille, Fouet Lianes, Canicule, Mégaphone, Luminocanon et Vent Violent ; marche
    d'un cran pour Cradovague, Surchauffe et Luminocanon ; vitesse Normale seulement (Explosion, au ralenti).
    Lot 9 : quatre directions pour quatorze attaques orientées (les charges, les tirs, Tricherie, Provoc) ; marche d'un
-   cran pour treize attaques, dont toutes celles qui posent une image au sol ; vitesse Normale seulement. Plus grand
+   cran pour quatorze attaques, dont toutes celles qui posent une image au sol ; vitesse Normale seulement. Plus grand
    écart de durée : +233 ms, Pouvoir Antique.
 3. Reste à faire par l'humain : les regarder avec le son.
 
