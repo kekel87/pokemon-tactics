@@ -500,6 +500,7 @@ export interface Translations {
   "mapEditor.openMap.delete": string;
   "mapEditor.openMap.import": string;
   "mapEditor.openMap.failed": string;
+  "mapEditor.openMap.unreadable": string;
   "mapEditor.confirm.discardTitle": string;
   "mapEditor.confirm.discard": string;
   "mapEditor.confirm.discardYes": string;
