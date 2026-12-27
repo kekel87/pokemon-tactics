@@ -17,6 +17,8 @@ export interface StoryCondition {
   readonly flag?: string;
   /** Plusieurs moments de la trame, dans n'importe quel ordre. */
   readonly flags?: readonly string[];
+  /** Un moment de la trame qui ne doit pas être passé : la scène n'aurait plus de sens après lui. */
+  readonly until?: string;
   /** Début de l'id des dresseurs d'un combat du rival, gagné ou perdu (`RivalStage.trainerPrefix`). */
   readonly rivalFought?: string;
   /** Au Pokédex, au moins une de ces espèces : croisée en combat (`seen`), ou possédée un jour (`caught`). */

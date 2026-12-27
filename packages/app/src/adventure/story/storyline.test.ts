@@ -51,6 +51,24 @@ describe("storyline", () => {
     expect(departureEvent(save, "south-one-1", "south-one-2")).toBeNull();
   });
 
+  it.each([
+    ["alola", "heahea-city", "alola-breaches", "alola-trial-mallow", "alola-altar-awake"],
+    ["galar", "hammerlocke", "galar-heir", null, "galar-finals-won"],
+  ] as const)(
+    "%s: a scene the story has overtaken is no longer offered",
+    (region, nodeId, visitId, opens, closes) => {
+      const save = newAdventureSave("Red", region);
+      save.badges.push("galar-fairy-badge");
+      save.flags.push(...(opens === null ? [] : [opens]));
+      const offered = () => visitsAt(save, nodeId).map(({ id }) => id);
+      expect(offered()).toContain(visitId);
+
+      save.flags.push(closes);
+
+      expect(offered()).not.toContain(visitId);
+    },
+  );
+
   it("the old man blocks Viridian's north exit until the parcel is delivered", () => {
     expect(lockBetween(saveWith([Flag.IntroDone]), "viridian-city", "route-2-1")).toBe(
       "lock.north",

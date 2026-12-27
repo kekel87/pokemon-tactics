@@ -248,7 +248,7 @@ export const ALOLA_STORY = {
       id: "alola-breaches",
       nodeId: "heahea-city",
       label: "alola.visit.burnet",
-      needs: { flag: AlolaFlag.TrialMallow },
+      needs: { flag: AlolaFlag.TrialMallow, until: AlolaFlag.AltarAwake },
       before: [
         { by: KUKUI, text: "alola.kukui.burnet" },
         { by: LILLIE, text: "alola.lillie.altar" },
