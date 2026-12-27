@@ -140,6 +140,17 @@ describe("BattleEngine.previewUserHpLoss", () => {
     expect(forecastOf("double-edge", { foe: { currentHp: 9 } })).toEqual({ min: 3, max: 3 });
   });
 
+  it("counts the recoil on a target that a berry heals by more than the hit", () => {
+    const foe = { currentHp: 120, maxHp: 400, heldItemId: HeldItemId.SitrusBerry };
+    const played = playMove("double-edge", { foe });
+
+    expect(played.foe.currentHp).toBeGreaterThan(120);
+    expect(played.caster.currentHp).toBeLessThan(400);
+    expect(forecastOf("double-edge", { foe })).toEqual(
+      forecastOf("double-edge", { foe: { ...foe, heldItemId: undefined } }),
+    );
+  });
+
   it.each([
     ["explosion", CASTER_TILE],
     ["mind-blown", FOE_TILE],
