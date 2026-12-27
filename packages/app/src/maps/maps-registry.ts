@@ -172,4 +172,19 @@ export const ALL_MAPS: readonly MapEntry[] = [
       { fr: "dénivelé", en: "elevation", es: "desnivel" },
     ],
   },
+  {
+    id: "gym",
+    url: "assets/maps/gym.tmj",
+    displayName: { fr: "Arène de champion", en: "Pokémon Gym", es: "Gimnasio Pokémon" },
+    description: {
+      fr: "Un terrain officiel tracé au sol, entre deux rangées de gradins.",
+      en: "An official court marked on the floor, between two rows of stands.",
+      es: "Una pista oficial marcada en el suelo, entre dos filas de gradas.",
+    },
+    size: "13×15",
+    tags: [
+      { fr: "symétrique", en: "symmetrical", es: "simétrico" },
+      { fr: "gradins", en: "stands", es: "gradas" },
+    ],
+  },
 ];

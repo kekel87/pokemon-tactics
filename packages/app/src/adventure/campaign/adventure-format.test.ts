@@ -152,6 +152,7 @@ describe("adventureFormat, on the real battle maps", () => {
     expect([...maps.keys()].sort()).toEqual([
       "assets/maps/cramped-cave.tmj",
       "assets/maps/forest.tmj",
+      "assets/maps/gym.tmj",
       "assets/maps/naval-arena.tmj",
       "assets/maps/route.tmj",
       "assets/maps/simple-arena.tmj",
