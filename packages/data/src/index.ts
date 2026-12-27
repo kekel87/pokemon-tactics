@@ -95,6 +95,7 @@ export {
 export { UnovaFlag } from "./adventure/unova-story";
 export { loadUnovaWorldMap } from "./adventure/unova-world-map";
 export type { WildEncounterSlot } from "./adventure/wild-encounter";
+export * from "./custom-map/index";
 export {
   getLocationName,
   getMoveName,

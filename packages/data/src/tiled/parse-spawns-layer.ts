@@ -21,7 +21,7 @@ interface ParsedSpawn {
   readonly teamIndex: number;
 }
 
-const MAX_POKEMON_PER_BATTLE = 12;
+export const MAX_POKEMON_PER_BATTLE = 12;
 
 function stepX(tileWidth: number, orientation: string): number {
   return orientation === "isometric" ? tileWidth / 2 : tileWidth;

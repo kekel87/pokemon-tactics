@@ -118,6 +118,7 @@ export { resetStatStages } from "./battle/handlers/stat-manip/reset-stat-stages"
 export { abilityLeftByCopy, applyTransform } from "./battle/handlers/transform/apply-transform";
 export { applyTypeOverride } from "./battle/handlers/type-change/apply-type-override";
 export { isHealBlocked } from "./battle/heal-block-system";
+export { canTraverse } from "./battle/height-traversal";
 export { HeldItemHandlerRegistry } from "./battle/held-item-handler-registry";
 export { isHeldItemLocked } from "./battle/held-item-lock";
 export {
