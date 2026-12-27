@@ -9,6 +9,7 @@ Statut : lots 1 à 6 codés et vus par Michaël (2026-12-26) : 42 gardés, 25 re
 et lot 8 à lui montrer.
 Reprises et lot 8 : branche `effets-retouches`. Lot 7 : branche `effets-lot-7`. Lots 1 à 5 : branche `effets-suite`, partie de
 `combat-suite` ; lot 6 : branche `effets-lot-6`, partie de `grande-reunion`.
+Lot 9 (30 attaques) : branche `effets-lot-9`, codé (2026-12-27), à lui montrer.
 Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effet ? »
 
 ## Ce que tu verras à l'écran
@@ -122,6 +123,36 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Pistolet à O | un jet d'eau fin et serré, qui éclabousse la cible |
 | Flammèche | une poignée de petites flammes sautent jusqu'à la cible, qui prend feu |
 | Éclair | un mince fil d'électricité crépite du lanceur à la cible |
+| Pouvoir Antique | des pierres s'arrachent du sol, tournent autour du lanceur, puis partent sur la cible |
+| Tricherie | la force de la cible lui est tirée du corps en perles rouges, vire au noir et lui retombe dessus |
+| Mégacorne | une grande corne s'enfonce dans la cible, dans l'axe de la charge |
+| Rafale Écailles | des écailles bleues partent en tournoyant, à la file |
+| Feu Ensorcelé | une roue de feu à cœur mauve roule jusqu'à la cible et se referme sur elle |
+| Bang Sonique | des anneaux de son rouges et jaunes courent au sol jusqu'au bord de la zone |
+| Laser Météore | une lumière tombe du ciel sur le lanceur, puis un rayon blanc, ocre et violet emporte des roches |
+| Éclair Fou | le lanceur court dans une cage d'étincelles, le sol crépite derrière lui |
+| Croissance | des pousses sortent de terre autour du lanceur et grandissent |
+| Casse-Brique | le tranchant de la main fend une brique en deux |
+| Enroulement | un anneau mauve monte autour du lanceur, devant et derrière lui |
+| Boul'Armure | une coquille verte roule autour du lanceur |
+| Amnésie | un nuage de points d'interrogation se forme au-dessus de la tête et s'envole |
+| Acidarmure | le corps fond en flaque violette, puis se redresse |
+| Canon Graine | trois grosses graines lobées, qui éclatent l'une après l'autre |
+| Fracass'Tête | un choc qui brise la pierre, une seule onde au sol |
+| Encore | deux mains applaudissent, un projecteur s'allume sur la cible |
+| Feu Follet | trois feux pâles flottent jusqu'à la cible, qui s'embrase |
+| Onde Folie | un disque lumineux avance en ondulant, puis tourne devant la cible |
+| Triplattaque | un triangle feu, glace et foudre tourne jusqu'à la cible, qui prend les trois |
+| Dynamo-Poing | un poing grossit sur la cible et explose |
+| Stalactite | des stalactites partent la pointe en avant, l'une derrière l'autre |
+| Provoc | une main fait signe d'approcher, une veine de colère bat sur la cible |
+| Malédiction | des ombres se referment sur le lanceur, un fantôme en sort |
+| Balle Graine | des graines tirées à la file |
+| Martobois | le choc fait voler des éclats de bois |
+| Cryo-Pirouette | un tourbillon de glace sur la cible, deux anneaux gravés au sol, des flocons |
+| Plaie-Croix | deux lames se croisent en X sur la cible |
+| Chgt Vitesse | deux engrenages s'emboîtent et tournent de part et d'autre du lanceur |
+| Boule Pollen | une boule de pollen lobée, qui s'ouvre en nuage sur la zone |
 
 Tonnerre ne change pas. Vive-Attaque garde son effet de famille, que Michaël préfère. Les sons, les
 dégâts et les autres attaques non plus.
@@ -141,6 +172,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 | 6, fait | Esprit Frappeur, Ébullition, Ombre Portée, Aqua-Jet, Tacle Lourd, Mégafouet, Vampibaiser, Nœud Herbe, Synthèse, Coup d'Jus, Tempête Verte, Triple Axel, Rayon Gemme, Eau Revoir |
 | 7, fait | Surpuissance, Façade, Psykoud'Boul, Queue de Fer, Tour Rapide, Toile Gluante, Chute Glace, Toxik, Aurasphère |
 | 8, fait | les plus jouées : Vampi-Poing, Mégaphone, Détricanon, Lame Feuille, Luminocanon, Vent Violent, Cradovague, Canicule, Draco-Griffe, Blizzard ; les plus connues : Lance-Soleil, Surchauffe, Colère, Explosion, Vampigraine, Tranch'Herbe, Fouet Lianes, Pistolet à O, Flammèche, Éclair |
+| 9, fait | 7 places : Pouvoir Antique, Tricherie, Mégacorne, Rafale Écailles, Feu Ensorcelé, Bang Sonique, Laser Météore, Éclair Fou ; 6 places : Croissance, Casse-Brique, Enroulement, Boul'Armure, Amnésie, Acidarmure, Canon Graine, Fracass'Tête ; 5 places : Encore, Feu Follet, Onde Folie, Triplattaque, Dynamo-Poing, Stalactite, Provoc, Malédiction, Balle Graine, Martobois, Cryo-Pirouette, Plaie-Croix, Chgt Vitesse, Boule Pollen |
 | Reprises, fait | les 25 attaques refusées par Michaël ; Ultralaser en plus, à sa demande |
 
 ## Comment c'est fait
@@ -153,7 +185,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 - Une attaque de contact et une attaque qui draine portent maintenant leur nom jusqu'au rendu ; avant, elles
   ne pouvaient pas avoir d'effet à elles.
 - Particules : PMD Origins, la source déjà créditée. Aucune image générée par IA.
-- `scripts/move-effect-art.ts` : treize images dessinées par code (perceuse, poing, entailles, tornade, boue, liane, graine…),
+- `scripts/move-effect-art.ts` : dix-neuf images dessinées par code (perceuse, poing, entailles, tornade, boue, liane, graine…),
   pour ce que la planche ne montre pas bien ; `pnpm build-move-effects` les range avec les autres.
 
 ## Choix faits sans réponse
@@ -194,6 +226,12 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 - Bec Vrille et Fouet Lianes ne font plus bondir le lanceur : son sprite cachait la pointe et les lianes.
 - Lot 8 : ce que montre chaque attaque vient du texte officiel des jeux (PokéAPI), des fiches publiques de PMD Origins
   (`audinowho/DumpAsset`, `Data/Skill`) et du code public de Pokémon Showdown (`battle-animations-moves.ts`).
+- Lot 9 : mêmes sources que le lot 8. Croissance, Boul'Armure et Acidarmure n'ont pas de texte qui dise plus que « le
+  corps grandit, se roule, se liquéfie » : l'effet montre ce mot-là.
+- Casse-Brique montre une brique même quand il n'y a pas d'écran à briser : c'est le nom de l'attaque.
+- Malédiction montre les ombres et le fantôme pour tous, alors que seul un type Spectre maudit vraiment dans les jeux.
+- Attaques en plusieurs coups (Rafale Écailles, Balle Graine, Stalactite) : la salve entière part au premier coup, les
+  suivants ne rejouent que le choc.
 - Colère : la flamme suit le bond, et le troisième coup part 320 ms environ après le premier, avant son troisième bruit : le lanceur serait déjà rentré.
 - Zones (Surchauffe, Cradovague, Explosion) : une image par case à la fois, 240 ms au plus, les Pokémon restent lisibles.
 - Les anneaux au sol sont découpés sur les cases (`laid`) : ils suivent le relief et s'arrêtent au bord.
@@ -216,6 +254,9 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
    effets posés au sol, vue réduite à 844 sur 390.
    Lot 8 : quatre directions pour Bec Vrille, Fouet Lianes, Canicule, Mégaphone, Luminocanon et Vent Violent ; marche
    d'un cran pour Cradovague, Surchauffe et Luminocanon ; vitesse Normale seulement (Explosion, au ralenti).
+   Lot 9 : quatre directions pour quatorze attaques orientées (les charges, les tirs, Tricherie, Provoc) ; marche d'un
+   cran pour treize attaques, dont toutes celles qui posent une image au sol ; vitesse Normale seulement. Plus grand
+   écart de durée : +233 ms, Pouvoir Antique.
 3. Reste à faire par l'humain : les regarder avec le son.
 
 ## Couverture
@@ -232,6 +273,13 @@ Les attaques filmées qui restent en effet de famille, avec leur nombre de place
 Relevé du 2026-12-26, après le lot 8 et sans le lot 7, sur 754 sets, 3013 places, 400 attaques : les 99 attaques à
 effet propre tiennent 2232 places, soit 74 % (69 % avant). 748 sets en ont au moins une, 244 n'ont que ça.
 
+Relevé du 2026-12-27, après le lot 9, mêmes sets : les 138 attaques à effet propre tiennent 2478 places, soit 82,2 %
+(76,5 % avant). 752 sets en ont au moins une, 354 n'ont que ça.
+
+Vues pour le lot 9 et laissées : Repos (7) et Paresse (5), dont le Z et les traits de soin disent déjà l'attaque ;
+Direct Toxik (6) et Protection (5), dard et mur parlants ; Dissonance Psy, Voix Envoûtante, Balayage, Aquatacle,
+Encornebois et Cavalerie Lourde (5 chacune), moins prioritaires, comme celles à 4 places et moins.
+
 Parmi les attaques qui restent en effet de famille, toutes filmées, avec leur nombre de places :
 
 - **L'effet de famille suffit** : Vampirisme (11), Exécu-Son
@@ -240,4 +288,3 @@ Parmi les attaques qui restent en effet de famille, toutes filmées, avec leur n
   n'ont qu'une étincelle ; Tour Rapide (8) n'est que fumée grise ; Toile Gluante (8) lance une boule sans toile ; Chute
   Glace (8) vole droit au lieu de tomber ; Toxik (8) n'a qu'un scintillement ; Aurasphère (8) est une boule orange, bleue
   dans la série.
-- **Pas jugée** : Repos (7), qui échoue à pleins PV dans l'atelier.
