@@ -459,6 +459,8 @@ const fr: Translations = {
   "mapEditor.saved": "Enregistrée",
   "mapEditor.unsaved": "Pas encore enregistrée",
   "mapEditor.saveFailed": "Le navigateur n'a pas pu enregistrer la carte.",
+  "mapEditor.savedApart":
+    "Carte changée dans un autre onglet. La tienne est gardée à part : « {name} ».",
   "mapEditor.mode.blocks": "Blocs",
   "mapEditor.mode.decorations": "Décorations",
   "mapEditor.mode.spawns": "Départs",
