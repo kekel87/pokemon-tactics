@@ -47,7 +47,7 @@ describe("battleMapFor", () => {
     expect(mapOf("viridian-forest-south")).toBe("forest");
     expect(mapOf("mt-moon-2")).toBe("cramped-cave");
     expect(mapOf("cerulean-cave")).toBe("cramped-cave");
-    expect(mapOf("power-plant")).toBe("simple-arena");
+    expect(mapOf("power-plant")).toBe("building");
   });
 
   it("tells a Gym, a building and the street of the same town apart", async () => {
@@ -55,7 +55,7 @@ describe("battleMapFor", () => {
 
     expect(mapOf("vermilion-city", "leader-lt-surge")).toBe("gym");
     expect(mapOf("vermilion-city", "gentleman-tucker")).toBe("gym");
-    expect(mapOf("vermilion-city", "rival-ss-anne-vs-bulbasaur")).toBe("simple-arena");
+    expect(mapOf("vermilion-city", "rival-ss-anne-vs-bulbasaur")).toBe("building");
     expect(mapOf("cerulean-city", "rival-cerulean-vs-bulbasaur")).toBe("simple-arena");
     expect(mapOf("indigo-plateau", "elite-four-lorelei")).toBe("gym");
   });
@@ -63,7 +63,7 @@ describe("battleMapFor", () => {
   it("follows the region for the trainers of a site before their town", async () => {
     const hoenn = await mapsOf("hoenn");
 
-    expect(hoenn("mt-pyre")).toBe("simple-arena");
+    expect(hoenn("mt-pyre")).toBe("building");
     expect(hoenn("mt-pyre", "hoenn-grunt-mt-pyre-1")).toBe("simple-arena");
   });
 

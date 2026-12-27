@@ -913,6 +913,7 @@ export const MAP_NAMES: Record<string, string> = {
   "le-mur": "Le Mur",
   route: "Route",
   gym: "Arène de champion",
+  building: "Intérieur de bâtiment",
 };
 export const SCREEN_LABELS: Record<string, string> = {
   "main-menu": "Menu principal",
