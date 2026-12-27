@@ -456,6 +456,11 @@ export interface Translations {
   "mapEditor.tool.replace": string;
   "mapEditor.tool.remove": string;
   "mapEditor.tool.pick": string;
+  "mapEditor.area.cell": string;
+  "mapEditor.area.square": string;
+  "mapEditor.area.round": string;
+  "mapEditor.search": string;
+  "mapEditor.search.none": string;
   "mapEditor.spawns.format": string;
   "mapEditor.spawns.team": string;
   "mapEditor.spawns.count": string;
@@ -512,6 +517,7 @@ export interface Translations {
   "mapEditor.error.unsupported-version": string;
   "mapEditor.error.unknown-block": string;
   "mapEditor.error.unknown-decoration": string;
+  "mapEditor.error.hidden-hollow": string;
   "mapEditor.error.damaged": string;
   "orientation.title": string;
   "orientation.hint": string;

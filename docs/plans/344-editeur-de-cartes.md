@@ -76,6 +76,15 @@ Les dix cartes du registre, ouvertes dans l'éditeur, comparées en image au com
 
 Les écarts restants (sur 921 600 pixels) sont aux arêtes entre deux liquides ; cause probable, non prouvée : l'ordre de dessin des faces transparentes.
 
+## Ajouts du 27/12, d'après ses premières captures
+
+Ses mots : « Peut-être ajouter une barre de filtre/recherche, un outil pour peindre des zones carrées ou rondes serait pas mal (seulement au même "niveau"). […] Dans les règles de contrôle faut vérifier qu'il n'y ait pas de creux/cavité. », puis « Je parlais des cavités cachées ou grottes, moi. »
+
+- **Recherche** au-dessus des blocs et des décorations, dans la langue du jeu, sans accents ni majuscules. Elle se vide quand on change d'onglet.
+- **Zone** : Case, Carré ou Rond, pour poser, remplacer, supprimer et peindre les départs. La carte montre le résultat pendant qu'on tire ; une zone s'annule d'un coup. Le rond remplit le rectangle tiré.
+- **Même niveau** : pour poser un bloc, le niveau est le sol sur lequel il s'appuie. Une mare est donc un cran sous sa rive : partir de la rive l'épargne, partir de l'eau la comble.
+- **Vide caché** : une case est une pile de blocs, sans moyen de sauter un niveau, et l'éditeur ne met jamais de liquide sous un bloc. Seul un fichier modifié à la main pouvait en cacher un (entrée vide, liquide sous un bloc) : il est refusé à la lecture, avec la case.
+
 ## Recherche
 
 - Goxel (GPL, application de bureau) et [Voxel Builder](https://github.com/nimadez/voxel-builder) (MIT, Babylon) : référence pour les gestes, aucun code repris.

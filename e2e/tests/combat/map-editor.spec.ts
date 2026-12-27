@@ -26,6 +26,22 @@ test("éditeur : bâtir une carte, l'enregistrer, la rouvrir et l'essayer", asyn
     expect(await editor.pile({ x: 5, y: 5 })).toEqual(["grass", "rock"]);
   });
 
+  await test.step("chercher un bloc, puis tirer une zone d'un seul geste", async () => {
+    await page.getByTestId("map-search").fill("PAVE");
+    await expect(page.getByTestId("map-block-paving")).toBeVisible();
+    await expect(page.getByTestId("map-block-rock")).toBeHidden();
+    await editor.choose("map-block-paving");
+    await editor.choose("map-area-square");
+    await editor.drag({ x: 7, y: 6 }, { x: 9, y: 8 });
+    for (const y of [6, 7, 8]) {
+      expect(await editor.pile({ x: 8, y })).toEqual(["grass", "paving"]);
+    }
+    await editor.undo.click();
+    expect(await editor.pile({ x: 7, y: 6 })).toEqual(["grass"]);
+    expect(await editor.pile({ x: 9, y: 8 })).toEqual(["grass"]);
+    await editor.choose("map-area-cell");
+  });
+
   await test.step("le vérificateur retient l'essai jusqu'aux deux départs", async () => {
     await expect(editor.tryMap).toBeDisabled();
     await editor.choose("map-mode-spawns");

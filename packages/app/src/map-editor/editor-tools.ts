@@ -1,16 +1,22 @@
 import {
   type CustomMap,
   columnAt,
+  decorationCells,
   findBlock,
   getBlock,
   getDecoration,
+  isInside,
   type PlaceableDecorationKind,
   pileHeight,
   type SpawnTeamCount,
 } from "@pokemon-tactic/data";
 import type { MapGhost } from "@pokemon-tactic/render-babylon";
 import {
+  type AreaShape,
+  areaCells,
   type Cell,
+  decorationAt,
+  groundLevel,
   type MapPick,
   paintSpawn,
   pileUnder,
@@ -30,6 +36,8 @@ export type EditorTool = (typeof EDITOR_TOOLS)[number];
 export interface EditorSelection {
   readonly mode: EditorMode;
   readonly tool: EditorTool;
+  /** What a held press draws: cells one by one, or one zone from corner to corner. */
+  readonly area: AreaShape | "cell";
   readonly blockId: string;
   readonly decorationKind: PlaceableDecorationKind;
   readonly teamCount: SpawnTeamCount;
@@ -90,6 +98,96 @@ export function applyAction(
   return action === "replace"
     ? replaceBlock(map, pick, selection.blockId)
     : placeBlock(map, cell, selection.blockId);
+}
+
+/** A map after a zone, and the cells the zone changed. */
+export interface AreaResult {
+  readonly map: CustomMap;
+  readonly cells: readonly Cell[];
+}
+
+/** The height a zone stays at: cells a block would stand level with, or whose tops are level. */
+function areaLevel(
+  map: CustomMap,
+  selection: EditorSelection,
+  action: EditorAction,
+  cell: Cell,
+): number {
+  return action === "place" && selection.mode === "blocks"
+    ? groundLevel(map, cell)
+    : pileHeight(columnAt(map, cell.x, cell.y));
+}
+
+/**
+ * The action on every cell from the one pressed to `to`, at the height of the first. On a single
+ * cell it is the plain click; beyond, it works from the top of each pile.
+ */
+export function applyArea(
+  map: CustomMap,
+  selection: EditorSelection,
+  action: EditorAction,
+  pick: MapPick,
+  to: Cell,
+): AreaResult {
+  const from = targetCell(map, selection, action, pick);
+  if (from === null || selection.area === "cell") {
+    return { map, cells: [] };
+  }
+  if (from.x === to.x && from.y === to.y) {
+    const next = applyAction(map, selection, action, pick);
+    return next === null ? { map, cells: [] } : { map: next, cells: [from] };
+  }
+  const level = areaLevel(map, selection, action, from);
+  const zone = areaCells(from, to, selection.area).filter(
+    (cell) => isInside(map, cell.x, cell.y) && areaLevel(map, selection, action, cell) === level,
+  );
+  if (selection.mode === "decorations" && action !== "remove") {
+    return fillWithDecorations(map, zone, selection.decorationKind);
+  }
+  // Clearing trees must not dig the ground between them.
+  const takesDecorations =
+    action === "remove" && (selection.mode === "decorations" || pick.decoration !== null);
+  let next = map;
+  const cells = zone.filter(({ x, y }) => {
+    const decoration = takesDecorations ? decorationAt(next, { x, y }) : undefined;
+    if (takesDecorations && decoration === undefined) {
+      return false;
+    }
+    const top = { x, y, index: columnAt(next, x, y).length - 1, side: null };
+    const changed = applyAction(next, selection, action, {
+      ...top,
+      decoration: decoration ?? null,
+    });
+    next = changed ?? next;
+    return changed !== null;
+  });
+  return { map: next, cells };
+}
+
+/** Side by side, none out of the zone: a boulder must not push away the one laid before it. */
+function fillWithDecorations(
+  map: CustomMap,
+  zone: readonly Cell[],
+  kind: PlaceableDecorationKind,
+): AreaResult {
+  const keyOf = ({ x, y }: Cell): string => `${x},${y}`;
+  const free = new Set(zone.map(keyOf));
+  const cells: Cell[] = [];
+  let next = map;
+  for (const cell of zone) {
+    const footprint = decorationCells({ kind, x: cell.x, y: cell.y });
+    const changed = footprint.every((part) => free.has(keyOf(part)))
+      ? placeDecoration(next, cell, kind)
+      : null;
+    if (changed !== null) {
+      next = changed;
+      for (const part of footprint) {
+        free.delete(keyOf(part));
+        cells.push(part);
+      }
+    }
+  }
+  return { map: next, cells };
 }
 
 /** What the pointer would do here, drawn before the click. */

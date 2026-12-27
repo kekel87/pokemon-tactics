@@ -10,10 +10,13 @@ import {
 import type { MapEditorStage, MapMark } from "@pokemon-tactic/render-babylon";
 import { teamColorByIndex } from "@pokemon-tactic/render-ports";
 import type { Modal } from "@pokemon-tactic/ui-dom";
-import { type MapPick, pickOnMap } from "@pokemon-tactic/view-core";
+import { type Cell, cellAtLevel, type MapPick, pickOnMap } from "@pokemon-tactic/view-core";
 import { LOAD_FAILURE_KEYS } from "../app/load-failure";
 import type { Navigate, Screen } from "../app/screen-manager";
 import {
+  MAP_AREA_ALPHA,
+  MAP_AREA_COLOR,
+  MAP_AREA_REMOVE_COLOR,
   MAP_FAULT_ALPHA,
   MAP_FAULT_COLOR,
   MAP_WARNING_COLOR,
@@ -31,11 +34,12 @@ import {
   screenHeader,
   screenHeaderSpacer,
 } from "../ui/dom/screens/elements";
-import { buildPalette } from "./editor-palette";
+import { buildPalette, filterPalette } from "./editor-palette";
 import {
   actionOf,
   aimsAtDecorations,
   applyAction,
+  applyArea,
   type EditorAction,
   type EditorSelection,
   ghostOf,
@@ -83,6 +87,7 @@ interface EditorSession {
 const FIRST_SELECTION: EditorSelection = {
   mode: "blocks",
   tool: "place",
+  area: "cell",
   blockId: "grass",
   decorationKind: "tree",
   teamCount: 2,
@@ -151,6 +156,7 @@ export function createMapEditorScreen(
   const checker = el("section", "me-checker", "map-checker");
   const canvas = el("canvas", "me-canvas", "map-canvas");
   const nameInput = el("input", "me-input me-name", "map-name");
+  const searchInput = el("input", "me-input", "map-search");
   const saveState = el("span", "me-save-state", "map-save-state");
   const undoButton = headerButton(t("mapEditor.undo"), "map-undo", () => undo());
   const redoButton = headerButton(t("mapEditor.redo"), "map-redo", () => redo());
@@ -168,6 +174,9 @@ export function createMapEditorScreen(
   // --- State ---------------------------------------------------------------
 
   function select(change: Partial<EditorSelection>): void {
+    if (change.mode !== undefined && change.mode !== state.selection.mode) {
+      searchInput.value = "";
+    }
     state.selection = { ...state.selection, ...change };
     renderPalette();
     paintMarks();
@@ -279,7 +288,8 @@ export function createMapEditorScreen(
   function renderPalette(): void {
     const scrollTop = palette.querySelector(".me-items")?.scrollTop ?? 0;
     renderPreservingFocus(palette, () => {
-      palette.replaceChildren(...buildPalette(map, state.selection, select));
+      palette.replaceChildren(...buildPalette(map, state.selection, searchInput, select));
+      filterPalette(palette, searchInput.value);
     });
     const items = palette.querySelector(".me-items");
     if (items !== null) {
@@ -340,7 +350,7 @@ export function createMapEditorScreen(
   // --- Scene ---------------------------------------------------------------
 
   /** Each cell gets one mark at most: a fault takes the place of the zone it is in. */
-  function paintMarks(): void {
+  function paintMarks(area: MapMark | null = null): void {
     const { mode, teamCount } = state.selection;
     const marks: MapMark[] = [];
     const taken = new Set<string>();
@@ -351,6 +361,9 @@ export function createMapEditorScreen(
       }
       marks.push({ ...look, cells });
     };
+    if (area !== null) {
+      mark(area.cells, area);
+    }
     const markFinding = (finding: MapFinding, color: number): void =>
       mark(finding.cells, {
         color,
@@ -457,6 +470,64 @@ export function createMapEditorScreen(
     });
   }
 
+  /**
+   * One press that draws a zone, from corner to corner. Always worked out again from the map as it
+   * was, so that what is seen before letting go is what stays, and one undo takes it all back.
+   */
+  function startArea(event: PointerEvent, isRemoving: boolean): void {
+    const before = map;
+    const action = actionOf(state.selection, isRemoving);
+    const start: Point = { x: event.clientX, y: event.clientY };
+    const pick = pickAt(before, start, action);
+    const from = pick === null ? null : targetCell(before, state.selection, action, pick);
+    if (pick === null || from === null) {
+      return;
+    }
+    const height = pileHeight(columnAt(before, from.x, from.y));
+    const crossed = (point: Point): Cell | null =>
+      stage === null ? null : cellAtLevel(stage.rayAt(point.x, point.y), height);
+    // Pressed on the side of a cube or on a tree, the pointer is over another cell of the ground.
+    const pressed = crossed(start) ?? from;
+    const isTakingAway =
+      action === "remove" || (state.selection.mode === "spawns" && state.selection.team === null);
+    let shown = "";
+    const stretchTo = (point: Point): void => {
+      const reached = crossed(point) ?? pressed;
+      const to = { x: reached.x + from.x - pressed.x, y: reached.y + from.y - pressed.y };
+      const key = `${to.x},${to.y}`;
+      if (key === shown) {
+        return;
+      }
+      shown = key;
+      const { map: next, cells } = applyArea(before, state.selection, action, pick, to);
+      preview(next);
+      // Starting cells already show in the colour of their team.
+      const isPainting = state.selection.mode === "spawns" && !isTakingAway;
+      const color = isTakingAway ? MAP_AREA_REMOVE_COLOR : MAP_AREA_COLOR;
+      paintMarks(isPainting ? null : { cells, color, alpha: MAP_AREA_ALPHA });
+    };
+
+    stage?.setGhost(null);
+    stretchTo(start);
+    trackPointer(event, stretchTo, () => {
+      if (map === before) {
+        paintMarks();
+        aim();
+      } else {
+        state.history.push(map);
+        settle();
+      }
+    });
+  }
+
+  function startPress(event: PointerEvent, isRemoving: boolean): void {
+    if (state.selection.area === "cell") {
+      startStroke(event, isRemoving);
+    } else {
+      startArea(event, isRemoving);
+    }
+  }
+
   function startPan(event: PointerEvent, onClick: () => void): void {
     const start = { x: event.clientX, y: event.clientY };
     let last: Point = start;
@@ -529,11 +600,11 @@ export function createMapEditorScreen(
     } else if (event.shiftKey) {
       startPan(event, () => undefined);
     } else if (event.button === RIGHT_BUTTON) {
-      startStroke(event, true);
+      startPress(event, true);
     } else if (state.selection.tool === "pick" && state.selection.mode !== "spawns") {
       usePipette(pointer);
     } else {
-      startStroke(event, false);
+      startPress(event, false);
     }
   }
 
@@ -543,6 +614,9 @@ export function createMapEditorScreen(
     }
     // By letter, not by place: Z is not at the same place on every keyboard.
     const key = event.key.toLowerCase();
+    if (event.target === searchInput && key !== "s") {
+      return;
+    }
     if (event.target === nameInput) {
       if (key !== "s") {
         return;
@@ -602,6 +676,10 @@ export function createMapEditorScreen(
       }
       nameInput.value = map.name;
     });
+    searchInput.type = "search";
+    searchInput.placeholder = t("mapEditor.search");
+    searchInput.setAttribute("aria-label", t("mapEditor.search"));
+    searchInput.addEventListener("input", () => filterPalette(palette, searchInput.value));
     const saveButton = headerButton(t("mapEditor.save"), "map-save", save);
     header.append(
       nameInput,

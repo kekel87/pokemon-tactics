@@ -149,6 +149,7 @@ Les anciennes constantes `TILE_SPAWN_ZONE_ACTIVE_COLOR` / `TILE_SPAWN_ZONE_OCCUP
 | `MAP_GHOST_ALPHA` / `MAP_GHOST_TINT_ALPHA` | 0.65 / 0.3 | Bloc fantôme / voile de couleur |
 | `MAP_GRID_COLOR` / `MAP_GRID_ALPHA` | `0x0a0a14` / 0.35 | Bords des cases, dans l'éditeur seulement |
 | `MAP_FAULT_COLOR` / `MAP_FAULT_ALPHA` | `0xff3344` / 0.3 | Case fautive : contour plein, voile léger pour voir le bloc dessous |
+| `MAP_AREA_COLOR` / `MAP_AREA_REMOVE_COLOR` / `MAP_AREA_ALPHA` | `0x55ccff` / `0xff5566` / 0.25 | Zone tirée à la souris, avant de lâcher : ce qu'elle pose / ce qu'elle retire |
 | `MAP_ZONE_ALPHA` / `MAP_ZONE_IDLE_ALPHA` | 0.7 / 0.3 | Zone de départ, à la couleur de l'équipe : pendant qu'on la peint / le reste du temps |
 | `MAP_MARK_RIM_COLOR` | `0xffffff` | Liseré des cases marquées, lisible sur tous les sols |
 | `MAP_MARK_LABEL_COLOR` / `MAP_MARK_LABEL_EDGE_COLOR` | `0xffffff` / `0x0a0a14` | Numéro de l'équipe et son bord |

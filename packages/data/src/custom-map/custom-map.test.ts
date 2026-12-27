@@ -105,6 +105,23 @@ describe("custom map file", () => {
     ).toMatchObject({ error: MapFileError.Damaged, detail: "spawns.2" });
   });
 
+  it("refuses a void hidden under a block, and says where", () => {
+    const withPile = (palette: unknown[], pile: unknown[]): unknown =>
+      refusal((file) => {
+        file.palette = palette;
+        file.columns = READY.columns.map((_, index) => (index === 14 ? pile : [0]));
+      });
+    const hollow = { error: MapFileError.HiddenHollow, detail: "3, 3" };
+    expect(withPile(["rock"], [0, null, 0])).toMatchObject(hollow);
+    expect(withPile(["rock", "water"], [0, 1, 0])).toMatchObject(hollow);
+    expect(withPile(["rock", "lava"], [1, 0])).toMatchObject(hollow);
+    expect(withPile(["rock", "air"], [0, 1, 0])).toMatchObject({
+      error: MapFileError.UnknownBlock,
+      detail: "air",
+    });
+    expect(withPile(["rock", "water"], [0, 0, 1])).toMatchObject({ ok: true });
+  });
+
   it("refuses missing cells and cells outside the map", () => {
     expect(
       refusal((file) => {
