@@ -236,3 +236,35 @@ test("§4.20 basculer la langue depuis le menu du placement retraduit le panneau
 
   await expect(page.getByText(/^Placed: /)).toHaveText("Placed: 0/6");
 });
+
+test("placement : le bandeau garde la teinte de la couleur du camp", async ({
+  page,
+  placement,
+}) => {
+  await startInteractivePlacement(page);
+  await expect(placement.instruction).toBeVisible({ timeout: 30_000 });
+
+  const channels = (teamColor: string) =>
+    placement.instruction.evaluate((instruction, color) => {
+      const roster = instruction.closest<HTMLElement>(".pl-roster");
+      if (roster === null) {
+        throw new Error("bandeau de placement introuvable");
+      }
+      roster.style.setProperty("--pl-team-color", color);
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      if (context === null) {
+        throw new Error("pas de contexte 2D");
+      }
+      context.fillStyle = getComputedStyle(roster).backgroundColor;
+      context.fillRect(0, 0, 1, 1);
+      const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data;
+      return { red, green, blue };
+    }, teamColor);
+
+  // Camp 3, vert, puis camp 2, rouge : la composante du camp domine le bleu du fond.
+  const green = await channels("#22aa44");
+  expect(green.green).toBeGreaterThan(green.blue);
+  const red = await channels("#aa2233");
+  expect(red.red).toBeGreaterThan(red.blue + 20);
+});
