@@ -2,6 +2,7 @@ import type { Direction, Position } from "@pokemon-tactic/core";
 import {
   HighlightKind,
   SETTLED_BALL_THROW,
+  SETTLED_MEGA_EVOLUTION,
   SETTLED_MOVE_EFFECT,
 } from "@pokemon-tactic/render-ports";
 import type {
@@ -134,7 +135,7 @@ export function createBattleBoardView(
     setSubstitute: (pokemonId, active) => handles.get(pokemonId)?.setSubstitute(active),
     setSpecies: (pokemonId, definitionId) => handles.get(pokemonId)?.setSpecies(definitionId),
     playMegaEvolution: (pokemonId, definitionId) =>
-      handles.get(pokemonId)?.playMegaEvolution(definitionId) ?? SETTLED_MOVE_EFFECT,
+      handles.get(pokemonId)?.playMegaEvolution(definitionId) ?? SETTLED_MEGA_EVOLUTION,
     setHudVisible: (pokemonId, visible) => handles.get(pokemonId)?.setHudVisible(visible),
     koAnimationDurationMs: (pokemonId) => handles.get(pokemonId)?.koAnimationDurationMs() ?? 0,
     hurtAnimationDurationMs: (pokemonId) => handles.get(pokemonId)?.hurtAnimationDurationMs() ?? 0,
