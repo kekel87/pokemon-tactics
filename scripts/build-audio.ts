@@ -6,6 +6,7 @@
  *     ONLY the timed sound events are kept (sound name, frame, volume, pitch) — the AGPL JSON
  *     itself is never shipped;
  *   - the move sounds they cite (`audio/battle_anims/`, mostly Pokémon Reborn's PRSFX rips);
+ *   - the Mega Evolution sound, from a video (`MEGA_VIDEO_ID`);
  *   - the three hit sounds (`audio/se/hit*.wav`);
  *   - the three interface sounds (`audio/ui/`, plan 240), shipped apart as
  *     `public/assets/audio/ui/<key>.mp3`: the menus play them, and must not need the bundle;
@@ -50,6 +51,7 @@ const ROOT_DIR = resolve(import.meta.dirname, "..");
 const CACHE_DIR = join(ROOT_DIR, "assets-src/audio");
 const ANIMS_DIR = join(CACHE_DIR, "pokerogue/battle-anims");
 const RAW_DIR = join(CACHE_DIR, "raw");
+const VIDEO_DIR = join(RAW_DIR, "video");
 const ENCODED_DIR = join(CACHE_DIR, "encoded");
 const BUNDLE_DIR = join(ROOT_DIR, "packages/app/public/assets/audio");
 const INTERFACE_DIR = join(BUNDLE_DIR, "ui");
@@ -144,13 +146,28 @@ const EFFECT_SOUNDS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Effect key → PokeRogue `audio/battle_anims/` file and its rate: the two halves of a Mega Evolution,
- * played faster than recorded, to end with our shorter animation.
+ * The games' own Mega Evolution sound, which PokeRogue does not have (its two files are a fan
+ * game's): the audio of a video the project's owner chose, Pokémon Let's Go, without music nor cry.
  */
-const EFFECT_MOVE_SOUNDS: Readonly<Record<string, readonly [file: string, rate: number]>> = {
-  "mega-gather": ["PRSFX- Mega Evolution1.wav", 1.2],
-  "mega-burst": ["PRSFX- Mega Evolution2.wav", 1.2],
+const MEGA_VIDEO_ID = "DPfDUQQ0GXk";
+/**
+ * Effect key → its cut of that recording, as an ffmpeg graph from `[0:a]` to `[out]`. The two halves
+ * are as long as our animation's (`BABYLON_MEGA_BURST_MS`, `BABYLON_MEGA_REVEAL_MS`), which is
+ * shorter than the games': the rise keeps its attack and its last second, joined by a crossfade, and
+ * the tail fades under the cry. The burst is pressed by a limiter, and the rise played lower
+ * (`MEGA_GATHER_VOLUME`): the burst must land.
+ */
+const MEGA_SOUND_CUTS: Readonly<Record<string, string>> = {
+  "mega-gather":
+    "[0:a]asplit[a][b];" +
+    "[a]atrim=0.70:1.35,asetpts=PTS-STARTPTS,afade=t=in:d=0.03[attack];" +
+    "[b]atrim=3.10:4.29,asetpts=PTS-STARTPTS[rise];" +
+    "[attack][rise]acrossfade=d=0.24:c1=tri:c2=tri,afade=t=out:st=1.57:d=0.03[out]",
+  "mega-burst":
+    "[0:a]atrim=4.29:5.64,asetpts=PTS-STARTPTS,afade=t=in:d=0.005,afade=t=out:st=0.85:d=0.5," +
+    "volume=9dB,alimiter=limit=0.9:level=disabled[out]",
 };
+const MEGA_GATHER_VOLUME = 0.7;
 
 /**
  * Moves PokeRogue animates without any sound (or does not animate at all), given the sounds of a
@@ -196,6 +213,24 @@ async function download(url: string, file: string): Promise<boolean> {
   }
   writeFileSync(file, Buffer.from(await response.arrayBuffer()));
   return true;
+}
+
+/** One half of the Mega Evolution sound, cut from its video (needs `yt-dlp` the first time). */
+function cutMegaSound(effect: string, cut: string): string {
+  const recording = join(VIDEO_DIR, `${MEGA_VIDEO_ID}.webm`);
+  if (!existsSync(recording)) {
+    execFileSync(
+      "yt-dlp",
+      ["-f", "bestaudio[ext=webm]", "-o", recording, `https://youtu.be/${MEGA_VIDEO_ID}`],
+      { stdio: "inherit" },
+    );
+  }
+  const file = join(VIDEO_DIR, `${effect}.wav`);
+  execFileSync("ffmpeg", [
+    ...["-hide_banner", "-loglevel", "error", "-y", "-i", recording],
+    ...["-filter_complex", cut, "-map", "[out]", file],
+  ]);
+  return file;
 }
 
 async function inBatches<T>(items: readonly T[], task: (item: T) => Promise<void>): Promise<void> {
@@ -354,6 +389,7 @@ async function main(): Promise<void> {
     join(RAW_DIR, "battle_anims"),
     join(RAW_DIR, "se"),
     join(RAW_DIR, "ui"),
+    VIDEO_DIR,
     INTERFACE_DIR,
     join(RAW_DIR, "cries"),
     ENCODED_DIR,
@@ -406,8 +442,10 @@ async function main(): Promise<void> {
     sources.set(`effect:${effect}`, raw);
     effectEvents[effect] = [[0, `effect:${effect}`, 1, 1]];
   });
-  for (const [effect, [file, rate]] of Object.entries(EFFECT_MOVE_SOUNDS)) {
-    effectEvents[effect] = [[0, `move:${file}`, 1, rate]];
+  for (const [effect, cut] of Object.entries(MEGA_SOUND_CUTS)) {
+    sources.set(`effect:${effect}`, cutMegaSound(effect, cut));
+    const volume = effect === "mega-gather" ? MEGA_GATHER_VOLUME : 1;
+    effectEvents[effect] = [[0, `effect:${effect}`, volume, 1]];
   }
   const soundIds = [
     ...new Set(
