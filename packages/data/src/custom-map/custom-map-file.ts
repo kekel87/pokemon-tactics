@@ -70,6 +70,15 @@ function readList(value: unknown, field: string): readonly unknown[] {
   return value;
 }
 
+/** A list with one entry per cell at most: a longer one would only choke whoever goes through it. */
+function readCellList(value: unknown, cellCount: number, field: string): readonly unknown[] {
+  const list = readList(value, field);
+  if (list.length > cellCount) {
+    throw damaged(field);
+  }
+  return list;
+}
+
 /** A whole number in `[0, limit)`. */
 function readIndex(value: unknown, limit: number, field: string): number {
   if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value >= limit) {
@@ -118,7 +127,7 @@ function readColumns(value: unknown, palette: readonly string[], cellCount: numb
 }
 
 function readDecorations(value: unknown, width: number, height: number): MapDecoration[] {
-  return readList(value, "decorations").map((entry, index) => {
+  return readCellList(value, width * height, "decorations").map((entry, index) => {
     const field = `decorations[${index}]`;
     if (!isRecord(entry)) {
       throw damaged(field);
@@ -149,7 +158,7 @@ function readSpawns(value: unknown, width: number, height: number): CustomMap["s
       throw damaged(field);
     }
     spawns[teamCount] = teams.map((cells) =>
-      readList(cells, field).map((cell): Position => {
+      readCellList(cells, width * height, field).map((cell): Position => {
         const pair = readList(cell, field);
         return { x: readIndex(pair[0], width, field), y: readIndex(pair[1], height, field) };
       }),
