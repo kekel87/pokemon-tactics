@@ -7,9 +7,10 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { Scene } from "@babylonjs/core/scene";
 import { type CustomMap, createFlatMap } from "@pokemon-tactic/data";
-import { teamColorByIndex } from "@pokemon-tactic/render-ports";
+import { HighlightKind, teamColorByIndex } from "@pokemon-tactic/render-ports";
 import {
   getResolvedAtlas,
+  isLiquidGroup,
   loadedMapOf,
   loadSpriteBundle,
   loadSprites,
@@ -19,9 +20,13 @@ import {
   BABYLON_CLEAR_COLOR,
   BABYLON_DIRECTIONAL_LIGHT_INTENSITY,
   BABYLON_HEMI_LIGHT_INTENSITY,
+  BABYLON_LIQUID_DEPTH_RATIO,
+  BABYLON_LIQUID_FOAM_COLOR_DEFAULT,
+  BABYLON_LIQUID_SURFACE_RATIO,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
 } from "./babylon-constants.js";
 import { loadVoxelMesh, WIND_PERIOD_MS } from "./babylon-decorations.js";
+import { createTileHighlights } from "./babylon-tile-highlights.js";
 import { MAP_GRID_ALPHA, MAP_GRID_COLOR } from "./constants.js";
 import { DirectionalBillboard } from "./directional-billboard.js";
 import { IsometricCamera } from "./isometric-camera.js";
@@ -30,6 +35,9 @@ import { createTileGrid, tileTopCenter } from "./terrain-extruder.js";
 import { createVoxelTerrain } from "./voxel-terrain.js";
 
 const VOXEL = 1 / BABYLON_SPRITE_PIXELS_PER_UNIT;
+
+/** A floor drawn over the ground lies this far above it: the lit cells go over it. */
+const FLOOR_CLEARANCE = 0.01;
 
 /** World direction each side looks away from the map, by the edge of the grid it stands on. */
 const OUTWARD = {
@@ -62,6 +70,11 @@ export interface DecorProp {
   readonly lift?: number;
 }
 
+export interface DecorCell {
+  readonly x: number;
+  readonly y: number;
+}
+
 export interface DecorScene {
   readonly map: CustomMap;
   /** Where one fights: the grid is drawn there only. */
@@ -80,9 +93,15 @@ export interface DecorScene {
     readonly team: number;
     /** Quarter turns from the default camera. */
     readonly turns: number;
+    /** World units above the ground, on what stands under it. */
+    readonly lift?: number;
   }[];
+  /** The cells a turn would light, shown on demand. */
+  readonly marks: { readonly move: readonly DecorCell[]; readonly attack: readonly DecorCell[] };
   /** Height to keep in the frame, in cubes. */
   readonly relief: number;
+  /** Cells to keep in the frame around the map, for sides deeper than a wall. */
+  readonly margin?: number;
 }
 
 /** The workbench of walls and fronts: a map seen by the game's camera, with its theatre around. */
@@ -90,6 +109,8 @@ export interface DecorStage {
   show(scene: DecorScene): Promise<void>;
   rotate(direction: -1 | 1): void;
   zoom(deltaY: number): void;
+  /** Lights the cells of a turn, or puts them out; kept from one scene to the next. */
+  showMarks(isShown: boolean): void;
   dispose(): void;
 }
 
@@ -116,7 +137,9 @@ export async function createDecorStage(canvas: HTMLCanvasElement): Promise<Decor
     frameWhole: () => void;
     advance: (delta: number) => void;
     dispose: () => void;
+    lightCells: () => void;
   } | null = null;
+  let hasMarks = false;
   let latest = 0;
 
   async function show(view: DecorScene): Promise<void> {
@@ -150,6 +173,22 @@ export async function createDecorStage(canvas: HTMLCanvasElement): Promise<Decor
     grid.alpha = MAP_GRID_ALPHA;
     const spot = (x: number, y: number) => tileTopCenter(x, y, 1, map.width, map.height);
     const ground = spot(0, 0).y;
+    const { visualTiles } = loadedMapOf(map);
+    const isLiquidAt = (x: number, y: number): boolean => {
+      const group = visualTiles[y]?.[x]?.group;
+      return group !== undefined && isLiquidGroup(group);
+    };
+    const highlights = createTileHighlights(
+      scene,
+      () => 1 + FLOOR_CLEARANCE,
+      isLiquidAt,
+      map.width,
+      map.height,
+    );
+    const lightCells = (): void => {
+      highlights.set(HighlightKind.Move, hasMarks ? view.marks.move : []);
+      highlights.set(HighlightKind.Attack, hasMarks ? view.marks.attack : []);
+    };
 
     const load = async (url: string) => {
       const model = await loadVoxelMesh(scene, url, url);
@@ -225,12 +264,23 @@ export async function createDecorStage(canvas: HTMLCanvasElement): Promise<Decor
       dispose();
       return;
     }
-    for (const [index, { x, y }] of view.sprites.entries()) {
+    const cube = ground - tileTopCenter(0, 0, 0, map.width, map.height).y;
+    for (const [index, { x, y, lift = 0 }] of view.sprites.entries()) {
       const at = spot(x, y);
-      billboards[index]?.root.position.set(at.x, at.y, at.z);
+      const isWading = isLiquidAt(x, y);
+      const depth = isWading ? cube * (1 - BABYLON_LIQUID_DEPTH_RATIO) : 0;
+      billboards[index]?.root.position.set(at.x, at.y + lift - depth, at.z);
+      billboards[index]?.setSubmerged(
+        isWading,
+        cube * (BABYLON_LIQUID_SURFACE_RATIO - BABYLON_LIQUID_DEPTH_RATIO),
+        isWading ? hexToColor3(BABYLON_LIQUID_FOAM_COLOR_DEFAULT) : null,
+      );
     }
+    lightCells();
 
-    const frameWhole = (): void => camera.zoomToFit(map.width + 1, map.height + 1, view.relief);
+    const margin = 1 + 2 * (view.margin ?? 0);
+    const frameWhole = (): void =>
+      camera.zoomToFit(map.width + margin, map.height + margin, view.relief);
     camera.frameOn(0, ground + 0.6, 0);
     camera.panTo(0, ground + 0.6, 0);
     frameWhole();
@@ -242,6 +292,7 @@ export async function createDecorStage(canvas: HTMLCanvasElement): Promise<Decor
       camera,
       frameWhole,
       dispose,
+      lightCells,
       advance: (delta) => {
         camera.tick(delta);
         wallLight.direction.set(
@@ -278,6 +329,10 @@ export async function createDecorStage(canvas: HTMLCanvasElement): Promise<Decor
     show,
     rotate: (direction) => current?.camera.rotateByStep(direction),
     zoom: (deltaY) => current?.camera.zoomByWheel(deltaY),
+    showMarks(isShown) {
+      hasMarks = isShown;
+      current?.lightCells();
+    },
     dispose() {
       latest += 1;
       resizeObserver.disconnect();
