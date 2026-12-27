@@ -626,6 +626,8 @@ export function runBattle(options: {
   winnerIfAbandoned?: () => string;
   /** Voir `CombatMenuOptions.abandonLabels`. */
   abandonLabels?: AbandonLabels;
+  /** Où mène la sortie du résultat quand ce n'est pas le menu. */
+  exitLabelKey?: TranslationKey;
   /** Une action distante refusée, avec son rang dans le barème (plan 201, décision D1). */
   onRemoteActionRejected?: BattleOrchestratorConfig["onRemoteActionRejected"];
   /** Entrée et sortie de l'attente d'un tour distant — le chien de garde s'y accroche (plan 202). */
@@ -726,6 +728,7 @@ export function runBattle(options: {
     beforeVictoryPanel,
     winnerIfAbandoned,
     abandonLabels,
+    exitLabelKey,
   } = options;
   const board = backend.createBattleBoardView(combat, handles);
   const inputSystem = getInputSystem();
@@ -772,6 +775,7 @@ export function runBattle(options: {
       onBattleClosed?.();
       onReplay();
     },
+    ...(exitLabelKey === undefined ? {} : { exitLabelKey }),
     // Pas de replay à partager en Aventure : le combat appartient à la partie, pas au Stade.
     ...(options.replayExport === undefined || battle.state.adventure !== undefined
       ? {}
@@ -1740,6 +1744,7 @@ function runResolvedBattle(options: {
         }),
     ...(isMapTrial
       ? {
+          exitLabelKey: "mapEditor.trial.back",
           abandonLabels: {
             entry: "mapEditor.trial.back",
             confirm: "mapEditor.trial.confirmBack",

@@ -349,6 +349,8 @@ export interface BattleChromeOptions {
   host: HTMLElement;
   /** Leave the combat (victory "back to menu"). */
   onExit: () => void;
+  /** Words of the buttons that call `onExit`, when they do not lead to the menu. */
+  exitLabelKey?: string;
   /** Restart the same combat (victory "replay" — internal re-mount, not an FSM transition). */
   onReplay: () => void;
   /**
@@ -464,7 +466,7 @@ function publishMenuHeight(host: HTMLElement, menuColumn: HTMLElement): void {
  * tweens, floating text) is 4c.
  */
 export function createBattleChrome(options: BattleChromeOptions): LocalizableBattleChrome {
-  const { host, onExit, onReplay, config, insets } = options;
+  const { host, onExit, onReplay, config, insets, exitLabelKey = "battle.backToMenu" } = options;
   const shouldAutoFocusMenu = options.shouldAutoFocusMenu ?? ((): boolean => false);
 
   const root = el("div", "bc-root");
@@ -1205,7 +1207,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
       // survit au re-rendu que par famille de testid. Et « Retour au menu » est aussi le libellé de
       // la victoire — un identifiant évite qu'un localisateur e2e les confonde.
       watch.dataset.testid = "eliminated-keep-watching";
-      const exit = button(config.translate("battle.backToMenu"), () => {
+      const exit = button(config.translate(exitLabelKey), () => {
         choice = EliminatedChoice.Left;
         dialog.close();
         dialog.remove();
@@ -1280,7 +1282,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
             });
       // En Aventure, la sortie ramène sur la carte, pas au menu.
       const inAdventure = summary.sides !== undefined;
-      const exitLabel = inAdventure ? "battle.continue" : "battle.backToMenu";
+      const exitLabel = inAdventure ? "battle.continue" : exitLabelKey;
       const exit = button(config.translate(exitLabel), () => {
         if (pressIsAccepted?.() === false) {
           return;
