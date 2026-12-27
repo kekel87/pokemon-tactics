@@ -661,16 +661,21 @@ service public — jouer à deux depuis la même machine n'y est pour rien. Et u
 **serré** rend les choses pires : les sockets se gênent entre elles côté client, et le refus devenait
 « connexion impossible » au lieu de « place occupée », donc un abandon immédiat au lieu d'un réessai.
 
-### L'hôte ne rappelle jamais — l'asymétrie de qui compose (décisions #957, #960)
+### Un seul bout rappelle — l'asymétrie de qui compose (décisions #957, #960)
 
 **Qui compose est asymétrique** : l'invité appelle l'hôte à une adresse dérivée du code ; l'hôte
 n'appelle **jamais** personne, il écoute. Un hôte qui recharge sa page reprend bien son adresse et
 redevient joignable (§ Connexion) — mais **personne ne le rappelle**.
 
-**`scheduleHostRedial`** : pendant sa fenêtre de grâce, l'invité **recompose** l'adresse de l'hôte
-toutes les `HOST_REDIAL_INTERVAL_MS` (2 s) au lieu d'attendre un appel qui ne viendra jamais. Ce trou
+**`scheduleRedial`** : pendant sa fenêtre de grâce, l'invité **recompose** l'adresse de l'hôte
+toutes les `REDIAL_INTERVAL_MS` (2 s) au lieu d'attendre un appel qui ne viendra jamais. Ce trou
 ne se voit pas en testant la reconnexion de l'invité (qui compose) — il ne se révèle qu'en testant le
-retour de l'**hôte**.
+retour de l'**hôte**. Entre deux **invités**, c'est la place la plus haute qui recompose : une coupure
+passagère à trois et plus refait ainsi tout le maillage, pas seulement les liens de l'hôte.
+
+Au retour de n'importe quel pair, chacun réclame la suite du journal (`resync_request`), reprise ou
+pas : la coupure a pu perdre l'action attendue, et rien d'autre ne le dirait. Et `PeerJsTransport` se
+réinscrit à l'annuaire quand il le perd, ce que `peerjs` ne fait pas seul.
 
 Un salon revenu (l'hôte qui recharge) n'a ni délai de grâce en cours ni état de places à présenter :
 `handleHello` doit envoyer l'état du salon **au revenant, à lui seul**, avant même que

@@ -54,7 +54,7 @@ export const BATTLE_GRACE_AFTER_SILENCE_MS = ONLINE_TURN_DURATION_MS + 15_000;
 export const BATTLE_GRACE_SHORT_MS = 30_000;
 
 /**
- * Entre deux tentatives de rappel de l'hôte, pendant son délai de grâce (plan 202, étape 5).
+ * Entre deux tentatives de rappel d'une place perdue, pendant son délai de grâce (plan 202, étape 5).
  *
  * 🔴 **Pourquoi ce rappel existe.** Qui appelle qui est asymétrique : l'invité compose l'adresse de
  * l'hôte, jamais l'inverse. Quand c'est **l'hôte** qui recharge, il reprend bien son adresse — le
@@ -65,7 +65,7 @@ export const BATTLE_GRACE_SHORT_MS = 30_000;
  * 2 s : assez lâche pour ne pas marteler l'annuaire, assez serré pour que le retour soit ressenti
  * comme immédiat dans une fenêtre de 75 s.
  */
-export const HOST_REDIAL_INTERVAL_MS = 2_000;
+export const REDIAL_INTERVAL_MS = 2_000;
 
 /** Au-delà, un accusé de lancement manquant fait annuler le lancement. */
 export const LAUNCH_ACK_TIMEOUT_MS = 15_000;
