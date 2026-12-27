@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { visualizer } from "rollup-plugin-visualizer";
 import type { Plugin, PluginOption } from "vite";
 import { defineConfig } from "vite";
+import { mapWorkshopPlugin } from "./map-workshop-plugin";
 import spriteManifest from "./public/assets/sprites/sprites-manifest.json" with { type: "json" };
 import {
   NARROW_SCREEN_BUCKET,
@@ -200,7 +201,12 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
-  plugins: [visitBeaconPlugin(), stripNonShippedAssetsPlugin(), ...bundleAuditPlugins()],
+  plugins: [
+    visitBeaconPlugin(),
+    stripNonShippedAssetsPlugin(),
+    ...(process.env.VITE_MAP_VIEWER ? [mapWorkshopPlugin()] : []),
+    ...bundleAuditPlugins(),
+  ],
   server: {
     port: resolveDevPort(),
     /*

@@ -1,0 +1,155 @@
+@layer components {
+  /* Visualiseur de cartes (`pnpm dev:map`) : la liste, la carte, puis sa fiche. */
+  .mv-root {
+    display: grid;
+    grid-template-columns: 250px 1fr 320px;
+    width: 100%;
+    height: 100%;
+    background: var(--color-bg-base);
+    color: var(--color-text-secondary);
+  }
+
+  .mv-list,
+  .mv-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    min-height: 0;
+    padding: var(--spacing-md);
+    overflow-y: auto;
+    background: var(--color-bg-surface);
+  }
+
+  .mv-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+
+    & > .tb-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--spacing-sm);
+      text-align: left;
+
+      &[aria-current="true"] {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+      }
+    }
+  }
+
+  .mv-group-title,
+  .mv-title {
+    margin: 0;
+    color: var(--color-accent);
+    font-size: var(--font-size-md);
+  }
+
+  .mv-mark {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+
+    &[data-kind="proposed"] {
+      color: var(--color-accent);
+    }
+
+    &[data-kind="fault"] {
+      color: var(--color-feedback-error-text);
+    }
+  }
+
+  .mv-view {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .mv-message {
+    position: absolute;
+    inset: auto 0 50%;
+    z-index: 2;
+    margin: 0;
+    padding: var(--spacing-md);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .mv-frames {
+    position: absolute;
+    top: var(--spacing-sm);
+    right: var(--spacing-sm);
+    z-index: 2;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    pointer-events: none;
+  }
+
+  /* Le panneau de case du combat, à une taille lisible dans une scène plus étroite. */
+  .mv-tile {
+    position: absolute;
+    bottom: var(--spacing-md);
+    left: var(--spacing-md);
+    pointer-events: none;
+
+    & > .ti-panel {
+      --ip-px: 1.25px;
+      inline-size: max-content;
+      min-inline-size: 150px;
+    }
+  }
+
+  .mv-place,
+  .mv-intent {
+    margin: 0;
+  }
+
+  .mv-intent {
+    color: var(--color-text-primary);
+    line-height: 1.5;
+  }
+
+  .mv-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+
+    & > .tb-btn[aria-pressed="true"] {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+  }
+
+  .mv-faults {
+    margin: 0;
+    padding-left: var(--spacing-md);
+  }
+
+  .mv-remark {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-height: 180px;
+  }
+
+  .mv-remark-field {
+    flex: 1;
+    min-height: 120px;
+    padding: var(--spacing-sm);
+    resize: vertical;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+    /* Le jeu coupe la sélection de texte partout : ici on écrit. */
+    user-select: text;
+  }
+
+  .mv-remark-state {
+    min-height: 1.4em;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+}

@@ -160,7 +160,12 @@ async function boot(root: HTMLElement): Promise<void> {
   // any screen renders a Pokemon. One gate covers every boot path (menu/combat/sandbox).
   // The menus' sound loads behind the same bar — on the way to a menu only: the sandbox, the move
   // workshop and `?combat` never show one.
-  const opensOnMenu = !(import.meta.env.VITE_ATELIER || sandboxEnabled || query.has("combat"));
+  const opensOnMenu = !(
+    import.meta.env.VITE_ATELIER ||
+    import.meta.env.VITE_MAP_VIEWER ||
+    sandboxEnabled ||
+    query.has("combat")
+  );
   await runSplash(root, opensOnMenu ? menuAudioReady : undefined);
 
   const reportScreenError = (error: unknown): void => {
@@ -188,16 +193,22 @@ async function boot(root: HTMLElement): Promise<void> {
       controls: () => createControlsScreen(navigate),
       credits: () => createCreditsScreen(navigate),
       combat: () => createCombatScreen(navigate, backend),
+      // The viewer takes the editor's place, where the trial of a map already comes back to.
       "map-editor": async () =>
-        (await import("./map-editor/map-editor-screen.js")).createMapEditorScreen(
-          navigate,
-          backend,
-        ),
+        import.meta.env.VITE_MAP_VIEWER
+          ? (await import("./map-viewer/map-viewer-screen.js")).createMapViewerScreen(
+              navigate,
+              backend,
+            )
+          : (await import("./map-editor/map-editor-screen.js")).createMapEditorScreen(
+              navigate,
+              backend,
+            ),
     },
     // Le thème des menus (plans 239 et 240) joue sur tout écran qui n'est pas le combat, lequel
     // lance la sienne : redemandé à chaque écran, il continue sans coupure d'un menu au suivant.
     (id) => {
-      if (id !== "combat") {
+      if (id !== "combat" && !import.meta.env.VITE_MAP_VIEWER) {
         playMenuMusic(getSettings().menuMusicId);
       }
     },
@@ -252,6 +263,8 @@ async function boot(root: HTMLElement): Promise<void> {
         );
       })
       .catch(reportScreenError);
+  } else if (import.meta.env.VITE_MAP_VIEWER) {
+    manager.start("map-editor", undefined).catch(reportScreenError);
   } else if (query.has("combat")) {
     manager.start("combat", { mapUrl }).catch(reportScreenError);
   } else {
