@@ -14,10 +14,8 @@ function metadataOf(mesh: AbstractMesh | null | undefined): TileMeshMetadata | u
   return mesh?.metadata as TileMeshMetadata | undefined;
 }
 
-const isTileMesh = (mesh: AbstractMesh): boolean => {
-  const metadata = metadataOf(mesh);
-  return metadata?.tile !== undefined || metadata?.tileOfQuad !== undefined;
-};
+const isTileMesh = (mesh: AbstractMesh): boolean =>
+  mesh.isPickable && metadataOf(mesh)?.tileOfQuad !== undefined;
 
 /**
  * Ray-cast a canvas point to the grid cell under it on the extruded terrain.
@@ -29,8 +27,8 @@ const isTileMesh = (mesh: AbstractMesh): boolean => {
  */
 export function pickTile(scene: Scene, pointerX: number, pointerY: number): TilePick | null {
   const pick = scene.pick(pointerX, pointerY, isTileMesh);
-  const metadata = metadataOf(pick?.pickedMesh);
-  const tile =
-    metadata?.tile ?? metadata?.tileOfQuad?.[Math.floor(pick.faceId / TRIANGLES_PER_QUAD)];
+  const tile = metadataOf(pick?.pickedMesh)?.tileOfQuad[
+    Math.floor(pick.faceId / TRIANGLES_PER_QUAD)
+  ];
   return tile ? { x: tile.x, y: tile.y } : null;
 }

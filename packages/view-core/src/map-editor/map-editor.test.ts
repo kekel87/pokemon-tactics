@@ -1,5 +1,7 @@
 import { type CustomMap, columnAt, createFlatMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
+import { planTerrainFaces, TOP_FACE } from "../terrain-faces";
+import { loadedMapOf } from "../tiled-map";
 import {
   paintSpawn,
   placeBlock,
@@ -9,7 +11,6 @@ import {
   replaceBlock,
 } from "./map-edits";
 import { type GridRay, type MapPick, pickOnMap } from "./map-picking";
-import { planVoxelFaces, TOP_FACE } from "./voxel-faces";
 
 const FLAT = createFlatMap({ id: "essai", name: "Essai", width: 4, height: 4, blockId: "grass" });
 
@@ -119,22 +120,30 @@ describe("editing the map", () => {
 
 describe("faces to draw", () => {
   it("draws the tops and the rim of a flat map, nothing inside", () => {
-    const faces = planVoxelFaces(FLAT);
+    const faces = planTerrainFaces(loadedMapOf(FLAT));
     expect(faces.filter(({ face }) => face === TOP_FACE)).toHaveLength(16);
     expect(faces.filter(({ face }) => face !== TOP_FACE)).toHaveLength(16);
   });
 
   it("starts the texture of a side again with each new look", () => {
     const map = piled({ "0,0": ["rock", "rock", "grass", "grass-half"] });
-    const sides = planVoxelFaces(map).filter(({ x, y, face }) => x === 0 && y === 0 && face === 0);
+    const sides = planTerrainFaces(loadedMapOf(map)).filter(
+      ({ x, y, face }) => x === 0 && y === 0 && face === 0,
+    );
     expect(sides.map(({ textureBottom }) => textureBottom)).toEqual([0, 2, 2]);
   });
 
   it("draws no wall between two cells of one pool", () => {
     const map = piled({ "1,1": ["water"], "2,1": ["water"] });
-    const walls = planVoxelFaces(map).filter(
+    const walls = planTerrainFaces(loadedMapOf(map)).filter(
       ({ x, y, face }) => x === 1 && y === 1 && face !== TOP_FACE,
     );
     expect(walls).toEqual([]);
+  });
+
+  it("keeps the wall of deep water to aim at from the shallow water beside it", () => {
+    const map = piled({ "1,1": ["deep-water"], "2,1": ["water"], "1,2": ["deep-water"] });
+    const walls = planTerrainFaces(loadedMapOf(map)).filter(({ material }) => material === "aim");
+    expect(walls).toMatchObject([{ x: 1, y: 1, face: 0 }]);
   });
 });
