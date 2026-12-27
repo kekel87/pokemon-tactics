@@ -123,6 +123,8 @@ export interface LoadedTiledMap {
    * single block as high as its column: only the look of its top is known.
    */
   readonly piles: readonly (readonly VisualTile[])[];
+  /** Whether some cells wear a spare picture of their ground (`groundVariantAt`). */
+  readonly hasVariedGround: boolean;
 }
 
 /** A map of the editor, ready to be drawn and played like a Tiled one. */
@@ -144,6 +146,7 @@ export function loadedMapOf(customMap: CustomMap): LoadedTiledMap {
     piles: blocks.map((column) =>
       column.map(({ texture, height: rise }) => ({ group: texture, height: rise })),
     ),
+    hasVariedGround: customMap.hasVariedGround === true,
   };
 }
 
@@ -274,5 +277,6 @@ export async function loadTiledMap(url: string): Promise<LoadedTiledMap> {
     ]),
     decorationObjects: parseResult.decorationObjects,
     slopeData: parseResult.slopeData,
+    hasVariedGround: false,
   };
 }

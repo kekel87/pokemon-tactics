@@ -471,6 +471,9 @@ const en: Translations = {
   "mapEditor.area.cell": "Cell",
   "mapEditor.area.square": "Square",
   "mapEditor.area.round": "Round",
+  "mapEditor.varyGround": "Vary the ground",
+  "mapEditor.varyGround.hint":
+    "A few cells take another picture of the same ground: tufts, flowers, stones.",
   "mapEditor.search": "Search",
   "mapEditor.search.none": "Nothing has that name.",
   "mapEditor.spawns.format": "Number of teams",

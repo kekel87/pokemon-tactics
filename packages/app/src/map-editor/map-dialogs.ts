@@ -16,6 +16,7 @@ import {
   type MapSizeChange,
   resizedSize,
   resizeMap,
+  varyGround,
 } from "@pokemon-tactic/view-core";
 import { downloadTextFile } from "../app/download-file";
 import { getLanguage, t } from "../i18n";
@@ -59,13 +60,14 @@ export function newFlatMap(
   height = DEFAULT_SIZE,
   blockId = DEFAULT_GROUND,
 ): CustomMap {
-  return createFlatMap({
+  const flat = createFlatMap({
     id: newMapId(),
     name: freeMapName(t("mapEditor.defaultName")),
     width,
     height,
     blockId,
   });
+  return varyGround(flat, true);
 }
 
 export function openConfirmModal(options: {

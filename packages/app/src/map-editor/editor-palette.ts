@@ -36,6 +36,7 @@ export function buildPalette(
   selection: EditorSelection,
   search: HTMLInputElement,
   onSelect: (change: Partial<EditorSelection>) => void,
+  onVaryGround: () => void,
 ): HTMLElement[] {
   const modes = MODES.map((mode) => {
     const node = choice(`map-mode-${mode}`, selection.mode === mode, () => onSelect({ mode }));
@@ -47,7 +48,16 @@ export function buildPalette(
     ...(selection.mode === "spawns"
       ? [areaControls(selection, onSelect), ...spawnControls(map, selection, onSelect)]
       : layingControls(selection, search, onSelect)),
+    ...(selection.mode === "blocks" ? [varyGroundControl(map, onVaryGround)] : []),
   ];
+}
+
+/** Of the map, not of the next gesture: it stands apart, below the blocks. */
+function varyGroundControl(map: CustomMap, onVaryGround: () => void): HTMLElement {
+  const node = choice("map-vary-ground", map.hasVariedGround === true, onVaryGround);
+  node.textContent = t("mapEditor.varyGround");
+  node.title = t("mapEditor.varyGround.hint");
+  return node;
 }
 
 /** Shows only what answers the search, in the language of the game. */

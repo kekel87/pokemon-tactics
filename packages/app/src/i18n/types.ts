@@ -460,6 +460,8 @@ export interface Translations {
   "mapEditor.area.cell": string;
   "mapEditor.area.square": string;
   "mapEditor.area.round": string;
+  "mapEditor.varyGround": string;
+  "mapEditor.varyGround.hint": string;
   "mapEditor.search": string;
   "mapEditor.search.none": string;
   "mapEditor.spawns.format": string;

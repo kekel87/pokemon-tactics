@@ -39,6 +39,17 @@ describe("custom map file", () => {
     expect(parseCustomMap(stringifyCustomMap(map))).toEqual({ ok: true, map });
   });
 
+  it("keeps a varied ground, and leaves the others without a word about it", () => {
+    const varied: CustomMap = { ...READY, hasVariedGround: true };
+    expect(parseCustomMap(stringifyCustomMap(varied))).toEqual({ ok: true, map: varied });
+    expect(stringifyCustomMap(READY)).not.toContain("hasVariedGround");
+    expect(
+      refusal((file) => {
+        file.hasVariedGround = "yes";
+      }),
+    ).toMatchObject({ error: MapFileError.Damaged, detail: "hasVariedGround" });
+  });
+
   it("refuses text that is not a map", () => {
     expect(parseCustomMap("{")).toMatchObject({ error: MapFileError.NotJson });
     expect(parseCustomMap("{}")).toMatchObject({ error: MapFileError.NotAMap });

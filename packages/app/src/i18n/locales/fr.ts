@@ -473,6 +473,9 @@ const fr: Translations = {
   "mapEditor.area.cell": "Case",
   "mapEditor.area.square": "Carré",
   "mapEditor.area.round": "Rond",
+  "mapEditor.varyGround": "Varier les sols",
+  "mapEditor.varyGround.hint":
+    "Quelques cases prennent une autre image du même sol : touffes, fleurs, cailloux.",
   "mapEditor.search": "Rechercher",
   "mapEditor.search.none": "Rien ne porte ce nom.",
   "mapEditor.spawns.format": "Nombre d'équipes",
