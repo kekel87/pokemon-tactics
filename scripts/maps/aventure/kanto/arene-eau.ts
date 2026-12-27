@@ -113,7 +113,8 @@ function fallWall(): VoxelModel {
     dropSign(sheet, u + 11, 41);
   }
   sheet.rect(-134, 22, 48, 30, INK, 3);
-  for (const [row, tone] of [BLUE_LIGHT, CORAL].entries()) {
+  for (const row of [0, 1]) {
+    const tone = row === 0 ? BLUE_LIGHT : CORAL;
     for (let ball = 0; ball < 6; ball++) {
       sheet.rect(-130 + ball * 7, 39 - row * 12, 5, 5, ball < 5 - row ? tone : "#59647c", 4);
     }
