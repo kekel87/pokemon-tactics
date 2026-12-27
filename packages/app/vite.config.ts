@@ -5,6 +5,7 @@ import { visualizer } from "rollup-plugin-visualizer";
 import sharp from "sharp";
 import type { Plugin, PluginOption } from "vite";
 import { defineConfig } from "vite";
+import { mapWorkshopPlugin } from "./map-workshop-plugin";
 import spriteManifest from "./public/assets/sprites/sprites-manifest.json" with { type: "json" };
 import {
   NARROW_SCREEN_BUCKET,
@@ -290,6 +291,7 @@ export default defineConfig({
     stripUnreadReferenceFieldsPlugin(),
     stripNonShippedAssetsPlugin(),
     losslessSheetsPlugin(),
+    ...(process.env.VITE_MAP_VIEWER ? [mapWorkshopPlugin()] : []),
     ...bundleAuditPlugins(),
   ],
   server: {
