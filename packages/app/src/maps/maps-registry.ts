@@ -206,4 +206,19 @@ export const ALL_MAPS: readonly MapEntry[] = [
       { fr: "dénivelé", en: "elevation", es: "desnivel" },
     ],
   },
+  {
+    id: "town",
+    url: "assets/maps/town.tmj",
+    displayName: { fr: "Place de ville", en: "Town Square", es: "Plaza de la ciudad" },
+    description: {
+      fr: "Une place pavée autour d'une fontaine, des parterres et une terrasse.",
+      en: "A paved square around a fountain, with flower beds and a terrace.",
+      es: "Una plaza empedrada alrededor de una fuente, con parterres y una terraza.",
+    },
+    size: "14×14",
+    tags: [
+      { fr: "fontaine", en: "fountain", es: "fuente" },
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
+    ],
+  },
 ];

@@ -156,7 +156,7 @@ describe("adventureFormat, on the real battle maps", () => {
       "assets/maps/gym.tmj",
       "assets/maps/naval-arena.tmj",
       "assets/maps/route.tmj",
-      "assets/maps/simple-arena.tmj",
+      "assets/maps/town.tmj",
     ]);
   });
 

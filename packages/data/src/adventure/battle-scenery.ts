@@ -10,6 +10,8 @@ export const BattleScenery = {
   Gym: "gym",
   /** L'intérieur d'un bâtiment, d'une tour, d'un repaire. */
   Building: "building",
+  /** Une place de ville, dehors. */
+  Town: "town",
   Forest: "forest",
   /** Une grotte, ou un terrain rocheux à ciel ouvert. */
   Rock: "rock",
@@ -44,7 +46,7 @@ export function battleSceneryException(
   return siteScenery ?? sceneries[node.id] ?? sceneries[battleSceneryPlace(node)];
 }
 
-const { Plain, Route, Gym, Building, Forest, Rock, Water, Desert, Snow, Volcano, Swamp } =
+const { Plain, Route, Gym, Building, Town, Forest, Rock, Water, Desert, Snow, Volcano, Swamp } =
   BattleScenery;
 
 // Terrain de chaque lieu : pages de Bulbapedia, relevé du 2026-12-25 (plan 335).
@@ -83,7 +85,7 @@ export const HOENN_SCENERIES: BattleSceneries = {
   "mt-pyre": Building,
   "mt-pyre-summit": Plain,
   // Timmy attend devant l'Arène.
-  "wally-mauville": Plain,
+  "wally-mauville": Town,
 };
 
 export const SINNOH_SCENERIES: BattleSceneries = {
@@ -107,8 +109,8 @@ export const SINNOH_SCENERIES: BattleSceneries = {
   "floaroma-meadow": Plain,
   "celestic-ruins": Plain,
   // Les sbires barrent la rue, devant la porte.
-  "jubilife-galactic": Plain,
-  "veilstone-warehouse": Plain,
+  "jubilife-galactic": Town,
+  "veilstone-warehouse": Town,
 };
 
 export const UNOVA_SCENERIES: BattleSceneries = {
@@ -126,8 +128,8 @@ export const UNOVA_SCENERIES: BattleSceneries = {
   // Les hangars sont dehors ; la Team Plasma se cache dans un conteneur.
   "cold-storage": Plain,
   "cold-storage-plasma": Building,
-  "castelia-dancers": Plain,
-  "nimbasa-plasma": Plain,
+  "castelia-dancers": Town,
+  "nimbasa-plasma": Town,
   "unova-cynthia-villa": Building,
 };
 
@@ -188,7 +190,7 @@ export const GALAR_SCENERIES: BattleSceneries = {
   "galar-semifinals": Gym,
   "galar-finals": Gym,
   // La rue couverte de Smashings.
-  "spikemuth-yell": Plain,
+  "spikemuth-yell": Town,
 };
 
 export const PALDEA_SCENERIES: BattleSceneries = {
@@ -202,6 +204,6 @@ export const PALDEA_SCENERIES: BattleSceneries = {
   "north-two": Forest,
   "paldea-elite-four": Gym,
   // Devant l'école et dans sa cour.
-  "academy-gate": Plain,
-  "star-finale": Plain,
+  "academy-gate": Town,
+  "star-finale": Town,
 };
