@@ -339,6 +339,60 @@ describe("music player", () => {
     });
   });
 
+  describe("fetchMusicAhead", () => {
+    it("downloads the track once, and the battle plays that file", async () => {
+      player.fetchMusicAhead(TRACK.id);
+      player.fetchMusicAhead(TRACK.id);
+      await settle();
+      expect(engine.sources).toEqual([]);
+
+      await player.preloadMusic(MusicBus.Battle, TRACK.id);
+      await playTrack();
+
+      expect(engine.fetched).toEqual([TRACK_URL]);
+      expect(engine.sources).toHaveLength(1);
+    });
+
+    it("serves once: the same track played again is downloaded again", async () => {
+      player.fetchMusicAhead(TRACK.id);
+      await playTrack();
+      await playTrack();
+
+      expect(engine.fetched).toEqual([TRACK_URL, TRACK_URL]);
+      expect(engine.sources).toHaveLength(2);
+    });
+
+    it("leaves the track playing meanwhile alone", async () => {
+      await playTrack();
+      player.fetchMusicAhead(OTHER_TRACK.id);
+      await settle();
+
+      expect(engine.fetched).toEqual([TRACK_URL, trackUrl(OTHER_TRACK.id)]);
+      expect(engine.sources).toHaveLength(1);
+      expect(engine.sources[0]?.stoppedAt).toBeNull();
+    });
+
+    it("lets the battle ask again when the download failed", async () => {
+      engine.failing.add(TRACK_URL);
+      player.fetchMusicAhead(TRACK.id);
+      await settle();
+      engine.failing.clear();
+
+      await playTrack();
+
+      expect(engine.fetched).toEqual([TRACK_URL, TRACK_URL]);
+      expect(engine.sources).toHaveLength(1);
+    });
+
+    it("downloads nothing for a silenced battle music, nor for the medley", () => {
+      player.fetchMusicAhead(MEDLEY_MUSIC_ID);
+      engine.unwanted.add(MusicBus.Battle);
+      player.fetchMusicAhead(TRACK.id);
+
+      expect(engine.fetched).toEqual([]);
+    });
+  });
+
   describe("battle track", () => {
     it("loops a track between its loop points, fading in from silence", async () => {
       await playTrack();

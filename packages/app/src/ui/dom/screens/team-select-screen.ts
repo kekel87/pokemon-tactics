@@ -48,6 +48,7 @@ import {
   releaseOnlineRoom,
 } from "../../../network/online-room";
 import { getSettings, updateSettings } from "../../../settings";
+import { drawNextTeams, nextMusicId, nextTeamSeeds, takeMusicId } from "../../../team/next-draw";
 import {
   duplicateSpecies,
   duplicateSpeciesNotice,
@@ -132,12 +133,6 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
   let formatOptions: Omit<FormatOption, "label">[] = [];
   let formatKey = "";
   let slots: SlotState[] = [];
-  /**
-   * La graine de chaque camp « Aléatoire » d'une partie locale, tirée une fois par écran : les fichiers
-   * de l'équipe se téléchargent d'avance, et rebasculer un camp ne la change pas. Comme la carte
-   * tirée, elle reste secrète jusqu'au lancement.
-   */
-  const teamSeeds = new Map<number, number>();
   /*
    * Les deux paramètres de partie (plan 198). Initialisés depuis les préférences persistées et
    * réécrits à chaque bascule : c'est ce qui corrige l'oubli de « Placement auto », jusqu'ici une
@@ -284,7 +279,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
       return;
     }
     // Les camps aléatoires deviennent des équipes ICI, pas au choix (plan 216, bug 2).
-    const teams = buildTeamSelections(slots, localTeamSeeds());
+    const teams = buildTeamSelections(slots, nextTeamSeeds(slots.length));
     if (teams === null) {
       return;
     }
@@ -292,6 +287,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
     // et non la carte tirée : un joueur qui a demandé « Aléatoire » veut « Aléatoire » la fois
     // d'après, pas le terrain que le sort lui a donné une fois.
     updateSettings({ lastMapId: mapChoiceId, lastMusicId: musicChoiceId });
+    drawNextTeams();
     navigate("combat", {
       mapUrl,
       setup: {
@@ -301,10 +297,12 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
         damagePreview,
         // « Aléatoire » se tire ICI, une fois : la sauvegarde de reprise garde la piste tirée, et
         // le choix lui-même pour que « Rejouer » en retire une.
-        musicId: resolveMusicId(musicChoiceId),
+        musicId: takeMusicId(musicChoiceId),
         musicChoiceId,
         telemetryTeams: buildTelemetryTeams(slots),
       },
+      // Une revanche se compose le plus souvent pareil : mêmes camps, tirage neuf.
+      nextGame: { teams: speciesOfCamps(slots, nextTeamSeeds(slots.length)), musicChoiceId },
     });
   };
 
@@ -760,15 +758,6 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
   function freshSeed(): number {
     return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
   }
-
-  const localTeamSeeds = (): ReadonlyMap<number, number> => {
-    for (const index of slots.keys()) {
-      if (!teamSeeds.has(index)) {
-        teamSeeds.set(index, freshSeed());
-      }
-    }
-    return teamSeeds;
-  };
 
   /** L'occupation que le SALON déclare pour ce camp, ou `undefined` hors ligne. */
   const seatOccupancyFor = (slotIndex: number): NetworkSeatOccupancy | undefined =>
@@ -1401,13 +1390,13 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
 
   /** En ligne, les équipes aléatoires naissent de la graine du `start` : rien à tirer d'avance. */
   const knownTeams = (): KnownTeams =>
-    speciesOfCamps(slots, isOnline() ? new Map() : localTeamSeeds());
+    speciesOfCamps(slots, isOnline() ? new Map() : nextTeamSeeds(slots.length));
 
   const render = (): void => {
     if (!root) {
       return;
     }
-    void warmBattleFiles(knownTeams);
+    void warmBattleFiles(knownTeams, isOnline() ? effectiveMusicId() : nextMusicId(musicChoiceId));
     // Le re-rendu reconstruit tout le sous-arbre, ce qui éjecterait le focus vers `<body>` à chaque
     // appui sur un segment (`.claude/rules/html.md`). Le helper partagé retrouve le contrôle par son
     // adresse logique — il a d'abord été écrit ici, puis extrait quand le retour humain a montré que
