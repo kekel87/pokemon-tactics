@@ -14,6 +14,7 @@ import type { TranslationKey } from "../../i18n/types";
 import { loadLastSelection, saveLastSelectionEntry } from "../../team/last-selection";
 import { generateRandomTeamSlots } from "../../team/team-generator";
 import { loadTeam } from "../../team/team-storage";
+import type { KnownTeams } from "../../team/warm-battle-files";
 
 /**
  * L'état d'un camp sur l'écran de sélection d'équipe (plan 120 étape 4).
@@ -96,6 +97,28 @@ export function buildTeamSelections(
     teams.push(teamSelectionOf(slot, playerId, generateRandomTeamSlots(createPrng(seed))));
   }
   return teams;
+}
+
+/**
+ * Les espèces de chaque camp, pour télécharger leurs fichiers d'avance ; `null` tant qu'on ne les
+ * connaît pas. Un camp « Aléatoire » n'est tiré d'avance que s'il est le seul sans équipe posée : à
+ * douze camps, ce serait une grande part du catalogue. Rien n'en paraît à l'écran, et `buildTeamSelections` retire la même
+ * équipe de la même graine.
+ */
+export function speciesOfCamps(
+  slots: readonly SlotState[],
+  randomSeeds: ReadonlyMap<number, number>,
+): KnownTeams {
+  const isLoneDraw = slots.filter((slot) => slot.assignedTeam === null).length === 1;
+  return slots.map((slot, index) => {
+    const seed = randomSeeds.get(index);
+    const team =
+      slot.assignedTeam?.slots ??
+      (slot.ephemeral && isLoneDraw && seed !== undefined
+        ? generateRandomTeamSlots(createPrng(seed))
+        : null);
+    return team?.map(({ pokemonId }) => pokemonId) ?? null;
+  });
 }
 
 /**
