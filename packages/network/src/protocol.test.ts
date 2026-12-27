@@ -71,13 +71,14 @@ const VALID_MESSAGES: Record<NetworkMessageType, object> = {
     seat: 2,
     placements: [{ pokemonId: "p2-venusaur", position: { x: 3, y: 4 }, direction: "west" }],
   },
-  forfeit: { type: "forfeit", seat: 2, forfeitedSeat: 1, reason: "diverged" },
+  forfeit: { type: "forfeit", seat: 2, forfeitedSeat: 1, reason: "diverged", actionIndex: 5 },
   resync_request: { type: "resync_request", seat: 2, actionIndex: 4 },
   resync: {
     type: "resync",
     seat: 1,
     fromIndex: 4,
     actions: [{ kind: "end_turn", pokemonId: "p1-venusaur", direction: "north" }],
+    forfeits: [{ seat: 3, reason: "resigned", actionIndex: 5 }],
   },
   checksum: { type: "checksum", seat: 2, actionIndex: 7, digest: "0123456789abcdef" },
 };
@@ -380,7 +381,9 @@ describe("deriveAiSeedsBySeat", () => {
 
 describe("isNetworkMessage — rattrapage (plan 202)", () => {
   it("accepte un rattrapage vide — le revenant n'a peut-être rien manqué", () => {
-    expect(isNetworkMessage({ type: "resync", seat: 1, fromIndex: 0, actions: [] })).toBe(true);
+    expect(
+      isNetworkMessage({ type: "resync", seat: 1, fromIndex: 0, actions: [], forfeits: [] }),
+    ).toBe(true);
   });
 
   it("refuse un index de rattrapage négatif ou fractionnaire", () => {
@@ -395,12 +398,22 @@ describe("isNetworkMessage — rattrapage (plan 202)", () => {
         seat: 1,
         fromIndex: 0,
         actions: [{ kind: "danse_de_la_pluie" }],
+        forfeits: [],
       }),
     ).toBe(false);
   });
 
-  it("refuse un rattrapage sans liste d'actions", () => {
-    expect(isNetworkMessage({ type: "resync", seat: 1, fromIndex: 0 })).toBe(false);
+  it("refuse un rattrapage sans liste d'actions ou de départs", () => {
+    const resync = { type: "resync", seat: 1, fromIndex: 0 };
+    expect(isNetworkMessage({ ...resync, forfeits: [] })).toBe(false);
+    expect(isNetworkMessage({ ...resync, actions: [] })).toBe(false);
+    expect(
+      isNetworkMessage({
+        ...resync,
+        actions: [],
+        forfeits: [{ seat: 2, reason: "fatigue", actionIndex: 0 }],
+      }),
+    ).toBe(false);
   });
 
   it("refuse un dépassement déclaré autrement que par `true`", () => {

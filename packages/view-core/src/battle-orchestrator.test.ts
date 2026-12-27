@@ -216,6 +216,7 @@ function setup(
     get actionLogLength() {
       return submitted.length;
     },
+    exportReplay: () => ({ actions: [...submitted] }),
     forfeit: (playerId: string) => {
       if (options?.forfeitRefused === true) {
         return { success: false, events: [] };
@@ -1133,7 +1134,7 @@ describe("inputContext (plan 184)", () => {
 const REMOTE = { seat: 2, playerId: "player-1" };
 const LOCAL_POKEMON_ID = "p2-local";
 
-function endTurnAction(direction = Direction.South): Action {
+function endTurnAction(direction: Direction = Direction.South): Action {
   return { kind: ActionKind.EndTurn, pokemonId: ACTIVE_ID, direction };
 }
 
@@ -1379,11 +1380,11 @@ describe("BattleOrchestrator — tour distant", () => {
       await Promise.resolve();
     }
 
-    // Le journal est maintenant à 1 : rejouer l'action 0 est un vrai décalage.
+    // Le journal est maintenant à 1 : une AUTRE action 0 est un vrai décalage.
     const applied = harness.orchestrator.submitRemoteAction({
       ...REMOTE,
       actionIndex: 0,
-      action: endTurnAction(),
+      action: endTurnAction(Direction.West),
     });
 
     expect(applied).toBe("rejected");

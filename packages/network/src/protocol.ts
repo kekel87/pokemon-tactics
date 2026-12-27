@@ -542,6 +542,11 @@ export interface ForfeitMessage {
    */
   forfeitedSeat: number;
   reason: NetworkForfeitReason;
+  /**
+   * Combien d'actions sont jouées avant ce départ. Rien n'ordonne deux canaux entre eux : le constat
+   * d'un pair peut doubler la dernière action du camp qu'il désigne.
+   */
+  actionIndex: number;
 }
 
 /**
@@ -571,6 +576,15 @@ export interface ResyncMessage {
   /** Index de la première action de la liste, pour que le destinataire vérifie qu'il colle. */
   fromIndex: number;
   actions: readonly Action[];
+  /** Les places sorties de la partie : ces départs ne sont pas des actions, et ont pu être manqués. */
+  forfeits: readonly ResyncForfeit[];
+}
+
+/** Un départ, tel que `ForfeitMessage` l'annonce. */
+export interface ResyncForfeit {
+  seat: number;
+  reason: NetworkForfeitReason;
+  actionIndex: number;
 }
 
 /**
@@ -723,6 +737,13 @@ function isPlacement(value: unknown): value is NetworkPlacement {
 const isNature = isMemberOf(Nature);
 const isPokemonGender = isMemberOf(PokemonGender);
 const isForfeitReason = isMemberOf(NetworkForfeitReason);
+const isActionIndex = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0;
+const isResyncForfeit = (value: unknown): value is ResyncForfeit =>
+  isRecord(value) &&
+  isSeat(value.seat) &&
+  isForfeitReason(value.reason) &&
+  isActionIndex(value.actionIndex);
 const isErrorCode = isMemberOf(NetworkErrorCode);
 const isSeatOccupancy = isMemberOf(NetworkSeatOccupancy);
 const isAiDifficulty = isMemberOf(AiDifficulty);
@@ -882,32 +903,26 @@ const MESSAGE_VALIDATORS = {
   kick: (message) => isSeat(message.seat) && isErrorCode(message.reason),
   action: (message) =>
     isSeat(message.seat) &&
-    typeof message.actionIndex === "number" &&
-    Number.isInteger(message.actionIndex) &&
-    message.actionIndex >= 0 &&
+    isActionIndex(message.actionIndex) &&
     isAction(message.action) &&
     // `timedOut` est absent ou vaut exactement `true` — jamais `false`, qui voudrait dire la même
     // chose que l'absence et donnerait deux façons d'écrire le même message (plan 202).
     (message.timedOut === undefined || message.timedOut === true),
   forfeit: (message) =>
-    isSeat(message.seat) && isSeat(message.forfeitedSeat) && isForfeitReason(message.reason),
-  resync_request: (message) =>
     isSeat(message.seat) &&
-    typeof message.actionIndex === "number" &&
-    Number.isInteger(message.actionIndex) &&
-    message.actionIndex >= 0,
+    isSeat(message.forfeitedSeat) &&
+    isForfeitReason(message.reason) &&
+    isActionIndex(message.actionIndex),
+  resync_request: (message) => isSeat(message.seat) && isActionIndex(message.actionIndex),
   resync: (message) =>
     isSeat(message.seat) &&
-    typeof message.fromIndex === "number" &&
-    Number.isInteger(message.fromIndex) &&
-    message.fromIndex >= 0 &&
+    isActionIndex(message.fromIndex) &&
     // Une liste VIDE est valide et fréquente : le revenant n'a peut-être rien manqué.
-    isArrayOf(message.actions, isAction),
+    isArrayOf(message.actions, isAction) &&
+    isArrayOf(message.forfeits, isResyncForfeit),
   checksum: (message) =>
     isSeat(message.seat) &&
-    typeof message.actionIndex === "number" &&
-    Number.isInteger(message.actionIndex) &&
-    message.actionIndex >= 0 &&
+    isActionIndex(message.actionIndex) &&
     // Longueur et alphabet fixes : `battleStateChecksum` rend toujours 16 chiffres hexadécimaux.
     // Un pair qui enverrait autre chose n'est pas un pair dont on veut comparer les empreintes.
     typeof message.digest === "string" &&

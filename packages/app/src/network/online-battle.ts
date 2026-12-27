@@ -5,6 +5,7 @@ import {
   ChannelHealth,
   NetworkForfeitReason,
   RESYNC_GAP_DELAY_MS,
+  type ResyncForfeit,
   type Room,
 } from "@pokemon-tactic/network";
 import {
@@ -72,7 +73,7 @@ const ENGINE_FORFEIT_REASON: Record<NetworkForfeitReason, ForfeitReason> = {
  *
  * 🔴 Il ne touche **jamais** le moteur directement. Une correction de revue : appeler
  * `engine.forfeit()` d'ici rendait ses événements invisibles — rien n'écoute le moteur, tout passe
- * par la file d'animation de l'orchestrateur. Le forfait sort donc par `orchestrator.applyForfeit`.
+ * par la file d'animation de l'orchestrateur. Le forfait sort donc par `orchestrator.withdraw`.
  *
  * 🔴 **La correspondance place ↔ joueur est un invariant qui court sur trois fichiers** : `room.ts`
  * trie par place croissante → le setup mappe l'index sur `PLAYER_IDS` → le placement préserve
@@ -92,7 +93,7 @@ const ENGINE_FORFEIT_REASON: Record<NetworkForfeitReason, ForfeitReason> = {
 export type OnlineBattleOrchestrator = Pick<
   BattleOrchestrator,
   | "submitRemoteAction"
-  | "applyForfeit"
+  | "withdraw"
   | "interruptBattle"
   | "isBattleOver"
   | "actionsSince"
@@ -100,6 +101,9 @@ export type OnlineBattleOrchestrator = Pick<
   | "appliedActionCount"
   | "emitStateChecksum"
 >;
+
+/** Un camp sorti de la partie, et combien d'actions sont jouées avant. */
+type Departure = Omit<ResyncForfeit, "seat">;
 
 /** Ce que l'écran de combat branche quand la partie est en ligne. `null` en local. */
 export interface OnlineBattleWiring {
@@ -320,7 +324,7 @@ export function createWiring(
    * C'est la limite exacte que #975 avait relevée sans pouvoir la corriger en 1v1, où un forfait
    * termine le combat et où la question ne se posait donc jamais.
    */
-  const forfeitedSeats = new Set<number>();
+  const forfeitedSeats = new Map<number, Departure>();
 
   /**
    * Combien d'index on garde derrière soi avant de purger.
@@ -475,6 +479,22 @@ export function createWiring(
     return temoins.length === 2 && temoins.includes(seat);
   };
 
+  const withdrawSeat = (seat: number, departure: Departure): void => {
+    const playerId = playerIdForSeat(allPlayerIds, seat);
+    if (playerId === undefined || attached === null) {
+      return;
+    }
+    // Le premier constat reste : c'est lui qui a sorti la place.
+    if (!forfeitedSeats.has(seat)) {
+      forfeitedSeats.set(seat, departure);
+    }
+    refreshNotice();
+    attached.withdraw(playerId, {
+      reason: ENGINE_FORFEIT_REASON[departure.reason],
+      actionIndex: departure.actionIndex,
+    });
+  };
+
   /**
    * Éliminer une place, par le seul chemin qui existe (plan 201, réutilisé par le Lot B3).
    *
@@ -492,6 +512,7 @@ export function createWiring(
      * mécanismes tranche vraiment (plan 202).
      */
     counted: TelemetryAction,
+    actionIndex: number = attached?.appliedActionCount ?? 0,
   ): void => {
     const playerId = allPlayerIds[seat - 1];
     if (playerId === undefined || attached === null) {
@@ -499,10 +520,50 @@ export function createWiring(
     }
     clearSilenceWatchdog();
     clearAllNotices();
-    countAction(counted);
-    forfeitedSeats.add(seat);
-    room.sendForfeit(seat, reason);
-    attached.applyForfeit(playerId, ENGINE_FORFEIT_REASON[reason]);
+    const localSeat = seatForPlayer(localPlayerId);
+    if (localSeat !== undefined && forfeitedSeats.has(localSeat)) {
+      // Éliminé, on regarde : notre écran a pu s'écarter du leur, et ce n'est plus à nous de trancher.
+      if (reason === NetworkForfeitReason.EtatDivergent) {
+        attached.interruptBattle();
+        return;
+      }
+    } else {
+      countAction(counted);
+      room.sendForfeit(seat, reason, actionIndex);
+    }
+    withdrawSeat(seat, { reason, actionIndex });
+  };
+
+  /*
+   * Une action est arrivée en avance : il en manque une devant elle (plan 209, Lot C1).
+   *
+   * 🔴 On ne réclame RIEN tout de suite. À trois camps et plus, le désordre de livraison est le
+   * cas ordinaire — deux canaux que rien n'ordonne entre eux — et le tampon de l'orchestrateur le
+   * résout sans un octet de réseau. Ce minuteur ne sert qu'au cas où l'absente est vraiment
+   * perdue ; il se désarme tout seul si le journal avance entre-temps.
+   */
+  const awaitMissingAction = (expectedIndex: number): void => {
+    if (attached === null || attached.isBattleOver()) {
+      return;
+    }
+    if (gapTimer !== null && gapTimer.expected === expectedIndex) {
+      // Déjà armé sur ce trou-là : les actions suivantes qui s'empilent derrière ne le relancent
+      // pas, sinon un pair bavard repousserait indéfiniment le rattrapage qu'il rend nécessaire.
+      return;
+    }
+    clearGapWatchdog();
+    const handle = timers.setTimeout(() => {
+      gapTimer = null;
+      if (attached === null || attached.isBattleOver()) {
+        return;
+      }
+      if (attached.appliedActionCount !== expectedIndex) {
+        // Le journal a avancé : l'absente est arrivée toute seule, il n'y a rien à réclamer.
+        return;
+      }
+      room.sendResyncRequest(attached.appliedActionCount);
+    }, RESYNC_GAP_DELAY_MS);
+    gapTimer = { expected: expectedIndex, handle };
   };
 
   /** Les places encore dans le quorum : humaines, et pas déjà sorties du combat. */
@@ -618,7 +679,7 @@ export function createWiring(
        * partie cesse. Le message reste un forfait sur le FIL — le protocole n'a pas d'autre verbe et
        * `NETWORK_VERSION` ne bouge pas pour ça —, c'est sa TRADUCTION à l'écran qui change.
        */
-      room.sendForfeit(localSeat, NetworkForfeitReason.EtatDivergent);
+      room.sendForfeit(localSeat, NetworkForfeitReason.EtatDivergent, attached.appliedActionCount);
       attached.interruptBattle();
       return;
     }
@@ -680,37 +741,7 @@ export function createWiring(
      * à envoyer : son silence est le comportement normal, et le compter serait éliminer un joueur
      * attentif pendant qu'on réfléchit.
      */
-    /*
-     * Une action est arrivée en avance : il en manque une devant elle (plan 209, Lot C1).
-     *
-     * 🔴 On ne réclame RIEN tout de suite. À trois camps et plus, le désordre de livraison est le
-     * cas ordinaire — deux canaux que rien n'ordonne entre eux — et le tampon de l'orchestrateur le
-     * résout sans un octet de réseau. Ce minuteur ne sert qu'au cas où l'absente est vraiment
-     * perdue ; il se désarme tout seul si le journal avance entre-temps.
-     */
-    onRemoteActionGap: (expectedIndex) => {
-      if (attached === null || attached.isBattleOver()) {
-        return;
-      }
-      if (gapTimer !== null && gapTimer.expected === expectedIndex) {
-        // Déjà armé sur ce trou-là : les actions suivantes qui s'empilent derrière ne le relancent
-        // pas, sinon un pair bavard repousserait indéfiniment le rattrapage qu'il rend nécessaire.
-        return;
-      }
-      clearGapWatchdog();
-      const handle = timers.setTimeout(() => {
-        gapTimer = null;
-        if (attached === null || attached.isBattleOver()) {
-          return;
-        }
-        if (attached.appliedActionCount !== expectedIndex) {
-          // Le journal a avancé : l'absente est arrivée toute seule, il n'y a rien à réclamer.
-          return;
-        }
-        room.sendResyncRequest(attached.appliedActionCount);
-      }, RESYNC_GAP_DELAY_MS);
-      gapTimer = { expected: expectedIndex, handle };
-    },
+    onRemoteActionGap: awaitMissingAction,
 
     onWaitingRemote: (playerId) => {
       clearSilenceWatchdog();
@@ -773,6 +804,7 @@ export function createWiring(
           message.seat,
           message.actionIndex,
           orchestrator.actionsSince(message.actionIndex),
+          [...forfeitedSeats].map(([seat, departure]) => ({ seat, ...departure })),
         );
       });
 
@@ -821,6 +853,10 @@ export function createWiring(
            * booléen d'avant, **jetait la queue du lot** : ni appliquée, ni gardée, ni redemandée.
            */
         }
+        // Après les actions : un camp parti tombe à son tour, une fois jouées celles qu'il a laissées.
+        for (const { seat, reason, actionIndex } of message.forfeits) {
+          withdrawSeat(seat, { reason, actionIndex });
+        }
       });
 
       const unsubscribeAction = room.onAction((message) => {
@@ -838,14 +874,6 @@ export function createWiring(
         if (message.timedOut === true) {
           const missedTurns = (missedTurnsBySeat.get(message.seat) ?? 0) + 1;
           missedTurnsBySeat.set(message.seat, missedTurns);
-          if (missedTurns >= missedTurnLimit) {
-            forfeitSeat(
-              message.seat,
-              NetworkForfeitReason.Absent,
-              TelemetryAction.ForfeitMissedTurns,
-            );
-            return;
-          }
           if (missedTurns === missedTurnLimit - 1) {
             // Le même avertissement que le « 2/3 » du barème de divergence : personne ne doit être
             // éliminé sans avoir vu venir le dernier coup.
@@ -865,6 +893,15 @@ export function createWiring(
           actionIndex: message.actionIndex,
           action: message.action,
         });
+        // Après son tour passé, et non à sa place : chez l'intéressé, il est déjà joué.
+        if ((missedTurnsBySeat.get(message.seat) ?? 0) >= missedTurnLimit) {
+          forfeitSeat(
+            message.seat,
+            NetworkForfeitReason.Absent,
+            TelemetryAction.ForfeitMissedTurns,
+            message.actionIndex + 1,
+          );
+        }
       });
 
       /*
@@ -937,8 +974,8 @@ export function createWiring(
         refreshNotice();
       });
       const unsubscribeForfeit = room.onForfeit((message) => {
-        const playerId = playerIdForSeat(allPlayerIds, message.forfeitedSeat);
-        if (playerId === undefined) {
+        if (forfeitedSeats.has(message.seat) && message.seat !== message.forfeitedSeat) {
+          // Une place déjà sortie n'élimine plus personne.
           return;
         }
         /*
@@ -968,9 +1005,13 @@ export function createWiring(
          * `forfeit` est idempotent, donc un constat qui arrive de deux pairs à la fois ne compte
          * qu'une fois.
          */
-        forfeitedSeats.add(message.forfeitedSeat);
-        refreshNotice();
-        orchestrator.applyForfeit(playerId, ENGINE_FORFEIT_REASON[message.reason]);
+        withdrawSeat(message.forfeitedSeat, {
+          reason: message.reason,
+          actionIndex: message.actionIndex,
+        });
+        if (message.actionIndex > orchestrator.appliedActionCount) {
+          awaitMissingAction(orchestrator.appliedActionCount);
+        }
       });
       /*
        * 🔴 Réémettre l'empreinte de l'index COURANT, maintenant que le salon écoute.
@@ -1046,7 +1087,7 @@ export function createWiring(
       clearGapWatchdog();
       clearAllNotices();
       countAction(TelemetryAction.ForfeitResigned);
-      room.sendForfeit(seat, NetworkForfeitReason.Abandon);
+      room.sendForfeit(seat, NetworkForfeitReason.Abandon, attached?.appliedActionCount ?? 0);
     },
 
     onRejection: (rejection) => {
@@ -1067,18 +1108,16 @@ export function createWiring(
         // notre côté, et éliminer quelqu'un dessus serait pire que le laisser jouer un tour de trop.
         return;
       }
-      const playerId = playerIdForSeat(allPlayerIds, rejection.seat);
-      if (playerId === undefined || attached === null) {
-        return;
-      }
       /*
        * Troisième refus : on constate la divergence. On le DIT avant de l'appliquer, pour que
        * l'intéressé et les camps tiers sachent pourquoi un camp disparaît — puis on l'applique chez
        * nous, parce qu'un pair divergent peut très bien ne pas nous écouter.
        */
-      countAction(TelemetryAction.ForfeitDiverged);
-      room.sendForfeit(rejection.seat, NetworkForfeitReason.EtatDivergent);
-      attached.applyForfeit(playerId);
+      forfeitSeat(
+        rejection.seat,
+        NetworkForfeitReason.EtatDivergent,
+        TelemetryAction.ForfeitDiverged,
+      );
     },
   };
 }

@@ -200,6 +200,12 @@ const BATTLE_STEP_DELAY_MS = 180;
  */
 const MAX_PENDING_REMOTE_ACTIONS = 64;
 
+/** Un camp parti d'une partie en ligne, et combien d'actions sont jouées avant son départ. */
+export interface Withdrawal {
+  reason: ForfeitReason;
+  actionIndex: number;
+}
+
 /**
  * Refus consécutifs au bout desquels une place distante est éliminée (plan 201, décision D1).
  *
@@ -500,6 +506,9 @@ export class BattleOrchestrator {
    * relancerait la file puisque `refreshUI` est le seul point de reprise. La partie se figerait.
    */
   private readonly pendingRemoteActions: RemoteActionEnvelope[] = [];
+
+  /** Les camps partis d'une partie en ligne qui continue sans eux. Voir `withdraw`. */
+  private readonly withdrawals = new Map<string, Withdrawal>();
   private disposed = false;
 
   /**
@@ -1452,6 +1461,9 @@ export class BattleOrchestrator {
     // échoue. Sans effet quand le tour n'a pas changé (voir `syncTurnClock`).
     this.syncTurnClock();
     this.syncStateChecksum();
+    if (this.settleWithdrawals(true)) {
+      return;
+    }
     this.syncBoard();
     this.refreshInfoPanel();
     this.refreshTileInfo();
@@ -2512,8 +2524,13 @@ export class BattleOrchestrator {
       return "kept";
     }
     if (envelope.actionIndex < expected) {
-      // EN RETARD : l'émetteur rejoue une action déjà appliquée, ou son journal a divergé du nôtre.
-      // Celui-là se refuse, et c'est le seul écart d'index qui compte encore un refus.
+      const [played] = this.actionsSince(envelope.actionIndex);
+      if (JSON.stringify(played) === JSON.stringify(envelope.action)) {
+        // La même, qu'un rattrapage nous avait déjà donnée : elle finit seulement son trajet.
+        return "applied";
+      }
+      // EN RETARD, et différente : son journal a divergé du nôtre. Celui-là se refuse, et c'est le
+      // seul écart d'index qui compte encore un refus.
       return this.rejectRemoteAction(envelope.seat, {
         kind: "desynced_index",
         expected,
@@ -2613,7 +2630,16 @@ export class BattleOrchestrator {
    * n'expose pas son moteur pour autant. C'est le pendant en lecture de `submitRemoteAction`.
    */
   actionsSince(index: number): readonly Action[] {
-    return this.engine.exportReplay().actions.slice(index);
+    const { actions } = this.engine.exportReplay();
+    // Avec celles qui attendent la fin d'une animation : leur auteur est peut-être déjà parti, et
+    // personne d'autre ne les rendrait.
+    for (let next = actions.length; ; next += 1) {
+      const kept = this.pendingRemoteActions.find(({ actionIndex }) => actionIndex === next);
+      if (kept === undefined) {
+        return actions.slice(index);
+      }
+      actions.push(kept.action);
+    }
   }
 
   /**
@@ -2660,6 +2686,65 @@ export class BattleOrchestrator {
     }
     this.afterActionAccepted(result.events);
     return true;
+  }
+
+  /**
+   * Un camp quitte une partie en ligne (`applyForfeit`, au moment où tous les écrans en sont au même
+   * point).
+   *
+   * La nouvelle arrive chez chacun à un instant différent, les autres ayant pu jouer entre-temps :
+   * appliquée à réception, elle donnait des parties différentes, et les survivants étaient interrompus.
+   * Le tour du camp parti est le seul point que personne ne passe sans lui, donc son équipe tombe
+   * là, après les actions qu'il avait déjà envoyées. Quand son départ termine le combat, l'instant
+   * n'importe plus : il est appliqué aussitôt.
+   */
+  withdraw(playerId: string, withdrawal: Withdrawal): void {
+    if (this.disposed || this.inputState.phase === "battle_over") {
+      return;
+    }
+    if (!this.withdrawals.has(playerId)) {
+      this.withdrawals.set(playerId, withdrawal);
+    }
+    this.settleWithdrawals(this.inputState.phase !== "animating");
+  }
+
+  /**
+   * @param isTurnOpen faux tant qu'une animation court : l'empreinte de ce tour n'est pas encore partie,
+   *   et elle se compare d'un écran à l'autre avant le départ.
+   * @returns vrai si un camp vient de tomber : la suite repassera par `refreshUI`.
+   */
+  private settleWithdrawals(isTurnOpen: boolean): boolean {
+    if (this.withdrawals.size === 0) {
+      return false;
+    }
+    const standing = new Set<string>();
+    for (const { playerId, currentHp } of this.state.pokemon.values()) {
+      if (currentHp > 0) {
+        standing.add(playerId);
+      }
+    }
+    const leaving = [...this.withdrawals.keys()].filter((playerId) => standing.has(playerId));
+    if (standing.size - leaving.length <= 1) {
+      let hasFallen = false;
+      for (const playerId of leaving) {
+        hasFallen =
+          this.applyForfeit(playerId, this.withdrawals.get(playerId)?.reason) || hasFallen;
+      }
+      return hasFallen;
+    }
+    const activePlayerId = this.activePokemon()?.playerId;
+    if (!isTurnOpen || activePlayerId === undefined || !leaving.includes(activePlayerId)) {
+      return false;
+    }
+    const next = this.engine.actionLogLength;
+    const withdrawal = this.withdrawals.get(activePlayerId);
+    if (withdrawal === undefined || next < withdrawal.actionIndex) {
+      return false;
+    }
+    const hasPlayed = this.pendingRemoteActions.some(
+      (kept) => kept.actionIndex === next && kept.playerId === activePlayerId,
+    );
+    return !hasPlayed && this.applyForfeit(activePlayerId, withdrawal.reason);
   }
 
   private rejectRemoteAction(seat: number, cause: RemoteActionRejectionCause): RemoteActionOutcome {

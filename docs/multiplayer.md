@@ -256,9 +256,9 @@ type NetworkMessage =
   | { type: "start_ack"; seat: number }
   | { type: "bye"; seat: number }
   | { type: "action"; seat: number; actionIndex: number; action: Action }   // + timedOut?: true
-  | { type: "forfeit"; seat: number; forfeitedSeat: number; reason: NetworkForfeitReason }
+  | { type: "forfeit"; seat: number; forfeitedSeat: number; reason: NetworkForfeitReason; actionIndex: number }
   | { type: "resync_request"; seat: number; actionIndex: number }
-  | { type: "resync"; seat: number; fromIndex: number; actions: readonly Action[] }
+  | { type: "resync"; seat: number; fromIndex: number; actions: readonly Action[]; forfeits: readonly ResyncForfeit[] }
   | { type: "checksum"; seat: number; actionIndex: number; digest: string }
   | { type: "placement"; seat: number; placements: readonly NetworkPlacement[] };
 ```
@@ -689,7 +689,7 @@ clavier/manette. En ligne, il doit **prévenir l'adversaire** :
 
 ```
 Joueur clique "Abandonner" (confirmé) ou ferme l'onglet
-  → room.sendForfeit(monSiège, NetworkForfeitReason.Abandon) PUIS applyForfeit(monJoueur)
+  → room.sendForfeit(monSiège, NetworkForfeitReason.Abandon) PUIS on quitte l'écran
     — l'ordre compte : on part, on ne pourra plus rien dire ensuite
   → L'autre joueur gagne par forfait
 ```
@@ -703,9 +703,18 @@ journal de combat.
 🔴 **Un abandon laisse une trace rejouable** (plan 243, #1188). Les trois fins hors tour — abandon
 volontaire, absence (déconnexion ou tours manqués), états divergents à 3 camps et plus — passent par
 `engine.forfeit()`, qui enregistre `{ afterAction, playerId, reason? }` à son rang dans le journal, à
-part des actions. Chaque pair enregistre l'abandon qu'il applique, **sans changer le protocole** : le
-message `forfeit` ne porte pas d'indice d'action, donc deux pairs peuvent exporter des replays qui
-diffèrent sur la dernière action autour d'un abandon (limite assumée, #1190). Conséquences : le replay
+part des actions.
+
+**À trois camps et plus, un camp parti tombe à son prochain tour**, chez tout le monde
+(`BattleOrchestrator.withdraw`) : la nouvelle arrive à chacun à un instant différent, et appliquée à
+réception elle donnait des parties différentes, puis « Partie interrompue » entre les survivants. Le
+tour du camp parti est le seul point que personne ne passe sans lui. Un départ qui termine le combat
+s'applique aussitôt, donc le duel ne change pas. Le message `forfeit` porte `actionIndex`, le nombre
+d'actions jouées avant le départ, parce qu'un constat peut doubler la dernière action du camp qu'il
+désigne ; `resync` rend aussi les départs manqués. Une place éliminée qui regarde n'élimine plus
+personne.
+
+Conséquences : tous les pairs exportent le même replay (#1190 levée), le replay
 d'une partie en ligne se partage comme celui d'une partie locale, et la reprise ne diverge plus après un
 abandon à 3 camps. Seule exception : la partie **interrompue** (divergence d'états en 1v1,
 `interruptBattle`) n'offre pas de replay.
