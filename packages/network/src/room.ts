@@ -675,9 +675,13 @@ export class Room {
     this.broadcast({ type: "resync_request", seat: this.seat, actionIndex });
   }
 
-  /** La queue du journal, en réponse. Une liste vide est une réponse valide et fréquente. */
-  sendResync(fromIndex: number, actions: readonly Action[]): void {
-    this.broadcast({ type: "resync", seat: this.seat, fromIndex, actions });
+  /**
+   * La queue du journal, en réponse. Une liste vide est une réponse valide et fréquente.
+   *
+   * À celui qui la demande, et à lui seul : les autres camps ont déjà joué ces actions.
+   */
+  sendResync(toSeat: number, fromIndex: number, actions: readonly Action[]): void {
+    this.channels.get(toSeat)?.send({ type: "resync", seat: this.seat, fromIndex, actions });
   }
 
   /**

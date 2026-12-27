@@ -1481,7 +1481,10 @@ describe("Room — reconnexion et rattrapage (Lot B3)", () => {
     const requests: number[] = [];
     host.onResyncRequest((message) => {
       requests.push(message.actionIndex);
-      host.sendResync(message.actionIndex, [endTurn("p1-venusaur"), endTurn("p2-charizard")]);
+      host.sendResync(message.seat, message.actionIndex, [
+        endTurn("p1-venusaur"),
+        endTurn("p2-charizard"),
+      ]);
     });
     const received: ResyncMessage[] = [];
     returning.onResync((message) => received.push(message));
@@ -1502,7 +1505,7 @@ describe("Room — reconnexion et rattrapage (Lot B3)", () => {
     const returning = await Room.rejoin(depsFor(directory), ROOM_CODE, 2, [HOST_SEAT]);
     await flush();
 
-    host.sendResync(0, [endTurn("p1-venusaur")]);
+    host.sendResync(2, 0, [endTurn("p1-venusaur")]);
     await flush();
 
     const received: ResyncMessage[] = [];

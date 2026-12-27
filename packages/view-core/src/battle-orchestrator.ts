@@ -2627,14 +2627,11 @@ export class BattleOrchestrator {
   }
 
   /**
-   * Le camp dont c'est le tour, ou `null` si le combat est fini (plan 202, étape 5).
-   *
-   * Le rattrapage en a besoin parce que les actions rattrapées voyagent **nues** : c'est notre
-   * propre moteur qui dit à qui appartient chaque index. Rendu en `playerId` et non en place — la
-   * vue ne connaît pas les places, c'est l'appelant qui traduit.
+   * Le camp d'un Pokemon, ou `null` s'il n'est pas de ce combat : le rattrapage en a besoin, ses actions
+   * voyageant sans auteur. Rendu en `playerId` et non en place, que la vue ne connaît pas.
    */
-  currentActorPlayerId(): string | null {
-    return this.activePokemon()?.playerId ?? null;
+  ownerOf(pokemonId: string): string | null {
+    return this.state.pokemon.get(pokemonId)?.playerId ?? null;
   }
 
   /**
