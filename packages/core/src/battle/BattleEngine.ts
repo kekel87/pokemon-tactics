@@ -909,7 +909,7 @@ export class BattleEngine {
     const estimateHit = (power: number, target: PokemonInstance, share = 1): DamageEstimate => {
       const estimate = isItemGuessed
         ? {
-            ...estimateTaken(power, this.asHoldingSomething(attacker, target), share),
+            ...estimateTaken(power, this.asHoldingSomething(target), share),
             min: estimateTaken(power, { ...target, heldItemId: undefined }, share).min,
           }
         : estimateTaken(power, target, share);
@@ -1094,16 +1094,9 @@ export class BattleEngine {
     };
   }
 
-  /** `target` with an item Sabotage can take, unless a Glu already seen would keep it. */
-  private asHoldingSomething(asker: PokemonInstance, target: PokemonInstance): PokemonInstance {
-    const isGripHidden =
-      effectiveAbilityId(target) === "sticky-hold" && !this.isAbilitySeenBy(asker, target);
-    return {
-      ...target,
-      heldItemId: HeldItemId.Leftovers,
-      lockedHeldItemIds: undefined,
-      ...(isGripHidden ? { abilitySuppressed: true } : {}),
-    };
+  /** `target` with an item Sabotage strikes harder on. */
+  private asHoldingSomething(target: PokemonInstance): PokemonInstance {
+    return { ...target, heldItemId: HeldItemId.Leftovers, lockedHeldItemIds: undefined };
   }
 
   /** The talent of `other` holds no surprise for `asker`: a teammate's, or one seen at work. */

@@ -1255,6 +1255,11 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     fr: "Objet à faire tenir à Pikachu. Un orbe énigmatique qui augmente son Attaque et son Attaque Spéciale.",
     es: "Asombrosa esfera que debe llevar Pikachu y que aumenta su Ataque y su Ataque Especial.",
   },
+  "metal-powder": {
+    en: "Doubles Ditto’s Defense. The boost is lost after transforming.",
+    fr: "Objet à faire tenir à Métamorph. Cette poudre étrange, très fine mais résistante, augmente sa Défense.",
+    es: "Debe llevarlo Ditto. Es un polvo muy fino, pero a la vez poderoso, que aumenta su Defensa.",
+  },
   "razor-claw": {
     en: "Held: Raises the holder’s critical hit ratio by one stage.",
     fr: "Objet à tenir. Une griffe crochue et pointue augmentant le taux de critiques.",

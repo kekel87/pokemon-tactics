@@ -40,7 +40,7 @@ import { isHeldItemSuppressed } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
 import { breakShell, intactShell } from "../first-hit-shell";
 import { resistsForcedDisplacement } from "../forced-displacement";
-import { ejectToSpawn } from "../forced-teleport";
+import { ejectionTile, ejectToSpawn } from "../forced-teleport";
 import { consumeHeldItem, removeHeldItem } from "../held-item-transfer";
 import { isSureToBeHit } from "../is-sure-to-be-hit";
 import { drawMagnitude, USUAL_MAGNITUDE_POWER } from "../magnitude-powers";
@@ -637,6 +637,7 @@ function dealSingleHit(
   if (
     hasLanded &&
     !isSilenced &&
+    target.currentHp > 0 &&
     (reactingItem?.ejectsHolderOnHit || reactingItem?.ejectsAttackerOnHit)
   ) {
     const grid = new Grid(
@@ -653,7 +654,8 @@ function dealSingleHit(
       ejectsAttacker && teleportee.currentHp > 0
         ? resistsForcedDisplacement(context.abilityRegistry, context.attacker, target)
         : null;
-    if (teleportee.currentHp > 0) {
+    const hasRoom = ejectionTile(context.state, grid, teleportee, teleporteeTypes, threat) !== null;
+    if (teleportee.currentHp > 0 && hasRoom) {
       const outcome =
         resisted ?? ejectToSpawn(context.state, grid, teleportee, teleporteeTypes, threat);
       if (outcome !== null) {

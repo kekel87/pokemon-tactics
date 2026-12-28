@@ -14236,12 +14236,12 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Raises Ditto’s Defense and Special Defense by 50%. The boost is lost after transforming.",
+      "en": "Doubles Ditto’s Defense. The boost is lost after transforming.",
       "fr": "Objet à faire tenir à Métamorph. Cette poudre étrange, très fine mais résistante, augmente sa Défense.",
       "es": "Debe llevarlo Ditto. Es un polvo muy fino, pero a la vez poderoso, que aumenta su Defensa."
     },
     "longDescription": {
-      "en": "Held by Ditto: Increases the holder’s initial Defense and Special Defense by 50%.",
+      "en": "Doubles Ditto’s Defense. The boost is lost after transforming.",
       "fr": "Objet à faire tenir à Métamorph. Cette poudre étrange, très fine mais résistante, augmente sa Défense.",
       "es": "Debe llevarlo Ditto. Es un polvo muy fino, pero a la vez poderoso, que aumenta su Defensa."
     },
