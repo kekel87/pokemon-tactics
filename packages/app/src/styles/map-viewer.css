@@ -86,6 +86,32 @@
     pointer-events: none;
   }
 
+  .mv-trials {
+    position: absolute;
+    inset: auto 0 var(--spacing-sm);
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-xs);
+    width: fit-content;
+    max-width: calc(100% - 2 * var(--spacing-sm));
+    margin-inline: auto;
+    padding: var(--spacing-sm);
+    background: rgb(17 17 34 / 0.85);
+  }
+
+  .mv-trial-note {
+    margin: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .mv-trial-thickness {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+    font-size: var(--font-size-sm);
+  }
+
   /* Le panneau de case du combat, à une taille lisible dans une scène plus étroite. */
   .mv-tile {
     position: absolute;

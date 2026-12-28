@@ -7,6 +7,7 @@ import type {
   DirectionPickerHandle,
   SemiInvulnerableDisplay,
 } from "./ports.js";
+import type { SceneryLook } from "./scenery-look.js";
 
 /**
  * Engine-agnostic combat-scene contract (plan 126 lot F1). Every renderer backend
@@ -330,6 +331,8 @@ export interface CombatScene {
   frameMap(): void;
   /** Outline every cell. */
   setGridVisible(isVisible: boolean): void;
+  /** Draws the objects of the map another way; null for the way of the game. */
+  setSceneryLook(look: SceneryLook | null): void;
   /** Jump straight to a zoom notch (the `1`/`2`/`3` keys); the index is clamped in range. */
   setZoomLevel(index: number): void;
   /**
