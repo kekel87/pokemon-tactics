@@ -271,6 +271,14 @@ describe("buildCombatPreviewView", () => {
     expect(seen?.target?.preview?.damage?.max).toBeGreaterThan(0);
   });
 
+  it("announces no K.O. from Faux-Chage, which always leaves 1 HP", () => {
+    const scene = scenario();
+    pokemonOf(scene, "defender").currentHp = 2;
+    const spared = build(scene, ["defender"], 0, "false-swipe");
+    expect(spared?.attack.outcome).toBe("survives");
+    expect(spared?.target?.preview?.remainingLabel).toBe("combatPreview.remaining(1)");
+  });
+
   it("keeps Ballon a surprise, and announces no damage once it is revealed", () => {
     const scene = scenario({ heldItemId: HeldItemId.AirBalloon });
     const surprise = build(scene, ["defender"], 0, BULLDOZE, foggedContext);
