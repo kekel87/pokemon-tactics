@@ -71,6 +71,8 @@ export function mapWorkshopPlugin(): Plugin {
   const scripts = resolve(process.cwd(), "../../scripts");
   /** A model is only built again when the file that draws it changed: its sheet is then a new object. */
   const models = new WeakMap<Prop, Buffer>();
+  /** Likewise for a map: each of its objects is a request, and none may cost drawing every map. */
+  const builds = new WeakMap<MapSheet, BuiltMap>();
 
   async function drawAll(
     server: ViteDevServer,
@@ -90,7 +92,8 @@ export function mapWorkshopPlugin(): Plugin {
       try {
         const { sheet } = await load<{ sheet: MapSheet }>(file);
         const { draw: _, isShipped: __, cast = [], ...card } = sheet;
-        const built = buildMap(sheet);
+        const built = builds.get(sheet) ?? buildMap(sheet);
+        builds.set(sheet, built);
         drawn.push({ sheet, built });
         entries.push({ ...card, cast, fault: null });
       } catch (error) {

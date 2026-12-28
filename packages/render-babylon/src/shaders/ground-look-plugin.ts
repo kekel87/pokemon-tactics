@@ -1,6 +1,6 @@
 import type { Material } from "@babylonjs/core/Materials/material";
 import { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase";
-import type { BaseTexture } from "@babylonjs/core/Materials/Textures/baseTexture";
+import type { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import type { UniformBuffer } from "@babylonjs/core/Materials/uniformBuffer";
 import type { GroundLook } from "@pokemon-tactic/render-ports";
 
@@ -10,14 +10,35 @@ export const GROUND_EDGE_ATTRIBUTE = "groundEdge";
 /** The same for its corners (u0 v0, u1 v0, u0 v1, u1 v1), against the cell across: the line turns there. */
 export const GROUND_CORNER_ATTRIBUTE = "groundCorner";
 
-/** Redraws a ground in a few plain tones around its own average, with a line where it drops. */
+type Color = readonly [number, number, number];
+
+/** The average colour of each picture, by its address. */
+const MEANS = new Map<string, Promise<Color>>();
+
+async function averageOf(texture: Texture): Promise<Color> {
+  const pixels = await texture.readPixels();
+  if (pixels === null) {
+    throw new Error(`Texture illisible : ${texture.url}`);
+  }
+  const bytes = new Uint8Array(pixels.buffer, pixels.byteOffset, pixels.byteLength);
+  const sum: [number, number, number] = [0, 0, 0];
+  for (let at = 0; at < bytes.length; at += 4) {
+    sum[0] += bytes[at] ?? 0;
+    sum[1] += bytes[at + 1] ?? 0;
+    sum[2] += bytes[at + 2] ?? 0;
+  }
+  const scale = 4 / bytes.length / 255;
+  return [sum[0] * scale, sum[1] * scale, sum[2] * scale];
+}
+
+/** Softens the grain of a ground around its own average, with a line where it drops. */
 export class GroundLookPlugin extends MaterialPluginBase {
   private look: GroundLook | null = null;
-  private mean: readonly [number, number, number] = [0.5, 0.5, 0.5];
-  private spread = 0.1;
+  private mean: Color = [0.5, 0.5, 0.5];
 
   constructor(
     material: Material,
+    private readonly texture: Texture,
     private readonly kind: "top" | "side" | "liquid",
   ) {
     super(material, "GroundLook", 215, {
@@ -28,32 +49,27 @@ export class GroundLookPlugin extends MaterialPluginBase {
     this._enable(true);
   }
 
-  /** The average colour of the drawing, and how far its pixels stray from it. */
-  async read(texture: BaseTexture): Promise<void> {
-    const { width, height } = texture.getSize();
-    const pixels = await texture.readPixels();
-    if (pixels === null) {
-      return;
-    }
-    const bytes = new Uint8Array(pixels.buffer, pixels.byteOffset, pixels.byteLength);
-    const count = width * height;
-    const sum = [0, 0, 0];
-    let [light, square] = [0, 0];
-    for (let at = 0; at < count * 4; at += 4) {
-      const [r, g, b] = [bytes[at] ?? 0, bytes[at + 1] ?? 0, bytes[at + 2] ?? 0];
-      sum[0] = (sum[0] ?? 0) + r;
-      sum[1] = (sum[1] ?? 0) + g;
-      sum[2] = (sum[2] ?? 0) + b;
-      const tone = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      light += tone;
-      square += tone * tone;
-    }
-    const average = (value = 0): number => value / count / 255;
-    this.mean = [average(sum[0]), average(sum[1]), average(sum[2])];
-    this.spread = Math.max(0.01, Math.sqrt(square / count - (light / count) ** 2));
+  /** Read back from the graphics card, which stops it: once for each picture, and only when drawn. */
+  private readMean(): void {
+    const { url } = this.texture;
+    const mean = MEANS.get(url ?? "") ?? averageOf(this.texture);
+    MEANS.set(url ?? "", mean);
+    mean.then(
+      (color) => {
+        this.mean = color;
+      },
+      () => MEANS.delete(url ?? ""),
+    );
   }
 
   setLook(look: GroundLook | null): void {
+    if (this.look === null && look !== null) {
+      if (this.texture.isReady()) {
+        this.readMean();
+      } else {
+        this.texture.onLoadObservable.addOnce(() => this.readMean());
+      }
+    }
     this.look = look;
     this.markAllDefinesAsDirty();
   }
@@ -80,12 +96,12 @@ export class GroundLookPlugin extends MaterialPluginBase {
   } {
     return {
       ubo: [
-        { name: "groundMean", size: 4, type: "vec4" },
-        { name: "groundTones", size: 4, type: "vec4" },
+        { name: "groundMean", size: 3, type: "vec3" },
+        { name: "groundTones", size: 2, type: "vec2" },
       ],
       fragment: `#ifdef GROUND_LOOK
-        uniform vec4 groundMean;
-        uniform vec4 groundTones;
+        uniform vec3 groundMean;
+        uniform vec2 groundTones; // (grain kept, darkness of the line)
       #endif`,
     };
   }
@@ -94,11 +110,10 @@ export class GroundLookPlugin extends MaterialPluginBase {
     if (this.look === null) {
       return;
     }
-    const { isPlain, saturation, edge } = this.look;
     // The drawing of a liquid is all there is to it: it stays a little more present.
     const grain = this.kind === "liquid" ? Math.min(1, this.look.grain * 1.4) : this.look.grain;
-    uniformBuffer.updateFloat4("groundMean", ...this.mean, this.spread);
-    uniformBuffer.updateFloat4("groundTones", grain, isPlain ? 1 : 0, saturation, edge);
+    uniformBuffer.updateFloat3("groundMean", ...this.mean);
+    uniformBuffer.updateFloat2("groundTones", grain, this.look.edge);
   }
 
   override getCustomCode(shaderType: string): Record<string, string> | null {
@@ -124,23 +139,18 @@ export class GroundLookPlugin extends MaterialPluginBase {
       CUSTOM_FRAGMENT_UPDATE_DIFFUSE: `#ifdef GROUND_LOOK
         vec3 groundWeights = vec3(0.299, 0.587, 0.114);
         vec3 groundRaw = texture2D(diffuseSampler, vDiffuseUV).rgb;
-        float groundStray = (dot(groundRaw, groundWeights) - dot(groundMean.rgb, groundWeights)) / groundMean.w;
-        // Four plain tones: a joint, a shade, the ground itself, a light.
-        float groundStep = groundStray < -1.7 ? -2.2 : groundStray < -0.75 ? -1.0 : groundStray > 1.1 ? 1.2 : 0.0;
-        float groundLight = dot(groundMean.rgb, groundWeights);
-        vec3 groundPlain = groundMean.rgb * (1.0 + groundStep * groundMean.w * groundTones.x / groundLight);
-        vec3 groundSoft = mix(groundMean.rgb, groundRaw, groundTones.x);
+        float groundLight = dot(groundMean, groundWeights);
+        vec3 groundSoft = mix(groundMean, groundRaw, groundTones.x);
         // A flower or a pebble is not grain: another hue than the ground keeps its own colour.
-        vec3 groundHue = groundRaw / max(0.05, dot(groundRaw, groundWeights)) - groundMean.rgb / groundLight;
+        vec3 groundHue = groundRaw / max(0.05, dot(groundRaw, groundWeights)) - groundMean / groundLight;
         #ifdef GROUND_LIQUID
           float groundOdd = 0.0;
         #else
           float groundOdd = smoothstep(0.75, 0.95, length(groundHue));
         #endif
-        vec3 groundTone = mix(mix(groundSoft, groundPlain, groundTones.y), groundRaw, groundOdd);
-        groundTone = mix(vec3(dot(groundTone, groundWeights)), groundTone, groundTones.z);
+        vec3 groundTone = mix(groundSoft, groundRaw, groundOdd);
         #ifdef GROUND_EDGES
-          float groundLine = groundTones.w;
+          float groundLine = groundTones.y;
           vec2 groundPixel = floor(fract(vDiffuseUV) * 24.0);
           vec4 groundNear = vec4(1.0 - step(0.5, groundPixel.x), step(22.5, groundPixel.x), 1.0 - step(0.5, groundPixel.y), step(22.5, groundPixel.y));
           vec4 groundTurn = groundNear.xyxy * groundNear.zzww;

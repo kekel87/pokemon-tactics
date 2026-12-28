@@ -14,6 +14,7 @@ import type { MapDefinition } from "@pokemon-tactic/core";
 import type { GroundLook } from "@pokemon-tactic/render-ports";
 import {
   isBottomless,
+  isPlayable,
   type LoadedTiledMap,
   planTerrainFaces,
   gridToWorldXZ as sharedGridToWorldXZ,
@@ -75,6 +76,8 @@ export interface ExtrudedTerrain {
   /** Redraws for a changed map, keeping textures and materials. */
   update(loaded: TerrainPiles): void;
   setLook(look: GroundLook | null): void;
+  /** Resolves once the ground can be drawn: its pictures there, its shaders compiled. */
+  whenDrawable(): Promise<void>;
   /** Disposes the terrain root and all its meshes/materials/textures. */
   dispose(): void;
 }
@@ -139,12 +142,9 @@ export function createTerrainMaterials(scene: Scene) {
     texture: Texture,
     kind: "top" | "side" | "liquid",
   ): void {
-    const plugin = new GroundLookPlugin(material, kind);
+    const plugin = new GroundLookPlugin(material, texture, kind);
     plugin.setLook(look);
     lookPlugins.push(plugin);
-    texture.onLoadObservable.addOnce(() => {
-      plugin.read(texture).catch(() => undefined);
-    });
   }
 
   function setLook(next: GroundLook | null): void {
@@ -419,18 +419,16 @@ export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerr
     }
     const batches = new Map<string, { face: TerrainFace; batch: FaceBatch }>();
     const faces = planTerrainFaces(next);
-    const { width, height } = next.map;
     const topAt = new Map<string, number>();
-    const placeOf = (x: number, z: number): string => `${Math.round(x * 2)},${Math.round(z * 2)}`;
     for (const { material, x, y, top } of faces) {
       if (material === "top") {
-        const at = gridToWorldXZ(x, y, width, height);
-        topAt.set(placeOf(at.x, at.z), Math.max(top, topAt.get(placeOf(at.x, at.z)) ?? top));
+        const key = `${x},${y}`;
+        topAt.set(key, Math.max(top, topAt.get(key) ?? top));
       }
     }
     const edgeOf = (face: TerrainFace, wayX: number, wayZ: number): number => {
-      const at = gridToWorldXZ(face.x, face.y, width, height);
-      const beyond = topAt.get(placeOf(at.x + wayX, at.z + wayZ));
+      // The grid runs along Z for x and along X for y.
+      const beyond = topAt.get(`${face.x + wayZ},${face.y + wayX}`);
       return beyond === undefined || beyond < face.top ? 1 : beyond > face.top ? -1 : 0;
     };
     for (const face of faces) {
@@ -438,8 +436,7 @@ export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerr
       const key = `terrain_${face.material}_${look}`;
       const entry = batches.get(key) ?? { face, batch: new FaceBatch() };
       batches.set(key, entry);
-      const tile = next.visualTiles[face.y]?.[face.x];
-      entry.batch.add(face, next.map, tile !== undefined && tile.isOutside !== true, (x, z) =>
+      entry.batch.add(face, next.map, isPlayable(next, face.x, face.y), (x, z) =>
         edgeOf(face, x, z),
       );
     }
@@ -468,6 +465,12 @@ export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerr
     worldDepth: loaded.map.height,
     update,
     setLook: materials.setLook,
+    whenDrawable: () =>
+      Promise.all(
+        meshes.map((mesh) =>
+          mesh.isVisible ? mesh.material?.forceCompilationAsync(mesh) : undefined,
+        ),
+      ).then(() => undefined),
     dispose: () => {
       stopLiquids();
       root.dispose(false, true);

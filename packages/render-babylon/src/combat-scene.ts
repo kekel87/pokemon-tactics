@@ -26,6 +26,7 @@ import {
   isFlyoverTerrain,
   isInstantCombat,
   isLiquidGroup,
+  isPlayable,
   loadSprites,
   loadTiledMap,
   MAX_ACTION_PAUSE_MS,
@@ -604,16 +605,13 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         height,
         heightAt: surfaceHeightAt,
         terrainAt: (x, y) => loaded.map.tiles[y]?.[x]?.terrain,
-        isInside: (x, y) => {
-          const tile = loaded.visualTiles[y]?.[x];
-          return tile !== undefined && tile.isOutside !== true;
-        },
+        isInside: (x, y) => isPlayable(loaded, x, y),
         isSlopeAt: (x, y) => loaded.slopeData[y * width + x] != null,
       };
       decorations = createDecorations(scene, loaded, heightAt);
-      decorations.setLook(sceneryLook);
+      decorations.setInked(sceneryLook !== null);
       walls = createMapWalls(scene, loaded, directional);
-      walls.setLook(sceneryLook);
+      walls.setInked(sceneryLook !== null);
       showGrid = () => {
         if (grid === null && isGridShown) {
           grid = createTileGrid(scene, loaded);
@@ -1228,7 +1226,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     // (sandbox auto-spawns) — the overlay awaits this before fading.
     whenReady: () =>
       Promise.all([
-        sceneReady.then(() => Promise.all([decorations?.whenLaid(), walls?.whenBuilt()])),
+        sceneReady.then(() =>
+          Promise.all([decorations?.whenLaid(), walls?.whenBuilt(), terrain?.whenDrawable()]),
+        ),
         ...billboards.map((entry) => entry.ready),
       ]).then(() => undefined),
     setSceneryLook: (look) => {
@@ -1237,8 +1237,8 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         sceneryInk ??= createSceneryInk(scene, camera);
       }
       sceneryInk?.setLook(look);
-      decorations?.setLook(look);
-      walls?.setLook(look);
+      decorations?.setInked(look !== null);
+      walls?.setInked(look !== null);
       terrain?.setLook(look?.ground ?? null);
     },
     setGridVisible: (isVisible) => {
@@ -1665,6 +1665,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       walls?.dispose();
       terrain?.dispose();
       engine.stopRenderLoop();
+      sceneryInk?.dispose();
       scene.dispose();
       engine.dispose();
     },

@@ -22,14 +22,13 @@ export const FOAM_RINGS = 3;
 
 const STILL = 255;
 
-/** `alphas`: between 0 and 1, one for each vertex. */
-export function hasMovingParts(alphas: readonly number[]): boolean {
-  return alphas.some((alpha) => Math.round(alpha * STILL) < STILL);
-}
-
-export function hasCrowd(alphas: readonly number[]): boolean {
-  return alphas.some((alpha) => {
-    const part = Math.round(alpha * STILL);
-    return part >= VoxelPart.Crowd && part < VoxelPart.Crowd + CROWD_GROUPS;
-  });
+/** What a model holds, from its vertex colours: four numbers between 0 and 1 for each. */
+export function partsIn(colors: ArrayLike<number>): { hasMoving: boolean; hasCrowd: boolean } {
+  let [hasMoving, hasCrowd] = [false, false];
+  for (let at = 3; at < colors.length; at += 4) {
+    const part = Math.round((colors[at] ?? 1) * STILL);
+    hasMoving ||= part < STILL;
+    hasCrowd ||= part >= VoxelPart.Crowd && part < VoxelPart.Crowd + CROWD_GROUPS;
+  }
+  return { hasMoving, hasCrowd };
 }

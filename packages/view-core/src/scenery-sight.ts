@@ -18,6 +18,16 @@ export function groundHeightAt(
   return pile.reduce((height, block) => height + block.height, 0);
 }
 
+/** Is this a cell of the map one plays on, and not the scenery around it? */
+export function isPlayable(
+  { visualTiles }: Pick<LoadedTiledMap, "visualTiles">,
+  x: number,
+  y: number,
+): boolean {
+  const tile = visualTiles[y]?.[x];
+  return tile !== undefined && tile.isOutside !== true;
+}
+
 export interface SceneryBody {
   /** Its middle, in cells. */
   readonly x: number;
@@ -32,7 +42,7 @@ export interface SceneryBody {
  * shadow, cast away from the camera along the line of sight, is followed cell by cell.
  */
 export function hidesMapFrom(
-  { visualTiles }: Pick<LoadedTiledMap, "visualTiles">,
+  loaded: Pick<LoadedTiledMap, "visualTiles">,
   { x, y, top, radius }: SceneryBody,
   quarter: number,
 ): boolean {
@@ -44,9 +54,8 @@ export function hidesMapFrom(
     for (let distance = 0; distance * DROP_PER_CELL < top; distance += STEP) {
       const column = Math.round(x + away.x * distance - away.y * aside);
       const row = Math.round(y + away.y * distance + away.x * aside);
-      const tile = visualTiles[row]?.[column];
-      const isPlayable = tile !== undefined && tile.isOutside !== true;
-      if (isPlayable && top - distance * DROP_PER_CELL > tile.height) {
+      const height = loaded.visualTiles[row]?.[column]?.height ?? 0;
+      if (isPlayable(loaded, column, row) && top - distance * DROP_PER_CELL > height) {
         covered += STEP;
       }
     }

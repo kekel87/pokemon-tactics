@@ -1,4 +1,5 @@
-import { type VoxelColor, VoxelModel } from "../../voxel-model.js";
+import { VoxelModel } from "../../voxel-model.js";
+import { CREAM } from "../../voxel-props/gyms.js";
 import type { Prop } from "../../voxel-props/kit.js";
 import {
   across,
@@ -9,8 +10,6 @@ import {
   type MapSheet,
   rectangle,
 } from "../map-kit.js";
-
-const CREAM: VoxelColor = "#ece3cc";
 
 /** The chalk of the court: a ring around the middle and the line between the two halves. */
 function courtLines(): VoxelModel {
