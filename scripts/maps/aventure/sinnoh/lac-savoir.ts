@@ -162,6 +162,7 @@ const bankAt = (x: number, y: number): number =>
   3 + Math.min(2, Math.floor((farFromLake(x, y) - 10) / 2.2));
 
 const PEAK_SIDE = 4;
+/** The left cell of their front row. */
 const PEAK_CORNERS = [
   [3, -6],
   [13, -6],
@@ -169,8 +170,8 @@ const PEAK_CORNERS = [
 /** Level ground under each peak and one cell around: a big rock over steps would hang in the air. */
 const isUnderPeak = (x: number, y: number): boolean =>
   PEAK_CORNERS.some(
-    ([left, back]) =>
-      x >= left - 1 && x < left + PEAK_SIDE + 1 && y >= back - 1 && y < back + PEAK_SIDE + 1,
+    ([left, front]) =>
+      x >= left - 1 && x <= left + PEAK_SIDE && y <= front + 1 && y >= front - PEAK_SIDE,
   );
 
 /** The lake closes behind the islet, then the banks, the firs and the peaks of the north. */
