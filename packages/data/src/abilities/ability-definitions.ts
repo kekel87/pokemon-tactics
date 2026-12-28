@@ -28,7 +28,6 @@ import {
   carriedAbilityId,
   changeBattleForm,
   consumeHeldItem,
-  EffectKind,
   EntryHazardKind,
   effectiveAbilityId,
   effectiveCombatStats,
@@ -45,6 +44,7 @@ import {
   inflictAbilityStatus,
   isAbilityUncopyable,
   isAbilityUntransferable,
+  isDamageRecoil,
   isHeldItemLocked,
   isHome,
   isImmuneToPowderMove,
@@ -68,6 +68,7 @@ import {
   settleParadoxStat,
   setVisualForm,
   shrugsOffAddedFlinch,
+  sinksInLiquid,
   stealHeldItem,
   summonWeather,
   TargetingKind,
@@ -1112,7 +1113,8 @@ const chlorophyll: AbilityHandler = {
   weatherSpeedBoost: { weather: Weather.Sun, multiplier: 2 },
 };
 
-// Téméraire (reckless): +20% damage on moves that inflict recoil or crash damage. Silent (damage modifier).
+// Téméraire (reckless): +20% damage on moves that inflict recoil or crash damage, not on those paid in
+// max HP (Métalaser). Silent (damage modifier).
 const reckless: AbilityHandler = {
   id: "reckless",
   onDamageModify: (context) => {
@@ -1120,8 +1122,7 @@ const reckless: AbilityHandler = {
       return 1.0;
     }
     const risksItsUser =
-      context.move.crashOnMiss !== undefined ||
-      context.move.effects.some((effect) => effect.kind === EffectKind.Recoil);
+      context.move.crashOnMiss !== undefined || context.move.effects.some(isDamageRecoil);
     return risksItsUser ? 1.2 : 1.0;
   },
 };
@@ -3609,7 +3610,9 @@ const toxicDebris: AbilityHandler = {
     if (hpLost <= 0 || move.category !== Category.Physical || attacker.id === self.id) {
       return [];
     }
-    const cell = postEntryHazard(state, EntryHazardKind.ToxicSpikes, attacker.position);
+    const cell = sinksInLiquid(state, EntryHazardKind.ToxicSpikes, attacker.position)
+      ? null
+      : postEntryHazard(state, EntryHazardKind.ToxicSpikes, attacker.position);
     if (cell === null) {
       return [];
     }
