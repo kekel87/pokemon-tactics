@@ -71,6 +71,26 @@ const shielded: Mon = {
 
 const JUDGMENTS: Judgment[] = [
   {
+    moveId: "curse",
+    worthIt: { caster: { definitionId: "gastly" } },
+    pointless: {
+      "on a foe already cursed": {
+        caster: { definitionId: "gastly" },
+        foe: volatile(StatusType.Cursed),
+      },
+    },
+  },
+  {
+    moveId: "trick",
+    worthIt: { foe: { heldItemId: HeldItemId.Leftovers } },
+    pointless: {
+      "when its own item never leaves it": {
+        caster: { heldItemId: HeldItemId.IronBall, lockedHeldItemIds: [HeldItemId.IronBall] },
+        foe: { heldItemId: HeldItemId.Leftovers },
+      },
+    },
+  },
+  {
     moveId: "endeavor",
     worthIt: { caster: dying },
     pointless: { "at equal health": {}, "on a weaker foe": { foe: dying } },
