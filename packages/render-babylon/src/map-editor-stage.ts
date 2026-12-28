@@ -31,11 +31,13 @@ import {
 import { createDecorations, type Decorations, loadDecorationMesh } from "./babylon-decorations.js";
 // Side effect: registers the ray builders behind `createPickingRay`.
 import "@babylonjs/core/Culling/ray";
+import { SCENERY_LOOK } from "@pokemon-tactic/render-ports";
 import { hexToColor3 } from "./babylon-color.js";
 import { MAP_GRID_ALPHA, MAP_GRID_COLOR } from "./constants.js";
 import { IsometricCamera } from "./isometric-camera.js";
 import { createMapGhostView, type MapGhost } from "./map-ghost.js";
 import { createMapMarks, type MapMark } from "./map-marks.js";
+import { createSceneryInk } from "./scenery-ink.js";
 import {
   createTerrainMaterials,
   createTileGrid,
@@ -170,6 +172,9 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
   const loaded = loadedMapOf(map);
   const terrain = extrudeTerrain(scene, loaded);
   const decorations: Decorations = createDecorations(scene, loaded, heightAt);
+  createSceneryInk(scene, isoCamera.camera).setLook(SCENERY_LOOK);
+  terrain.setLook(SCENERY_LOOK.ground);
+  decorations.setInked(true);
   let grid = createGrid(loaded);
   let shownMarks: readonly MapMark[] = [];
   const marks = createMapMarks(scene, {

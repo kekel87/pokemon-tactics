@@ -75,7 +75,7 @@ export function createMapWalls(
     const drop = Math.max(0, top - keep / BABYLON_SPRITE_PIXELS_PER_UNIT);
     // What has gone under the ground is not drawn: the map has no thickness to hide it.
     material.clipPlane = new Plane(0, -1, 0, ground);
-    const wall = { mesh, edge, drop, ink: new SceneryInkPlugin(material, true) };
+    const wall = { mesh, edge, drop, ink: new SceneryInkPlugin(material, "own-light") };
     applyInk(wall);
     standing.push(wall);
   }

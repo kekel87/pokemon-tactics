@@ -17,7 +17,11 @@ import type {
   ScreenDirection,
   TilePointerSource,
 } from "@pokemon-tactic/render-ports";
-import { SETTLED_BALL_THROW, SETTLED_MOVE_EFFECT } from "@pokemon-tactic/render-ports";
+import {
+  SCENERY_LOOK,
+  SETTLED_BALL_THROW,
+  SETTLED_MOVE_EFFECT,
+} from "@pokemon-tactic/render-ports";
 import {
   combatClock,
   FLYING_GLIDE_CANDIDATES,
@@ -110,7 +114,7 @@ import {
 import { DirectionalBillboard } from "./directional-billboard.js";
 import { installE2eSceneHook } from "./e2e-debug-hook.js";
 import { IsometricCamera } from "./isometric-camera.js";
-import { createSceneryInk, type SceneryInk } from "./scenery-ink.js";
+import { createSceneryInk } from "./scenery-ink.js";
 import {
   createTileGrid,
   type ExtrudedTerrain,
@@ -320,8 +324,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   // Raw Babylon camera handle for projection/picking consumers (compass, arrows).
   const camera = isoCamera.camera;
 
-  let sceneryLook: SceneryLook | null = null;
-  let sceneryInk: SceneryInk | null = null;
+  let sceneryLook: SceneryLook | null = SCENERY_LOOK;
+  const sceneryInk = createSceneryInk(scene, camera);
+  sceneryInk.setLook(sceneryLook);
 
   const hemisphericLight = new HemisphericLight("hemi", new Vector3(0, 1, 0), scene);
   hemisphericLight.intensity = BABYLON_HEMI_LIGHT_INTENSITY;
@@ -1233,10 +1238,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       ]).then(() => undefined),
     setSceneryLook: (look) => {
       sceneryLook = look;
-      if (look !== null) {
-        sceneryInk ??= createSceneryInk(scene, camera);
-      }
-      sceneryInk?.setLook(look);
+      sceneryInk.setLook(look);
       decorations?.setInked(look !== null);
       walls?.setInked(look !== null);
       terrain?.setLook(look?.ground ?? null);
@@ -1665,7 +1667,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       walls?.dispose();
       terrain?.dispose();
       engine.stopRenderLoop();
-      sceneryInk?.dispose();
+      sceneryInk.dispose();
       scene.dispose();
       engine.dispose();
     },

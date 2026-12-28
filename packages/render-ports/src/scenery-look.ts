@@ -10,6 +10,15 @@ export interface SceneryLook {
   readonly ground: GroundLook | null;
 }
 
+/** The drawing of the game, Michaël's choice of 2026-12-28; null is the one from before. */
+export const SCENERY_LOOK: SceneryLook = {
+  outline: 1,
+  fold: 0.45,
+  saturation: 1.1,
+  contrast: 1.05,
+  ground: { grain: 0.7, edge: 0.5 },
+};
+
 /** How the ground is drawn; null leaves it as it is. */
 export interface GroundLook {
   /** How much of its grain is kept: 1 all of it, 0 a single colour. */
