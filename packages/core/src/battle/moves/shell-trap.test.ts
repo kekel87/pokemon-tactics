@@ -59,6 +59,19 @@ describe("shell-trap", () => {
     expect(state.pokemon.get("attacker")?.shellTrapArmed).toBeUndefined();
   });
 
+  it("is foretold in vain on the second turn unless a physical hit armed it", () => {
+    const { engine, state } = setup();
+    const isInVain = () => engine.previewMove("attacker", "shell-trap", "defender")?.isInVain;
+    expect(isInVain()).toBe(false);
+    const attacker = state.pokemon.get("attacker");
+    if (attacker) {
+      attacker.chargingMove = { moveId: "shell-trap", reaction: ChargeReaction.Shell };
+      expect(isInVain()).toBe(true);
+      attacker.shellTrapArmed = true;
+    }
+    expect(isInVain()).toBe(false);
+  });
+
   it("fizzles on the second turn when never armed", () => {
     const { engine, state } = setup();
     const attacker = state.pokemon.get("attacker");

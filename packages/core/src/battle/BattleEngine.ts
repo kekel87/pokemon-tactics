@@ -1347,6 +1347,7 @@ export class BattleEngine {
     if (
       !this.meetsUsageConditions(attacker, move) ||
       this.lacksStockpileFor(attacker, move) ||
+      (attacker.chargingMove !== undefined && this.brokenCharge(attacker, move) !== null) ||
       !this.hasRequiredType(this.asItWillStrike(attacker, move), move) ||
       (move.failsUnlessTargetAggressive === true && !hasJustAttacked(target))
     ) {
