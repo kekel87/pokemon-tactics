@@ -19,6 +19,7 @@ import {
 import {
   type DecorationPlacement,
   groundHeightAt,
+  hasCrowd,
   hasMovingParts,
   hidesMapFrom,
   type LoadedTiledMap,
@@ -319,7 +320,7 @@ export function createDecorations(
     if (loaded === null) {
       return null;
     }
-    const { mesh: merged, material, faces } = loaded;
+    const { mesh: merged, material, faces, isCrowded } = loaded;
     merged.isPickable = false;
     merged.setEnabled(false);
     merged.parent = root;
@@ -327,7 +328,7 @@ export function createDecorations(
     const isMarking =
       (bounds.maximum.y - bounds.minimum.y) * BABYLON_SPRITE_PIXELS_PER_UNIT <= MARKING_VOXELS;
     if (!isMarking) {
-      const ink = new SceneryInkPlugin(material);
+      const ink = new SceneryInkPlugin(material, isCrowded);
       inkPlugins.push(ink);
       applyInk(ink);
     }
@@ -531,6 +532,8 @@ export interface VoxelMesh {
   readonly mesh: Mesh;
   readonly material: StandardMaterial;
   readonly faces: ModelFaces;
+  /** Holds spectators: too small a drawing to be lit by its overall shape. */
+  readonly isCrowded: boolean;
 }
 
 /** glTF stands the model back to front: its first side is the third of the camera. */
@@ -632,7 +635,8 @@ export async function loadVoxelMesh(
   // VEC4 vertex colours auto-enable transparency + show back faces; the props are opaque.
   mesh.hasVertexAlpha = false;
   const colors = mesh.getVerticesData(VertexBuffer.ColorKind) ?? [];
-  if (hasMovingParts(Array.from(colors).filter((_, index) => index % 4 === 3))) {
+  const parts = Array.from(colors).filter((_, index) => index % 4 === 3);
+  if (hasMovingParts(parts)) {
     new MovingPartsPlugin(material);
   }
   for (const node of container.rootNodes) {
@@ -640,7 +644,7 @@ export async function loadVoxelMesh(
       node.dispose();
     }
   }
-  return { mesh, material, faces };
+  return { mesh, material, faces, isCrowded: hasCrowd(parts) };
 }
 
 /**

@@ -26,3 +26,10 @@ const STILL = 255;
 export function hasMovingParts(alphas: readonly number[]): boolean {
   return alphas.some((alpha) => Math.round(alpha * STILL) < STILL);
 }
+
+export function hasCrowd(alphas: readonly number[]): boolean {
+  return alphas.some((alpha) => {
+    const part = Math.round(alpha * STILL);
+    return part >= VoxelPart.Crowd && part < VoxelPart.Crowd + CROWD_GROUPS;
+  });
+}
