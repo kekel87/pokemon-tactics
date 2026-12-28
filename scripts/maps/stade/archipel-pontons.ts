@@ -1,4 +1,6 @@
+import { VoxelPart } from "../../../packages/view-core/src/voxel-parts.js";
 import { type VoxelColor, VoxelModel } from "../../voxel-model.js";
+import { addFoam, afloat, partOf } from "../../voxel-parts.js";
 import { blob, boulder, grain, limb, type Prop, type Ramp } from "../../voxel-props/kit.js";
 import { bollard } from "../../voxel-props/piers.js";
 import {
@@ -278,7 +280,7 @@ function flagMast(): VoxelModel {
       model.box(
         [x, wave, Math.round(z - half)],
         [x, wave, Math.round(z + half)],
-        x % 8 < 4 ? tones[1] : tones[2],
+        partOf(x % 8 < 4 ? tones[1] : tones[2], VoxelPart.Cloth),
       );
     }
   }
@@ -362,12 +364,12 @@ const own = (
   ...more,
 });
 
-const SHIP = own("voilier", "Voilier", 6, sailingShip);
-const LIGHT = own("phare", "Phare", 6, lighthouse);
-const TRAWLER = own("chalutier", "Chalutier", 2.5, trawler);
+const SHIP = own("voilier", "Voilier", 6, () => afloat(sailingShip()));
+const LIGHT = own("phare", "Phare", 6, () => addFoam(lighthouse()));
+const TRAWLER = own("chalutier", "Chalutier", 2.5, () => afloat(trawler()));
 const REEFS = [
-  own("recif-1", "Récif", 2, () => reef(2)),
-  own("recif-2", "Récif", 2, () => reef(5)),
+  own("recif-1", "Récif", 2, () => addFoam(reef(2))),
+  own("recif-2", "Récif", 2, () => addFoam(reef(5))),
 ] as const;
 const MAST = own("mat", "Mât aux fanions", 4, flagMast);
 const BARRELS = own("tonneaux", "Tonneaux", 1, barrels);

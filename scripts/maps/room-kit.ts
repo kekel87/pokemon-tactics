@@ -1,5 +1,7 @@
+import { CROWD_GROUPS, VoxelPart } from "../../packages/view-core/src/voxel-parts.js";
 /** What the rooms of the towns share: their walls, and the stands of the Gyms. */
 import { type VoxelColor, VoxelModel } from "../voxel-model.js";
+import { partOf } from "../voxel-parts.js";
 import { blob, grain, type Prop } from "../voxel-props/kit.js";
 import { WallSheet } from "../voxel-props/sheet.js";
 import type { MapDrawing } from "./map-kit.js";
@@ -63,13 +65,16 @@ function spectator(model: VoxelModel, x: number, y: number, z: number, seed: num
   const ink = "#35405a";
   const pick = (list: readonly VoxelColor[], salt: number): VoxelColor =>
     list[Math.floor(grain(seed, salt, 5) * list.length)] ?? ink;
-  const shirt = pick(SHIRTS, 1);
+  const group = VoxelPart.Crowd + (seed % CROWD_GROUPS);
+  const shirt = partOf(pick(SHIRTS, 1), group);
+  const skin = partOf(pick(SKINS, 3), group);
+  const eye = partOf(ink, group);
   model.box([x - 4, y - 2, z], [x + 3, y + 2, z + 7], shirt);
-  model.box([x - 4, y - 5, z], [x + 3, y - 3, z + 2], ink);
-  blob(model, [x, y, z + 12], [4.4, 4, 4.6], pick(HAIRS, 2));
-  model.box([x - 3, y - 4, z + 9], [x + 2, y - 3, z + 13], pick(SKINS, 3));
-  model.box([x - 2, y - 4, z + 11], [x - 2, y - 4, z + 11], ink);
-  model.box([x + 1, y - 4, z + 11], [x + 1, y - 4, z + 11], ink);
+  model.box([x - 4, y - 5, z], [x + 3, y - 3, z + 2], eye);
+  blob(model, [x, y, z + 12], [4.4, 4, 4.6], partOf(pick(HAIRS, 2), group));
+  model.box([x - 3, y - 4, z + 9], [x + 2, y - 3, z + 13], skin);
+  model.box([x - 2, y - 4, z + 11], [x - 2, y - 4, z + 11], eye);
+  model.box([x + 1, y - 4, z + 11], [x + 1, y - 4, z + 11], eye);
   if (grain(seed, 7, 1) > 0.7) {
     // Arms up.
     model.box([x - 6, y - 1, z + 5], [x - 5, y, z + 15], shirt);

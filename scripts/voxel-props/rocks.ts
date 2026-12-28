@@ -1,4 +1,6 @@
+import { VoxelPart } from "../../packages/view-core/src/voxel-parts.js";
 import { type VoxelColor, VoxelModel } from "../voxel-model.js";
+import { mark } from "../voxel-parts.js";
 import { blob, boulder, grain, type Prop, type Ramp, randomOf, shade, upwardness } from "./kit.js";
 
 const GREY: Ramp = ["#5b6a80", "#8291a0", "#b9c5c4"];
@@ -124,7 +126,7 @@ function crystals(ramp: Ramp): VoxelModel {
   needle(model, [6, -3], [10, -8, 18], 3.2, ramp);
   needle(model, [4, 6], [8, 11, 14], 2.6, ramp);
   needle(model, [-4, 6], [-8, 10, 11], 2.2, ramp);
-  return model;
+  return mark(model, VoxelPart.Shining, ramp);
 }
 
 /** Wet cones grown drop by drop, ringed. */

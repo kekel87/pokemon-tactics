@@ -1,4 +1,5 @@
 import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
+import { afloat } from "../../../voxel-parts.js";
 import { blob, grain, type Prop } from "../../../voxel-props/kit.js";
 import { WallSheet } from "../../../voxel-props/sheet.js";
 import { halfTurn, type MapSheet, rectangle } from "../../map-kit.js";
@@ -268,7 +269,7 @@ export const sheet: MapSheet = {
       e: { prop: BLOCK, turns: 2 },
       l: { prop: own("bouee-secours", "Bouée de secours", 1, lifebuoy) },
       s: { prop: own("coquille", "Fontaine coquillage", 1, shell) },
-      o: { prop: own("anneau", "Anneau flottant", 0.5, swimRing) },
+      o: { prop: own("anneau", "Anneau flottant", 0.5, () => afloat(swimRing())) },
     },
     walls: roomWalls("arene-eau", 4, {
       "x-min": ["gradins-ouest", "Gradins ouest", () => stand(HEIGHT, STAND, 3)],

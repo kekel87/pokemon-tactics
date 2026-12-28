@@ -4,6 +4,7 @@
  * them. They keep the look of the "ponton" of `places.ts`: wide boards, a rope around each pile.
  */
 import { type VoxelColor, VoxelModel } from "../voxel-model.js";
+import { addFoam } from "../voxel-parts.js";
 import { blob, grain, limb, type Prop } from "./kit.js";
 import { GREYED_WOOD, IRON, WOOD } from "./places.js";
 
@@ -124,7 +125,8 @@ function piles(sides: number, halves: number, isTall: boolean, wood: PierWood): 
       pile(model, at, isMooring ? rise + 9 : rise - 3, isMooring, wood);
     }
   }
-  return model;
+  // A grey pontoon stands in a bog, where nothing foams.
+  return rise > 0 && wood !== "gris" ? addFoam(model) : model;
 }
 
 /** One turn less of each set of sides: the others are the same, turned. */

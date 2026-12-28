@@ -1,4 +1,6 @@
+import { VoxelPart } from "../../packages/view-core/src/voxel-parts.js";
 import { type Vector, type VoxelColor, VoxelModel } from "../voxel-model.js";
+import { afloat, mark } from "../voxel-parts.js";
 import {
   blob,
   boulder,
@@ -1139,7 +1141,7 @@ export const PLACES: readonly Sheet[] = [
     note: "Deux cases de long, deux bancs, les rames rangées dedans.",
     footprint: [2, 1],
     height: 0.5,
-    build: rowingBoat,
+    build: () => afloat(rowingBoat()),
   },
   {
     id: "ponton",
@@ -1162,7 +1164,7 @@ export const PLACES: readonly Sheet[] = [
     note: "Rouge et blanche, une lampe au sommet : un obstacle qu'on repère de loin sur l'eau.",
     footprint: [1, 1],
     height: 1,
-    build: buoy,
+    build: () => afloat(buoy()),
   },
   {
     id: "nenuphars",
@@ -1174,7 +1176,7 @@ export const PLACES: readonly Sheet[] = [
     footprint: [1, 1],
     height: 0,
     stand: "on",
-    build: waterLilies,
+    build: () => mark(waterLilies(), VoxelPart.Floating),
   },
   {
     id: "souche",
