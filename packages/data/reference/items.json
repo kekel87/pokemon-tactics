@@ -5228,12 +5228,12 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Doubles Clamperl’s Special Defense. Traded on a Clamperl: Holder evolves into Gorebyss.",
+      "en": "Doubles Clamperl’s Special Defense.",
       "fr": "Objet à faire tenir à Coquiperl. Une écaille de couleur rose qui augmente sa Défense Spéciale.",
       "es": "Tiene un débil brillo rosado y debe llevarla Clamperl. Sube la Defensa Especial."
     },
     "longDescription": {
-      "en": "Held by Clamperl: Doubles the holder’s Special Defense.  Evolves the holder into Gorebyss when traded.",
+      "en": "Doubles Clamperl’s Special Defense.",
       "fr": "Objet à faire tenir à Coquiperl. Une écaille de couleur rose qui augmente sa Défense Spéciale.",
       "es": "Tiene un débil brillo rosado y debe llevarla Clamperl. Sube la Defensa Especial."
     },
@@ -5253,12 +5253,12 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Doubles Clamperl’s Special Attack. Traded on a Clamperl: Holder evolves into Huntail.",
+      "en": "Doubles Clamperl’s Special Attack.",
       "fr": "Objet à faire tenir à Coquiperl. Une dent de couleur argent qui augmente son Attaque Spéciale.",
       "es": "Tiene el brillo afilado de la plata y debe llevarlo Clamperl. Sube el Ataque Especial."
     },
     "longDescription": {
-      "en": "Held by Clamperl: Doubles the holder’s Special Attack.  Evolves the holder into Huntail when traded.",
+      "en": "Doubles Clamperl’s Special Attack.",
       "fr": "Objet à faire tenir à Coquiperl. Une dent de couleur argent qui augmente son Attaque Spéciale.",
       "es": "Tiene el brillo afilado de la plata y debe llevarlo Clamperl. Sube el Ataque Especial."
     },
@@ -11475,12 +11475,12 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Damaging moves gain a 10% chance to make their target flinch. Traded on a Poliwhirl: Holder evolves into Politoed. Traded on a Slowpoke: Holder evolves into Slowking.",
+      "en": "Held: Damaging moves gain a 10% chance to make their target flinch.",
       "fr": "Objet à tenir. Peut apeurer l’ennemi lorsque le porteur lui inflige des dégâts.",
       "es": "El Pokémon que la lleva puede amedrentar al Pokémon al que le inflige daño."
     },
     "longDescription": {
-      "en": "Held in battle\n:   Holder’s damaging moves have a 10% chance to make their target flinch.  This chance applies independently to each hit of a multi-hit move.\n\n    This item’s chance is rolled independently of any other move effects;\ne.g., a move with a 30% chance to flinch normally will have a 37% total chance to flinch when used with this item, because 3% of the time, both effects activate.\n\nHeld by poliwhirl or slowbro\n:   Holder evolves into politoed or slowking, respectively, when traded.",
+      "en": "Held: Damaging moves gain a 10% chance to make their target flinch.",
       "fr": "Objet à tenir. Peut apeurer l’ennemi lorsque le porteur lui inflige des dégâts.",
       "es": "El Pokémon que la lleva puede amedrentar al Pokémon al que le inflige daño."
     },
@@ -12162,12 +12162,12 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder’s evasion is increased by 5%. Breeding: Wobbuffet begets a Wynaut Egg.",
+      "en": "Held: Opponents' moves are 10% less accurate against the holder.",
       "fr": "Objet à tenir. Le parfum trompeur de cet encens baisse la Précision de l’ennemi.",
       "es": "Debe llevarlo un Pokémon. Su peculiar aroma reduce la Precisión del objetivo."
     },
     "longDescription": {
-      "en": "Held: Increases the holder’s Evasion by 5%.",
+      "en": "Held: Opponents' moves are 10% less accurate against the holder.",
       "fr": "Objet à tenir. Le parfum trompeur de cet encens baisse la Précision de l’ennemi.",
       "es": "Debe llevarlo un Pokémon. Su peculiar aroma reduce la Precisión del objetivo."
     },
@@ -12487,12 +12487,12 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Doubles Pikachu’s Attack and Special Attack. Breed on Pikachu or Raichu: Pichu Egg will have Volt Tackle.",
+      "en": "Doubles Pikachu’s Attack and Special Attack.",
       "fr": "Objet à faire tenir à Pikachu. Un orbe énigmatique qui augmente son Attaque et son Attaque Spéciale.",
       "es": "Asombrosa esfera que debe llevar Pikachu y que aumenta su Ataque y su Ataque Especial."
     },
     "longDescription": {
-      "en": "Held by Pikachu: Doubles the holder’s initial Attack and Special Attack.",
+      "en": "Doubles Pikachu’s Attack and Special Attack.",
       "fr": "Objet à faire tenir à Pikachu. Un orbe énigmatique qui augmente son Attaque et son Attaque Spéciale.",
       "es": "Asombrosa esfera que debe llevar Pikachu y que aumenta su Ataque y su Ataque Especial."
     },
@@ -18053,12 +18053,12 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Raises the holder’s critical hit ratio by one stage. Held by a Sneasel while levelling up at night: Holder evolves into Weavile.",
+      "en": "Held: Raises the holder’s critical hit ratio by one stage.",
       "fr": "Objet à tenir. Une griffe crochue et pointue augmentant le taux de critiques.",
       "es": "Aumenta la probabilidad de que el Pokémon que la lleve consiga un golpe crítico."
     },
     "longDescription": {
-      "en": "Held: Raises the holder’s critical hit counter by 1.\nHeld by Sneasel: Evolves the holder into Weavile when it levels up during the night.",
+      "en": "Held: Raises the holder’s critical hit ratio by one stage.",
       "fr": "Objet à tenir. Une griffe crochue et pointue augmentant le taux de critiques.",
       "es": "Aumenta la probabilidad de que el Pokémon que la lleve consiga un golpe crítico."
     },
@@ -18078,12 +18078,12 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Damaging moves gain a 10% chance to make their target flinch. Held by a Gligar while levelling up: Holder evolves into Gliscor.",
+      "en": "Held: Damaging moves gain a 10% chance to make their target flinch.",
       "fr": "Objet à tenir. Peut apeurer l’ennemi quand le porteur lui inflige des dégâts.",
       "es": "Si lo lleva un Pokémon, puede amedrentar al objetivo al infligirle daño."
     },
     "longDescription": {
-      "en": "Held: When the holder attacks with most damaging moves, provides an extra 11.7% (30/256) chance for the target to flinch.\nHeld by Gligar: Evolves the holder into Gliscor when it levels up.",
+      "en": "Held: Damaging moves gain a 10% chance to make their target flinch.",
       "fr": "Objet à tenir. Peut apeurer l’ennemi quand le porteur lui inflige des dégâts.",
       "es": "Si lo lleva un Pokémon, puede amedrentar al objetivo al infligirle daño."
     },
@@ -19895,12 +19895,12 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Water-Type moves from holder do 20% more damage. Breeding: Marill or Azumarill beget an Azurill Egg.",
+      "en": "Held: Water-Type moves from holder do 20% more damage.",
       "fr": "Objet à tenir. Un encens au parfum curieux augmentant la puissance des capacités de type Eau.",
       "es": "Tiene un curioso aroma que potencia los movimientos de tipo Agua. Debe llevarlo un Pokémon."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Water moves by 20%.",
+      "en": "Held: Water-Type moves from holder do 20% more damage.",
       "fr": "Objet à tenir. Un encens au parfum curieux augmentant la puissance des capacités de type Eau.",
       "es": "Tiene un curioso aroma que potencia los movimientos de tipo Agua. Debe llevarlo un Pokémon."
     },
@@ -20151,14 +20151,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder can bypass all trapping effects and switch out. Multi-turn moves still cannot be switched out of.",
-      "fr": "Objet à tenir. Une carapace dure qui permet au porteur de se retirer même s’il est affecté par une attaque immobilisante.",
-      "es": "En combate, esta concha desechada permite que el portador siempre pueda cambiarse por otro Pokémon que no esté combatiendo."
+      "en": "The holder can't be trapped: no move or Ability keeps it from moving.",
+      "fr": "Le porteur ne peut pas être piégé : ni capacité ni talent ne l'empêchent de se déplacer.",
+      "es": "El portador no puede quedar atrapado: ningún movimiento ni habilidad le impide desplazarse."
     },
     "longDescription": {
-      "en": "Held: The holder is unaffected by any moves or abilities that would prevent it from actively leaving battle.",
-      "fr": "Objet à tenir. Une carapace dure qui permet au porteur de se retirer même s’il est affecté par une attaque immobilisante.",
-      "es": "En combate, esta concha desechada permite que el portador siempre pueda cambiarse por otro Pokémon que no esté combatiendo."
+      "en": "The holder can't be trapped: no move or Ability keeps it from moving.",
+      "fr": "Le porteur ne peut pas être piégé : ni capacité ni talent ne l'empêchent de se déplacer.",
+      "es": "El portador no puede quedar atrapado: ningún movimiento ni habilidad le impide desplazarse."
     },
     "flingPower": 10,
     "flingEffect": null,
@@ -25450,14 +25450,14 @@
     },
     "category": "mega-stone",
     "shortDescription": {
-      "en": "Allows Zygarde to Mega Evolve into Mega Zygarde. Types: Dragon, Ground. Ability: Aura Break.",
-      "fr": "Permet à Zygarde de méga-évoluer en Méga-Zygarde. Types : Dragon, Sol. Talent : Aura Inversée.",
-      "es": "Permite a Zygarde megaevolucionar en Mega-Zygarde. Tipos: Dragón, Tierra. Habilidad: Rompeaura."
+      "en": "Allows Zygarde (Complete Forme) to Mega Evolve into Mega Zygarde. Types: Dragon, Ground. Ability: Aura Break.",
+      "fr": "Permet à Zygarde (Forme Parfaite) de méga-évoluer en Méga-Zygarde. Types : Dragon, Sol. Talent : Aura Inversée.",
+      "es": "Permite a Zygarde (Forma Completa) megaevolucionar en Mega-Zygarde. Tipos: Dragón, Tierra. Habilidad: Rompeaura."
     },
     "longDescription": {
-      "en": "Allows Zygarde to Mega Evolve into Mega Zygarde. Types: Dragon, Ground. Ability: Aura Break.",
-      "fr": "Permet à Zygarde de méga-évoluer en Méga-Zygarde. Types : Dragon, Sol. Talent : Aura Inversée.",
-      "es": "Permite a Zygarde megaevolucionar en Mega-Zygarde. Tipos: Dragón, Tierra. Habilidad: Rompeaura."
+      "en": "Allows Zygarde (Complete Forme) to Mega Evolve into Mega Zygarde. Types: Dragon, Ground. Ability: Aura Break.",
+      "fr": "Permet à Zygarde (Forme Parfaite) de méga-évoluer en Méga-Zygarde. Types : Dragon, Sol. Talent : Aura Inversée.",
+      "es": "Permite a Zygarde (Forma Completa) megaevolucionar en Mega-Zygarde. Tipos: Dragón, Tierra. Habilidad: Rompeaura."
     },
     "flingPower": 80,
     "flingEffect": null,

@@ -2,6 +2,7 @@ import type { PokemonType } from "@pokemon-tactic/core";
 import { getPokemonName } from "../src/i18n/index";
 import { getTypeName } from "../src/i18n/type-names";
 import { getSpeciesId } from "../src/loaders/reference-index";
+import { BATTLE_FORMS, getBattleFormName } from "../src/playable/battle-forms";
 import { nameOfMega, readMegaStones } from "../src/playable/mega-stones";
 import type { AbilityEntry, ItemEntry, PokemonEntry } from "./build-reference";
 import type { DescriptionOverride } from "./description-overrides";
@@ -31,6 +32,15 @@ const TEXTS: Readonly<
   },
 };
 
+const FORMS_TAKEN_IN_BATTLE: ReadonlySet<string> = new Set(Object.values(BATTLE_FORMS).flat());
+
+/** The species, and the form it must take first (Zygarde). */
+function nameOfHolder(holderId: string, language: Language): string {
+  const species = getPokemonName(getSpeciesId(holderId), language);
+  const form = FORMS_TAKEN_IN_BATTLE.has(holderId) ? getBattleFormName(holderId, language) : null;
+  return form === null ? species : `${species} (${form})`;
+}
+
 /** What each Mega Stone gives, from the data: PokeAPI says the same of Dracaufite X and of Dracaufite Y. The Megas of one stone share their types and their talent. */
 export function megaStoneDescriptions(
   items: readonly ItemEntry[],
@@ -50,10 +60,7 @@ export function megaStoneDescriptions(
         const { allows, types, ability } = TEXTS[language];
         const typeNames = mega.types.map((type) => getTypeName(type as PokemonType, language));
         return [
-          allows(
-            getPokemonName(getSpeciesId(stone.definitionId), language),
-            nameOfMega(stone.definitionId, language),
-          ),
+          allows(nameOfHolder(stone.holderId, language), nameOfMega(stone.definitionId, language)),
           `${types[typeNames.length > 1 ? 1 : 0]}${typeNames.join(", ")}.`,
           `${ability}${abilityName[language]}.`,
         ].join(" ");
