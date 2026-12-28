@@ -539,6 +539,51 @@ describe("Parapluie Solide on Pouls Orichalque, Don Floral and Météo", () => {
   });
 });
 
+describe("Parapluie Solide on the moves the sun and the rain change", () => {
+  const umbrella = { heldItemId: HeldItemId.UtilityUmbrella };
+
+  it("leaves Ball'Météo plain in the hands of its holder", () => {
+    const dealt = (weather: Weather, caster: Partial<PokemonInstance>) =>
+      setupMove("weather-ball", { weather, caster }).engine.previewMove(
+        "caster",
+        "weather-ball",
+        "foe",
+        FOE_TILE,
+      )?.damage;
+    for (const weather of [Weather.Sun, Weather.Rain]) {
+      expect(dealt(weather, {})).not.toEqual(dealt(Weather.None, {}));
+      expect(dealt(weather, umbrella)).toEqual(dealt(Weather.None, {}));
+    }
+    expect(dealt(Weather.Sandstorm, umbrella)).toEqual(dealt(Weather.Sandstorm, {}));
+  });
+
+  it.each(["synthesis", "moonlight", "morning-sun"])("%s heals as under a clear sky", (moveId) => {
+    const healed = (weather: Weather, caster: Partial<PokemonInstance>) =>
+      playMove(moveId, { weather, caster: { currentHp: 1, ...caster }, at: { x: 2, y: 2 } }).caster
+        .currentHp;
+    for (const weather of [Weather.Sun, Weather.Rain]) {
+      expect(healed(weather, {})).not.toBe(healed(Weather.None, {}));
+      expect(healed(weather, umbrella)).toBe(healed(Weather.None, {}));
+    }
+  });
+
+  it("keeps Fatal-Foudre at its own accuracy against its holder, not from it", () => {
+    const accuracy = (weather: Weather, options: Parameters<typeof setupMove>[1]) =>
+      setupMove("thunder", { weather, ...options }).engine.previewMove(
+        "caster",
+        "thunder",
+        "foe",
+        FOE_TILE,
+      )?.accuracy;
+    const plain = accuracy(Weather.None, {});
+    for (const weather of [Weather.Sun, Weather.Rain]) {
+      expect(accuracy(weather, {})).not.toBe(plain);
+      expect(accuracy(weather, { foe: umbrella })).toBe(plain);
+      expect(accuracy(weather, { caster: umbrella })).toBe(accuracy(weather, {}));
+    }
+  });
+});
+
 describe("Courroupace (anger-shell) and Folle Furie (berserk)", () => {
   it.each([
     ["super-fang", {}],
