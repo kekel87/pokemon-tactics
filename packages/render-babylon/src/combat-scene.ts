@@ -613,6 +613,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       decorations = createDecorations(scene, loaded, heightAt);
       decorations.setLook(sceneryLook);
       walls = createMapWalls(scene, loaded, directional);
+      walls.setLook(sceneryLook);
       showGrid = () => {
         if (grid === null && isGridShown) {
           grid = createTileGrid(scene, loaded);
@@ -1237,6 +1238,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       }
       sceneryInk?.setLook(look);
       decorations?.setLook(look);
+      walls?.setLook(look);
       terrain?.setLook(look?.ground ?? null);
     },
     setGridVisible: (isVisible) => {
