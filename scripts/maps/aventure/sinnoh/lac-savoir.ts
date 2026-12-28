@@ -1,5 +1,5 @@
 import { VoxelModel } from "../../../voxel-model.js";
-import { blob, boulder, grain, type Prop, type Ramp } from "../../../voxel-props/kit.js";
+import { boulder, grain, type Prop, type Ramp } from "../../../voxel-props/kit.js";
 import { type Ground, isScattered, kit, type MapSheet, rectangle } from "../../map-kit.js";
 
 const CLIFF: Ramp = ["#3d4660", "#59657f", "#7f8ca3"];
@@ -76,23 +76,6 @@ function peak(seed: number, top: number): VoxelModel {
   return model;
 }
 
-/** Snow the wind heaped up, long and low, on the banks. */
-function drift(half: number, seed: number): VoxelModel {
-  const model = new VoxelModel();
-  for (const [x, y, share, high] of [
-    [0, 0, 1, 4],
-    [-half * 0.35, -half * 0.3, 0.6, 8],
-    [half * 0.4, half * 0.3, 0.55, 5],
-  ] as const) {
-    blob(model, [x, y, 0], [half * share, half * share * 0.8, high], SNOW[2]);
-  }
-  model.paint((x, y, z) => {
-    const ridge = z + Math.sin((x + seed * 5) * 0.16) * 1.4 + y * 0.08;
-    return ridge > 4.5 ? "#e6eff3" : ridge > 1.8 ? SNOW[2] : SNOW[1];
-  });
-  return model;
-}
-
 /** Slabs the wind pushed up on the shore. */
 function slabs(): VoxelModel {
   const model = new VoxelModel();
@@ -116,10 +99,6 @@ const PEAKS = [
   { prop: own("pic-2", "Pic enneigé", [4, 4], 5, () => peak(15, 122)) },
 ] as const;
 const SLABS = { prop: own("plaques", "Plaques de glace", [1, 1], 1, slabs) };
-const DRIFTS = [
-  { prop: own("congere-1", "Congère", [2, 2], 0.5, () => drift(23, 1)) },
-  { prop: own("congere-2", "Petite congère", [1, 1], 0.5, () => drift(12, 4)) },
-] as const;
 const FIR = { prop: kit("sapin-neige") };
 const STONE = { prop: kit("rocher-neige") };
 
@@ -194,7 +173,9 @@ function shore(x: number, y: number, distance: number): Ground | null {
     const isShelf = !isLake(x, y) || grain(x >> 1, y >> 1, 12) < 0.16;
     return isShelf ? { block: "ice", halves: 2 } : { block: "deep-water", halves: 2 };
   }
-  const halves = bankAt(x, y);
+  // Snow heaped by the wind: a few cells half a block higher.
+  const isHeaped = distance > 2 && grain(x >> 1, y >> 1, 17) < 0.14;
+  const halves = bankAt(x, y) + (isHeaped ? 1 : 0);
   const ground = { block: grain(x >> 1, y >> 1, 8) < 0.12 ? "ice" : "packed-snow", halves };
   const isPeak = y < -3 && Math.abs(x - MIDDLE) < 14;
   if (isPeak || distance <= 1.5) {
@@ -203,12 +184,12 @@ function shore(x: number, y: number, distance: number): Ground | null {
   if (isScattered(x, y, 1, 27)) {
     return { ...ground, object: FIR };
   }
-  // A wide drift also lies on the cells to the right and behind: all of them, at one height.
-  const isWide = [1, 2, 3].every((cell) => {
-    const [right, back] = [x + (cell & 1), y - (cell >> 1)];
-    return !isBeyond(right, back) && bankAt(right, back) === halves;
-  });
-  return grain(x, y, 31) < 0.42 ? { ...ground, object: DRIFTS[isWide ? 0 : 1] } : ground;
+  const lying = grain(x, y, 31);
+  return lying < 0.05
+    ? { ...ground, object: STONE }
+    : lying < 0.08
+      ? { ...ground, object: SLABS }
+      : ground;
 }
 
 const drawn = (pick: (x: number, y: number) => string): string[] =>
