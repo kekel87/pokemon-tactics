@@ -39,7 +39,7 @@ test("§6.3 choix de carte : les étiquettes de terrain s'affichent en français
   await maps.item("cramped-cave").click();
   await expect(maps.detailName).toHaveText("Grotte Exiguë");
 
-  await expect(maps.detailMeta).toContainText("12×12");
+  await expect(maps.detailMeta).toContainText("18×18");
   await expect(maps.detailMeta).toContainText("couloirs, dénivelé");
 });
 
