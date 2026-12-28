@@ -68,7 +68,7 @@ const session = {
   quarter: 0,
   isGridVisible: false,
   areZonesVisible: false,
-  trial: 0,
+  trial: 1,
   outline: 1,
 };
 

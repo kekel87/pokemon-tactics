@@ -309,6 +309,7 @@ export function createDecorations(
   async function loadTemplate(
     kind: ModelKind,
     wind: number | undefined,
+    isTallGrass: boolean,
   ): Promise<DecorationTemplate | null> {
     const loaded = await loadDecorationMesh(scene, kind, () => disposed);
     if (loaded === null) {
@@ -322,7 +323,10 @@ export function createDecorations(
     const isMarking =
       (bounds.maximum.y - bounds.minimum.y) * BABYLON_SPRITE_PIXELS_PER_UNIT <= MARKING_VOXELS;
     if (!isMarking) {
-      const ink = new SceneryInkPlugin(material, isCrowded);
+      const ink = new SceneryInkPlugin(
+        material,
+        isTallGrass ? "grass" : isCrowded ? "own-light" : "object",
+      );
       inkPlugins.push(ink);
       ink.setEnabled(isInked);
     }
@@ -357,8 +361,11 @@ export function createDecorations(
   function templateOf({
     kind,
     wind,
-  }: Pick<DecorationPlacement, "kind" | "wind">): Promise<DecorationTemplate | null> {
-    const template = templates.get(kind) ?? loadTemplate(kind, wind);
+    isTallGrass = false,
+  }: Pick<DecorationPlacement, "kind" | "wind"> & {
+    readonly isTallGrass?: boolean;
+  }): Promise<DecorationTemplate | null> {
+    const template = templates.get(kind) ?? loadTemplate(kind, wind, isTallGrass);
     templates.set(kind, template);
     return template;
   }
