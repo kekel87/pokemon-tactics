@@ -42,6 +42,10 @@ function encodeNumber(value: number): string {
     // hacher — le hacher le rendrait invisible, ou pire, le ferait passer pour une désync.
     throw new Error(`state-checksum : nombre non fini dans l'état de combat (${String(value)})`);
   }
+  // Même texte que par la quantification, sans son coût : l'état est presque tout en entiers.
+  if (Number.isInteger(value)) {
+    return String(value === 0 ? 0 : value);
+  }
   const quantized = Number(value.toFixed(CHECKSUM_FLOAT_DIGITS));
   return Number.isInteger(quantized)
     ? String(quantized === 0 ? 0 : quantized)
