@@ -336,6 +336,8 @@ export interface OnlineTableOptions {
 
 const MAX_LATENCY_MS = 150;
 const ROOM_CODE = "ABCDE";
+/** Small teams: what is watched is the agreement between players, not the length of a battle. */
+const POKEMON_PER_CAMP = 2;
 
 export class OnlineTable {
   readonly network: SlowNetwork;
@@ -439,7 +441,10 @@ export class OnlineTable {
           aiDifficulty: resolveAiDifficulty(seat.aiDifficulty),
         },
         playerId,
-        generateRandomTeamSlots(createPrng(seed)).slice(0, format.maxPokemonPerTeam),
+        generateRandomTeamSlots(createPrng(seed)).slice(
+          0,
+          Math.min(POKEMON_PER_CAMP, format.maxPokemonPerTeam),
+        ),
       );
     });
     const placementTeams: PlacementTeam[] = teams.map((team, index) => ({
