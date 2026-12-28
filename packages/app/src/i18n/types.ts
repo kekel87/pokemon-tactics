@@ -279,6 +279,7 @@ export interface Translations {
   "direction.south": string;
   "direction.west": string;
   "battle.miss": string;
+  "battle.nameShout": string;
   "battle.immune": string;
   "battle.captureChance": string;
   "battle.rewardExperience": string;

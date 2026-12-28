@@ -277,6 +277,7 @@ const es: Translations = {
   "direction.south": "Sur",
   "direction.west": "Oeste",
   "battle.miss": "¡Falla!",
+  "battle.nameShout": "¡{name}!",
   "battle.immune": "No afecta",
   "battle.captureChance": "Captura: {percent} %",
   "battle.rewardExperience": "+{amount} PE",

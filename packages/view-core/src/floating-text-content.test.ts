@@ -145,13 +145,23 @@ describe("floatingTextsFor", () => {
     expect(map({ type: BattleEventType.RechargeStarted, pokemonId: "p1-a" })).toHaveLength(1);
   });
 
-  it("renders the resolved ability name with a bang", () => {
-    const texts = map({
-      type: BattleEventType.AbilityActivated,
-      pokemonId: "p1-a",
-      abilityId: "intimidate",
-    });
-    expect(texts[0]?.text).toBe("Intimidate!");
+  it("leaves the exclamation mark of an ability or item name to the language", () => {
+    const spanish: FloatingTextContext = {
+      ...context,
+      translate: (key, params) => (key === "battle.nameShout" ? `¡${params?.name}!` : key),
+    };
+    const textOf = (event: Partial<BattleEvent> & { type: BattleEvent["type"] }) =>
+      floatingTextsFor(event as BattleEvent, spanish)[0]?.text;
+    expect(
+      textOf({
+        type: BattleEventType.AbilityActivated,
+        pokemonId: "p1-a",
+        abilityId: "intimidate",
+      }),
+    ).toBe("¡Intimidate!");
+    expect(
+      textOf({ type: BattleEventType.HeldItemActivated, pokemonId: "p1-a", itemId: "leftovers" }),
+    ).toBe("¡Leftovers!");
   });
 
   it("counts a single hit without a plural, when the first one was enough", () => {
