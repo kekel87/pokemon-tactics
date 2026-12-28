@@ -1,5 +1,6 @@
 import { type VoxelColor, VoxelModel } from "../../voxel-model.js";
 import { blob, boulder, grain, limb, type Prop, type Ramp } from "../../voxel-props/kit.js";
+import { bollard } from "../../voxel-props/piers.js";
 import {
   across,
   type Cells,
@@ -10,6 +11,7 @@ import {
   type MapSheet,
   rectangle,
 } from "../map-kit.js";
+import { layPiers } from "../pier-kit.js";
 
 const OAK: Ramp = ["#5a3826", "#8a5a38", "#b9824c"];
 const TAR: Ramp = ["#33333f", "#4a4b58", "#686b78"];
@@ -316,24 +318,30 @@ function barrels(): VoxelModel {
   return model;
 }
 
-/** A mooring post with its rope coiled at the foot. */
-function mooring(): VoxelModel {
+/** Lobster pots, two stacked and one apart, a buoy tied to them: same cover as the barrels. */
+function lobsterPots(): VoxelModel {
   const model = new VoxelModel();
-  limb(model, [0, 0, 0], [0, 0, 15], 4, 3.6, TAR[1]);
-  blob(model, [0, 0, 16], [5.4, 5.4, 2.2], TAR[2]);
-  for (const z of [7, 9.5]) {
-    blob(model, [0, 0, z], [5, 5, 1.4], ROPE);
-  }
-  for (let turn = 0; turn < 60; turn++) {
-    const angle = turn * 0.42;
-    const far = 6.5 + turn * 0.045;
-    blob(
-      model,
-      [Math.cos(angle) * far, Math.sin(angle) * far, 1],
-      [1.3, 1.3, 1],
-      turn % 5 < 2 ? "#b0955e" : ROPE,
-    );
-  }
+  const pot = (x0: number, y0: number, z0: number): void => {
+    for (let x = 0; x < 13; x++) {
+      for (let y = 0; y < 9; y++) {
+        const top = 6 + Math.round(Math.sqrt(1 - ((y - 4) / 5) ** 2) * 2);
+        for (let z = 0; z <= top; z++) {
+          const isRib = x % 6 === 0;
+          const isShell = x === 0 || x === 12 || y === 0 || y === 8 || z === top || z === 0;
+          if (isShell) {
+            const isFrame = isRib || z === 0;
+            const isNet = (x + z) % 4 === 0;
+            model.set(x0 + x, y0 + y, z0 + z, isFrame ? OAK[2] : isNet ? "#7fb3a0" : "#2f5a5c");
+          }
+        }
+      }
+    }
+  };
+  pot(-10, 0, 0);
+  pot(-8, 0, 9);
+  pot(-3, -11, 0);
+  blob(model, [-7, -6, 3], [3.4, 3.4, 3.4], RED[1]);
+  blob(model, [-7, -6, 5], [2.4, 2.4, 1.6], CLOTH[2]);
   return model;
 }
 
@@ -363,7 +371,8 @@ const REEFS = [
 ] as const;
 const MAST = own("mat", "Mât aux fanions", 4, flagMast);
 const BARRELS = own("tonneaux", "Tonneaux", 1, barrels);
-const MOORING = own("bitte", "Bitte d'amarrage", 0.5, mooring);
+const POTS = own("casiers", "Casiers", 1, lobsterPots);
+const MOORING = own("bitte", "Bitte d'amarrage", 0.5, bollard);
 
 const WIDTH = 24;
 const HEIGHT = 20;
@@ -410,65 +419,74 @@ export const sheet: MapSheet = {
     ["blastoise", 11, 11, 0, "north"],
     ["pidgeot", 4, 14, 0, "north"],
   ],
-  draw: () => ({
-    margin: 7,
-    around,
-    // B: a pontoon of old boards. D: a gangway, one cell wide.
-    grounds: halfTurn([
-      "WWWWWBBBBBBBBBWWWWWWWWWW",
-      "WWWDDBBBBBBBBBDDDDDDWWWW",
-      "WWWDWBBBBBBBBBWWWWWDWWWW",
-      "WWWDWWWWWWWDWWWWWWBBBBWW",
-      "WWWDWWWWWWWDDDBBWWBBBBWW",
-      "WBBBWWWWWWWDWWBBDDBBBBWW",
-      "WBBBWWWWWWWDWWWWWWBBBBWW",
-      "WBBBBBWWWWBBBBWWWWWWDWWW",
-      "WBBBBBDDDBBBBBBWWWWWDWWW",
-      "WWWDWWWWWBBBBBBWWWWWDWWW",
-    ]),
-    heights: halfTurn([
-      "222223333333332222222222",
-      "222333333333333333332222",
-      "222323333333332222242222",
-      "222322222223222222555522",
-      "222322222223333322555522",
-      "244422222224223334555522",
-      "244422222225222222555522",
-      "244444222266662222224222",
-      "244444445666666222224222",
-      "222422222666666222224222",
-    ]),
-    objects: halfTurn([
-      ".....m...t...m..........",
-      "........................",
-      ".......t................",
-      ".....................m..",
-      "...............m...t....",
-      ".m......................",
-      "...t..............t..m..",
-      "........................",
-      ".t..........t...........",
-      "..........M.............",
-    ]),
-    legend: { M: { prop: MAST }, t: { prop: BARRELS }, m: { prop: MOORING } },
-    scenery: PIECES,
-    spawns: {
-      2: facing(rectangle(6, 1, 6, 1)),
-      3: [rectangle(8, 1, 4, 1), rectangle(20, 11, 2, 2), rectangle(2, 14, 2, 2)],
-      4: [...facing(rectangle(2, 6, 1, 3)), ...facing(rectangle(15, 17, 1, 3))],
-      6: [
-        ...facing(rectangle(19, 5, 2, 1)),
-        ...facing(rectangle(18, 18, 2, 1)),
-        ...facing(rectangle(21, 13, 2, 1)),
-      ],
-      12: [
-        rectangle(4, 18, 1, 1),
-        rectangle(10, 18, 1, 1),
-        rectangle(15, 19, 1, 1),
-        rectangle(20, 9, 1, 1),
-        rectangle(2, 6, 1, 1),
-        rectangle(13, 8, 1, 1),
-      ].flatMap(facing),
-    },
-  }),
+  draw: () =>
+    layPiers(
+      {
+        margin: 7,
+        around,
+        // B: a pontoon of old boards. D: a gangway, one cell wide.
+        grounds: halfTurn([
+          "WWWWWBBBBBBBBBWWWWWWWWWW",
+          "WWWDDBBBBBBBBBDDDDDDWWWW",
+          "WWWDWBBBBBBBBBWWWWWDWWWW",
+          "WWWDWWWWWWWDWWWWWWBBBBWW",
+          "WWWDWWWWWWWDDDBBWWBBBBWW",
+          "WBBBWWWWWWWDWWBBDDBBBBWW",
+          "WBBBWWWWWWWDWWWWWWBBBBWW",
+          "WBBBBBWWWWBBBBWWWWWWDWWW",
+          "WBBBBBDDDBBBBBBWWWWWDWWW",
+          "WWWDWWWWWBBBBBBWWWWWDWWW",
+        ]),
+        heights: halfTurn([
+          "222223333333332222222222",
+          "222333333333333333332222",
+          "222323333333332222242222",
+          "222322222223222222555522",
+          "222322222223333322555522",
+          "244422222224223334555522",
+          "244422222225222222555522",
+          "244444222266662222224222",
+          "244444445666666222224222",
+          "222422222666666222224222",
+        ]),
+        objects: halfTurn([
+          ".....m...t...m..........",
+          "........................",
+          ".......p................",
+          ".....................m..",
+          "...............m...p....",
+          ".m......................",
+          "...t..............t..m..",
+          "........................",
+          ".p..........t...........",
+          "..........M.............",
+        ]),
+        legend: {
+          M: { prop: MAST },
+          t: { prop: BARRELS },
+          p: { prop: POTS },
+          m: { prop: MOORING },
+        },
+        scenery: PIECES,
+        spawns: {
+          2: facing(rectangle(6, 1, 6, 1)),
+          3: [rectangle(8, 1, 4, 1), rectangle(20, 11, 2, 2), rectangle(2, 14, 2, 2)],
+          4: [...facing(rectangle(2, 6, 1, 3)), ...facing(rectangle(15, 17, 1, 3))],
+          6: [
+            ...facing(rectangle(19, 5, 2, 1)),
+            ...facing(rectangle(18, 18, 2, 1)),
+            ...facing(rectangle(21, 13, 2, 1)),
+          ],
+          12: [
+            rectangle(4, 18, 1, 1),
+            rectangle(10, 18, 1, 1),
+            rectangle(15, 19, 1, 1),
+            rectangle(20, 9, 1, 1),
+            rectangle(2, 6, 1, 1),
+            rectangle(13, 8, 1, 1),
+          ].flatMap(facing),
+        },
+      },
+      { B: "clair", D: "sombre" },
+    ),
 };

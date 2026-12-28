@@ -14,6 +14,7 @@ import { BUILDINGS } from "../voxel-props/buildings.js";
 import { FURNITURE } from "../voxel-props/furniture.js";
 import { GYMS } from "../voxel-props/gyms.js";
 import { grain, type Prop } from "../voxel-props/kit.js";
+import { PIERS } from "../voxel-props/piers.js";
 import { PLACES } from "../voxel-props/places.js";
 import { PLANTS } from "../voxel-props/plants.js";
 import { ROCKS } from "../voxel-props/rocks.js";
@@ -116,7 +117,7 @@ const GROUNDS: Readonly<Record<string, string>> = {
 const TURNED_BY_CHANCE = new Set(["Arbres", "Plantes", "Roches"]);
 
 const KIT = new Map(
-  [TREES, PLANTS, ROCKS, PLACES, BUILDINGS, FURNITURE, GYMS]
+  [TREES, PLANTS, ROCKS, PLACES, PIERS, BUILDINGS, FURNITURE, GYMS]
     .flat()
     .map((prop): [string, Prop] => [prop.id, prop]),
 );
