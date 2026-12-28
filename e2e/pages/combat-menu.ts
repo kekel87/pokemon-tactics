@@ -77,6 +77,27 @@ export class CombatMenuOverlay {
     await expect(this.dialog).toHaveCount(0);
   }
 
+  /** « Confirmer » n'accepte pas un appui dans l'instant où il s'affiche : on le rejoue jusqu'à la fermeture. */
+  async confirmChoice(): Promise<void> {
+    await expect(async () => {
+      if ((await this.confirm.count()) > 0) {
+        await this.confirm.click({ timeout: 500 });
+      }
+      await expect(this.dialog).toHaveCount(0, { timeout: 200 });
+    }).toPass({ timeout: 10_000 });
+  }
+
+  /** Le reste d'un double toucher sur « Abandonner », là où « Confirmer » apparaît sous le doigt. */
+  async hammerAbandon(): Promise<void> {
+    await this.page.evaluate(() => {
+      const press = (testId: string): void =>
+        document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)?.click();
+      press("combat-menu-abandon");
+      press("combat-menu-confirm");
+      press("combat-menu-confirm");
+    });
+  }
+
   /** Ouvrir au doigt / à la souris. La seule entrée qui n'annule jamais rien du tour en cours. */
   async openByButton(): Promise<void> {
     await this.openButton.click();

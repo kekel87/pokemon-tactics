@@ -154,7 +154,7 @@ test("§4.20 « Recommencer » du placement confirme, « Annuler » ne détruit 
   await expect(combatMenu.confirm).toHaveCount(0);
 
   await combatMenu.restart.click();
-  await combatMenu.confirm.click();
+  await combatMenu.confirmChoice();
 
   await expect(combatMenu.dialog).toHaveCount(0);
   await scene.waitReady();
@@ -183,7 +183,7 @@ test("§4.20 « Quitter » du placement confirme, et rend la main au menu princi
   await expect(page.getByText(/Quitter \?/)).toBeVisible();
   await expect(combatMenu.confirm).toBeVisible();
 
-  await combatMenu.confirm.click();
+  await combatMenu.confirmChoice();
 
   const menu = new MainMenu(page);
   await expect(menu.title).toBeVisible();
