@@ -298,6 +298,14 @@ export function formatBattleEvent(
       if (event.amount === 0) {
         return null;
       }
+      // Vampigraine feeds its owner with a negative loss.
+      if (event.amount < 0) {
+        const message = translate("battleLog.hpRestored", {
+          amount: -event.amount,
+          pokemonName: name,
+        });
+        return { message, color: BattleLogColors.heal, pokemonIds: [event.targetId] };
+      }
       const entries: BattleLogEntry[] = [];
       // What a Clone takes has a line of its own.
       if (event.absorbedBySubstitute === undefined) {

@@ -86,6 +86,16 @@ describe("BattleLogFormatter — contrat de clés i18n", () => {
     ).toBeNull();
   });
 
+  it("dit récupérés les PV que Vampigraine rend, pas perdus en négatif", () => {
+    const healed = {
+      type: BattleEventType.DamageDealt,
+      targetId: "pika",
+      amount: -19,
+      effectiveness: 1,
+    } as const;
+    expect(traceOf(healed)).toBe("battleLog.hpRestored|amount=19,pokemonName=Pikachu");
+  });
+
   it("un coup sur un Clone laisse au Clone sa propre ligne", () => {
     const blow = { type: BattleEventType.DamageDealt, targetId: "pika", amount: 42 } as const;
     expect(traceOf({ ...blow, effectiveness: 1 })).toBe(
