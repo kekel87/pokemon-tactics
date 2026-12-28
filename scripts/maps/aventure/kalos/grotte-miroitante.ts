@@ -153,12 +153,14 @@ const CHOSEN = new Map([
 
 /** Rock all around, low against the gallery, then up to the vault. */
 function rock(x: number, y: number, distance: number): Ground | null {
-  if (distance > 3.1 + grain(x >> 1, y >> 1, 4)) {
+  const end = 3.1 + grain(x >> 1, y >> 1, 4);
+  if (distance > end + 1.2) {
     return null;
   }
   const isHall = Math.abs(x - 14.5) < 3.6 && y < 1;
   const ground = { block: "cave-rock", halves: distance < 1.5 || isHall ? 3 : 4 };
-  if (isHall || distance < 1.9) {
+  // The last cell stays bare: a rock on the very edge would hang over the void.
+  if (isHall || distance < 1.9 || distance > end) {
     return ground;
   }
   // Close enough to each other to leave no gap.
