@@ -142,7 +142,7 @@
 
     &[data-collapsed="true"] {
       inline-size: auto;
-      min-block-size: var(--bl-header-size);
+      min-block-size: calc(var(--bl-header-size) + 2px);
     }
   }
 

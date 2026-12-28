@@ -18,9 +18,11 @@ Statut : codé, recette à faire. Branche `reset-css`, partie de `main`. Carte T
 
 ## Vérification
 
-Position et taille de chaque élément relevées avant et après, sur 11 écrans et 5 tailles (568x320, 667x375, 1024x768,
-1920x1080, 2560x1440). Restent, hors les deux lignes ci-dessus, des écarts d'un pixel au plus, dus à l'arrondi des
-bordures. Non couverts par le relevé : écran de victoire, atelier d'attaques, replays, Aventure (absente de `main`).
+Position et taille de chaque élément relevées avec les anciens styles puis les nouveaux, sur la même page et au même
+instant, à 5 tailles (568x320, 667x375, 1024x768, 1920x1080, 2560x1440) : menus, réglages, crédits, salle, équipes,
+combat (menu, attaques, visée, Méga, placement, réglages, victoire), replay, salon et combat en ligne, éditeur de
+cartes, et l'Aventure (carte, menus, boutique, bilan de combat). Restent, hors les deux lignes ci-dessus, des écarts
+d'un pixel par cadre, dus à l'arrondi des bordures. Non couvert : l'atelier d'attaques.
 
 ## À tester
 

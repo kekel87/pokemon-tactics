@@ -14,7 +14,9 @@
     inset-inline-end: var(--spacing-xl);
     inline-size: max-content;
     /* 56 % de l'écran (420px au plus) réservée à la colonne de gauche — voir l'en-tête. */
-    max-inline-size: calc(100% - min(56%, 420px) - var(--spacing-xl));
+    max-inline-size: calc(
+      100% - min(56%, 420px) - var(--spacing-xl) + 2 * var(--spacing-lg) + 2px
+    );
     display: flex;
     flex-wrap: wrap;
     align-items: center;

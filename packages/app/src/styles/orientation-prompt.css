@@ -34,6 +34,8 @@
 
     /* Phone outline that tips over, so the instruction reads without the text. */
     .or-glyph {
+      /* Le format 9:16 est celui de l'écran dessiné, sans son contour. */
+      box-sizing: content-box;
       inline-size: clamp(48px, 18vmin, 120px);
       aspect-ratio: 9 / 16;
       border: clamp(3px, 0.8vmin, 6px) solid var(--color-text-primary);

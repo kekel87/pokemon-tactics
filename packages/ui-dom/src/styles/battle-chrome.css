@@ -44,7 +44,7 @@
      * Portrait de l'écran de victoire (plan 197). Les crops sont natifs 40×40 : à `--ui-scale` 2 le
      * facteur reste entier, donc `image-rendering: pixelated` donne un ×2 propre.
      */
-    --bc-victory-portrait-size: calc(40px * var(--ui-scale) + 2px);
+    --bc-victory-portrait-size: calc(40px * var(--ui-scale));
   }
 
   /* Left column: turn timeline (top, shrinks + scrolls) over the info panel
@@ -463,7 +463,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--bc-gap-xs);
-    inline-size: calc(330px * var(--ui-scale));
+    inline-size: calc(330px * var(--ui-scale) + 2 * var(--bc-pad-sm));
     padding: var(--bc-pad-sm);
     font-size: 0.75em;
     line-height: 1.1;
@@ -527,6 +527,10 @@
     background: transparent;
     color: var(--color-text-primary);
     font: inherit;
+  }
+
+  .bc-selected-move {
+    min-block-size: calc(var(--target-min) + 2 * var(--bc-gap-xs));
   }
 
   .bc-move-item {
@@ -677,7 +681,7 @@
     flex-direction: column;
     gap: var(--bc-pad-sm);
     align-items: center;
-    min-inline-size: calc(var(--bc-victory-portrait-size) * 4);
+    min-inline-size: calc(var(--bc-victory-portrait-size) * 4 + 2 * var(--bc-pad-md) + 2px);
     padding: var(--bc-pad-md);
     border: 1px solid var(--color-border-surface);
     border-radius: var(--bc-radius-md);
@@ -744,8 +748,8 @@
      avec les jetons du chrome : la rangée doit se lire comme le reste du jeu, pas comme des vignettes
      nues posées dans une modale. */
   .bc-victory-portrait {
-    width: var(--bc-victory-portrait-size);
-    height: var(--bc-victory-portrait-size);
+    width: calc(var(--bc-victory-portrait-size) + 2px);
+    height: calc(var(--bc-victory-portrait-size) + 2px);
     border: 1px solid var(--color-border-surface);
     border-radius: var(--bc-radius-sm);
     background: var(--color-bg-elevated);
@@ -811,7 +815,7 @@
   }
 
   .bc-rewards-bar {
-    block-size: 6px;
+    block-size: 8px;
     overflow: hidden;
     background: var(--color-bg-elevated);
     border: 1px solid var(--color-border-surface);
