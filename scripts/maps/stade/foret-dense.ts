@@ -91,6 +91,7 @@ const cells = (...list: readonly (readonly [number, number])[]): Cells[] =>
 
 export const sheet: MapSheet = {
   id: "foret-dense",
+  isShipped: true,
   name: "Forêt Dense",
   place: "Stade de Combat",
   intent:

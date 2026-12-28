@@ -15,7 +15,13 @@ import {
   resolveAiDifficulty,
 } from "@pokemon-tactic/core";
 import { pickRandomPlay } from "@pokemon-tactic/core/testing";
-import { parseTiledMap, type TiledMap, type TiledTileset } from "@pokemon-tactic/data";
+import {
+  mapDefinitionOf,
+  parseTiledMap,
+  readCustomMap,
+  type TiledMap,
+  type TiledTileset,
+} from "@pokemon-tactic/data";
 import {
   type ChannelHealth,
   deriveAiSeedsBySeat,
@@ -51,6 +57,7 @@ import {
   buildBattle,
   resumeBattle,
 } from "../babylon/battle-resume";
+import { mapUrlFromId } from "../maps/map-identity";
 import { createWiring, type OnlineBattleWiring } from "../network/online-battle";
 import { generateRandomTeamSlots } from "../team/team-generator";
 import { PLAYER_IDS, teamSelectionOf } from "../ui/team-select/slot-state";
@@ -267,6 +274,16 @@ class SlowTransport implements NetworkTransport {
 function loadMap(name: string): MapDefinition {
   const folder = new URL("../../public/assets/maps/", import.meta.url);
   const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, folder), "utf-8"));
+  const url = mapUrlFromId(name);
+  if (url?.endsWith(".json") === true) {
+    const reading = readCustomMap(
+      JSON.parse(readFileSync(new URL(`../../${url}`, folder), "utf-8")),
+    );
+    if (!reading.ok) {
+      throw new Error(`unreadable map ${name}: ${reading.error}`);
+    }
+    return mapDefinitionOf(reading.map);
+  }
   const tiled = read<TiledMap>(`${name}.tmj`);
   const tilesets = tiled.tilesets.map((tileset) =>
     tileset.source === undefined

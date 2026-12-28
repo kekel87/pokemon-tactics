@@ -9,6 +9,12 @@ import {
 
 /** Cases entre les fronts des deux camps en Aventure (plan 255 : 6 à 8). */
 const ADVENTURE_FRONT_GAP = 7;
+const NEIGHBORS = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
 
 /**
  * Le format joué : celui demandé, sinon le premier de la carte. Les équipes ne se donnent qu'en
@@ -45,7 +51,47 @@ export function adventureFormat(
     format.maxPokemonPerTeam,
     ...teams.map((team) => team.pokemonDefinitionIds.length),
   );
-  return closeSpawnZones({ ...format, maxPokemonPerTeam }, map);
+  const spawnZones = grownZones(format.spawnZones, map, maxPokemonPerTeam);
+  return closeSpawnZones({ ...format, maxPokemonPerTeam, spawnZones }, map);
+}
+
+/** Une case où l'on peut commencer un combat : praticable, et qui ne brûle ni n'empoisonne. */
+export function isSafe(map: MapDefinition, { x, y }: Position): boolean {
+  const tile = map.tiles[y]?.[x];
+  return (
+    tile !== undefined &&
+    isTerrainPassable(tile.terrain) &&
+    getTerrainStatusOnStop(tile.terrain, []) === null
+  );
+}
+
+/** Une zone sans ses cases dangereuses, étendue aux voisines si elle devient trop petite pour son camp. */
+function grownZones(
+  zones: MapFormat["spawnZones"],
+  map: MapDefinition,
+  count: number,
+): MapFormat["spawnZones"] {
+  const taken = new Set(zones.flatMap(({ positions }) => positions.map(({ x, y }) => `${x},${y}`)));
+  const heightAt = ({ x, y }: Position) => map.tiles[y]?.[x]?.height ?? 0;
+  return zones.map(({ positions }) => {
+    const grown = positions.filter((position) => isSafe(map, position));
+    for (const from of grown) {
+      for (const [dx, dy] of NEIGHBORS) {
+        const next = { x: from.x + dx, y: from.y + dy };
+        const isNear = Math.abs(heightAt(next) - heightAt(from)) <= 1;
+        if (
+          grown.length < count &&
+          isNear &&
+          !taken.has(`${next.x},${next.y}`) &&
+          isSafe(map, next)
+        ) {
+          taken.add(`${next.x},${next.y}`);
+          grown.push(next);
+        }
+      }
+    }
+    return { positions: grown };
+  });
 }
 
 /**
@@ -86,17 +132,7 @@ export function closeSpawnZones(format: MapFormat, map: MapDefinition): MapForma
       : Math.max(...second.positions.map(coordinate));
   const gap = Math.abs(secondFront - firstFront);
 
-  const safe = (position: Position) => {
-    if (position.x < 0 || position.y < 0 || position.x >= map.width || position.y >= map.height) {
-      return false;
-    }
-    const tile = map.tiles[position.y]?.[position.x];
-    return (
-      tile !== undefined &&
-      isTerrainPassable(tile.terrain) &&
-      getTerrainStatusOnStop(tile.terrain, []) === null
-    );
-  };
+  const safe = (position: Position) => isSafe(map, position);
   const shift = (positions: readonly Position[], step: number): Position[] =>
     positions.map((position) =>
       alongY ? { x: position.x, y: position.y + step } : { x: position.x + step, y: position.y },

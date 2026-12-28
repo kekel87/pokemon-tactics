@@ -1,12 +1,12 @@
 import {
   directionFromTo,
-  isTerrainPassable,
   type MapDefinition,
   type MapFormat,
   manhattanDistance,
   type PlacementEntry,
   type Position,
 } from "@pokemon-tactic/core";
+import { isSafe } from "./close-spawn-zones";
 
 /** Le dresseur reste à portée de ses Pokémon : au plus à cette distance de sa zone de départ. */
 const REAR_REACH = 2;
@@ -19,7 +19,7 @@ const centerOf = (positions: readonly Position[]): Position => ({
 
 /**
  * Pose chaque dresseur sur le point arrière de son camp (décision du 2026-12-08) : la case libre et
- * praticable, à `REAR_REACH` cases au plus de sa zone, la plus reculée sur l'axe qui sépare les deux
+ * sûre, à `REAR_REACH` cases au plus de sa zone, la plus reculée sur l'axe qui sépare les deux
  * camps ; à égalité, la plus proche du centre de son camp. Ses Pokémon gardent leurs cases.
  */
 export function placeTrainersAtRear(
@@ -34,10 +34,6 @@ export function placeTrainersAtRear(
       .filter((entry) => !trainerIds.includes(entry.pokemonId))
       .map((entry) => keyOf(entry.position)),
   );
-  const passable = (position: Position) => {
-    const tile = map.tiles[position.y]?.[position.x];
-    return tile !== undefined && isTerrainPassable(tile.terrain);
-  };
   return placements.map((entry) => {
     if (!trainerIds.includes(entry.pokemonId)) {
       return entry;
@@ -61,7 +57,7 @@ export function placeTrainersAtRear(
     for (let y = 0; y < map.height; y++) {
       for (let x = 0; x < map.width; x++) {
         const position = { x, y };
-        if (occupied.has(keyOf(position)) || !passable(position)) {
+        if (occupied.has(keyOf(position)) || !isSafe(map, position)) {
           continue;
         }
         if (!own.some((cell) => manhattanDistance(cell, position) <= REAR_REACH)) {

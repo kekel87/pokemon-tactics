@@ -37,7 +37,7 @@ export class BattleResumeStore {
   static readonly wellFormedSave = {
     version: 1,
     buildVersion: "0.0.0-not-the-running-build",
-    mapUrl: "assets/maps/simple-arena.tmj",
+    mapUrl: "assets/maps/arene-simple.json",
     setup: {
       teams: [
         { playerId: "player-1", pokemonDefinitionIds: ["raichu"], controller: "human" },

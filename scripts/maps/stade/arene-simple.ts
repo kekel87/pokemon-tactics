@@ -68,6 +68,7 @@ const ENDS = [0.5, 3.5, 9.5, 12.5].flatMap((y) => [
 
 export const sheet: MapSheet = {
   id: "arene-simple",
+  isShipped: true,
   name: "Arène Simple",
   place: "Stade de Combat",
   intent:

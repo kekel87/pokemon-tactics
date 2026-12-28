@@ -5,6 +5,7 @@
  *   pnpm exec tsx scripts/build-maps.ts foret-dense  checks one
  *   pnpm exec tsx scripts/build-maps.ts --write      also writes the shipped ones into the game
  */
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import {
@@ -20,6 +21,7 @@ import { buildMap, type MapSheet } from "./maps/map-kit.js";
 
 const ASSETS = join(import.meta.dirname, "../packages/app/public/assets");
 const PROPS = join(ASSETS, "decorations/props");
+const BIOME = join(import.meta.dirname, "../node_modules/.bin/biome");
 /** How many times the ground of the worst placed team the best placed one may have. */
 const FAIR_RATIO = 1.5;
 
@@ -87,6 +89,9 @@ async function main(): Promise<void> {
     }
   }
 
+  if (isWriting) {
+    execFileSync(BIOME, ["format", "--write", join(ASSETS, "maps")], { stdio: "ignore" });
+  }
   if (isWriting && asked.length === 0 && faults === 0) {
     mkdirSync(PROPS, { recursive: true });
     for (const [name, model] of shipped) {

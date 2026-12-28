@@ -15,26 +15,26 @@ export interface MapEntry {
 export const MAPS_REGISTRY: MapEntry[] = [
   {
     id: "simple-arena",
-    url: "assets/maps/simple-arena.tmj",
+    url: "assets/maps/arene-simple.json",
     displayName: { fr: "Arène Simple", en: "Simple Arena", es: "Arena Sencilla" },
     description: {
       fr: "Terrain plat, idéal pour découvrir les mécaniques.",
       en: "Flat terrain, ideal for learning the mechanics.",
       es: "Terreno llano, ideal para descubrir las mecánicas.",
     },
-    size: "12×20",
+    size: "18×14",
     tags: [],
   },
   {
     id: "forest",
-    url: "assets/maps/forest.tmj",
+    url: "assets/maps/foret-dense.json",
     displayName: { fr: "Forêt Dense", en: "Dense Forest", es: "Bosque Denso" },
     description: {
       fr: "Hautes herbes omniprésentes, clairières stratégiques, barrières d'arbres.",
       en: "Tall grass everywhere, strategic clearings, tree barriers.",
       es: "Hierba alta por todas partes, claros estratégicos, barreras de árboles.",
     },
-    size: "14×14",
+    size: "20×18",
     tags: [
       { fr: "herbe haute", en: "tall grass", es: "hierba alta" },
       { fr: "dénivelé", en: "elevation", es: "desnivel" },
@@ -42,14 +42,14 @@ export const MAPS_REGISTRY: MapEntry[] = [
   },
   {
     id: "cramped-cave",
-    url: "assets/maps/cramped-cave.tmj",
+    url: "assets/maps/grotte-exigue.json",
     displayName: { fr: "Grotte Exiguë", en: "Cramped Cave", es: "Cueva Angosta" },
     description: {
-      fr: "Couloirs étroits autour d'un bloc central de rochers. Embuscades garanties.",
-      en: "Tight corridors around a central rock block. Ambushes guaranteed.",
-      es: "Pasillos estrechos alrededor de un bloque central de rocas. Emboscadas aseguradas.",
+      fr: "Des couloirs entre les rochers à cristaux, autour d'un bassin profond. Embuscades garanties.",
+      en: "Corridors between crystal rocks, around a deep pool. Ambushes guaranteed.",
+      es: "Pasillos entre rocas con cristales, alrededor de un estanque profundo. Emboscadas aseguradas.",
     },
-    size: "12×12",
+    size: "18×18",
     tags: [
       { fr: "couloirs", en: "corridors", es: "pasillos" },
       { fr: "dénivelé", en: "elevation", es: "desnivel" },
@@ -57,14 +57,14 @@ export const MAPS_REGISTRY: MapEntry[] = [
   },
   {
     id: "volcano",
-    url: "assets/maps/volcano.tmj",
+    url: "assets/maps/volcan-actif.json",
     displayName: { fr: "Volcan Actif", en: "Active Volcano", es: "Volcán Activo" },
     description: {
-      fr: "Cratère central en lave impassable. Magma brûlant sur les flancs.",
-      en: "Central lava crater, impassable. Burning magma on the slopes.",
-      es: "Cráter central de lava infranqueable. Magma ardiente en las laderas.",
+      fr: "La bouche d'un volcan : un lac de lave au milieu, deux failles, et deux ponts pour passer.",
+      en: "The mouth of a volcano: a lava lake in the middle, two rifts, and two bridges to cross.",
+      es: "La boca de un volcán: un lago de lava en el centro, dos grietas y dos puentes para cruzar.",
     },
-    size: "14×14",
+    size: "20×20",
     tags: [
       { fr: "lave", en: "lava", es: "lava" },
       { fr: "magma", en: "magma", es: "magma" },
@@ -73,14 +73,14 @@ export const MAPS_REGISTRY: MapEntry[] = [
   },
   {
     id: "swamp",
-    url: "assets/maps/swamp.tmj",
+    url: "assets/maps/tourbiere.json",
     displayName: { fr: "Tourbière", en: "Swamp", es: "Turbera" },
     description: {
-      fr: "Marécage empoisonné, étang central, îlots secs comme refuges.",
-      en: "Poisonous swamp, central pond, dry islands as safe spots.",
-      es: "Ciénaga venenosa, estanque central, islotes secos como refugio.",
+      fr: "Un ponton sûr mais à découvert, des îlots d'herbe, et une vase qui empoisonne.",
+      en: "A safe but exposed boardwalk, grassy islets, and mud that poisons.",
+      es: "Una pasarela segura pero expuesta, islotes de hierba y un lodo que envenena.",
     },
-    size: "14×14",
+    size: "20×18",
     tags: [
       { fr: "poison", en: "poison", es: "veneno" },
       { fr: "eau", en: "water", es: "agua" },
@@ -89,14 +89,14 @@ export const MAPS_REGISTRY: MapEntry[] = [
   },
   {
     id: "desert",
-    url: "assets/maps/desert.tmj",
+    url: "assets/maps/dunes-ruines.json",
     displayName: { fr: "Dunes et Ruines", en: "Dunes and Ruins", es: "Dunas y Ruinas" },
     description: {
       fr: "Dunes aux quatre coins, ruines centrales avec piliers bloquant la vue.",
       en: "Dunes in each corner, central ruins with line-of-sight pillars.",
       es: "Dunas en cada esquina, ruinas centrales con pilares que tapan la vista.",
     },
-    size: "14×14",
+    size: "20×20",
     tags: [
       { fr: "dénivelé", en: "elevation", es: "desnivel" },
       { fr: "sable", en: "sand", es: "arena" },
@@ -104,18 +104,18 @@ export const MAPS_REGISTRY: MapEntry[] = [
   },
   {
     id: "naval-arena",
-    url: "assets/maps/naval-arena.tmj",
+    url: "assets/maps/archipel-pontons.json",
     displayName: {
       fr: "Archipel des Pontons",
       en: "Pontoon Archipelago",
       es: "Archipiélago de los Pontones",
     },
     description: {
-      fr: "Eau profonde partout. Trois pontons reliés par des passerelles. Chaque chute = KO.",
-      en: "Deep water everywhere. Three pontoons linked by bridges. Every fall = KO.",
-      es: "Agua profunda por todas partes. Tres pontones unidos por pasarelas. Cada caída = K.O.",
+      fr: "Des pontons au-dessus de l'eau profonde, reliés par des passerelles. Chaque chute = KO.",
+      en: "Piers above deep water, linked by walkways. Every fall = KO.",
+      es: "Muelles sobre agua profunda, unidos por pasarelas. Cada caída = K.O.",
     },
-    size: "14×14",
+    size: "24×20",
     tags: [
       { fr: "eau profonde", en: "deep water", es: "agua profunda" },
       { fr: "chutes", en: "falls", es: "caídas" },
@@ -123,14 +123,14 @@ export const MAPS_REGISTRY: MapEntry[] = [
   },
   {
     id: "toundra",
-    url: "assets/maps/toundra.tmj",
+    url: "assets/maps/toundra.json",
     displayName: { fr: "Toundra", en: "Tundra", es: "Tundra" },
     description: {
       fr: "Plaine enneigée ouverte. Plaques de glace glissantes, rochers dispersés.",
       en: "Open snowy plain. Slippery ice patches, scattered rocks.",
       es: "Llanura nevada abierta. Placas de hielo resbaladizas, rocas dispersas.",
     },
-    size: "12×12",
+    size: "24×16",
     tags: [
       { fr: "neige", en: "snow", es: "nieve" },
       { fr: "glace", en: "ice", es: "hielo" },
@@ -138,14 +138,14 @@ export const MAPS_REGISTRY: MapEntry[] = [
   },
   {
     id: "le-mur",
-    url: "assets/maps/le-mur.tmj",
+    url: "assets/maps/le-mur.json",
     displayName: { fr: "Le Mur", en: "The Wall", es: "El Muro" },
     description: {
-      fr: "Un mur de glace pyramidal domine le centre. Poussez vos adversaires dans le vide : sur la glace ils glissent, et du haut du mur la chute est fatale.",
-      en: "A pyramidal ice wall towers over the center. Shove your foes into the void: on ice they slide, and from atop the wall the fall is lethal.",
-      es: "Un muro de hielo piramidal domina el centro. Empuja a tus rivales al vacío: sobre el hielo resbalan, y desde lo alto del muro la caída es mortal.",
+      fr: "Un rempart de glace barre la carte, avec des marches aux deux bouts. En haut on glisse, et du milieu du mur la chute est mortelle.",
+      en: "An ice rampart bars the map, with steps at both ends. Up there you slide, and from the middle of the wall the fall is lethal.",
+      es: "Una muralla de hielo cierra el mapa, con escalones en ambos extremos. Arriba se resbala, y desde el centro del muro la caída es mortal.",
     },
-    size: "16×16",
+    size: "18×18",
     tags: [
       { fr: "glace", en: "ice", es: "hielo" },
       { fr: "dénivelé", en: "elevation", es: "desnivel" },
@@ -218,6 +218,159 @@ export const ALL_MAPS: readonly MapEntry[] = [
     size: "14×14",
     tags: [
       { fr: "fontaine", en: "fountain", es: "fuente" },
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
+    ],
+  },
+  {
+    id: "bois-aux-chenes",
+    url: "assets/maps/bois-aux-chenes.json",
+    displayName: { fr: "Bois aux Chênes", en: "Ilex Forest", es: "Encinar" },
+    description: {
+      fr: "Un long bois en lacet, resserré par deux troncs couchés, devant un vieux sanctuaire.",
+      en: "A long winding wood, narrowed by two fallen trunks, before an old shrine.",
+      es: "Un largo bosque sinuoso, estrechado por dos troncos caídos, ante un viejo santuario.",
+    },
+    size: "28×15",
+    tags: [
+      { fr: "herbe haute", en: "tall grass", es: "hierba alta" },
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
+    ],
+  },
+  {
+    id: "rue-ecorcia",
+    url: "assets/maps/rue-ecorcia.json",
+    displayName: { fr: "Rue d'Écorcia", en: "Azalea Street", es: "Calle de Azalea" },
+    description: {
+      fr: "Une rue de village : la place du puits au milieu, les jardins pour contourner.",
+      en: "A village street: the well square in the middle, gardens to go around.",
+      es: "Una calle de pueblo: la plaza del pozo en el centro y jardines para rodearla.",
+    },
+    size: "20×12",
+    tags: [
+      { fr: "abris", en: "cover", es: "coberturas" },
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
+    ],
+  },
+  {
+    id: "port-poivressel",
+    url: "assets/maps/port-poivressel.json",
+    displayName: { fr: "Port de Poivressel", en: "Slateport Harbor", es: "Puerto de Portual" },
+    description: {
+      fr: "Le marché d'un côté, le débarcadère de l'autre, trois jetées entre les deux.",
+      en: "The market on one side, the landing on the other, three piers in between.",
+      es: "El mercado a un lado, el embarcadero al otro y tres muelles entre ambos.",
+    },
+    size: "22×16",
+    tags: [
+      { fr: "eau", en: "water", es: "agua" },
+      { fr: "abris", en: "cover", es: "coberturas" },
+    ],
+  },
+  {
+    id: "plage-hano-hano",
+    url: "assets/maps/plage-hano-hano.json",
+    displayName: { fr: "Plage Hano-Hano", en: "Hano Beach", es: "Playa de Hanohano" },
+    description: {
+      fr: "Une baie en croissant sous le grand hôtel, une dune à palmiers et un ponton.",
+      en: "A crescent bay below the grand hotel, a palm dune and a pier.",
+      es: "Una bahía en media luna bajo el gran hotel, una duna con palmeras y un muelle.",
+    },
+    size: "28×17",
+    tags: [
+      { fr: "sable", en: "sand", es: "arena" },
+      { fr: "eau profonde", en: "deep water", es: "agua profunda" },
+    ],
+  },
+  {
+    id: "lac-savoir",
+    url: "assets/maps/lac-savoir.json",
+    displayName: { fr: "Lac Savoir", en: "Lake Acuity", es: "Lago Agudeza" },
+    description: {
+      fr: "Un îlot au milieu d'un lac glacé : deux bras de glace glissants, ou des plaques qui flottent.",
+      en: "An islet in a frozen lake: two slippery arms of ice, or drifting floes.",
+      es: "Un islote en un lago helado: dos brazos de hielo resbaladizos o placas que flotan.",
+    },
+    size: "22×21",
+    tags: [
+      { fr: "glace", en: "ice", es: "hielo" },
+      { fr: "eau profonde", en: "deep water", es: "agua profunda" },
+    ],
+  },
+  {
+    id: "grotte-miroitante",
+    url: "assets/maps/grotte-miroitante.json",
+    displayName: { fr: "Grotte Miroitante", en: "Reflection Cave", es: "Cueva Reflejos" },
+    description: {
+      fr: "Un long boyau de pierre où des miroirs de cristal barrent la vue.",
+      en: "A long stone gallery where crystal mirrors block the view.",
+      es: "Una larga galería de piedra donde espejos de cristal tapan la vista.",
+    },
+    size: "30×13",
+    tags: [
+      { fr: "glace", en: "ice", es: "hielo" },
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
+    ],
+  },
+  {
+    id: "arene-roche",
+    url: "assets/maps/arene-roche.json",
+    displayName: { fr: "Arène Roche", en: "Rock Gym", es: "Gimnasio Roca" },
+    description: {
+      fr: "Un creux de terre battue entre deux gradins de roche.",
+      en: "A dirt hollow between two tiers of rock.",
+      es: "Una hondonada de tierra entre dos gradas de roca.",
+    },
+    size: "14×16",
+    tags: [{ fr: "dénivelé", en: "elevation", es: "desnivel" }],
+  },
+  {
+    id: "arene-eau",
+    url: "assets/maps/arene-eau.json",
+    displayName: { fr: "Arène Eau", en: "Water Gym", es: "Gimnasio Agua" },
+    description: {
+      fr: "Une piscine, une passerelle étroite et des plots pour la traverser.",
+      en: "A pool, a narrow walkway and blocks to cross it.",
+      es: "Una piscina, una pasarela estrecha y bloques para cruzarla.",
+    },
+    size: "14×16",
+    tags: [{ fr: "eau", en: "water", es: "agua" }],
+  },
+  {
+    id: "arene-electrik",
+    url: "assets/maps/arene-electrik.json",
+    displayName: { fr: "Arène Électrik", en: "Electric Gym", es: "Gimnasio Eléctrico" },
+    description: {
+      fr: "Deux barrières électriques décalées, et des brèches d'une seule case.",
+      en: "Two staggered electric barriers, with gaps a single tile wide.",
+      es: "Dos barreras eléctricas desplazadas, con huecos de una sola casilla.",
+    },
+    size: "14×16",
+    tags: [{ fr: "abris", en: "cover", es: "coberturas" }],
+  },
+  {
+    id: "repaire-rocket",
+    url: "assets/maps/repaire-rocket.json",
+    displayName: { fr: "Repaire Rocket", en: "Rocket Hideout", es: "Guarida Rocket" },
+    description: {
+      fr: "Un sous-sol blindé, des machines contre les murs et des caisses pour s'abriter.",
+      en: "An armored basement, machines along the walls and crates for cover.",
+      es: "Un sótano blindado, máquinas contra las paredes y cajas para cubrirse.",
+    },
+    size: "12×12",
+    tags: [{ fr: "abris", en: "cover", es: "coberturas" }],
+  },
+  {
+    id: "centre-pokemon",
+    url: "assets/maps/centre-pokemon.json",
+    displayName: { fr: "Centre Pokémon", en: "Pokémon Center", es: "Centro Pokémon" },
+    description: {
+      fr: "La grande salle à découvert, le comptoir à l'étroit, le salon un peu plus haut.",
+      en: "The open hall, the narrow counter, the lounge slightly higher.",
+      es: "La gran sala abierta, el mostrador estrecho y el salón algo más alto.",
+    },
+    size: "13×15",
+    tags: [
+      { fr: "abris", en: "cover", es: "coberturas" },
       { fr: "dénivelé", en: "elevation", es: "desnivel" },
     ],
   },

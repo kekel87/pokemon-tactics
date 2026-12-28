@@ -478,6 +478,7 @@ const isTerrace = (x: number, y: number): boolean => x >= 7 && x <= 12 && y >= 7
 
 export const sheet: MapSheet = {
   id: "dunes-ruines",
+  isShipped: true,
   name: "Dunes et Ruines",
   place: "Stade de Combat",
   intent:

@@ -915,6 +915,17 @@ export const MAP_NAMES: Record<string, string> = {
   gym: "Arène de champion",
   building: "Intérieur de bâtiment",
   town: "Place de ville",
+  "bois-aux-chenes": "Bois aux Chênes",
+  "rue-ecorcia": "Rue d'Écorcia",
+  "port-poivressel": "Port de Poivressel",
+  "plage-hano-hano": "Plage Hano-Hano",
+  "lac-savoir": "Lac Savoir",
+  "grotte-miroitante": "Grotte Miroitante",
+  "arene-roche": "Arène Roche",
+  "arene-eau": "Arène Eau",
+  "arene-electrik": "Arène Électrik",
+  "repaire-rocket": "Repaire Rocket",
+  "centre-pokemon": "Centre Pokémon",
 };
 export const SCREEN_LABELS: Record<string, string> = {
   "main-menu": "Menu principal",

@@ -424,6 +424,7 @@ const ISLAND = own("rayon", "Rayon de la Boutique", 1, shopIsland, [2, 1]);
 
 export const sheet: MapSheet = {
   id: "centre-pokemon",
+  isShipped: true,
   name: "Centre Pokémon",
   region: "Kanto",
   place: "Le Centre Pokémon de Jadielle, sur la route de la Ligue.",

@@ -129,6 +129,7 @@ const MARKS: Readonly<Record<string, string>> = {
 
 export const sheet: MapSheet = {
   id: "le-mur",
+  isShipped: true,
   name: "Le Mur",
   place: "Stade de Combat",
   intent:

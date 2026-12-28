@@ -215,6 +215,7 @@ const drawn = (pick: (x: number, y: number) => string): string[] =>
 
 export const sheet: MapSheet = {
   id: "lac-savoir",
+  isShipped: true,
   name: "Lac Savoir",
   region: "Sinnoh",
   place: "Le lac au nord de Frimapic, là où dort Créhelf.",

@@ -22,7 +22,7 @@ import type { BattleInputs } from "../babylon/battle-resume";
  * first turn — a log full of real attacks is what makes the state comparison meaningful.
  */
 export abstract class MockBattleResume {
-  static readonly mapUrl = "assets/maps/simple-arena.tmj";
+  static readonly mapUrl = "assets/maps/arene-simple.json";
 
   static readonly setup: CombatSetup = {
     teams: [

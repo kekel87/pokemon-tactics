@@ -14,16 +14,19 @@ import {
   AdventureRegionId,
   type AdventureTrainer,
   loadKantoWorldMap,
+  mapDefinitionOf,
   parseTiledMap,
+  readCustomMap,
   type TiledMap,
 } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { combatInstanceIds } from "../../babylon/placement-flow";
+import { mapUrlFromId } from "../../maps/map-identity";
 import { ALL_REGIONS, regionOf } from "../story/regions";
 import { trainerGroups } from "../story/trainer-groups";
 import { type AdventureEncounter, buildAdventureCombat } from "./adventure-combat";
 import { assistedPlacementFor } from "./assisted-placement";
-import { SCENERY_MAPS } from "./battle-map";
+import { PLACE_MAPS, SCENERY_MAPS } from "./battle-map";
 import { adventureFormat } from "./close-spawn-zones";
 import { buildTestSave } from "./test-saves";
 
@@ -41,6 +44,15 @@ function loadMap(url: string): MapDefinition {
   const known = maps.get(url);
   if (known !== undefined) {
     return known;
+  }
+  if (url.endsWith(".json")) {
+    const reading = readCustomMap(readJson(url));
+    if (!reading.ok) {
+      throw new Error(reading.error);
+    }
+    const map = mapDefinitionOf(reading.map);
+    maps.set(url, map);
+    return map;
   }
   const raw: TiledMap = readJson(url);
   const folder = url.slice(0, url.lastIndexOf("/") + 1);
@@ -150,11 +162,15 @@ describe("adventureFormat, on the real battle maps", () => {
     // Trois dresseurs à deux Pokémon (Route 10) : plus que les 6 unités du format.
     expect(largest).toBe(9);
     expect([...maps.keys()].sort()).toEqual([
+      "assets/maps/archipel-pontons.json",
+      "assets/maps/arene-eau.json",
+      "assets/maps/arene-electrik.json",
+      "assets/maps/arene-roche.json",
       "assets/maps/building.tmj",
-      "assets/maps/cramped-cave.tmj",
-      "assets/maps/forest.tmj",
+      "assets/maps/foret-dense.json",
+      "assets/maps/grotte-exigue.json",
       "assets/maps/gym.tmj",
-      "assets/maps/naval-arena.tmj",
+      "assets/maps/repaire-rocket.json",
       "assets/maps/route.tmj",
       "assets/maps/town.tmj",
     ]);
@@ -187,7 +203,16 @@ describe("adventureFormat, on the real battle maps", () => {
     }
 
     expect(harmed).toEqual([]);
-    expect(played.size).toBe(Object.keys(SCENERY_MAPS).length);
+    // Le Bois aux Chênes et le Lac Savoir n'ont que des sauvages ; personne n'attend au port de Poivressel.
+    const placeMaps = Object.values(PLACE_MAPS).flatMap((perScenery) => Object.values(perScenery));
+    const unplayed = [...Object.values(SCENERY_MAPS), ...placeMaps]
+      .map((id) => mapUrlFromId(id) ?? id)
+      .filter((url) => !played.has(url));
+    expect(unplayed.sort()).toEqual([
+      "assets/maps/bois-aux-chenes.json",
+      "assets/maps/lac-savoir.json",
+      "assets/maps/port-poivressel.json",
+    ]);
   });
 
   it("draws the same tiles again from the same seed", async () => {

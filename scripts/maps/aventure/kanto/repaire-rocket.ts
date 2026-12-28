@@ -37,6 +37,7 @@ const wall = (name: string, id: string, build: () => VoxelModel) => ({
 
 export const sheet: MapSheet = {
   id: "repaire-rocket",
+  isShipped: true,
   name: "Repaire Rocket",
   region: "Kanto",
   place: "Sous le Casino de Céladopole.",

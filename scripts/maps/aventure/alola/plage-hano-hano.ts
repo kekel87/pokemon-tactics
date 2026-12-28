@@ -352,6 +352,7 @@ const drawn = (pick: (x: number, y: number) => string): string[] =>
 
 export const sheet: MapSheet = {
   id: "plage-hano-hano",
+  isShipped: true,
   name: "Plage Hano-Hano",
   region: "Alola",
   place: "La plage du grand hôtel, au sud d'Akala.",

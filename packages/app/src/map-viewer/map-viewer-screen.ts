@@ -95,7 +95,9 @@ function proposedEntry({ id, region, replaces, ...card }: WorkshopMap): Entry {
     group: region === undefined ? STADIUM : `${ADVENTURE} · ${region}`,
     url: workshopMapUrl(id),
     isProposed: true,
-    former: ALL_MAPS.find((entry) => entry.id === replaces) ?? null,
+    // Une carte embarquée a déjà pris la place de l'ancienne : plus rien à comparer.
+    former:
+      ALL_MAPS.find((entry) => entry.id === replaces && !entry.url.endsWith(`/${id}.json`)) ?? null,
   };
 }
 

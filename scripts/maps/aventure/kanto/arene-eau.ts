@@ -209,6 +209,7 @@ const BLOCK = own("plot-depart", "Plot de départ", 0.5, divingBlock);
 
 export const sheet: MapSheet = {
   id: "arene-eau",
+  isShipped: true,
   name: "Arène Eau",
   region: "Kanto",
   place: "L'Arène d'Azuria, la piscine d'Ondine.",
