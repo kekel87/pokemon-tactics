@@ -1,5 +1,5 @@
 import { type VoxelColor, VoxelModel } from "../../voxel-model.js";
-import { blob, boulder, grain, type Prop, type Ramp } from "../../voxel-props/kit.js";
+import { boulder, grain, type Prop, type Ramp } from "../../voxel-props/kit.js";
 import {
   across,
   type Cells,
@@ -19,7 +19,6 @@ const SIZE = 20;
 const CENTRE = (SIZE - 1) / 2;
 /** Radius of each terrace, from the lake to the edge, and its height in half blocks. */
 const TERRACES = [
-  [1, 3],
   [3.4, 2],
   [5.2, 3],
   [7, 4],
@@ -31,6 +30,8 @@ const LAVA = 2;
 const LAKE = 3.4;
 const SHORE = 5.2;
 const EDGE = 10.3;
+/** Cells of lava around the ground. */
+const MOAT = 2.1;
 
 /** Runs down a wall of rock in broken lines, brighter at the bottom. */
 function crackColor(
@@ -64,44 +65,6 @@ function crag(height: number, seed: number): VoxelModel {
   return crack(model, height, seed);
 }
 
-/** The heart of the crater: a cone that spits, streams of lava down its sides. */
-function vent(): VoxelModel {
-  const model = new VoxelModel();
-  const height = 34;
-  for (let z = 0; z < height; z++) {
-    const radius = 23 - z * 0.42 + Math.sin(z * 0.8) * 0.5;
-    for (let x = -24; x < 24; x++) {
-      for (let y = -24; y < 24; y++) {
-        const [u, v] = [x + 0.5, y + 0.5];
-        const angle = Math.atan2(v, u);
-        const far = Math.hypot(u, v) + Math.sin(angle * 5 + 1) * 1.3;
-        if (far > radius || (z > height - 6 && far < 5)) {
-          continue;
-        }
-        const stream = Math.abs(Math.sin(angle * 2 + Math.sin(z * 0.2) * 0.35));
-        const isStream = stream < 0.28 - z * 0.002;
-        const tone = z % 9 < 2 ? BASALT[2] : Math.sin(angle * 3) > 0 ? BASALT[1] : BASALT[0];
-        const isPool = far < 8 && z > height - 8;
-        model.set(x, y, z, isPool ? HOT : isStream ? (stream < 0.12 ? HOT : GLOW) : tone);
-      }
-    }
-  }
-  const drops = [
-    [0, 0, 36, 6],
-    [2, -1, 43, 4.5],
-    [-2, 2, 49, 3],
-    [8, 4, 45, 2.4],
-    [-9, -3, 42, 2.2],
-    [5, -9, 47, 1.9],
-    [-6, 9, 40, 1.8],
-  ] as const;
-  for (const [x, y, z, radius] of drops) {
-    blob(model, [x, y, z], [radius, radius, radius], GLOW);
-    blob(model, [x, y, z + radius * 0.3], [radius * 0.8, radius * 0.8, radius * 0.8], HOT);
-  }
-  return model;
-}
-
 const own = (
   id: string,
   name: string,
@@ -117,7 +80,6 @@ const own = (
   height,
   build,
 });
-const VENT = own("bouche", "Bouche du volcan", 2, 2, vent);
 const CRAGS = [
   own("aiguille-1", "Aiguille de basalte", 1, 6, () => crag(142, 12)),
   own("aiguille-2", "Aiguille de basalte", 1, 4, () => crag(98, 25)),
@@ -144,9 +106,6 @@ function groundAt(x: number, y: number): string {
   if (radius > EDGE) {
     return " ";
   }
-  if (radius < 1) {
-    return "N";
-  }
   if (radius < LAKE) {
     return "L";
   }
@@ -166,19 +125,19 @@ const heightAt = (x: number, y: number): number =>
     ? LAVA
     : (TERRACES.find(([radius]) => radiusAt(x, y) < radius)?.[1] ?? LAVA);
 
-/** The crest of the crater, then the outer side of the mountain. The two rifts split both. */
+/** A moat of lava, so that the ground one plays on ends with a cliff, then the walls of the crater. */
 function crest(x: number, y: number, distance: number): Ground | null {
   if (distance > 7 + grain(x, y, 4) * 1.2) {
     return null;
   }
-  // The mountain stands in the lava it has poured.
-  if (besideStream(y) < 1 || distance > 6.1) {
+  // The two rifts pour into the moat, and out on the other side of the walls.
+  if (distance < MOAT || besideStream(y) < 1 || distance > 6.6) {
     return { block: "lava", halves: LAVA };
   }
-  const halves = distance < 3 ? 6 + Math.round(distance * 0.7) : Math.round(12 - distance * 1.4);
+  const halves = distance < 4 ? Math.round(3 + distance * 1.4) : Math.round(14 - distance * 1.4);
   const isBurning = besideStream(y) < 2 || grain(x >> 1, y >> 1, 9) < 0.62;
   const ground = { block: isBurning ? "magma" : "volcanic-rock", halves };
-  if (distance >= 1.8 && besideStream(y) > 2 && isScattered(x, y, 2, 6)) {
+  if (distance >= 3 && besideStream(y) > 2 && isScattered(x, y, 2, 6)) {
     return { ...ground, object: { prop: CRAGS[Math.floor(grain(x, y, 2) * 3)] ?? CRAGS[0] } };
   }
   return isScattered(x, y, 2, 8) && distance > 1 ? { ...ground, object: LAVA_ROCK } : ground;
@@ -203,7 +162,7 @@ export const sheet: MapSheet = {
   name: "Volcan Actif",
   place: "Stade de Combat",
   intent:
-    "Le fond d'un cratère : un lac de lave, une berge étroite autour, et deux failles qui coupent le terrain en deux. On passe par la berge, au ras du lac, ou par un des deux ponts, que l'autre camp surveille d'en haut.",
+    "La bouche d'un volcan : un anneau de roche qui flotte dans la lave, un lac brûlant au milieu et deux failles qui coupent le terrain en deux. On passe par la berge, au ras du lac, ou par un des deux ponts, que l'autre camp surveille d'en haut.",
   replaces: "volcano",
   cast: [
     ["charizard", 9, 4, 1, "south"],
@@ -218,9 +177,8 @@ export const sheet: MapSheet = {
     around: crest,
     heights: drawn((x, y) => heightAt(x, y).toString(36)),
     grounds: drawn(groundAt),
-    // The vent starts from its lower left cell.
-    objects: drawn((x, y) => (x === 9 && y === 10 ? "V" : OBSTACLES.has(`${x},${y}`) ? "o" : ".")),
-    legend: { V: { prop: VENT }, o: LAVA_ROCK },
+    objects: drawn((x, y) => (OBSTACLES.has(`${x},${y}`) ? "o" : ".")),
+    legend: { o: LAVA_ROCK },
     spawns: {
       2: facing(rectangle(7, 0, 6, 2)),
       3: [rectangle(8, 0, 4, 1), rectangle(1, 13, 2, 2), rectangle(17, 13, 2, 2)],
