@@ -1,3 +1,4 @@
+import { CHOICE_ARMING_DELAY_MS, guardPress } from "@pokemon-tactic/ui-dom";
 import { countAction, TelemetryAction } from "../../analytics/telemetry";
 import { MusicDim, setMusicDim } from "../../audio/music-player";
 import { t } from "../../i18n";
@@ -291,6 +292,9 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
           : abandonLabels.confirm,
     );
     const confirm = menuButton(t("combatMenu.confirm"), () => {
+      if (!pressIsAccepted()) {
+        return;
+      }
       // Compté à la CONFIRMATION et non à l'ouverture de la question : ce qu'on veut savoir est par
       // quelle sortie on part, pas combien de fois on a hésité (plan 196).
       countAction(
@@ -301,6 +305,8 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
       close();
       run();
     });
+    // Sur un petit écran il apparaît sous le doigt qui vient de toucher « Abandonner ».
+    const pressIsAccepted = guardPress(confirm, CHOICE_ARMING_DELAY_MS);
     confirm.dataset.testid = "combat-menu-confirm";
     const cancel = menuButton(t("combatMenu.cancel"), () => pop());
     cancel.dataset.testid = "combat-menu-confirm-cancel";

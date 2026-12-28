@@ -418,7 +418,7 @@ test("§4.20 « Recommencer » passe par une confirmation, et relance le combat 
   await expect(combatMenu.confirm).toHaveCount(0);
 
   await combatMenu.restart.click();
-  await combatMenu.confirm.click();
+  await combatMenu.confirmChoice();
 
   await expect(combatMenu.dialog).toHaveCount(0);
   // Le combat est vraiment remonté : voile de chargement d'un nouveau montage, puis chrome de neuf.
@@ -426,6 +426,22 @@ test("§4.20 « Recommencer » passe par une confirmation, et relance le combat 
   await expect(page.locator('[data-testid="loading-overlay"]:not(.is-hidden)')).toBeVisible();
   await expect(page.getByTestId("loading-overlay")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Attaque", exact: true })).toBeVisible();
+});
+
+test("§4.20 marteler « Abandonner » ne confirme pas l'abandon", async ({
+  page,
+  bootSandbox,
+  combatMenu,
+}) => {
+  await bootSandbox(DUEL);
+  await waitForPlayerTurn(page, combatMenu);
+  await combatMenu.openByButton();
+
+  await combatMenu.hammerAbandon();
+  await expect(combatMenu.confirm).toBeVisible();
+
+  await combatMenu.confirmChoice();
+  await expect(new MainMenu(page).title).toBeVisible();
 });
 
 test("§4.20 « Abandonner » passe par une confirmation, et rend la main au menu principal", async ({
@@ -444,7 +460,7 @@ test("§4.20 « Abandonner » passe par une confirmation, et rend la main au men
   await expect(page.getByText(/Abandonner ce combat \?/, { exact: false })).toBeVisible();
   await expect(combatMenu.abandon).toHaveCount(0);
 
-  await combatMenu.confirm.click();
+  await combatMenu.confirmChoice();
 
   await expect(combatMenu.dialog).toHaveCount(0);
   await expect(new MainMenu(page).title).toBeVisible();
@@ -499,7 +515,7 @@ test("§4.20 « Quitter » n'existe qu'avec une sauvegarde, sort sans confirmati
 
   await combatMenu.openByButton();
   await combatMenu.abandon.click();
-  await combatMenu.confirm.click();
+  await combatMenu.confirmChoice();
 
   // « Abandonner », lui, détruit la partie : plus rien à reprendre au menu principal.
   await expect(menu.title).toBeVisible();
