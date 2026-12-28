@@ -408,14 +408,26 @@ export function floatingTextsFor(
     case BattleEventType.AbilityActivated: {
       const name = context.getAbilityName(event.abilityId);
       return name
-        ? [{ pokemonId: event.pokemonId, text: `${name}!`, color: BATTLE_TEXT_COLOR_ABILITY }]
+        ? [
+            {
+              pokemonId: event.pokemonId,
+              text: context.translate("battle.nameShout", { name }),
+              color: BATTLE_TEXT_COLOR_ABILITY,
+            },
+          ]
         : [];
     }
 
     case BattleEventType.HeldItemActivated: {
       const name = context.getItemName(event.itemId);
       return name
-        ? [{ pokemonId: event.pokemonId, text: `${name}!`, color: BATTLE_TEXT_COLOR_ITEM }]
+        ? [
+            {
+              pokemonId: event.pokemonId,
+              text: context.translate("battle.nameShout", { name }),
+              color: BATTLE_TEXT_COLOR_ITEM,
+            },
+          ]
         : [];
     }
 
