@@ -243,7 +243,7 @@ describe("Ventouse (suction-cups)", () => {
     expect(abilityActivated(result.events, "suction-cups")).toBe(true);
   });
 
-  it("resists the Carton Rouge eject, which stays on its holder", () => {
+  it("resists the Carton Rouge eject, and the card is used up all the same", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const attacker = MockPokemon.fresh(MockPokemon.squirtle, {
       id: "attacker",
@@ -274,7 +274,8 @@ describe("Ventouse (suction-cups)", () => {
     });
 
     expect(state.pokemon.get("attacker")?.position).toEqual({ x: 3, y: 2 });
-    expect(state.pokemon.get("holder")?.heldItemId).toBe(HeldItemId.RedCard);
+    expect(state.pokemon.get("holder")?.heldItemId).toBeUndefined();
+    expect(state.pokemon.get("holder")?.consumedItemId).toBe(HeldItemId.RedCard);
   });
 
   it("makes the AI predict no knockback on the holder", () => {

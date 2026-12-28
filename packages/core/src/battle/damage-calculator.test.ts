@@ -11,6 +11,7 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import {
   applyPostRoll,
   calculateDamage,
+  calculateDamageWithCrit,
   estimateDamage,
   getStab,
   getTypeEffectiveness,
@@ -192,6 +193,30 @@ describe("calculateDamage", () => {
       [PokemonType.Normal],
     );
     expect(boostedDamage).toBeGreaterThan(normal);
+  });
+});
+
+describe("calculateDamageWithCrit: the stat stages", () => {
+  const criticalHit = (attackStage: number, defenseStage: number) =>
+    calculateDamageWithCrit(
+      attacker({ statStages: { ...MockBattle.player1Fast.statStages, attack: attackStage } }),
+      defender({ statStages: { ...MockBattle.player2Slow.statStages, defense: defenseStage } }),
+      { ...baseMove, power: 200, alwaysCrit: true },
+      simpleChart,
+      [PokemonType.Normal],
+      [PokemonType.Normal],
+      1,
+    ).damage;
+  const plain = criticalHit(0, 0);
+
+  it("ignores the target's boosts and the attacker's drops", () => {
+    expect(criticalHit(0, 2)).toBe(plain);
+    expect(criticalHit(-2, 0)).toBe(plain);
+  });
+
+  it("keeps the target's drops and the attacker's boosts", () => {
+    expect(criticalHit(0, -2)).toBeGreaterThan(plain);
+    expect(criticalHit(2, 0)).toBeGreaterThan(plain);
   });
 });
 

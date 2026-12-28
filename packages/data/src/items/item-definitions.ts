@@ -11,6 +11,7 @@ import {
   getNatureEffect,
   HeldItemId,
   HeldItemTypeSource,
+  hitsDefense,
   isHealBlocked,
   isOnFieldTerrain,
   metronomeDamageMultiplier,
@@ -86,7 +87,7 @@ const DITTO_SPECIES_ID = "ditto";
 const RAZOR_CLAW_CRIT_STAGES = 1;
 const LUCKY_PUNCH_CRIT_STAGES = 2;
 const FOCUS_BAND_SURVIVE_CHANCE = 0.1;
-const METAL_POWDER_DEFENSE_MOD = 1 / 1.5;
+const METAL_POWDER_DEFENSE_MOD = 1 / 2;
 
 /**
  * Évoluroc's holders, the official rule (plan 226): everything that evolves. Compared to the form, not
@@ -1302,12 +1303,13 @@ const baseItemHandlers: HeldItemHandler[] = [
     survivesLethalHitChance: FOCUS_BAND_SURVIVE_CHANCE,
   },
 
-  // Poudre Métal : Déf + Déf.Spé ×1.5 pour un Métamorph non transformé (miroir Évoli-tine gaté espèce).
+  // Poudre Métal : Défense ×2 pour un Métamorph non transformé, rien sur la Défense Spéciale.
   {
     id: HeldItemId.MetalPowder,
     onDamageModify: (context) => {
       if (
         context.isAttacker ||
+        !hitsDefense(context.move) ||
         getSpeciesId(context.self.definitionId) !== DITTO_SPECIES_ID ||
         context.self.transformState
       ) {

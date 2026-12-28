@@ -822,7 +822,7 @@ Intégré dans `damage-calculator.ts`. Stage critique de base = `move.critRatio 
 | 2 | 1/2 = 50% |
 | 3+ | 100% |
 
-Critique = ×1.5 dégâts + ignore stages défensifs négatifs (sans annuler stages positifs). Émet `BattleEventType.CriticalHit`. Renderer affiche "Critique!" en orange (#ff8800).
+Critique = ×1.5 dégâts + ignore les crans qui l'affaibliraient (baisses d'attaque du lanceur, hausses de défense de la cible). Émet `BattleEventType.CriticalHit`. Renderer affiche "Critique!" en orange (#ff8800).
 
 **Manipulation de coups critiques (plan 151, batch A « Misc volatile / utility »)** :
 - `PokemonInstance.critStageBoost?: number` (volatile persistant, cleared au KO) — posé par la Baie Lansat (+2 au pincement ≤25% PV, plan 142) et par **Puissance** (`focus-energy`, +2 crans, self, persistant, empilable avec Affilage).

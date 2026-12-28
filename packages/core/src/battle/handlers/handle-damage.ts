@@ -648,16 +648,15 @@ function dealSingleHit(
     const teleportee = ejectsAttacker ? context.attacker : target;
     const teleporteeTypes = ejectsAttacker ? context.attackerTypes : defenderTypes;
     const threat = ejectsAttacker ? target.position : context.attacker.position;
-    // Ventouse resists the Carton Rouge eject; the card then stays on its holder.
+    // Ventouse resists the Carton Rouge eject; the card is used up all the same.
     const resisted =
       ejectsAttacker && teleportee.currentHp > 0
         ? resistsForcedDisplacement(context.abilityRegistry, context.attacker, target)
         : null;
-    if (resisted !== null) {
-      events.push(resisted);
-    } else if (teleportee.currentHp > 0) {
-      const teleportEvent = ejectToSpawn(context.state, grid, teleportee, teleporteeTypes, threat);
-      if (teleportEvent !== null) {
+    if (teleportee.currentHp > 0) {
+      const outcome =
+        resisted ?? ejectToSpawn(context.state, grid, teleportee, teleporteeTypes, threat);
+      if (outcome !== null) {
         const itemId = reactingItem.id;
         events.push({
           type: BattleEventType.HeldItemActivated,
@@ -665,7 +664,7 @@ function dealSingleHit(
           itemId,
           targetIds: [teleportee.id],
         });
-        events.push(teleportEvent);
+        events.push(outcome);
         events.push({
           type: BattleEventType.HeldItemConsumed,
           pokemonId: target.id,

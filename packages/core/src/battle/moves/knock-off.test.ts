@@ -38,6 +38,11 @@ describe("the forecast of Sabotage", () => {
     expect(forecastOn({})).toEqual({ min: nothing.min, max: boosted.max });
     expect(forecastOn({ ...locked, revealedItem: true })).toEqual(nothing);
   });
+
+  it("gets the bonus against Glu, which only keeps the item", () => {
+    const item = { heldItemId: HeldItemId.Leftovers, revealedItem: true };
+    expect(forecastOn({ ...item, abilityId: "sticky-hold" })).toEqual(forecastOn(item));
+  });
 });
 
 describe("knock-off", () => {

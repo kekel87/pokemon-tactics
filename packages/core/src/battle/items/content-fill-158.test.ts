@@ -64,9 +64,15 @@ describe("Poing Chance (lucky-punch)", () => {
 describe("Poudre Métal (metal-powder)", () => {
   const handler = itemHandlers.find((h) => h.id === HeldItemId.MetalPowder);
 
-  it("boosts an untransformed Métamorph's defenses (×1/1.5 incoming)", () => {
+  it("boosts an untransformed Métamorph's defenses against a physical move (×1/2 incoming)", () => {
     const ditto = MockPokemon.fresh(MockPokemon.base, { definitionId: "ditto" });
-    expect(handler?.onDamageModify?.(defenseContext(ditto))).toBeCloseTo(1 / 1.5);
+    expect(handler?.onDamageModify?.(defenseContext(ditto))).toBe(1 / 2);
+  });
+
+  it("does nothing against a special move", () => {
+    const ditto = MockPokemon.fresh(MockPokemon.base, { definitionId: "ditto" });
+    const context = { ...defenseContext(ditto), move: MockMove.fresh(MockMove.special) };
+    expect(handler?.onDamageModify?.(context)).toBe(1.0);
   });
 
   it("does nothing for a non-Métamorph", () => {

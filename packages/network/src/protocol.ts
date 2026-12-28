@@ -141,7 +141,11 @@ import {
  * 24 → 25 (2026-12-28) : les neuf cartes du Stade de Combat sont redessinées sous le même identifiant.
  * Deux builds ne jouent plus sur le même terrain.
  */
-export const NETWORK_VERSION = 25;
+/**
+ * 25 → 26 (2026-12-28) : quatre règles suivent les vrais jeux (critique et crans, Carton Rouge contre
+ * Ventouse, Sabotage contre Glu, Poudre Métal). Deux builds ne calculent plus les mêmes dégâts.
+ */
+export const NETWORK_VERSION = 26;
 
 /**
  * Durée d'un tour en ligne — **déplacée dans `timings.ts`**, réexportée ici (plan 213).

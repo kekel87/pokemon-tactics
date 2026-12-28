@@ -164,14 +164,6 @@ export function calculateDamageWithCrit(
   const defenseStageForCalc =
     move.ignoresDefensiveStages === true || attackerAbility?.id === "unaware" ? 0 : defenseStage;
 
-  let effectiveAttack = getEffectiveStat(attackStat, attackStageForCalc);
-
-  const isBurned = attacker.statusEffects.some((s) => s.type === StatusTypeEnum.Burned);
-  const gutsIgnoresBurn = attackerAbility?.id === "guts";
-  if (isBurned && isPhysical && !gutsIgnoresBurn && !move.ignoresBurnAttackDrop) {
-    effectiveAttack = Math.floor(effectiveAttack / 2);
-  }
-
   // Zone Magique (magic-room): a holder inside the zone has its held-item effects suppressed.
   const attackerItem = fieldGlobal.attackerItemSuppressed
     ? undefined
@@ -189,7 +181,16 @@ export function calculateDamageWithCrit(
       ? false
       : move.alwaysCrit === true || attacker.guaranteedCritArmed === true || random() < critChance;
 
-  const critDefenseStage = isCrit ? Math.max(0, defenseStageForCalc) : defenseStageForCalc;
+  // A critical hit ignores the stages that would soften it: the attacker's drops and the target's boosts.
+  const critAttackStage = isCrit ? Math.max(0, attackStageForCalc) : attackStageForCalc;
+  const critDefenseStage = isCrit ? Math.min(0, defenseStageForCalc) : defenseStageForCalc;
+  let effectiveAttack = getEffectiveStat(attackStat, critAttackStage);
+
+  const isBurned = attacker.statusEffects.some((s) => s.type === StatusTypeEnum.Burned);
+  const gutsIgnoresBurn = attackerAbility?.id === "guts";
+  if (isBurned && isPhysical && !gutsIgnoresBurn && !move.ignoresBurnAttackDrop) {
+    effectiveAttack = Math.floor(effectiveAttack / 2);
+  }
   const effectiveDefense = Math.floor(
     getEffectiveStat(defenseStat, critDefenseStage) * defenseWeatherMultiplier,
   );
@@ -283,12 +284,11 @@ export function calculateDamageWithCrit(
   const critMod = isCrit ? 1.5 : 1.0;
   const effectiveScreenMultiplier = isCrit ? 1.0 : screenMultiplier;
 
-  // Sabotage (knock-off): ×1.5 when the target carries a removable item (Glu and a locked item protect it).
+  // Sabotage (knock-off): ×1.5 when the target carries a removable item. Glu keeps the item, not the bonus away.
   const knockOffMod =
     move.knockOffBoost === true &&
     defender.heldItemId !== undefined &&
-    !isHeldItemLocked(defender.heldItemId, defender) &&
-    defenderAbility?.id !== "sticky-hold"
+    !isHeldItemLocked(defender.heldItemId, defender)
       ? 1.5
       : 1.0;
 
