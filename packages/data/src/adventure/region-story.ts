@@ -71,7 +71,11 @@ export interface StorySite<Text extends string> {
     readonly item?: AdventureItemId;
     readonly text: Text;
     /** À qui a déjà `keyItem` (reçu dans une autre région) : cet objet du sac à la place, et ce qu'on en dit. */
-    readonly ifOwned?: { readonly item: AdventureItemId; readonly text: Text };
+    readonly ifOwned?: {
+      readonly item: AdventureItemId;
+      readonly count?: number;
+      readonly text: Text;
+    };
     /** Comme pour une visite : le rival que la victoire fait venir se bat aussitôt. */
     readonly rivalStepsIn?: true;
   };
@@ -129,7 +133,7 @@ export interface StoryGain {
   readonly takes?: string;
   readonly keyItems?: readonly string[];
   /** Donné à la place d'un objet clé déjà en poche (reçu dans une autre région). */
-  readonly ifOwned?: AdventureItemId;
+  readonly ifOwned?: { readonly item: AdventureItemId; readonly count?: number };
   readonly items?: Partial<Readonly<Record<AdventureItemId, number>>>;
   readonly flag?: string;
   /** L'équipe est soignée en passant. */

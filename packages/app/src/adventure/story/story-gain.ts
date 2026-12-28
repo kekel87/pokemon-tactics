@@ -12,7 +12,7 @@ export function receiveGain(save: AdventureSave, gain: StoryGain): void {
     if (!save.keyItems.includes(item)) {
       save.keyItems.push(item);
     } else if (gain.ifOwned !== undefined) {
-      addItem(save, gain.ifOwned);
+      addItem(save, gain.ifOwned.item, gain.ifOwned.count);
     }
   }
   for (const [item, count] of Object.entries(gain.items ?? {})) {
@@ -35,7 +35,7 @@ export function receiveSiteReward(
 ): void {
   receiveGain(save, {
     keyItems: keyItem === undefined ? [] : [keyItem],
-    ...(ifOwned === undefined ? {} : { ifOwned: ifOwned.item }),
+    ...(ifOwned === undefined ? {} : { ifOwned }),
     items: item === undefined ? {} : { [item]: 1 },
     flag,
   });

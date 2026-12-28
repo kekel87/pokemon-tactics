@@ -237,7 +237,7 @@ export const GALAR_STORY = {
       before: [
         { text: "galar.bike.thanks", ifOwned: { item: BICYCLE, text: "galar.bike.thanksOwned" } },
       ],
-      gives: { keyItems: [BICYCLE], ifOwned: "poke-ball", flag: GalarFlag.Bike },
+      gives: { keyItems: [BICYCLE], ifOwned: { item: "poke-ball" }, flag: GalarFlag.Bike },
       after: [
         {
           text: "galar.bike.got",

@@ -127,7 +127,7 @@ const FR = {
   "reward.silphScope": "Giovanni s'enfuit en laissant le Scope Sylphe. Tu le ramasses !",
   "reward.pokeFlute": "M. Fuji est libre. Pour te remercier, il te donne la Pokéflûte !",
   "reward.pokeFluteOwned":
-    "M. Fuji est libre. Il voulait t'offrir sa Pokéflûte, mais tu en as déjà une : il te donne une Poké Ball !",
+    "M. Fuji est libre. Il voulait t'offrir sa Pokéflûte, mais tu en as déjà une : il te donne cinq Poké Balls !",
   "reward.silph":
     "Giovanni s'enfuit : Sylphe SARL est libérée ! Pour te remercier, le président te donne une Master Ball.",
   "reward.secretKey": "Au fond du Manoir, tu trouves la Clé Secrète de l'Arène de Cramois'Île !",
@@ -482,7 +482,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   "reward.silphScope": "Giovanni flees, leaving the Silph Scope behind. You pick it up!",
   "reward.pokeFlute": "Mr. Fuji is free. To thank you, he gives you the Poké Flute!",
   "reward.pokeFluteOwned":
-    "Mr. Fuji is free. He wanted to give you his Poké Flute, but you already have one: he gives you a Poké Ball!",
+    "Mr. Fuji is free. He wanted to give you his Poké Flute, but you already have one: he gives you five Poké Balls!",
   "reward.silph":
     "Giovanni flees: Silph Co. is free! To thank you, the president gives you a Master Ball.",
   "reward.secretKey": "Deep in the Mansion, you find the Secret Key to Cinnabar Gym!",
@@ -911,7 +911,7 @@ const ES: Record<StoryKey, string> = {
   "reward.silphScope": "Giovanni huye y se deja el Visor Silph. ¡Lo recoges!",
   "reward.pokeFlute": "El Sr. Fuji está libre. Para darte las gracias, ¡te regala la Pokéflauta!",
   "reward.pokeFluteOwned":
-    "El Sr. Fuji está libre. Quería regalarte su Pokéflauta, pero ya tienes una: ¡te da una Poké Ball!",
+    "El Sr. Fuji está libre. Quería regalarte su Pokéflauta, pero ya tienes una: ¡te da cinco Poké Balls!",
   "reward.silph":
     "Giovanni huye: ¡Silph S. A. es libre! Para darte las gracias, el presidente te regala una Master Ball.",
   "reward.secretKey":

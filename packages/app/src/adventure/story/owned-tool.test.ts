@@ -49,7 +49,7 @@ describe("a tool already received in another region (plan 345)", () => {
       flag: Flag.TowerFreed,
       first: [story("reward.pokeFlute")],
       again: story("reward.pokeFluteOwned"),
-      instead: { "poke-ball": 1 },
+      instead: { "poke-ball": 5 },
     },
     {
       region: AdventureRegionId.Sinnoh,
