@@ -27,6 +27,7 @@ import {
 import "@babylonjs/core/Meshes/instancedMesh";
 // Side-effect: registers the glTF 2.0 loader used by loadAssetContainerAsync.
 import "@babylonjs/loaders/glTF/2.0";
+import type { SceneryLook } from "@pokemon-tactic/render-ports";
 import {
   BABYLON_CAMERA_AZIMUTH,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
@@ -34,7 +35,9 @@ import {
   BABYLON_TILE_HEIGHT_SCALE,
 } from "./babylon-constants.js";
 import type { TileHeightLookup } from "./babylon-tile-highlights.js";
+import { SCENERY_INK_LAYER } from "./scenery-ink.js";
 import { DecorationWindPlugin } from "./shaders/decoration-wind-plugin.js";
+import { SceneryInkPlugin } from "./shaders/scenery-ink-plugin.js";
 import { gridToWorldXZ, tileTopCenter } from "./terrain-extruder.js";
 
 /**
@@ -72,6 +75,9 @@ const decorationModelUrl = (kind: ModelKind): string =>
 export const WIND_PERIOD_MS = 2600;
 const TREE_WIND_AMPLITUDE = 0.035;
 const GRASS_WIND_AMPLITUDE = 0.07;
+
+/** What a camera of Babylon sees unless told otherwise. */
+const VISIBLE_LAYERS = 0x0fffffff;
 
 /** How long the scenery takes to get out of the way of the camera, or to come back. */
 const SCENERY_FOLD_MS = 260;
@@ -111,6 +117,8 @@ export interface Decorations {
   update(loaded: LoadedTiledMap): void;
   /** Folds the scenery that would hide the map from there. Once per frame. */
   faceCamera(azimuth: number, deltaMs: number): void;
+  /** Hands the objects over to `SceneryInk`, or takes them back with null. Tall grass stays with the sprites. */
+  setLook(look: SceneryLook | null): void;
   /** Resolves once the decorations asked for so far stand on the map. */
   whenLaid(): Promise<void>;
   dispose(): void;
@@ -141,6 +149,8 @@ export function createDecorations(
   // Rendered top (world units above the tile) per footprint cell so the cursor rests on the art and
   // flyers rise onto it. Filled once the templates load (their bounding box gives the true height).
   const obstacleHeightByCell = new Map<string, number>();
+  const inkPlugins: SceneryInkPlugin[] = [];
+  let look: SceneryLook | null = null;
   let disposed = false;
   let latestUpdate = 0;
   let laid: Promise<void> = Promise.resolve();
@@ -167,6 +177,26 @@ export function createDecorations(
     return source;
   }
 
+  function applyLayer(mesh: AbstractMesh): void {
+    const isInked = look !== null && mesh.renderingGroupId === 0;
+    mesh.layerMask = isInked ? SCENERY_INK_LAYER : VISIBLE_LAYERS;
+  }
+
+  function applyInk(plugin: SceneryInkPlugin): void {
+    plugin.isPlain = look?.isPlain === true;
+    plugin.setEnabled(look !== null);
+  }
+
+  function setLook(next: SceneryLook | null): void {
+    look = next;
+    for (const instance of instances.values()) {
+      applyLayer(instance);
+    }
+    for (const plugin of inkPlugins) {
+      applyInk(plugin);
+    }
+  }
+
   function copyTemplate(
     template: DecorationTemplate,
     key: string,
@@ -177,6 +207,7 @@ export function createDecorations(
     const instance = sourceOf(template, turns, isGrass).createInstance(`decoration_${key}`);
     instance.isPickable = false;
     instance.parent = root;
+    applyLayer(instance);
     turnMesh(instance, turns);
     return instance;
   }
@@ -262,6 +293,9 @@ export function createDecorations(
     merged.isPickable = false;
     merged.setEnabled(false);
     merged.parent = root;
+    const ink = new SceneryInkPlugin(material);
+    inkPlugins.push(ink);
+    applyInk(ink);
     const bounds = merged.getBoundingInfo().boundingBox;
     // Tree + tall-grass sway in the wind: attach the height-weighted vertex-displacement plugin to
     // their (shared, per-kind) material, keyed on the mesh's own vertical bounds so weight 0 sits at
@@ -386,6 +420,7 @@ export function createDecorations(
     decorationHeightAt: (x, y) => obstacleHeightByCell.get(`${x},${y}`) ?? 0,
     update,
     faceCamera,
+    setLook,
     whenLaid: () => laid,
     dispose: () => {
       disposed = true;

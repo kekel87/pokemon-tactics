@@ -5,5 +5,6 @@ export * from "./move-effect.js";
 export * from "./ports.js";
 export * from "./presentation-context.js";
 export * from "./render-backend.js";
+export type { SceneryLook } from "./scenery-look.js";
 export * from "./team-colors.js";
 export * from "./view-models.js";

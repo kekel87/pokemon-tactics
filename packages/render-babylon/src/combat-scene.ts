@@ -13,6 +13,7 @@ import type {
   CombatSceneSpawn,
   DirectionPickerCallbacks,
   DirectionPickerHandle,
+  SceneryLook,
   ScreenDirection,
   TilePointerSource,
 } from "@pokemon-tactic/render-ports";
@@ -108,6 +109,7 @@ import {
 import { DirectionalBillboard } from "./directional-billboard.js";
 import { installE2eSceneHook } from "./e2e-debug-hook.js";
 import { IsometricCamera } from "./isometric-camera.js";
+import { createSceneryInk, type SceneryInk } from "./scenery-ink.js";
 import {
   createTileGrid,
   type ExtrudedTerrain,
@@ -316,6 +318,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   const isoCamera = new IsometricCamera(scene, engine, zoomLevels);
   // Raw Babylon camera handle for projection/picking consumers (compass, arrows).
   const camera = isoCamera.camera;
+
+  let sceneryLook: SceneryLook | null = null;
+  let sceneryInk: SceneryInk | null = null;
 
   const hemisphericLight = new HemisphericLight("hemi", new Vector3(0, 1, 0), scene);
   hemisphericLight.intensity = BABYLON_HEMI_LIGHT_INTENSITY;
@@ -605,6 +610,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         isSlopeAt: (x, y) => loaded.slopeData[y * width + x] != null,
       };
       decorations = createDecorations(scene, loaded, heightAt);
+      decorations.setLook(sceneryLook);
       walls = createMapWalls(scene, loaded, directional);
       showGrid = () => {
         if (grid === null && isGridShown) {
@@ -1223,6 +1229,14 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         sceneReady.then(() => Promise.all([decorations?.whenLaid(), walls?.whenBuilt()])),
         ...billboards.map((entry) => entry.ready),
       ]).then(() => undefined),
+    setSceneryLook: (look) => {
+      sceneryLook = look;
+      if (look !== null) {
+        sceneryInk ??= createSceneryInk(scene, camera);
+      }
+      sceneryInk?.setLook(look);
+      decorations?.setLook(look);
+    },
     setGridVisible: (isVisible) => {
       isGridShown = isVisible;
       showGrid();

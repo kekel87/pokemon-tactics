@@ -24,6 +24,7 @@ import { ALL_MAPS, MAPS_REGISTRY, type MapEntry } from "../maps/maps-registry";
 import type { RendererBackend } from "../renderer-backend";
 import { el, registerMenuInput } from "../ui/dom/screens/elements";
 import { createRemarkBox } from "./remark-box";
+import { SCENERY_TRIALS } from "./scenery-looks";
 import { tileFacts } from "./tile-facts";
 import { MAPS_CHANGED_EVENT, type WorkshopMap } from "./workshop-contract";
 import { fetchWorkshopMaps, workshopMapUrl } from "./workshop-server";
@@ -62,7 +63,14 @@ interface Shown {
 }
 
 /** Kept while a trial battle is played: the viewer comes back to the same map, seen the same way. */
-const session = { key: "", quarter: 0, isGridVisible: false, areZonesVisible: false };
+const session = {
+  key: "",
+  quarter: 0,
+  isGridVisible: false,
+  areZonesVisible: false,
+  trial: 0,
+  outline: 1,
+};
 
 function gameEntry(entry: MapEntry): Entry {
   const isStadium = MAPS_REGISTRY.includes(entry);
@@ -184,7 +192,65 @@ export function createMapViewerScreen(
     combat?.rotateCamera(step);
   }
 
+  /** The drawings of the scenery side by side: only the drawing changes, the camera stays. */
+  function createTrialBar(): HTMLElement {
+    const bar = el("div", "mv-trials", "map-viewer-trials");
+    const row = el("div", "mv-row");
+    const note = el("p", "mv-trial-note");
+    const thickness = el("label", "mv-trial-thickness");
+    const slider = el("input", "", "map-viewer-outline");
+    slider.type = "range";
+    slider.min = "0.5";
+    slider.max = "2";
+    slider.step = "0.25";
+    slider.value = String(session.outline);
+    const value = el("span");
+    thickness.append("Épaisseur du trait", slider, value);
+    const nodes = SCENERY_TRIALS.map((trial, index) =>
+      button(`${index} ${trial.name}`, "map-viewer-trial", () => choose(index)),
+    );
+    const choose = (index: number): void => {
+      session.trial = index;
+      const trial = SCENERY_TRIALS[index];
+      for (const [at, node] of nodes.entries()) {
+        node.setAttribute("aria-pressed", String(at === index));
+      }
+      note.textContent = trial?.note ?? "";
+      thickness.style.visibility = (trial?.look?.outline ?? 0) > 0 ? "visible" : "hidden";
+      value.textContent = `${session.outline} px`.replace(".", ",");
+      applyTrial();
+    };
+    slider.addEventListener("input", () => {
+      session.outline = Number(slider.value);
+      choose(session.trial);
+    });
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        const index = event.code.startsWith("Digit") ? Number(event.code.slice(5)) : -1;
+        if (index in SCENERY_TRIALS && !(event.target instanceof HTMLTextAreaElement)) {
+          event.preventDefault();
+          event.stopPropagation();
+          choose(index);
+        }
+      },
+      { signal: listeners.signal, capture: true },
+    );
+    row.append(...nodes);
+    bar.append(row, note, thickness);
+    choose(session.trial);
+    return bar;
+  }
+
+  function applyTrial(): void {
+    const look = SCENERY_TRIALS[session.trial]?.look ?? null;
+    combat?.setSceneryLook(
+      look === null ? null : { ...look, outline: look.outline * session.outline },
+    );
+  }
+
   function applyLook(): void {
+    applyTrial();
     combat?.setGridVisible(session.isGridVisible);
     const zones = session.areZonesVisible ? (map?.spawns[teamCount] ?? []) : [];
     combat?.setSpawnZoneHighlights(
@@ -449,7 +515,7 @@ export function createMapViewerScreen(
   return {
     mount(host) {
       releaseTrialMap();
-      view.append(message, frames);
+      view.append(message, frames, createTrialBar());
       root.append(list, view, card);
       host.append(root);
       unbindInput = registerMenuInput(() => false, {
