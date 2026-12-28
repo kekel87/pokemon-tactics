@@ -101,6 +101,7 @@ import {
   type TileHighlights,
   type TileLiquidLookup,
 } from "./babylon-tile-highlights.js";
+import { createBattleWeather } from "./battle-weather.js";
 import {
   BATTLE_TEXT_DURATION_MS,
   BATTLE_TEXT_STROKE_COLOR,
@@ -114,6 +115,7 @@ import {
 import { DirectionalBillboard } from "./directional-billboard.js";
 import { installE2eSceneHook } from "./e2e-debug-hook.js";
 import { IsometricCamera } from "./isometric-camera.js";
+import { createLensLook } from "./lens-look.js";
 import { createSceneryInk } from "./scenery-ink.js";
 import { isSoftwareRenderer } from "./software-rendering.js";
 import {
@@ -331,6 +333,8 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     : SCENERY_LOOK;
   const sceneryInk = createSceneryInk(scene, camera);
   sceneryInk.setLook(sceneryLook);
+  const battleWeather = createBattleWeather(scene, camera);
+  let lensLook: { dispose(): void } | null = null;
 
   const hemisphericLight = new HemisphericLight("hemi", new Vector3(0, 1, 0), scene);
   hemisphericLight.intensity = BABYLON_HEMI_LIGHT_INTENSITY;
@@ -1240,6 +1244,11 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         ),
         ...billboards.map((entry) => entry.ready),
       ]).then(() => undefined),
+    setWeather: (kind) => battleWeather.setWeather(kind),
+    setLensLook: (look) => {
+      lensLook?.dispose();
+      lensLook = look === null ? null : createLensLook(camera, look);
+    },
     setSceneryLook: (look) => {
       sceneryLook = look;
       sceneryInk.setLook(look);
@@ -1671,6 +1680,8 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       walls?.dispose();
       terrain?.dispose();
       engine.stopRenderLoop();
+      lensLook?.dispose();
+      battleWeather.dispose();
       sceneryInk.dispose();
       scene.dispose();
       engine.dispose();

@@ -28,7 +28,7 @@ import type {
   PresentationContext,
   TurnClockView,
 } from "@pokemon-tactic/render-ports";
-import { EliminatedChoice } from "@pokemon-tactic/render-ports";
+import { EliminatedChoice, LENS_LOOKS } from "@pokemon-tactic/render-ports";
 import type {
   ChromeInsetProbe,
   CombatMenuButton,
@@ -1119,6 +1119,10 @@ export function runBattle(options: {
    */
   const chromeWithMenuAwareVictory: typeof chrome = {
     ...chrome,
+    updateWeather: (view) => {
+      chrome.updateWeather(view);
+      combat.setWeather(view?.kind ?? null);
+    },
     showVictory: (winnerId, summary) => {
       combatMenu.close();
       if (victoryMusicId !== undefined && winnerId === PlayerId.Player1) {
@@ -2309,6 +2313,14 @@ export function attachPointerSourceForScene(
   return attachPointerSource({ canvas, scene, tracker: system.tracker });
 }
 
+/** Essai TACHE-62, à comparer : `?rendu=light` ou `?rendu=strong`. */
+export function applyLensTrial(combat: CombatScene): void {
+  const lens = new URLSearchParams(window.location.search).get("rendu");
+  if (lens === "light" || lens === "strong") {
+    combat.setLensLook(LENS_LOOKS[lens]);
+  }
+}
+
 export function createCombatScreen(navigate: Navigate, backend: RendererBackend): Screen<"combat"> {
   let stage: GameStage | null = null;
   let combat: CombatScene | null = null;
@@ -2409,6 +2421,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       pokemon: demo,
       timelineFirstCell: () => probe.firstCell(),
     });
+    applyLensTrial(activeCombat);
     combat = activeCombat;
     // Mouse and touch gestures live in the app's input layer, next to the keyboard and the gamepad
     // (plan 184 étape E): the scene keeps picking, projection and the camera, not the rules.
