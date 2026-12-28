@@ -115,6 +115,7 @@ import { DirectionalBillboard } from "./directional-billboard.js";
 import { installE2eSceneHook } from "./e2e-debug-hook.js";
 import { IsometricCamera } from "./isometric-camera.js";
 import { createSceneryInk } from "./scenery-ink.js";
+import { isSoftwareRenderer } from "./software-rendering.js";
 import {
   createTileGrid,
   type ExtrudedTerrain,
@@ -324,7 +325,10 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   // Raw Babylon camera handle for projection/picking consumers (compass, arrows).
   const camera = isoCamera.camera;
 
-  let sceneryLook: SceneryLook | null = SCENERY_LOOK;
+  // Without a graphics card, the line of the scenery divides the frame rate by three.
+  let sceneryLook: SceneryLook | null = isSoftwareRenderer(engine.getGlInfo().renderer)
+    ? null
+    : SCENERY_LOOK;
   const sceneryInk = createSceneryInk(scene, camera);
   sceneryInk.setLook(sceneryLook);
 
