@@ -80,6 +80,18 @@ describe("trainer takes hits, not damage (plan 255)", () => {
     expect(setup.engine.previewMove("attacker", "sheer-cold", "trainer")?.isOhko).toBe(false);
   });
 
+  it("does not promise the hit of Cadeau, which may turn out to be a gift", () => {
+    const { engine } = buildTrainerTarget(["present", "tackle"]);
+    expect(engine.estimateDamage("attacker", "present", "trainer")).toMatchObject({
+      min: 0,
+      max: 1,
+    });
+    expect(engine.estimateDamage("attacker", "tackle", "trainer")).toMatchObject({
+      min: 1,
+      max: 1,
+    });
+  });
+
   it("loses one hit to the embers of Flame Burst", () => {
     const setup = buildTrainerTarget(["flame-burst"], { allyPosition: { x: 3, y: 3 } });
     const ally = setup.state.pokemon.get("ally");

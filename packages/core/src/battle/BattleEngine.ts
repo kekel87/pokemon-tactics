@@ -940,7 +940,9 @@ export class BattleEngine {
     // l'IA lisent ce qu'il perd vraiment, sinon chaque coup leur paraît un K.O.
     if (defender.isTrainer === true) {
       const isHit = first.max > 0 || (isOhkoMove(move) && first.effectiveness > 0);
-      return isHit ? { ...first, min: 1, max: 1, likely: 1 } : first;
+      // Cadeau may heal instead: no hit is certain.
+      const certain = Math.min(1, powers.worst.length);
+      return isHit ? { ...first, min: certain, max: 1, likely: 1 } : first;
     }
     // The hit that breaks a Clone stops there; the ones after it find the holder untouched.
     const cloneHp = shouldSubstituteBlock(attacker, defender, move)
