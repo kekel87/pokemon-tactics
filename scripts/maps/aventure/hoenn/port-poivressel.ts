@@ -175,7 +175,7 @@ function around(x: number, y: number, distance: number): Ground {
   if (y >= QUAY) {
     return { block: "deep-water", halves: 2 };
   }
-  if (distance <= 1.5) {
+  if (distance <= 2.3) {
     return { block: "paving", halves: 2 };
   }
   const isTree = distance > 2.4 && y < QUAY - 1 && isScattered(x, y, 1, 7);
