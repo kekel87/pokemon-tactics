@@ -84,14 +84,16 @@ void main(void) {
       float other = depthAt(there);
       float jump = depth - other;
       bool isSame = abs(mark - here.a) < 0.004;
-      if (isEmpty || (!isSame && jump > 4.0 + 2.0 * reach)) { line = 1.0; if (other <= front) { front = other; edge = texture2D(inkColor, there).rgb; } }
+      // A spectator sits against the seat: any step before it is an edge.
+      bool isAround = !isSame && mark < 0.09 && jump > -1.0;
+      if (isEmpty || isAround || (!isSame && here.a > 0.09 && jump > 4.0 + 2.0 * reach)) { line = 1.0; if (other <= front) { front = other; edge = texture2D(inkColor, there).rgb; } }
       else if (isSame && jump > 8.0 + 2.0 * reach) { crease = 1.0; }
     }
   }
   if (isEmpty && line == 0.0) { discard; }
 
   vec3 tone = here.rgb;
-  if (plain > 0.5 && !isEmpty && here.a < 0.98) {
+  if (plain > 0.5 && !isEmpty && here.a > 0.09 && here.a < 0.98) {
     vec2 slope = 0.3333 * vec2(
       slopeAlong(uv, vec2(1.0, 0.0), 2.0, here.a, depth) + slopeAlong(uv, vec2(1.0, 0.0), 4.0, here.a, depth) + slopeAlong(uv, vec2(1.0, 0.0), 6.0, here.a, depth),
       slopeAlong(uv, vec2(0.0, 1.0), 2.0, here.a, depth) + slopeAlong(uv, vec2(0.0, 1.0), 4.0, here.a, depth) + slopeAlong(uv, vec2(0.0, 1.0), 6.0, here.a, depth));
