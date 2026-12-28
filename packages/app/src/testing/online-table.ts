@@ -346,7 +346,7 @@ export class OnlineTable {
   private constructor(private readonly options: OnlineTableOptions) {
     this.random = createPrng(options.seed);
     this.network = new SlowNetwork(() => 5 + this.random() * MAX_LATENCY_MS);
-    this.map = loadMap(options.map ?? "simple-arena");
+    this.map = loadMap(options.map ?? "gym");
   }
 
   /** Opens the room, seats everyone, launches, and starts every screen. */
