@@ -1225,7 +1225,7 @@ export class BattleEngine {
       accuracy: this.effectiveAccuracyOf(attacker, move, defender),
       critChance: effectiveCritChance(
         attacker,
-        defender,
+        strikesRepeatedly(move) ? this.pastItsShell(attacker, defender, move) : defender,
         move,
         attackerItem,
         this.abilityRegistry ?? undefined,
@@ -1470,6 +1470,21 @@ export class BattleEngine {
     )
       ? 0
       : 1;
+  }
+
+  /** `defender` as the second hit finds it: the Tête de Gel or the Fantômasque is gone. */
+  private pastItsShell(
+    attacker: PokemonInstance,
+    defender: PokemonInstance,
+    move: MoveDefinition,
+  ): PokemonInstance {
+    const shell = intactShell(this.abilityRegistry ?? undefined, defender, attacker, move);
+    if (shell === null) {
+      return defender;
+    }
+    const bared = disposableCopy(defender);
+    breakShell(bared, shell);
+    return bared;
   }
 
   /**
