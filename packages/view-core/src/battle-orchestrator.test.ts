@@ -872,8 +872,7 @@ describe("BattleOrchestrator", () => {
       engineOverrides: {
         previewMove: () => ({
           damage,
-          isStoppedByAbility: false,
-          isStoppedByDefense: false,
+          isInVain: false,
           survivalGuard: null,
         }),
         isStatusMoveIdleOn: () => false,

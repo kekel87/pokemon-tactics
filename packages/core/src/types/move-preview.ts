@@ -17,12 +17,10 @@ export interface MovePreview {
    */
   readonly damage: DamageEstimate | null;
   /**
-   * The target's ability annuls the move (Absorbe-Eau…), which `damage` doesn't tell. The view decides
-   * whether the player is allowed to KNOW about it.
+   * The attack is lost on the target, which `damage` doesn't tell: Abri, Vol, Dévorêve on the awake.
+   * A talent counts once it has been seen, or on an ally.
    */
-  readonly isStoppedByAbility: boolean;
-  /** Abri, Garde Large, Vigilance and the like stop the move: told to everybody as they go up. */
-  readonly isStoppedByDefense: boolean;
+  readonly isInVain: boolean;
   /** Tout ou Rien would knock the target out. Its damage is never told, `damage` stays at zero. */
   readonly isFatalGambit: boolean;
   /** Effective hit chance in percent; `null` means the move cannot miss. */

@@ -26,3 +26,11 @@ export function isKnownToLackRequirement(
     (move.requiresTargetItem !== true || isItemKnown) && lacksTargetRequirement(state, move, target)
   );
 }
+
+/** Coup Bas and its likes: the last action of the target was an attack. */
+export function hasJustAttacked(target: PokemonInstance): boolean {
+  return (
+    target.lastActedAtAction !== undefined &&
+    target.lastOffensiveActionAtAction === target.lastActedAtAction
+  );
+}

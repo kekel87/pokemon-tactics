@@ -246,6 +246,19 @@ describe("buildCombatPreviewView", () => {
     expect(build(scene, ["defender"])?.attack.outcome).toBe("survives");
   });
 
+  it.each([
+    ["Dévorêve on the awake", "dream-eater", {}],
+    ["a target in the air", TACKLE, { semiInvulnerableState: "flying" }],
+    ["Relâche without a Stockage", "spit-up", {}],
+    ["Coup Bas on who did not attack", "sucker-punch", {}],
+    ["Télépathe on an ally", "surf", { abilityId: "telepathy", playerId: PlayerId.Player1 }],
+  ])("announces no effect for %s", (_, moveId, defender) => {
+    const lost = build(scenario(defender), ["defender"], 0, moveId, foggedContext);
+    expect(lost?.attack.outcome).toBe("no-effect");
+    expect(lost?.attack.damageValue).toBe("—");
+    expect(lost?.target?.preview?.remainingLabel).toBe("");
+  });
+
   it("keeps Ballon a surprise, and announces no damage once it is revealed", () => {
     const scene = scenario({ heldItemId: HeldItemId.AirBalloon });
     const surprise = build(scene, ["defender"], 0, BULLDOZE, foggedContext);
