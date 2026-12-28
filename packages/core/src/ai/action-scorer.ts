@@ -44,7 +44,7 @@ import { shieldOf } from "../battle/shields";
 import { isRest } from "../battle/sleep-eligibility";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
 import { hasSubstitute, ownLossOf, shouldSubstituteBlock } from "../battle/substitute-system";
-import { isKnownToLackRequirement } from "../battle/target-requirement";
+import { hasJustAttacked, isKnownToLackRequirement } from "../battle/target-requirement";
 import { isTerrainImmune } from "../battle/terrain-effects";
 import { isFrozen, thawsWhatItWounds } from "../battle/thaw";
 import { ActionKind } from "../enums/action-kind";
@@ -937,12 +937,7 @@ function scoreUseMove(
   // target's LAST action was offensive. Exclude it when no target satisfies the freshness gate so the
   // AI never throws the turn away. Fine valuation (punishing an identified attacker) is deferred.
   if (move.failsUnlessTargetAggressive === true) {
-    const anyAggressive = targetsHit.some(
-      (target) =>
-        target.lastActedAtAction !== undefined &&
-        target.lastOffensiveActionAtAction === target.lastActedAtAction,
-    );
-    if (!anyAggressive) {
+    if (!targetsHit.some(hasJustAttacked)) {
       return -1;
     }
   }

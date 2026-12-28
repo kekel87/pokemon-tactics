@@ -302,7 +302,11 @@ import {
 } from "./summon-weather";
 import { strikesRepeatedly } from "./surely-hits-twice";
 import { tailwindSpeedMultiplier } from "./tailwind-system";
-import { isKnownToLackRequirement, lacksTargetRequirement } from "./target-requirement";
+import {
+  hasJustAttacked,
+  isKnownToLackRequirement,
+  lacksTargetRequirement,
+} from "./target-requirement";
 import {
   getImmuneTerrains,
   getMovementBudget,
@@ -1207,13 +1211,7 @@ export class BattleEngine {
     const ohkoImmunity = ohko ? this.ohkoImmunityAgainst(attacker, move, defender) : null;
     return {
       damage,
-      isStoppedByAbility: this.isStoppedByAbility(attacker, defender, move),
-      isStoppedByDefense: this.isGuardedFrom(
-        attacker,
-        defender,
-        move,
-        targetPosition ?? defender.position,
-      ),
+      isInVain: this.isKnownToBeInVain(attacker, defender, move, moveId, targetPosition),
       isOhko: ohko,
       ohkoImmunity,
       accuracy: this.effectiveAccuracyOf(attacker, move, defender),
@@ -1237,6 +1235,35 @@ export class BattleEngine {
             targetPosition ?? defender.position,
           ),
     };
+  }
+
+  /**
+   * Nothing the attack does can reach `target`, as its attacker can tell: Abri, Vol, Absorbe-Eau once
+   * seen, Dévorêve on the awake, Relâche without a Stockage. A foe's unseen talent or item stays out.
+   */
+  private isKnownToBeInVain(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+    moveId: string,
+    aim?: Position,
+  ): boolean {
+    if (!isOffensiveMove(move)) {
+      return false;
+    }
+    if (
+      !this.meetsUsageConditions(attacker, move) ||
+      this.lacksStockpileFor(attacker, move) ||
+      !this.hasRequiredType(this.asItWillStrike(attacker, move), move) ||
+      (move.failsUnlessTargetAggressive === true && !hasJustAttacked(target))
+    ) {
+      return true;
+    }
+    const isWasted = () =>
+      this.isMoveWastedOn(attacker.id, moveId, target.id, true, undefined, aim);
+    return target.playerId === attacker.playerId
+      ? isWasted()
+      : this.withMonsAs([asRevealed(target)], isWasted);
   }
 
   /** Whom Vœu Soin or Second Souffle would raise or heal on that tile. */
@@ -4857,11 +4884,7 @@ export class BattleEngine {
     // "attacked once, forever aggressive" of lastUsedMoveId).
     if (effectiveMove.failsUnlessTargetAggressive === true && targets.length > 0) {
       const suckerTarget = targets[0];
-      const targetIsAggressive =
-        suckerTarget !== undefined &&
-        suckerTarget.lastActedAtAction !== undefined &&
-        suckerTarget.lastOffensiveActionAtAction === suckerTarget.lastActedAtAction;
-      if (!targetIsAggressive) {
+      if (suckerTarget === undefined || !hasJustAttacked(suckerTarget)) {
         const failEvent: BattleEvent = {
           type: BattleEventType.MoveFailed,
           attackerId: pokemon.id,
