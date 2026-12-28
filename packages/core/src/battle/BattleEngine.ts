@@ -885,9 +885,12 @@ export class BattleEngine {
             min: estimateTaken(power, { ...target, heldItemId: undefined }, share).min,
           }
         : estimateTaken(power, target, share);
+      const canHurt = isOhkoMove(move)
+        ? estimate.effectiveness > 0
+        : (move.fixedDamage ?? estimate.max) > 0;
       // Fantômasque and Tête de Gel take the first hit for their holder; a Clone stands before them.
       const shellLoss =
-        (move.fixedDamage ?? estimate.max) <= 0 || shouldSubstituteBlock(attacker, target, move)
+        !canHurt || shouldSubstituteBlock(attacker, target, move)
           ? null
           : this.shellLossOf(attacker, target, move);
       if (
@@ -1207,7 +1210,12 @@ export class BattleEngine {
     // `checkAccuracy`: they roll a flat `ohkoAccuracy`, and Fermeté makes the target outright immune
     // instead of surviving at 1 HP. Reporting them like a normal hit made the panel claim "survit".
     // An Aventure trainer only loses one hit to them (plan 255).
-    const ohko = isOhkoMove(move) && defender.isTrainer !== true;
+    // Nor does it get past the Fantômasque or the Tête de Gel that takes it.
+    const ohko =
+      isOhkoMove(move) &&
+      defender.isTrainer !== true &&
+      (shouldSubstituteBlock(attacker, defender, move) ||
+        this.shellLossOf(attacker, defender, move) === null);
     const ohkoImmunity = ohko ? this.ohkoImmunityAgainst(attacker, move, defender) : null;
     return {
       damage,

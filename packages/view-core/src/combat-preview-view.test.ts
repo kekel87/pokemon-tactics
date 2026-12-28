@@ -259,6 +259,18 @@ describe("buildCombatPreviewView", () => {
     expect(lost?.target?.preview?.remainingLabel).toBe("");
   });
 
+  it("announces the K.O. of Empal'Korne on Fantômasque only until the disguise is seen", () => {
+    const scene = scenario({ abilityId: "disguise" });
+    expect(build(scene, ["defender"], 0, GUILLOTINE, foggedContext)?.attack.outcome).toBe(
+      "guaranteed-ko",
+    );
+
+    pokemonOf(scene, "defender").revealedAbility = true;
+    const seen = build(scene, ["defender"], 0, GUILLOTINE, foggedContext);
+    expect(seen?.attack.outcome).toBe("survives");
+    expect(seen?.target?.preview?.damage?.max).toBeGreaterThan(0);
+  });
+
   it("keeps Ballon a surprise, and announces no damage once it is revealed", () => {
     const scene = scenario({ heldItemId: HeldItemId.AirBalloon });
     const surprise = build(scene, ["defender"], 0, BULLDOZE, foggedContext);
