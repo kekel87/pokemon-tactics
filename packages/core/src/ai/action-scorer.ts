@@ -453,8 +453,8 @@ function scoreUseMove(
   // One aimed target whose known ability shrugs the move off: whatever the move is worth, it's lost.
   // Not Draco-Flèches, which then goes for its neighbour.
   if (move.targeting.kind === TargetingKind.Single && move.splitsHits !== true) {
-    const aimedEnemy = findAt(enemies, action.targetPosition);
-    if (aimedEnemy !== undefined && isWastedOn(aimedEnemy)) {
+    const aimed = findAt([...enemies, ...allies], action.targetPosition);
+    if (aimed !== undefined && isWastedOn(aimed)) {
       return -1;
     }
   }

@@ -2,6 +2,7 @@ import type { BattleEngine } from "../battle/BattleEngine";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
 import { isFallen } from "../battle/fighters";
+import { isOffensiveMove } from "../battle/pressure";
 import { canMoveHitSemiInvulnerable, NO_GUARD_ABILITY_ID } from "../battle/semi-invulnerable";
 import { ownLossOf, shouldSubstituteBlock } from "../battle/substitute-system";
 import { surelyHitsTwice } from "../battle/surely-hits-twice";
@@ -569,6 +570,10 @@ export function isKnownToBeWasted(
 ): boolean {
   if (!capabilities.readsDamage) {
     return false;
+  }
+  // Un dresseur ne reçoit que les dégâts.
+  if (target.isTrainer === true && !isOffensiveMove(move)) {
+    return true;
   }
   const knowsAbility =
     target.playerId === attacker.playerId || knownAbilityId(target, capabilities) !== undefined;
