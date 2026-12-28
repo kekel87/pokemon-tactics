@@ -11,6 +11,7 @@ import { MeshBuilder } from "@babylonjs/core/Meshes/meshBuilder";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { Scene } from "@babylonjs/core/scene";
 import type { MapDefinition } from "@pokemon-tactic/core";
+import type { GroundLook } from "@pokemon-tactic/render-ports";
 import {
   isBottomless,
   type LoadedTiledMap,
@@ -37,6 +38,7 @@ import {
   BABYLON_TILE_HEIGHT_SCALE,
   BABYLON_TILE_MIN_HEIGHT,
 } from "./babylon-constants.js";
+import { GROUND_EDGE_ATTRIBUTE, GroundLookPlugin } from "./shaders/ground-look-plugin.js";
 import { LIQUID_BOB_ATTRIBUTE, LiquidShimmerPlugin } from "./shaders/liquid-shimmer-plugin.js";
 
 /** Base URL of the flat top-down PMD terrain textures (one per visual group). */
@@ -68,6 +70,7 @@ export interface ExtrudedTerrain {
   readonly worldDepth: number;
   /** Redraws for a changed map, keeping textures and materials. */
   update(loaded: TerrainPiles): void;
+  setLook(look: GroundLook | null): void;
   /** Disposes the terrain root and all its meshes/materials/textures. */
   dispose(): void;
 }
@@ -124,6 +127,28 @@ export function createTerrainMaterials(scene: Scene) {
   // Animated glow/ripple plugins on the liquid surface materials; the scene advances their
   // `time` each frame (see `extrudeTerrain`). Disposed with their host material.
   const shimmerPlugins: LiquidShimmerPlugin[] = [];
+  const lookPlugins: GroundLookPlugin[] = [];
+  let look: GroundLook | null = null;
+
+  function addLook(
+    material: StandardMaterial,
+    texture: Texture,
+    kind: "top" | "side" | "liquid",
+  ): void {
+    const plugin = new GroundLookPlugin(material, kind);
+    plugin.setLook(look);
+    lookPlugins.push(plugin);
+    texture.onLoadObservable.addOnce(() => {
+      plugin.read(texture).catch(() => undefined);
+    });
+  }
+
+  function setLook(next: GroundLook | null): void {
+    look = next;
+    for (const plugin of lookPlugins) {
+      plugin.setLook(next);
+    }
+  }
 
   function loadTexture(url: string): Texture {
     const texture = new Texture(url, scene, true, true, Texture.NEAREST_SAMPLINGMODE);
@@ -143,7 +168,9 @@ export function createTerrainMaterials(scene: Scene) {
       return cached;
     }
     const material = new StandardMaterial(`top_${name}`, scene);
-    material.diffuseTexture = loadTexture(`${TERRAIN_TEXTURE_BASE}/${name}.png`);
+    const texture = loadTexture(`${TERRAIN_TEXTURE_BASE}/${name}.png`);
+    material.diffuseTexture = texture;
+    addLook(material, texture, "top");
     material.emissiveColor = new Color3(1, 1, 1);
     material.disableLighting = true;
     material.specularColor = new Color3(0, 0, 0);
@@ -161,7 +188,9 @@ export function createTerrainMaterials(scene: Scene) {
       ? `${TERRAIN_TEXTURE_BASE}/${group}-side.png`
       : `${TERRAIN_TEXTURE_BASE}/${group}-top.png`;
     const material = new StandardMaterial(`side_${group}`, scene);
-    material.diffuseTexture = loadTexture(url);
+    const texture = loadTexture(url);
+    material.diffuseTexture = texture;
+    addLook(material, texture, "side");
     // Dedicated wall = full brightness; reused top = darkened to read as a flank.
     const shade = hasOwnSide ? 1 : BABYLON_SIDE_DARKEN;
     material.emissiveColor = new Color3(shade, shade, shade);
@@ -185,7 +214,9 @@ export function createTerrainMaterials(scene: Scene) {
       return cached;
     }
     const material = new StandardMaterial(`water_${name}`, scene);
-    material.diffuseTexture = loadTexture(`${TERRAIN_TEXTURE_BASE}/${name}.png`);
+    const texture = loadTexture(`${TERRAIN_TEXTURE_BASE}/${name}.png`);
+    material.diffuseTexture = texture;
+    addLook(material, texture, "liquid");
     material.emissiveColor = new Color3(1, 1, 1);
     material.disableLighting = true;
     material.specularColor = new Color3(0, 0, 0);
@@ -215,7 +246,7 @@ export function createTerrainMaterials(scene: Scene) {
     }
   }
 
-  return { topMaterial, sideMaterial, waterMaterial, shimmerPlugins, dispose };
+  return { topMaterial, sideMaterial, waterMaterial, shimmerPlugins, setLook, dispose };
 }
 
 export type TerrainMaterials = ReturnType<typeof createTerrainMaterials>;
@@ -245,6 +276,24 @@ const BOX = CreateBoxVertexData({
   faceUV: Array.from({ length: 6 }, () => new Vector4(0, 0, 1, 1)),
 });
 
+/** Which way each side of the top face looks (u = 0, u = 1, v = 0, v = 1), in the world. */
+const EDGE_WAYS: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0, 1],
+  [1, 0],
+  [1, 1],
+].map(([axis = 0, end = 0]) => {
+  const way: [number, number] = [0, 0];
+  for (let corner = 0; corner < VERTICES_PER_FACE; corner++) {
+    const vertex = TOP_FACE * VERTICES_PER_FACE + corner;
+    if (Math.round(BOX.uvs?.[vertex * 2 + axis] ?? 0) === end) {
+      way[0] += BOX.positions?.[vertex * 3] ?? 0;
+      way[1] += BOX.positions?.[vertex * 3 + 2] ?? 0;
+    }
+  }
+  return [Math.round(way[0]), Math.round(way[1])] as const;
+});
+
 /** The faces of one material, gathered into one mesh. */
 class FaceBatch {
   private readonly positions: number[] = [];
@@ -254,9 +303,15 @@ class FaceBatch {
   /** Only for liquids, see `LIQUID_BOB_ATTRIBUTE`. */
   private readonly bobs: number[] = [];
   private readonly colors: number[] = [];
+  private readonly edges: number[] = [];
   private readonly tiles: TileMeshMetadata["tileOfQuad"][number][] = [];
 
-  add(face: TerrainFace, map: MapDefinition, isPlayable: boolean): void {
+  add(
+    face: TerrainFace,
+    map: MapDefinition,
+    isPlayable: boolean,
+    edgeTowards: (x: number, z: number) => number,
+  ): void {
     const world = gridToWorldXZ(face.x, face.y, map.width, map.height);
     const bottom = face.bottom * BABYLON_TILE_HEIGHT_SCALE;
     const height = (face.top - face.bottom) * BABYLON_TILE_HEIGHT_SCALE;
@@ -287,6 +342,12 @@ class FaceBatch {
       this.colors.push(shade, shade, shade, 1);
       this.uvs.push(at(BOX.uvs, vertex * 2), vFrom + at(BOX.uvs, vertex * 2 + 1) * vAlong);
     }
+    if (face.material === "top") {
+      const sides = EDGE_WAYS.map(([x, z]) => edgeTowards(x, z));
+      for (let vertex = 0; vertex < VERTICES_PER_FACE; vertex++) {
+        this.edges.push(...sides);
+      }
+    }
     const firstIndex = face.face * INDICES_PER_FACE;
     for (let index = firstIndex; index < firstIndex + INDICES_PER_FACE; index++) {
       this.indices.push(offset + (BOX.indices?.[index] ?? 0));
@@ -307,6 +368,9 @@ class FaceBatch {
     data.applyToMesh(mesh);
     if (this.bobs.length > 0) {
       mesh.setVerticesData(LIQUID_BOB_ATTRIBUTE, this.bobs, false, 1);
+    }
+    if (this.edges.length > 0) {
+      mesh.setVerticesData(GROUND_EDGE_ATTRIBUTE, this.edges, false, 4);
     }
     mesh.metadata = { tileOfQuad: this.tiles } satisfies TileMeshMetadata;
     return mesh;
@@ -342,13 +406,30 @@ export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerr
       mesh.dispose();
     }
     const batches = new Map<string, { face: TerrainFace; batch: FaceBatch }>();
-    for (const face of planTerrainFaces(next)) {
+    const faces = planTerrainFaces(next);
+    const { width, height } = next.map;
+    const topAt = new Map<string, number>();
+    const placeOf = (x: number, z: number): string => `${Math.round(x * 2)},${Math.round(z * 2)}`;
+    for (const { material, x, y, top } of faces) {
+      if (material === "top") {
+        const at = gridToWorldXZ(x, y, width, height);
+        topAt.set(placeOf(at.x, at.z), Math.max(top, topAt.get(placeOf(at.x, at.z)) ?? top));
+      }
+    }
+    const edgeOf = (face: TerrainFace, wayX: number, wayZ: number): number => {
+      const at = gridToWorldXZ(face.x, face.y, width, height);
+      const beyond = topAt.get(placeOf(at.x + wayX, at.z + wayZ));
+      return beyond === undefined || beyond < face.top ? 1 : beyond > face.top ? -1 : 0;
+    };
+    for (const face of faces) {
       const look = face.variant === 0 ? face.group : `${face.group}_${face.variant}`;
       const key = `terrain_${face.material}_${look}`;
       const entry = batches.get(key) ?? { face, batch: new FaceBatch() };
       batches.set(key, entry);
       const tile = next.visualTiles[face.y]?.[face.x];
-      entry.batch.add(face, next.map, tile !== undefined && tile.isOutside !== true);
+      entry.batch.add(face, next.map, tile !== undefined && tile.isOutside !== true, (x, z) =>
+        edgeOf(face, x, z),
+      );
     }
     meshes = [...batches].map(([name, { face, batch }]) => {
       const mesh = batch.toMesh(name, scene);
@@ -374,6 +455,7 @@ export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerr
     worldWidth: loaded.map.width,
     worldDepth: loaded.map.height,
     update,
+    setLook: materials.setLook,
     dispose: () => {
       stopLiquids();
       root.dispose(false, true);

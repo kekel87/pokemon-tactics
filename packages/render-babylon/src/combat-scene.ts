@@ -577,6 +577,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         return;
       }
       terrain = extrudeTerrain(scene, loaded);
+      terrain.setLook(sceneryLook?.ground ?? null);
       const { width, height } = loaded.map;
       const heightAt = (x: number, y: number): number => loaded.visualTiles[y]?.[x]?.height ?? 0;
       // Raw terrain top + any rock/tree rendered height on that cell. Pokémon
@@ -1236,6 +1237,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       }
       sceneryInk?.setLook(look);
       decorations?.setLook(look);
+      terrain?.setLook(look?.ground ?? null);
     },
     setGridVisible: (isVisible) => {
       isGridShown = isVisible;
