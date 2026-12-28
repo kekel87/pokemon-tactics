@@ -285,7 +285,7 @@ describe("buildCombatPreviewView", () => {
       "guaranteed",
     );
     expect(build(scene, ["defender"], 0, "frost-breath")?.attack.critText).toContain("guaranteed");
-    expect(build(scene, ["defender"], 0, "wicked-blow")?.attack.critText).toContain("immune");
+    expect(build(scene, ["defender"], 0, "wicked-blow")?.attack.critText).toContain("impossible");
   });
 
   it("keeps Ballon a surprise, and announces no damage once it is revealed", () => {

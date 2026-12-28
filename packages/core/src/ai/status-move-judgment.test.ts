@@ -265,7 +265,7 @@ const JUDGMENTS: Judgment[] = [
     moveId: "rage-powder",
     at: CASTER_TILE,
     worthIt: { ally: {} },
-    pointless: { "on a Grass type": { ally: {}, foe: { types: [PokemonType.Grass] } } },
+    pointless: { "on a Grass type": { ally: {}, foe: { definitionId: "bulbasaur" } } },
   },
   {
     moveId: "tailwind",
