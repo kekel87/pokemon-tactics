@@ -13,8 +13,18 @@ export interface MapPreviewStage {
  * the FSM); swap cost is acceptable for a selection list.
  */
 export function createMapPreviewStage(container: HTMLElement): MapPreviewStage {
-  const canvas = document.createElement("canvas");
-  canvas.className = "ms-preview-canvas";
+  /* Un canvas garde à vie son contexte WebGL : une fois perdu, une scène neuve posée dessus reste vide
+   * même quand le navigateur le rend. La carte suivante part alors sur un canvas neuf. */
+  let isContextLost = false;
+  const createCanvas = (): HTMLCanvasElement => {
+    const created = document.createElement("canvas");
+    created.className = "ms-preview-canvas";
+    created.addEventListener("webglcontextlost", () => {
+      isContextLost = true;
+    });
+    return created;
+  };
+  let canvas = createCanvas();
   container.append(canvas);
 
   /*
@@ -35,6 +45,12 @@ export function createMapPreviewStage(container: HTMLElement): MapPreviewStage {
   return {
     setMap(mapUrl) {
       scene?.dispose();
+      if (isContextLost) {
+        const replacement = createCanvas();
+        canvas.replaceWith(replacement);
+        canvas = replacement;
+        isContextLost = false;
+      }
       const token = ++pending;
       loader.dataset.state = "loading";
       scene = createCombatScene({
