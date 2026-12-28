@@ -31,7 +31,7 @@ const LAKE = 3.4;
 const SHORE = 5.2;
 const EDGE = 10.3;
 /** Cells of lava around the ground. */
-const MOAT = 2.1;
+const MOAT = 3;
 
 /** Runs down a wall of rock in broken lines, brighter at the bottom. */
 function crackColor(
@@ -127,20 +127,22 @@ const heightAt = (x: number, y: number): number =>
 
 /** A moat of lava, so that the ground one plays on ends with a cliff, then the walls of the crater. */
 function crest(x: number, y: number, distance: number): Ground | null {
-  if (distance > 7 + grain(x, y, 4) * 1.2) {
+  if (distance > 8 + grain(x, y, 4)) {
     return null;
   }
   // The two rifts pour into the moat, and out on the other side of the walls.
-  if (distance < MOAT || besideStream(y) < 1 || distance > 6.6) {
+  if (distance < MOAT || besideStream(y) < 1 || distance > 7.6) {
     return { block: "lava", halves: LAVA };
   }
-  const halves = distance < 4 ? Math.round(3 + distance * 1.4) : Math.round(14 - distance * 1.4);
+  // The walls climb slowly: seen from any side, the near one must not hide the lava behind it.
+  const climb = (Math.min(distance, 6.4) - MOAT + 1.2) * 1.15;
+  const halves = LAVA + Math.round(climb - Math.max(0, distance - 6.4) * 3);
   const isBurning = besideStream(y) < 2 || grain(x >> 1, y >> 1, 9) < 0.62;
   const ground = { block: isBurning ? "magma" : "volcanic-rock", halves };
-  if (distance >= 3 && besideStream(y) > 2 && isScattered(x, y, 2, 6)) {
+  if (distance >= 4.5 && besideStream(y) > 2 && isScattered(x, y, 2, 6)) {
     return { ...ground, object: { prop: CRAGS[Math.floor(grain(x, y, 2) * 3)] ?? CRAGS[0] } };
   }
-  return isScattered(x, y, 2, 8) && distance > 1 ? { ...ground, object: LAVA_ROCK } : ground;
+  return isScattered(x, y, 2, 8) ? { ...ground, object: LAVA_ROCK } : ground;
 }
 
 const drawn = (pick: (x: number, y: number) => string): string[] =>
