@@ -7,7 +7,7 @@ export interface SceneryTrial {
   readonly look: SceneryLook | null;
 }
 
-const WHOLE: SceneryLook = {
+const LIKE_SPRITES: SceneryLook = {
   outline: 1,
   outlineTint: 0,
   fold: 0.45,
@@ -15,35 +15,42 @@ const WHOLE: SceneryLook = {
   isPixelated: true,
   saturation: 1.15,
   contrast: 1.08,
+  ground: { grain: 0.45, isPlain: false, saturation: 0.95, edge: 0.75 },
 };
-const UNTOUCHED = { isPlain: false, isPixelated: false, saturation: 1, contrast: 1 } as const;
 
-/** The drawings of the scenery to choose from (28/12), the best one first after today's. */
+/** The drawings of the map to choose from (28/12), the best one first after today's. */
 export const SCENERY_TRIALS: readonly SceneryTrial[] = [
-  { name: "Actuel", note: "Le décor tel qu'il est dans le jeu.", look: null },
+  { name: "Actuel", note: "La carte telle qu'elle est aujourd'hui.", look: null },
   {
-    name: "Comme les sprites (mon conseil)",
-    note: "Trait noir, trois tons nets, mêmes gros pixels que les Pokémon, couleurs plus vives.",
-    look: WHOLE,
+    name: "Sol calme (mon conseil)",
+    note: "Objets dessinés comme les sprites. Le sol garde son dessin, plus doux, avec un trait au bord des marches.",
+    look: LIKE_SPRITES,
   },
   {
-    name: "Trait teinté",
-    note: "Pareil, mais le trait prend la couleur sombre de l'objet : les Pokémon ressortent plus.",
-    look: { ...WHOLE, outlineTint: 0.32 },
+    name: "Sol net",
+    note: "Mêmes objets. Sol en quatre tons nets, un trait au bord des marches.",
+    look: {
+      ...LIKE_SPRITES,
+      ground: { grain: 0.8, isPlain: true, saturation: 0.95, edge: 0.75 },
+    },
   },
   {
-    name: "Trait et tons, fin",
-    note: "Trait noir et tons nets, sans les gros pixels : plus lisse.",
-    look: { ...WHOLE, isPixelated: false },
+    name: "Sol net et doux",
+    note: "Sol en tons nets, très peu contrastés : les Pokémon ressortent le plus.",
+    look: { ...LIKE_SPRITES, ground: { grain: 0.4, isPlain: true, saturation: 0.9, edge: 0.75 } },
   },
   {
-    name: "Trait seul",
-    note: "Le décor actuel avec un trait noir autour de chaque objet.",
-    look: { ...WHOLE, ...UNTOUCHED },
+    name: "Traits teintés",
+    note: "Sol calme, mais les traits prennent la couleur sombre de l'objet au lieu du noir.",
+    look: {
+      ...LIKE_SPRITES,
+      outlineTint: 0.32,
+      ground: { grain: 0.45, isPlain: false, saturation: 0.95, edge: 0.45 },
+    },
   },
   {
-    name: "Tons seuls",
-    note: "Trois tons nets par objet, sans trait.",
-    look: { ...WHOLE, ...UNTOUCHED, isPlain: true, outline: 0, fold: 0 },
+    name: "Ancien sol",
+    note: "Objets dessinés comme les sprites, sol d'aujourd'hui.",
+    look: { ...LIKE_SPRITES, ground: null },
   },
 ];
