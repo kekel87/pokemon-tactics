@@ -161,8 +161,23 @@ const isBeyond = (x: number, y: number): boolean =>
 const bankAt = (x: number, y: number): number =>
   3 + Math.min(2, Math.floor((farFromLake(x, y) - 10) / 2.2));
 
+const PEAK_SIDE = 4;
+const PEAK_CORNERS = [
+  [3, -8],
+  [13, -8],
+] as const;
+/** Level ground under each peak and one cell around: a big rock over steps would hang in the air. */
+const isUnderPeak = (x: number, y: number): boolean =>
+  PEAK_CORNERS.some(
+    ([left, back]) =>
+      x >= left - 1 && x < left + PEAK_SIDE + 1 && y >= back - 1 && y < back + PEAK_SIDE + 1,
+  );
+
 /** The lake closes behind the islet, then the banks, the firs and the peaks of the north. */
 function shore(x: number, y: number, distance: number): Ground | null {
+  if (isUnderPeak(x, y)) {
+    return { block: "packed-snow", halves: 5 };
+  }
   if (isBeyond(x, y)) {
     return null;
   }
@@ -217,8 +232,7 @@ export const sheet: MapSheet = {
     around: shore,
     scenery: [
       { ...CAVERN, x: 8, y: 1 },
-      { ...PEAKS[0], x: 3, y: -6 },
-      { ...PEAKS[1], x: 13, y: -6 },
+      ...PEAK_CORNERS.map(([x, y], index) => ({ ...(PEAKS[index] ?? PEAKS[0]), x, y })),
     ],
     heights: drawn((x, y) => String(heightAt(x, y))),
     grounds: drawn(groundAt),

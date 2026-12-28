@@ -449,4 +449,6 @@ export const BABYLON_MOVE_EFFECT_IN_FRONT_PULL = 2;
 export const BABYLON_MOVE_EFFECT_CAPACITY = 256;
 
 /** The ground around a map is drawn darker: where one can walk must be seen at a glance. */
-export const BABYLON_SCENERY_GROUND_SHADE = 0.68;
+export const BABYLON_SCENERY_GROUND_SHADE: readonly [number, number, number] = [0.68, 0.68, 0.68];
+/** Snow and ice in the shade are blue: darkened like the rest, they look like bare stone. */
+export const BABYLON_SCENERY_COLD_SHADE: readonly [number, number, number] = [0.74, 0.81, 0.89];
