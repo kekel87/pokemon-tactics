@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { Direction } from "../../enums/direction";
+import { HeldItemId } from "../../enums/held-item-id";
 import { PlayerId } from "../../enums/player-id";
 import { StatusType } from "../../enums/status-type";
 import {
@@ -143,5 +144,31 @@ describe("future-sight", () => {
 
     expect(second.events.map((event) => event.type)).toContain(BattleEventType.FutureSightFailed);
     expect(state.pendingStrikes).toHaveLength(1);
+  });
+
+  it("foretells what its strike will take, whatever its user holds and wherever it stands", () => {
+    const lost = [0, 0.999].map((roll) => {
+      const caster = { ...makeCaster(), heldItemId: HeldItemId.LifeOrb };
+      const foe = { ...makeFoe({ x: 2, y: 0 }), orientation: Direction.East, substituteHp: 40 };
+      const { engine, state } = buildMoveTestEngine([caster, foe], { random: () => roll });
+      const aim = { x: 2, y: 0 };
+      const foreseen = engine.previewMove("caster", "future-sight", "foe", aim);
+      expect(foreseen).toMatchObject({ critChance: 0, damage: { facingModifier: 1 } });
+
+      engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "caster",
+        moveId: "future-sight",
+        targetPosition: aim,
+      });
+      expect(landStrike(engine, state)).toBe(true);
+
+      return { foreseen: foreseen?.damage, real: 300 - (state.pokemon.get("foe")?.currentHp ?? 0) };
+    });
+
+    const [low, high] = lost;
+    expect(low?.foreseen?.min).toBe(low?.real);
+    // The highest roll is never quite reached.
+    expect((high?.foreseen?.max ?? 0) - (high?.real ?? 0)).toBeOneOf([0, 1]);
   });
 });

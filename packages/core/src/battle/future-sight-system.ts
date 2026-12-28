@@ -20,6 +20,8 @@ import { breakShell, intactShell } from "./first-hit-shell";
 import { getEffectiveStat } from "./stat-modifier";
 import { storeDamage } from "./stored-damage";
 
+export const STRIKE_LOWEST_ROLL = 0.85;
+
 export interface FutureSightOffenseSnapshot {
   attacker: PokemonInstance;
   attackerTypes: PokemonType[];
@@ -162,7 +164,7 @@ function resolveLanding(
       continue;
     }
     const defenderTypes = resolveBaseTypes(pokemon, deps.pokemonTypesMap);
-    const roll = deps.random() * 0.15 + 0.85;
+    const roll = deps.random() * 0.15 + STRIKE_LOWEST_ROLL;
     const strikeDamage = computeStrikeDamage(
       strike.frozenOffense,
       pokemon,
