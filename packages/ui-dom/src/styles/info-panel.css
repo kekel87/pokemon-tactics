@@ -299,7 +299,7 @@
     --ip-tip: calc(20 * var(--ip-px));
 
     position: relative;
-    inline-size: calc(500 * var(--ip-px));
+    inline-size: calc(524 * var(--ip-px) + var(--ip-edge));
     grid-template-columns: auto 1fr auto;
     /* The tip is painted OUTSIDE the box, so it needs its own room in the row — without this it
        overlaps whatever card comes next. */
@@ -581,8 +581,8 @@
   .ip-item-glyph {
     display: grid;
     place-items: center;
-    inline-size: calc(28 * var(--ip-px));
-    block-size: calc(28 * var(--ip-px));
+    inline-size: calc(31 * var(--ip-px));
+    block-size: calc(31 * var(--ip-px));
     flex-shrink: 0;
     border: calc(2 * var(--ip-px)) dashed var(--color-border-surface);
     border-radius: calc(4 * var(--ip-px));

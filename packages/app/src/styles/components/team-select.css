@@ -319,6 +319,7 @@
    * (dans un `<dialog>` monté sur `<body>`). Déclaré sur l'un des deux, il manquerait à l'autre.
    */
   .ts-portraits {
+    /* Bordure comprise. */
     --ts-portrait-size: 40px;
 
     display: flex;
@@ -328,7 +329,7 @@
     /* Sur une carte de camp les portraits sont une vignette, pas la donnée principale : plus petits
        que dans la liste, où c'est ce qu'on vient comparer. */
     .ts-player-cell-team & {
-      --ts-portrait-size: 26px;
+      --ts-portrait-size: 28px;
     }
 
     @media (height < 500px), (width < 900px) {
@@ -337,8 +338,8 @@
   }
 
   .ts-portrait {
-    width: calc(var(--ts-portrait-size) + 2px);
-    height: calc(var(--ts-portrait-size) + 2px);
+    width: var(--ts-portrait-size);
+    height: var(--ts-portrait-size);
     background: var(--color-bg-surface);
     border: 1px solid var(--color-border-surface);
     border-radius: var(--radius-sm);

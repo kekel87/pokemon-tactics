@@ -10,9 +10,10 @@
     position: fixed;
     margin: auto;
     inset: 0;
-    max-inline-size: min(92vw, 1400px);
-    max-block-size: 88vh;
-    padding: clamp(12px, 2.4vmin, 36px);
+    --cm-padding: clamp(12px, 2.4vmin, 36px);
+    max-inline-size: calc(min(92vw, 1400px) + 2 * var(--cm-padding) + 2px);
+    max-block-size: calc(88vh + 2 * var(--cm-padding) + 2px);
+    padding: var(--cm-padding);
     border: 1px solid var(--color-border-surface);
     border-radius: var(--radius-lg);
     background: var(--color-bg-surface);
@@ -68,7 +69,9 @@
     justify-content: center;
     gap: clamp(6px, 1vmin, 12px);
     margin: 0;
-    max-inline-size: min(80vw, 480px);
+    max-inline-size: calc(
+      min(80vw, 480px) + 2 * clamp(14px, 2.4vmin, 30px) + 2 * max(2px, 0.25vmin)
+    );
     padding: clamp(10px, 1.8vmin, 24px) clamp(14px, 2.4vmin, 30px);
     border: max(2px, 0.25vmin) solid var(--color-feedback-error-border);
     border-radius: clamp(4px, 0.6vmin, 8px);

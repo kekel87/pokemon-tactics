@@ -137,6 +137,10 @@
     border-radius: var(--radius-sm);
     color: var(--color-text-primary);
     font: inherit;
+
+    &:is([type="text"], [type="number"]) {
+      min-height: calc(var(--target-min) + 2 * var(--spacing-xs) + 2px);
+    }
   }
 
   /* Fenêtre étroite : le nom rétrécit, les boutons restent sur une ligne. */
@@ -150,7 +154,7 @@
 
   .me-name {
     min-width: 0;
-    width: 14em;
+    width: calc(14em + 2 * var(--spacing-md) + 2px);
   }
 
   .me-save-state {
@@ -172,8 +176,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-    max-width: min(24em, 45%);
-    max-height: 60%;
+    max-width: calc(min(24em, 45%) + 2 * var(--spacing-md) + 2px);
+    max-height: calc(60% + 2 * var(--spacing-md) + 2px);
     overflow-y: auto;
     padding: var(--spacing-md);
     background: var(--color-bg-surface);
@@ -247,7 +251,7 @@
     position: absolute;
     inset-block-end: var(--spacing-md);
     inset-inline-start: var(--spacing-md);
-    max-width: 60%;
+    max-width: calc(60% + 2 * var(--spacing-sm));
     margin: 0;
     padding: var(--spacing-xs) var(--spacing-sm);
     background: var(--color-bg-surface);
@@ -396,7 +400,7 @@
 
     .me-name {
       flex: 1 1 0;
-      min-width: 72px;
+      min-width: calc(72px + 2 * var(--spacing-md) + 2px);
     }
 
     .me-save-state {
