@@ -777,4 +777,21 @@ describe("what the preview tells of a cost, or of nothing", () => {
     const raised = scene.engine.previewRaisedMon("attacker", "copycat", ally.position);
     expect(raised).toMatchObject({ pokemon: { id: "ally" }, isRevived: true });
   });
+
+  it.each([
+    ["metronome", false],
+    ["copycat", true],
+  ])("called by %s, names the move and its type: %s", (sourceMoveId, reveal) => {
+    const scene = scenario({ typeOverride: [PokemonType.Normal] });
+    pokemonOf(scene, "attacker").pendingCalledMove = {
+      sourceMoveId,
+      calledMoveId: "brick-break",
+      reveal,
+    };
+    const attack = build(scene, ["defender"], 0, sourceMoveId)?.attack;
+    expect(attack?.damageValue).not.toBe("—");
+    expect(attack?.moveName !== "infoPanel.unknown").toBe(reveal);
+    expect(attack?.moveTypeIconUrl !== null).toBe(reveal);
+    expect(attack?.modifierChips.some((chip) => (chip.iconUrls ?? []).length > 0)).toBe(reveal);
+  });
 });

@@ -11,6 +11,7 @@ import {
   type OhkoImmunity,
   ownLossOf,
   type PokemonInstance,
+  type PokemonType,
   type Position,
   SurvivalGuardKind,
   takesSetLoss,
@@ -135,6 +136,7 @@ function buildModifierChips(
   context: PresentationContext,
   preview: MovePreview,
   move: MoveDefinition,
+  isMasked: boolean,
 ): TileInfoChip[] {
   const chips: TileInfoChip[] = [];
   const damage = preview.damage;
@@ -146,7 +148,7 @@ function buildModifierChips(
   const isFixedDamage = takesFixedLoss(move);
   if (isFixedDamage ? damage.effectiveness === 0 : damage.effectiveness !== 1) {
     chips.push({
-      iconUrls: [context.getTypeIconUrl(damage.resolvedMoveType)],
+      iconUrls: isMasked ? [] : [context.getTypeIconUrl(damage.resolvedMoveType)],
       text: `×${damage.effectiveness}`,
       title: context.translate("combatPreview.modifier.type"),
       tone: damage.effectiveness > 1 ? "buff" : "danger",
@@ -356,15 +358,30 @@ function buildUserLoss(
   return { text: context.translate(verdict.key, { amount }), outcome: verdict.outcome };
 }
 
+/** What the card names. Drawn at random (Métronome, Assistance, Blabla Dodo), a called move stays masked. */
+function buildMoveIdentity(
+  context: PresentationContext,
+  move: MoveDefinition,
+  type: PokemonType,
+  isMasked: boolean,
+): Pick<InfoPanelAttack, "moveName" | "moveTypeIconUrl"> {
+  return isMasked
+    ? { moveName: context.translate("infoPanel.unknown"), moveTypeIconUrl: null }
+    : {
+        moveName: getMoveName(move.id, context.getLanguage()),
+        moveTypeIconUrl: context.getTypeIconUrl(type),
+      };
+}
+
 /** The arrow card of a move thrown at an empty tile: what it costs, and nothing on anybody. */
 function buildAimlessAttack(
   context: PresentationContext,
   move: MoveDefinition,
+  isMasked: boolean,
   cost: Pick<InfoPanelAttack, "ctText" | "ctSurchargeText" | "userLoss">,
 ): InfoPanelAttack {
   return {
-    moveName: getMoveName(move.id, context.getLanguage()),
-    moveTypeIconUrl: context.getTypeIconUrl(move.type),
+    ...buildMoveIdentity(context, move, move.type, isMasked),
     accuracyText: "",
     critText: "",
     damageValue: "—",
@@ -406,6 +423,8 @@ export function buildCombatPreviewView(
   if (!attacker || !aim) {
     return null;
   }
+  const called = attacker.pendingCalledMove;
+  const isMasked = called?.sourceMoveId === moveId && !called.reveal;
   const unseenFoes = context.isEnemyInfoHidden()
     ? [...state.pokemon.values()].filter((mon) => mon.playerId !== attacker.playerId)
     : [];
@@ -423,7 +442,7 @@ export function buildCombatPreviewView(
   );
   const cost = { ...buildCtTexts(context, engine, moveId, targetIds), userLoss };
   if (targetIds.length === 0 && userLoss !== null) {
-    return { attack: buildAimlessAttack(context, displayMove, cost), target: null };
+    return { attack: buildAimlessAttack(context, displayMove, isMasked, cost), target: null };
   }
   if (!target) {
     return null;
@@ -439,7 +458,6 @@ export function buildCombatPreviewView(
     return null;
   }
 
-  const language = context.getLanguage();
   const itemKnown = !fogged || target.revealedItem === true;
   // Resolved once and shared by the verdict and the "HP left" line: masking the immunity in one but
   // not the other would print "K.O." over an empty forecast bar.
@@ -480,8 +498,12 @@ export function buildCombatPreviewView(
 
   return {
     attack: {
-      moveName: getMoveName(displayMove.id, language),
-      moveTypeIconUrl: context.getTypeIconUrl(damage?.resolvedMoveType ?? displayMove.type),
+      ...buildMoveIdentity(
+        context,
+        displayMove,
+        damage?.resolvedMoveType ?? displayMove.type,
+        isMasked,
+      ),
       accuracyText: context.translate("combatPreview.accuracy.short", {
         value:
           preview.accuracy === null
@@ -516,7 +538,7 @@ export function buildCombatPreviewView(
       // are locked in. Pression is billed per target and stacks on an AoE (`computePressureBonus`),
       // so the submenu tooltip can only show the base cost.
       ...cost,
-      modifierChips: buildModifierChips(context, preview, displayMove),
+      modifierChips: buildModifierChips(context, preview, displayMove, isMasked),
       effectChip: buildSecondaryEffectChip(context, displayMove),
     },
     // The victim's readout is a normal InfoPanel view with the forecast layered on, so the cursor

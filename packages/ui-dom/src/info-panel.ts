@@ -238,7 +238,10 @@ export function createInfoPanel(
     // card, not a card of its own.
     panel.dataset.attack = attack ? "1" : "";
     if (attack) {
-      attackTypeIcon.src = attack.moveTypeIconUrl;
+      attackTypeIcon.hidden = attack.moveTypeIconUrl === null;
+      if (attack.moveTypeIconUrl !== null) {
+        attackTypeIcon.src = attack.moveTypeIconUrl;
+      }
       attackMoveName.textContent = attack.moveName;
       attackDamage.textContent = attack.damageValue;
       attackDamage.dataset.outcome = attack.outcome;
