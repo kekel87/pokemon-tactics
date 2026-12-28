@@ -279,6 +279,15 @@ describe("buildCombatPreviewView", () => {
     expect(spared?.target?.preview?.remainingLabel).toBe("combatPreview.remaining(1)");
   });
 
+  it("shows the critical hits that follow the one Tête de Gel takes", () => {
+    const scene = scenario({ abilityId: "ice-face" });
+    expect(build(scene, ["defender"], 0, "surging-strikes")?.attack.critText).toContain(
+      "guaranteed",
+    );
+    expect(build(scene, ["defender"], 0, "frost-breath")?.attack.critText).toContain("guaranteed");
+    expect(build(scene, ["defender"], 0, "wicked-blow")?.attack.critText).toContain("immune");
+  });
+
   it("keeps Ballon a surprise, and announces no damage once it is revealed", () => {
     const scene = scenario({ heldItemId: HeldItemId.AirBalloon });
     const surprise = build(scene, ["defender"], 0, BULLDOZE, foggedContext);
