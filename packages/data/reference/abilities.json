@@ -190,14 +190,14 @@
       "es": "Anticipación"
     },
     "shortDescription": {
-      "en": "Notifies all trainers upon entering battle if an opponent has a super-effective move, self destruct, explosion, or a one-hit KO move.",
-      "fr": "Le Pokémon devine si l'adversaire connaît une capacité dangereuse pour lui.",
-      "es": "Prevé los movimientos peligrosos del rival."
+      "en": "Reveals the Ability of every opponent at the start of battle.",
+      "fr": "Révèle le talent de chaque adversaire au début du combat.",
+      "es": "Revela la habilidad de cada rival al empezar el combate."
     },
     "longDescription": {
-      "en": "When this Pokémon enters battle, if one of its opponents has a move that is super effective against it, self destruct, explosion, or a one-hit knockout move, all participating trainers are notified.\n\nThe move itself is not revealed; only that there is such a move.  Moves that inflict typeless damage, such as future sight, and moves of variable type, such as hidden power, count as their listed types.  counter, metal burst, mirror coat, and one-hit KO moves to which this Pokémon is immune do not trigger this ability.",
-      "fr": "Le Pokémon devine si l'adversaire connaît une capacité dangereuse pour lui.",
-      "es": "Prevé los movimientos peligrosos del rival."
+      "en": "Reveals the Ability of every opponent at the start of battle.",
+      "fr": "Révèle le talent de chaque adversaire au début du combat.",
+      "es": "Revela la habilidad de cada rival al empezar el combate."
     },
     "flags": {
       "breakable": false,
@@ -866,14 +866,14 @@
       "es": "Comandar"
     },
     "shortDescription": {
-      "en": "Goes inside the mouth of an ally Dondozo if one is on the field.",
-      "fr": "Si un Oyacata allié est sur le terrain quand ce Pokémon rejoint le combat, ce dernier entre dans sa bouche et devient son commandant.",
-      "es": null
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "When the Pokémon enters a battle, it goes inside the mouth of an ally Dondozo if one is on the field. The Pokémon then issues commands from there.",
-      "fr": "Si un Oyacata allié est sur le terrain quand ce Pokémon rejoint le combat, ce dernier entre dans sa bouche et devient son commandant.",
-      "es": null
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -4532,12 +4532,12 @@
       "es": "Piel Feérica"
     },
     "shortDescription": {
-      "en": "Turns the bearer's normal moves into fairy moves and strengthens them to 1.3× their power.",
+      "en": "The Pokémon's Normal-type moves become Fairy-type moves and their power is boosted by 20%.",
       "fr": "Les capacités de type Normal deviennent de type Fée. Leur puissance augmente légèrement.",
       "es": "Convierte los movimientos de tipo Normal en tipo Hada y aumenta ligeramente su potencia."
     },
     "longDescription": {
-      "en": "Turns the bearer's normal-type moves into fairy moves.  Moves changed by this ability have 1.3× their power.",
+      "en": "The Pokémon's Normal-type moves become Fairy-type moves and their power is boosted by 20%.",
       "fr": "Les capacités de type Normal deviennent de type Fée. Leur puissance augmente légèrement.",
       "es": "Convierte los movimientos de tipo Normal en tipo Hada y aumenta ligeramente su potencia."
     },
@@ -5260,12 +5260,12 @@
       "es": "Piel Helada"
     },
     "shortDescription": {
-      "en": "Turns the bearer's normal moves into ice moves and strengthens them to 1.3× their power.",
+      "en": "The Pokémon's Normal-type moves become Ice-type moves and their power is boosted by 20%.",
       "fr": "Les capacités de type Normal deviennent de type Glace. Leur puissance augmente légèrement.",
       "es": "Convierte los movimientos de tipo Normal en tipo Hielo y aumenta ligeramente su potencia."
     },
     "longDescription": {
-      "en": "Turns the bearer's normal-type moves into ice-type moves.  Moves changed by this ability have 1.3× their power.",
+      "en": "The Pokémon's Normal-type moves become Ice-type moves and their power is boosted by 20%.",
       "fr": "Les capacités de type Normal deviennent de type Glace. Leur puissance augmente légèrement.",
       "es": "Convierte los movimientos de tipo Normal en tipo Hielo y aumenta ligeramente su potencia."
     },
@@ -5364,14 +5364,14 @@
       "es": "Sistema Alfa"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Silvally takes the type of the Memory it holds at the start of battle.",
+      "fr": "Silvallié prend le type de la ROM qu'il tient au début du combat.",
+      "es": "Silvally adopta el tipo del Disco que lleva al empezar el combate."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Silvally takes the type of the Memory it holds at the start of battle.",
+      "fr": "Silvallié prend le type de la ROM qu'il tient au début du combat.",
+      "es": "Silvally adopta el tipo del Disco que lleva al empezar el combate."
     },
     "flags": {
       "breakable": false,
@@ -6092,12 +6092,12 @@
       "es": "Francotirador"
     },
     "shortDescription": {
-      "en": "Strengthens critical hits to inflict 3× damage rather than 2×.",
+      "en": "Critical hits deal 2.25× damage rather than 1.5×.",
       "fr": "Lorsque le Pokémon porte un coup critique, les dégâts infligés augmentent encore plus que d’habitude.",
       "es": "Potencia los golpes críticos que asesta aún más de lo normal."
     },
     "longDescription": {
-      "en": "This Pokémon inflicts triple damage with critical hits, rather than the usual double damage.",
+      "en": "Critical hits deal 2.25× damage rather than 1.5×.",
       "fr": "Lorsque le Pokémon porte un coup critique, les dégâts infligés augmentent encore plus que d’habitude.",
       "es": "Potencia los golpes críticos que asesta aún más de lo normal."
     },
@@ -6820,14 +6820,14 @@
       "es": "General Supremo"
     },
     "shortDescription": {
-      "en": "Attack and Special Attack are boosted for each party Pokémon that has been defeated.",
-      "fr": "Quand le Pokémon entre sur le terrain, son Attaque et son Attaque Spéciale augmentent légèrement pour chaque allié mis K.O. auparavant.",
-      "es": null
+      "en": "The holder's moves deal 10% more damage per fainted ally, up to 50%.",
+      "fr": "Les capacités du porteur infligent 10 % de dégâts en plus par allié K.O., jusqu'à 50 %.",
+      "es": "Los movimientos del portador causan un 10 % más de daño por cada aliado debilitado, hasta un 50 %."
     },
     "longDescription": {
-      "en": "When the Pokémon enters a battle, its Attack and Sp. Atk stats are slightly boosted for each of the allies in its party that have already been defeated.",
-      "fr": "Quand le Pokémon entre sur le terrain, son Attaque et son Attaque Spéciale augmentent légèrement pour chaque allié mis K.O. auparavant.",
-      "es": null
+      "en": "The holder's moves deal 10% more damage per fainted ally, up to 50%.",
+      "fr": "Les capacités du porteur infligent 10 % de dégâts en plus par allié K.O., jusqu'à 50 %.",
+      "es": "Los movimientos del portador causan un 10 % más de daño por cada aliado debilitado, hasta un 50 %."
     },
     "flags": {
       "breakable": false,

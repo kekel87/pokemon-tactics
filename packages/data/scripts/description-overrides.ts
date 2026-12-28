@@ -368,9 +368,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Desde el nivel 20, Wishiwashi combate en su poderosa Forma Banco. Al final de su turno, con un cuarto de sus PS o menos, vuelve a su Forma Individual.",
   },
   "rks-system": {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "Silvally takes the type of the Memory it holds at the start of battle.",
+    fr: "Silvallié prend le type de la ROM qu'il tient au début du combat.",
+    es: "Silvally adopta el tipo del Disco que lleva al empezar el combate.",
   },
   "wimp-out": {
     en: "When damage takes it to half its HP or less, the holder returns to its starting zone.",
@@ -599,6 +599,38 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     en: "Its first knockout raises its Attack, Sp. Atk and Speed by one stage, once per battle.",
     fr: "Son premier K.O. augmente d'un cran son Attaque, son Attaque Spéciale et sa Vitesse, une fois par combat.",
     es: "Su primer K.O. sube un nivel su Ataque, At. Esp. y Velocidad, una vez por combate.",
+  },
+  // No fused pair, a count at each hit, and scouting that shows the talent itself.
+  commander: {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  "supreme-overlord": {
+    en: "The holder's moves deal 10% more damage per fainted ally, up to 50%.",
+    fr: "Les capacités du porteur infligent 10 % de dégâts en plus par allié K.O., jusqu'à 50 %.",
+    es: "Los movimientos del portador causan un 10 % más de daño por cada aliado debilitado, hasta un 50 %.",
+  },
+  anticipation: {
+    en: "Reveals the Ability of every opponent at the start of battle.",
+    fr: "Révèle le talent de chaque adversaire au début du combat.",
+    es: "Revela la habilidad de cada rival al empezar el combate.",
+  },
+  // Only the English text gives a strength, the one of an older generation.
+  sniper: {
+    en: "Critical hits deal 2.25× damage rather than 1.5×.",
+    fr: "Lorsque le Pokémon porte un coup critique, les dégâts infligés augmentent encore plus que d’habitude.",
+    es: "Potencia los golpes críticos que asesta aún más de lo normal.",
+  },
+  refrigerate: {
+    en: "The Pokémon's Normal-type moves become Ice-type moves and their power is boosted by 20%.",
+    fr: "Les capacités de type Normal deviennent de type Glace. Leur puissance augmente légèrement.",
+    es: "Convierte los movimientos de tipo Normal en tipo Hielo y aumenta ligeramente su potencia.",
+  },
+  pixilate: {
+    en: "The Pokémon's Normal-type moves become Fairy-type moves and their power is boosted by 20%.",
+    fr: "Les capacités de type Normal deviennent de type Fée. Leur puissance augmente légèrement.",
+    es: "Convierte los movimientos de tipo Normal en tipo Hada y aumenta ligeramente su potencia.",
   },
 };
 
@@ -1159,6 +1191,53 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     en: "Keeps the holder's Protosynthesis or Quark Drive active, without sun or Electric Terrain.",
     fr: "Garde actif le talent Paléosynthèse ou Charge Quantique du porteur, sans soleil ni Champ Électrifié.",
     es: "Mantiene activa la habilidad Paleosíntesis o Carga Cuark del portador, sin sol ni Campo Eléctrico.",
+  },
+  // No switching here: the trap itself never takes hold.
+  "shed-shell": {
+    en: "The holder can't be trapped: no move or Ability keeps it from moving.",
+    fr: "Le porteur ne peut pas être piégé : ni capacité ni talent ne l'empêchent de se déplacer.",
+    es: "El portador no puede quedar atrapado: ningún movimiento ni habilidad le impide desplazarse.",
+  },
+  // The English text goes on about evolving and breeding.
+  "kings-rock": {
+    en: "Held: Damaging moves gain a 10% chance to make their target flinch.",
+    fr: "Objet à tenir. Peut apeurer l’ennemi lorsque le porteur lui inflige des dégâts.",
+    es: "El Pokémon que la lleva puede amedrentar al Pokémon al que le inflige daño.",
+  },
+  "razor-fang": {
+    en: "Held: Damaging moves gain a 10% chance to make their target flinch.",
+    fr: "Objet à tenir. Peut apeurer l’ennemi quand le porteur lui inflige des dégâts.",
+    es: "Si lo lleva un Pokémon, puede amedrentar al objetivo al infligirle daño.",
+  },
+  "sea-incense": {
+    en: "Held: Water-Type moves from holder do 20% more damage.",
+    fr: "Objet à tenir. Un encens au parfum curieux augmentant la puissance des capacités de type Eau.",
+    es: "Tiene un curioso aroma que potencia los movimientos de tipo Agua. Debe llevarlo un Pokémon.",
+  },
+  "light-ball": {
+    en: "Doubles Pikachu’s Attack and Special Attack.",
+    fr: "Objet à faire tenir à Pikachu. Un orbe énigmatique qui augmente son Attaque et son Attaque Spéciale.",
+    es: "Asombrosa esfera que debe llevar Pikachu y que aumenta su Ataque y su Ataque Especial.",
+  },
+  "razor-claw": {
+    en: "Held: Raises the holder’s critical hit ratio by one stage.",
+    fr: "Objet à tenir. Une griffe crochue et pointue augmentant le taux de critiques.",
+    es: "Aumenta la probabilidad de que el Pokémon que la lleve consiga un golpe crítico.",
+  },
+  "lax-incense": {
+    en: "Held: Opponents' moves are 10% less accurate against the holder.",
+    fr: "Objet à tenir. Le parfum trompeur de cet encens baisse la Précision de l’ennemi.",
+    es: "Debe llevarlo un Pokémon. Su peculiar aroma reduce la Precisión del objetivo.",
+  },
+  "deep-sea-tooth": {
+    en: "Doubles Clamperl’s Special Attack.",
+    fr: "Objet à faire tenir à Coquiperl. Une dent de couleur argent qui augmente son Attaque Spéciale.",
+    es: "Tiene el brillo afilado de la plata y debe llevarlo Clamperl. Sube el Ataque Especial.",
+  },
+  "deep-sea-scale": {
+    en: "Doubles Clamperl’s Special Defense.",
+    fr: "Objet à faire tenir à Coquiperl. Une écaille de couleur rose qui augmente sa Défense Spéciale.",
+    es: "Tiene un débil brillo rosado y debe llevarla Clamperl. Sube la Defensa Especial.",
   },
 };
 

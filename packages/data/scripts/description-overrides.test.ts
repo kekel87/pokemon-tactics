@@ -39,6 +39,22 @@ describe("committed reference abilities.json — game-specific descriptions", ()
     },
   );
 
+  it("a talent says nothing of an effect it lacks, and does not hide the one it has", () => {
+    const said = (id: string) => abilities.find((ability) => ability.id === id)?.shortDescription;
+    expect(said("commander")).toEqual(said("ball-fetch"));
+    expect(said("rks-system")).not.toEqual(said("ball-fetch"));
+    expect(said("supreme-overlord")?.fr).toContain("10 % de dégâts en plus par allié K.O.");
+    expect(said("anticipation")?.fr).toContain("talent");
+  });
+
+  it.each([
+    ["sniper", "2.25×"],
+    ["refrigerate", "20%"],
+    ["pixilate", "20%"],
+  ])("%s tells its real strength in English", (id, strength) => {
+    expect(abilities.find((ability) => ability.id === id)?.shortDescription.en).toContain(strength);
+  });
+
   it("an entry talent that a Mega brings says it also acts on Mega Evolving", () => {
     const { abilityRegistry } = loadData();
     const megaAbilityIds = new Set(
@@ -119,6 +135,25 @@ describe("committed reference items.json — game-specific descriptions", () => 
         itemRegistry.get(id) !== undefined && !(shortDescription.fr && shortDescription.en),
     );
     expect(silent.map(({ id }) => id)).toEqual([]);
+  });
+
+  it("no item a Pokémon can hold speaks of evolving, breeding or switching", () => {
+    const { itemRegistry } = loadData();
+    const speaking = items.filter(
+      ({ id, shortDescription }) =>
+        itemRegistry.get(id) !== undefined &&
+        /evolves into|breed|traded on|switch(?:ed)? out|se retirer|cambiarse/i.test(
+          JSON.stringify(shortDescription),
+        ),
+    );
+    expect(speaking.map(({ id }) => id)).toEqual([]);
+  });
+
+  it("the stone of a form taken in battle says which one", () => {
+    const text = items.find(({ id }) => id === "zygardite")?.shortDescription;
+    expect(text?.fr).toContain("Permet à Zygarde (Forme Parfaite) de");
+    expect(text?.en).toContain("Allows Zygarde (Complete Forme) to");
+    expect(text?.es).toContain("Permite a Zygarde (Forma Completa) ");
   });
 
   it("no two Mega Stones share a text", () => {
