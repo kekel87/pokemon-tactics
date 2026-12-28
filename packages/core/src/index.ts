@@ -90,6 +90,7 @@ export {
   maxLayersFor,
   postEntryHazard,
   removeEntryHazardsNear,
+  sinksInLiquid,
 } from "./battle/entry-hazard-system";
 export {
   FIELD_GLOBAL_DEFAULT_DURATION,
@@ -142,6 +143,7 @@ export type { OhkoImmunity } from "./battle/ohko";
 export { applyOpponentStatDrop } from "./battle/opponent-stat-drop";
 export type { PlacementResult } from "./battle/PlacementPhase";
 export { PlacementError, PlacementPhase } from "./battle/PlacementPhase";
+export { isDamageRecoil } from "./battle/paid-recoil";
 export { settleParadoxStat } from "./battle/paradox-boost";
 export { paysLifeOrb, silencesAfterEffects } from "./battle/pays-life-orb";
 export { isImmuneToPowderMove } from "./battle/powder-immunity";

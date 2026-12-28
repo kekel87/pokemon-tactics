@@ -401,7 +401,7 @@ export function playBattle(
             engine,
             id,
             ai.profileForDifficulty(difficulty),
-            createPrng(seed * 7 + side * 13 + 1),
+            seed * 7 + side * 13 + 1,
             moveDefinitions,
           ),
         ];

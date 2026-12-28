@@ -88,6 +88,12 @@ describe("Téméraire (reckless)", () => {
 
     expect(boosted / plain).toBeGreaterThan(1.15);
   });
+
+  it.each(["steel-beam", "chloroblast"])("leaves %s, paid in max HP, as it is", (moveId) => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+
+    expect(strike(moveId, { abilityId: "reckless" }, {})).toBe(strike(moveId, {}, {}));
+  });
 });
 
 describe("Phobique (rattled)", () => {

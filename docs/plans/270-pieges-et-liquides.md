@@ -17,7 +17,7 @@ Règle de combat changée : `NETWORK_VERSION` à monter à l'intégration.
 
 1. Liquides : ceux que le rendu dessine liquides. Le magma se marche dessus et se dessine en sol : pas un liquide.
 2. La case reste ciblable, la capacité échoue et le tour est consommé, comme Flamme Ultime ou Relâche.
-3. Un piège posé par une attaque ou un talent (Vagues à Lames, Débris Toxiques), pas encore dans le jeu, devra passer
+3. Un piège posé par une attaque ou un talent (Vagues à Lames, Dépôt Toxique) passe
    par `sinksInLiquid` sans annoncer d'échec : le coup, lui, a touché.
 
 ## Vérifié

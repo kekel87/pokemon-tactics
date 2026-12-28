@@ -7,6 +7,7 @@ import { FieldTerrain } from "../enums/field-terrain";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
+import { TerrainType } from "../enums/terrain-type";
 import { Weather } from "../enums/weather";
 import { buildItemTestEngine, damageTo, MockPokemon } from "../testing";
 import type { BattleState } from "../types/battle-state";
@@ -222,6 +223,20 @@ describe("Dépôt Toxique (toxic-debris)", () => {
       tile: { x: 2, y: 2 },
       layers: 1,
     });
+  });
+
+  it("lets them sink when the attacker stands in water", () => {
+    const { state, damage } = attack({}, { abilityId: "toxic-debris" }, "tackle", {
+      prepare: ({ grid }) => {
+        const tile = grid[2]?.[2];
+        if (tile) {
+          tile.terrain = TerrainType.Water;
+        }
+      },
+    });
+
+    expect(damage).toBeGreaterThan(0);
+    expect(state.entryHazards).toEqual([]);
   });
 });
 
