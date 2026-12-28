@@ -12,6 +12,7 @@ import { hasLivingAllyWithin } from "./ally-search";
 import { effectiveAbilityId } from "./effective-ability";
 import { isExposed } from "./exposed";
 import {
+  activeHeldItemId,
   GRAVITY_ACCURACY_MULTIPLIER,
   isHeldItemSuppressed,
   isInFieldGlobalZone,
@@ -20,7 +21,12 @@ import { isIdentified } from "./ghost-immunity-bypass";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { crushesMinimized } from "./minimize-system";
 import { getStatMultiplier } from "./stat-modifier";
-import { effectiveWeather, getWeatherAccuracyOverride, weatherOfMoves } from "./weather-system";
+import {
+  effectiveWeather,
+  getWeatherAccuracyOverride,
+  weatherOfMoves,
+  weatherUnder,
+} from "./weather-system";
 
 /** Baie Micle (micle-berry): the eater's moves are ×1.2 accurate until the end of its next turn. */
 const MICLE_ACCURACY_MULTIPLIER = 1.2;
@@ -138,7 +144,10 @@ export function computeEffectiveAccuracy(
 
   const weatherAccuracyOverride =
     state && activeWeather !== Weather.None
-      ? getWeatherAccuracyOverride(move.id, activeWeather)
+      ? getWeatherAccuracyOverride(
+          move.id,
+          weatherUnder(activeHeldItemId(state, defender), activeWeather),
+        )
       : undefined;
   const baseAccuracy = weatherAccuracyOverride ?? move.accuracy;
 
