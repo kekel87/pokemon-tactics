@@ -604,7 +604,12 @@ const JUDGMENTS: Judgment[] = [
     moveId: "jungle-healing",
     at: CASTER_TILE,
     worthIt: { ally: { currentHp: 100 } },
-    pointless: { "with everybody in good health": { ally: {} } },
+    pointless: {
+      "with everybody in good health": { ally: {} },
+      "for its trainer, whom no healing reaches": {
+        ally: { isTrainer: true, maxHp: 3, currentHp: 1 },
+      },
+    },
   },
   {
     moveId: "no-retreat",
