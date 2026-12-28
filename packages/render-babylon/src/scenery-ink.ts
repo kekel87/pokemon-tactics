@@ -9,6 +9,7 @@ import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Frustum } from "@babylonjs/core/Maths/math.frustum";
 import { Plane } from "@babylonjs/core/Maths/math.plane";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
 import type { Scene } from "@babylonjs/core/scene";
 import type { SceneryLook } from "@pokemon-tactic/render-ports";
@@ -154,6 +155,10 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
     effect.setFloat2("grade", look.saturation, look.contrast);
   });
 
+  function isInkedOnScreen(mesh: AbstractMesh): boolean {
+    return mesh.layerMask === SCENERY_INK_LAYER && mesh.isEnabled() && mesh.isInFrustum(frustum);
+  }
+
   function drop(): void {
     if (target !== null) {
       scene.customRenderTargets.splice(scene.customRenderTargets.indexOf(target), 1);
@@ -177,8 +182,7 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
     target.createDepthStencilTexture(0, false, false, 1, Constants.TEXTUREFORMAT_DEPTH32_FLOAT);
     target.clearColor = new Color4(0, 0, 0, 0);
     target.activeCamera = inkCamera;
-    target.renderListPredicate = (mesh) =>
-      mesh.layerMask === SCENERY_INK_LAYER && mesh.isInFrustum(frustum);
+    target.renderListPredicate = isInkedOnScreen;
     scene.customRenderTargets.push(target);
   }
 
@@ -186,9 +190,6 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
     if (look === null) {
       return;
     }
-    const [width, height] = [engine.getRenderWidth(), engine.getRenderHeight()];
-    targetOf(width, height);
-
     inkCamera.position.copyFrom(camera.position);
     inkCamera.setTarget(camera.position.add(camera.getDirection(Vector3.Forward())));
     inkCamera.minZ = camera.minZ;
@@ -203,6 +204,15 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
       frustum,
     );
 
+    // The sheet costs a full screen of pixels: a machine without a graphics card feels it.
+    const hasInk = scene.meshes.some(isInkedOnScreen);
+    sheet.setEnabled(hasInk);
+    if (!hasInk) {
+      return;
+    }
+    const [width, height] = [engine.getRenderWidth(), engine.getRenderHeight()];
+    targetOf(width, height);
+
     const viewHeight = (camera.orthoTop ?? 1) - (camera.orthoBottom ?? 0);
     uniforms.texels = height / viewHeight / BABYLON_SPRITE_PIXELS_PER_UNIT;
     // Never thinner than a pixel of the screen.
@@ -214,8 +224,8 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
   return {
     setLook(next) {
       look = next;
-      sheet.setEnabled(next !== null);
       if (next === null) {
+        sheet.setEnabled(false);
         drop();
       }
     },
