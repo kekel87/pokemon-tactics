@@ -263,6 +263,11 @@ export interface ChoiceMemo {
   distanceToFoes?: number;
 }
 
+/** What `caster` does for its side reaches `mon`: up, on that side, and no trainer. */
+function isHelpedWith(caster: PokemonInstance, mon: PokemonInstance): boolean {
+  return mon.currentHp > 0 && mon.playerId === caster.playerId && mon.isTrainer !== true;
+}
+
 export function scoreAction(
   action: Action,
   state: BattleState,
@@ -2397,7 +2402,7 @@ function scoreSelfMove(
     }
     let alliesInRadius = 0;
     for (const candidate of state.pokemon.values()) {
-      if (candidate.currentHp <= 0 || candidate.playerId !== currentPokemon.playerId) {
+      if (!isHelpedWith(currentPokemon, candidate)) {
         continue;
       }
       if (candidate.id === currentPokemon.id) {
@@ -2504,7 +2509,7 @@ function scoreSelfMove(
     }
     let groundedAlliesInRadius = 0;
     for (const candidate of state.pokemon.values()) {
-      if (candidate.currentHp <= 0 || candidate.playerId !== currentPokemon.playerId) {
+      if (!isHelpedWith(currentPokemon, candidate)) {
         continue;
       }
       const dx = Math.abs(candidate.position.x - currentPokemon.position.x);
@@ -2664,7 +2669,7 @@ function scoreSelfMove(
     const radius = radiusHeal.radius ?? 0;
     let missingSum = 0;
     for (const candidate of state.pokemon.values()) {
-      if (candidate.currentHp <= 0 || candidate.playerId !== currentPokemon.playerId) {
+      if (!isHelpedWith(currentPokemon, candidate)) {
         continue;
       }
       const dx = Math.abs(candidate.position.x - currentPokemon.position.x);
@@ -2690,7 +2695,7 @@ function scoreSelfMove(
     const radius = radiusBuff.radius ?? 0;
     let beneficiaries = 0;
     for (const candidate of state.pokemon.values()) {
-      if (candidate.currentHp <= 0 || candidate.playerId !== currentPokemon.playerId) {
+      if (!isHelpedWith(currentPokemon, candidate)) {
         continue;
       }
       if (manhattanDistance(candidate.position, currentPokemon.position) > radius) {
@@ -2727,7 +2732,7 @@ function scoreSelfMove(
     }
     let statusedAllies = 0;
     for (const candidate of state.pokemon.values()) {
-      if (candidate.currentHp <= 0 || candidate.playerId !== currentPokemon.playerId) {
+      if (!isHelpedWith(currentPokemon, candidate)) {
         continue;
       }
       const dx = Math.abs(candidate.position.x - currentPokemon.position.x);
