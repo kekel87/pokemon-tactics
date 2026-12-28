@@ -1,6 +1,7 @@
 import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
 import { blob, grain, limb, type Prop, type Ramp, randomOf } from "../../../voxel-props/kit.js";
 import { type Ground, isScattered, kit, type MapSheet, rectangle } from "../../map-kit.js";
+import { layPiers } from "../../pier-kit.js";
 
 const WALL: Ramp = ["#b48f6c", "#d6b58a", "#e6cd9f"];
 const CORAL: Ramp = ["#a9523f", "#cf7152", "#e79a6f"];
@@ -360,22 +361,26 @@ export const sheet: MapSheet = {
     ["wingull", 13, 13, 1, "west"],
     ["vaporeon", 8, 11, 0, "east"],
   ],
-  draw: () => ({
-    margin: 10,
-    around: coast,
-    scenery: [{ ...HOTEL, x: 9, y: -4 }],
-    heights: drawn((x, y) => String(heightAt(x, y))),
-    grounds: drawn(groundAt),
-    objects: drawn((x, y) => CHOSEN.get(`${x},${y}`) ?? "."),
-    legend: {
-      p: PARASOL,
-      s: BOARDS,
-      C: CANOE,
-      K: { prop: kit("palmier") },
-      o: { prop: kit("rochers-tas") },
-      h: { prop: kit("herbes"), isTallGrass: true },
-      b: BERRIES,
-    },
-    spawns: { 2: [rectangle(3, 10, 2, 3), rectangle(23, 10, 2, 3)] },
-  }),
+  draw: () =>
+    layPiers(
+      {
+        margin: 10,
+        around: coast,
+        scenery: [{ ...HOTEL, x: 9, y: -4 }],
+        heights: drawn((x, y) => String(heightAt(x, y))),
+        grounds: drawn(groundAt),
+        objects: drawn((x, y) => CHOSEN.get(`${x},${y}`) ?? "."),
+        legend: {
+          p: PARASOL,
+          s: BOARDS,
+          C: CANOE,
+          K: { prop: kit("palmier") },
+          o: { prop: kit("rochers-tas") },
+          h: { prop: kit("herbes"), isTallGrass: true },
+          b: BERRIES,
+        },
+        spawns: { 2: [rectangle(3, 10, 2, 3), rectangle(23, 10, 2, 3)] },
+      },
+      { B: "clair" },
+    ),
 };

@@ -1,6 +1,8 @@
 import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
 import { blob, boulder, grain, limb, type Prop, type Ramp } from "../../../voxel-props/kit.js";
+import { bollard } from "../../../voxel-props/piers.js";
 import { type Ground, isScattered, kit, type MapSheet, rectangle } from "../../map-kit.js";
+import { layPiers } from "../../pier-kit.js";
 import {
   BLUE_TILES,
   FISH_SHOP,
@@ -141,16 +143,6 @@ function catchOfTheDay(): VoxelModel {
   return model;
 }
 
-/** An iron post and its rope, where boats are tied. */
-function bollard(): VoxelModel {
-  const model = new VoxelModel();
-  model.box([-5, -5, 0], [4, 4, 1], "#8f8f98");
-  model.box([-3, -3, 2], [2, 2, 10], "#3b4252");
-  model.box([-5, -5, 9], [4, 4, 12], "#59606e");
-  model.box([-4, -4, 4], [3, 3, 6], "#e3ad72");
-  return model;
-}
-
 const own = (
   id: string,
   name: string,
@@ -268,67 +260,71 @@ export const sheet: MapSheet = {
     ["sharpedo", 14, 9, 1, "west"],
     ["sableye", 18, 8, 1, "north"],
   ],
-  draw: () => ({
-    margin: 6,
-    around,
-    // V: the edge of the quay. D: the wide jetty. B: old boards, one cell wide.
-    grounds: [
-      "vvvvvvvvvvvvvvvvvvvvvv",
-      "vvvvvvvvvvvvvvvvvvvvvv",
-      "vvvvvvvvvvvvvvvvvvvvvv",
-      "vvvvvvvvvvvvvvvvvvvvvv",
-      "VVVVVVVVVVVVVVVVVVVVVV",
-      "wwwBwwwwwwDDwwwwwwBwww",
-      "wwwBwwwwwwDDwwwwwwBwww",
-      "wwwBwwwwwwDDwwwwwwBwww",
-      "wwwBBBBwwwDDwwwBBBBwww",
-      "wwwBwwwwwwDDwwwwwwBwww",
-      "wwwBwwwwwwDDwwwwwwBwww",
-      "wwwBwwDDDDDDDDDDwwBwww",
-      "wwwBBBDDDDDDDDDDBBBwww",
-      "wwwwwwDDDDDDDDDDwwwwww",
-      "wwwwwwDDDDDDDDDDwwwwww",
-      "wwwwwwwwwwwwwwwwwwwwww",
-    ],
-    heights: Array.from({ length: HEIGHT }, (_, y) =>
-      y >= 11 && y <= 14 ? "2222223333333333222222" : "2".repeat(WIDTH),
+  draw: () =>
+    layPiers(
+      {
+        margin: 6,
+        around,
+        // V: the edge of the quay. D: the wide jetty. B: old boards, one cell wide.
+        grounds: [
+          "vvvvvvvvvvvvvvvvvvvvvv",
+          "vvvvvvvvvvvvvvvvvvvvvv",
+          "vvvvvvvvvvvvvvvvvvvvvv",
+          "vvvvvvvvvvvvvvvvvvvvvv",
+          "VVVVVVVVVVVVVVVVVVVVVV",
+          "wwwBwwwwwwDDwwwwwwBwww",
+          "wwwBwwwwwwDDwwwwwwBwww",
+          "wwwBwwwwwwDDwwwwwwBwww",
+          "wwwBBBBwwwDDwwwBBBBwww",
+          "wwwBwwwwwwDDwwwwwwBwww",
+          "wwwBwwwwwwDDwwwwwwBwww",
+          "wwwBwwDDDDDDDDDDwwBwww",
+          "wwwBBBDDDDDDDDDDBBBwww",
+          "wwwwwwDDDDDDDDDDwwwwww",
+          "wwwwwwDDDDDDDDDDwwwwww",
+          "wwwwwwwwwwwwwwwwwwwwww",
+        ],
+        heights: Array.from({ length: HEIGHT }, (_, y) =>
+          y >= 11 && y <= 14 ? "2222223333333333222222" : "2".repeat(WIDTH),
+        ),
+        objects: [
+          "f....................f",
+          "..............c.......",
+          "...e..............e...",
+          "......f..l..l..c......",
+          "..m.m....m..m....m.m..",
+          "......................",
+          "......................",
+          ".....r.........r......",
+          "......m........m......",
+          "......................",
+          "........o....o........",
+          "......m........m......",
+          ".......n.....n........",
+          "......................",
+          "......f........f......",
+          "...o..............o...",
+        ],
+        legend: {
+          c: { prop: kit("caisses") },
+          e: { prop: kit("etal") },
+          r: { prop: kit("barque") },
+          n: { prop: own("filet", "Filet qui sèche", 1, dryingNet, [2, 1]) },
+          f: { prop: own("peche", "Pêche du jour", 0.5, catchOfTheDay) },
+          m: { prop: own("bitte", "Bitte d'amarrage", 0.5, bollard) },
+          l: { prop: kit("lampadaire") },
+          o: { prop: kit("bouee") },
+        },
+        scenery: [
+          ...scenery,
+          { prop: RED_BOAT, x: -3, y: 9, turns: 1 },
+          { prop: BLUE_BOAT, x: 12, y: 19, turns: 0 },
+          { prop: GREEN_BOAT, x: 24.5, y: 8, turns: 3 },
+          { prop: own("phare", "Phare", 6, lighthouse), x: 25.5, y: 14, turns: 1 },
+        ],
+        walls,
+        spawns: { 2: [rectangle(8, 1, 6, 2), rectangle(8, 13, 6, 2)] },
+      },
+      { B: "clair", D: "sombre" },
     ),
-    objects: [
-      "f....................f",
-      "..............c.......",
-      "...e..............e...",
-      "......f..l..l..c......",
-      "..m.m....m..m....m.m..",
-      "......................",
-      "......................",
-      ".....r.........r......",
-      "......m........m......",
-      "......................",
-      "........o....o........",
-      "......m........m......",
-      ".......n.....n........",
-      "......................",
-      "......f........f......",
-      "...o..............o...",
-    ],
-    legend: {
-      c: { prop: kit("caisses") },
-      e: { prop: kit("etal") },
-      r: { prop: kit("barque") },
-      n: { prop: own("filet", "Filet qui sèche", 1, dryingNet, [2, 1]) },
-      f: { prop: own("peche", "Pêche du jour", 0.5, catchOfTheDay) },
-      m: { prop: own("bitte", "Bitte d'amarrage", 0.5, bollard) },
-      l: { prop: kit("lampadaire") },
-      o: { prop: kit("bouee") },
-    },
-    scenery: [
-      ...scenery,
-      { prop: RED_BOAT, x: -3, y: 9, turns: 1 },
-      { prop: BLUE_BOAT, x: 12, y: 19, turns: 0 },
-      { prop: GREEN_BOAT, x: 24.5, y: 8, turns: 3 },
-      { prop: own("phare", "Phare", 6, lighthouse), x: 25.5, y: 14, turns: 1 },
-    ],
-    walls,
-    spawns: { 2: [rectangle(8, 1, 6, 2), rectangle(8, 13, 6, 2)] },
-  }),
 };

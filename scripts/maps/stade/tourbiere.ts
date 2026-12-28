@@ -22,6 +22,7 @@ import {
   type PlacedObject,
   rectangle,
 } from "../map-kit.js";
+import { layPiers } from "../pier-kit.js";
 
 const LEAF: VoxelColor = "#ff00ff";
 const WOOD: VoxelColor = "#ff00fe";
@@ -390,57 +391,60 @@ export const sheet: MapSheet = {
       "QQggggBBBBBBwwwQQQQQ",
       "QQQggQQQwBBBwwwQQggQ",
     ]);
-    return {
-      margin: 6,
-      around,
-      grounds,
-      heights: grounds.map((line) => line.replace(/[gB]/g, "3").replace(/[Qw]/g, "2")),
-      // Written whole: the logs, two cells long, start from their left cell.
-      objects: [
-        "      ........      ",
-        "   ..hh.......h..   ",
-        "  .hh..h....h...hh. ",
-        " .hh....l.......hhh.",
-        " ...............hhh.",
-        "...hh......n.....h..",
-        "..hh.h.......n......",
-        "..h.h........n..T...",
-        "..................h.",
-        ".h..................",
-        "..T...n........h.h..",
-        "......n.......h.hh..",
-        "..h.....n......hh...",
-        ".hhh............... ",
-        ".hhh.......l....hh. ",
-        " .hh...h....h..hh.  ",
-        "   ..h.......hh..   ",
-        "      ........      ",
-      ],
-      legend: {
-        h: HERBS,
-        n: LILIES,
-        l: { prop: LAMP },
-        T: { prop: LOG },
-      },
-      scenery: PIECES,
-      spawns: {
-        2: facing(rectangle(6, 0, 8, 1)),
-        3: [rectangle(8, 0, 4, 1), rectangle(1, 13, 2, 2), rectangle(14, 14, 2, 2)],
-        4: [...facing(rectangle(10, 0, 3, 1)), ...facing(rectangle(1, 11, 1, 3))],
-        6: [
-          ...facing(rectangle(11, 10, 2, 1)),
-          ...facing(rectangle(10, 15, 1, 2)),
-          ...facing(rectangle(1, 12, 1, 2)),
+    return layPiers(
+      {
+        margin: 6,
+        around,
+        grounds,
+        heights: grounds.map((line) => line.replace(/[gB]/g, "3").replace(/[Qw]/g, "2")),
+        // Written whole: the logs, two cells long, start from their left cell.
+        objects: [
+          "      ........      ",
+          "   ..hh.......h..   ",
+          "  .hh..h....h...hh. ",
+          " .hh....l.......hhh.",
+          " ...............hhh.",
+          "...hh......n.....h..",
+          "..hh.h.......n......",
+          "..h.h........n..T...",
+          "..................h.",
+          ".h..................",
+          "..T...n........h.h..",
+          "......n.......h.hh..",
+          "..h.....n......hh...",
+          ".hhh............... ",
+          ".hhh.......l....hh. ",
+          " .hh...h....h..hh.  ",
+          "   ..h.......hh..   ",
+          "      ........      ",
         ],
-        12: [
-          rectangle(18, 4, 1, 1),
-          rectangle(17, 13, 1, 1),
-          rectangle(4, 8, 1, 1),
-          rectangle(13, 0, 1, 1),
-          rectangle(11, 10, 1, 1),
-          rectangle(11, 17, 1, 1),
-        ].flatMap(facing),
+        legend: {
+          h: HERBS,
+          n: LILIES,
+          l: { prop: LAMP },
+          T: { prop: LOG },
+        },
+        scenery: PIECES,
+        spawns: {
+          2: facing(rectangle(6, 0, 8, 1)),
+          3: [rectangle(8, 0, 4, 1), rectangle(1, 13, 2, 2), rectangle(14, 14, 2, 2)],
+          4: [...facing(rectangle(10, 0, 3, 1)), ...facing(rectangle(1, 11, 1, 3))],
+          6: [
+            ...facing(rectangle(11, 10, 2, 1)),
+            ...facing(rectangle(10, 15, 1, 2)),
+            ...facing(rectangle(1, 12, 1, 2)),
+          ],
+          12: [
+            rectangle(18, 4, 1, 1),
+            rectangle(17, 13, 1, 1),
+            rectangle(4, 8, 1, 1),
+            rectangle(13, 0, 1, 1),
+            rectangle(11, 10, 1, 1),
+            rectangle(11, 17, 1, 1),
+          ].flatMap(facing),
+        },
       },
-    };
+      { B: "gris" },
+    );
   },
 };
