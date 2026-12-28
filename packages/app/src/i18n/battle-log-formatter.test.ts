@@ -1,4 +1,5 @@
 import {
+  BallOutcome,
   type BattleEvent,
   BattleEventType,
   DefensiveKind,
@@ -36,6 +37,34 @@ const enContext: BattleLogContext = {
 };
 
 describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
+  it("writes no wrong article before Ultra Ball in English", () => {
+    const thrown = {
+      type: BattleEventType.BallThrown,
+      throwerId: "red",
+      itemId: "ultra-ball",
+      outcome: BallOutcome.Missed,
+    } as BattleEvent;
+    expect(formatBattleEvent(thrown, enContext)).toMatchObject({
+      message: "red used Ultra Ball on an empty tile: it was lost.",
+    });
+  });
+
+  it("names a used or recycled item without a participle to agree with it", () => {
+    const name = "Baie Sailak";
+    expect(translateIn(Language.French, "battle.itemConsumed", { name })).toBe(
+      "Utilise Baie Sailak",
+    );
+    expect(translateIn(Language.French, "battle.itemRecycled", { name })).toBe(
+      "Recycle Baie Sailak !",
+    );
+    expect(translateIn(Language.Spanish, "battle.itemConsumed", { name: "Baya Aslac" })).toBe(
+      "Usa Baya Aslac",
+    );
+    expect(translateIn(Language.Spanish, "battle.itemRecycled", { name: "Baya Aslac" })).toBe(
+      "¡Recicla Baya Aslac!",
+    );
+  });
+
   describe("TurnStarted", () => {
     it("formats in French", () => {
       const result = formatBattleEvent(
