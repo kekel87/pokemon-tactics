@@ -210,7 +210,13 @@ import {
 import { breakShell, intactShell } from "./first-hit-shell";
 import { resistsForcedDisplacement } from "./forced-displacement";
 import { ejectionTile, ejectToSpawn } from "./forced-teleport";
-import { hasStrikeOnTile, tickFutureSightStrikesForCaster } from "./future-sight-system";
+import {
+  computeStrikeDamage,
+  freezeOffense,
+  hasStrikeOnTile,
+  STRIKE_LOWEST_ROLL,
+  tickFutureSightStrikesForCaster,
+} from "./future-sight-system";
 import { createAurasTickHandler } from "./handlers/aura-tick-handler";
 import { cursedTickHandler } from "./handlers/cursed-tick-handler";
 import { defensiveClearHandler } from "./handlers/defensive-clear-handler";
@@ -753,6 +759,23 @@ export class BattleEngine {
       return null;
     }
     const attackerTypes = this.effectiveTypesOf(attacker);
+    const delayedStrike = effectiveMove.effects.find(
+      (effect) => effect.kind === EffectKind.PostFutureSight,
+    );
+    if (delayedStrike !== undefined) {
+      return this.estimateDelayedStrike(
+        attacker,
+        currentDefender,
+        effectiveMove,
+        delayedStrike.power,
+        this.isKnownToFizzle(
+          attacker,
+          effectiveMove,
+          moveId,
+          targetPosition ?? currentDefender.position,
+        ),
+      );
+    }
     const defenderTypes = this.effectiveTypesOf(currentDefender);
     const priorityGuard = priorityGuardOf(
       this.state,
@@ -1011,6 +1034,61 @@ export class BattleEngine {
     };
   }
 
+  /**
+   * Prescience and Vœu Destructeur on `target` as it stands: the strike lands with the offense frozen
+   * at the cast, whatever its user holds and wherever it stands, and goes past a Clone.
+   */
+  private estimateDelayedStrike(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+    power: number,
+    isKnownToFizzle: boolean,
+  ): DamageEstimate {
+    const offense = freezeOffense({
+      attacker,
+      attackerTypes: this.effectiveTypesOf(attacker),
+      moveType: move.type,
+      power,
+    });
+    const types = resolveBaseTypes(target, this.pokemonTypesMap);
+    const negatesImmunities = losesTypeImmunities(this.state, target);
+    const effectiveness = isKnownToFizzle
+      ? 0
+      : getTypeEffectiveness(
+          move.type,
+          types,
+          this.typeChart,
+          undefined,
+          false,
+          false,
+          negatesImmunities,
+        );
+    const shellLoss = effectiveness === 0 ? null : this.shellLossOf(attacker, target, move);
+    const taken = (roll: number): number =>
+      effectiveness === 0
+        ? 0
+        : trainerDamage(
+            target,
+            shellLoss ??
+              computeStrikeDamage(offense, target, types, this.typeChart, roll, negatesImmunities),
+          );
+    const max = taken(1);
+    return {
+      min: taken(STRIKE_LOWEST_ROLL),
+      max,
+      likely: max,
+      effectiveness: shellLoss === null ? effectiveness : 1,
+      facingModifier: 1,
+      heightModifier: 1,
+      terrainModifier: 1,
+      weatherModifier: 1,
+      screenModifier: 1,
+      resolvedMoveType: move.type,
+      resolvedPower: power,
+    };
+  }
+
   /** `target` with an item Sabotage can take, unless a Glu already seen would keep it. */
   private asHoldingSomething(asker: PokemonInstance, target: PokemonInstance): PokemonInstance {
     const isGripHidden =
@@ -1219,31 +1297,36 @@ export class BattleEngine {
       (shouldSubstituteBlock(attacker, defender, move) ||
         this.shellLossOf(attacker, defender, move) === null);
     const ohkoImmunity = ohko ? this.ohkoImmunityAgainst(attacker, move, defender) : null;
+    // Prescience lands later, never critical, and nothing its target does holds it at 1 HP.
+    const isDelayed = move.effects.some((effect) => effect.kind === EffectKind.PostFutureSight);
     return {
       damage,
       isInVain: this.isKnownToBeInVain(attacker, defender, move, moveId, targetPosition),
       isOhko: ohko,
       ohkoImmunity,
       accuracy: this.effectiveAccuracyOf(attacker, move, defender),
-      critChance: effectiveCritChance(
-        attacker,
-        strikesRepeatedly(move) ? this.pastItsShell(attacker, defender, move) : defender,
-        move,
-        attackerItem,
-        this.abilityRegistry ?? undefined,
-      ),
+      critChance: isDelayed
+        ? 0
+        : effectiveCritChance(
+            attacker,
+            strikesRepeatedly(move) ? this.pastItsShell(attacker, defender, move) : defender,
+            move,
+            attackerItem,
+            this.abilityRegistry ?? undefined,
+          ),
       // A survive-at-1-HP guard is meaningless against an OHKO move — Fermeté there is a full
       // immunity, already reported via `ohkoImmunity`.
       isFatalGambit: this.isFatalGambit(attackerId, moveId, defenderId),
-      survivalGuard: ohko
-        ? null
-        : this.survivalGuardOf(
-            defender,
-            attacker,
-            move,
-            moveId,
-            targetPosition ?? defender.position,
-          ),
+      survivalGuard:
+        ohko || isDelayed
+          ? null
+          : this.survivalGuardOf(
+              defender,
+              attacker,
+              move,
+              moveId,
+              targetPosition ?? defender.position,
+            ),
     };
   }
 
