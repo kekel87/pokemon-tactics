@@ -663,7 +663,11 @@ export function processEffects(
       );
       if (!moveInflictsFlinch) {
         for (const target of unshieldedTargets) {
-          if (target.currentHp <= 0 || target.isTrainer === true) {
+          if (
+            target.currentHp <= 0 ||
+            target.isTrainer === true ||
+            shared.struckPokemonIds?.has(target.id) !== true
+          ) {
             continue;
           }
           if (target.volatileStatuses.some((status) => status.type === StatusType.Flinch)) {

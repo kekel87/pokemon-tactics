@@ -47,6 +47,16 @@ describe("who never flinches", () => {
     expect(flinches("scratch", { abilityId: "stench" }, foe)).toBe(false);
   });
 
+  it.each([HeldItemId.KingsRock, HeldItemId.RazorFang])(
+    "a Clone keeps off the fear of %s",
+    (heldItemId) => {
+      const behindClone = { substituteHp: 1000 };
+      expect(flinches("scratch", { heldItemId }, behindClone)).toBe(false);
+      expect(flinches("hyper-voice", { heldItemId }, behindClone)).toBe(true);
+      expect(flinches("scratch", { heldItemId, abilityId: "infiltrator" }, behindClone)).toBe(true);
+    },
+  );
+
   it.each(["fake-out", "upper-hand"])("the sure fear of %s is a secondary effect", (moveId) => {
     const dust = { abilityId: "shield-dust" };
     const cloak = { heldItemId: HeldItemId.CovertCloak };
