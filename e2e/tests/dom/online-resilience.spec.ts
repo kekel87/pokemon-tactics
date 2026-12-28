@@ -221,12 +221,9 @@ test("§11.3 en ligne : le canal tombe, le pair revient, rattrape, et se fait fo
      */
     await host.page.setViewportSize({ width: 568, height: 320 });
     await expect(host.notice.notice).toBeVisible();
-    expect(
-      await new Responsive(host.page).elementsOutsideViewport(
-        COMBAT_CHROME_ROOT,
-        COMBAT_CHROME_SCROLLERS,
-      ),
-    ).toEqual([]);
+    await expect
+      .poll(() => hostResponsive.elementsOutsideViewport(COMBAT_CHROME_ROOT, COMBAT_CHROME_SCROLLERS))
+      .toEqual([]);
 
     /*
      * Le chien de garde tranche, et il tranche VITE : une place qui a déjà disparu une fois n'a plus
