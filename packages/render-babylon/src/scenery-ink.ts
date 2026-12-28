@@ -14,6 +14,8 @@ import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "./babylon-constants.js";
 
 /** Out of what a camera sees by default (0x0FFFFFFF): only the ink camera draws it. */
 export const SCENERY_INK_LAYER = 0x10000000;
+/** What a camera of Babylon sees unless told otherwise. */
+export const VISIBLE_LAYERS = 0x0fffffff;
 /** The grid grows by steps, for a zoom not to make a new texture at each frame. */
 const GRID_STEP = 64;
 
@@ -89,10 +91,10 @@ void main(void) {
   if (isEmpty && line == 0.0) { discard; }
 
   vec3 tone = here.rgb;
-  if (plain > 0.5 && !isEmpty) {
-    vec2 slope = 0.5 * vec2(
-      slopeAlong(uv, vec2(1.0, 0.0), 2.0, here.a, depth) + slopeAlong(uv, vec2(1.0, 0.0), 4.0, here.a, depth),
-      slopeAlong(uv, vec2(0.0, 1.0), 2.0, here.a, depth) + slopeAlong(uv, vec2(0.0, 1.0), 4.0, here.a, depth));
+  if (plain > 0.5 && !isEmpty && here.a < 0.98) {
+    vec2 slope = 0.3333 * vec2(
+      slopeAlong(uv, vec2(1.0, 0.0), 2.0, here.a, depth) + slopeAlong(uv, vec2(1.0, 0.0), 4.0, here.a, depth) + slopeAlong(uv, vec2(1.0, 0.0), 6.0, here.a, depth),
+      slopeAlong(uv, vec2(0.0, 1.0), 2.0, here.a, depth) + slopeAlong(uv, vec2(0.0, 1.0), 4.0, here.a, depth) + slopeAlong(uv, vec2(0.0, 1.0), 6.0, here.a, depth));
     // From the upper left and the front, as the sprites are.
     float light = dot(normalize(vec3(slope, 1.0)), normalize(vec3(-0.55, 0.8, 0.45)));
     tone *= light > 0.74 ? vec3(1.1, 1.09, 1.02) : light > 0.3 ? vec3(0.9, 0.9, 0.93) : vec3(0.62, 0.61, 0.74);

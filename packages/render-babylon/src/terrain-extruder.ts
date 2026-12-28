@@ -38,7 +38,11 @@ import {
   BABYLON_TILE_HEIGHT_SCALE,
   BABYLON_TILE_MIN_HEIGHT,
 } from "./babylon-constants.js";
-import { GROUND_EDGE_ATTRIBUTE, GroundLookPlugin } from "./shaders/ground-look-plugin.js";
+import {
+  GROUND_CORNER_ATTRIBUTE,
+  GROUND_EDGE_ATTRIBUTE,
+  GroundLookPlugin,
+} from "./shaders/ground-look-plugin.js";
 import { LIQUID_BOB_ATTRIBUTE, LiquidShimmerPlugin } from "./shaders/liquid-shimmer-plugin.js";
 
 /** Base URL of the flat top-down PMD terrain textures (one per visual group). */
@@ -294,6 +298,10 @@ const EDGE_WAYS: readonly (readonly [number, number])[] = [
   return [Math.round(way[0]), Math.round(way[1])] as const;
 });
 
+const CORNER_WAYS = EDGE_WAYS.slice(2).flatMap(([vx, vz]) =>
+  EDGE_WAYS.slice(0, 2).map(([ux, uz]) => [ux + vx, uz + vz] as const),
+);
+
 /** The faces of one material, gathered into one mesh. */
 class FaceBatch {
   private readonly positions: number[] = [];
@@ -304,6 +312,7 @@ class FaceBatch {
   private readonly bobs: number[] = [];
   private readonly colors: number[] = [];
   private readonly edges: number[] = [];
+  private readonly corners: number[] = [];
   private readonly tiles: TileMeshMetadata["tileOfQuad"][number][] = [];
 
   add(
@@ -344,8 +353,10 @@ class FaceBatch {
     }
     if (face.material === "top") {
       const sides = EDGE_WAYS.map(([x, z]) => edgeTowards(x, z));
+      const corners = CORNER_WAYS.map(([x, z]) => edgeTowards(x, z));
       for (let vertex = 0; vertex < VERTICES_PER_FACE; vertex++) {
         this.edges.push(...sides);
+        this.corners.push(...corners);
       }
     }
     const firstIndex = face.face * INDICES_PER_FACE;
@@ -371,6 +382,7 @@ class FaceBatch {
     }
     if (this.edges.length > 0) {
       mesh.setVerticesData(GROUND_EDGE_ATTRIBUTE, this.edges, false, 4);
+      mesh.setVerticesData(GROUND_CORNER_ATTRIBUTE, this.corners, false, 4);
     }
     mesh.metadata = { tileOfQuad: this.tiles } satisfies TileMeshMetadata;
     return mesh;

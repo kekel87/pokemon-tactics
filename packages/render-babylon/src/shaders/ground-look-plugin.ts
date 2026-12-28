@@ -7,6 +7,9 @@ import type { GroundLook } from "@pokemon-tactic/render-ports";
 /** For each side of a face (u = 0, u = 1, v = 0, v = 1): 1 where it drops, -1 where a block rises. */
 export const GROUND_EDGE_ATTRIBUTE = "groundEdge";
 
+/** The same for its corners (u0 v0, u1 v0, u0 v1, u1 v1), against the cell across: the line turns there. */
+export const GROUND_CORNER_ATTRIBUTE = "groundCorner";
+
 /** Redraws a ground in a few plain tones around its own average, with a line where it drops. */
 export class GroundLookPlugin extends MaterialPluginBase {
   private look: GroundLook | null = null;
@@ -67,7 +70,7 @@ export class GroundLookPlugin extends MaterialPluginBase {
 
   override getAttributes(attributes: string[]): void {
     if (this.look !== null && this.kind === "top") {
-      attributes.push(GROUND_EDGE_ATTRIBUTE);
+      attributes.push(GROUND_EDGE_ATTRIBUTE, GROUND_CORNER_ATTRIBUTE);
     }
   }
 
@@ -103,16 +106,20 @@ export class GroundLookPlugin extends MaterialPluginBase {
       return {
         CUSTOM_VERTEX_DEFINITIONS: `#ifdef GROUND_EDGES
           attribute vec4 ${GROUND_EDGE_ATTRIBUTE};
+          attribute vec4 ${GROUND_CORNER_ATTRIBUTE};
           varying vec4 vGroundEdge;
+          varying vec4 vGroundCorner;
         #endif`,
         CUSTOM_VERTEX_MAIN_END: `#ifdef GROUND_EDGES
           vGroundEdge = ${GROUND_EDGE_ATTRIBUTE};
+          vGroundCorner = ${GROUND_CORNER_ATTRIBUTE};
         #endif`,
       };
     }
     return {
       CUSTOM_FRAGMENT_DEFINITIONS: `#ifdef GROUND_EDGES
         varying vec4 vGroundEdge;
+        varying vec4 vGroundCorner;
       #endif`,
       CUSTOM_FRAGMENT_UPDATE_DIFFUSE: `#ifdef GROUND_LOOK
         vec3 groundWeights = vec3(0.299, 0.587, 0.114);
@@ -136,11 +143,11 @@ export class GroundLookPlugin extends MaterialPluginBase {
           float groundLine = groundTones.w;
           vec2 groundPixel = floor(fract(vDiffuseUV) * 24.0);
           vec4 groundNear = vec4(1.0 - step(0.5, groundPixel.x), step(22.5, groundPixel.x), 1.0 - step(0.5, groundPixel.y), step(22.5, groundPixel.y));
-          vec4 groundWide = vec4(1.0 - step(1.5, groundPixel.x), step(21.5, groundPixel.x), 1.0 - step(1.5, groundPixel.y), step(21.5, groundPixel.y));
-          vec4 groundDrop = step(0.5, vGroundEdge);
-          vec4 groundRise = step(0.5, -vGroundEdge);
-          float groundDark = clamp(dot(groundNear, groundDrop), 0.0, 1.0);
-          float groundFoot = clamp(dot(groundWide, groundRise), 0.0, 1.0);
+          vec4 groundTurn = groundNear.xyxy * groundNear.zzww;
+          float groundDark = clamp(
+            dot(groundNear, step(0.5, vGroundEdge)) + dot(groundTurn, step(0.5, vGroundCorner)), 0.0, 1.0);
+          float groundFoot = clamp(
+            dot(groundNear, step(0.5, -vGroundEdge)) + dot(groundTurn, step(0.5, -vGroundCorner)), 0.0, 1.0);
           groundTone *= (1.0 - groundLine * groundDark) * (1.0 - 0.4 * groundLine * groundFoot);
         #endif
         baseColor.rgb = groundTone;

@@ -35,7 +35,7 @@ import {
   BABYLON_TILE_HEIGHT_SCALE,
 } from "./babylon-constants.js";
 import type { TileHeightLookup } from "./babylon-tile-highlights.js";
-import { SCENERY_INK_LAYER } from "./scenery-ink.js";
+import { SCENERY_INK_LAYER, VISIBLE_LAYERS } from "./scenery-ink.js";
 import { DecorationWindPlugin } from "./shaders/decoration-wind-plugin.js";
 import { SceneryInkPlugin } from "./shaders/scenery-ink-plugin.js";
 import { gridToWorldXZ, tileTopCenter } from "./terrain-extruder.js";
@@ -75,9 +75,6 @@ const decorationModelUrl = (kind: ModelKind): string =>
 export const WIND_PERIOD_MS = 2600;
 const TREE_WIND_AMPLITUDE = 0.035;
 const GRASS_WIND_AMPLITUDE = 0.07;
-
-/** What a camera of Babylon sees unless told otherwise. */
-const VISIBLE_LAYERS = 0x0fffffff;
 
 /** How long the scenery takes to get out of the way of the camera, or to come back. */
 const SCENERY_FOLD_MS = 260;

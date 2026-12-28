@@ -4,12 +4,15 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import type { Scene } from "@babylonjs/core/scene";
 import { MAP_EDGES, type MapEdge, type MapWall } from "@pokemon-tactic/data";
+import type { SceneryLook } from "@pokemon-tactic/render-ports";
 import type { LoadedTiledMap } from "@pokemon-tactic/view-core";
 import {
   BABYLON_DIRECTIONAL_LIGHT_INTENSITY,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
 } from "./babylon-constants.js";
 import { loadDecorationMesh } from "./babylon-decorations.js";
+import { SCENERY_INK_LAYER, VISIBLE_LAYERS } from "./scenery-ink.js";
+import { SceneryInkPlugin } from "./shaders/scenery-ink-plugin.js";
 import { tileTopCenter } from "./terrain-extruder.js";
 
 /** World direction each side looks away from the map: the grid runs along Z for x, along X for y. */
@@ -24,6 +27,7 @@ const WALL_LIGHT_INTENSITY = BABYLON_DIRECTIONAL_LIGHT_INTENSITY * 1.4;
 export interface MapWalls {
   /** Puts down the walls between the camera and the map. Once per frame. */
   faceCamera(azimuth: number): void;
+  setLook(look: SceneryLook | null): void;
   whenBuilt(): Promise<void>;
   dispose(): void;
 }
@@ -46,8 +50,14 @@ export function createMapWalls(
   const light = new DirectionalLight("walls", new Vector3(-1, -2, -1), scene);
   light.intensity = WALL_LIGHT_INTENSITY;
   const ground = tileTopCenter(0, 0, 1, map.width, map.height).y;
-  const standing: { mesh: Mesh; edge: MapEdge; drop: number }[] = [];
+  const standing: { mesh: Mesh; edge: MapEdge; drop: number; ink: SceneryInkPlugin }[] = [];
+  let look: SceneryLook | null = null;
   let isDisposed = false;
+
+  function applyLook({ mesh, ink }: { mesh: Mesh; ink: SceneryInkPlugin }): void {
+    mesh.layerMask = look === null ? VISIBLE_LAYERS : SCENERY_INK_LAYER;
+    ink.setEnabled(look !== null);
+  }
 
   async function build(edge: MapEdge, { kind, keep, offset }: MapWall): Promise<void> {
     const loaded = await loadDecorationMesh(scene, kind, () => isDisposed);
@@ -66,7 +76,9 @@ export function createMapWalls(
     const drop = Math.max(0, top - keep / BABYLON_SPRITE_PIXELS_PER_UNIT);
     // What has gone under the ground is not drawn: the map has no thickness to hide it.
     material.clipPlane = new Plane(0, -1, 0, ground);
-    standing.push({ mesh, edge, drop });
+    const wall = { mesh, edge, drop, ink: new SceneryInkPlugin(material, true) };
+    applyLook(wall);
+    standing.push(wall);
   }
 
   const built = Promise.all(
@@ -84,6 +96,12 @@ export function createMapWalls(
 
   return {
     whenBuilt: () => built,
+    setLook(next) {
+      look = next;
+      for (const wall of standing) {
+        applyLook(wall);
+      }
+    },
     faceCamera(azimuth) {
       light.direction.set(-Math.SQRT2 * Math.cos(azimuth), -2, -Math.SQRT2 * Math.sin(azimuth));
       for (const { mesh, edge, drop } of standing) {

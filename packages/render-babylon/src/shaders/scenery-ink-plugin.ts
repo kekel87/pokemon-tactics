@@ -9,7 +9,11 @@ import type { UniformBuffer } from "@babylonjs/core/Materials/uniformBuffer";
 export class SceneryInkPlugin extends MaterialPluginBase {
   isPlain = false;
 
-  constructor(material: Material) {
+  /** A `backdrop` keeps its own light, made for it: only the lines are added. */
+  constructor(
+    material: Material,
+    private readonly isBackdrop = false,
+  ) {
     super(material, "SceneryInk", 210, { SCENERY_INK: false });
   }
 
@@ -42,7 +46,7 @@ export class SceneryInkPlugin extends MaterialPluginBase {
   }
 
   override bindForSubMesh(uniformBuffer: UniformBuffer): void {
-    uniformBuffer.updateFloat("inkPlain", this.isPlain ? 1 : 0);
+    uniformBuffer.updateFloat("inkPlain", this.isBackdrop ? 2 : this.isPlain ? 1 : 0);
   }
 
   override getCustomCode(shaderType: string): Record<string, string> | null {
@@ -52,7 +56,7 @@ export class SceneryInkPlugin extends MaterialPluginBase {
           varying float vInkMark;
         #endif`,
         CUSTOM_VERTEX_MAIN_END: `#ifdef SCENERY_INK
-          vInkMark = 0.1 + 0.9 * fract(sin(dot(finalWorld[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
+          vInkMark = 0.1 + 0.85 * fract(sin(dot(finalWorld[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
         #endif`,
       };
     }
@@ -61,7 +65,7 @@ export class SceneryInkPlugin extends MaterialPluginBase {
         varying float vInkMark;
       #endif`,
       CUSTOM_FRAGMENT_BEFORE_FRAGCOLOR: `#ifdef SCENERY_INK
-        color = vec4(mix(color.rgb, baseColor.rgb * diffuseColor, inkPlain), vInkMark);
+        color = inkPlain > 1.5 ? vec4(color.rgb, 1.0) : vec4(mix(color.rgb, baseColor.rgb * diffuseColor, inkPlain), vInkMark);
       #endif`,
     };
   }
