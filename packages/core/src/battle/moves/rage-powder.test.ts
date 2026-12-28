@@ -41,6 +41,18 @@ describe("rage-powder", () => {
     expect(state.pokemon.get("grassFoe")?.orientation).toBe(Direction.South);
   });
 
+  it("is said to do nothing where every foe around is a Grass type", () => {
+    const { engine, state } = setup();
+    const isIdle = () => engine.isStatusMoveIdleOn("caster", "rage-powder", "grassFoe");
+    expect(isIdle()).toBe(false);
+
+    const fireFoe = state.pokemon.get("fireFoe");
+    if (fireFoe) {
+      fireFoe.definitionId = "bulbasaur";
+    }
+    expect(isIdle()).toBe(true);
+  });
+
   it("turns a non-powder-immune enemy to face the caster", () => {
     const { engine, state } = setup();
 

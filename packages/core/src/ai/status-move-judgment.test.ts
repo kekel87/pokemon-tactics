@@ -262,6 +262,12 @@ const JUDGMENTS: Judgment[] = [
     pointless: { "with nobody around": { ally: {}, foe: { position: { x: 5, y: 5 } } } },
   },
   {
+    moveId: "rage-powder",
+    at: CASTER_TILE,
+    worthIt: { ally: {} },
+    pointless: { "on a Grass type": { ally: {}, foe: { types: [PokemonType.Grass] } } },
+  },
+  {
     moveId: "tailwind",
     at: CASTER_TILE,
     worthIt: { ally: {} },
