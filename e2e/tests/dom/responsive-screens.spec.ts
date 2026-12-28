@@ -167,6 +167,29 @@ test.describe("§6.3 voile de chargement de l'aperçu de carte", () => {
 
     await expect.poll(() => responsive.recordedDataStates()).toEqual(["idle", "loading", "idle"]);
   });
+
+  // La carte graphique peut reprendre son contexte à tout moment (veille, pilote relancé). Choisir une
+  // carte à cet instant laissait l'aperçu vide jusqu'à la fermeture de la modale.
+  test("§6.3 une carte choisie pendant que le contexte graphique est perdu s'affiche quand même", async ({
+    page,
+  }) => {
+    const maps = await openMapSelect(page);
+    const preview = page.locator(".ms-preview-canvas");
+    const veil = page.locator(".ms-preview-loading");
+    await expect(veil).toHaveAttribute("data-state", "idle");
+
+    await preview.evaluate((canvas: HTMLCanvasElement) => {
+      canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+    });
+    // Un cadre d'une seule couleur ne pèse presque rien en PNG : c'est l'étalon du vide.
+    const emptySize = (await preview.screenshot()).length;
+    await maps.item("volcano").click();
+
+    await expect(veil).toHaveAttribute("data-state", "idle");
+    await expect
+      .poll(async () => (await preview.screenshot()).length)
+      .toBeGreaterThan(emptySize * 5);
+  });
 });
 
 /**
