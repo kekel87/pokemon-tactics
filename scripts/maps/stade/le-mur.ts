@@ -11,17 +11,17 @@ import {
 } from "../map-kit.js";
 
 const GLACIER: Ramp = ["#4c7fb4", "#7fb4da", "#b9dcee"];
-const FROST = "#d5e9f0";
 
-const WIDTH = 22;
+const WIDTH = 18;
 const HEIGHT = 18;
 /** In half blocks: the snow at the foot of the wall, and its top, four blocks above. */
 const FOOT = 6;
 const TOP = 14;
 /** The wall crosses the whole map, over four rows: one has to climb it. */
 const [WALL_FRONT, WALL_BACK] = [7, 10];
-/** Two flights a side, that meet in the middle of the wall. */
-const [STAIR_START, STAIR_END] = [4, 17];
+/** The stairs run along both ends of the map: nothing breaks a fall from the middle of the wall. */
+const STAIR_WIDTH = 2;
+const STAIR_FOOT = 3;
 
 /** Shards of a glacier, broken along flat planes; snow holds on the ledges. */
 function shards(height: number, seed: number): VoxelModel {
@@ -31,35 +31,6 @@ function shards(height: number, seed: number): VoxelModel {
   boulder(model, [12, 6], [9, 10, height * 0.68], GLACIER, { ...cut, seed: seed + 2 });
   boulder(model, [-13, -5], [9, 8, height * 0.5], GLACIER, { ...cut, seed: seed + 4 });
   boulder(model, [3, -13], [8, 7, height * 0.3], GLACIER, { ...cut, seed: seed + 6 });
-  return model;
-}
-
-/** What crowns the wall: a block of old ice, taller than a Pokemon, split by the cold. */
-function crown(): VoxelModel {
-  const model = new VoxelModel();
-  const cut = { sides: 6, slope: 0.2, top: 0.8 };
-  boulder(model, [-5, 4], [17, 17, 52], GLACIER, { ...cut, seed: 71 });
-  boulder(model, [10, -6], [13, 15, 36], GLACIER, { ...cut, seed: 74 });
-  boulder(model, [-13, -14], [9, 8, 20], GLACIER, { ...cut, seed: 78 });
-  model.paint((x, _y, z) => {
-    const isCrack = Math.abs(x - 2 + Math.sin(z * 0.25) * 2.5) < 1 && z > 4 && z < 46;
-    return isCrack ? "#33689e" : null;
-  });
-  return model;
-}
-
-/** Cut ice blocks, two rows and a cap of snow: cover on a wall one is pushed from. */
-function merlon(): VoxelModel {
-  const model = new VoxelModel();
-  for (const [row, half] of [11, 10].entries()) {
-    const bottom = row * 9;
-    model.box([-half, -half, bottom], [half - 1, half - 1, bottom + 8], GLACIER[1]);
-    model.box([-half, -half, bottom], [half - 1, half - 1, bottom], GLACIER[0]);
-    model.box([row * 6 - 3, -half, bottom], [row * 6 - 3, half - 1, bottom + 8], GLACIER[0]);
-    model.box([-half, 2 - row * 6, bottom], [half - 1, 2 - row * 6, bottom + 8], GLACIER[0]);
-  }
-  model.box([-10, -10, 18], [9, 9, 20], FROST);
-  model.box([-7, -8, 21], [5, 6, 21], FROST);
   return model;
 }
 
@@ -78,15 +49,13 @@ const own = (
   height,
   build,
 });
-const CROWN = own("couronne", "Vieille glace", 2, 2, crown);
-const MERLON = own("creneau", "Créneau de glace", 1, 1, merlon);
 const SHARDS = [
   own("seracs-1", "Séracs", 1, 6, () => shards(150, 5)),
   own("seracs-2", "Séracs", 1, 4.5, () => shards(112, 17)),
   own("seracs-3", "Séracs", 1, 3, () => shards(74, 31)),
 ] as const;
-/** Columns of the middle of the wall, counted from the side of each team. */
-const SNOW_PATCHES = new Set([2, 3, 8, 14, 18, 19]);
+/** The only cells of the wall that hold a Pokemon back, counted from the side of each team. */
+const SNOW_PATCHES = new Set([5, 9]);
 const FIR = { prop: kit("sapin-neige") };
 const STONE = { prop: kit("rocher-neige") };
 
@@ -97,15 +66,15 @@ function fromFront(x: number, y: number): readonly [number, number] {
 
 const isWall = (y: number): boolean => y >= WALL_FRONT && y <= WALL_BACK;
 
-/** Each side has its own stairs, two cells wide, against the wall; the rest is sheer. */
+/** The wall climbs from both ends, where the stairs arrive, up to a lethal height over its middle. */
 function heightAt(x: number, y: number): number {
   const [u, v] = fromFront(x, y);
+  const end = Math.min(u, WIDTH - 1 - u);
   if (isWall(y)) {
-    return TOP;
+    const slope = end < STAIR_WIDTH ? (v === WALL_FRONT ? 3 : 2) : end === 2 ? 2 : end < 5 ? 1 : 0;
+    return TOP - slope;
   }
-  const step = Math.min(u - STAIR_START, STAIR_END - u);
-  const isStair = (v === 5 || v === 6) && step >= 0;
-  return isStair ? FOOT + 1 + step : FOOT;
+  return end < STAIR_WIDTH && v >= STAIR_FOOT ? FOOT + 1 + v - STAIR_FOOT : FOOT;
 }
 
 function groundAt(x: number, y: number): string {
@@ -114,11 +83,11 @@ function groundAt(x: number, y: number): string {
     return " ";
   }
   if (isWall(y)) {
-    // Ice from end to end; a few patches of snow along the middle to catch one's breath.
     return v === WALL_FRONT + 1 && SNOW_PATCHES.has(u) ? "s" : "i";
   }
   if (heightAt(x, y) > FOOT) {
-    return "r";
+    // Snow holds on the outer half of the steps; the half above the drop is ice.
+    return u === 0 || u === WIDTH - 1 ? "s" : "i";
   }
   const drift = Math.sin(u * 0.9 + v * 0.5) + Math.sin(u * 0.35 - v * 1.3 + 1);
   return v >= 5 || drift > 0.75 ? "i" : drift < -0.6 ? "r" : "s";
@@ -136,7 +105,7 @@ function glacier(x: number, y: number, distance: number): Ground | null {
   };
   // The wall goes on past the map, then breaks down.
   if (isWall(y) && distance < 4) {
-    return { block: "ice", halves: distance < 3 ? TOP : TOP - 3 };
+    return { block: "ice", halves: distance < 3 ? TOP - 3 : TOP - 5 };
   }
   const isAlong = y >= WALL_FRONT - 1 && y <= WALL_BACK + 1;
   if (distance >= 2 && isScattered(x, y, isAlong ? 1 : 2, 6)) {
@@ -153,15 +122,9 @@ const drawn = (pick: (x: number, y: number) => string): string[] =>
 const facing = (cells: Cells): Cells[] => [cells, across(cells, WIDTH, HEIGHT)];
 
 const MARKS: Readonly<Record<string, string>> = {
-  "4,7": "m",
-  "6,7": "m",
-  "13,7": "m",
-  "15,7": "m",
-  "17,7": "m",
-  "4,3": "s",
-  "9,2": "s",
-  "15,3": "s",
-  "19,4": "s",
+  "4,4": "s",
+  "13,4": "s",
+  "8,2": "s",
 };
 
 export const sheet: MapSheet = {
@@ -169,40 +132,39 @@ export const sheet: MapSheet = {
   name: "Le Mur",
   place: "Stade de Combat",
   intent:
-    "Un rempart de glace haut de quatre cubes, d'un bord à l'autre : pour passer, il faut monter. Deux volées de marches par côté, et en haut, presque tout glisse. Une poussée, et on part jusqu'au vide ; seules quelques plaques de neige retiennent.",
+    "Un rempart de glace haut de quatre cubes, d'un bord à l'autre : pour passer, il faut monter par les marches, tout au bout. En haut, rien où s'abriter et presque rien qui retienne : une poussée, on glisse jusqu'au bord, et la chute est mortelle.",
   replaces: "le-mur",
   cast: [
     ["lapras", 7, 8, 1, "south"],
-    ["jynx", 8, 5, 1, "east"],
-    ["dewgong", 12, 2, 1, "south"],
-    ["pikachu", 13, 9, 0, "north"],
-    ["charizard", 10, 15, 0, "north"],
-    ["snorlax", 14, 12, 0, "west"],
+    ["jynx", 1, 5, 1, "south"],
+    ["dewgong", 11, 2, 1, "south"],
+    ["pikachu", 11, 9, 0, "north"],
+    ["charizard", 8, 15, 0, "north"],
+    ["snorlax", 16, 12, 0, "north"],
   ],
   draw: () => ({
     margin: 7,
     around: glacier,
     heights: drawn((x, y) => heightAt(x, y).toString(36)),
     grounds: drawn(groundAt),
-    // The crown starts from its lower left cell.
-    objects: drawn((x, y) => (x === 10 && y === 9 ? "C" : (MARKS[fromFront(x, y).join()] ?? "."))),
-    legend: { C: { prop: CROWN }, m: { prop: MERLON }, s: STONE },
+    objects: drawn((x, y) => MARKS[fromFront(x, y).join()] ?? "."),
+    legend: { s: STONE },
     spawns: {
-      2: facing(rectangle(8, 0, 6, 2)),
-      3: [rectangle(10, 0, 2, 2), rectangle(2, 8, 2, 2), rectangle(18, 8, 2, 2)],
-      4: [...facing(rectangle(4, 0, 3, 1)), ...facing(rectangle(16, 4, 3, 1))],
+      2: facing(rectangle(6, 0, 6, 2)),
+      3: [rectangle(8, 0, 2, 2), rectangle(2, 8, 2, 2), rectangle(14, 8, 2, 2)],
+      4: [...facing(rectangle(3, 0, 3, 1)), ...facing(rectangle(12, 0, 3, 1))],
       6: [
-        ...facing(rectangle(7, 0, 2, 1)),
-        ...facing(rectangle(7, 7, 2, 1)),
-        ...facing(rectangle(17, 2, 2, 1)),
+        ...facing(rectangle(3, 1, 2, 1)),
+        ...facing(rectangle(13, 1, 2, 1)),
+        ...facing(rectangle(6, 7, 2, 1)),
       ],
       12: [
-        [8, 1],
-        [1, 7],
-        [13, 2],
-        [3, 11],
-        [20, 14],
-        [9, 12],
+        [3, 1],
+        [14, 1],
+        [2, 5],
+        [15, 5],
+        [8, 4],
+        [6, 8],
       ].flatMap(([x = 0, y = 0]) => facing([{ x, y }])),
     },
   }),
