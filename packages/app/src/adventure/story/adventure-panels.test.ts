@@ -5,7 +5,7 @@ import { ScreenDirection } from "../../input/input-router";
 import { createDocumentStub, ElementStub } from "../../testing/dom-stub";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import { createOwnedPokemon } from "../campaign/adventure-save";
-import { startAdventure } from "../campaign/adventure-store";
+import { startAdventure, updateAdventure } from "../campaign/adventure-store";
 import { travelToRegion } from "../campaign/region-travel";
 import { buildTestSave } from "../campaign/test-saves";
 import { AdventurePanels } from "./adventure-panels";
@@ -67,6 +67,26 @@ describe("adventure panels and the Pokédex", () => {
     click("adv-menu-team");
 
     expect(root.textContent).toContain("il te faut 1 badge(s) de la région");
+  });
+
+  it("keeps the row of a Mega Stone just bought, with nothing left to buy on it", () => {
+    const { panels, root } = openPanels((save) => {
+      save.money = 25_000;
+    });
+    const bought: string[] = [];
+    panels.shop([], ["gengarite", "lucarionite"], {
+      buy: () => "",
+      buyMegaStone: (stone) => {
+        bought.push(stone);
+        updateAdventure((save) => save.keyItems.push(stone));
+        return "";
+      },
+    });
+    const buttons = () => root.byTestId("adv-shop-buy");
+    buttons()[0]?.click();
+
+    expect(bought).toEqual(["gengarite"]);
+    expect(buttons().map(({ disabled }) => disabled)).toEqual([true, false]);
   });
 
   it("keeps the Pokédex out of the bag, count line and item row alike", () => {

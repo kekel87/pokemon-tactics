@@ -1,3 +1,4 @@
+import { WorldMapGraph } from "@pokemon-tactic/core";
 import { AdventureRegionId, KalosFlag, MEGA_RING, MEGA_STONES } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adventureOutcome } from "../../testing/adventure-outcome";
@@ -6,7 +7,7 @@ import { playForRewards } from "../../testing/play-for-rewards";
 import { type AdventureEncounter, beginEncounter } from "../campaign/adventure-combat";
 import { type AdventureSave, migrateSave, registerCaught } from "../campaign/adventure-save";
 import { requireAdventure, startAdventure, updateAdventure } from "../campaign/adventure-store";
-import { isMegaStone } from "../campaign/mega-stones";
+import { isMegaStone, MEGA_STONE_PRICE } from "../campaign/mega-stones";
 import { travelToRegion } from "../campaign/region-travel";
 import { buildTestSave } from "../campaign/test-saves";
 import type { DialogueLine } from "../dialogue/dialogue-box";
@@ -222,5 +223,45 @@ describe("the Mega Stones out of Kalos (plan 345)", () => {
     );
 
     expect([...MEGA_STONES.keys()].filter((stone) => !placed.has(stone))).toEqual(NOWHERE);
+  });
+});
+
+describe("Mega Stones in the shops", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  async function stonesSoldAt(townId: string): Promise<readonly string[]> {
+    const graph = new WorldMapGraph(await regionOf(requireAdventure()).loadWorldMap());
+    let sold: readonly string[] = [];
+    openMap()
+      .director.actionsAt(graph.node(townId), (_items, megaStones) => {
+        sold = megaStones;
+      })
+      .find(({ label }) => label === story("menu.shop"))
+      ?.run?.();
+    return sold;
+  }
+
+  it("sells them where evolution stones are sold, for money, once each", async () => {
+    startAdventure(buildTestSave("apres-ligue"));
+    updateAdventure((save) => {
+      save.keyItems.push(MEGA_RING);
+      save.money = MEGA_STONE_PRICE;
+    });
+
+    expect(await stonesSoldAt("cerulean-city")).toEqual([]);
+    expect(await stonesSoldAt("celadon-city")).toContain("lucarionite");
+
+    const { director } = openMap();
+    expect(director.buyMegaStone("lucarionite")).toBe(story("clerk.thanks"));
+    expect(requireAdventure().money).toBe(0);
+    expect(await stonesSoldAt("celadon-city")).not.toContain("lucarionite");
+    expect(director.buyMegaStone("gengarite")).toBe(story("clerk.broke"));
+    expect(requireAdventure().keyItems).not.toContain("gengarite");
   });
 });

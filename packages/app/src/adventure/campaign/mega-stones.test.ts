@@ -1,8 +1,8 @@
 import { createPrng } from "@pokemon-tactic/core";
-import { MEGA_RING } from "@pokemon-tactic/data";
+import { MEGA_RING, MEGA_STONES } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { createOwnedPokemon, newAdventureSave } from "./adventure-save";
-import { carriedMegaStones, giveMegaStone, otherMegaStone } from "./mega-stones";
+import { carriedMegaStones, giveMegaStone, megaStonesForSale, otherMegaStone } from "./mega-stones";
 
 function teamOf(species: readonly string[], keyItems: readonly string[]) {
   const save = newAdventureSave("Red");
@@ -60,5 +60,21 @@ describe("who carries the Mega Stones of the bag", () => {
     const save = teamOf(["lucario"], [MEGA_RING, "lucarionite"]);
 
     expect(save.team.map((pokemon) => otherMegaStone(save, pokemon))).toEqual([undefined]);
+  });
+});
+
+describe("the Mega Stones for sale", () => {
+  it("none without the Mega Ring", () => {
+    expect(megaStonesForSale(teamOf(["lucario"], []))).toEqual([]);
+  });
+
+  it("every one the bag lacks, those of the player's Pokémon first", () => {
+    const save = teamOf(["lucario"], [MEGA_RING, "gengarite"]);
+    save.box = [createOwnedPokemon(save, "charizard", 50, createPrng(1))];
+    const stones = megaStonesForSale(save);
+
+    expect(stones.slice(0, 3).sort()).toEqual(["charizardite-x", "charizardite-y", "lucarionite"]);
+    expect(stones).toHaveLength(MEGA_STONES.size - 1);
+    expect(stones).not.toContain("gengarite");
   });
 });

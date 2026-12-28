@@ -1,6 +1,8 @@
 import {
   ADVENTURE_ITEMS,
+  AdventureItemEffectKind,
   type AdventureItemId,
+  type HeldItemId,
   type WorldMapNode,
   WorldMapNodeKind,
 } from "@pokemon-tactic/core";
@@ -40,6 +42,7 @@ import {
   setFlag,
   updateAdventure,
 } from "../campaign/adventure-store";
+import { MEGA_STONE_PRICE, megaStonesForSale } from "../campaign/mega-stones";
 import { departuresAt, hasLeft, hasTravelled, travelToRegion } from "../campaign/region-travel";
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
@@ -116,6 +119,14 @@ const SNORLAX_LEVEL = 30;
 function shopItemsAt(save: AdventureSave, townId: string): readonly AdventureItemId[] {
   const { everywhere, inTown } = regionOf(save).story.shops;
   return [...everywhere, ...(inTown[townId] ?? [])];
+}
+
+/** Les Méga-Gemmes se vendent là où se vendent les pierres d'évolution. */
+function megaStonesAt(save: AdventureSave, townId: string): readonly HeldItemId[] {
+  const sellsStones = shopItemsAt(save, townId).some(
+    (itemId) => ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Evolve,
+  );
+  return sellsStones ? megaStonesForSale(save) : [];
 }
 
 /** Ce que le directeur demande à la boîte de dialogue. */
@@ -502,7 +513,7 @@ export class AdventureDirector {
   /** Les actions de l'Aventure pour le nœud où Red se tient. */
   actionsAt(
     node: WorldMapNode,
-    openShop: (items: readonly AdventureItemId[]) => void,
+    openShop: (items: readonly AdventureItemId[], megaStones: readonly HeldItemId[]) => void,
   ): WorldMapActionItem[] {
     const save = requireAdventure();
     const items: WorldMapActionItem[] = [];
@@ -513,7 +524,10 @@ export class AdventureDirector {
       } else {
         items.push(
           { label: story("menu.center"), run: () => this.heal("nurse", node.id) },
-          { label: story("menu.shop"), run: () => openShop(shopItemsAt(save, node.id)) },
+          {
+            label: story("menu.shop"),
+            run: () => openShop(shopItemsAt(save, node.id), megaStonesAt(save, node.id)),
+          },
         );
       }
     }
@@ -823,13 +837,20 @@ export class AdventureDirector {
 
   /** Achat d'un objet ; rend le texte du vendeur. */
   buy(itemId: AdventureItemId): string {
-    const price = ADVENTURE_ITEMS[itemId].price;
+    return this.pay(ADVENTURE_ITEMS[itemId].price, (draft) => addItem(draft, itemId));
+  }
+
+  buyMegaStone(stone: HeldItemId): string {
+    return this.pay(MEGA_STONE_PRICE, (draft) => draft.keyItems.push(stone));
+  }
+
+  private pay(price: number, receive: (draft: AdventureSave) => void): string {
     if (requireAdventure().money < price) {
       return story("clerk.broke");
     }
     updateAdventure((draft) => {
       draft.money -= price;
-      addItem(draft, itemId);
+      receive(draft);
     });
     return story("clerk.thanks");
   }

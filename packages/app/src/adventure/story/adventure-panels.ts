@@ -41,6 +41,7 @@ import {
   carriedMegaStones,
   giveMegaStone,
   isMegaStone,
+  MEGA_STONE_PRICE,
   otherMegaStone,
 } from "../campaign/mega-stones";
 import { missingObedience } from "../campaign/obedience";
@@ -51,6 +52,12 @@ import { regionalStory } from "./regional-text";
 import { regionOf } from "./regions";
 import { badgeName, itemName, story } from "./story-text";
 import { hasKeyItem, KeyItem } from "./storyline";
+
+/** Le vendeur : chaque achat rend ce qu'il répond. */
+interface ShopClerk {
+  buy(itemId: AdventureItemId): string;
+  buyMegaStone(stone: HeldItemId): string;
+}
 
 /** Ce que le menu de la carte fait hors des panneaux. */
 interface MenuActions {
@@ -307,8 +314,24 @@ export class AdventurePanels {
     });
   }
 
-  shop(items: readonly AdventureItemId[], buy: (itemId: AdventureItemId) => string): void {
+  shop(
+    items: readonly AdventureItemId[],
+    megaStones: readonly HeldItemId[],
+    clerk: ShopClerk,
+  ): void {
     let message = story("clerk.hello");
+    const buyButton = (price: number, buy: () => string): HTMLButtonElement => {
+      const button = this.button(
+        story("panel.buy", { price }),
+        () => {
+          message = buy();
+          this.redraw?.();
+        },
+        "adv-shop-buy",
+      );
+      button.disabled = requireAdventure().money < price;
+      return button;
+    };
     this.show(() => {
       const save = requireAdventure();
       const nodes: HTMLElement[] = [
@@ -316,17 +339,20 @@ export class AdventurePanels {
         this.note(`${message} · ${story("panel.money", { amount: save.money })}`),
       ];
       for (const itemId of items) {
-        const price = ADVENTURE_ITEMS[itemId].price;
-        const button = this.button(
-          story("panel.buy", { price }),
-          () => {
-            message = buy(itemId);
-            this.redraw?.();
-          },
-          "adv-shop-buy",
-        );
-        button.disabled = save.money < price;
+        const button = buyButton(ADVENTURE_ITEMS[itemId].price, () => clerk.buy(itemId));
         nodes.push(itemRow(itemId, `× ${save.bag[itemId] ?? 0}`, [button]));
+      }
+      if (megaStones.length > 0) {
+        nodes.push(this.subtitle(story("panel.megaStones")));
+        // Une gemme achetée garde sa ligne : la suivante ne vient pas sous un double clic.
+        for (const stone of megaStones) {
+          const isOwned = save.keyItems.includes(stone);
+          const button = buyButton(MEGA_STONE_PRICE, () => clerk.buyMegaStone(stone));
+          button.disabled ||= isOwned;
+          nodes.push(
+            iconRow(getItemIconUrl(stone), itemName(stone), isOwned ? "× 1" : "", [button]),
+          );
+        }
       }
       return nodes;
     });

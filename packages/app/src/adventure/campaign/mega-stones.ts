@@ -7,10 +7,32 @@ import type { AdventureSave, OwnedPokemon } from "./adventure-save";
  * premier Pokémon de l'équipe qui peut s'en servir, un K.O. après les autres.
  */
 
+/** Le même pour toutes, à ajuster un jour selon la force de la Méga-Évolution (Michaël, 2026-12-28). */
+export const MEGA_STONE_PRICE = 10_000;
+
 type StoneOwner = Pick<AdventureSave, "team" | "keyItems">;
 
 export function isMegaStone(itemId: string): itemId is HeldItemId {
   return MEGA_STONES.has(itemId as HeldItemId);
+}
+
+/**
+ * Les gemmes que la Boutique vend encore au joueur : rien sans le Méga-Anneau, jamais une gemme déjà au Sac. Celles qui
+ * vont à ses Pokémon viennent en tête.
+ */
+export function megaStonesForSale({
+  keyItems,
+  team,
+  box,
+}: Pick<AdventureSave, "team" | "box" | "keyItems">): HeldItemId[] {
+  if (!keyItems.includes(MEGA_RING)) {
+    return [];
+  }
+  const species = [...new Set([...team, ...box].map((pokemon) => pokemon.species))];
+  const missing = [...MEGA_STONES.keys()].filter((stone) => !keyItems.includes(stone));
+  const isUseful = (stone: HeldItemId): boolean =>
+    species.some((id) => megaEvolutionWith(id, stone) !== undefined);
+  return [...missing.filter(isUseful), ...missing.filter((stone) => !isUseful(stone))];
 }
 
 /** Les gemmes du Sac qui vont à ce Pokémon ; aucune tant que le joueur n'a pas le Méga-Anneau. */
