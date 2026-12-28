@@ -1,4 +1,5 @@
 import type { AssetContainer } from "@babylonjs/core/assetContainer";
+import { VertexBuffer } from "@babylonjs/core/Buffers/buffer";
 import { loadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader";
 import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
@@ -18,6 +19,7 @@ import {
 import {
   type DecorationPlacement,
   groundHeightAt,
+  hasMovingParts,
   hidesMapFrom,
   type LoadedTiledMap,
   planDecorations,
@@ -37,6 +39,7 @@ import {
 import type { TileHeightLookup } from "./babylon-tile-highlights.js";
 import { SCENERY_INK_LAYER, VISIBLE_LAYERS } from "./scenery-ink.js";
 import { DecorationWindPlugin } from "./shaders/decoration-wind-plugin.js";
+import { MovingPartsPlugin } from "./shaders/moving-parts-plugin.js";
 import { SceneryInkPlugin } from "./shaders/scenery-ink-plugin.js";
 import { gridToWorldXZ, tileTopCenter } from "./terrain-extruder.js";
 
@@ -614,6 +617,10 @@ export async function loadVoxelMesh(
   const material = replaceWithStandardMaterial(mesh, scene, kind);
   // VEC4 vertex colours auto-enable transparency + show back faces; the props are opaque.
   mesh.hasVertexAlpha = false;
+  const colors = mesh.getVerticesData(VertexBuffer.ColorKind) ?? [];
+  if (hasMovingParts(Array.from(colors).filter((_, index) => index % 4 === 3))) {
+    new MovingPartsPlugin(material);
+  }
   for (const node of container.rootNodes) {
     if (node !== mesh) {
       node.dispose();

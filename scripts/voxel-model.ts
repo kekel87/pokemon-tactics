@@ -4,10 +4,12 @@
  * the model stands on `z = 0`, centred on `x = y = 0`.
  */
 import sharp from "sharp";
+import { VoxelPart } from "../packages/view-core/src/voxel-parts.js";
 import { PASSING, viewsOf } from "./voxel-visibility.js";
 
 export type VoxelColor = `#${string}`;
 
+const STILL = 255;
 const BLOCK_SIZE = 16;
 /** Voxels a side: over so little, the bend of the wind is far below a pixel. */
 const SWAYING_PATCH = 4;
@@ -22,6 +24,8 @@ const GL = {
   uint16: 5123,
   uint32: 5125,
 };
+/** Seen from everywhere: the four sides, and on the way. */
+const ALL_VIEWS = PASSING * 2 - 1;
 const QUANTIZED = ["KHR_mesh_quantization"];
 
 /** Each face: its normal, then its corners counter-clockwise seen from outside. */
@@ -85,8 +89,19 @@ const FACES: readonly { normal: Vector; corners: readonly Vector[] }[] = [
 export type Vector = readonly [number, number, number];
 
 function channels(color: VoxelColor): [number, number, number, number] {
-  const value = Number.parseInt(color.slice(1), 16);
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255, 255];
+  const value = Number.parseInt(color.slice(1, 7), 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255, partIn(color)];
+}
+
+/** What moves in a model is written after its colour, `#rrggbbpp`: see `voxel-parts.ts`. */
+function partIn(color: VoxelColor): number {
+  return color.length === 7 ? STILL : Number.parseInt(color.slice(7), 16);
+}
+
+/** What leaves its place, cloth and crowd, uncovers what stood behind it. */
+function isLeaving(color: VoxelColor): boolean {
+  const part = partIn(color);
+  return part >= VoxelPart.Crowd && part <= VoxelPart.Cloth;
 }
 
 /** One number per place, for coordinates within 512 of the origin. */
@@ -147,7 +162,10 @@ export class VoxelModel {
    * of the 16 sets of sides holds: the game then draws those of the side it looks from.
    */
   toGlb({ isSwaying = false, isTurning = false } = {}): Buffer {
-    const longest = isSwaying ? SWAYING_PATCH : Number.POSITIVE_INFINITY;
+    const hasCloth = [...this.voxels.values()].some(
+      ({ color }) => partIn(color) === VoxelPart.Cloth,
+    );
+    const longest = isSwaying || hasCloth ? SWAYING_PATCH : Number.POSITIVE_INFINITY;
     const facesOf = viewsOf(this.positions(), { isSwaying, isTurning });
     const quads: { views: number; corners: Vector[]; normal: Vector; color: VoxelColor }[] = [];
     for (const { normal, corners } of FACES) {
@@ -157,8 +175,10 @@ export class VoxelModel {
       const shown = new Map<number, { position: Vector; color: VoxelColor; views: number }>();
       for (const [key, { position, color }] of this.voxels) {
         const [x, y, z] = position;
-        const isBuried = this.has(x + normal[0], y + normal[1], z + normal[2]);
-        const views = isBuried ? 0 : viewsAt(position);
+        const next = this.colorAt(x + normal[0], y + normal[1], z + normal[2]);
+        const isFree = isLeaving(color) || (next !== undefined && isLeaving(next));
+        const isBuried = next !== undefined && (!isFree || partIn(next) === partIn(color));
+        const views = isBuried ? 0 : isFree ? ALL_VIEWS : viewsAt(position);
         if (views !== 0) {
           shown.set(key, { position, color, views });
         }
@@ -181,8 +201,12 @@ export class VoxelModel {
           return keyOf(...cell);
         };
         /** Same colour, or a face nobody sees: the voxel is there and its face is not shown. */
-        const canCover = (key: number): boolean =>
-          (shown.get(key)?.color ?? (this.voxels.has(key) ? color : null)) === color;
+        const canCover = (key: number): boolean => {
+          const covered = this.voxels.get(key)?.color;
+          return shown.has(key)
+            ? covered === color
+            : covered !== undefined && partIn(covered) === partIn(color);
+        };
         const rowAt = (v: number, length: number): number[] =>
           Array.from({ length }, (_, u) => keyAt(u, v));
         const isUseful = (key: number): boolean => left.has(key);
@@ -236,7 +260,7 @@ export class VoxelModel {
         origin[0] +
         (position[1] - origin[1]) * BLOCK_SIZE +
         (position[2] - origin[2]) * BLOCK_SIZE ** 2;
-      block.pixels.set(channels(color), at * 4);
+      block.pixels.set([...channels(color).slice(0, 3), STILL], at * 4);
     }
     const all = [...blocks.values()];
     const pictures = await Promise.all(
