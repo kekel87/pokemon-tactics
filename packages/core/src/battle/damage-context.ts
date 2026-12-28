@@ -54,6 +54,7 @@ import {
   getWeatherDefenseStatBoost,
   thrivesInSun,
   weatherOfMoves,
+  weatherUnder,
 } from "./weather-system";
 
 /**
@@ -87,7 +88,7 @@ export interface DamageContext {
   readonly postRollMultipliers: readonly number[];
 }
 
-/** Météore (weather-ball): the active weather rewrites both its type and its base power. */
+/** Ball'Météo (weather-ball): the weather its user feels rewrites both its type and its base power. */
 function resolveWeatherBallMove(move: MoveDefinition, activeWeather: Weather): MoveDefinition {
   if (!move.weatherBoostedType) {
     return move;
@@ -207,7 +208,7 @@ export function resolveCasterMoveContext(
       state,
       attacker,
       attackerTypes,
-      resolveWeatherBallMove(move, activeWeather),
+      resolveWeatherBallMove(move, weatherUnder(activeHeldItemId(state, attacker), activeWeather)),
     ),
   );
   // Charge (B3): the user's next Electric move is doubled while the Chargeur volatile is held.
