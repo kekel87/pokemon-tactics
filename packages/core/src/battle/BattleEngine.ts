@@ -2260,11 +2260,15 @@ export class BattleEngine {
     }
   }
 
-  /** Photocopie and Mimique fail on Second Souffle with nobody to raise, rather than leave no aim. */
+  /**
+   * Photocopie and Mimique fail on a move that only calls another one (Métronome, Mimique), and on
+   * Second Souffle with nobody to raise, rather than leave no aim.
+   */
   private canCopyMove(caster: PokemonInstance, moveId: string): boolean {
     const move = this.moveRegistry.get(moveId);
     return (
       move !== undefined &&
+      move.callMove === undefined &&
       (move.targetsFaintedAlly !== true ||
         (caster.hasRevivedAlly !== true && this.getValidTargetPositions(caster, move).length > 0))
     );

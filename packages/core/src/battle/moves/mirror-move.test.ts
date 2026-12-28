@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { ActionKind } from "../../enums/action-kind";
+import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
 import { buildMoveTestEngine, MockPokemon } from "../../testing";
 
@@ -40,5 +42,25 @@ describe("mirror-move", () => {
     const result = engine.prepareCalledMove("pidgey-1", "mirror-move", "foe-1");
 
     expect("failed" in result).toBe(true);
+  });
+
+  it.each(["metronome", "mirror-move"])("fails on %s, which only calls another move", (last) => {
+    const foe = MockPokemon.fresh(MockPokemon.bulbasaur, {
+      id: "foe-1",
+      playerId: PlayerId.Player2,
+      position: { x: 2, y: 1 },
+      lastUsedMoveId: last,
+    });
+    const { engine } = buildMoveTestEngine([user(), foe], { random: () => 0 });
+
+    expect(engine.prepareCalledMove("pidgey-1", "mirror-move", "foe-1")).toEqual({ failed: true });
+
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "pidgey-1",
+      moveId: "mirror-move",
+      targetPosition: { x: 2, y: 1 },
+    });
+    expect(events.map(({ type }) => type)).toContain(BattleEventType.MoveCopyFailed);
   });
 });
