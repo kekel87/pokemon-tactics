@@ -27,7 +27,7 @@ test("replay en ligne : un duel gagn√© par abandon se copie et se rejoue jusqu'√
 
     await guest.combatMenu.openByButton();
     await guest.combatMenu.abandon.click();
-    await guest.combatMenu.confirm.click();
+    await guest.combatMenu.confirmChoice();
 
     // Chez le gagnant : la section Replay existe en ligne.
     await expect(host.victory).toBeVisible({ timeout: 30_000 });

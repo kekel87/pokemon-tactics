@@ -83,7 +83,7 @@ test("éditeur : bâtir une carte, l'enregistrer, la rouvrir et l'essayer", asyn
     await expect(placement.instruction).toBeVisible({ timeout: 30_000 });
     await combatMenu.openByButton();
     await combatMenu.quit.click();
-    await combatMenu.confirm.click();
+    await combatMenu.confirmChoice();
     await expect(editor.name).toHaveValue("Falaise");
     await expect(editor.saveState).toHaveText("Enregistrée");
   });

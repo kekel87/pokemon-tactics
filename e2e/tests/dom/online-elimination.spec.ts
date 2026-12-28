@@ -331,7 +331,7 @@ test("§12.15 en ligne à 3 camps : la victoire referme le dialogue d'éliminati
     await expect(combatMenu.openButton).toBeEnabled({ timeout: 30_000 });
     await combatMenu.openByButton();
     await combatMenu.abandon.click();
-    await combatMenu.confirm.click();
+    await combatMenu.confirmChoice();
 
     /*
      * Chez l'éliminé : le dialogue de fin de partie prend la place, et celui d'élimination a bien

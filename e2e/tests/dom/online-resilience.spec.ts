@@ -311,7 +311,7 @@ test("§11.4 en ligne : « Abandonner » termine la partie chez les DEUX pairs",
 
     await guest.combatMenu.openByButton();
     await guest.combatMenu.abandon.click();
-    await guest.combatMenu.confirm.click();
+    await guest.combatMenu.confirmChoice();
 
     // Chez celui qui reste : la partie se termine tout de suite, sans attendre aucun délai. C'est
     // dit AVANT d'être appliqué (`sendForfeit` puis `withdraw`) parce qu'après, il n'y a plus de
