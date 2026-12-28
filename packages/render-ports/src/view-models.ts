@@ -292,7 +292,8 @@ export type CombatPreviewOutcome = (typeof CombatPreviewOutcome)[keyof typeof Co
  */
 export interface InfoPanelAttack {
   readonly moveName: string;
-  readonly moveTypeIconUrl: string;
+  /** Null for a called move whose identity is masked. */
+  readonly moveTypeIconUrl: string | null;
   /** Pre-formatted accuracy (`Préc. 75 %`, or a guaranteed-hit wording). */
   readonly accuracyText: string;
   /** Pre-formatted crit odds (`Crit. 4 %`, `Crit. garanti`, `Crit. impossible`). */
