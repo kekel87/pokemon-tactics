@@ -260,7 +260,7 @@ function buildVerdict(
     };
   }
   const loss = damage && ownLossOf(damage);
-  if (!loss || loss.max < target.currentHp) {
+  if (!loss || loss.max < target.currentHp || move.cannotKo === true) {
     return { outcome: CombatPreviewOutcome.Survives, verdictLabel: cloneTakesIt };
   }
 
@@ -281,6 +281,7 @@ function buildRemainingLabel(
   context: PresentationContext,
   preview: MovePreview,
   target: PokemonInstance,
+  move: MoveDefinition,
   shownImmunity: OhkoImmunity | null,
   raisedHp: number | null,
 ): string {
@@ -299,11 +300,13 @@ function buildRemainingLabel(
   if (loss === null || loss.max <= 0) {
     return "";
   }
-  if (loss.max >= target.currentHp) {
+  // Faux-Chage always leaves 1 HP.
+  const floor = move.cannotKo === true ? 1 : 0;
+  if (loss.max >= target.currentHp && floor === 0) {
     return left("0");
   }
-  const worst = hpPercent(target.currentHp - loss.max, target.maxHp);
-  const best = hpPercent(target.currentHp - loss.min, target.maxHp);
+  const worst = hpPercent(Math.max(floor, target.currentHp - loss.max), target.maxHp);
+  const best = hpPercent(Math.max(floor, target.currentHp - loss.min), target.maxHp);
   return left(figureRange(worst, best, "–"));
 }
 
@@ -465,7 +468,14 @@ export function buildCombatPreviewView(
       : engine.previewRaisedMon(attackerId, moveId, targetPosition);
   const raisedHp = raised?.pokemon.id === target.id ? raised.hp : null;
 
-  const remainingLabel = buildRemainingLabel(context, preview, target, shownImmunity, raisedHp);
+  const remainingLabel = buildRemainingLabel(
+    context,
+    preview,
+    target,
+    displayMove,
+    shownImmunity,
+    raisedHp,
+  );
   const restoredHp = raisedHp === null || fogged ? 0 : raisedHp - target.currentHp;
 
   return {
