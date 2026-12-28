@@ -41,3 +41,4 @@ export * from "./sprite-preload.js";
 export * from "./terrain-faces.js";
 export * from "./tiled-map.js";
 export * from "./view-geometry.js";
+export * from "./voxel-parts.js";
