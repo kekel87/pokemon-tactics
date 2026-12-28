@@ -82,6 +82,9 @@ const GRASS_WIND_AMPLITUDE = 0.07;
 /** In blocks: what is thinner and does not stand in the way is a floor. */
 const THICKEST_FLOOR = 0.1;
 
+/** A model no thicker than that, in voxels, is painted on the ground rather than standing on it. */
+const MARKING_VOXELS = 2.01;
+
 /** How long the scenery takes to get out of the way of the camera, or to come back. */
 const SCENERY_FOLD_MS = 260;
 /** World units it sinks meanwhile: flat on the ground, a stand would shimmer, then pop out at once. */
@@ -100,6 +103,7 @@ interface SceneryPiece {
 interface DecorationTemplate {
   readonly mesh: Mesh;
   readonly faces: ModelFaces;
+  readonly isMarking: boolean;
   /** World-unit lift so the model's floor lands on the tile top (`-boundingBox.min.y`). */
   readonly lift: number;
   /**
@@ -155,6 +159,8 @@ export function createDecorations(
   // flyers rise onto it. Filled once the templates load (their bounding box gives the true height).
   const obstacleHeightByCell = new Map<string, number>();
   const inkPlugins: SceneryInkPlugin[] = [];
+  /** Paint on the ground (a pitch, a mat): no line goes around it. */
+  const markings = new WeakSet<AbstractMesh>();
   let look: SceneryLook | null = null;
   let disposed = false;
   let latestUpdate = 0;
@@ -189,7 +195,7 @@ export function createDecorations(
   }
 
   function applyLayer(mesh: AbstractMesh): void {
-    const isInked = look !== null && mesh.renderingGroupId === 0;
+    const isInked = look !== null && mesh.renderingGroupId === 0 && !markings.has(mesh);
     mesh.layerMask = isInked ? SCENERY_INK_LAYER : VISIBLE_LAYERS;
   }
 
@@ -218,6 +224,9 @@ export function createDecorations(
     const instance = sourceOf(template, turns, isGrass).createInstance(`decoration_${key}`);
     instance.isPickable = false;
     instance.parent = root;
+    if (template.isMarking) {
+      markings.add(instance);
+    }
     applyLayer(instance);
     turnMesh(instance, turns);
     return instance;
@@ -314,10 +323,14 @@ export function createDecorations(
     merged.isPickable = false;
     merged.setEnabled(false);
     merged.parent = root;
-    const ink = new SceneryInkPlugin(material);
-    inkPlugins.push(ink);
-    applyInk(ink);
     const bounds = merged.getBoundingInfo().boundingBox;
+    const isMarking =
+      (bounds.maximum.y - bounds.minimum.y) * BABYLON_SPRITE_PIXELS_PER_UNIT <= MARKING_VOXELS;
+    if (!isMarking) {
+      const ink = new SceneryInkPlugin(material);
+      inkPlugins.push(ink);
+      applyInk(ink);
+    }
     // Tree + tall-grass sway in the wind: attach the height-weighted vertex-displacement plugin to
     // their (shared, per-kind) material, keyed on the mesh's own vertical bounds so weight 0 sits at
     // the exact floor. Every clone of this template inherits it automatically.
@@ -340,6 +353,7 @@ export function createDecorations(
     return {
       mesh: merged,
       faces,
+      isMarking,
       lift: -bounds.minimum.y,
       blockHeight: (bounds.maximum.y - bounds.minimum.y) / BABYLON_TILE_HEIGHT_SCALE,
     };
