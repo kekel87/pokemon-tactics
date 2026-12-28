@@ -35,6 +35,7 @@ import { swallowHealPercent } from "../battle/handlers/stockpile/handle-swallow-
 import { happenedSinceLastAction } from "../battle/happened-since-last-action";
 import { isHealBlocked } from "../battle/heal-block-system";
 import { healTargetShare } from "../battle/heal-target-share";
+import { isHeldItemLocked } from "../battle/held-item-lock";
 import { isBindingStatus } from "../battle/is-binding-status";
 import { isPaidRecoil } from "../battle/paid-recoil";
 import { isOffensiveMove } from "../battle/pressure";
@@ -504,6 +505,17 @@ function scoreUseMove(
     hasStrikeOnTile(state, action.targetPosition)
   ) {
     return -1;
+  }
+
+  // Tour de Magie, Passe-Passe : un objet attaché à l'un des deux ne change pas de mains.
+  if (move.effects.some((effect) => effect.kind === EffectKind.SwapItems)) {
+    const target = findAt(enemies, action.targetPosition);
+    if (
+      target !== undefined &&
+      isHeldItemLocked(currentPokemon.heldItemId, currentPokemon, target)
+    ) {
+      return -1;
+    }
   }
 
   // Move-copy (Métronome / Blabla Dodo / Mimique / Photocopie, plan 144) : effects vides → scorés 0.
@@ -1560,7 +1572,8 @@ function scoreCurse(
   if (!target) {
     return -1;
   }
-  if (caster.currentHp / caster.maxHp <= 0.5) {
+  const isAlreadyCursed = target.volatileStatuses.some(({ type }) => type === StatusType.Cursed);
+  if (isAlreadyCursed || caster.currentHp / caster.maxHp <= 0.5) {
     return -1;
   }
   if (!isHealthyTarget(target)) {
