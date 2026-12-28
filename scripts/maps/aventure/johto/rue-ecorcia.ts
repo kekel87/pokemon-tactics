@@ -3,8 +3,10 @@ import { blob, grain, limb, type Prop, type Ramp } from "../../../voxel-props/ki
 import { WallSheet } from "../../../voxel-props/sheet.js";
 import { type Ground, kit, type MapSheet, rectangle } from "../../map-kit.js";
 import {
+  BACK,
+  backHouse,
+  backRow,
   CORNER_SHOP,
-  type Cottage,
   cottage,
   type DrawFront,
   deepen,
@@ -45,11 +47,15 @@ const kiln: DrawFront = (model, left, cells) => {
         const isJoint = z % 8 === 0 || (x + 48 + (course % 2) * 7) % 14 === 0;
         const isLight = grain(block, course, 4) > 0.6;
         const tone = isJoint ? KILN_STONE[0] : isLight ? KILN_STONE[2] : KILN_STONE[1];
-        model.box([middle + x, FRONT - out, z], [middle + x, 11, z], tone);
+        model.box([middle + x, FRONT - out, z], [middle + x, BACK, z], tone);
       }
     }
     // Each step ends with a ledge of pale slabs.
-    model.box([middle - half - 1, FRONT - out - 1, to - 2], [middle + half, 11, to], KILN_STONE[2]);
+    model.box(
+      [middle - half - 1, FRONT - out - 1, to - 2],
+      [middle + half, BACK, to],
+      KILN_STONE[2],
+    );
     from = to + 1;
   }
   for (const x of [-31, 24]) {
@@ -57,10 +63,10 @@ const kiln: DrawFront = (model, left, cells) => {
     model.box([middle + x - 1, FRONT - 8, 33], [middle + x + 7, FRONT, 36], KILN_STONE[2]);
     model.box([middle + x - 1, FRONT - 8, 0], [middle + x + 7, FRONT, 5], KILN_STONE[0]);
   }
-  model.box([middle - 10, 0, 67], [middle + 9, 11, 96], KILN_STONE[1]);
-  model.box([middle - 10, 0, 80], [middle + 9, 11, 81], KILN_STONE[0]);
-  model.box([middle - 12, -2, 93], [middle + 11, 11, 98], KILN_STONE[2]);
-  model.box([middle - 7, 3, 98], [middle + 6, 8, 98], "#2b2230");
+  model.box([middle - 10, BACK - 9, 67], [middle + 9, BACK, 96], KILN_STONE[1]);
+  model.box([middle - 10, BACK - 9, 80], [middle + 9, BACK, 81], KILN_STONE[0]);
+  model.box([middle - 12, BACK - 11, 93], [middle + 11, BACK, 98], KILN_STONE[2]);
+  model.box([middle - 7, BACK - 6, 98], [middle + 6, BACK, 98], "#2b2230");
   const sheet = new WallSheet(model, FRONT - 3);
   // The mouth: straight jambs, a lintel cut at both corners, an iron grate before the fire.
   const isCut = (a: number, b: number, width: number, height: number, cut: number): boolean =>
@@ -86,7 +92,7 @@ const kiln: DrawFront = (model, left, cells) => {
   model.box([middle - 13, FRONT - 7, 13], [middle + 12, FRONT - 7, 14], "#35333f");
   // The lean-to.
   const shed = middle + 40;
-  model.box([shed, 6, 0], [right - 3, 11, 44], "#7d5236");
+  model.box([shed, 6, 0], [right - 3, BACK, 44], "#7d5236");
   for (let row = 0; row < 5; row++) {
     for (let x = shed + 6 + (row % 2) * 4; x < right - 8; x += 8) {
       blob(model, [x, 0, 4 + row * 7], [4, 5, 4], "#6b4a35");
@@ -96,7 +102,7 @@ const kiln: DrawFront = (model, left, cells) => {
   for (const x of [shed, right - 5]) {
     model.box([x, FRONT, 0], [x + 2, FRONT + 2, 46], "#8a5636");
   }
-  for (let y = FRONT - 5; y <= 11; y++) {
+  for (let y = FRONT - 5; y <= BACK; y++) {
     const z = 45 + Math.round((y - FRONT + 5) * 0.7);
     for (let x = shed - 3; x <= right - 1; x++) {
       model.box(
@@ -291,32 +297,10 @@ const own = (id: string, name: string, height: number, build: () => VoxelModel):
   height,
   build,
 });
-const [LONG, DEEP] = [4, 2];
-
-/** A house of the second row, in the middle of its cells. */
-function house(look: Cottage): VoxelModel {
-  const drawn = new VoxelModel();
-  cottage(drawn, (-LONG * 24) / 2, LONG, look);
-  const model = new VoxelModel();
-  for (const [x, y, z] of drawn.positions()) {
-    model.set(x, y - 12, z, drawn.colorAt(x, y, z) ?? "#8a5636");
-  }
-  return model;
-}
-
-const houseProp = (name: string, look: Cottage): Prop => ({
-  id: `rue-ecorcia-maison-${name}`,
-  name: "Maison",
-  family: "Façades",
-  note: "",
-  footprint: [LONG, DEEP],
-  height: 4,
-  build: () => house(look),
-});
-
+const ID = "rue-ecorcia";
 const PLASTER = ["#f6e8c9", "#e2cda6"] as const;
 const [OCHRE, RED, BARK, GREEN] = [
-  houseProp("ocre", {
+  backHouse(ID, "ocre", {
     roof: OCHRE_TILES,
     plaster: PLASTER,
     storeys: 2,
@@ -325,7 +309,7 @@ const [OCHRE, RED, BARK, GREEN] = [
     windows: [58],
     chimney: 70,
   }),
-  houseProp("rouge", {
+  backHouse(ID, "rouge", {
     roof: RED_TILES,
     plaster: PLASTER,
     door: 56,
@@ -333,7 +317,7 @@ const [OCHRE, RED, BARK, GREEN] = [
     windows: [18],
     chimney: 20,
   }),
-  houseProp("ecorce", {
+  backHouse(ID, "ecorce", {
     roof: BARK_TILES,
     plaster: PLASTER,
     storeys: 2,
@@ -341,7 +325,7 @@ const [OCHRE, RED, BARK, GREEN] = [
     doorColor: "#a8363a",
     windows: [12, 66],
   }),
-  houseProp("verte", {
+  backHouse(ID, "verte", {
     roof: GREEN_TILES,
     plaster: PLASTER,
     door: 14,
@@ -351,35 +335,27 @@ const [OCHRE, RED, BARK, GREEN] = [
   }),
 ];
 
-/** First cell of each house, its left and bottom one, on the row behind the fronts. */
-const NORTH = -4;
-const SOUTH = HEIGHT + 4;
-const WEST = -5;
-const EAST = WIDTH + 3;
-const HOUSES = [
-  { prop: OCHRE, x: 0, y: NORTH, turns: 0 },
-  { prop: GREEN, x: 5, y: NORTH, turns: 0 },
-  { prop: BARK, x: 10, y: NORTH, turns: 0 },
-  { prop: RED, x: 15, y: NORTH, turns: 0 },
-  { prop: RED, x: 1, y: SOUTH, turns: 2 },
-  { prop: OCHRE, x: 6, y: SOUTH, turns: 2 },
-  { prop: GREEN, x: 11, y: SOUTH, turns: 2 },
-  { prop: BARK, x: 16, y: SOUTH, turns: 2 },
-  { prop: BARK, x: WEST, y: 4, turns: 1 },
-  { prop: GREEN, x: WEST, y: 10, turns: 1 },
-  { prop: OCHRE, x: EAST, y: 4, turns: 3 },
-  { prop: RED, x: EAST, y: 10, turns: 3 },
-];
-
-const isBuilt = (x: number, y: number): boolean =>
-  HOUSES.some((home) => {
-    const [wide, deep] = home.turns % 2 === 0 ? [LONG, DEEP] : [DEEP, LONG];
-    return x >= home.x && x < home.x + wide && y <= home.y && y > home.y - deep;
-  });
+const { houses, isBuilt } = backRow(
+  [WIDTH, HEIGHT],
+  [
+    { edge: "y-min", at: 0, prop: OCHRE },
+    { edge: "y-min", at: 5, prop: GREEN },
+    { edge: "y-min", at: 10, prop: BARK },
+    { edge: "y-min", at: 15, prop: RED },
+    { edge: "y-max", at: 1, prop: RED },
+    { edge: "y-max", at: 6, prop: OCHRE },
+    { edge: "y-max", at: 11, prop: GREEN },
+    { edge: "y-max", at: 16, prop: BARK },
+    { edge: "x-min", at: 1, prop: BARK },
+    { edge: "x-min", at: 7, prop: GREEN },
+    { edge: "x-max", at: 1, prop: OCHRE },
+    { edge: "x-max", at: 7, prop: RED },
+  ],
+);
 
 /** The village goes on: a lane behind the fronts, a second row of houses, trees between and behind. */
 function village(x: number, y: number, distance: number): Ground {
-  if (distance <= 2.3 || isBuilt(x, y)) {
+  if (distance <= 3.3 || isBuilt(x, y)) {
     return { block: "packed-dirt", halves: 2 };
   }
   const tree = grain(x, y, 5) > 0.6 ? "arbre-large" : "arbre-rond";
@@ -390,10 +366,10 @@ function village(x: number, y: number, distance: number): Ground {
   };
 }
 
-const { walls, scenery } = streetSides("rue-ecorcia", [WIDTH, HEIGHT], FRONTS);
+const { walls, scenery } = streetSides(ID, [WIDTH, HEIGHT], FRONTS);
 
 export const sheet: MapSheet = {
-  id: "rue-ecorcia",
+  id: ID,
   name: "Rue d'Écorcia",
   region: "Johto",
   place: "Écorcia, le village des charbonniers, entre le Puits Ramoloss et le Bois aux Chênes.",
@@ -408,7 +384,7 @@ export const sheet: MapSheet = {
     ["beedrill", 15, 6, 1, "west"],
   ],
   draw: () => ({
-    margin: 7,
+    margin: 9,
     around: village,
     heights: Array.from({ length: HEIGHT }, (_, y) =>
       y >= 3 && y <= 8 ? "22222223333332222222" : "2".repeat(WIDTH),
@@ -451,7 +427,7 @@ export const sheet: MapSheet = {
       l: { prop: kit("lampadaire") },
       u: { prop: kit("puits") },
     },
-    scenery: [...scenery, ...HOUSES],
+    scenery: [...scenery, ...houses],
     walls,
     spawns: { 2: [rectangle(0, 4, 3, 4), rectangle(17, 4, 3, 4)] },
   }),

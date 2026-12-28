@@ -1,6 +1,6 @@
 /**
  * Rows of fronts along the sides of a town map (`walls`), at the size of their people: a door is as
- * tall as a trainer. Two cells deep, plain behind: a row goes down before one could walk around it.
+ * tall as a trainer. Three cells deep, plain behind: a row goes down before one could walk around it.
  */
 import { type VoxelColor, VoxelModel } from "../voxel-model.js";
 import { foliage, grain, limb, type Prop, shade } from "../voxel-props/kit.js";
@@ -10,7 +10,8 @@ import type { MapDrawing, PlacedObject } from "./map-kit.js";
 const CELL = 24;
 /** The wall, set back from the street so that eaves and steps stay on the front's own cell. */
 export const FRONT = -6;
-const BACK = 11;
+/** The middle of a building: `deepen` mirrors its front half behind it. */
+export const BACK = 23;
 const EAVE = -12;
 
 export type Tones = readonly [dark: VoxelColor, base: VoxelColor, light: VoxelColor];
@@ -39,7 +40,7 @@ export interface Cottage {
   readonly isLit?: boolean;
 }
 
-/** Gives a building its other half, the mirror of what is drawn so far: a depth of two cells. */
+/** Gives a building its other half, the mirror of what is drawn so far: a depth of three cells. */
 export function deepen(model: VoxelModel, left: number, cells: number): void {
   for (const [x, y, z] of model.positions()) {
     const color = model.colorAt(x, y, z);
@@ -49,30 +50,43 @@ export function deepen(model: VoxelModel, left: number, cells: number): void {
   }
 }
 
-/** The end wall of a building at `x`: posts, rails, plaster and a window on each floor, up to the roof. */
+type Glass = readonly [VoxelColor, VoxelColor, VoxelColor];
+
+/** Two windows on the end wall at `x`, set in the wall so that a neighbour can touch it. */
+function sideWindows(model: VoxelModel, x: number, sill: number, tall: number, glass: Glass): void {
+  for (const middle of [BACK - 13, BACK + 14]) {
+    for (let y = middle - 8; y < middle + 8; y++) {
+      for (let z = sill; z < sill + tall; z++) {
+        const [a, b] = [y - middle + 8, z - sill];
+        const isFrame =
+          a < 2 || a > 13 || b < 2 || b > tall - 3 || a === 7 || a === 8 || b === tall >> 1;
+        model.set(x, y, z, isFrame ? WHITE : glass[b > tall * 0.7 ? 1 : 0]);
+      }
+    }
+  }
+}
+
+/** The end wall of a house at `x`: posts, rails and plaster up to the roof, two windows on each floor. */
 function gable(
   model: VoxelModel,
   x: number,
   wallTop: number,
   { plaster, beam = "#8a5636", storeys = 1 }: Cottage,
-  glass: readonly [VoxelColor, VoxelColor, VoxelColor],
+  glass: Glass,
 ): void {
   const last = 2 * BACK + 1 - FRONT;
-  const middle = BACK + 0.5;
-  const sills = storeys === 1 ? [18] : [18, 51];
   for (let y = FRONT; y <= last; y++) {
-    const fromMiddle = Math.abs(y - middle);
+    const isMiddle = Math.abs(y - BACK - 0.5) < 2;
     for (let z = 9; model.has(x, y, z); z++) {
-      const isPost = y < FRONT + 4 || y > last - 4 || (z > wallTop && fromMiddle < 2);
+      const isPost = y < FRONT + 4 || y > last - 4 || isMiddle;
       const isRail = z < 11 || Math.abs(z - wallTop + 1) < 2 || (storeys === 2 && z > 41 && z < 45);
-      const sill = sills.find((from) => z >= from && z < from + 17);
-      if (sill !== undefined && fromMiddle < 9) {
-        const isFrame = fromMiddle > 7 || fromMiddle < 1 || z === sill || z === sill + 16;
-        model.set(x, y, z, isFrame || z === sill + 8 ? WHITE : glass[z > sill + 11 ? 1 : 0]);
-      } else if (z <= wallTop || model.colorAt(x, y, z) === plaster[1]) {
-        model.set(x, y, z, isPost || isRail ? beam : z > wallTop ? plaster[1] : plaster[0]);
+      if (z <= wallTop || model.colorAt(x, y, z) === plaster[1]) {
+        model.set(x, y, z, isPost || isRail ? beam : plaster[z > wallTop ? 1 : 0]);
       }
     }
+  }
+  for (const sill of storeys === 1 ? [18] : [18, 51]) {
+    sideWindows(model, x, sill, 17, glass);
   }
 }
 
@@ -110,7 +124,7 @@ export function cottage(model: VoxelModel, left: number, cells: number, look: Co
   const { roof, plaster, beam = "#8a5636", storeys = 1, isLit = false } = look;
   const [from, to] = [left + 4, left + cells * CELL - 5];
   const wallTop = storeys === 1 ? 43 : 76;
-  const rise = storeys === 1 ? 34 : 28;
+  const rise = storeys === 1 ? 44 : 38;
   const glass = isLit ? WARM_GLASS : GLASS;
   for (let x = from; x <= to; x++) {
     for (let z = 0; z <= wallTop; z++) {
@@ -206,7 +220,7 @@ export function cottage(model: VoxelModel, left: number, cells: number, look: Co
     const base = wallTop + rise - 12;
     for (let z = base; z < base + 24; z++) {
       for (let x = u; x < u + 10; x++) {
-        for (let y = 2; y < 10; y++) {
+        for (let y = BACK - 9; y < BACK - 1; y++) {
           const isJoint = z % 4 === 0 || (x + y + (z >> 2) * 2) % 5 === 0;
           model.set(x, y, z, z > base + 20 ? STONE[2] : isJoint ? "#94503c" : "#b5654a");
         }
@@ -224,14 +238,14 @@ function dormer(
   plaster: VoxelColor,
   glass: readonly [VoxelColor, VoxelColor, VoxelColor],
 ): void {
-  model.box([u, -8, z], [u + 21, 8, z + 14], plaster);
+  model.box([u, -8, z], [u + 21, BACK - 4, z + 14], plaster);
   new WallSheet(model, -8).window(u + 5, z + 3, 12, 10, WHITE, glass);
   for (let x = -4; x < 26; x++) {
     const top = z + 15 + Math.round(13 * (1 - Math.abs(x - 10.5) / 15));
-    model.box([u + x, -11, top - 3], [u + x, 9, top], x % 6 === 0 ? roof[0] : roof[1]);
+    model.box([u + x, -11, top - 3], [u + x, BACK - 3, top], x % 6 === 0 ? roof[0] : roof[1]);
     model.set(u + x, -11, top, roof[2]);
     if (x >= 0 && x < 22) {
-      model.box([u + x, -8, z + 14], [u + x, 8, top - 3], plaster);
+      model.box([u + x, -8, z + 14], [u + x, BACK - 4, top - 3], plaster);
     }
   }
 }
@@ -261,6 +275,9 @@ function careFront(model: VoxelModel, left: number, cells: number): void {
     );
   }
   deepen(model, left, cells);
+  for (const x of [from, to]) {
+    sideWindows(model, x, 16, 17, GLASS);
+  }
   const sheet = new WallSheet(model, FRONT);
   sheet.rect(middle - 23, 0, 46, 40, RED_TILES[1], 3);
   sheet.rect(
@@ -357,6 +374,9 @@ function shopFront(model: VoxelModel, left: number, cells: number, look: Shop): 
     model.box([from - (z > 58 ? 2 : 0), FRONT, z], [to + (z > 58 ? 2 : 0), BACK, z], color);
   }
   deepen(model, left, cells);
+  for (const x of [from, to]) {
+    sideWindows(model, x, 14, 17, GLASS);
+  }
   const sheet = new WallSheet(model, FRONT);
   look.sign(sheet, middle);
   const door = to - 34;
@@ -414,11 +434,15 @@ const ANCHOR = [
   "....######....",
 ];
 
-/** A boat shed: planks, a wide door on its rail, a hoist under the gable. */
+/** How far a boat shed goes back, in cells: long enough for the boats it holds. */
+export const SHED_DEPTH = 6;
+
+/** A boat shed: planks, a wide door on its rail, a hoist under the gable, windows along its sides. */
 function shed(model: VoxelModel, left: number, cells: number, paint: Tones): void {
   const [from, to] = [left + 3, left + cells * CELL - 4];
   const middle = left + (cells * CELL) / 2;
   const half = (to - from) / 2;
+  const last = EAVE + SHED_DEPTH * CELL - 3;
   for (let x = from; x <= to; x++) {
     const top = 58 + Math.round(30 * (1 - Math.abs(x - middle + 0.5) / half));
     for (let z = 0; z < top; z++) {
@@ -431,12 +455,27 @@ function shed(model: VoxelModel, left: number, cells: number, paint: Tones): voi
             : grain(plank, z >> 4, 2) > 0.72
               ? paint[2]
               : paint[1];
-      model.box([x, FRONT, z], [x, BACK, z], color);
+      model.box([x, FRONT, z], [x, last, z], color);
     }
-    model.box([x, EAVE + 2, top], [x, BACK, top + 3], "#59606e");
+    for (let y = EAVE + 2; y <= last + 2; y++) {
+      model.box([x, y, top], [x, y, top + 3], (y - EAVE) % 12 === 0 ? "#4a505d" : "#59606e");
+    }
     model.box([x, EAVE + 2, top + 3], [x, EAVE + 3, top + 3], "#98a1ae");
   }
-  deepen(model, left, cells);
+  for (const x of [from, to]) {
+    for (let y = FRONT; y <= last; y++) {
+      const along = (y - FRONT) % 32;
+      for (let z = 5; z < 58; z++) {
+        const isPost = along < 3 || z > 54;
+        const isWindow = along > 8 && along < 26 && z > 24 && z < 42;
+        const isFrame = along < 11 || along > 23 || z < 27 || z > 39 || along === 17;
+        const plank =
+          (y - FRONT) % 7 === 0 ? 0 : grain(Math.floor((y - FRONT) / 7), z >> 4, 5) > 0.72 ? 2 : 1;
+        const pane = z > 35 ? GLASS[1] : GLASS[0];
+        model.set(x, y, z, isWindow ? (isFrame ? WHITE : pane) : paint[isPost ? 0 : plank]);
+      }
+    }
+  }
   const sheet = new WallSheet(model, FRONT);
   const wide = Math.round(half * 0.62);
   sheet.rect(middle - wide - 3, 0, wide * 2 + 6, 47, WHITE, 1);
@@ -622,4 +661,53 @@ export function streetSides(
     }
   }
   return { walls, scenery };
+}
+
+/** A house of the second row, in cells: its front, its depth. */
+const [LONG, DEEP] = [4, 3];
+
+export function backHouse(mapId: string, name: string, look: Cottage): Prop {
+  return {
+    id: `${mapId}-maison-${name}`,
+    name: "Maison",
+    family: "Façades",
+    note: "",
+    footprint: [LONG, DEEP],
+    height: 5,
+    build: () => {
+      const drawn = new VoxelModel();
+      cottage(drawn, (-LONG * CELL) / 2, LONG, look);
+      const model = new VoxelModel();
+      for (const [x, y, z] of drawn.positions()) {
+        model.set(x, y - BACK - 1, z, drawn.colorAt(x, y, z) ?? WHITE);
+      }
+      return model;
+    },
+  };
+}
+
+/** The second row, a lane behind the fronts. `at`: the first cell of the house along its side. */
+export function backRow(
+  [width, height]: readonly [number, number],
+  homes: readonly { readonly edge: Edge; readonly at: number; readonly prop: Prop }[],
+): {
+  readonly houses: readonly (PlacedObject & { x: number; y: number })[];
+  readonly isBuilt: (x: number, y: number) => boolean;
+} {
+  const houses = homes.map(({ edge, at, prop }) => ({
+    prop,
+    turns: SIDES[edge].turns,
+    ...{
+      "y-min": { x: at, y: -5 },
+      "x-min": { x: -7, y: at + LONG - 1 },
+      "y-max": { x: at, y: height + 6 },
+      "x-max": { x: width + 4, y: at + LONG - 1 },
+    }[edge],
+  }));
+  const isBuilt = (x: number, y: number): boolean =>
+    houses.some((home) => {
+      const [wide, deep] = home.turns % 2 === 0 ? [LONG, DEEP] : [DEEP, LONG];
+      return x >= home.x && x < home.x + wide && y <= home.y && y > home.y - deep;
+    });
+  return { houses, isBuilt };
 }
