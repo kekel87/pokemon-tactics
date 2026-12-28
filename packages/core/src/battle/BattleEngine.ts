@@ -2329,7 +2329,9 @@ export class BattleEngine {
   /** Prescience, Verrouillage, the first turn of Lance-Soleil: nothing lands on the target yet. */
   private leavesTargetUntouched(attacker: PokemonInstance, move: MoveDefinition): boolean {
     return (
-      this.isWindingUp(attacker.id, move.id) ||
+      // Called by Photocopie or Mimique, a two-turn move strikes at once.
+      (attacker.pendingCalledMove?.calledMoveId !== move.id &&
+        this.isWindingUp(attacker.id, move.id)) ||
       (!isOffensiveMove(move) &&
         move.effects.every(
           (effect) =>

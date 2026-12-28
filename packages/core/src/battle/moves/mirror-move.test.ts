@@ -3,6 +3,7 @@ import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
 import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { SemiInvulnerableState } from "../../types/semi-invulnerable-state";
 
 describe("mirror-move", () => {
   const user = () =>
@@ -62,5 +63,20 @@ describe("mirror-move", () => {
       targetPosition: { x: 2, y: 1 },
     });
     expect(events.map(({ type }) => type)).toContain(BattleEventType.MoveCopyFailed);
+  });
+
+  it("foretells a copied two-turn move, which strikes at once, in vain on a foe out of reach", () => {
+    const foe = MockPokemon.fresh(MockPokemon.bulbasaur, {
+      id: "foe-1",
+      playerId: PlayerId.Player2,
+      position: { x: 2, y: 1 },
+      lastUsedMoveId: "razor-wind",
+      semiInvulnerableState: SemiInvulnerableState.Burrowing,
+    });
+    const { engine } = buildMoveTestEngine([user(), foe], { random: () => 0 });
+
+    engine.prepareCalledMove("pidgey-1", "mirror-move", "foe-1");
+
+    expect(engine.previewMove("pidgey-1", "mirror-move", "foe-1")?.isInVain).toBe(true);
   });
 });
