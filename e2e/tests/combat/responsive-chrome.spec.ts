@@ -167,7 +167,7 @@ test.describe("§4.16 journal de combat", () => {
 
     // Contre-épreuve : au-dessus du seuil la maquette revient à 288/18,4px. Sans elle, « plus large
     // sur mobile » pourrait n'être que « plus large partout ». Fenêtre assez grande pour que le
-    // STAGE dépasse les deux bornes malgré le chrome du studio, et échelle relue après le resize.
+    // STAGE dépasse les deux bornes malgré le chrome du studio.
     await page.setViewportSize({ width: 1600, height: 1200 });
     await expect
       .poll(async () => {
@@ -175,13 +175,16 @@ test.describe("§4.16 journal de combat", () => {
         return box === null ? null : usesMobileReference(box);
       })
       .toBe(false);
-    const desktopScale = await responsive.uiScale();
-    await expect
-      .poll(() => responsive.metrics(".bl-panel"))
-      .toMatchObject({ width: expect.closeTo(288 * desktopScale + LOG_PANEL_BORDER, 0) });
-    await expect
-      .poll(() => responsive.metrics(".bl-list"))
-      .toMatchObject({ fontSize: expect.closeTo(18.4 * desktopScale, 0) });
+    // L'échelle est republiée un instant après la taille du stage : relue à chaque essai, jamais figée.
+    await expect(async () => {
+      const desktopScale = await responsive.uiScale();
+      expect(await responsive.metrics(".bl-panel")).toMatchObject({
+        width: expect.closeTo(288 * desktopScale + LOG_PANEL_BORDER, 0),
+      });
+      expect(await responsive.metrics(".bl-list")).toMatchObject({
+        fontSize: expect.closeTo(18.4 * desktopScale, 0),
+      });
+    }).toPass({ timeout: 5000 });
   });
 });
 
