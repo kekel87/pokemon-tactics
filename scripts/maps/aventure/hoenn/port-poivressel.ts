@@ -288,6 +288,7 @@ const { walls, scenery } = streetSides(ID, [WIDTH, HEIGHT], {
 
 export const sheet: MapSheet = {
   id: ID,
+  isShipped: true,
   name: "Port de Poivressel",
   region: "Hoenn",
   place: "Poivressel, le grand port de Hoenn, un matin de marché.",

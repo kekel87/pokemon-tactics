@@ -362,6 +362,7 @@ const camp = (x: number, y: number): Cells => rectangle(x, y, 2, 3);
 
 export const sheet: MapSheet = {
   id: "bois-aux-chenes",
+  isShipped: true,
   name: "Bois aux Chênes",
   region: "Johto",
   place: "La forêt sombre entre Écorcia et Doublonville.",

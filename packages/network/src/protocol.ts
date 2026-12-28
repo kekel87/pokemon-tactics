@@ -137,7 +137,11 @@ import {
  * (plan 314), des espèces et objets restants (plan 316) et des talents sans effet (plan 317). Les
  * critiques fréquents et l'ordre des tours changent aussi : deux builds ne calculent plus le même combat.
  */
-export const NETWORK_VERSION = 24;
+/**
+ * 24 → 25 (2026-12-28) : les neuf cartes du Stade de Combat sont redessinées sous le même identifiant.
+ * Deux builds ne jouent plus sur le même terrain.
+ */
+export const NETWORK_VERSION = 25;
 
 /**
  * Durée d'un tour en ligne — **déplacée dans `timings.ts`**, réexportée ici (plan 213).

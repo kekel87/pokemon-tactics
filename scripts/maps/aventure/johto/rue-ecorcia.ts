@@ -370,6 +370,7 @@ const { walls, scenery } = streetSides(ID, [WIDTH, HEIGHT], FRONTS);
 
 export const sheet: MapSheet = {
   id: ID,
+  isShipped: true,
   name: "Rue d'Écorcia",
   region: "Johto",
   place: "Écorcia, le village des charbonniers, entre le Puits Ramoloss et le Bois aux Chênes.",

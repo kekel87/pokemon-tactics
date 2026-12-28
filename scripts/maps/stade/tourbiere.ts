@@ -366,6 +366,7 @@ function around(x: number, y: number, distance: number): Ground {
 
 export const sheet: MapSheet = {
   id: "tourbiere",
+  isShipped: true,
   name: "Tourbière",
   place: "Stade de Combat",
   intent:

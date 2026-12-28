@@ -177,7 +177,7 @@ describe("replay code", () => {
   });
 
   it("brings a foreign host's map URL back to the registry URL", async () => {
-    const hostile = { ...replay, mapUrl: "https://example.com/assets/maps/simple-arena.tmj" };
+    const hostile = { ...replay, mapUrl: "https://example.com/assets/maps/arene-simple.json" };
 
     const result = await decodeReplayCode(await encodeReplayCode(shared(hostile)));
 

@@ -244,6 +244,7 @@ const own = (id: string, name: string, height: number, build: () => VoxelModel):
 
 export const sheet: MapSheet = {
   id: "arene-roche",
+  isShipped: true,
   name: "Arène Roche",
   region: "Kanto",
   place: "L'Arène d'Argenta, à deux pas du musée et de ses fossiles.",

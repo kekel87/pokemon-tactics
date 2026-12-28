@@ -3,7 +3,7 @@ import { BattleScenery } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { mapUrlFromId } from "../../maps/map-identity";
 import { ALL_REGIONS } from "../story/regions";
-import { battleMapFor, SCENERY_MAPS } from "./battle-map";
+import { battleMapFor, PLACE_MAPS, SCENERY_MAPS } from "./battle-map";
 
 const PUBLIC = new URL("../../../public/", import.meta.url);
 
@@ -32,7 +32,8 @@ describe("battleMapFor", () => {
     const maps = Object.values(SCENERY_MAPS);
 
     expect(new Set(maps).size).toBe(Object.keys(BattleScenery).length);
-    for (const map of maps) {
+    const placeMaps = Object.values(PLACE_MAPS).flatMap((perScenery) => Object.values(perScenery));
+    for (const map of [...maps, ...placeMaps]) {
       const url = mapUrlFromId(map);
       expect(url !== undefined && existsSync(new URL(url, PUBLIC)), map).toBe(true);
     }
@@ -53,11 +54,21 @@ describe("battleMapFor", () => {
   it("tells a Gym, a building and the street of the same town apart", async () => {
     const mapOf = await mapsOf("kanto");
 
-    expect(mapOf("vermilion-city", "leader-lt-surge")).toBe("gym");
-    expect(mapOf("vermilion-city", "gentleman-tucker")).toBe("gym");
+    expect(mapOf("vermilion-city", "leader-lt-surge")).toBe("arene-electrik");
+    expect(mapOf("vermilion-city", "gentleman-tucker")).toBe("arene-electrik");
+    expect(mapOf("celadon-city", "leader-erika")).toBe("gym");
     expect(mapOf("vermilion-city", "rival-ss-anne-vs-bulbasaur")).toBe("building");
     expect(mapOf("cerulean-city", "rival-cerulean-vs-bulbasaur")).toBe("town");
     expect(mapOf("indigo-plateau", "elite-four-lorelei")).toBe("gym");
+  });
+
+  it("gives a place drawn for itself its own map", async () => {
+    const [kanto, alola, kalos] = await Promise.all(["kanto", "alola", "kalos"].map(mapsOf));
+
+    expect(kanto?.("pewter-city", "leader-brock")).toBe("arene-roche");
+    expect(kanto?.("cerulean-city", "leader-misty")).toBe("arene-eau");
+    expect(alola?.("hano-beach")).toBe("plage-hano-hano");
+    expect(kalos?.("reflection-cave-2")).toBe("grotte-miroitante");
   });
 
   it("follows the region for the trainers of a site before their town", async () => {

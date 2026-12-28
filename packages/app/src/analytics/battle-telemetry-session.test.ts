@@ -67,7 +67,7 @@ const LOCAL_SIDE: readonly TelemetryTeam[] = [
 ];
 
 const SETUP = {
-  mapUrl: "assets/maps/simple-arena.tmj",
+  mapUrl: "assets/maps/arene-simple.json",
   formatKey: "2v1",
   autoPlacement: true,
   damagePreview: true,

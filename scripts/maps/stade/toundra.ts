@@ -194,6 +194,7 @@ const facing = (cells: Cells): Cells[] => [cells, across(cells, WIDTH, HEIGHT)];
 
 export const sheet: MapSheet = {
   id: "toundra",
+  isShipped: true,
   name: "Toundra",
   place: "Stade de Combat",
   intent:

@@ -408,6 +408,7 @@ function around(x: number, y: number, distance: number): Ground {
 
 export const sheet: MapSheet = {
   id: "archipel-pontons",
+  isShipped: true,
   name: "Archipel des Pontons",
   place: "Stade de Combat",
   intent:

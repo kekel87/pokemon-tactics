@@ -171,39 +171,22 @@ test("§11.7 en ligne : un pair qui reconstruit son état par rejeu ne diverge p
 });
 
 /**
- * Le gid d'une case de **sable**, dans le jeu de tuiles de terrain partagé par toutes les cartes
- * (`assets/tilesets/terrain/tileset.tsj`, tuile 24 → gid 25 avec `firstgid: 1`).
+ * Sert à ce contexte une carte dont la première case de sol est du sable, et rien d'autre ne change.
  *
- * Choisi pour une raison précise : ses propriétés sont `{ terrain: "sand", height: 1 }`, donc la
- * **même hauteur** que la case normale qu'il remplace. La géométrie ne bouge pas d'un millimètre —
- * seul le terrain, qui vit dans `BattleState`, diffère. La divergence est ainsi la plus petite
- * possible : un champ, sur une case, dans un coin.
- */
-const SAND_GID = 25;
-/** Le gid d'une case normale, pour le cas où la case altérée serait déjà du sable. */
-const NORMAL_GID = 1;
-
-/**
- * Sert à ce contexte une carte dont la case (0,0) n'a pas le même terrain que celle des autres.
- *
- * Le coin (0,0) est choisi parce qu'il ne peut rien perturber d'autre : les zones de départ de
- * l'Arène Simple couvrent les colonnes 3 à 8, et le pilote de duel ne visite que le chemin le plus
- * court entre les deux camps. De toute façon la partie se termine sur l'empreinte de LANCEMENT,
- * avant la première action.
+ * Le dessus de la case change, pas sa hauteur : la géométrie ne bouge pas, seul le terrain, qui vit
+ * dans `BattleState`, diffère. C'est la plus petite divergence possible, dans un coin où personne ne
+ * commence. De toute façon la partie se termine sur l'empreinte de LANCEMENT, avant la première action.
  */
 async function serveDivergentMap(context: BrowserContext): Promise<void> {
-  await context.route("**/assets/maps/*.tmj", async (route) => {
+  await context.route("**/assets/maps/*.json", async (route) => {
     const response = await route.fetch();
-    const map = (await response.json()) as {
-      layers: { name: string; data?: number[] }[];
-    };
-    const terrain = map.layers.find((layer) => layer.name === "terrain");
-    if (terrain?.data === undefined) {
-      // Échec FRANC : une carte encodée autrement (base64) rendrait le détournement silencieusement
-      // inopérant, donc le scénario passerait au vert sans avoir rien provoqué.
-      throw new Error("la carte servie n'a pas de couche « terrain » en tableau de gid");
+    const map = (await response.json()) as { palette: string[]; columns: number[][] };
+    const column = map.columns.find((blocks) => blocks.length > 0);
+    if (column === undefined) {
+      // Échec FRANC : sans case à altérer, le scénario passerait au vert sans avoir rien provoqué.
+      throw new Error("la carte servie n'a aucune case de sol");
     }
-    terrain.data[0] = terrain.data[0] === SAND_GID ? NORMAL_GID : SAND_GID;
+    column[column.length - 1] = map.palette.push("sand") - 1;
     await route.fulfill({ json: map });
   });
 }

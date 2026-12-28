@@ -256,6 +256,7 @@ const own = (id: string, name: string, height: number, build: () => VoxelModel):
 
 export const sheet: MapSheet = {
   id: "arene-electrik",
+  isShipped: true,
   name: "Arène Électrik",
   region: "Kanto",
   place: "L'Arène de Carmin sur Mer, chez le Major Bob.",

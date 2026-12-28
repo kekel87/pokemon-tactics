@@ -48,6 +48,7 @@ import { getLanguage, initLanguage, onLanguageChange } from "./i18n/index.js";
 import { initBindings } from "./input/bindings-store.js";
 import { initInputSystem } from "./input/input-system.js";
 import { resolveKeyLabels } from "./input/key-legend.js";
+import { mapUrlFromId } from "./maps/map-identity.js";
 import { startWakeLock } from "./platform/wake-lock.js";
 import { getRendererBackend } from "./renderer-backend.js";
 import { sandboxBootConfig } from "./sandbox-boot.js";
@@ -121,9 +122,9 @@ const query = new URLSearchParams(window.location.search);
 //   default        → FSM boot on the main menu
 //   VITE_SANDBOX   → straight into a player-vs-dummy sandbox combat (pnpm dev:sandbox)
 //   ?combat=1      → straight to the combat screen (dev shortcut, Jalon 3 demo content)
-//   ?map=<name>    → battlefield map (without `.tmj`) used by the combat route
+//   ?map=<name>    → battlefield map (id of the registry, else a `.tmj` name) used by the combat route
 const mapName = query.get("map") ?? "desert";
-const mapUrl = `assets/maps/${mapName}.tmj`;
+const mapUrl = mapUrlFromId(mapName) ?? `assets/maps/${mapName}.tmj`;
 // Plan 125/126: the rendering backend is consumed through a seam so it stays
 // swappable. The menus/team UI are engine-agnostic DOM; only the combat screen +
 // sandbox studio consume the backend. Babylon is currently the sole engine.

@@ -177,6 +177,7 @@ const drawn = (pick: (x: number, y: number) => string): string[] =>
 
 export const sheet: MapSheet = {
   id: "grotte-miroitante",
+  isShipped: true,
   name: "Grotte Miroitante",
   region: "Kalos",
   place: "La grotte de cristal entre Yantreizh et la Route 11.",

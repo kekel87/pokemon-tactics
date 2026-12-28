@@ -4,6 +4,7 @@ import {
   type BattleSceneries,
   BattleScenery,
   battleSceneryException,
+  battleSceneryPlace,
 } from "@pokemon-tactic/data";
 
 /** La carte de combat de chaque décor (`question-ouverte-cartes-de-combat-du-solo` reste ouverte). */
@@ -20,6 +21,23 @@ export const SCENERY_MAPS: Readonly<Record<BattleScenery, string>> = {
   [BattleScenery.Snow]: "toundra",
   [BattleScenery.Volcano]: "volcano",
   [BattleScenery.Swamp]: "swamp",
+};
+
+/**
+ * Les lieux qui ont leur propre carte, par `site` ou par lieu (`battleSceneryPlace`), et pour quel
+ * décor : le Rival d'Azuria se bat dans la rue, pas dans la piscine d'Ondine.
+ */
+export const PLACE_MAPS: Readonly<Record<string, Partial<Record<BattleScenery, string>>>> = {
+  "pewter-city": { [BattleScenery.Gym]: "arene-roche" },
+  "cerulean-city": { [BattleScenery.Gym]: "arene-eau" },
+  "vermilion-city": { [BattleScenery.Gym]: "arene-electrik" },
+  "rocket-hideout": { [BattleScenery.Building]: "repaire-rocket" },
+  "azalea-town": { [BattleScenery.Town]: "rue-ecorcia" },
+  "ilex-forest": { [BattleScenery.Forest]: "bois-aux-chenes" },
+  "slateport-city": { [BattleScenery.Town]: "port-poivressel" },
+  "lake-acuity": { [BattleScenery.Snow]: "lac-savoir" },
+  "reflection-cave": { [BattleScenery.Rock]: "grotte-miroitante" },
+  "hano-beach": { [BattleScenery.Water]: "plage-hano-hano" },
 };
 
 const STYLE_SCENERIES: Readonly<Record<PlaceStyle, BattleScenery>> = {
@@ -64,5 +82,6 @@ export function battleMapFor(
   lead?: AdventureTrainer,
 ): string {
   const scenery = battleSceneryException(sceneries, node, lead?.site) ?? defaultScenery(node, lead);
-  return SCENERY_MAPS[scenery];
+  const ofSite = lead?.site === undefined ? undefined : PLACE_MAPS[lead.site]?.[scenery];
+  return ofSite ?? PLACE_MAPS[battleSceneryPlace(node)]?.[scenery] ?? SCENERY_MAPS[scenery];
 }

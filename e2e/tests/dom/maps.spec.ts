@@ -4,15 +4,30 @@ import { expect, test } from "../../fixtures";
 // chargement = risque #1 de la migration), avec des tuiles de terrain. Le RENDU exact (couleurs de
 // terrain, tileset sans tuile rose, occlusion) reste 👁. On boote chaque carte par config sandbox.
 const MAPS = [
-  "simple-arena",
-  "forest",
-  "cramped-cave",
-  "desert",
-  "swamp",
-  "naval-arena",
-  "toundra",
-  "le-mur",
-  "route",
+  "archipel-pontons.json",
+  "arene-eau.json",
+  "arene-electrik.json",
+  "arene-roche.json",
+  "arene-simple.json",
+  "bois-aux-chenes.json",
+  "centre-pokemon.json",
+  "dunes-ruines.json",
+  "foret-dense.json",
+  "grotte-exigue.json",
+  "grotte-miroitante.json",
+  "lac-savoir.json",
+  "le-mur.json",
+  "plage-hano-hano.json",
+  "port-poivressel.json",
+  "repaire-rocket.json",
+  "rue-ecorcia.json",
+  "toundra.json",
+  "tourbiere.json",
+  "volcan-actif.json",
+  "route.tmj",
+  "gym.tmj",
+  "building.tmj",
+  "town.tmj",
 ];
 
 for (const map of MAPS) {
@@ -20,7 +35,7 @@ for (const map of MAPS) {
     const scene = await bootSandbox({
       pokemon: "venusaur",
       moves: ["tackle"],
-      mapUrl: `assets/maps/${map}.tmj`,
+      mapUrl: `assets/maps/${map}`,
     });
     expect((await scene.terrainTiles()).length).toBeGreaterThan(0);
   });
@@ -31,7 +46,7 @@ test("§8.3 hauteur : « Le Mur » a des tuiles à plusieurs élévations", asyn
   const scene = await bootSandbox({
     pokemon: "venusaur",
     moves: ["tackle"],
-    mapUrl: "assets/maps/le-mur.tmj",
+    mapUrl: "assets/maps/le-mur.json",
   });
   const elevations = new Set((await scene.terrainTiles()).map(({ top }) => top.toFixed(2)));
   expect(elevations.size).toBeGreaterThan(1);

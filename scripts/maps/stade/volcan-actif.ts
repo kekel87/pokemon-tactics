@@ -161,6 +161,7 @@ const OBSTACLES = new Set(facing(ROCKS).flatMap((cells) => cells.map(({ x, y }) 
 
 export const sheet: MapSheet = {
   id: "volcan-actif",
+  isShipped: true,
   name: "Volcan Actif",
   place: "Stade de Combat",
   intent:
