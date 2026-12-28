@@ -344,7 +344,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.rowan.champion":
     "{name}, the League Champion? Your fame has crossed the sea. I have three Pokémon of Sinnoh in this briefcase: take one.",
   "sinnoh.barry.hey":
-    "A Champion, here? Professor, I want one too! I'll beat him, and then I'll be the greatest!",
+    "A Champion, here? Professor, I want one too! I'll beat that Champion, and then I'll be the greatest!",
   "sinnoh.barry.wonFirst":
     "What? I lost? … Fine, it's settled: I'll be the greatest trainer in the world, and fast!",
   "sinnoh.barry.lostFirst": "I won! My Pokémon and I will go far. Keep training!",
