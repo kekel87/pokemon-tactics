@@ -4,7 +4,6 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import type { Scene } from "@babylonjs/core/scene";
 import { MAP_EDGES, type MapEdge, type MapWall } from "@pokemon-tactic/data";
-import type { SceneryLook } from "@pokemon-tactic/render-ports";
 import type { LoadedTiledMap } from "@pokemon-tactic/view-core";
 import {
   BABYLON_DIRECTIONAL_LIGHT_INTENSITY,
@@ -27,7 +26,7 @@ const WALL_LIGHT_INTENSITY = BABYLON_DIRECTIONAL_LIGHT_INTENSITY * 1.4;
 export interface MapWalls {
   /** Puts down the walls between the camera and the map. Once per frame. */
   faceCamera(azimuth: number): void;
-  setLook(look: SceneryLook | null): void;
+  setInked(isInked: boolean): void;
   whenBuilt(): Promise<void>;
   dispose(): void;
 }
@@ -51,12 +50,12 @@ export function createMapWalls(
   light.intensity = WALL_LIGHT_INTENSITY;
   const ground = tileTopCenter(0, 0, 1, map.width, map.height).y;
   const standing: { mesh: Mesh; edge: MapEdge; drop: number; ink: SceneryInkPlugin }[] = [];
-  let look: SceneryLook | null = null;
+  let isInked = false;
   let isDisposed = false;
 
-  function applyLook({ mesh, ink }: { mesh: Mesh; ink: SceneryInkPlugin }): void {
-    mesh.layerMask = look === null ? VISIBLE_LAYERS : SCENERY_INK_LAYER;
-    ink.setEnabled(look !== null);
+  function applyInk({ mesh, ink }: { mesh: Mesh; ink: SceneryInkPlugin }): void {
+    mesh.layerMask = isInked ? SCENERY_INK_LAYER : VISIBLE_LAYERS;
+    ink.setEnabled(isInked);
   }
 
   async function build(edge: MapEdge, { kind, keep, offset }: MapWall): Promise<void> {
@@ -77,7 +76,7 @@ export function createMapWalls(
     // What has gone under the ground is not drawn: the map has no thickness to hide it.
     material.clipPlane = new Plane(0, -1, 0, ground);
     const wall = { mesh, edge, drop, ink: new SceneryInkPlugin(material, true) };
-    applyLook(wall);
+    applyInk(wall);
     standing.push(wall);
   }
 
@@ -96,10 +95,10 @@ export function createMapWalls(
 
   return {
     whenBuilt: () => built,
-    setLook(next) {
-      look = next;
+    setInked(next) {
+      isInked = next;
       for (const wall of standing) {
-        applyLook(wall);
+        applyInk(wall);
       }
     },
     faceCamera(azimuth) {

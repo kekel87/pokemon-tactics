@@ -47,6 +47,43 @@ export function viewsOf(
     filled[indexOf(x - low[0], y - low[1], z - low[2])] = 1;
   }
 
+  /**
+   * Where a ray can still leave from, since it only goes sideways and up: the hollow of a building has
+   * no way out, and every one of its rays would be followed for nothing.
+   */
+  const open = new Uint8Array(filled.length);
+  for (let z = size[2] - 1; z >= 0; z--) {
+    const reached: number[] = [];
+    const reach = (x: number, y: number): void => {
+      if (x < 0 || y < 0 || x >= size[0] || y >= size[1]) {
+        return;
+      }
+      const at = indexOf(x, y, z);
+      if (filled[at] === 0 && open[at] === 0) {
+        open[at] = 1;
+        reached.push(x, y);
+      }
+    };
+    for (let y = 0; y < size[1]; y++) {
+      for (let x = 0; x < size[0]; x++) {
+        const isEdge = x === 0 || y === 0 || x === size[0] - 1 || y === size[1] - 1;
+        if (isEdge || z === size[2] - 1 || open[indexOf(x, y, z + 1)] === 1) {
+          reach(x, y);
+        }
+      }
+    }
+    while (reached.length > 0) {
+      const y = reached.pop() ?? 0;
+      const x = reached.pop() ?? 0;
+      reach(x - 1, y);
+      reach(x + 1, y);
+      reach(x, y - 1);
+      reach(x, y + 1);
+    }
+  }
+  const isOpen = (x: number, y: number, z: number): boolean =>
+    x < 0 || y < 0 || x >= size[0] || y >= size[1] || z >= size[2] || open[indexOf(x, y, z)] === 1;
+
   /** Follows a ray that rises by one while it goes by `ray`, from voxel to voxel. */
   function reachesSky(fromX: number, fromY: number, fromZ: number, [goX, goY]: Ray): boolean {
     let x = Math.floor(fromX);
@@ -101,6 +138,9 @@ export function viewsOf(
 
   function isSeen(position: Vector, normal: Vector, rays: readonly Ray[]): boolean {
     const [x, y, z] = [position[0] - low[0], position[1] - low[1], position[2] - low[2]];
+    if (!isOpen(x + normal[0], y + normal[1], z + normal[2])) {
+      return false;
+    }
     for (const u of SPOTS) {
       for (const v of SPOTS) {
         const fromX = x + (normal[0] === 0 ? u : normal[0] > 0 ? 1.001 : -0.001);

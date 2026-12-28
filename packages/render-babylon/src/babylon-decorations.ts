@@ -19,10 +19,10 @@ import {
 import {
   type DecorationPlacement,
   groundHeightAt,
-  hasCrowd,
-  hasMovingParts,
   hidesMapFrom,
+  isPlayable,
   type LoadedTiledMap,
+  partsIn,
   planDecorations,
   voxelWorldSize,
 } from "@pokemon-tactic/view-core";
@@ -30,7 +30,6 @@ import {
 import "@babylonjs/core/Meshes/instancedMesh";
 // Side-effect: registers the glTF 2.0 loader used by loadAssetContainerAsync.
 import "@babylonjs/loaders/glTF/2.0";
-import type { SceneryLook } from "@pokemon-tactic/render-ports";
 import {
   BABYLON_CAMERA_AZIMUTH,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
@@ -127,8 +126,8 @@ export interface Decorations {
   update(loaded: LoadedTiledMap): void;
   /** Folds the scenery that would hide the map from there. Once per frame. */
   faceCamera(azimuth: number, deltaMs: number): void;
-  /** Hands the objects over to `SceneryInk`, or takes them back with null. Tall grass stays with the sprites. */
-  setLook(look: SceneryLook | null): void;
+  /** Hands the objects over to `SceneryInk`, or takes them back. Tall grass stays with the sprites. */
+  setInked(isInked: boolean): void;
   /** Resolves once the decorations asked for so far stand on the map. */
   whenLaid(): Promise<void>;
   dispose(): void;
@@ -162,7 +161,7 @@ export function createDecorations(
   const inkPlugins: SceneryInkPlugin[] = [];
   /** Paint on the ground (a pitch, a mat): no line goes around it. */
   const markings = new WeakSet<AbstractMesh>();
-  let look: SceneryLook | null = null;
+  let isInked = false;
   let disposed = false;
   let latestUpdate = 0;
   let laid: Promise<void> = Promise.resolve();
@@ -196,22 +195,17 @@ export function createDecorations(
   }
 
   function applyLayer(mesh: AbstractMesh): void {
-    const isInked = look !== null && mesh.renderingGroupId === 0 && !markings.has(mesh);
-    mesh.layerMask = isInked ? SCENERY_INK_LAYER : VISIBLE_LAYERS;
+    const hasLine = isInked && mesh.renderingGroupId === 0 && !markings.has(mesh);
+    mesh.layerMask = hasLine ? SCENERY_INK_LAYER : VISIBLE_LAYERS;
   }
 
-  function applyInk(plugin: SceneryInkPlugin): void {
-    plugin.isPlain = look?.isPlain === true;
-    plugin.setEnabled(look !== null);
-  }
-
-  function setLook(next: SceneryLook | null): void {
-    look = next;
+  function setInked(next: boolean): void {
+    isInked = next;
     for (const instance of instances.values()) {
       applyLayer(instance);
     }
     for (const plugin of inkPlugins) {
-      applyInk(plugin);
+      plugin.setEnabled(isInked);
     }
   }
 
@@ -330,7 +324,7 @@ export function createDecorations(
     if (!isMarking) {
       const ink = new SceneryInkPlugin(material, isCrowded);
       inkPlugins.push(ink);
-      applyInk(ink);
+      ink.setEnabled(isInked);
     }
     // Tree + tall-grass sway in the wind: attach the height-weighted vertex-displacement plugin to
     // their (shared, per-kind) material, keyed on the mesh's own vertical bounds so weight 0 sits at
@@ -388,12 +382,14 @@ export function createDecorations(
         .map(({ anchorX, anchorY }) => `${anchorX},${anchorY}`),
     );
     const placements = planDecorations(nextMap, decorationObjects);
-    const loaded = await Promise.all(
-      placements.map(async (placement) => ({ placement, template: await templateOf(placement) })),
-    );
-    const loadedScenery = await Promise.all(
-      nextLoaded.scenery.map(async (object) => ({ object, template: await templateOf(object) })),
-    );
+    const [loaded, loadedScenery] = await Promise.all([
+      Promise.all(
+        placements.map(async (placement) => ({ placement, template: await templateOf(placement) })),
+      ),
+      Promise.all(
+        nextLoaded.scenery.map(async (object) => ({ object, template: await templateOf(object) })),
+      ),
+    ]);
     if (disposed || thisUpdate !== latestUpdate) {
       return;
     }
@@ -463,7 +459,7 @@ export function createDecorations(
     decorationHeightAt: (x, y) => obstacleHeightByCell.get(`${x},${y}`) ?? 0,
     update,
     faceCamera,
-    setLook,
+    setInked,
     whenLaid: () => laid,
     dispose: () => {
       disposed = true;
@@ -476,11 +472,6 @@ export function createDecorations(
       root.dispose(false, true);
     },
   };
-}
-
-function isPlayable({ visualTiles }: LoadedTiledMap, x: number, y: number): boolean {
-  const tile = visualTiles[y]?.[x];
-  return tile !== undefined && tile.isOutside !== true;
 }
 
 /** Which of the four views the camera is in, or is about to reach. */
@@ -635,8 +626,8 @@ export async function loadVoxelMesh(
   // VEC4 vertex colours auto-enable transparency + show back faces; the props are opaque.
   mesh.hasVertexAlpha = false;
   const colors = mesh.getVerticesData(VertexBuffer.ColorKind) ?? [];
-  const parts = Array.from(colors).filter((_, index) => index % 4 === 3);
-  if (hasMovingParts(parts)) {
+  const { hasMoving, hasCrowd } = partsIn(colors);
+  if (hasMoving) {
     new MovingPartsPlugin(material);
   }
   for (const node of container.rootNodes) {
@@ -644,7 +635,7 @@ export async function loadVoxelMesh(
       node.dispose();
     }
   }
-  return { mesh, material, faces, isCrowded: hasCrowd(parts) };
+  return { mesh, material, faces, isCrowded: hasCrowd };
 }
 
 /**
@@ -654,8 +645,9 @@ export async function loadVoxelMesh(
  */
 function normalizeMesh(mesh: Mesh): void {
   mesh.setParent(null);
-  mesh.bakeCurrentTransformIntoVertices();
-  mesh.scaling.setAll(voxelWorldSize(BABYLON_SPRITE_PIXELS_PER_UNIT));
+  const size = voxelWorldSize(BABYLON_SPRITE_PIXELS_PER_UNIT);
+  mesh.position.scaleInPlace(size);
+  mesh.scaling.scaleInPlace(size);
   mesh.bakeCurrentTransformIntoVertices();
   mesh.refreshBoundingInfo();
 }

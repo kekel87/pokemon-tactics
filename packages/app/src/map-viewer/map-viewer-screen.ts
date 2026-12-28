@@ -216,7 +216,7 @@ export function createMapViewerScreen(
         node.setAttribute("aria-pressed", String(at === index));
       }
       note.textContent = trial?.note ?? "";
-      thickness.style.visibility = (trial?.look?.outline ?? 0) > 0 ? "visible" : "hidden";
+      thickness.style.visibility = trial?.look ? "visible" : "hidden";
       value.textContent = `${session.outline} px`.replace(".", ",");
       applyTrial();
     };
@@ -244,9 +244,7 @@ export function createMapViewerScreen(
 
   function applyTrial(): void {
     const look = SCENERY_TRIALS[session.trial]?.look ?? null;
-    combat?.setSceneryLook(
-      look === null ? null : { ...look, outline: look.outline * session.outline },
-    );
+    combat?.setSceneryLook(look === null ? null : { ...look, outline: session.outline });
   }
 
   function applyLook(): void {

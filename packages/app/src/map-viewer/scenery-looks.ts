@@ -9,13 +9,10 @@ export interface SceneryTrial {
 
 const INKED: SceneryLook = {
   outline: 1,
-  outlineTint: 0,
   fold: 0.45,
-  isPlain: true,
-  isPixelated: false,
   saturation: 1.1,
   contrast: 1.05,
-  ground: { grain: 0.7, isPlain: false, saturation: 1, edge: 0.5 },
+  ground: { grain: 0.7, edge: 0.5 },
 };
 
 /** The drawings of the map to choose from (28/12), after today's. */
@@ -29,6 +26,6 @@ export const SCENERY_TRIALS: readonly SceneryTrial[] = [
   {
     name: "Nouveau, sol détaillé",
     note: "Pareil, mais le sol garde toute sa texture.",
-    look: { ...INKED, ground: { grain: 1, isPlain: false, saturation: 1, edge: 0.5 } },
+    look: { ...INKED, ground: { grain: 1, edge: 0.5 } },
   },
 ];
