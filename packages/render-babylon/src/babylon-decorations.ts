@@ -81,8 +81,10 @@ const THICKEST_FLOOR = 0.1;
 
 /** How long the scenery takes to get out of the way of the camera, or to come back. */
 const SCENERY_FOLD_MS = 260;
+/** World units it sinks meanwhile: flat on the ground, a stand would shimmer, then pop out at once. */
+const FOLDED_DEPTH = 0.5 * BABYLON_TILE_HEIGHT_SCALE;
 
-/** An object around the map, folded flat while it would hide some of its cells. */
+/** An object around the map, folded into the ground while it would hide some of its cells. */
 interface SceneryPiece {
   readonly mesh: AbstractMesh;
   readonly groundY: number;
@@ -420,7 +422,8 @@ export function createDecorations(
         goal === 1 ? Math.min(1, piece.raised + step) : Math.max(0, piece.raised - step);
       piece.mesh.setEnabled(piece.raised > 0);
       piece.mesh.scaling.y = piece.raised;
-      piece.mesh.position.y = piece.groundY + piece.lift * piece.raised;
+      piece.mesh.position.y =
+        piece.groundY + piece.lift * piece.raised - FOLDED_DEPTH * (1 - piece.raised);
     }
   }
 
