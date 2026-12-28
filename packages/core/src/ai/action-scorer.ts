@@ -479,7 +479,11 @@ function scoreUseMove(
   if (drawAttention !== undefined) {
     return scoreDrawAttention(
       currentPokemon,
-      enemies,
+      enemies.filter(
+        (enemy) =>
+          !capabilities.readsDamage ||
+          !engine.shrugsOffPowder(currentPokemon, asKnown(enemy, capabilities), move),
+      ),
       allies,
       drawAttention.radius,
       moveRegistry,

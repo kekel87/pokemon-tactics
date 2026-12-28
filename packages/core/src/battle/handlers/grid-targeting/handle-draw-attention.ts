@@ -28,7 +28,7 @@ export function handleDrawAttention(context: EffectContext): BattleEvent[] {
     if (mon.playerId === caster.playerId) {
       continue;
     }
-    const monTypes = context.targetTypesMap.get(mon.id) ?? [];
+    const monTypes = context.targetTypesMap.get(mon.id) ?? context.typesOf?.(mon) ?? [];
     if (
       isImmuneToPowderMove(
         context.state,

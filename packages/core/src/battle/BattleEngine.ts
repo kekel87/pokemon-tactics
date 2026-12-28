@@ -2442,11 +2442,12 @@ export class BattleEngine {
     return abilityStatusBlock(this.state, pokemon, status, this.abilityRegistry ?? undefined);
   }
 
-  private shrugsOffPowder(
+  /** Judges the instance it is given: hide from it what the asker isn't supposed to know. */
+  shrugsOffPowder(
     attacker: PokemonInstance,
     target: PokemonInstance,
     move: MoveDefinition,
-    types: PokemonType[],
+    types = this.effectiveTypesOf(target),
   ): boolean {
     return isImmuneToPowderMove(
       this.state,
