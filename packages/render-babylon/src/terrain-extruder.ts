@@ -30,6 +30,7 @@ import {
   BABYLON_LIQUID_SHIMMER_BY_GROUP,
   BABYLON_LIQUID_SURFACE_ALPHA_INDEX,
   BABYLON_LIQUID_WATER_ALPHA,
+  BABYLON_SCENERY_COLD_SHADE,
   BABYLON_SCENERY_GROUND_SHADE,
   BABYLON_SIDE_DARKEN,
   BABYLON_SPRITE_RENDERING_GROUP,
@@ -302,6 +303,9 @@ const CORNER_WAYS = EDGE_WAYS.slice(2).flatMap(([vx, vz]) =>
   EDGE_WAYS.slice(0, 2).map(([ux, uz]) => [ux + vx, uz + vz] as const),
 );
 
+const UNSHADED = [1, 1, 1] as const;
+const COLD_GROUPS: ReadonlySet<string> = new Set(["snow", "packed_snow", "ice"]);
+
 /** The faces of one material, gathered into one mesh. */
 class FaceBatch {
   private readonly positions: number[] = [];
@@ -329,6 +333,11 @@ class FaceBatch {
     const vFrom = isTop ? 0 : (face.bottom - face.textureBottom) * BABYLON_TILE_HEIGHT_SCALE;
     const vAlong = isTop ? 1 : height;
 
+    const shade = isPlayable
+      ? UNSHADED
+      : COLD_GROUPS.has(face.group)
+        ? BABYLON_SCENERY_COLD_SHADE
+        : BABYLON_SCENERY_GROUND_SHADE;
     const firstVertex = face.face * VERTICES_PER_FACE;
     const offset = this.positions.length / 3 - firstVertex;
     for (let vertex = firstVertex; vertex < firstVertex + VERTICES_PER_FACE; vertex++) {
@@ -347,8 +356,7 @@ class FaceBatch {
         at(BOX.normals, vertex * 3 + 1),
         at(BOX.normals, vertex * 3 + 2),
       );
-      const shade = isPlayable ? 1 : BABYLON_SCENERY_GROUND_SHADE;
-      this.colors.push(shade, shade, shade, 1);
+      this.colors.push(...shade, 1);
       this.uvs.push(at(BOX.uvs, vertex * 2), vFrom + at(BOX.uvs, vertex * 2 + 1) * vAlong);
     }
     if (face.material === "top") {
