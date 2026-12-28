@@ -1,4 +1,5 @@
 import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
+import { addFoam, afloat } from "../../../voxel-parts.js";
 import { blob, boulder, grain, limb, type Prop, type Ramp } from "../../../voxel-props/kit.js";
 import { bollard } from "../../../voxel-props/piers.js";
 import { type Ground, isScattered, kit, type MapSheet, rectangle } from "../../map-kit.js";
@@ -159,12 +160,14 @@ const own = (
   build,
 });
 
-const RED_BOAT = own("voilier-rouge", "Voilier rouge", 4, () => sailingBoat(38, RED_TILES, WHITE));
+const RED_BOAT = own("voilier-rouge", "Voilier rouge", 4, () =>
+  afloat(sailingBoat(38, RED_TILES, WHITE)),
+);
 const BLUE_BOAT = own("voilier-bleu", "Voilier bleu", 5, () =>
-  sailingBoat(50, BLUE_TILES, "#ffe0a0"),
+  afloat(sailingBoat(50, BLUE_TILES, "#ffe0a0")),
 );
 const GREEN_BOAT = own("voilier-vert", "Voilier vert", 4, () =>
-  sailingBoat(42, GREEN_TILES, WHITE),
+  afloat(sailingBoat(42, GREEN_TILES, WHITE)),
 );
 
 /** The town behind the quay, the open sea everywhere else. */
@@ -320,7 +323,7 @@ export const sheet: MapSheet = {
           { prop: RED_BOAT, x: -3, y: 9, turns: 1 },
           { prop: BLUE_BOAT, x: 12, y: 19, turns: 0 },
           { prop: GREEN_BOAT, x: 24.5, y: 8, turns: 3 },
-          { prop: own("phare", "Phare", 6, lighthouse), x: 25.5, y: 14, turns: 1 },
+          { prop: own("phare", "Phare", 6, () => addFoam(lighthouse())), x: 25.5, y: 14, turns: 1 },
         ],
         walls,
         spawns: { 2: [rectangle(8, 1, 6, 2), rectangle(8, 13, 6, 2)] },

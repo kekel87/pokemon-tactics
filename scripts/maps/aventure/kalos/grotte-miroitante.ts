@@ -1,4 +1,6 @@
+import { VoxelPart } from "../../../../packages/view-core/src/voxel-parts.js";
 import { VoxelModel } from "../../../voxel-model.js";
+import { partOf } from "../../../voxel-parts.js";
 import { boulder, grain, type Prop, type Ramp } from "../../../voxel-props/kit.js";
 import { type Ground, kit, type MapSheet, rectangle } from "../../map-kit.js";
 
@@ -37,7 +39,7 @@ function blade(
       model.box(
         [cx + u + shift, Math.round(cy - reach), z],
         [cx + u + shift, Math.round(cy + reach) - 1, z],
-        ramp[tone],
+        partOf(ramp[tone], VoxelPart.Shining),
       );
     }
   }

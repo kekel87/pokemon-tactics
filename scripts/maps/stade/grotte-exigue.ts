@@ -1,4 +1,6 @@
+import { VoxelPart } from "../../../packages/view-core/src/voxel-parts.js";
 import { type VoxelColor, VoxelModel } from "../../voxel-model.js";
+import { partOf } from "../../voxel-parts.js";
 import { boulder, grain, limb, type Prop, type Ramp, randomOf } from "../../voxel-props/kit.js";
 import { across, type Cells, halfTurn, kit, type MapSheet, rectangle } from "../map-kit.js";
 
@@ -34,7 +36,7 @@ function needles(
           const [a, b] = [u + 0.5 - cx, v + 0.5 - cy];
           if (Math.max(Math.abs(a), Math.abs(a) * 0.5 + Math.abs(b) * 0.87) <= reach && cz >= 0) {
             const facet = a + b * 0.6 > reach * 0.35 ? 0 : a - b < -reach * 0.2 ? 2 : 1;
-            model.set(u, v, cz, ramp[facet]);
+            model.set(u, v, cz, partOf(ramp[facet], VoxelPart.Shining));
           }
         }
       }
