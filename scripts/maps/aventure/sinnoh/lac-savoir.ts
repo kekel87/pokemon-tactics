@@ -163,8 +163,8 @@ const bankAt = (x: number, y: number): number =>
 
 const PEAK_SIDE = 4;
 const PEAK_CORNERS = [
-  [3, -8],
-  [13, -8],
+  [3, -6],
+  [13, -6],
 ] as const;
 /** Level ground under each peak and one cell around: a big rock over steps would hang in the air. */
 const isUnderPeak = (x: number, y: number): boolean =>
