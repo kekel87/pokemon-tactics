@@ -76,6 +76,9 @@ export const WIND_PERIOD_MS = 2600;
 const TREE_WIND_AMPLITUDE = 0.035;
 const GRASS_WIND_AMPLITUDE = 0.07;
 
+/** In blocks: what is thinner and does not stand in the way is a floor. */
+const THICKEST_FLOOR = 0.1;
+
 /** How long the scenery takes to get out of the way of the camera, or to come back. */
 const SCENERY_FOLD_MS = 260;
 
@@ -152,6 +155,12 @@ export function createDecorations(
   let latestUpdate = 0;
   let laid: Promise<void> = Promise.resolve();
 
+  /** Two objects can share a cell, a barrel on the boards of a pontoon: the higher one counts. */
+  function raiseSurface(x: number, y: number, height: number): void {
+    const key = `${x},${y}`;
+    obstacleHeightByCell.set(key, Math.max(height, obstacleHeightByCell.get(key) ?? 0));
+  }
+
   function sourceOf({ mesh, faces }: DecorationTemplate, turns: number, isGrass: boolean): Mesh {
     const key = `${mesh.name}_${turns}${isGrass ? "_grass" : ""}`;
     const known = sources.get(key);
@@ -218,6 +227,7 @@ export function createDecorations(
   function place(
     template: DecorationTemplate,
     placement: DecorationPlacement,
+    isOpen: boolean,
     mapWidth: number,
     mapHeight: number,
     previous: Map<string, AbstractMesh>,
@@ -239,10 +249,12 @@ export function createDecorations(
     previous.delete(key);
     next.set(key, instance);
 
+    // What one stands among (piles, flowers) lifts nothing; the boards one walks on do.
+    const height = isOpen && template.blockHeight > THICKEST_FLOOR ? 0 : template.blockHeight;
     if (!isGrass) {
       for (let dy = 0; dy < footprintHeight; dy++) {
         for (let dx = 0; dx < footprintWidth; dx++) {
-          obstacleHeightByCell.set(`${anchorX + dx},${anchorY - dy}`, template.blockHeight);
+          raiseSurface(anchorX + dx, anchorY - dy, height);
         }
       }
     }
@@ -269,11 +281,18 @@ export function createDecorations(
     const { extendSize } = mesh.getBoundingInfo().boundingBox;
     const top = up + template.blockHeight;
     const radius = Math.min(extendSize.x, extendSize.z);
+    // What the map lays on its own cells, as the boards and piles of a pontoon, belongs to them.
+    const isOnMap = isPlayable(of, Math.round(x), Math.round(y));
+    if (isOnMap && template.blockHeight <= THICKEST_FLOOR) {
+      raiseSurface(Math.round(x), Math.round(y), template.blockHeight);
+    }
     return {
       mesh,
       groundY: ground.y,
       lift: template.lift,
-      isInTheWay: [0, 1, 2, 3].map((quarter) => hidesMapFrom(of, { x, y, top, radius }, quarter)),
+      isInTheWay: isOnMap
+        ? []
+        : [0, 1, 2, 3].map((quarter) => hidesMapFrom(of, { x, y, top, radius }, quarter)),
       raised: 1,
     };
   }
@@ -343,6 +362,11 @@ export function createDecorations(
     // Placement plan (explicit rocks/trees + auto-placed tall-grass) is pure map data, shared across
     // engine adapters. Deferred until every referenced template has loaded.
     const { map: nextMap, decorationObjects } = nextLoaded;
+    const openAnchors = new Set(
+      decorationObjects
+        .filter(({ heightUnits }) => heightUnits === 0)
+        .map(({ anchorX, anchorY }) => `${anchorX},${anchorY}`),
+    );
     const placements = planDecorations(nextMap, decorationObjects);
     const loaded = await Promise.all(
       placements.map(async (placement) => ({ placement, template: await templateOf(placement) })),
@@ -357,7 +381,8 @@ export function createDecorations(
     const next = new Map<string, AbstractMesh>();
     for (const { placement, template } of loaded) {
       if (template !== null) {
-        place(template, placement, nextMap.width, nextMap.height, instances, next);
+        const isOpen = openAnchors.has(`${placement.anchorX},${placement.anchorY}`);
+        place(template, placement, isOpen, nextMap.width, nextMap.height, instances, next);
       }
     }
     scenery = loadedScenery.flatMap(({ object, template }) =>
@@ -430,6 +455,11 @@ export function createDecorations(
       root.dispose(false, true);
     },
   };
+}
+
+function isPlayable({ visualTiles }: LoadedTiledMap, x: number, y: number): boolean {
+  const tile = visualTiles[y]?.[x];
+  return tile !== undefined && tile.isOutside !== true;
 }
 
 /** Which of the four views the camera is in, or is about to reach. */
