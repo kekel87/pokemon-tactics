@@ -1,7 +1,14 @@
 import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
 import { blob, grain, limb, type Prop, type Ramp } from "../../../voxel-props/kit.js";
 import { WallSheet } from "../../../voxel-props/sheet.js";
-import { type Ground, isScattered, kit, type MapSheet, rectangle } from "../../map-kit.js";
+import {
+  type Ground,
+  isScattered,
+  kit,
+  type MapDrawing,
+  type MapSheet,
+  rectangle,
+} from "../../map-kit.js";
 import {
   CORNER_SHOP,
   cottage,
@@ -279,18 +286,8 @@ function cart(): VoxelModel {
   return model;
 }
 
-const own = (id: string, name: string, height: number, build: () => VoxelModel): Prop => ({
-  id: `rue-ecorcia-${id}`,
-  name,
-  family: "Village",
-  note: "",
-  footprint: [2, 1],
-  height,
-  build,
-});
-
 /** Foundations under the fronts, then gardens, then the edge of the forest. */
-function around(x: number, y: number, distance: number): Ground {
+function gardens(x: number, y: number, distance: number): Ground {
   if (distance <= 1.5) {
     return { block: "packed-dirt", halves: 2 };
   }
@@ -303,7 +300,88 @@ function around(x: number, y: number, distance: number): Ground {
   return { block: "grass", halves: 2, object };
 }
 
-const { walls, scenery } = streetSides("rue-ecorcia", [WIDTH, HEIGHT], FRONTS);
+/** What stands behind the fronts: the rest of the map is the same. */
+interface Surroundings {
+  readonly margin: number;
+  readonly around: NonNullable<MapDrawing["around"]>;
+  readonly scenery?: MapDrawing["scenery"];
+}
+
+export function street(
+  id: string,
+  { margin, around, scenery: behind = [] }: Surroundings,
+): Pick<MapSheet, "cast" | "draw"> {
+  const own = (part: string, name: string, height: number, build: () => VoxelModel): Prop => ({
+    id: `${id}-${part}`,
+    name,
+    family: "Village",
+    note: "",
+    footprint: [2, 1],
+    height,
+    build,
+  });
+  const { walls, scenery } = streetSides(id, [WIDTH, HEIGHT], FRONTS);
+  return {
+    cast: [
+      ["cyndaquil", 3, 6, 0, "east"],
+      ["pikachu", 5, 4, 0, "east"],
+      ["slowpoke", 9, 7, 0, "north"],
+      ["scyther", 14, 5, 1, "west"],
+      ["weezing", 13, 8, 1, "west"],
+      ["beedrill", 15, 6, 1, "west"],
+    ],
+    draw: () => ({
+      margin,
+      around,
+      heights: Array.from({ length: HEIGHT }, (_, y) =>
+        y >= 3 && y <= 8 ? "22222223333332222222" : "2".repeat(WIDTH),
+      ),
+      grounds: [
+        "PPPPPPPPPPPPPPPPPPPP",
+        "PggggPggPPggPgggggPP",
+        "PggggPggPPggPggggggP",
+        "PggggPgvvvvvvggggggP",
+        "PggggPPvvvvvvPggggPP",
+        "PPPPPPPvvvvvvPPPPPPP",
+        "PPPPPPPvvvvvvPPPPPPP",
+        "PPggggPvvvvvvPPggggP",
+        "PggggggvvvvvvgPggggP",
+        "PgggggggPPgggggPgggP",
+        "PPgggggPPgggggggPgPP",
+        "PPPPPPPPPPPPPPPPPPPP",
+      ],
+      // Written whole: a long object starts from its left cell.
+      objects: [
+        "....................",
+        "..a............f.a..",
+        ".............e......",
+        "...w...l............",
+        "....................",
+        ".........u..........",
+        "....................",
+        "....................",
+        "............l...c...",
+        ".....f..............",
+        "..a...........w..a..",
+        "....................",
+      ],
+      legend: {
+        a: { prop: kit("arbre-baies") },
+        f: { prop: kit("buisson-baies") },
+        e: { prop: kit("etal") },
+        w: { prop: own("bois", "Tas de bois", 1, logPile) },
+        c: { prop: own("charrette", "Charrette de charbon", 1, cart) },
+        l: { prop: kit("lampadaire") },
+        u: { prop: kit("puits") },
+      },
+      scenery: [...scenery, ...behind],
+      walls,
+      spawns: { 2: [rectangle(0, 4, 3, 4), rectangle(17, 4, 3, 4)] },
+    }),
+  };
+}
+
+export const [STREET_WIDTH, STREET_HEIGHT] = [WIDTH, HEIGHT];
 
 export const sheet: MapSheet = {
   id: "rue-ecorcia",
@@ -312,60 +390,5 @@ export const sheet: MapSheet = {
   place: "Écorcia, le village des charbonniers, entre le Puits Ramoloss et le Bois aux Chênes.",
   intent:
     "Une vraie rue de village, avec des maisons à la taille des dresseurs. On se bat autour du puits, sur la place un peu plus haute, ou on contourne par les jardins derrière les charrettes et les tas de bois.",
-  cast: [
-    ["cyndaquil", 3, 6, 0, "east"],
-    ["pikachu", 5, 4, 0, "east"],
-    ["slowpoke", 9, 7, 0, "north"],
-    ["scyther", 14, 5, 1, "west"],
-    ["weezing", 13, 8, 1, "west"],
-    ["beedrill", 15, 6, 1, "west"],
-  ],
-  draw: () => ({
-    margin: 5,
-    around,
-    heights: Array.from({ length: HEIGHT }, (_, y) =>
-      y >= 3 && y <= 8 ? "22222223333332222222" : "2".repeat(WIDTH),
-    ),
-    grounds: [
-      "PPPPPPPPPPPPPPPPPPPP",
-      "PggggPggPPggPgggggPP",
-      "PggggPggPPggPggggggP",
-      "PggggPgvvvvvvggggggP",
-      "PggggPPvvvvvvPggggPP",
-      "PPPPPPPvvvvvvPPPPPPP",
-      "PPPPPPPvvvvvvPPPPPPP",
-      "PPggggPvvvvvvPPggggP",
-      "PggggggvvvvvvgPggggP",
-      "PgggggggPPgggggPgggP",
-      "PPgggggPPgggggggPgPP",
-      "PPPPPPPPPPPPPPPPPPPP",
-    ],
-    // Written whole: a long object starts from its left cell.
-    objects: [
-      "....................",
-      "..a............f.a..",
-      ".............e......",
-      "...w...l............",
-      "....................",
-      ".........u..........",
-      "....................",
-      "....................",
-      "............l...c...",
-      ".....f..............",
-      "..a...........w..a..",
-      "....................",
-    ],
-    legend: {
-      a: { prop: kit("arbre-baies") },
-      f: { prop: kit("buisson-baies") },
-      e: { prop: kit("etal") },
-      w: { prop: own("bois", "Tas de bois", 1, logPile) },
-      c: { prop: own("charrette", "Charrette de charbon", 1, cart) },
-      l: { prop: kit("lampadaire") },
-      u: { prop: kit("puits") },
-    },
-    scenery,
-    walls,
-    spawns: { 2: [rectangle(0, 4, 3, 4), rectangle(17, 4, 3, 4)] },
-  }),
+  ...street("rue-ecorcia", { margin: 5, around: gardens }),
 };
