@@ -242,38 +242,66 @@ function careFront(model: VoxelModel, left: number, cells: number): void {
   model.box([middle - 21, EAVE, 0], [middle + 20, FRONT - 1, 0], RED_TILES[1]);
 }
 
-/** A shop: its colours, its sign, how wide the sign is and what the window holds. */
+const FISH = [
+  "......####......",
+  "#...########....",
+  "##.###########..",
+  "############.##.",
+  "################",
+  "##.###########..",
+  "#...########....",
+  "......####......",
+];
+
+/** A shopping bag with a capture ball on it: nothing to translate. */
+function bagSign(sheet: WallSheet, middle: number): void {
+  const [ink, bag, fold] = ["#2f4a7a", "#f7cf57", "#dd9f3a"];
+  // The handle, then the bag, a little wider at its foot.
+  sheet.rect(
+    middle - 8,
+    67,
+    16,
+    8,
+    (a, b) => {
+      const far = Math.hypot(a - 7.5, b);
+      return far < 8 && far > 5 ? ink : null;
+    },
+    2,
+  );
+  sheet.rect(
+    middle - 16,
+    43,
+    32,
+    26,
+    (a, b) => {
+      const edge = Math.min(a, 31 - a) - (b >> 3);
+      return edge < 0 ? null : edge < 2 || b < 2 || b > 23 ? ink : b < 6 ? fold : bag;
+    },
+    3,
+  );
+  sheet.ball(middle, 56, 9, "#e2403a", 4);
+}
+
+/** A shop: its colours, its sign and what the window holds. */
 export interface Shop {
   readonly tones: Tones;
-  readonly sign: readonly string[];
+  /** Painted around `middle`, from the top of the awning up. */
+  readonly sign: (sheet: WallSheet, middle: number) => void;
   readonly goods: readonly VoxelColor[];
 }
 
 export const CORNER_SHOP: Shop = {
   tones: BLUE_TILES,
-  // BOUTIQUE
-  sign: [
-    "###..###.#..#.###.#.###.#..#.###",
-    "#..#.#.#.#..#..#..#.#.#.#..#.#..",
-    "###..#.#.#..#..#..#.#.#.#..#.##.",
-    "#..#.#.#.#..#..#..#.###.#..#.#..",
-    "###..###..##...#..#...#..##..###",
-  ],
+  sign: bagSign,
   goods: ["#e2504a", "#f2c14e", "#7ccf7a", "#b48be0"],
 };
 
 export const FISH_SHOP: Shop = {
   tones: ["#1f7a7a", "#2fa39a", "#8fe0d0"],
-  sign: [
-    "......####......",
-    "#...########....",
-    "##.###########..",
-    "############.##.",
-    "################",
-    "##.###########..",
-    "#...########....",
-    "......####......",
-  ],
+  sign: (sheet, middle) => {
+    sheet.rect(middle - 13, 44, 26, 14, WHITE, 2);
+    sheet.drawing(middle - 8, 47, FISH, { "#": "#1f7a7a" }, { out: 3 });
+  },
   goods: ["#e8866a", "#9fb8cc", "#f2c14e", "#7fa6c8"],
 };
 
@@ -288,16 +316,7 @@ function shopFront(model: VoxelModel, left: number, cells: number, look: Shop): 
     model.box([from - (z > 58 ? 2 : 0), FRONT, z], [to + (z > 58 ? 2 : 0), BACK, z], color);
   }
   const sheet = new WallSheet(model, FRONT);
-  const scale = look.sign.length > 6 ? 1 : 2;
-  const across = (look.sign[0]?.length ?? 0) * scale;
-  sheet.rect(middle - across / 2 - 5, 44, across + 10, 14, WHITE, 2);
-  sheet.drawing(
-    middle - across / 2,
-    51 - (look.sign.length * scale) / 2,
-    look.sign,
-    { "#": dark },
-    { out: 3, scale },
-  );
+  look.sign(sheet, middle);
   const door = to - 34;
   sheet.rect(door - 2, 0, 28, 34, dark, 1);
   sheet.rect(

@@ -1,5 +1,5 @@
 import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
-import { blob, grain, limb, type Prop } from "../../../voxel-props/kit.js";
+import { blob, grain, limb, type Prop, type Ramp } from "../../../voxel-props/kit.js";
 import { WallSheet } from "../../../voxel-props/sheet.js";
 import { type Ground, isScattered, kit, type MapSheet, rectangle } from "../../map-kit.js";
 import {
@@ -21,62 +21,86 @@ const CREAM = ["#f6e8c9", "#e2cda6"] as const;
 const PALE = ["#f7f3ea", "#dcdcd8"] as const;
 const LOG_END = "#e3b57c";
 
-/** The charcoal burner: a stone kiln, its red mouth and its chimney, a lean-to full of logs. */
+const KILN_STONE: Ramp = ["#6a625c", "#92877b", "#b8ada0"];
+/** The kiln goes in by steps: half its width, how far it stands out, and where each step ends. */
+const KILN_STEPS = [
+  [35, 5, 8],
+  [31, 3, 40],
+  [25, 1, 54],
+  [18, 0, 66],
+] as const;
+
+/** The charcoal burner: a kiln of cut stone in steps, its red mouth and its chimney, a lean-to full of logs. */
 const kiln: DrawFront = (model, left, cells) => {
   const right = left + cells * 24 - 1;
   const middle = left + 38;
-  for (let x = -34; x <= 34; x++) {
-    const top = Math.round(62 * Math.sqrt(1 - (x / 37) ** 2));
-    for (let z = 0; z <= top; z++) {
-      const course = z >> 3;
-      const isJoint = z % 8 === 0 || (x + 40 + (course % 2) * 6) % 12 === 0;
-      const stone = grain((x + 40 + (course % 2) * 6) / 12, course, 4);
-      const tone = isJoint ? "#6d6660" : stone > 0.66 ? "#b3a89b" : "#978c80";
-      model.box([middle + x, FRONT - 2, z], [middle + x, 11, z], tone);
+  let from = 0;
+  for (const [half, out, to] of KILN_STEPS) {
+    for (let x = -half; x < half; x++) {
+      for (let z = from; z < to; z++) {
+        const course = z >> 3;
+        const block = Math.floor((x + 48 + (course % 2) * 7) / 14);
+        const isJoint = z % 8 === 0 || (x + 48 + (course % 2) * 7) % 14 === 0;
+        const isLight = grain(block, course, 4) > 0.6;
+        const tone = isJoint ? KILN_STONE[0] : isLight ? KILN_STONE[2] : KILN_STONE[1];
+        model.box([middle + x, FRONT - out, z], [middle + x, 11, z], tone);
+      }
     }
+    // Each step ends with a ledge of pale slabs.
+    model.box([middle - half - 1, FRONT - out - 1, to - 2], [middle + half, 11, to], KILN_STONE[2]);
+    from = to + 1;
   }
-  model.box([middle - 9, 0, 50], [middle + 8, 11, 96], "#857a70");
-  model.box([middle - 11, -2, 92], [middle + 10, 11, 97], "#b3a89b");
-  const sheet = new WallSheet(model, FRONT - 2);
+  for (const x of [-31, 24]) {
+    model.box([middle + x, FRONT - 7, 0], [middle + x + 6, FRONT, 32], KILN_STONE[1]);
+    model.box([middle + x - 1, FRONT - 8, 33], [middle + x + 7, FRONT, 36], KILN_STONE[2]);
+    model.box([middle + x - 1, FRONT - 8, 0], [middle + x + 7, FRONT, 5], KILN_STONE[0]);
+  }
+  model.box([middle - 10, 0, 67], [middle + 9, 11, 96], KILN_STONE[1]);
+  model.box([middle - 10, 0, 80], [middle + 9, 11, 81], KILN_STONE[0]);
+  model.box([middle - 12, -2, 93], [middle + 11, 11, 98], KILN_STONE[2]);
+  model.box([middle - 7, 3, 98], [middle + 6, 8, 98], "#2b2230");
+  const sheet = new WallSheet(model, FRONT - 3);
+  // The mouth: straight jambs, a lintel cut at both corners, an iron grate before the fire.
+  const isCut = (a: number, b: number, width: number, height: number, cut: number): boolean =>
+    Math.min(a, width - 1 - a) + (height - 1 - b) < cut;
+  sheet.rect(middle - 18, 0, 36, 34, (a, b) => (isCut(a, b, 36, 34, 9) ? null : KILN_STONE[2]), 3);
   sheet.rect(
-    middle - 15,
-    0,
-    30,
-    31,
-    (a, b) => (Math.hypot(a - 14.5, Math.max(0, b - 15)) > 15 ? null : "#c9bfb2"),
-    2,
-  );
-  sheet.rect(
-    middle - 11,
-    3,
-    22,
-    24,
+    middle - 13,
+    4,
+    26,
+    25,
     (a, b) => {
-      const far = Math.hypot(a - 10.5, Math.max(0, b - 12));
-      const flame = 7 + grain(a >> 1, 2, 6) * 9;
-      return far > 11 ? null : b < flame * 0.6 ? "#ffe08a" : b < flame ? "#f58b3c" : "#43292a";
+      if (isCut(a, b, 26, 25, 7)) {
+        return null;
+      }
+      const flame = 9 + Math.abs(((a * 3) % 14) - 7) + grain(a >> 2, 2, 6) * 5;
+      return b < flame * 0.5 ? "#ffe08a" : b < flame ? "#f58b3c" : "#43292a";
     },
-    2,
+    3,
   );
+  for (let x = -11; x <= 11; x += 5) {
+    model.box([middle + x, FRONT - 7, 4], [middle + x, FRONT - 7, 13], "#35333f");
+  }
+  model.box([middle - 13, FRONT - 7, 13], [middle + 12, FRONT - 7, 14], "#35333f");
   // The lean-to.
-  const from = middle + 38;
-  model.box([from, 6, 0], [right - 3, 11, 44], "#7d5236");
+  const shed = middle + 40;
+  model.box([shed, 6, 0], [right - 3, 11, 44], "#7d5236");
   for (let row = 0; row < 5; row++) {
-    for (let x = from + 6 + (row % 2) * 4; x < right - 8; x += 8) {
+    for (let x = shed + 6 + (row % 2) * 4; x < right - 8; x += 8) {
       blob(model, [x, 0, 4 + row * 7], [4, 5, 4], "#6b4a35");
       model.box([x - 2, -5, 2 + row * 7], [x + 1, -5, 5 + row * 7], LOG_END);
     }
   }
-  for (const x of [from, right - 5]) {
+  for (const x of [shed, right - 5]) {
     model.box([x, FRONT, 0], [x + 2, FRONT + 2, 46], "#8a5636");
   }
   for (let y = FRONT - 5; y <= 11; y++) {
     const z = 45 + Math.round((y - FRONT + 5) * 0.7);
-    for (let x = from - 3; x <= right - 1; x++) {
+    for (let x = shed - 3; x <= right - 1; x++) {
       model.box(
         [x, y, z],
         [x, y, z + 2],
-        (x - from + 60) % 8 === 0 ? BARK_TILES[0] : BARK_TILES[1],
+        (x - shed + 60) % 8 === 0 ? BARK_TILES[0] : BARK_TILES[1],
       );
     }
   }
