@@ -2,14 +2,17 @@ import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
 import { addFoam, afloat } from "../../../voxel-parts.js";
 import { blob, boulder, grain, limb, type Prop, type Ramp } from "../../../voxel-props/kit.js";
 import { bollard } from "../../../voxel-props/piers.js";
-import { type Ground, isScattered, kit, type MapSheet, rectangle } from "../../map-kit.js";
+import { type Ground, kit, type MapSheet, rectangle } from "../../map-kit.js";
 import { layPiers } from "../../pier-kit.js";
 import {
   BLUE_TILES,
+  backHouse,
+  backRow,
   FISH_SHOP,
   GREEN_TILES,
   OCHRE_TILES,
   RED_TILES,
+  SHED_DEPTH,
   streetSides,
   type Tones,
 } from "../../street-kit.js";
@@ -170,27 +173,62 @@ const GREEN_BOAT = own("voilier-vert", "Voilier vert", 4, () =>
   afloat(sailingBoat(42, GREEN_TILES, WHITE)),
 );
 
+const ID = "port-poivressel";
+const [RED_HOUSE, BLUE_HOUSE, GREEN_HOUSE] = [
+  backHouse(ID, "rouge", {
+    roof: RED_TILES,
+    plaster: PALE,
+    storeys: 2,
+    door: 36,
+    doorColor: "#35588f",
+    windows: [12, 66],
+  }),
+  backHouse(ID, "bleue", {
+    roof: BLUE_TILES,
+    plaster: SKY,
+    storeys: 2,
+    door: 14,
+    doorColor: "#d6504a",
+    windows: [58],
+    chimney: 66,
+  }),
+  backHouse(ID, "verte", {
+    roof: GREEN_TILES,
+    plaster: PALE,
+    door: 56,
+    doorColor: "#4f83bb",
+    windows: [18],
+    chimney: 20,
+  }),
+];
+const { houses, isBuilt } = backRow(
+  [WIDTH, HEIGHT],
+  [
+    { edge: "y-min", at: 0, prop: BLUE_HOUSE },
+    { edge: "y-min", at: 5, prop: RED_HOUSE },
+    { edge: "y-min", at: 11, prop: GREEN_HOUSE },
+    { edge: "y-min", at: 17, prop: BLUE_HOUSE },
+  ],
+);
+
 /** The town behind the quay, the open sea everywhere else. */
 function around(x: number, y: number, distance: number): Ground {
   if (y >= QUAY) {
     return { block: "deep-water", halves: 2 };
   }
-  if (distance <= 2.3) {
+  const isShed = y >= 0 && distance <= SHED_DEPTH;
+  if (distance <= 3.3 || isShed || isBuilt(x, y)) {
     return { block: "paving", halves: 2 };
   }
-  const isTree = distance > 2.4 && y < QUAY - 1 && isScattered(x, y, 1, 7);
+  const tree = grain(x, y, 5) > 0.5 ? "palmier" : "arbre-rond";
   return {
     block: "grass",
     halves: 2,
-    object: isTree
-      ? { prop: kit(grain(x, y, 5) > 0.6 ? "palmier" : "arbre-rond") }
-      : isScattered(x, y, 1, 4)
-        ? { prop: kit("buisson") }
-        : undefined,
+    object: { prop: kit(y < QUAY - 1 && grain(x, y, 9) > 0.45 ? tree : "buisson") },
   };
 }
 
-const { walls, scenery } = streetSides("port-poivressel", [WIDTH, HEIGHT], {
+const { walls, scenery } = streetSides(ID, [WIDTH, HEIGHT], {
   "y-min": [
     {
       kind: "cottage",
@@ -249,7 +287,7 @@ const { walls, scenery } = streetSides("port-poivressel", [WIDTH, HEIGHT], {
 });
 
 export const sheet: MapSheet = {
-  id: "port-poivressel",
+  id: ID,
   name: "Port de Poivressel",
   region: "Hoenn",
   place: "Poivressel, le grand port de Hoenn, un matin de marché.",
@@ -266,7 +304,7 @@ export const sheet: MapSheet = {
   draw: () =>
     layPiers(
       {
-        margin: 6,
+        margin: 9,
         around,
         // V: the edge of the quay. D: the wide jetty. B: old boards, one cell wide.
         grounds: [
@@ -320,6 +358,7 @@ export const sheet: MapSheet = {
         },
         scenery: [
           ...scenery,
+          ...houses,
           { prop: RED_BOAT, x: -3, y: 9, turns: 1 },
           { prop: BLUE_BOAT, x: 12, y: 19, turns: 0 },
           { prop: GREEN_BOAT, x: 24.5, y: 8, turns: 3 },
