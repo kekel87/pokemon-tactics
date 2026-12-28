@@ -120,11 +120,21 @@ export function canonicalize(value: unknown): string {
   }
 
   const record = value as Record<string, unknown>;
-  const keys = Object.keys(record)
-    .filter((key) => record[key] !== undefined)
-    .sort(compareCodePoints);
-  const pairs = keys.map((key) => `s${key.length}:${key}${canonicalize(record[key])}`);
-  return `o${pairs.length}:${pairs.join("")}`;
+  const keys = Object.keys(record);
+  // Trier coûte, et l'état est surtout fait de milliers de cases aux clés déjà rangées.
+  if (keys.some((key, index) => index > 0 && (keys[index - 1] ?? "") > key)) {
+    keys.sort(compareCodePoints);
+  }
+  let pairs = "";
+  let pairCount = 0;
+  for (const key of keys) {
+    const entryValue = record[key];
+    if (entryValue !== undefined) {
+      pairs += `s${key.length}:${key}${canonicalize(entryValue)}`;
+      pairCount += 1;
+    }
+  }
+  return `o${pairCount}:${pairs}`;
 }
 
 /** L'état de combat entier, mis en texte canonique. Grille comprise — voir `battleStateChecksum`. */
