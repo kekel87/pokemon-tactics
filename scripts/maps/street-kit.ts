@@ -1,6 +1,6 @@
 /**
  * Rows of fronts along the sides of a town map (`walls`), at the size of their people: a door is as
- * tall as a trainer. One cell deep, flat behind: a front goes down before one could walk around it.
+ * tall as a trainer. Two cells deep, plain behind: a row goes down before one could walk around it.
  */
 import { type VoxelColor, VoxelModel } from "../voxel-model.js";
 import { foliage, grain, limb, type Prop, shade } from "../voxel-props/kit.js";
@@ -37,6 +37,43 @@ export interface Cottage {
   readonly dormer?: number;
   readonly chimney?: number;
   readonly isLit?: boolean;
+}
+
+/** Gives a building its other half, the mirror of what is drawn so far: a depth of two cells. */
+export function deepen(model: VoxelModel, left: number, cells: number): void {
+  for (const [x, y, z] of model.positions()) {
+    const color = model.colorAt(x, y, z);
+    if (x >= left && x < left + cells * CELL && color !== undefined) {
+      model.set(x, 2 * BACK + 1 - y, z, color);
+    }
+  }
+}
+
+/** The end wall of a building at `x`: posts, rails, plaster and a window on each floor, up to the roof. */
+function gable(
+  model: VoxelModel,
+  x: number,
+  wallTop: number,
+  { plaster, beam = "#8a5636", storeys = 1 }: Cottage,
+  glass: readonly [VoxelColor, VoxelColor, VoxelColor],
+): void {
+  const last = 2 * BACK + 1 - FRONT;
+  const middle = BACK + 0.5;
+  const sills = storeys === 1 ? [18] : [18, 51];
+  for (let y = FRONT; y <= last; y++) {
+    const fromMiddle = Math.abs(y - middle);
+    for (let z = 9; model.has(x, y, z); z++) {
+      const isPost = y < FRONT + 4 || y > last - 4 || (z > wallTop && fromMiddle < 2);
+      const isRail = z < 11 || Math.abs(z - wallTop + 1) < 2 || (storeys === 2 && z > 41 && z < 45);
+      const sill = sills.find((from) => z >= from && z < from + 17);
+      if (sill !== undefined && fromMiddle < 9) {
+        const isFrame = fromMiddle > 7 || fromMiddle < 1 || z === sill || z === sill + 16;
+        model.set(x, y, z, isFrame || z === sill + 8 ? WHITE : glass[z > sill + 11 ? 1 : 0]);
+      } else if (z <= wallTop || model.colorAt(x, y, z) === plaster[1]) {
+        model.set(x, y, z, isPost || isRail ? beam : z > wallTop ? plaster[1] : plaster[0]);
+      }
+    }
+  }
 }
 
 /** Tiles in rows on a slope that rises towards the back. */
@@ -100,6 +137,9 @@ export function cottage(model: VoxelModel, left: number, cells: number, look: Co
     model.box([from, y, wallTop], [to, y, Math.max(wallTop, top)], plaster[1]);
   }
   slope(model, [left + 1, left + cells * CELL - 2], wallTop, rise, roof);
+  deepen(model, left, cells);
+  gable(model, from, wallTop, look, glass);
+  gable(model, to, wallTop, look, glass);
 
   const sheet = new WallSheet(model, FRONT);
   const door = left + look.door;
@@ -220,6 +260,7 @@ function careFront(model: VoxelModel, left: number, cells: number): void {
       color,
     );
   }
+  deepen(model, left, cells);
   const sheet = new WallSheet(model, FRONT);
   sheet.rect(middle - 23, 0, 46, 40, RED_TILES[1], 3);
   sheet.rect(
@@ -315,6 +356,7 @@ function shopFront(model: VoxelModel, left: number, cells: number, look: Shop): 
       z < 6 ? STONE[1] : z < 40 ? "#fbf7ee" : z < 43 ? light : z > 58 ? light : base;
     model.box([from - (z > 58 ? 2 : 0), FRONT, z], [to + (z > 58 ? 2 : 0), BACK, z], color);
   }
+  deepen(model, left, cells);
   const sheet = new WallSheet(model, FRONT);
   look.sign(sheet, middle);
   const door = to - 34;
@@ -394,6 +436,7 @@ function shed(model: VoxelModel, left: number, cells: number, paint: Tones): voi
     model.box([x, EAVE + 2, top], [x, BACK, top + 3], "#59606e");
     model.box([x, EAVE + 2, top + 3], [x, EAVE + 3, top + 3], "#98a1ae");
   }
+  deepen(model, left, cells);
   const sheet = new WallSheet(model, FRONT);
   const wide = Math.round(half * 0.62);
   sheet.rect(middle - wide - 3, 0, wide * 2 + 6, 47, WHITE, 1);

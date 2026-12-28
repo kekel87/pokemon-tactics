@@ -1,18 +1,13 @@
 import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
 import { blob, grain, limb, type Prop, type Ramp } from "../../../voxel-props/kit.js";
 import { WallSheet } from "../../../voxel-props/sheet.js";
-import {
-  type Ground,
-  isScattered,
-  kit,
-  type MapDrawing,
-  type MapSheet,
-  rectangle,
-} from "../../map-kit.js";
+import { type Ground, kit, type MapSheet, rectangle } from "../../map-kit.js";
 import {
   CORNER_SHOP,
+  type Cottage,
   cottage,
   type DrawFront,
+  deepen,
   FRONT,
   GREEN_TILES,
   type Lot,
@@ -111,6 +106,7 @@ const kiln: DrawFront = (model, left, cells) => {
       );
     }
   }
+  deepen(model, left, cells);
 };
 
 /** The ball maker: a cottage, its big half red sign, apricorns drying under the eave. */
@@ -286,102 +282,115 @@ function cart(): VoxelModel {
   return model;
 }
 
-/** Foundations under the fronts, then gardens, then the edge of the forest. */
-function gardens(x: number, y: number, distance: number): Ground {
-  if (distance <= 1.5) {
+const own = (id: string, name: string, height: number, build: () => VoxelModel): Prop => ({
+  id: `rue-ecorcia-${id}`,
+  name,
+  family: "Village",
+  note: "",
+  footprint: [2, 1],
+  height,
+  build,
+});
+const [LONG, DEEP] = [4, 2];
+
+/** A house of the second row, in the middle of its cells. */
+function house(look: Cottage): VoxelModel {
+  const drawn = new VoxelModel();
+  cottage(drawn, (-LONG * 24) / 2, LONG, look);
+  const model = new VoxelModel();
+  for (const [x, y, z] of drawn.positions()) {
+    model.set(x, y - 12, z, drawn.colorAt(x, y, z) ?? "#8a5636");
+  }
+  return model;
+}
+
+const houseProp = (name: string, look: Cottage): Prop => ({
+  id: `rue-ecorcia-maison-${name}`,
+  name: "Maison",
+  family: "Façades",
+  note: "",
+  footprint: [LONG, DEEP],
+  height: 4,
+  build: () => house(look),
+});
+
+const PLASTER = ["#f6e8c9", "#e2cda6"] as const;
+const [OCHRE, RED, BARK, GREEN] = [
+  houseProp("ocre", {
+    roof: OCHRE_TILES,
+    plaster: PLASTER,
+    storeys: 2,
+    door: 14,
+    doorColor: "#7d5236",
+    windows: [58],
+    chimney: 70,
+  }),
+  houseProp("rouge", {
+    roof: RED_TILES,
+    plaster: PLASTER,
+    door: 56,
+    doorColor: "#4f83bb",
+    windows: [18],
+    chimney: 20,
+  }),
+  houseProp("ecorce", {
+    roof: BARK_TILES,
+    plaster: PLASTER,
+    storeys: 2,
+    door: 36,
+    doorColor: "#a8363a",
+    windows: [12, 66],
+  }),
+  houseProp("verte", {
+    roof: GREEN_TILES,
+    plaster: PLASTER,
+    door: 14,
+    doorColor: "#7d5236",
+    windows: [58],
+    chimney: 64,
+  }),
+];
+
+/** First cell of each house, its left and bottom one, on the row behind the fronts. */
+const NORTH = -4;
+const SOUTH = HEIGHT + 4;
+const WEST = -5;
+const EAST = WIDTH + 3;
+const HOUSES = [
+  { prop: OCHRE, x: 0, y: NORTH, turns: 0 },
+  { prop: GREEN, x: 5, y: NORTH, turns: 0 },
+  { prop: BARK, x: 10, y: NORTH, turns: 0 },
+  { prop: RED, x: 15, y: NORTH, turns: 0 },
+  { prop: RED, x: 1, y: SOUTH, turns: 2 },
+  { prop: OCHRE, x: 6, y: SOUTH, turns: 2 },
+  { prop: GREEN, x: 11, y: SOUTH, turns: 2 },
+  { prop: BARK, x: 16, y: SOUTH, turns: 2 },
+  { prop: BARK, x: WEST, y: 4, turns: 1 },
+  { prop: GREEN, x: WEST, y: 10, turns: 1 },
+  { prop: OCHRE, x: EAST, y: 4, turns: 3 },
+  { prop: RED, x: EAST, y: 10, turns: 3 },
+];
+
+const isBuilt = (x: number, y: number): boolean =>
+  HOUSES.some((home) => {
+    const [wide, deep] = home.turns % 2 === 0 ? [LONG, DEEP] : [DEEP, LONG];
+    return x >= home.x && x < home.x + wide && y <= home.y && y > home.y - deep;
+  });
+
+/** The village goes on: a lane behind the fronts, a second row of houses, trees between and behind. */
+function village(x: number, y: number, distance: number): Ground {
+  if (distance <= 2.3 || isBuilt(x, y)) {
     return { block: "packed-dirt", halves: 2 };
   }
-  const object =
-    distance > 2.4 && isScattered(x, y, 1, 11)
-      ? { prop: kit(grain(x, y, 5) > 0.55 ? "arbre-large" : "arbre-rond") }
-      : isScattered(x, y, 1, 4)
-        ? { prop: kit("buisson") }
-        : undefined;
-  return { block: "grass", halves: 2, object };
-}
-
-/** What stands behind the fronts: the rest of the map is the same. */
-interface Surroundings {
-  readonly margin: number;
-  readonly around: NonNullable<MapDrawing["around"]>;
-  readonly scenery?: MapDrawing["scenery"];
-}
-
-export function street(
-  id: string,
-  { margin, around, scenery: behind = [] }: Surroundings,
-): Pick<MapSheet, "cast" | "draw"> {
-  const own = (part: string, name: string, height: number, build: () => VoxelModel): Prop => ({
-    id: `${id}-${part}`,
-    name,
-    family: "Village",
-    note: "",
-    footprint: [2, 1],
-    height,
-    build,
-  });
-  const { walls, scenery } = streetSides(id, [WIDTH, HEIGHT], FRONTS);
+  const tree = grain(x, y, 5) > 0.6 ? "arbre-large" : "arbre-rond";
   return {
-    cast: [
-      ["cyndaquil", 3, 6, 0, "east"],
-      ["pikachu", 5, 4, 0, "east"],
-      ["slowpoke", 9, 7, 0, "north"],
-      ["scyther", 14, 5, 1, "west"],
-      ["weezing", 13, 8, 1, "west"],
-      ["beedrill", 15, 6, 1, "west"],
-    ],
-    draw: () => ({
-      margin,
-      around,
-      heights: Array.from({ length: HEIGHT }, (_, y) =>
-        y >= 3 && y <= 8 ? "22222223333332222222" : "2".repeat(WIDTH),
-      ),
-      grounds: [
-        "PPPPPPPPPPPPPPPPPPPP",
-        "PggggPggPPggPgggggPP",
-        "PggggPggPPggPggggggP",
-        "PggggPgvvvvvvggggggP",
-        "PggggPPvvvvvvPggggPP",
-        "PPPPPPPvvvvvvPPPPPPP",
-        "PPPPPPPvvvvvvPPPPPPP",
-        "PPggggPvvvvvvPPggggP",
-        "PggggggvvvvvvgPggggP",
-        "PgggggggPPgggggPgggP",
-        "PPgggggPPgggggggPgPP",
-        "PPPPPPPPPPPPPPPPPPPP",
-      ],
-      // Written whole: a long object starts from its left cell.
-      objects: [
-        "....................",
-        "..a............f.a..",
-        ".............e......",
-        "...w...l............",
-        "....................",
-        ".........u..........",
-        "....................",
-        "....................",
-        "............l...c...",
-        ".....f..............",
-        "..a...........w..a..",
-        "....................",
-      ],
-      legend: {
-        a: { prop: kit("arbre-baies") },
-        f: { prop: kit("buisson-baies") },
-        e: { prop: kit("etal") },
-        w: { prop: own("bois", "Tas de bois", 1, logPile) },
-        c: { prop: own("charrette", "Charrette de charbon", 1, cart) },
-        l: { prop: kit("lampadaire") },
-        u: { prop: kit("puits") },
-      },
-      scenery: [...scenery, ...behind],
-      walls,
-      spawns: { 2: [rectangle(0, 4, 3, 4), rectangle(17, 4, 3, 4)] },
-    }),
+    block: "grass",
+    halves: 2,
+    object: { prop: kit(grain(x, y, 9) > 0.35 ? tree : "buisson") },
   };
 }
 
-export const [STREET_WIDTH, STREET_HEIGHT] = [WIDTH, HEIGHT];
+const { walls, scenery } = streetSides("rue-ecorcia", [WIDTH, HEIGHT], FRONTS);
 
 export const sheet: MapSheet = {
   id: "rue-ecorcia",
@@ -390,5 +399,60 @@ export const sheet: MapSheet = {
   place: "Écorcia, le village des charbonniers, entre le Puits Ramoloss et le Bois aux Chênes.",
   intent:
     "Une vraie rue de village, avec des maisons à la taille des dresseurs. On se bat autour du puits, sur la place un peu plus haute, ou on contourne par les jardins derrière les charrettes et les tas de bois.",
-  ...street("rue-ecorcia", { margin: 5, around: gardens }),
+  cast: [
+    ["cyndaquil", 3, 6, 0, "east"],
+    ["pikachu", 5, 4, 0, "east"],
+    ["slowpoke", 9, 7, 0, "north"],
+    ["scyther", 14, 5, 1, "west"],
+    ["weezing", 13, 8, 1, "west"],
+    ["beedrill", 15, 6, 1, "west"],
+  ],
+  draw: () => ({
+    margin: 7,
+    around: village,
+    heights: Array.from({ length: HEIGHT }, (_, y) =>
+      y >= 3 && y <= 8 ? "22222223333332222222" : "2".repeat(WIDTH),
+    ),
+    grounds: [
+      "PPPPPPPPPPPPPPPPPPPP",
+      "PggggPggPPggPgggggPP",
+      "PggggPggPPggPggggggP",
+      "PggggPgvvvvvvggggggP",
+      "PggggPPvvvvvvPggggPP",
+      "PPPPPPPvvvvvvPPPPPPP",
+      "PPPPPPPvvvvvvPPPPPPP",
+      "PPggggPvvvvvvPPggggP",
+      "PggggggvvvvvvgPggggP",
+      "PgggggggPPgggggPgggP",
+      "PPgggggPPgggggggPgPP",
+      "PPPPPPPPPPPPPPPPPPPP",
+    ],
+    // Written whole: a long object starts from its left cell.
+    objects: [
+      "....................",
+      "..a............f.a..",
+      ".............e......",
+      "...w...l............",
+      "....................",
+      ".........u..........",
+      "....................",
+      "....................",
+      "............l...c...",
+      ".....f..............",
+      "..a...........w..a..",
+      "....................",
+    ],
+    legend: {
+      a: { prop: kit("arbre-baies") },
+      f: { prop: kit("buisson-baies") },
+      e: { prop: kit("etal") },
+      w: { prop: own("bois", "Tas de bois", 1, logPile) },
+      c: { prop: own("charrette", "Charrette de charbon", 1, cart) },
+      l: { prop: kit("lampadaire") },
+      u: { prop: kit("puits") },
+    },
+    scenery: [...scenery, ...HOUSES],
+    walls,
+    spawns: { 2: [rectangle(0, 4, 3, 4), rectangle(17, 4, 3, 4)] },
+  }),
 };
