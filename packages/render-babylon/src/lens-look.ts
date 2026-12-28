@@ -8,7 +8,16 @@ import type { LensLook } from "@pokemon-tactic/render-ports";
 ShaderStore.ShadersStore.lensCopyFragmentShader = `
 varying vec2 vUV;
 uniform sampler2D textureSampler;
-void main(void) { gl_FragColor = vec4(texture2D(textureSampler, vUV).rgb, 1.0); }`;
+uniform vec2 texel;
+/** The mean of a block: one pixel kept out of sixteen would flicker as the camera slides. */
+void main(void) {
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < 16; i++) {
+    vec2 place = vec2(mod(float(i), 4.0), floor(float(i) / 4.0)) - 1.5;
+    sum += texture2D(textureSampler, vUV + place * texel).rgb;
+  }
+  gl_FragColor = vec4(sum / 16.0, 1.0);
+}`;
 
 ShaderStore.ShadersStore.lensBlurFragmentShader = `
 varying vec2 vUV;
@@ -43,7 +52,8 @@ void main(void) {
 export function createLensLook(camera: Camera, look: LensLook): { dispose(): void } {
   const nearest = Texture.NEAREST_SAMPLINGMODE;
   const smooth = Texture.BILINEAR_SAMPLINGMODE;
-  const copy = new PostProcess("lens-copy", "lensCopy", null, null, 1, camera, nearest);
+  const copy = new PostProcess("lens-copy", "lensCopy", ["texel"], null, 1, camera, nearest);
+  copy.onApply = (effect) => effect.setFloat2("texel", 1 / copy.width, 1 / copy.height);
   const across = new PostProcess("lens-across", "lensBlur", ["way"], null, 0.25, camera, smooth);
   across.onApply = (effect) => effect.setFloat2("way", 1 / across.width, 0);
   const down = new PostProcess("lens-down", "lensBlur", ["way"], null, 0.25, camera, smooth);

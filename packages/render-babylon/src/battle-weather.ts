@@ -145,6 +145,7 @@ export function createBattleWeather(scene: Scene, camera: Camera): BattleWeather
   let strength = 0;
   let time = 0;
   const origin = new Vector3();
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const observer = scene.onBeforeRenderObservable.add(() => {
     const seconds = Math.min(0.1, scene.getEngine().getDeltaTime() / 1000);
@@ -158,7 +159,8 @@ export function createBattleWeather(scene: Scene, camera: Camera): BattleWeather
     if (shown === null) {
       return;
     }
-    time += seconds;
+    // Asked for less motion: the weather stands still, and still says what it is.
+    time += reducedMotion.matches ? 0 : seconds;
     Vector3.TransformCoordinatesToRef(Vector3.ZeroReadOnly, camera.getViewMatrix(), origin);
     const pixels = BABYLON_SPRITE_PIXELS_PER_UNIT;
     material.setVector2("view", {

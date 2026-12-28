@@ -108,8 +108,8 @@ export const BABYLON_FIELD_TERRAIN_ALPHA_INDEX = 2;
 /** Range/spawn fill on a liquid tile (plan 219): moved into the sprite group, drawn over the surface. */
 export const BABYLON_LIQUID_HIGHLIGHT_ALPHA_INDEX = 2;
 export const BABYLON_TILE_PREVIEW_ALPHA_INDEX = 3;
-/** The weather lies over everything on the board. */
-export const BABYLON_WEATHER_ALPHA_INDEX = Number.MAX_VALUE;
+/** The weather lies over everything on the board, past Babylon's own default (`Number.MAX_VALUE`). */
+export const BABYLON_WEATHER_ALPHA_INDEX = Number.POSITIVE_INFINITY;
 
 /**
  * Opacity of each translucent liquid surface (plan 166) — lower = more see-through.
