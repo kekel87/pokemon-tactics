@@ -1,4 +1,10 @@
-import { badgesOf, getLegalMoves, MACHINE_OF_BADGE } from "@pokemon-tactic/data";
+import {
+  badgesOf,
+  getLegalMoves,
+  loadData,
+  MACHINE_OF_BADGE,
+  SHOP_MACHINES,
+} from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ALL_REGIONS } from "../story/regions";
 import { createOwnedPokemon, isPlayableMove, newAdventureSave } from "./adventure-save";
@@ -35,14 +41,54 @@ describe("the moves a Pokémon can be taught from the team", () => {
     expect(machineMovesOf({ badges }, { species: "pidgey" })).toEqual([]);
   });
 
-  it("sets the tutor moves apart, without those a TM or a level gives", () => {
+  it("sets the tutor moves apart, without those a TM on sale or a level gives", () => {
     const special = (species: string, badges: string[] = []) =>
       specialMovesOf({ badges }, { species }).map(({ moveId }) => moveId);
 
     expect(special("beedrill")).toContain("twineedle");
-    expect(special("beedrill")).not.toContain("quiver-dance");
+    expect(getLegalMoves("beedrill").has("swords-dance")).toBe(true);
+    expect(special("beedrill")).not.toContain("swords-dance");
     const byLevel = levelMovesOf({ species: "charizard", level: 100 }).map(({ moveId }) => moveId);
     expect(special("charizard").filter((moveId) => byLevel.includes(moveId))).toEqual([]);
+  });
+
+  it("keeps a TM bought in a shop, beside those of the badges", () => {
+    const save = { badges: ["boulder-badge"], machines: ["flamethrower"] };
+
+    expect(ownedMachines(save)).toEqual(["rock-tomb", "flamethrower"]);
+    expect(machineMovesOf(save, { species: "charizard" })).toContainEqual({
+      moveId: "flamethrower",
+    });
+  });
+
+  it("leaves no move out of reach: by level, by TM or from a tutor", () => {
+    const badges = Object.keys(MACHINE_OF_BADGE);
+    const machines = Object.values(SHOP_MACHINES).flat();
+    const missing = loadData()
+      .pokemon.filter(({ id }) => id !== "dummy")
+      .flatMap(({ id: species }) => {
+        const reachable = new Set(
+          [
+            ...levelMovesOf({ species, level: 100 }),
+            ...machineMovesOf({ badges, machines }, { species }),
+            ...specialMovesOf({ badges, machines }, { species }),
+          ].map(({ moveId }) => moveId),
+        );
+        return [...getLegalMoves(species)]
+          .filter((moveId) => isPlayableMove(moveId) && !reachable.has(moveId))
+          .map((moveId) => `${species}: ${moveId}`);
+      });
+
+    expect(missing).toEqual([]);
+  });
+
+  it("sells in every region TMs that exist and that no Gym Leader gives", () => {
+    const given = new Set(Object.values(MACHINE_OF_BADGE));
+
+    for (const machines of Object.values(SHOP_MACHINES)) {
+      expect(machines.length).toBeGreaterThan(20);
+      expect(machines.filter((moveId) => !isPlayableMove(moveId) || given.has(moveId))).toEqual([]);
+    }
   });
 
   it("replaces the chosen move, fills the first free place, and never teaches one twice", () => {

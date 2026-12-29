@@ -357,8 +357,10 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const localActions = (node: WorldMapNode): WorldMapActionItem[] => {
         const items: WorldMapActionItem[] = [];
         items.push(
-          ...director.actionsAt(node, (items, megaStones) =>
-            panels.shop(items, megaStones, director),
+          ...director.actionsAt(
+            node,
+            (items, megaStones) => panels.shop(items, megaStones, director),
+            () => panels.machines(director),
           ),
         );
         // Un lieu vidé, ou une étape que rien n'anime encore : le menu le dit, plutôt que de s'ouvrir vide.

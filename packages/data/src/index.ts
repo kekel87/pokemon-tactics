@@ -85,6 +85,7 @@ export {
   type StorySite,
   type StoryVisit,
 } from "./adventure/region-story";
+export { SHOP_MACHINES } from "./adventure/shop-machines";
 export { SinnohFlag } from "./adventure/sinnoh-story";
 export { SINNOH_TRAINERS } from "./adventure/sinnoh-trainers";
 export { loadSinnohWorldMap } from "./adventure/sinnoh-world-map";

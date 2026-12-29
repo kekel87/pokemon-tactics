@@ -50,6 +50,7 @@ import { type PokedexEntry, PokedexStatus, regionPokedex } from "../campaign/pok
 import { teachMove } from "../campaign/team-moves";
 import { buyAbility, buyNature, buySpecialMove, buyStatSpread } from "../campaign/team-settings";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
+import { machinesPanel } from "./machines-panel";
 import { type MovesView, movesPanel } from "./moves-panel";
 import { regionalStory } from "./regional-text";
 import { regionOf } from "./regions";
@@ -61,6 +62,10 @@ import { hasKeyItem, KeyItem } from "./storyline";
 interface ShopClerk {
   buy(itemId: AdventureItemId): string;
   buyMegaStone(stone: HeldItemId): string;
+}
+
+interface MachineClerk {
+  buyMachine(moveId: string, price: number): string;
 }
 
 /** Ce que le menu de la carte fait hors des panneaux. */
@@ -433,6 +438,28 @@ export class AdventurePanels {
       }
       return nodes;
     });
+  }
+
+  /** Le comptoir des CT d'une grande boutique. */
+  machines(clerk: MachineClerk): void {
+    let message = story("clerk.hello");
+    let forTeam = true;
+    this.show(() =>
+      machinesPanel({
+        save: requireAdventure(),
+        message,
+        forTeam,
+        button: (label, run, testid) => this.button(label, run, testid),
+        showFor: (team) => {
+          forTeam = team;
+          this.redraw?.();
+        },
+        buy: (moveId, price) => {
+          message = clerk.buyMachine(moveId, price);
+          this.redraw?.();
+        },
+      }),
+    );
   }
 
   /** `closeAtEnd` à faux : le panneau pose lui-même son « Fermer ». */

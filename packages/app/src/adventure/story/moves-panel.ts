@@ -118,7 +118,10 @@ export function movesPanel(panel: MovesPanel): HTMLElement[] {
 }
 
 /** Niveau, nom, type, catégorie et puissance d'une attaque, sur une ligne. */
-function moveSummary({ species }: OwnedPokemon, { moveId, level }: TeachableMove): HTMLElement[] {
+export function moveSummary(
+  { species }: Pick<OwnedPokemon, "species">,
+  { moveId, level }: TeachableMove,
+): HTMLElement[] {
   const info = getMoveInfo(moveId, species);
   const name = el("span", "adv-move-name");
   name.textContent = info?.name ?? moveId;

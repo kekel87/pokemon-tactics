@@ -616,6 +616,20 @@
     cursor: default;
   }
 
+  .adv-machine-price {
+    min-inline-size: 9ch;
+    text-align: end;
+  }
+
+  .adv-panel .adv-move-list .adv-machine-learners {
+    display: flex;
+    flex-wrap: wrap;
+
+    & img {
+      block-size: 24px;
+    }
+  }
+
   .adv-move-name {
     flex: 1;
     min-inline-size: 0;

@@ -122,12 +122,15 @@ function shopItemsAt(save: AdventureSave, townId: string): readonly AdventureIte
   return [...everywhere, ...(inTown[townId] ?? [])];
 }
 
-/** Les Méga-Gemmes se vendent là où se vendent les pierres d'évolution. */
-function megaStonesAt(save: AdventureSave, townId: string): readonly HeldItemId[] {
-  const sellsStones = shopItemsAt(save, townId).some(
+/** Là où se vendent les pierres d'évolution se vendent aussi les Méga-Gemmes et les CT. */
+function isBigShop(save: AdventureSave, townId: string): boolean {
+  return shopItemsAt(save, townId).some(
     (itemId) => ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Evolve,
   );
-  return sellsStones ? megaStonesForSale(save) : [];
+}
+
+function megaStonesAt(save: AdventureSave, townId: string): readonly HeldItemId[] {
+  return isBigShop(save, townId) ? megaStonesForSale(save) : [];
 }
 
 /** Ce que le directeur demande à la boîte de dialogue. */
@@ -518,6 +521,7 @@ export class AdventureDirector {
   actionsAt(
     node: WorldMapNode,
     openShop: (items: readonly AdventureItemId[], megaStones: readonly HeldItemId[]) => void,
+    openMachines: () => void = () => undefined,
   ): WorldMapActionItem[] {
     const save = requireAdventure();
     const items: WorldMapActionItem[] = [];
@@ -533,6 +537,9 @@ export class AdventureDirector {
             run: () => openShop(shopItemsAt(save, node.id), megaStonesAt(save, node.id)),
           },
         );
+        if (isBigShop(save, node.id)) {
+          items.push({ label: story("menu.machines"), run: openMachines });
+        }
       }
     }
     const opponents = nextGymOpponents(save, node.id);
@@ -853,6 +860,12 @@ export class AdventureDirector {
 
   buyMegaStone(stone: HeldItemId): string {
     return this.pay(MEGA_STONE_PRICE, (draft) => draft.keyItems.push(stone));
+  }
+
+  buyMachine(moveId: string, price: number): string {
+    return this.pay(price, (draft) => {
+      draft.machines = [...(draft.machines ?? []), moveId];
+    });
   }
 
   private pay(price: number, receive: (draft: AdventureSave) => void): string {

@@ -36,7 +36,7 @@ Pas d'élevage : tout Pokémon capturé peut devenir celui qu'on veut, contre de
 ## Lots
 
 1. **Attaques de l'atelier** (codé le 29/12, bouton « Attaques » sur chaque carte de l'Équipe et du PC ; les CT
-   se déduisent des badges, sans rien ajouter à la sauvegarde ; table `leader-machines.ts`). Onglets par niveau et par CT, sauvegarde des CT obtenues, une CT par champion.
+   se déduisent des badges, sans rien ajouter à la sauvegarde ; table `leader-machines.ts`). La même grande boutique que les pierres d'évolution vend les autres CT (codé le 29/12) : celles du jeu de la région, prix selon la puissance, table `shop-machines.ts`. Une attaque qu'aucune CT ne donne (œuf, événement) est une attaque spéciale : plus rien n'est hors de portée. Onglets par niveau et par CT, sauvegarde des CT obtenues, une CT par champion.
    Fini quand un Pokémon capturé réapprend une attaque oubliée et en reçoit une par CT, à la souris, au clavier, à la
    manette et au doigt.
 2. **Compteur de régions finies et verrous** (commencé le 29/12 : `campaign/finished-regions.ts`, le Méga-Anneau de

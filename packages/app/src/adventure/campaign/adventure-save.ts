@@ -116,6 +116,8 @@ export interface AdventureSave extends RegionPlace {
   pendingMoves: PendingMove[];
   /** Les régions déjà commencées et quittées ; absent d'une partie qui n'a jamais voyagé. */
   leftRegions?: Partial<Record<AdventureRegionId, RegionPlace>>;
+  /** Les CT achetées (plan 347) ; celles des champions se lisent dans les badges. */
+  machines?: string[];
   /** À vélo ou sur sa monture (plan 336). */
   riding?: boolean;
 }

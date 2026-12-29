@@ -90,6 +90,31 @@ describe("adventure panels and the Pokédex", () => {
     expect(buttons().map(({ disabled }) => disabled)).toEqual([true, false]);
   });
 
+  it("sells the TMs the team can learn first, then all, and each only once", () => {
+    const { panels, root } = openPanels((save) => {
+      save.money = 200_000;
+    });
+    const bought: string[] = [];
+    panels.machines({
+      buyMachine: (moveId) => {
+        bought.push(moveId);
+        updateAdventure((save) => {
+          save.machines = [...(save.machines ?? []), moveId];
+        });
+        return "";
+      },
+    });
+    const rows = () => root.byTestId("adv-machine");
+    const forTeam = rows().length;
+    rows()[0]?.click();
+    rows()[0]?.click();
+
+    expect(bought).toHaveLength(1);
+    expect(rows()[0]?.textContent).toContain(story("machines.owned"));
+    root.byTestId("adv-machines-tab")[1]?.click();
+    expect(rows().length).toBeGreaterThan(forTeam);
+  });
+
   it("keeps the Pokédex out of the bag, count line and item row alike", () => {
     const { root, click } = openPanels(givePokedex);
 
