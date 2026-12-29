@@ -29,7 +29,15 @@ import type {
   TurnClockView,
   WeatherKind,
 } from "@pokemon-tactic/render-ports";
-import { DAYLIGHT_LOOK, EliminatedChoice, HAZY_DAY_LOOK, HAZY_NIGHT_LOOK, LENS_LOOKS, NIGHT_LOOK, getTeamColorByPlayerId } from "@pokemon-tactic/render-ports";
+import {
+  DAYLIGHT_LOOK,
+  EliminatedChoice,
+  getTeamColorByPlayerId,
+  HAZY_DAY_LOOK,
+  HAZY_NIGHT_LOOK,
+  LENS_LOOKS,
+  NIGHT_LOOK,
+} from "@pokemon-tactic/render-ports";
 import type {
   ChromeInsetProbe,
   CombatMenuButton,

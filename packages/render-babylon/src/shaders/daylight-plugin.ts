@@ -23,8 +23,11 @@ export interface Daylight {
 /** Under clouds, how far the sun and the shade draw together. */
 const CLOUDED = 0.75;
 
-/** `sprite`: lit as a whole from the tile it stands on, having no faces. `glowing`: the lava, its own light. */
-export type LitKind = "faces" | "sprite" | "glowing";
+/**
+ * `sprite`: lit as a whole from the tile it stands on, having no faces. `crowd`: many sprites in one mesh, each
+ * lit where it sits. `glowing`: the lava, its own light.
+ */
+export type LitKind = "faces" | "sprite" | "crowd" | "glowing";
 
 /** The sun of one board, shared by every material it falls on; null at any other time. */
 export class DaylightSource {
@@ -61,6 +64,7 @@ class DaylightPlugin extends MaterialPluginBase {
     super(material, "Daylight", 225, {
       DAYLIGHT: false,
       DAYLIGHT_SPRITE: false,
+      DAYLIGHT_CROWD: false,
       DAYLIGHT_GLOWING: false,
     });
     // Without it Babylon never calls `hardBindForSubMesh`.
@@ -75,6 +79,7 @@ class DaylightPlugin extends MaterialPluginBase {
   override prepareDefines(defines: Record<string, unknown>): void {
     defines.DAYLIGHT = this.source.daylight !== null;
     defines.DAYLIGHT_SPRITE = this.source.daylight !== null && this.kind === "sprite";
+    defines.DAYLIGHT_CROWD = this.source.daylight !== null && this.kind === "crowd";
     defines.DAYLIGHT_GLOWING = this.source.daylight !== null && this.kind === "glowing";
   }
 
@@ -135,7 +140,7 @@ class DaylightPlugin extends MaterialPluginBase {
       towardsSun.z,
       look.softness,
     );
-    const isSprite = this.kind === "sprite";
+    const isSprite = this.kind === "sprite" || this.kind === "crowd";
     uniformBuffer.updateFloat3("daylightLit", ...(isSprite ? look.spriteLit : look.lit));
     uniformBuffer.updateFloat3("daylightShade", ...(isSprite ? look.spriteShade : look.shade));
     const pivot = subMesh.getMesh().parent;
@@ -202,6 +207,9 @@ class DaylightPlugin extends MaterialPluginBase {
         #ifdef DAYLIGHT_SPRITE
           // Taken a little before the Pokémon, on the side of the sun: its own shadow is not on it.
           vec3 daylightPlace = daylightFoot + vec3(0.0, 0.4, 0.0) + 0.2 * normalize(vec3(daylightSun.x, 0.0, daylightSun.z));
+          float daylightShare = daylightAt(daylightPlace, vec3(0.0, 1.0, 0.0));
+        #elif defined(DAYLIGHT_CROWD)
+          vec3 daylightPlace = vPositionW + 0.2 * normalize(vec3(daylightSun.x, 0.0, daylightSun.z));
           float daylightShare = daylightAt(daylightPlace, vec3(0.0, 1.0, 0.0));
         #else
           vec3 daylightNormal = normalize(cross(dFdx(vPositionW), dFdy(vPositionW)));
