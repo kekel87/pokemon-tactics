@@ -42,7 +42,10 @@ Pas d'élevage : tout Pokémon capturé peut devenir celui qu'on veut, contre de
 2. **Compteur de régions finies et verrous** (commencé le 29/12 : `campaign/finished-regions.ts`, le Méga-Anneau de
    Pierre Rochard le lit et arrive à la troisième Ligue ; Kalos inchangé en attendant la réponse au choix 1). Une seule table dit ce qui s'ouvre et quand ; l'atelier, la boutique et
    les lieux la lisent. Fini quand changer une ligne de la table change les trois.
-3. **Réglages payants.** Points de stats, nature, talent, attaques d'œuf et spéciales, talent caché.
+3. **Réglages payants** (codé le 29/12, bouton « Réglages » : points de stats, nature, talent, talent caché ; reste les
+   attaques d'œuf et spéciales). Prix d'essai dans `campaign/team-settings.ts` : 200 ₽ le point, 20 000 la nature,
+   30 000 le talent, 100 000 le talent caché. Retirer un point ne coûte rien et ne rend rien. Le talent acheté garde sa
+   place quand le Pokémon évolue.
 4. **Méga-Anneau à la troisième Ligue**, gemmes par paliers, teasing.
 5. **Revanches**, puis **légendaires**.
 6. **Prix**, réglés au robot : l'argent gagné par région contre ce que coûte un Pokémon refait en entier.

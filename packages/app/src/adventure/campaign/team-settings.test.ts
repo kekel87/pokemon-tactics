@@ -1,0 +1,131 @@
+import { Nature } from "@pokemon-tactic/core";
+import { beforeEach, describe, expect, it } from "vitest";
+import { ALL_REGIONS } from "../story/regions";
+import {
+  type AdventureSave,
+  createOwnedPokemon,
+  maxHpOf,
+  type OwnedPokemon,
+} from "./adventure-save";
+import {
+  abilityChoicesOf,
+  buyAbility,
+  buyNature,
+  buyStatSpread,
+  chosenAbilityOf,
+  currentAbilityOf,
+  SETTING_PRICES,
+  statSpreadPrice,
+  withPoints,
+} from "./team-settings";
+import { buildTestSave } from "./test-saves";
+
+const RICH = 1_000_000;
+
+let save: AdventureSave;
+let pokemon: OwnedPokemon;
+
+function finishRegions(count: number): void {
+  save.flags = ALL_REGIONS.slice(0, count).map(({ story }) => story.championFlag);
+}
+
+describe("the paid settings of a Pokémon (plan 347)", () => {
+  beforeEach(() => {
+    save = buildTestSave("apres-labo");
+    save.money = RICH;
+    pokemon = createOwnedPokemon(save, "arcanine", 50, () => 0);
+    save.box.push(pokemon);
+  });
+
+  it("keeps the points within a stat and within the total", () => {
+    expect(withPoints({}, "attack", 40)).toEqual({ attack: 32 });
+    expect(withPoints({ attack: 32, speed: 32 }, "hp", 4)).toEqual({
+      attack: 32,
+      speed: 32,
+      hp: 2,
+    });
+    expect(withPoints({ attack: 32, speed: 32, hp: 2 }, "defense", 4)).toEqual({
+      attack: 32,
+      speed: 32,
+      hp: 2,
+    });
+    expect(withPoints({ attack: 2 }, "attack", -4)).toEqual({});
+  });
+
+  it("asks for the added points only", () => {
+    expect(statSpreadPrice({ attack: 32 }, { attack: 28, speed: 4 })).toBe(
+      4 * SETTING_PRICES.statPoint,
+    );
+    expect(statSpreadPrice({ attack: 32 }, {})).toBe(0);
+  });
+
+  it("sells stat points after one region, and the HP follow", () => {
+    expect(buyStatSpread(save, pokemon.uid, { hp: 10 })).toBe(false);
+    expect(save.money).toBe(RICH);
+
+    finishRegions(1);
+    pokemon.currentHp -= 5;
+    expect(buyStatSpread(save, pokemon.uid, { hp: 10 })).toBe(true);
+    expect(save.money).toBe(RICH - 10 * SETTING_PRICES.statPoint);
+    expect(pokemon.currentHp).toBe(maxHpOf(pokemon) - 5);
+    expect(buyStatSpread(save, pokemon.uid, { hp: 33 })).toBe(false);
+  });
+
+  it("never wakes a fainted Pokémon", () => {
+    finishRegions(1);
+    pokemon.currentHp = 0;
+    buyStatSpread(save, pokemon.uid, { hp: 32 });
+    expect(pokemon.currentHp).toBe(0);
+  });
+
+  it("sells a nature after two regions, never the one it has", () => {
+    pokemon.nature = Nature.Bold;
+    finishRegions(1);
+    expect(buyNature(save, pokemon.uid, Nature.Jolly)).toBe(false);
+
+    finishRegions(2);
+    expect(buyNature(save, pokemon.uid, Nature.Bold)).toBe(true);
+    expect(save.money).toBe(RICH);
+    expect(buyNature(save, pokemon.uid, Nature.Jolly)).toBe(true);
+    expect(pokemon.nature).toBe(Nature.Jolly);
+    expect(save.money).toBe(RICH - SETTING_PRICES.nature);
+  });
+
+  it("sells the second ability after two regions, the hidden one after four", () => {
+    finishRegions(3);
+    expect(buyAbility(save, pokemon.uid, "hidden")).toBe(false);
+    expect(buyAbility(save, pokemon.uid, "ability2")).toBe(true);
+    expect(currentAbilityOf(pokemon)).toBe("flash-fire");
+    expect(save.money).toBe(RICH - SETTING_PRICES.ability);
+    buyAbility(save, pokemon.uid, "ability2");
+    expect(save.money).toBe(RICH - SETTING_PRICES.ability);
+
+    finishRegions(4);
+    expect(buyAbility(save, pokemon.uid, "hidden")).toBe(true);
+    expect(currentAbilityOf(pokemon)).toBe("justified");
+  });
+
+  it("changes nothing without the money", () => {
+    finishRegions(4);
+    save.money = SETTING_PRICES.nature - 1;
+    const before = structuredClone(save);
+    expect(buyNature(save, pokemon.uid, Nature.Jolly)).toBe(false);
+    expect(buyAbility(save, pokemon.uid, "hidden")).toBe(false);
+    expect(save).toEqual(before);
+  });
+
+  it("keeps the place of the ability through an evolution, or falls back on the usual one", () => {
+    expect(chosenAbilityOf({ species: "charmander", abilitySlot: "hidden" })).toBe("solar-power");
+    expect(chosenAbilityOf({ species: "charizard", abilitySlot: "hidden" })).toBe("solar-power");
+    expect(chosenAbilityOf({ species: "charizard", abilitySlot: "ability2" })).toBeUndefined();
+    expect(currentAbilityOf({ species: "charizard", abilitySlot: "ability2" })).toBe("blaze");
+  });
+
+  it("lists an ability once, the hidden one apart", () => {
+    expect(abilityChoicesOf({ species: "arcanine" }).map(({ feature }) => feature)).toEqual([
+      "ability",
+      "ability",
+      "hiddenAbility",
+    ]);
+  });
+});

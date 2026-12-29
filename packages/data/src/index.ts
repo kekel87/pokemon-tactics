@@ -164,7 +164,12 @@ export {
   isMoveImplemented,
   isPokemonImplemented,
 } from "./team/index";
-export { getLegalAbilities, getLegalMoves } from "./team/learnset-resolver";
+export {
+  type AbilitySlot,
+  abilitySlotsOf,
+  getLegalAbilities,
+  getLegalMoves,
+} from "./team/learnset-resolver";
 export type {
   DecorationObject,
   ElevationLayer,

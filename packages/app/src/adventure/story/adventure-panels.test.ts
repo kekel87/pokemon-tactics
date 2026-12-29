@@ -9,6 +9,7 @@ import { requireAdventure, startAdventure, updateAdventure } from "../campaign/a
 import { travelToRegion } from "../campaign/region-travel";
 import { buildTestSave } from "../campaign/test-saves";
 import { AdventurePanels } from "./adventure-panels";
+import { REGIONS } from "./regions";
 import { itemName, story } from "./story-text";
 import { KeyItem } from "./storyline";
 
@@ -240,5 +241,46 @@ describe("the moves of a Pokémon, from the team", () => {
       "flamethrower",
     ]);
     expect(root.byTestId("adv-move-choice")).toHaveLength(1);
+  });
+});
+
+describe("the paid settings of a Pokémon, from the team", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+    vi.stubGlobal("document", createDocumentStub());
+    vi.stubGlobal("HTMLElement", ElementStub);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("says what opens the stat points, and adds none before", () => {
+    const { root, click } = openPanels();
+    click("adv-menu-team");
+    click("adv-team-settings");
+    click("adv-stat-more");
+    click("adv-stat-confirm");
+
+    expect(root.textContent).toContain(story("settings.lockedOne"));
+    expect(requireAdventure().team[0]?.statSpread ?? {}).toEqual({});
+  });
+
+  it("pays the points once confirmed", () => {
+    const { click } = openPanels((save) => {
+      save.flags.push(REGIONS.kanto.story.championFlag);
+      save.money = 5000;
+    });
+    click("adv-menu-team");
+    click("adv-team-settings");
+    click("adv-stat-more");
+    click("adv-stat-more");
+    expect(requireAdventure().money).toBe(5000);
+    click("adv-stat-confirm");
+
+    expect(requireAdventure().team[0]?.statSpread).toEqual({ hp: 8 });
+    expect(requireAdventure().money).toBe(3400);
+    click("adv-stat-confirm");
+    expect(requireAdventure().money).toBe(3400);
   });
 });

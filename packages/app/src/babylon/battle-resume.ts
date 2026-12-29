@@ -98,6 +98,8 @@ function adventureOverrides(adventure: AdventureCombatContext) {
     levelOverrides: adventure.levels,
     moveOverrides: adventure.moves,
     natureOverrides: adventure.natures,
+    statSpreadOverrides: adventure.statSpreads,
+    abilityOverrides: adventure.abilities,
     genderOverrides: adventure.genders,
     heldItemOverrides: adventure.heldItems,
     adventure: {

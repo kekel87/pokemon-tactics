@@ -11,9 +11,11 @@ import {
   Nature,
   PokemonGender,
   rollGender,
+  type StatSpread,
   trainerMovesAtLevel,
 } from "@pokemon-tactic/core";
 import {
+  type AbilitySlot,
   AdventureRegionId,
   adventureSpecies,
   BICYCLE,
@@ -45,6 +47,10 @@ export interface OwnedPokemon {
   currentHp: number;
   moveIds: string[];
   nature: Nature;
+  /** Les points de stats achetés (plan 347) ; absent tant qu'il n'en a pas. */
+  statSpread?: StatSpread;
+  /** La place du talent acheté ; absent : celui que l'espèce a d'office. */
+  abilitySlot?: AbilitySlot;
   /** Tiré une fois à la création ; il survit au combat, à l'évolution et au voyage. */
   gender: PokemonGender;
   /** La région où il a été reçu ou capturé : ailleurs, il n'obéit pas toujours (`obedience.ts`). */
@@ -186,12 +192,15 @@ function settledGender(pokemon: OwnedPokemon, createdAt: string): PokemonGender 
   return genderFor(pokemon.species, createPrng(seed));
 }
 
-export function maxHpOf(pokemon: Pick<OwnedPokemon, "species" | "level" | "nature">): number {
+export function maxHpOf(
+  pokemon: Pick<OwnedPokemon, "species" | "level" | "nature" | "statSpread">,
+): number {
   const definition = loadData().pokemon.find((entry) => entry.id === pokemon.species);
   if (definition === undefined) {
     return 1;
   }
-  return computeCombatStats(definition.baseStats, pokemon.level, pokemon.nature).hp;
+  return computeCombatStats(definition.baseStats, pokemon.level, pokemon.nature, pokemon.statSpread)
+    .hp;
 }
 
 /**

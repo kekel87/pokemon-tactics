@@ -48,10 +48,12 @@ import { missingObedience } from "../campaign/obedience";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { type PokedexEntry, PokedexStatus, regionPokedex } from "../campaign/pokedex";
 import { teachMove } from "../campaign/team-moves";
+import { buyAbility, buyNature, buyStatSpread } from "../campaign/team-settings";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
 import { type MovesView, movesPanel } from "./moves-panel";
 import { regionalStory } from "./regional-text";
 import { regionOf } from "./regions";
+import { type SettingsView, settingsPanel } from "./settings-panel";
 import { badgeName, itemName, story } from "./story-text";
 import { hasKeyItem, KeyItem } from "./storyline";
 
@@ -135,7 +137,10 @@ export class AdventurePanels {
       nodes.push(teamGrid);
       const megaStones = carriedMegaStones(save);
       save.team.forEach((pokemon, index) => {
-        const actions: HTMLButtonElement[] = [this.movesButton(pokemon.uid)];
+        const actions: HTMLButtonElement[] = [
+          this.movesButton(pokemon.uid),
+          this.settingsButton(pokemon.uid),
+        ];
         if (index > 0) {
           actions.push(
             this.button(
@@ -198,7 +203,13 @@ export class AdventurePanels {
           "adv-box-to-team",
         );
         toTeam.disabled = save.team.length >= ADVENTURE_TEAM_SIZE;
-        boxGrid.append(pokemonCard(pokemon, [this.movesButton(pokemon.uid), toTeam]));
+        boxGrid.append(
+          pokemonCard(pokemon, [
+            this.movesButton(pokemon.uid),
+            this.settingsButton(pokemon.uid),
+            toTeam,
+          ]),
+        );
       });
       return nodes;
     });
@@ -227,6 +238,41 @@ export class AdventurePanels {
           this.redraw?.();
         },
         teach: (moveId) => this.change((draft) => teachMove(draft, uid, view.slot, moveId)),
+        back: () => this.team(),
+      });
+    });
+  }
+
+  private settingsButton(uid: string): HTMLButtonElement {
+    return this.button(story("settings.settings"), () => this.settings(uid), "adv-team-settings");
+  }
+
+  /** Les réglages payants d'un Pokémon de l'équipe ou du PC (plan 347). */
+  private settings(uid: string): void {
+    const find = (save: AdventureSave) =>
+      [...save.team, ...save.box].find((owned) => owned.uid === uid);
+    const view: SettingsView = {
+      tab: "statPoints",
+      spread: find(requireAdventure())?.statSpread ?? {},
+    };
+    this.show(() => {
+      const save = requireAdventure();
+      const pokemon = find(save);
+      if (pokemon === undefined) {
+        return [];
+      }
+      return settingsPanel({
+        save,
+        pokemon,
+        view,
+        button: (label, run, testid) => this.button(label, run, testid),
+        changeView: (change) => {
+          Object.assign(view, change);
+          this.redraw?.();
+        },
+        setStatSpread: (spread) => this.change((draft) => buyStatSpread(draft, uid, spread)),
+        setNature: (nature) => this.change((draft) => buyNature(draft, uid, nature)),
+        setAbility: (slot) => this.change((draft) => buyAbility(draft, uid, slot)),
         back: () => this.team(),
       });
     });

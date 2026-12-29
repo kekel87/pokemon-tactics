@@ -19,6 +19,7 @@ import {
   type PokemonGender,
   profileForDifficulty,
   resolveAiDifficulty,
+  type StatSpread,
   type TeamSelection,
   type WorldMapNode,
 } from "@pokemon-tactic/core";
@@ -69,6 +70,7 @@ import { deployedTeam } from "./deployment";
 import { carriedMegaStones } from "./mega-stones";
 import { mayDisobey, obedienceCap } from "./obedience";
 import { ownedMachines } from "./team-moves";
+import { chosenAbilityOf } from "./team-settings";
 
 export interface WildFoe {
   species: string;
@@ -94,6 +96,9 @@ export interface AdventureCombatContext {
   levels: Record<string, number>;
   moves: Record<string, string[]>;
   natures: Record<string, Nature>;
+  /** Des Pokémon du joueur seulement, comme leurs talents choisis (plan 347). */
+  statSpreads: Record<string, StatSpread>;
+  abilities: Record<string, string>;
   /** Des Pokémon du joueur seulement : ceux d'en face tirent le leur au combat. */
   genders: Record<string, PokemonGender>;
   /** Les Méga-Gemmes : seul objet tenu de l'Aventure (plan 334). */
@@ -283,6 +288,8 @@ export function buildAdventureCombat(
     levels: {},
     moves: {},
     natures: {},
+    statSpreads: {},
+    abilities: {},
     genders: {},
     heldItems: {},
     currentHp: {},
@@ -305,6 +312,13 @@ export function buildAdventureCombat(
     context.levels[id] = pokemon.level;
     context.moves[id] = movesFor(pokemon.moveIds);
     context.natures[id] = pokemon.nature;
+    if (pokemon.statSpread !== undefined) {
+      context.statSpreads[id] = pokemon.statSpread;
+    }
+    const ability = chosenAbilityOf(pokemon);
+    if (ability !== undefined) {
+      context.abilities[id] = ability;
+    }
     context.genders[id] = pokemon.gender;
     context.currentHp[id] = pokemon.currentHp;
     context.playerUids[id] = pokemon.uid;

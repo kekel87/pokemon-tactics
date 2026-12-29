@@ -1,13 +1,13 @@
 import { MAX_KNOWN_MOVES } from "@pokemon-tactic/core";
-import { getPokemonName, getTypeName } from "@pokemon-tactic/data";
+import { getTypeName } from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import { getLanguage } from "../../i18n";
 import { getCategoryIconUrl } from "../../team/asset-paths";
-import { getPortraitUrl } from "../../team/portrait-sheet";
 import { getMoveInfo } from "../../team/team-builder-data";
 import { el } from "../../ui/dom/screens/elements";
 import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
 import { levelMovesOf, machineMovesOf, type TeachableMove } from "../campaign/team-moves";
+import { pokemonHead } from "./pokemon-head";
 import { story } from "./story-text";
 
 type MovesTab = "level" | "machine";
@@ -32,15 +32,7 @@ interface MovesPanel {
 /** L'écran des attaques d'un Pokémon : ses quatre places, puis ce qu'il peut y mettre, par niveau ou par CT. */
 export function movesPanel(panel: MovesPanel): HTMLElement[] {
   const { save, pokemon, view, button, changeView } = panel;
-  const head = el("div", "adv-moves-head");
-  const portrait = document.createElement("img");
-  portrait.src = getPortraitUrl(pokemon.species);
-  portrait.alt = "";
-  const title = el("h2");
-  title.textContent = getPokemonName(pokemon.species, getLanguage());
-  const level = el("span");
-  level.textContent = story("panel.level", { level: pokemon.level });
-  head.append(portrait, title, level, button(story("panel.back"), panel.back, "adv-moves-back"));
+  const head = pokemonHead(pokemon, button(story("panel.back"), panel.back, "adv-moves-back"));
 
   const help = el("small");
   help.textContent = story("moves.movesHelp");

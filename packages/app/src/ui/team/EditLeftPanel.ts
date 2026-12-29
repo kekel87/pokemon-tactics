@@ -1,7 +1,7 @@
 import {
   DEFAULT_BATTLE_LEVEL,
   type HeldItemId,
-  Nature,
+  type Nature,
   PokemonGender,
   type TeamSlot,
 } from "@pokemon-tactic/core";
@@ -31,62 +31,7 @@ import { focusFromScript } from "../dom/preserve-focus";
 import { registerMenuInput } from "../dom/screens/elements";
 import { openItemPickerModal } from "./ItemPickerModal";
 import { appendNatureLabel, openNaturePickerModal } from "./NaturePickerModal";
-
-const NATURE_ORDER: Nature[] = [
-  Nature.Adamant,
-  Nature.Jolly,
-  Nature.Modest,
-  Nature.Timid,
-  Nature.Brave,
-  Nature.Quiet,
-  Nature.Bold,
-  Nature.Impish,
-  Nature.Calm,
-  Nature.Careful,
-  Nature.Relaxed,
-  Nature.Sassy,
-  Nature.Hasty,
-  Nature.Naive,
-  Nature.Serious,
-  Nature.Hardy,
-  Nature.Docile,
-  Nature.Bashful,
-  Nature.Quirky,
-  Nature.Lonely,
-  Nature.Mild,
-  Nature.Rash,
-  Nature.Gentle,
-  Nature.Naughty,
-  Nature.Lax,
-];
-
-const NATURE_I18N: Record<Nature, TranslationKey> = {
-  [Nature.Adamant]: "teamBuilder.nature.adamant",
-  [Nature.Jolly]: "teamBuilder.nature.jolly",
-  [Nature.Modest]: "teamBuilder.nature.modest",
-  [Nature.Timid]: "teamBuilder.nature.timid",
-  [Nature.Brave]: "teamBuilder.nature.brave",
-  [Nature.Quiet]: "teamBuilder.nature.quiet",
-  [Nature.Bold]: "teamBuilder.nature.bold",
-  [Nature.Impish]: "teamBuilder.nature.impish",
-  [Nature.Calm]: "teamBuilder.nature.calm",
-  [Nature.Careful]: "teamBuilder.nature.careful",
-  [Nature.Relaxed]: "teamBuilder.nature.relaxed",
-  [Nature.Sassy]: "teamBuilder.nature.sassy",
-  [Nature.Hasty]: "teamBuilder.nature.hasty",
-  [Nature.Naive]: "teamBuilder.nature.naive",
-  [Nature.Serious]: "teamBuilder.nature.serious",
-  [Nature.Hardy]: "teamBuilder.nature.hardy",
-  [Nature.Docile]: "teamBuilder.nature.docile",
-  [Nature.Bashful]: "teamBuilder.nature.bashful",
-  [Nature.Quirky]: "teamBuilder.nature.quirky",
-  [Nature.Lonely]: "teamBuilder.nature.lonely",
-  [Nature.Mild]: "teamBuilder.nature.mild",
-  [Nature.Rash]: "teamBuilder.nature.rash",
-  [Nature.Gentle]: "teamBuilder.nature.gentle",
-  [Nature.Naughty]: "teamBuilder.nature.naughty",
-  [Nature.Lax]: "teamBuilder.nature.lax",
-};
+import { NATURE_I18N, NATURE_ORDER } from "./natures";
 
 /** The two sweepers carry the names of the stat-point presets, shown on the same screen. */
 const OP_SET_ROLE_I18N: Record<OpSetRole, TranslationKey> = {

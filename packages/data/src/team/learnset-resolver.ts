@@ -43,6 +43,23 @@ export function getLegalMoves(pokemonId: string): ReadonlySet<string> {
   return result;
 }
 
+/** Les places d'un talent : celle qu'un Pokémon occupe le suit quand il évolue. */
+export type AbilitySlot = "ability1" | "ability2" | "hidden";
+
+/** Les talents d'une espèce par place, sans doublon. */
+export function abilitySlotsOf(pokemonId: string): readonly (readonly [AbilitySlot, string])[] {
+  const abilities = POKEMON_INDEX.get(pokemonId)?.abilities;
+  const taken = new Set<string>();
+  return (["ability1", "ability2", "hidden"] as const).flatMap((slot) => {
+    const abilityId = abilities?.[slot];
+    if (abilityId === undefined || abilityId === null || taken.has(abilityId)) {
+      return [];
+    }
+    taken.add(abilityId);
+    return [[slot, abilityId] as const];
+  });
+}
+
 export function getLegalAbilities(pokemonId: string): readonly string[] {
   const reference = POKEMON_INDEX.get(pokemonId);
   if (reference === undefined) {
