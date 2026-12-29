@@ -26,6 +26,21 @@ import { openMenuThemePickerModal } from "../../music-select/MusicPickerModal";
 import { el, menuButton } from "../screens/elements";
 import { EMBEDDED_PANEL_CLASS, type Panel, type PanelOptions } from "./panel";
 
+/** Les onglets des réglages, dans l'ordre affiché. */
+export const SettingsTab = {
+  General: "general",
+  Combat: "combat",
+  Sound: "sound",
+} as const;
+export type SettingsTab = (typeof SettingsTab)[keyof typeof SettingsTab];
+
+const SETTINGS_TABS: readonly SettingsTab[] = Object.values(SettingsTab);
+
+/** Le panneau des réglages, dont l'hôte fait défiler les onglets (gâchettes, A et E). */
+export interface SettingsPanel extends Panel {
+  cycleTab(step: 1 | -1): void;
+}
+
 const COMBAT_SPEED_ACTION: Record<CombatSpeed, TelemetryAction> = {
   [CombatSpeed.Normal]: TelemetryAction.CombatSpeedNormal,
   [CombatSpeed.Instant]: TelemetryAction.CombatSpeedInstant,
@@ -203,6 +218,8 @@ export interface SettingsPanelOptions extends PanelOptions {
    * des menus — n'y est pas proposé. Distinct de `embedded`, qui ne parle que de mise en page.
    */
   readonly inBattle?: boolean;
+  /** L'onglet ouvert d'abord. Par défaut Combat pendant une partie, Général sinon. */
+  readonly initialTab?: SettingsTab;
 }
 
 /**
@@ -215,8 +232,9 @@ export interface SettingsPanelOptions extends PanelOptions {
  * combat monte ce même panneau, de sorte qu'un réglage changé en pleine partie n'a pas à quitter le
  * combat — ce qui, avec la sémantique d'abandon de « Quitter », le perdrait.
  */
-export function createSettingsPanel(options: SettingsPanelOptions): Panel {
+export function createSettingsPanel(options: SettingsPanelOptions): SettingsPanel {
   const { onBack, onOpenControls, embedded = false, inBattle = false } = options;
+  let activeTab = options.initialTab ?? (inBattle ? SettingsTab.Combat : SettingsTab.General);
   /** Remplacée à chaque changement de langue — d'où le `get element()` plus bas. */
   let root: HTMLElement | null = null;
   let unbindFullscreen: (() => void) | null = null;
@@ -242,6 +260,42 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
     return container;
   };
 
+  const tabButton = (tab: SettingsTab): HTMLElement | null =>
+    root?.querySelector<HTMLElement>(`[data-testid='settings-tab-${tab}']`) ?? null;
+
+  const showTab = (tab: SettingsTab): void => {
+    activeTab = tab;
+    for (const button of root?.querySelectorAll<HTMLElement>("[role='tab']") ?? []) {
+      button.setAttribute("aria-selected", String(button === tabButton(tab)));
+    }
+    for (const rows of root?.querySelectorAll<HTMLElement>("[role='tabpanel']") ?? []) {
+      rows.hidden = rows.dataset.tab !== tab;
+    }
+  };
+
+  const createTabs = (): HTMLElement => {
+    const tabs = el("div", "mn-tabs");
+    tabs.setAttribute("role", "tablist");
+    for (const tab of SETTINGS_TABS) {
+      const button = el("button", "tb-btn mn-tab", `settings-tab-${tab}`);
+      button.type = "button";
+      button.dataset.variant = "ghost";
+      button.setAttribute("role", "tab");
+      button.textContent = t(`settings.tab.${tab}`);
+      button.addEventListener("click", () => showTab(tab));
+      tabs.append(button);
+    }
+    return tabs;
+  };
+
+  const createRows = (tab: SettingsTab): HTMLElement => {
+    const rows = el("div", "mn-rows");
+    rows.setAttribute("role", "tabpanel");
+    rows.setAttribute("aria-label", t(`settings.tab.${tab}`));
+    rows.dataset.tab = tab;
+    return rows;
+  };
+
   const render = (): void => {
     const rebuilt = el("div", "mn-screen");
     if (embedded) {
@@ -252,7 +306,9 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
     const title = el("h1", "mn-title");
     title.textContent = t("settings.title");
 
-    const rows = el("div", "mn-rows");
+    const general = createRows(SettingsTab.General);
+    const combat = createRows(SettingsTab.Combat);
+    const sound = createRows(SettingsTab.Sound);
     // Changer la langue retraduit chaque libellé, donc celui-ci reconstruit vraiment le panneau —
     // puis remet le focus où il était, sinon un joueur au clavier perd sa place. Proposée aussi en
     // plein combat depuis le plan 221 : l'écran de combat se réécrit tout entier, journal compris.
@@ -264,7 +320,7 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
       root?.querySelector<HTMLElement>("[data-testid='setting-language']")?.focus();
     });
     languageToggle.dataset.testid = "setting-language";
-    rows.append(row(t("settings.language"), languageToggle));
+    general.append(row(t("settings.language"), languageToggle));
 
     // Plein écran (plan 180-a) : masque la barre d'URL du navigateur, qui ampute une bande d'un
     // viewport paysage déjà à l'étroit sur téléphone. La ligne n'apparaît que si l'API existe —
@@ -280,7 +336,7 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
         void toggleFullscreen();
       });
       fullscreenToggle.dataset.testid = "setting-fullscreen";
-      rows.append(row(t("settings.fullscreen"), fullscreenToggle));
+      general.append(row(t("settings.fullscreen"), fullscreenToggle));
     }
 
     // iPhone : le plein écran ne s'obtient qu'en installant le site à l'écran d'accueil, et aucune
@@ -289,7 +345,7 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
     if (shouldOfferIosInstall()) {
       const hint = el("span", "mn-row-hint", "setting-install-hint");
       hint.textContent = t("settings.installAppIosHint");
-      rows.append(row(t("settings.installApp"), hint));
+      general.append(row(t("settings.installApp"), hint));
     }
 
     // Vitesse des combats (plan 233) : bascule Normale / Instantanée, appliquée en direct — y compris depuis
@@ -305,7 +361,7 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
       },
     );
     combatSpeedToggle.dataset.testid = "setting-combat-speed";
-    rows.append(row(t("settings.combatSpeed"), combatSpeedToggle));
+    combat.append(row(t("settings.combatSpeed"), combatSpeedToggle));
 
     const weatherLabel = (): string =>
       t(getSettings().weatherEffects ? "settings.on" : "settings.off");
@@ -314,12 +370,12 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
       weatherToggle.textContent = weatherLabel();
     });
     weatherToggle.dataset.testid = "setting-weather-effects";
-    rows.append(row(t("settings.weatherEffects"), weatherToggle));
+    combat.append(row(t("settings.weatherEffects"), weatherToggle));
 
     // Le son (plans 238 et 239) : le volume général, puis un volume par type de son — chacun une
     // sourdine en icône et un curseur, comme une app ordinaire.
     for (const line of VOLUME_LINES) {
-      rows.append(row(t(line.label), createVolumeControl(line)));
+      sound.append(row(t(line.label), createVolumeControl(line)));
     }
 
     // Le thème des menus (plan 240). Absent des réglages ouverts depuis un combat : le choisir y
@@ -337,7 +393,7 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
         });
       });
       menuTheme.dataset.testid = "setting-menu-theme";
-      rows.append(row(t("settings.menuTheme"), menuTheme));
+      sound.append(row(t("settings.menuTheme"), menuTheme));
     }
 
     const turnCriesToggle = menuButton(t(`settings.turnCries.${getSettings().turnCries}`), () => {
@@ -347,19 +403,22 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
       turnCriesToggle.textContent = t(`settings.turnCries.${turnCries}`);
     });
     turnCriesToggle.dataset.testid = "setting-turn-cries";
-    rows.append(row(t("settings.turnCries"), turnCriesToggle));
+    combat.append(row(t("settings.turnCries"), turnCriesToggle));
 
     const controls = menuButton(t("settings.configure"), onOpenControls);
     controls.dataset.testid = "setting-controls";
-    rows.append(row(t("settings.controls"), controls));
+    general.append(row(t("settings.controls"), controls));
 
     const back = menuButton(t("settings.back"), onBack);
 
-    rebuilt.append(title, rows, back);
+    const panels = el("div", "mn-tab-panels");
+    panels.append(general, combat, sound);
+    rebuilt.append(title, createTabs(), panels, back);
     // Reconstruction en place quand le panneau est déjà monté (changement de langue) — l'hôte n'a
     // rien à re-brancher. Premier rendu : personne ne nous a encore accroché, on se contente d'être.
     root?.replaceWith(rebuilt);
     root = rebuilt;
+    showTab(activeTab);
   };
 
   render();
@@ -376,6 +435,19 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
         throw new Error("settings panel used before render");
       }
       return root;
+    },
+    cycleTab(step) {
+      const count = SETTINGS_TABS.length;
+      const next = SETTINGS_TABS[(SETTINGS_TABS.indexOf(activeTab) + step + count) % count];
+      if (next === undefined) {
+        return;
+      }
+      // Le contrôle focalisé part avec son onglet : le focus passe au nouvel onglet.
+      const hadFocus = root?.contains(document.activeElement) === true;
+      showTab(next);
+      if (hadFocus) {
+        tabButton(next)?.focus();
+      }
     },
     dispose() {
       unbindFullscreen?.();

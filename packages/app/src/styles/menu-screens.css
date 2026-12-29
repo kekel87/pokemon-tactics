@@ -109,6 +109,36 @@
     gap: var(--mn-gap);
   }
 
+  .mn-rows[hidden] {
+    display: none;
+  }
+
+  .mn-tabs {
+    display: flex;
+    justify-content: center;
+    gap: var(--mn-gap);
+  }
+
+  .mn-tab {
+    min-inline-size: clamp(110px, 16vmin, 260px);
+    font-size: clamp(18px, 2.6vmin, 40px);
+
+    &[aria-selected="true"],
+    &[aria-selected="true"]:hover {
+      background: var(--color-btn-bg);
+      border-color: var(--color-btn-border);
+    }
+  }
+
+  /* La hauteur de l'onglet le plus long, six lignes : « Retour » reste à la même place partout. */
+  .mn-tab-panels {
+    font-size: clamp(18px, 2.6vmin, 40px);
+
+    @media (height >= 500px) {
+      min-block-size: calc(6 * (1lh + 2 * var(--pad-control-y) + 2px) + 5 * var(--mn-gap));
+    }
+  }
+
   .mn-row {
     display: flex;
     align-items: center;

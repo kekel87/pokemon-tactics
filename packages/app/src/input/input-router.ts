@@ -77,6 +77,8 @@ export interface MenuInputConsumer {
    */
   confirm(): boolean;
   cancel(): boolean;
+  /** Next or previous tab: the camera's rotation controls, which a menu without a board leaves free. */
+  cycleTab?(step: 1 | -1): void;
 }
 
 /**
@@ -303,6 +305,15 @@ export function createInputRouter(options: InputRouterOptions): InputRouter {
       }
 
       switch (action) {
+        case LogicalAction.RotateCameraLeft:
+        case LogicalAction.RotateCameraRight: {
+          const menuConsumer = activeContext === "screen" ? menu() : null;
+          if (menuConsumer?.cycleTab === undefined) {
+            return false;
+          }
+          menuConsumer.cycleTab(action === LogicalAction.RotateCameraRight ? 1 : -1);
+          return true;
+        }
         case LogicalAction.Confirm:
           if (activeContext === "board") {
             return boardConsumer?.confirmCursorTile() ?? false;

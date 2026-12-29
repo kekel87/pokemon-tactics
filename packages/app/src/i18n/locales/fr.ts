@@ -663,6 +663,9 @@ const fr: Translations = {
   "splash.unsupported":
     "Votre navigateur est trop ancien pour faire tourner le jeu. Mettez-le à jour : Chrome 80, Firefox 113, Safari 16.4 ou plus récent.",
   "settings.title": "Paramètres",
+  "settings.tab.general": "Général",
+  "settings.tab.combat": "Combat",
+  "settings.tab.sound": "Son",
   "settings.language": "Langue",
   "settings.fullscreen": "Plein écran",
   "settings.combatSpeed": "Vitesse des combats",

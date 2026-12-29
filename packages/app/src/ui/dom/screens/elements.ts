@@ -147,7 +147,10 @@ export function cancelToModalOrBack(onBack?: () => void): boolean {
  * that reason at first, which meant the arrows had no consumer there at all: the whole first screen
  * of the game ignored the keyboard (retour humain 2026-08-21).
  */
-export function bindScreenInput(onBack?: () => void): () => void {
+export function bindScreenInput(
+  onBack?: () => void,
+  cycleTab?: (step: 1 | -1) => void,
+): () => void {
   // Écran monté alors que le joueur navigue au clavier / à la manette : on lui donne un point de
   // départ (retour humain 2026-08-21). Sans ça il devait presser une flèche « pour rien » à chaque
   // changement d'écran avant que quoi que ce soit ne réagisse.
@@ -155,15 +158,25 @@ export function bindScreenInput(onBack?: () => void): () => void {
     focusableControls()[0]?.focus();
   }
 
-  return registerMenuInput(() => cancelToModalOrBack(onBack));
+  return registerMenuInput(
+    () => cancelToModalOrBack(onBack),
+    undefined,
+    // Une modale ouverte garde la main : l'écran ne bouge pas dessous.
+    cycleTab && ((step) => !isModalOpen() && cycleTab(step)),
+  );
 }
 
 /**
  * Le consommateur d'un écran de menu, sans poser le focus : `cancel` décide seul de ce qu'annuler veut
  * dire. Un menu déroulant l'empile tant qu'il est ouvert, pour qu'annuler le referme, lui.
+ * `cycleTab` : un écran à onglets les fait défiler.
  * `board` : un écran qui montre aussi un plateau (l'éditeur de cartes) en reçoit la caméra.
  */
-export function registerMenuInput(cancel: () => boolean, board?: BoardInputConsumer): () => void {
+export function registerMenuInput(
+  cancel: () => boolean,
+  board?: BoardInputConsumer,
+  cycleTab?: (step: 1 | -1) => void,
+): () => void {
   const system = getInputSystem();
   if (!system) {
     return () => undefined;
@@ -184,6 +197,7 @@ export function registerMenuInput(cancel: () => boolean, board?: BoardInputConsu
         return activateFocusedControl();
       },
       cancel,
+      ...(cycleTab === undefined ? {} : { cycleTab }),
     },
   });
 }

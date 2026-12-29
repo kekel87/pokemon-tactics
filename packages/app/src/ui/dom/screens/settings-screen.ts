@@ -1,6 +1,5 @@
 import type { Navigate, Screen } from "../../../app/screen-manager";
-import type { Panel } from "../panels/panel";
-import { createSettingsPanel } from "../panels/settings-panel";
+import { createSettingsPanel, type SettingsPanel } from "../panels/settings-panel";
 import { bindScreenInput } from "./elements";
 
 /**
@@ -10,7 +9,7 @@ import { bindScreenInput } from "./elements";
  * Il ne reste ici que la registration d'entrée de la FSM et les deux sorties par navigation.
  */
 export function createSettingsScreen(navigate: Navigate): Screen<"settings"> {
-  let panel: Panel | null = null;
+  let panel: SettingsPanel | null = null;
   let unbindScreenInput: (() => void) | null = null;
 
   const goBack = (): void => navigate("main-menu", undefined);
@@ -22,7 +21,7 @@ export function createSettingsScreen(navigate: Navigate): Screen<"settings"> {
         onOpenControls: () => navigate("controls", undefined),
       });
       host.append(panel.element);
-      unbindScreenInput = bindScreenInput(goBack);
+      unbindScreenInput = bindScreenInput(goBack, (step) => panel?.cycleTab(step));
     },
     dispose() {
       unbindScreenInput?.();

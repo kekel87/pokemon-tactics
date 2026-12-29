@@ -638,6 +638,9 @@ export interface Translations {
   "splash.retry": string;
   "splash.unsupported": string;
   "settings.title": string;
+  "settings.tab.general": string;
+  "settings.tab.combat": string;
+  "settings.tab.sound": string;
   "settings.language": string;
   "settings.fullscreen": string;
   "settings.combatSpeed": string;

@@ -656,6 +656,9 @@ const en: Translations = {
   "splash.unsupported":
     "Your browser is too old to run the game. Please update it: Chrome 80, Firefox 113, Safari 16.4 or newer.",
   "settings.title": "Settings",
+  "settings.tab.general": "General",
+  "settings.tab.combat": "Battle",
+  "settings.tab.sound": "Sound",
   "settings.language": "Language",
   "settings.fullscreen": "Fullscreen",
   "settings.combatSpeed": "Battle speed",

@@ -8,7 +8,7 @@ import { InputSource } from "../../input/input-source";
 import { getInputSystem } from "../../input/input-system";
 import { createControlsPanel } from "./panels/controls-panel";
 import type { Panel } from "./panels/panel";
-import { createSettingsPanel } from "./panels/settings-panel";
+import { createSettingsPanel, SettingsTab } from "./panels/settings-panel";
 import { el, menuButton } from "./screens/elements";
 
 /**
@@ -145,7 +145,7 @@ export type ConfirmAction = (typeof ConfirmAction)[keyof typeof ConfirmAction];
 /** Les niveaux, du plus superficiel au plus profond. `Annuler` en dépile un. */
 type Level =
   | { readonly kind: "root" }
-  | { readonly kind: "settings" }
+  | { readonly kind: "settings"; readonly tab?: SettingsTab }
   | { readonly kind: "controls" }
   | {
       readonly kind: "confirm";
@@ -180,6 +180,8 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
   let dialog: HTMLDialogElement | null = null;
   let body: HTMLElement | null = null;
   let panel: Panel | null = null;
+  /** Fait défiler les onglets des réglages, quand ils sont ouverts. */
+  let cycleTab: ((step: 1 | -1) => void) | null = null;
   let unregisterInput: (() => void) | null = null;
   /** Pile de niveaux : `Annuler` en dépile un, et referme quand il ne reste que la racine. */
   let levels: Level[] = [];
@@ -189,6 +191,7 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
   const disposePanel = (): void => {
     panel?.dispose();
     panel = null;
+    cycleTab = null;
   };
 
   const renderRoot = (): HTMLElement => {
@@ -341,15 +344,23 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
       case "root":
         content = renderRoot();
         break;
-      case "settings":
-        panel = createSettingsPanel({
+      case "settings": {
+        const settings = createSettingsPanel({
           onBack: () => pop(),
-          onOpenControls: () => push({ kind: "controls" }),
+          onOpenControls: () => {
+            // On revient des Contrôles sur l'onglet d'où l'on y est entré.
+            levels[levels.length - 1] = { kind: "settings", tab: SettingsTab.General };
+            push({ kind: "controls" });
+          },
           embedded: true,
           inBattle: true,
+          ...(level.tab === undefined ? {} : { initialTab: level.tab }),
         });
-        content = panel.element;
+        panel = settings;
+        cycleTab = settings.cycleTab;
+        content = settings.element;
         break;
+      }
       case "controls":
         panel = createControlsPanel({ onBack: () => pop(), embedded: true });
         content = panel.element;
@@ -446,6 +457,7 @@ export function createCombatMenu(options: CombatMenuOptions): CombatMenu {
           pop();
           return true;
         },
+        cycleTab: (step) => cycleTab?.(step),
       },
     });
   };
