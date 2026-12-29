@@ -96,13 +96,31 @@ test("paramètres : les effets de météo se coupent, et le choix est relu", asy
   await expect(weather).toHaveText("NON");
 });
 
+test("paramètres : refuser les statistiques efface la date de visite, et le choix est relu", async ({
+  page,
+}) => {
+  const { settings } = await openSettings(page);
+  await page.evaluate(() => localStorage.setItem("pt-first-visit", "2026-12-01"));
+  const statistics = page.getByTestId("setting-statistics");
+  await expect(statistics).toHaveText("OUI");
+  await statistics.click();
+  await expect(statistics).toHaveText("NON");
+  expect(await page.evaluate(() => localStorage.getItem("pt-first-visit"))).toBeNull();
+
+  await reloadIntoSettings(page, settings, "generalTab");
+  await expect(statistics).toHaveText("NON");
+});
+
 // Plans 233 et 238, `.claude/rules/multi-input.md` : chaque ligne est atteinte aux FLÈCHES depuis sa
 // voisine — on ne focalise jamais la cible elle-même, ce qui court-circuiterait la navigation
 // spatiale qu'on veut prouver. Sur la ligne Volume, c'est le CURSEUR qui tient la colonne des
 // commandes, en face de ses voisines : c'est lui que ↑ ↓ atteignent, la sourdine en icône restant à
 // sa gauche, hors colonne. Entrée active une bascule comme un clic.
 for (const [tab, controls] of [
-  ["generalTab", ["setting-language", "setting-fullscreen", "setting-controls"]],
+  [
+    "generalTab",
+    ["setting-language", "setting-fullscreen", "setting-controls", "setting-statistics"],
+  ],
   ["combatTab", ["setting-combat-speed", "setting-weather-effects", "setting-turn-cries"]],
   [
     "soundTab",

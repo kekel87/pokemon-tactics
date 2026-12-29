@@ -673,6 +673,9 @@ const en: Translations = {
   "settings.turnCries.none": "NONE",
   "settings.turnCries.mine": "MY POKÉMON",
   "settings.turnCries.all": "ALL",
+  "settings.statistics": "Anonymous statistics",
+  "settings.statisticsHint":
+    "They help improve the game. No name or address is kept, only totals. The day of your first visit stays 13 months on this device.",
   "settings.installApp": "Install app",
   "settings.installAppIosHint": "Share → Add to Home Screen",
   "settings.on": "ON",

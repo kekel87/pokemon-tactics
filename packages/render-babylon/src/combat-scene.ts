@@ -327,9 +327,8 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   const camera = isoCamera.camera;
 
   // Without a graphics card, the line of the scenery divides the frame rate by three.
-  let sceneryLook: SceneryLook | null = isSoftwareRenderer(engine.getGlInfo().renderer)
-    ? null
-    : SCENERY_LOOK;
+  const hasGraphicsCard = !isSoftwareRenderer(engine.getGlInfo().renderer);
+  let sceneryLook: SceneryLook | null = hasGraphicsCard ? SCENERY_LOOK : null;
   const sceneryInk = createSceneryInk(scene, camera);
   sceneryInk.setLook(sceneryLook);
   const battleWeather = createBattleWeather(scene, camera);
@@ -1242,6 +1241,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
 
   return {
     ready: sceneReady,
+    hasGraphicsCard,
     // Re-computed over the *current* billboards, so it also covers sprites added after the map
     // (sandbox auto-spawns) — the overlay awaits this before fading.
     whenReady: () =>

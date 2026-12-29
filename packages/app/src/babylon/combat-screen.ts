@@ -1089,6 +1089,7 @@ export function runBattle(options: {
      */
     localSide: soleLocalSide(localPlayerIds ?? humanPlayerIds),
     readHealthRatios: () => healthRatiosBySide(battle.state),
+    hasGraphicsCard: combat.hasGraphicsCard,
   });
   // History of a resumed battle: the log alone, and before the live feed starts, so the restored lines
   // sit above whatever happens next.

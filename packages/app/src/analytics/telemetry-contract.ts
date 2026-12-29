@@ -8,8 +8,8 @@
  *     4,3 Mo du bundle**, seule fenêtre où l'on peut encore compter un joueur qui referme pendant
  *     le chargement.
  *
- * 🔴 Ce fichier ne contient QUE des constantes et aucun import : `vite.config.ts` l'importe, donc
- * tout ce qu'on y mettrait de plus partirait aussi dans la configuration de build.
+ * 🔴 Ce fichier n'a aucun import et ne touche pas au navigateur : `vite.config.ts` et le Worker
+ * l'importent.
  */
 
 /**
@@ -30,12 +30,18 @@ export const TELEMETRY_PLATFORM_HOSTS: readonly (readonly [fragment: string, pla
     ["github.io", "ghp"],
   ];
 
+export type Buckets = readonly (readonly [minimum: number, label: string])[];
+
+export function bucketOf(value: number, buckets: Buckets, lowest: string): string {
+  return buckets.find(([minimum]) => value >= minimum)?.[1] ?? lowest;
+}
+
 /**
  * Taille d'écran **en paliers**, jamais au pixel (décision #879 : « rien de brut »). Un palier ne
  * réidentifie personne, une résolution exacte contribue à une empreinte. Ordre décroissant : le
  * premier palier atteint gagne.
  */
-export const SCREEN_BUCKETS: readonly (readonly [minWidth: number, label: string])[] = [
+export const SCREEN_BUCKETS: Buckets = [
   [1920, ">=1920"],
   [1280, "1280-1919"],
   [768, "768-1279"],
@@ -43,6 +49,38 @@ export const SCREEN_BUCKETS: readonly (readonly [minWidth: number, label: string
 
 /** Palier des écrans plus étroits que le plus petit seuil ci-dessus. */
 export const NARROW_SCREEN_BUCKET = "<768";
+
+/** Images par seconde en combat, en moyenne sur la partie. */
+export const FRAME_RATE_BUCKETS: Buckets = [
+  [50, ">=50"],
+  [30, "30-49"],
+  [15, "15-29"],
+];
+export const LOWEST_FRAME_RATE_BUCKET = "<15";
+
+/** Secondes entre l'ouverture de la page et le premier écran du jeu. */
+export const LOAD_TIME_BUCKETS: Buckets = [
+  [30, ">=30"],
+  [15, "15-29"],
+  [5, "5-14"],
+];
+export const FASTEST_LOAD_TIME_BUCKET = "<5";
+
+/** Le jour de la première visite, gardé chez le joueur et jamais envoyé : voir `visit-beacon.ts`. */
+export const FIRST_VISIT_STORAGE_KEY = "pt-first-visit";
+/** Treize mois, la durée de la CNIL. La date n'est jamais prolongée par une nouvelle visite. */
+export const FIRST_VISIT_LIFETIME_DAYS = 395;
+/** Présente quand le joueur a refusé les statistiques : plus rien ne part, plus rien n'est gardé. */
+export const STATISTICS_REFUSED_STORAGE_KEY = "pt-statistics-refused";
+
+/** Où en est ce joueur par rapport à sa première visite. Le seul reste de la date qui parte. */
+export const ReturnBucket = {
+  New: "new",
+  SameDay: "same-day",
+  Week: "week",
+  Later: "later",
+} as const;
+export type ReturnBucket = (typeof ReturnBucket)[keyof typeof ReturnBucket];
 
 /**
  * Drapeau posé sur `window` par la balise inline quand elle a réussi à mettre la ligne de visite en

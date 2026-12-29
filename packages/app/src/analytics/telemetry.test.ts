@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createLocalStorageStub } from "../testing/local-storage-stub";
 import { createTelemetryStub, type TelemetryStub } from "../testing/telemetry-stub";
 
 vi.mock("../i18n", () => ({ getLanguage: () => "fr" }));
@@ -10,11 +11,12 @@ const PAGES_HOST = "kekel87.github.io";
  * `telemetry.ts` porte des compteurs et un drapeau `first` au niveau du module : chaque test doit
  * repartir d'un module neuf, sinon les visites se mélangent.
  */
-async function loadTelemetry(stub: TelemetryStub) {
+async function loadTelemetry(stub: TelemetryStub, storage = createLocalStorageStub().storage) {
   vi.resetModules();
   vi.stubGlobal("window", stub.window);
   vi.stubGlobal("document", stub.document);
   vi.stubGlobal("navigator", stub.navigator);
+  vi.stubGlobal("localStorage", storage);
   vi.stubGlobal("__APP_VERSION__", "v2026.9.1");
   return import("./telemetry");
 }
@@ -355,28 +357,36 @@ describe("événements de partie", () => {
   it("envoie `battle_ended` avec l'issue et le détail par Pokemon", async () => {
     const telemetry = await loadTelemetry(stub);
 
-    telemetry.trackBattleEnded({
-      battleId: "abcd1234",
-      winnerSide: 0,
-      draw: false,
-      endReason: "combat",
-      durationMs: 90_000,
-      turns: 14,
-      outcomes: [
-        {
-          species: "venusaur",
-          source: "human-built",
-          side: 0,
-          moves: { "giga-drain": 3 },
-          knockedOutTurn: null,
-          knockedOutCause: null,
-        },
-      ],
-      aiTeams: [],
-    });
+    telemetry.trackBattleEnded(
+      {
+        battleId: "abcd1234",
+        winnerSide: 0,
+        draw: false,
+        endReason: "combat",
+        durationMs: 90_000,
+        turns: 14,
+        outcomes: [
+          {
+            species: "venusaur",
+            source: "human-built",
+            side: 0,
+            moves: { "giga-drain": 3 },
+            knockedOutTurn: null,
+            knockedOutCause: null,
+          },
+        ],
+        aiTeams: [],
+      },
+      { frameRate: "30-49", graphicsCard: true },
+    );
 
     expect(stub.beacon.envelopes[0]).toMatchObject({ kind: "battle_ended" });
-    expect(stub.beacon.envelopes[0]?.payload).toMatchObject({ winnerSide: 0, turns: 14 });
+    expect(stub.beacon.envelopes[0]?.payload).toMatchObject({
+      winnerSide: 0,
+      turns: 14,
+      frameRate: "30-49",
+      graphicsCard: true,
+    });
   });
 });
 
@@ -441,6 +451,7 @@ describe("appareil du joueur sur les événements de partie", () => {
     telemetry.trackBattleAbandoned(
       { ...ABANDONED, from: telemetry.AbandonSource.Menu },
       { inputSource: "pointer", screen: ">=1920" },
+      { frameRate: "<15", graphicsCard: false },
     );
 
     expect(stub.beacon.envelopes[0]).toMatchObject({ kind: "battle_abandoned" });
@@ -449,6 +460,83 @@ describe("appareil du joueur sur les événements de partie", () => {
       inputSource: "pointer",
       screen: ">=1920",
     });
+  });
+});
+
+describe("ce que la visite dit en plus", () => {
+  it("compte un écran atteint une seule fois par visite, malgré plusieurs envois", async () => {
+    const stub = createTelemetryStub({ hostname: PAGES_HOST });
+    const telemetry = await loadTelemetry(stub);
+
+    telemetry.countScreen(telemetry.TelemetryScreen.MainMenu);
+    telemetry.countScreen(telemetry.TelemetryScreen.MainMenu);
+    telemetry.flushSession();
+    telemetry.countScreen(telemetry.TelemetryScreen.MainMenu);
+    telemetry.countScreen(telemetry.TelemetryScreen.BattleMode);
+    telemetry.flushSession();
+
+    expect(stub.beacon.envelopes).toMatchObject([
+      { payload: { reached: ["main-menu"], screens: { "main-menu": 2 } } },
+      { payload: { reached: ["battle-mode"] } },
+    ]);
+  });
+
+  it("envoie le temps de chargement une fois, en palier", async () => {
+    const stub = createTelemetryStub({ hostname: PAGES_HOST });
+    const telemetry = await loadTelemetry(stub);
+    vi.stubGlobal("performance", { now: () => 17_400 });
+
+    telemetry.recordLoadTime();
+    telemetry.flushSession();
+    telemetry.flushSession();
+
+    expect(stub.beacon.envelopes).toMatchObject([{ payload: { loadTime: "15-29" } }]);
+  });
+
+  it("compte les erreurs du jeu, cinq textes différents au plus", async () => {
+    const stub = createTelemetryStub({ hostname: PAGES_HOST });
+    const telemetry = await loadTelemetry(stub);
+    telemetry.initTelemetry();
+
+    for (const text of ["a", "a", "b", "c", "d", "e", "f"]) {
+      stub.emitError(text);
+    }
+    telemetry.flushSession();
+
+    expect(stub.beacon.envelopes[1]?.payload).toMatchObject({
+      errors: { "Error: a": 2, "Error: b": 1, "Error: c": 1, "Error: d": 1, "Error: e": 1 },
+    });
+    expect(JSON.stringify(stub.beacon.envelopes[1])).not.toContain("Error: f");
+  });
+
+  it("🔴 n'envoie rien, partie comprise, quand le joueur a refusé les statistiques", async () => {
+    const stub = createTelemetryStub({ hostname: PAGES_HOST });
+    const { storage, entries } = createLocalStorageStub();
+    entries.set("pt-first-visit", "2026-12-01");
+    const telemetry = await loadTelemetry(stub, storage);
+    const { setStatisticsAllowed } = await import("./statistics-choice");
+
+    setStatisticsAllowed(false);
+    telemetry.initTelemetry();
+    telemetry.trackBattleAbandoned(
+      {
+        battleId: "abcd1234",
+        turns: 1,
+        durationMs: 1,
+        from: telemetry.AbandonSource.Menu,
+        side: 0,
+        healthRatios: {},
+      },
+      { inputSource: null, screen: ">=1920" },
+      { frameRate: null, graphicsCard: null },
+    );
+    expect(stub.beacon.envelopes).toEqual([]);
+    expect(entries.has("pt-first-visit")).toBe(false);
+
+    setStatisticsAllowed(true);
+    telemetry.countScreen(telemetry.TelemetryScreen.MainMenu);
+    telemetry.flushSession();
+    expect(stub.beacon.envelopes).toHaveLength(1);
   });
 });
 

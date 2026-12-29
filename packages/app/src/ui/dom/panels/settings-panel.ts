@@ -1,4 +1,5 @@
 import { CombatSpeed, nextCombatSpeed, nextInCycle } from "@pokemon-tactic/view-core";
+import { areStatisticsAllowed, setStatisticsAllowed } from "../../../analytics/statistics-choice";
 import { countAction, TelemetryAction } from "../../../analytics/telemetry";
 import { musicDisplayName } from "../../../audio/music-names";
 import { playMenuMusic } from "../../../audio/music-player";
@@ -411,6 +412,18 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
     const controls = menuButton(t("settings.configure"), onOpenControls);
     controls.dataset.testid = "setting-controls";
     general.append(row(t("settings.controls"), controls));
+
+    // Le refus que la CNIL demande, avec ce qui est gardé et pourquoi (`visit-beacon.ts`).
+    const statisticsLabel = (): string =>
+      t(areStatisticsAllowed() ? "settings.on" : "settings.off");
+    const statisticsToggle = menuButton(statisticsLabel(), () => {
+      setStatisticsAllowed(!areStatisticsAllowed());
+      statisticsToggle.textContent = statisticsLabel();
+    });
+    statisticsToggle.dataset.testid = "setting-statistics";
+    const statisticsHint = el("p", "mn-row-hint", "setting-statistics-hint");
+    statisticsHint.textContent = t("settings.statisticsHint");
+    general.append(row(t("settings.statistics"), statisticsToggle), statisticsHint);
 
     const back = menuButton(t("settings.back"), onBack);
 

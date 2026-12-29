@@ -2,8 +2,7 @@
  * Route du relevé live — `GET /tableau` (plan 196, étape 8, volet distant).
  *
  * Le Worker agrège à la lecture et rend la page lui-même, en réutilisant `report.ts` — le même
- * module que `pnpm stats`. Aucune logique dupliquée : c'est ce qui a rendu le live acceptable, une
- * fois la page débarrassée des statistiques d'usage qui exigeaient `packages/data`.
+ * module que `pnpm stats`. Des données du jeu, elle ne prend que les noms français.
  *
  * 🔴 **Privé par authentification HTTP basique.** Sans elle l'URL serait publique, et une URL de
  * `*.workers.dev` finit par être découverte. Le mot de passe vit dans `wrangler secret put`, jamais
@@ -11,11 +10,15 @@
  * quelle machine sans rien installer.
  */
 
-import { buildReport, type EventRow, renderHtml } from "./report";
+import moveNames from "../../data/src/i18n/moves.fr.json";
+import pokemonNames from "../../data/src/i18n/pokemon-names.fr.json";
+import { renderDashboard } from "./dashboard-page";
+import { buildReport, type EventRow } from "./report";
 
 /** Fenêtre par défaut, et plafond : au-delà, une lecture pourrait devenir coûteuse pour rien. */
 const DEFAULT_DAYS = 30;
 const MAX_DAYS = 365;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Comparaison à temps constant. Un `===` sur un mot de passe fuit sa longueur et ses premiers
@@ -86,17 +89,30 @@ export async function handleDashboard(
 
   const url = new URL(request.url);
   const days = daysFrom(url);
-  const since = Date.now() - days * 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const since = now - days * DAY_MS;
 
   const { results } = await database
     .prepare(
       `SELECT id, received_at AS receivedAt, kind, build, platform, visitor, country, browser, os, lang, payload
          FROM events WHERE received_at >= ?1 ORDER BY id`,
     )
-    .bind(since)
+    .bind(since - days * DAY_MS)
     .all<EventRow>();
 
-  const page = renderHtml(buildReport(results ?? [], days), new Date());
+  const rows = results ?? [];
+  const page = renderDashboard({
+    current: buildReport(
+      rows.filter((row) => row.receivedAt >= since),
+      days,
+    ),
+    previous: buildReport(
+      rows.filter((row) => row.receivedAt < since),
+      days,
+    ),
+    names: { pokemon: pokemonNames, moves: moveNames },
+    generatedAt: new Date(now),
+  });
   return new Response(page, {
     status: 200,
     headers: {
@@ -104,9 +120,9 @@ export async function handleDashboard(
       // Jamais mis en cache : un relevé servi depuis un cache serait un relevé faux, et il ne doit
       // pas rester sur le disque d'un navigateur partagé.
       "Cache-Control": "no-store",
-      // La page ne charge que ses propres styles et une police Google : rien d'autre n'est autorisé.
+      // La page ne charge rien d'ailleurs.
       "Content-Security-Policy":
-        "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'",
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'",
       "Referrer-Policy": "no-referrer",
       "X-Robots-Tag": "noindex, nofollow",
     },

@@ -5,6 +5,7 @@ import {
   type TeamSelection,
 } from "@pokemon-tactic/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createLocalStorageStub } from "../testing/local-storage-stub";
 import { createTelemetryStub, type TelemetryStub } from "../testing/telemetry-stub";
 import { AbandonSource, TeamSource, type TelemetryTeam } from "./telemetry";
 
@@ -39,6 +40,9 @@ async function loadSession(stub: TelemetryStub) {
   vi.stubGlobal("window", stub.window);
   vi.stubGlobal("document", stub.document);
   vi.stubGlobal("navigator", stub.navigator);
+  vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+  vi.stubGlobal("requestAnimationFrame", () => 1);
+  vi.stubGlobal("cancelAnimationFrame", () => undefined);
   vi.stubGlobal("__APP_VERSION__", "v2026.9.1");
   return import("./battle-telemetry-session");
 }
@@ -241,6 +245,7 @@ describe("l'onglet qui se ferme sur une partie en cours (plan 212, Lot F)", () =
     pokemonIds: ["alakazam"],
     localSide: 0,
     readHealthRatios: () => ({ "0": 1, "1": 1 }),
+    hasGraphicsCard: false,
   } as const;
 
   it("émet `battle_abandoned` sur `pagehide`, sans qu'aucun appelant ne le demande", async () => {
@@ -259,6 +264,8 @@ describe("l'onglet qui se ferme sur une partie en cours (plan 212, Lot F)", () =
       battleId: "dddd4444",
       from: AbandonSource.TabClosed,
       side: 0,
+      graphicsCard: false,
+      frameRate: null,
     });
   });
 

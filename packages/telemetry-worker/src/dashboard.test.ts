@@ -124,6 +124,7 @@ describe("réponse", () => {
     );
 
     const days = windows.map((since) => Math.round((Date.now() - since) / 86_400_000));
-    expect(days).toEqual([7, 30, 365]);
+    // Deux fois la fenêtre : la période d'avant sert de comparaison.
+    expect(days).toEqual([14, 60, 730]);
   });
 });

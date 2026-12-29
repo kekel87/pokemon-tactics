@@ -12,8 +12,13 @@
 
 import type { NetworkErrorCode } from "@pokemon-tactic/network";
 import { getLanguage } from "../i18n";
+import { summarizeError } from "./error-summary";
+import { areStatisticsAllowed } from "./statistics-choice";
 import {
   AbandonSource,
+  bucketOf,
+  FASTEST_LOAD_TIME_BUCKET,
+  LOAD_TIME_BUCKETS,
   NARROW_SCREEN_BUCKET,
   SCREEN_BUCKETS,
   TELEMETRY_ENDPOINT,
@@ -253,6 +258,12 @@ export interface BattleAbandonedPayload {
   readonly healthRatios: Readonly<Record<string, number>>;
 }
 
+/** Comment la partie a tourné sur cette machine. `null` quand on n'a pas pu le mesurer. */
+export interface TelemetryBattleComfort {
+  readonly frameRate: string | null;
+  readonly graphicsCard: boolean | null;
+}
+
 const EventKind = {
   Session: "session",
   BattleStarted: "battle_started",
@@ -268,6 +279,15 @@ type EventKind = (typeof EventKind)[keyof typeof EventKind];
  */
 const screenCounters = new Map<TelemetryScreen, number>();
 const actionCounters = new Map<TelemetryAction, number>();
+/** Les erreurs du jeu, par texte (`error-summary.ts`). */
+const errorCounters = new Map<string, number>();
+/** Les écrans déjà vus depuis l'ouverture de la page : « combien arrivent là », pas « combien de passages ». */
+const reachedScreens = new Set<TelemetryScreen>();
+let newlyReachedScreens: TelemetryScreen[] = [];
+let loadTime: string | null = null;
+
+/** Une boucle qui casse à chaque image ne doit pas remplir la base de textes différents. */
+const MAX_DISTINCT_ERRORS = 5;
 
 /**
  * 🔴 Marque la première ligne de la visite. Sans ce drapeau, **compter les visites serait
@@ -305,13 +325,7 @@ function buildVersion(): string {
  * réidentifie personne, une résolution exacte contribue à une empreinte.
  */
 function screenBucket(): string {
-  const width = window.screen.width;
-  for (const [minWidth, label] of SCREEN_BUCKETS) {
-    if (width >= minWidth) {
-      return label;
-    }
-  }
-  return NARROW_SCREEN_BUCKET;
+  return bucketOf(window.screen.width, SCREEN_BUCKETS, NARROW_SCREEN_BUCKET);
 }
 
 /**
@@ -356,7 +370,7 @@ function countersToRecord<Key extends string>(counters: Map<Key, number>): Recor
  */
 function send(kind: EventKind, payload: Record<string, unknown>): void {
   const platform = platformPrefix();
-  if (!platform) {
+  if (!platform || !areStatisticsAllowed()) {
     return;
   }
   try {
@@ -383,11 +397,32 @@ function send(kind: EventKind, payload: Record<string, unknown>): void {
 /** Compte l'atteinte d'un écran. En mémoire — rien ne partira avant le prochain envoi groupé. */
 export function countScreen(screen: TelemetryScreen): void {
   screenCounters.set(screen, (screenCounters.get(screen) ?? 0) + 1);
+  if (!reachedScreens.has(screen)) {
+    reachedScreens.add(screen);
+    newlyReachedScreens.push(screen);
+  }
 }
 
 /** Compte une action d'interface. En mémoire, même règle. */
 export function countAction(action: TelemetryAction): void {
   actionCounters.set(action, (actionCounters.get(action) ?? 0) + 1);
+}
+
+/** Compte une erreur du jeu que personne n'a rattrapée. En mémoire, même règle. */
+function countError(error: unknown): void {
+  const summary = summarizeError(error);
+  if (
+    summary === null ||
+    (!errorCounters.has(summary) && errorCounters.size >= MAX_DISTINCT_ERRORS)
+  ) {
+    return;
+  }
+  errorCounters.set(summary, (errorCounters.get(summary) ?? 0) + 1);
+}
+
+/** Le premier écran du jeu est là : retient le temps d'attente depuis l'ouverture de la page. */
+export function recordLoadTime(): void {
+  loadTime = bucketOf(performance.now() / 1000, LOAD_TIME_BUCKETS, FASTEST_LOAD_TIME_BUCKET);
 }
 
 /**
@@ -400,7 +435,11 @@ export function countAction(action: TelemetryAction): void {
  * eux, ne partent que s'ils ont quelque chose à dire.
  */
 export function flushSession(): void {
-  const hasCounters = screenCounters.size > 0 || actionCounters.size > 0;
+  const hasCounters =
+    screenCounters.size > 0 ||
+    actionCounters.size > 0 ||
+    errorCounters.size > 0 ||
+    loadTime !== null;
   if (!firstFlushPending && !hasCounters) {
     return;
   }
@@ -411,6 +450,9 @@ export function flushSession(): void {
     referrer: document.referrer || null,
     screens: countersToRecord(screenCounters),
     actions: countersToRecord(actionCounters),
+    reached: newlyReachedScreens,
+    errors: countersToRecord(errorCounters),
+    loadTime,
   };
   if (firstFlushPending) {
     payload.first = true;
@@ -419,6 +461,9 @@ export function flushSession(): void {
 
   screenCounters.clear();
   actionCounters.clear();
+  errorCounters.clear();
+  newlyReachedScreens = [];
+  loadTime = null;
   send(EventKind.Session, payload);
 }
 
@@ -471,6 +516,8 @@ export function initTelemetry(): void {
     }
   });
   window.addEventListener("pagehide", () => flushSession());
+  window.addEventListener("error", (event) => countError(event.error ?? event.message));
+  window.addEventListener("unhandledrejection", (event) => countError(event.reason));
   // `Reflect.get` plutôt qu'un cast : le drapeau vient d'un script hors bundle, donc hors typage.
   if (Reflect.get(window, VISIT_BEACON_FLAG) === true) {
     firstFlushPending = false;
@@ -507,8 +554,11 @@ export function trackBattleStarted(payload: BattleStartedPayload): TelemetryDevi
  * le `battleId` qui permet de rapprocher les deux, donc de sortir l'abandon par carte et par
  * format plutôt qu'en global (décision #880).
  */
-export function trackBattleEnded(payload: BattleEndedPayload): void {
-  send(EventKind.BattleEnded, { ...payload });
+export function trackBattleEnded(
+  payload: BattleEndedPayload,
+  comfort: TelemetryBattleComfort,
+): void {
+  send(EventKind.BattleEnded, { ...payload, ...comfort });
 }
 
 /**
@@ -522,8 +572,9 @@ export function trackBattleEnded(payload: BattleEndedPayload): void {
 export function trackBattleAbandoned(
   payload: BattleAbandonedPayload,
   startDevice: TelemetryDevice,
+  comfort: TelemetryBattleComfort,
 ): void {
-  send(EventKind.BattleAbandoned, { ...payload, ...startDevice });
+  send(EventKind.BattleAbandoned, { ...payload, ...startDevice, ...comfort });
 }
 
 /**

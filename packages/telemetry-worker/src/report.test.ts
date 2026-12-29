@@ -16,8 +16,6 @@ import {
   MAP_NAMES,
   MODE_LABELS,
   ONLINE_MODE,
-  type Report,
-  renderHtml,
 } from "./report";
 import { createEventRow as rowOf } from "./testing/mock-telemetry";
 
@@ -993,65 +991,137 @@ describe("parité des libellés d'action", () => {
   });
 });
 
-describe("barre de chiffres", () => {
-  const reportOf = (overrides: Partial<Report>): Report => ({
-    ...buildReport([], overrides.days ?? 30),
-    ...overrides,
-  });
+/** Les mesures de TACHE-60. Une version du jeu d'avant ne les envoie pas : rien ne doit s'inventer. */
+describe("retour, confort, erreurs et niveau de l'IA", () => {
+  const solo = (id: number, difficulty: string, teams = [{ side: 1, source: "human-random" }]) =>
+    rowOf({
+      id,
+      kind: "battle_started",
+      payload: {
+        battleId: `solo${id}`,
+        mode: "local-vs-ai",
+        map: "forest",
+        humans: 1,
+        ai: 1,
+        aiDifficulties: difficulty,
+        teams: [{ side: 0, source: "ai-random" }, ...teams],
+      },
+    });
+  const end = (id: number, winnerSide: number | null, payload: Record<string, unknown> = {}) =>
+    rowOf({
+      id: id + 100,
+      kind: "battle_ended",
+      payload: {
+        battleId: `solo${id}`,
+        winnerSide,
+        draw: winnerSide === null,
+        endReason: "combat",
+        turns: 5,
+        durationMs: 1000,
+        outcomes: [],
+        ...payload,
+      },
+    });
 
-  it("🔴 refuse d'afficher un taux d'abandon négatif", () => {
-    // Possible dès qu'une partie en ligne a ses départs hors fenêtre et ses fins dedans.
-    const html = renderHtml(reportOf({ abandonRate: -0.12 }), new Date("2026-09-17T12:00:00Z"));
-
-    expect(html).toContain("<b>\u2014</b><span>Abandon</span>");
-  });
-
-  it("rend les visiteurs par jour, jamais le total des journées-visiteur", () => {
-    const html = renderHtml(
-      reportOf({ uniqueVisitors: 41, visitorsPerDay: 41 / 30 }),
-      new Date("2026-09-17T12:00:00Z"),
+  it("compte les victoires du joueur par niveau, sans les forfaits ni les niveaux mêlés", () => {
+    const report = buildReport(
+      [
+        solo(1, "easy"),
+        solo(2, "easy"),
+        solo(3, "hard"),
+        solo(4, "easy,hard"),
+        solo(5, "easy"),
+        end(1, 1),
+        end(2, 0),
+        end(3, null),
+        end(4, 1),
+        end(5, 0, { endReason: "forfeit" }),
+      ],
+      30,
     );
 
-    expect(html).toContain("<b>1.4</b><span>Visiteurs / jour</span>");
-    expect(html).not.toContain("<b>41</b><span>Visiteurs / jour</span>");
+    expect([...report.aiResults]).toEqual([
+      ["easy", { played: 2, won: 1 }],
+      ["hard", { played: 1, won: 0 }],
+    ]);
   });
 
-  it("attache ses précisions à un bouton, jamais à la seule infobulle native", () => {
-    const html = renderHtml(reportOf({}), new Date("2026-09-17T12:00:00Z"));
-
-    // `title` ne s'atteint ni au doigt ni au clavier, et le relevé se lit au téléphone : il ne
-    // reste qu'en repli sur le bouton, pour les navigateurs sans `:has()`.
-    expect(html).not.toContain("title=");
-    expect(html).toContain('class="q"');
-    expect(html).toContain(":has(#bouton-precision-1:focus) #precision-1 { display: block; }");
-  });
-
-  it("🔴 pend ses bulles à la barre entière, jamais à une tuile", () => {
-    // Ancrées sur la tuile, elles sortaient du cadre à droite et ouvraient une barre de
-    // défilement horizontale (mesuré : 48 px de débordement à 578 px de large).
-    const html = renderHtml(reportOf({}), new Date("2026-09-17T12:00:00Z"));
-    const start = html.indexOf('<div class="rail">');
-    const end = html.indexOf('<section class="charts">');
-
-    // Sans ces deux gardes, un `indexOf` à -1 découperait une tranche silencieusement fausse et
-    // le test passerait en ne vérifiant plus rien.
-    expect(start).toBeGreaterThan(-1);
-    expect(end).toBeGreaterThan(start);
-
-    const rail = html.slice(start, end);
-
-    expect(rail).toContain('<p class="hint" id="precision-1"');
-    expect(rail.indexOf('<p class="hint"')).toBeGreaterThan(
-      rail.lastIndexOf("<span>Durée moyenne</span>"),
+  it("lit le retour sur la seule ligne de visite, et le confort sur les deux sorties", () => {
+    const report = buildReport(
+      [
+        rowOf({ id: 1, payload: { first: true, returning: "week" } }),
+        rowOf({ id: 2, payload: { returning: "week", loadTime: "5-14" } }),
+        solo(3, "easy"),
+        end(3, 1, { frameRate: ">=50", graphicsCard: true }),
+        rowOf({
+          id: 4,
+          kind: "battle_abandoned",
+          payload: {
+            battleId: "x",
+            turns: 1,
+            durationMs: 1,
+            frameRate: "<15",
+            graphicsCard: false,
+          },
+        }),
+        rowOf({
+          id: 5,
+          kind: "battle_abandoned",
+          payload: { battleId: "y", turns: 1, durationMs: 1, frameRate: null, graphicsCard: null },
+        }),
+      ],
+      30,
     );
+
+    expect([...report.returning]).toEqual([["week", 1]]);
+    expect([...report.loadTimes]).toEqual([["5-14", 1]]);
+    expect([...report.frameRates]).toEqual([
+      [">=50", 1],
+      ["<15", 1],
+    ]);
+    expect([...report.graphicsCards]).toEqual([
+      ["with", 1],
+      ["without", 1],
+    ]);
   });
 
-  it("ne met en garde sur les parties comptées double que si la fenêtre remonte avant le battleId partagé", () => {
-    const avant = renderHtml(reportOf({ days: 30 }), new Date("2026-09-17T12:00:00Z"));
-    const apres = renderHtml(reportOf({ days: 7 }), new Date("2026-10-20T12:00:00Z"));
+  it("range les erreurs par version, et compte un écran une fois par visite", () => {
+    const report = buildReport(
+      [
+        rowOf({
+          id: 1,
+          payload: { errors: { a: 2 }, reached: ["main-menu"], screens: { "main-menu": 4 } },
+        }),
+        rowOf({ id: 2, payload: { errors: { a: 1 }, reached: [], screens: { "main-menu": 3 } } }),
+        // Une version d'avant `reached` : la ligne vaut une visite.
+        rowOf({ id: 3, payload: { screens: { "main-menu": 5 } } }),
+      ],
+      30,
+    );
 
-    expect(avant).toContain("comptées double");
-    expect(apres).not.toContain("comptées double");
+    expect([...report.errorsByBuild.values()].map((errors) => [...errors])).toEqual([[["a", 3]]]);
+    expect(report.reached.get("main-menu")).toBe(2);
+  });
+
+  it("🔴 ne compte une attaque emportée que dans une partie finie", () => {
+    const built = [
+      {
+        side: 1,
+        source: "human-built",
+        members: [{ species: "abra", ability: "a", item: null, nature: "b", moves: ["protect"] }],
+      },
+    ];
+    const report = buildReport(
+      [
+        solo(1, "easy", built),
+        solo(2, "easy", built),
+        end(1, 1, { outcomes: [{ species: "abra", side: 1, source: "human-built", moves: {} }] }),
+      ],
+      30,
+    );
+
+    expect(report.movesetUsage.get("protect")).toBe(2);
+    expect(report.movesInEndedBattles.get("protect")).toBe(1);
   });
 });
 

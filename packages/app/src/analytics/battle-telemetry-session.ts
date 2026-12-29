@@ -14,10 +14,12 @@ import type { CombatSetup } from "../app/screens";
 import { MAP_ID_UNKNOWN, mapIdFromUrl } from "../maps/map-identity";
 import { modeOf } from "./battle-mode";
 import { type BattleTelemetryCollector, createBattleTelemetryCollector } from "./battle-telemetry";
+import { type FrameRateMeter, startFrameRateMeter } from "./frame-rate-meter";
 import { aiDifficultiesOf, aiTeamsOf, countControllers, trackedSourcesOf } from "./team-telemetry";
 import {
   AbandonSource,
   createBattleId,
+  type TelemetryBattleComfort,
   type TelemetryDevice,
   trackBattleAbandoned,
   trackBattleEnded,
@@ -47,6 +49,16 @@ let collector: BattleTelemetryCollector | null = null;
 /** L'appareil relevé au démarrage de la partie ouverte, rejoué tel quel à son abandon (plan 224). */
 let startDevice: TelemetryDevice | null = null;
 let abandonOnPageHideInstalled = false;
+let frameRateMeter: FrameRateMeter | null = null;
+let graphicsCard: boolean | null = null;
+
+/** Arrête la mesure et la rend : à appeler une fois, quand la partie se ferme. */
+function takeComfort(): TelemetryBattleComfort {
+  const comfort = { frameRate: frameRateMeter?.stop() ?? null, graphicsCard };
+  frameRateMeter = null;
+  graphicsCard = null;
+  return comfort;
+}
 
 /**
  * Ouvre la télémétrie d'une partie et émet `battle_started`.
@@ -79,6 +91,7 @@ export function beginBattleTelemetry(input: BattleTelemetrySetup): void {
     teams: telemetryTeams,
   });
 
+  takeComfort();
   collector = createBattleTelemetryCollector({
     battleId,
     trackedSources: trackedSourcesOf(telemetryTeams),
@@ -100,8 +113,9 @@ export function observeBattleTelemetry(event: BattleEvent): void {
 export function endBattleTelemetry(): void {
   const payload = collector?.buildEndedPayload();
   collector = null;
+  const comfort = takeComfort();
   if (payload) {
-    trackBattleEnded(payload);
+    trackBattleEnded(payload, comfort);
   }
 }
 
@@ -118,9 +132,13 @@ export function attachBattleRuntime(input: {
   pokemonIds: Iterable<string>;
   localSide: number | null;
   readHealthRatios: () => Record<string, number>;
+  hasGraphicsCard: boolean;
 }): void {
   collector?.attachRuntime(input);
   if (collector !== null) {
+    frameRateMeter?.stop();
+    frameRateMeter = startFrameRateMeter();
+    graphicsCard = input.hasGraphicsCard;
     installAbandonOnPageHide();
   }
 }
@@ -139,7 +157,7 @@ export function abandonBattleTelemetry(from: AbandonSource): void {
     return;
   }
   collector = null;
-  trackBattleAbandoned(payload, startDevice);
+  trackBattleAbandoned(payload, startDevice, takeComfort());
 }
 
 /**

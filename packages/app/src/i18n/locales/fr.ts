@@ -680,6 +680,9 @@ const fr: Translations = {
   "settings.turnCries.none": "AUCUN",
   "settings.turnCries.mine": "MES POKÉMON",
   "settings.turnCries.all": "TOUS",
+  "settings.statistics": "Statistiques anonymes",
+  "settings.statisticsHint":
+    "Elles aident à améliorer le jeu. Ni nom ni adresse ne sont gardés, seulement des totaux. Le jour de ta première visite reste 13 mois sur cet appareil.",
   "settings.installApp": "Installer l'app",
   "settings.installAppIosHint": "Partager → Sur l'écran d'accueil",
   "settings.on": "OUI",

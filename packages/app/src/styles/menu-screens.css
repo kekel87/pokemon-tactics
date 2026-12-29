@@ -190,6 +190,13 @@
     text-align: end;
   }
 
+  /* Une phrase sous sa ligne de réglage : elle suit la largeur des lignes sans l'élargir. */
+  p.mn-row-hint {
+    margin: 0;
+    contain: inline-size;
+    text-align: start;
+  }
+
   /* Les attributions dépassent la hauteur du téléphone en paysage : un peu d'air en haut et en bas
      quand l'écran défile (le défilement lui-même vient de `.mn-screen`). */
   .mn-credits-screen {

@@ -15,11 +15,8 @@
  *   pnpm stats --days 7    # fenêtre choisie
  *   pnpm stats --local     # lit la base locale au lieu de la production
  *
- * Terminal SEULEMENT. Le rendu HTML a existé ici le 2026-09-02 (drapeau `--html` + skill `/stats`),
- * retiré le jour même : la route live du Worker (`GET /tableau`) le fait mieux et de partout. Ce qui
- * ne vit QUE dans ce rapport, ce sont les **statistiques d'usage** (Pokemon, talents, objets tenus,
- * attaques emportées et lancées, causes de K.O.), volontairement absentes de la page — décision
- * humaine du 2026-09-02 : la page est un relevé de fréquentation, l'usage est un autre sujet.
+ * Terminal SEULEMENT : la page est la route live du Worker (`GET /tableau`). Ne vivent QUE dans ce
+ * rapport les talents, les objets tenus, les causes de K.O., les affrontements et les abandons détaillés.
  */
 
 import { execFileSync } from "node:child_process";
@@ -216,6 +213,19 @@ function renderTerminal(report: Report): string {
   parts.push(matchupSection(report));
 
   parts.push(abandonBlock(report));
+
+  parts.push("\n  ── Retour, confort, erreurs ──\n");
+  parts.push(section("Depuis la première visite", report.returning));
+  parts.push(section("Secondes avant de jouer", report.loadTimes));
+  parts.push(section("Images par seconde en combat", report.frameRates));
+  parts.push(section("Carte graphique", report.graphicsCards));
+  const aiLines = [...report.aiResults].map(([difficulty, { won, played }]) =>
+    countLine(percent(won / played), `${difficulty} (n=${played})`),
+  );
+  parts.push(`  Parties gagnées seul contre l'IA\n${aiLines.join("\n") || "    (rien)"}\n`);
+  for (const [build, errors] of report.errorsByBuild) {
+    parts.push(section(`Erreurs en ${build}`, errors));
+  }
 
   parts.push(section("Versions du jeu", report.builds));
   return parts.join("\n");

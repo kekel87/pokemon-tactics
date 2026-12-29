@@ -655,6 +655,8 @@ export interface Translations {
   "settings.turnCries.none": string;
   "settings.turnCries.mine": string;
   "settings.turnCries.all": string;
+  "settings.statistics": string;
+  "settings.statisticsHint": string;
   "settings.installApp": string;
   "settings.installAppIosHint": string;
   "settings.on": string;
