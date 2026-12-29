@@ -49,6 +49,7 @@ import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
 import { regionalKey, regionalStory } from "./regional-text";
 import { REGIONS, regionOf, rivalPerson } from "./regions";
+import { rematchTrainers } from "./rematches";
 import { receiveGain } from "./story-gain";
 import {
   leaderSpeech,
@@ -75,7 +76,6 @@ import {
   pendingRival,
   pendingTrainers,
   questGoalsAt,
-  rematchTrainers,
   rivalAt,
   rivalFacedFlag,
   rollWildFoes,
@@ -309,6 +309,9 @@ export class AdventureDirector {
       await askPendingMoves(this.host.dialogue);
       await this.megaRing();
       const [trainer] = encounterTrainers(outcome.encounter);
+      if (outcome.encounter.kind === "trainer" && outcome.encounter.rematch === true) {
+        return;
+      }
       if (trainer !== undefined && outcome.won) {
         await this.offerNext(trainer.id, outcome.encounter.nodeId);
       }
@@ -490,7 +493,7 @@ export class AdventureDirector {
           portrait: portraitOf(trainer),
           name,
           text:
-            leaderSpeech(trainer, "intro")?.text ??
+            (rematch ? undefined : leaderSpeech(trainer, "intro")?.text) ??
             trainerText(index === 0 ? key : "trainer.joins", trainer, name),
         };
       }),

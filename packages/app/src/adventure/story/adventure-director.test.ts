@@ -17,6 +17,7 @@ import type { DialogueLine } from "../dialogue/dialogue-box";
 import { AdventureDirector, type DirectorDialogue } from "./adventure-director";
 import { AfterBattle } from "./after-battle";
 import { regionOf } from "./regions";
+import { rematchTrainers } from "./rematches";
 import { story } from "./story-text";
 import {
   arrivalEvent,
@@ -27,7 +28,6 @@ import {
   legendAt,
   lockBetween,
   pendingTrainers,
-  rematchTrainers,
   siteLineup,
   snorlaxAt,
 } from "./storyline";
@@ -252,6 +252,20 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
       rematch: true,
     });
     expect(requireAdventure().money).toBe(money + trainer.reward);
+  });
+
+  it("a leader beaten again pays, without giving the badge a second time", async () => {
+    start("kanto-fini");
+    const { director, dialogue, said, fights } = harness();
+    const money = requireAdventure().money;
+
+    await runAction(director, "pewter-city", story("menu.rematch", { trainer: "Pierre" }));
+    expect(said.at(-1)).toContain("revanche");
+    await finish({ director, dialogue }, fights.at(-1), true);
+
+    expect(fights.at(-1)).toMatchObject({ trainerIds: ["leader-brock"], rematch: true });
+    expect(requireAdventure().money).toBe(money + 1400);
+    expect(said.join()).not.toContain("Badge");
   });
 });
 

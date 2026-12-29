@@ -109,8 +109,11 @@ export class AfterBattle {
       }
     }
     // Seuls ceux qui se battent seuls ont une réplique : le premier du groupe suffit.
-    const [trainer] = encounterTrainers(outcome.encounter);
-    if (trainer !== undefined) {
+    // En revanche, tout est déjà dit et donné : ni badge, ni récompense du lieu.
+    const { encounter } = outcome;
+    const isRematch = encounter.kind === "trainer" && encounter.rematch === true;
+    const [trainer] = encounterTrainers(encounter);
+    if (trainer !== undefined && !isRematch) {
       await this.trainerReply(trainer, outcome.won, lines);
     }
   }

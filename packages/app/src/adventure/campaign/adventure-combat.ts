@@ -40,13 +40,8 @@ import { combatInstanceIds } from "../../babylon/placement-flow";
 import { mapUrlFromId } from "../../maps/map-identity";
 import type { AbandonLabels } from "../../ui/dom/combat-menu";
 import { ALL_REGIONS, badgeOfLeader, findTrainer, regionOf } from "../story/regions";
-import {
-  pendingRival,
-  rematchLevel,
-  rivalFacedFlag,
-  siteLineup,
-  siteOfTrainer,
-} from "../story/storyline";
+import { rematchTeam } from "../story/rematches";
+import { pendingRival, rivalFacedFlag, siteLineup, siteOfTrainer } from "../story/storyline";
 import { battleNames } from "../story/trainer-groups";
 import { trainerName } from "../story/trainer-text";
 import { recordWildSighting } from "../story/wild-sightings";
@@ -253,10 +248,7 @@ export function buildAdventureCombat(
     encounter.kind === "wild"
       ? encounter.foes
       : trainers.flatMap((trainer) =>
-          trainer.team.map((member) => ({
-            ...member,
-            level: encounter.rematch === true ? rematchLevel(member.level) : member.level,
-          })),
+          encounter.rematch === true ? rematchTeam(save, trainer) : trainer.team,
         );
   const deployed = deployedTeam(save, foes.length, wild);
   const tutorial = isTutorialTrainer(lead) && save.leftRegions === undefined;
@@ -675,7 +667,9 @@ export function applyAdventureOutcome(
   }
   const rival = trainers.find((trainer) => trainer.kind === "rival");
   const site = lead === undefined ? undefined : siteOfTrainer(lead.id);
-  const restarts = site?.restartsOnDefeat === true;
+  const restarts =
+    site?.restartsOnDefeat === true &&
+    !(outcome.encounter.kind === "trainer" && outcome.encounter.rematch === true);
   if (outcome.won) {
     if (outcome.encounter.kind === "trainer") {
       collectVictory(save, trainers, outcome.encounter.rematch === true, lines);
