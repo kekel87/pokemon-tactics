@@ -349,6 +349,9 @@ Planche, tableau et animations hors git : `assets-src/references/aventure/sprite
 
 ### SpriteKiln depuis l'artwork (2026-11-12, `decision-1236`)
 
+Remplacé pour les dresseurs par PixelLab, style à grosse tête (`decision-1357`, `docs/plans/346-dresseurs-pixellab.md`).
+Cette partie décrit les dessins encore dans le jeu.
+
 Fiches animées et modèles hors git : `assets-src/references/aventure/sprites-dresseurs/` (`fiche-<id>-animations.gif`,
 `spritekiln-<id>/`).
 
