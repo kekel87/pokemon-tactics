@@ -3,8 +3,8 @@
 Référence du tileset `tileset.png` (1 colonne × 74 lignes, 32×2368 px, 74 tiles — 11 solides + 4 liquides).
 Les IDs sont 0-indexés. En Tiled, GID = tile_id + firstgid (firstgid=1).
 
-**Fichier source** : `packages/renderer/public/assets/tilesets/terrain/tileset.png`
-**Définition Tiled** : `packages/renderer/public/assets/tilesets/terrain/tileset.tsj` (référence externe partagée par tous les `.tmj`)
+**Fichier source** : `packages/app/public/assets/tilesets/terrain/tileset.png`
+**Définition Tiled** : `packages/app/public/assets/tilesets/terrain/tileset.tsj` (référence externe partagée par tous les `.tmj`)
 
 Le tileset est **généré** automatiquement par les scripts Python de `scripts/`
 à partir de textures 2D extraites des tilesets PMD (Pokemon Mystery Dungeon).
@@ -217,19 +217,16 @@ Sections rencontrées en pratique pour les sheets actuellement utilisées :
 
 Quand une tile est surélevée (`height` entier dans le `.tmj`), le renderer
 empile des copies de la **tile pleine du même terrain** en dessous pour
-combler le vide visuel. Le lookup se fait via `IsometricGrid.getFillFrame()`.
+combler le vide visuel.
 
 La hauteur absolue d'une colonne vient de la propriété `height` du `.tmj`
 (entier ≥ 0) ; la propriété `height` du tileset (0 ou 0.5) est un modifieur
 local appliqué au sommet.
 
-## Renderer — flip Tiled
+## Bits de flip Tiled
 
-Le renderer décode les 3 bits de flip Tiled (`0x80000000`, `0x40000000`,
-`0x20000000`) via `decodeTiledGid`, puis applique `sprite.setFlipX/Y`
-dans `IsometricGrid.drawGridFromTileData` (`packages/renderer/src/grid/IsometricGrid.ts`).
-Le lookup `resolveTileProperties` fait abstraction des bits de flip pour
-retrouver les propriétés du tile.
+`decodeTiledGid` retire les 3 bits de flip (`0x80000000`, `0x40000000`, `0x20000000`) d'un GID avant toute lecture :
+une tile retournée garde les propriétés de l'originale, et le rendu 3D n'en tient pas compte.
 
 ## Ajouter un nouveau terrain
 

@@ -1,7 +1,8 @@
 # Design System — Pokemon Tactics
 
 > Palette de couleurs, conventions visuelles et guide de brand.
-> Source de vérité : `packages/renderer/src/constants.ts` pour les valeurs centralisées.
+> Source de vérité des valeurs : `packages/view-core/src/constants.ts` (partagées), `packages/render-babylon/src/babylon-constants.ts`
+> (rendu 3D), `packages/ui-dom/src/styles/tokens.css` (interface).
 
 ---
 
@@ -44,9 +45,8 @@ Les **portraits** restent en filtre `LINEAR` par défaut (haute résolution, pas
 
 ### Grille isométrique
 
-La grille est le coeur visuel du jeu. Projection isométrique classique (losanges 32×16px world-space, rendu par zoom caméra). Tiles texturées via un tileset custom généré à partir des textures Pokemon Mystery Dungeon (même source que les sprites, plan 050), filtre NEAREST appliqué manuellement via `setFilter(NEAREST)` dans `BattleScene`. La grille flotte sur le fond sombre, ce qui crée naturellement une scène de "plateau de jeu".
-
-**Dénivelés (plan 046)** : `gridToScreen(x, y, height)` décale le point de rendu vers le haut selon `TILE_ELEVATION_STEP`. Les tiles surélevées ont une depth ajustée (`DEPTH_GRID_TILES + y - height * 0.1`) pour le tri de profondeur correct. Les sprites Pokemon sont également décalés verticalement par la hauteur de leur tile.
+Le terrain est en vraie 3D, vu par une caméra dimétrique : voir « Constantes Babylon » plus bas, et
+`docs/isometric-height-rendering.md` pour la hauteur des cases.
 
 Les overlays de grille utilisent des couleurs semi-transparentes superposées aux tiles :
 - **Bleu** = allié, possibilité, buff (déplacement, zone de buff)
@@ -130,14 +130,12 @@ L'information la plus importante est toujours la plus visible :
 | Gris bleuté | `#8888aa` / `0x8888aa` | `TILE_SPAWN_ZONE_INACTIVE_ALPHA` | Zone de spawn inactive |
 | Bleu sombre | `#335577` / `0x335577` | `TILE_SPAWN_ZONE_OCCUPIED_ALPHA` | Zone de spawn occupée |
 
-Constantes dans `packages/renderer/src/constants.ts` :
+Constantes dans `packages/app/src/constants.ts` :
 
 | Constante | Rôle |
 |-----------|------|
 | `TILE_SPAWN_ZONE_INACTIVE_ALPHA` | Alpha des quads de zone de spawn inactive (aucune pose joueur courant) |
 | `TILE_SPAWN_ZONE_OCCUPIED_ALPHA` | Alpha des quads de zone de spawn déjà occupée par un Pokemon placé |
-
-Les anciennes constantes `TILE_SPAWN_ZONE_ACTIVE_COLOR` / `TILE_SPAWN_ZONE_OCCUPIED_COLOR` ont été supprimées (code mort — la couleur est celle de l'équipe injectée à l'appel `setSpawnZones`).
 
 ### Éditeur de cartes (plan 344)
 
@@ -227,21 +225,6 @@ La preview de dégâts est affichée en noir semi-transparent depuis le plan 042
 
 ---
 
-## Types Pokemon
-
-| Type | Hex | Usage |
-|------|-----|-------|
-| Feu | `#e85d3a` / `0xe85d3a` | Badge type, bordure sprite, tooltip |
-| Eau | `#4a90d9` / `0x4a90d9` | idem |
-| Plante | `#5dba5d` / `0x5dba5d` | idem |
-| Normal | `#a0a0a0` / `0xa0a0a0` | idem (fallback par défaut) |
-| Vol | `#9db7f5` / `0x9db7f5` | idem |
-| Poison | `#a040a0` / `0xa040a0` | idem |
-
-> Les autres types (17 au total) n'ont pas encore de couleur définie dans `TYPE_COLORS`.
-
----
-
 ## Texte flottant (BattleText)
 
 ### Couleurs
@@ -259,29 +242,14 @@ La preview de dégâts est affichée en noir semi-transparent depuis le plan 042
 | Bleu buff | `#4488ff` | Stat augmentée |
 | Rouge debuff | `#ff4444` | Stat diminuée |
 | Violet confusion | `#aa44dd` | Confusion |
-| Orange chute | `#ff8800` | Dégâts de chute ("Fall -XX") |
+| Orange chute | `#ff8844` | Dégâts de chute ("Fall -XX") |
 | Gris info | `#dddddd` | Messages d'info divers |
 
 ### Comportement
 
-Constantes dans `packages/renderer/src/constants.ts` :
-
-| Constante | Valeur | Rôle |
-|-----------|--------|------|
-| `BATTLE_TEXT_FONT_SIZE` | `10` | Taille en pixels du texte (police `PokemonEmeraldPro`) |
-| `BATTLE_TEXT_DURATION_MS` | `3500` | Durée avant disparition (fade complet) |
-| `BATTLE_TEXT_DRIFT_Y` | `-20` | Drift vertical en pixels (le texte monte) |
-| `BATTLE_TEXT_STAGGER_Y` | `-10` | Offset Y entre deux textes empilés (ex: dégâts + effectiveness) |
-| `BATTLE_TEXT_STROKE_COLOR` | `#000000` | Contour noir pour lisibilité sur fond clair |
-| `BATTLE_TEXT_STROKE_WIDTH` | `2` | Épaisseur du contour |
-| `DEPTH_BATTLE_TEXT` | `1500` | Au-dessus de tout le combat, sous l'UI modale |
-| `FLOATING_TEXT_SECONDARY_LIFT` | `0.38` | Offset vertical world-space appliqué au `baseY` du libellé « secondary » (efficacité de type). Évite le chevauchement entre le libellé secondaire et le chiffre de dégâts primaire émis au même beat. Les deux montent ensemble à partir de positions décalées. Constante dans `packages/view-core/src/constants.ts`, consommée par `packages/render-babylon/src/combat-scene.ts`. Introduit bug fix 2026-06-28 (intention design Phaser non câblée lors de la migration Babylon). |
-
-Ces valeurs ont été retunées après feedback playtest (plan 046) — la police pixel art rendait les anciennes valeurs (`FONT_SIZE = 7`, `DURATION_MS = 2200`) trop petites et trop fugaces pour être lues en combat.
-
-4 constantes Phaser-era retirées lors du même bug fix (code mort, jamais câblées dans Babylon) : les valeurs concernées étaient des offsets et échelles texte secondaire hérités du renderer Phaser, sans équivalent actif dans `combat-scene.ts`.
-
-La clé i18n `battle.fall` (FR "Chute", EN "Fall") est utilisée par le handler `FallDamageDealt` dans `GameController.ts`. Jamais de texte hardcodé côté renderer.
+`BATTLE_TEXT_DURATION_MS` et `BATTLE_TEXT_STROKE_COLOR` : `packages/view-core/src/constants.ts`. Hauteur, montée et décalage
+du libellé d'efficacité : les `FLOATING_TEXT_*` du même fichier, relayés à `combat-scene.ts` par `babylon-constants.ts`.
+Aucun texte en dur côté rendu : tout passe par l'i18n.
 
 ---
 
@@ -425,17 +393,6 @@ pas. Impossible, elle reste atteignable et écrit sa raison sous son libellé : 
 aperçu (types, talent, statistiques avant → après, alerte si la case tue la Méga) avec « Méga-évoluer » et « Annuler ».
 Le signe Méga (`.mega-sign`, `--color-mega-*`) reprend le symbole des jeux : un S à barreaux, d'orange à rose par le vert et
 le bleu, tracé en CSS sur un bord sombre. Il marque l'entrée, la fiche et la frise.
-
-### Écran de sélection de carte (plan 067)
-
-| Élément | Hex | Constante |
-|---------|-----|-----------|
-| Panneau gauche (fond) | `#14142a` | `MAP_SELECT_LEFT_PANEL_BG_COLOR` |
-| Item liste (normal) | `#222235` | `MAP_SELECT_LIST_ITEM_COLOR` |
-| Item liste (sélectionné) | `#335577` | `MAP_SELECT_LIST_ITEM_SELECTED_COLOR` |
-| Item liste (hover) | `#2a2a45` | `MAP_SELECT_LIST_ITEM_HOVER_COLOR` |
-| Panneau détails (fond) | `#111122` | `MAP_SELECT_DETAILS_BG_COLOR` (alpha 0.75 via `MAP_SELECT_DETAILS_BG_ALPHA`) |
-| Preview iso (fond) | `#0a0a18` | `MAP_SELECT_PREVIEW_BG_COLOR` |
 
 ---
 
@@ -700,162 +657,9 @@ La police est centralisée dans la constante `FONT_FAMILY = "Pokemon Emerald Pro
 
 ---
 
-## Constantes de grille
-
-| Constante | Valeur | Description |
-|-----------|--------|-------------|
-| `TILE_WIDTH` | 32 | Largeur d'une tile en world-space (px) |
-| `TILE_HEIGHT` | 16 | Hauteur d'une tile en world-space (px) |
-| `TILE_ELEVATION_STEP` | 8 | Décalage vertical par niveau de hauteur dans `gridToScreen(x, y, height)` (plan 046) |
-
-## Constantes de depth dynamique (animations)
-
-Sur les cartes avec dénivelés, les frames PMDCollab d'attaque (lunge avant de 2 cases, windup arrière d'1 case) et de déplacement (Walk/Hop) peuvent déborder en dehors de la tile d'origine et se faire clipper par les tiles voisines surélevées. Pour éviter ce z-order incorrect, la depth du container sprite est temporairement élevée au maximum des tiles voisines dans un rayon donné le temps de l'animation, puis restaurée.
-
-| Constante | Valeur | Description |
-|-----------|--------|-------------|
-| `ATTACK_DEPTH_ENVELOPE_RADIUS` | `3` | Rayon (en tiles) scanné par `maxTileDepthInRadius` pendant une animation d'attaque (`PokemonSprite.playAttackAnimation`) |
-| `MOVEMENT_DEPTH_ENVELOPE_RADIUS` | `1` | Rayon (en tiles) scanné pendant une animation de déplacement (`PokemonSprite.animateMoveTo`) |
-
-La depth du container est portée à `max(originalDepth, maxTileDepthInRadius(cx, cy, r))` puis restituée à `originalDepth` à la fin de l'animation (callback `onComplete`). Helper privé `maxTileDepthInRadius(cx, cy, r)` dans `PokemonSprite.ts`.
-
----
-
-## Curseur de survol (plan 060)
-
-> **Note (chantier Post-Babylon d, 2026-06-17)** : la section ci-dessous décrit l'implémentation Phaser legacy (`packages/renderer`, hors-workspace). Dans le renderer Babylon actuel, le curseur est un **mesh voxel 3D** (voir § "Curseur FFTA hover" dans la section Babylon ci-dessous). La mécanique de switch de variantes (touche H, `HOVER_CURSOR_OPTIONS`, 4 PNG, setting Curseur) est supprimée — décisions #514-515.
-
-Le highlight de tile au survol (`showCursor` dans `IsometricGrid`) reste un simple outline diamant jaune pulsant au sol, sous les sprites. En complément, un **HoverCursor** flotte au-dessus de la tile survolée par la souris (style FFTA) : pokéball avec flèche/cône jaune pointant vers le bas. Il suit le pointeur en même temps que le highlight de tile et disparaît quand la souris quitte la grille.
-
-| Constante | Valeur | Rôle |
-|-----------|--------|------|
-| `DEPTH_HOVER_CURSOR` | `960` | Depth du curseur flottant (au-dessus des sprites) |
-| `HOVER_CURSOR_OPTIONS` | array | Variantes de curseur (key + label + scale). Choix stocké dans `getSettings().hoverCursorKey` (store `pt-settings`). Touche **H** pour cycler, ou paramètre **Curseur** dans `SettingsScene`. |
-| `HOVER_CURSOR_GAP_Y` | `15` | Écart vertical en px entre la pointe de la flèche et le sommet de la tile |
-| `CURSOR_COLOR` | `0xffdd44` | Jaune doré, réutilisé pour l'outline de tile pulsant |
-| `DEPTH_CURSOR_GROUND` | `500` | Depth globale du curseur-outline au sol (au-dessus de tous les overlays iso, sous tous les Pokemon) |
-
-Asset : `packages/renderer/public/assets/ui/cursor/hover-cursor.png` (32×32).
-Classe : `packages/renderer/src/ui/HoverCursor.ts`. API : `showAt(gridX, gridY)` / `hide()`. Appelé depuis `BattleScene.setupInput` sur `pointermove`, en parallèle de `isometricGrid.showCursor/hideCursor`. Pas de bobbing (le pulse est porté par le highlight de tile).
-
-Les overlays au sol (highlights move/attack, enemy range, preview AoE) sont iso-sortés par tile avec un offset croissant sur la base `(x+y)*5 + h` : ils passent sous le sprite du Pokemon qui se tient sur leur tile, et sont cachés entre eux selon la distance à la caméra (comme les tiles elles-mêmes). Le curseur-outline au sol, lui, utilise une depth globale `DEPTH_CURSOR_GROUND = 500` : sinon le stroke de la tile survolée passe sous les tiles/highlights des voisines (le stroke déborde visuellement sur les tiles adjacentes).
-
-Layering (bottom → top) : tile (+0) → highlight move/attack (+0.1) → enemy range (+0.15) → preview AoE (+0.2) → cursor outline (500 global) → Pokemon (520+) → hover cursor (960) → UI 1000+.
-
----
-
-## Décorations et obstacles (plan 064)
-
-### Depth sorting des décorations
-
-Les sprites de décorations s'intègrent dans le même espace de depth que les Pokemon (base `DEPTH_POKEMON_BASE = 520`), triés par Y grille. Des offsets sont ajoutés sur la depth iso `(gridX + gridY) * DEPTH_TILE_MAX_ELEVATION` :
-
-| Constante | Valeur | Description |
-|-----------|--------|-------------|
-| `DEPTH_DECORATIONS_OBSTACLE_OFFSET` | `0.3` | Obstacles (rochers, arbre) — légèrement au-dessus du Pokemon sur la même tile (un Pokemon ne peut pas s'arrêter dessus) |
-| `DEPTH_DECORATIONS_TALL_GRASS_OFFSET` | `0.6` | Herbe haute — au-dessus du Pokemon pour masquer le corps, tête visible |
-| `DEPTH_CURSOR_RAISED_TILE_OFFSET` | `0.4` | Curseur sur tile surélevée — au-dessus de l'obstacle (`0.3`) mais sous le Pokemon (`0.5`). FFTA-style (curseur au-dessus du Pokemon) reporté à une refonte dédiée (`project_cursor_ffta`). |
-
-**Picking** : sur une tile avec obstacle, la hauteur de picking (`pickingHeightData`) reste au sol (hauteur de la tile de base), tandis que `heightData` utilise `getTileGroundHeight`. Le curseur est affiché au sommet de l'obstacle (`anchorY + heightUnits`). Ce split évite que le picking iso sélectionne la hauteur de l'obstacle au lieu de la tile sol cliquable.
-
-### Preview mode des décorations
-
-| Constante | Valeur | Description |
-|-----------|--------|-------------|
-| `DECORATIONS_PREVIEW_MODE_ALPHA` | `0.45` | Alpha appliqué aux sprites de décoration pendant l'aperçu de déplacement ET le ciblage d'attaque — le joueur peut lire les tiles accessibles derrière les obstacles |
-
-### Debug footprint (supprimé, 2026-07-20)
-
-L'ancien toggle des losanges de debug sur les empreintes de décoration (`SandboxConfig.debugDecorationsFootprint` + checkbox SandboxPanel + constantes `DECORATIONS_DEBUG_FOOTPRINT_*` de `constants.ts`) est **entièrement supprimé** — 0 consommateur depuis la migration Phaser → Babylon (décision #686). Config, UI **et** constantes purgées.
-
-### Layering décorations (bottom → top)
-
-```
-tile (+0) → highlight (+0.1) → enemy range (+0.15) → preview AoE (+0.2) →
-cursor outline ground (500 global) →
-Pokemon (520+, triés par Y) →
-décoration obstacle (+0.3 sur Y grille) →
-curseur sur tile surélevée (+0.4 sur Y grille) →
-décoration herbe haute (+0.6 sur Y grille) →
-hover cursor (960) → UI (1000+)
-```
-
-### Occlusion fade dynamique (plan 065)
-
-Quand un Pokemon se trouve derrière une tile surélevée ou une décoration obstacle, le sprite obstacle voit son alpha abaissé pour laisser lire le Pokemon. Géré par le module `OcclusionFader` (`packages/renderer/src/grid/OcclusionFader.ts`).
-
-| Constante | Valeur | Description |
-|-----------|--------|-------------|
-| `OCCLUSION_FADE_ALPHA` | `0.4` | Alpha appliqué à l'obstacle qui occulte un Pokemon (valeur tuned pour lire le Pokemon sans effacer la silhouette) |
-| `OCCLUSION_DEPTH_EPSILON` | `0.5` | Epsilon sur la comparaison de depth pour éviter le flicker sur la diagonale iso — strictement supérieur à `DEPTH_DECORATIONS_OBSTACLE_OFFSET (0.3)` : un obstacle sur la même tile qu'un Pokemon ne déclenche jamais le fade |
-| `POKEMON_OCCLUSION_BBOX_SIZE` | `24` | Côté du AABB screen-space centré sur `container.x/y` pour tester l'overlap Pokemon-obstacle (approxime la silhouette visible PMDCollab, frames 32×80 → corps ~24 px de large) |
-
-Pipeline : chaque frame ou event de déplacement, `OcclusionFader.update(pokemons, obstacles)` remet tous les alphas à 1 (reset), teste les overlaps AABB + comparaison depth, applique `OCCLUSION_FADE_ALPHA` aux obstacles occluseurs (apply). Helper `getPokemonScreenBounds` dans `sprite-bounds.ts` fournit l'AABB centré.
-
-### Alt-click picking (plan 065)
-
-| Constante | Valeur | Description |
-|-----------|--------|-------------|
-| `COLOR_CURSOR_ALT` | `0xffd54f` | Jaune chaud — variante du curseur quand Alt est maintenu. Légèrement plus clair que `CURSOR_COLOR` pour signifier "sélection alternative" sans perdre l'affordance de sélection |
-
-Quand la touche Alt est maintenue, le picking iso préfère la tile **sous** un pilier multi-niveaux (hauteur terrain, pas hauteur obstacle). Le curseur s'affiche dans la variante `"alt"` (jaune `COLOR_CURSOR_ALT`).
-
----
-
-## Turn Timeline CT (plan 059)
-
-La TurnTimeline en mode Charge Time affiche une séquence prédictive scrollable. Constantes dans `packages/renderer/src/constants.ts` :
-
-| Constante | Valeur | Rôle |
-|-----------|--------|------|
-| `TIMELINE_BG_COLOR` | — | Fond de la zone timeline |
-| `TIMELINE_HIGHLIGHT_BORDER_COLOR` | teal-vert | Bordure du Pokemon actif au `confirm_attack` |
-| `TIMELINE_PREDICTION_SLOTS` | `24` | Nombre de slots simulés par `predictCtTimeline` |
-| `TIMELINE_VISIBLE_SLOTS` | `11` | Slots visibles simultanément (scroll à la molette) |
-
-Constantes supprimées depuis plan 059 (remplaçaient le design ghost du plan 058) :
-- `TIMELINE_GHOST_ALPHA`
-- `TIMELINE_PREVIEW_SEPARATOR_COLOR`
-- `TIMELINE_PREVIEW_SEPARATOR_COLOR_CSS`
-
-La clé i18n `timeline.afterAction` (FR "Après action" / EN "After action") a également été supprimée.
-
----
-
-## Profondeur des layers (depth)
-
-Le layering garantit que les highlights passent **derrière** les sprites Pokemon (qui sont plus proches de la caméra en iso), et que le curseur reste toujours au-dessus des sprites.
-
-| Layer | Depth | Usage |
-|-------|-------|-------|
-| Tiles plates (`elevation=0`) | `(x+y)*5 + h` (≈ 0–125) | Tiles de terrain au sol (iso-sort, `DEPTH_GRID_TILES = 0`) |
-| Highlight move/attack (au sol) | `(x+y)*5 + h + 0.1` | Bleu déplacement, rouge attaque, outline de portée — tile au sol |
-| Enemy range (au sol) | `(x+y)*5 + h + 0.15` | Overlay portée ennemie orange — tile au sol |
-| Preview AoE (au sol) | `(x+y)*5 + h + 0.2` | Preview d'attaque — tile au sol |
-| Curseur outline (au sol) | 500 (global) | Outline jaune pulsant au sol (`DEPTH_CURSOR_GROUND`) |
-| **Tiles surélevées (`elevation>0`)** | **`520 + (x+y)*5 + h`** | `DEPTH_RAISED_TILE_BASE` (alias de `DEPTH_POKEMON_BASE`). Plan 065 — partage la même échelle depth que les Pokemon pour qu'un Pokemon derrière un pilier soit correctement occulté. |
-| Highlight / preview / curseur sur tile surélevée | `520 + (x+y)*5 + h + offset` | Suit la tile (même base) + offsets habituels (`.1`, `.15`, `.2`) ou `+0.8` pour le curseur. |
-| Pokemon (base) | `520 + (x+y)*5 + h + 0.5` | Sprites Pokemon (triés par Y, `DEPTH_POKEMON_BASE`) |
-| Hover cursor (pokéball) | 960 | Pokéball + flèche au-dessus de la tile survolée |
-| UI base | 1000 | Éléments UI de fond |
-| Timeline | 1050 | Turn order |
-| Info Panel | 1100 | Panel d'info Pokemon |
-| Action Menu | 1200 | Menu d'actions |
-| Tooltip | 1250 | Tooltip move |
-| Battle Log | 1300 | Panel de log |
-| Battle Text | 1500 | Texte flottant (dégâts, miss, etc.) |
-| Victory overlay | 2000 | Écran de victoire (fond) |
-| Victory content | 2001 | Écran de victoire (texte) |
-
-> Historique : avant le bugfix du 2026-04-14, highlights (100–150) et Pokemon (200+) étaient inversés — les highlights passaient devant les sprites. `DEPTH_POKEMON_BASE` était à 200. Depuis plan 060, les overlays au sol (highlights, enemy range, preview) sont iso-sortés par tile et passent sous le Pokemon qui se tient dessus. Le curseur-outline, lui, est repassé en depth globale (`DEPTH_CURSOR_GROUND = 500`) en fin de plan 060 : son stroke déborde visuellement sur les tiles adjacentes, donc il doit dominer tous les voisins iso-sortés.
-
-> Plan 065 (2026-04-20) — les **tiles surélevées** (`elevation > 0`) ont été promues dans l'espace depth `DEPTH_POKEMON_BASE` (constante alias `DEPTH_RAISED_TILE_BASE`). Avant ce changement, les tiles étaient dans `[0, 205]` et les Pokemon dans `[520+]` ; un Pokemon derrière un pilier était **toujours** affiché devant. Les tiles plates restent à `DEPTH_GRID_TILES = 0` pour ne pas polluer l'espace Pokemon avec les centaines de cellules de fond — elles passent toujours sous tout le reste, zéro ambiguïté. Les highlights, previews et curseurs sur une tile surélevée suivent la même base pour rester visuellement attachés à leur tile.
-
----
-
 ## Overlay Babylon — UI ancrée écran (cat. B)
 
-> Phase 5 Jalon 2b. Source : `packages/renderer/src/styles/info-panel.css` + `tokens.css`.
+> Phase 5 Jalon 2b. Source : `packages/ui-dom/src/styles/info-panel.css` + `tokens.css`.
 
 ### Contrat de couche (rappel)
 
@@ -1060,7 +864,7 @@ Résultat : scrollbars discrètes cohérentes sur tout l'écran (Firefox/Chrome)
 
 ## CSS — Sandbox Studio (plan 091)
 
-Source : `packages/renderer/src/styles/sandbox-studio.css` + tokens `tokens.css`.
+Source : `packages/app/src/styles/sandbox-studio.css` + tokens `tokens.css`.
 
 ### Règles de codage
 
@@ -1114,7 +918,7 @@ Une Méga porte son nom complet sur une seule ligne, à la même taille réduite
 
 ### Constantes Babylon — caméra, depth, silhouette (Jalon 3a)
 
-Source canonique : `packages/renderer/src/babylon/babylon-constants.ts`.
+Source canonique : `packages/render-babylon/src/babylon-constants.ts`.
 
 #### Caméra dimetric
 
@@ -1219,7 +1023,7 @@ Constantes **supprimées** en recette Phase 5 : `BABYLON_GRASS_ALPHA_INDEX` (her
 
 #### Placement — zones de spawn (Jalon 4a étape 6)
 
-Source canonique : `packages/renderer/src/constants.ts`.
+Source canonique : `packages/app/src/constants.ts`.
 
 | Constante | Rôle |
 |-----------|------|
@@ -1230,7 +1034,7 @@ La couleur des quads est celle de l'équipe (`TEAM_COLORS[playerIndex]`) inject�
 
 #### Zones de Champ (field terrains) — Jalon 3e
 
-Source canonique : `packages/renderer/src/babylon/babylon-constants.ts`.
+Source canonique : `packages/render-babylon/src/babylon-constants.ts`.
 
 | Constante | Valeur | Rôle |
 |-----------|--------|------|
@@ -1341,7 +1145,7 @@ Texte flottant et pastille Champ également portés en moteur (même approche qu
 
 Rendu : `roundRect` canvas NEAREST (pixel art), scaling Babylon → dimensions monde. Le filtre NEAREST garantit un rendu pixel-art cohérent avec les sprites PMDCollab.
 
-#### Constantes texte de combat (source : `packages/renderer/src/constants.ts`)
+#### Constantes texte de combat (source : `packages/view-core/src/constants.ts`)
 
 | Constante | Valeur | Rôle |
 |-----------|--------|------|
@@ -1365,7 +1169,7 @@ La police `PokemonEmeraldPro` est déclarée sur `body` (CSS global), de sorte q
 
 #### Picker de direction placement — flèche voxel glTF (plan 120)
 
-Source canonique : `packages/renderer/src/babylon/babylon-constants.ts`.
+Source canonique : `packages/render-babylon/src/babylon-constants.ts`.
 
 Le picker est rendu en moteur Babylon via un **modèle voxel** `arrow.gltf` (Goxel), un clone par direction voisine, posé à plat à hauteur de tête. Chargé via `@babylonjs/loaders` + `loadAssetContainerAsync`. Échelle 1 voxel = 1 px sprite (`1/BABYLON_SPRITE_PIXELS_PER_UNIT`). Rendering group 3 (toujours visible, hors silhouette). **Détection de direction par position souris** relative au Pokémon (zone généreuse reprojetée, suit la rotation caméra), pas par picking de mesh. Suit caméra/zoom/resize gratuitement (meshes de scène). Décisions #487, #490.
 
@@ -1439,7 +1243,7 @@ Limite de la règle : les couleurs d'émoji dépendent de la police (Noto Color 
 
 #### Phase recette — Champs dédup + pastille centrée
 
-Source canonique : `packages/renderer/src/babylon/babylon-champ-pill.ts` + `babylon-field-terrains.ts`.
+Source canonique : `packages/render-babylon/src/babylon-champ-pill.ts` + `babylon-field-terrains.ts`.
 
 `refreshFieldTerrainVisuals` : chaque tuile est peinte par le Champ le plus récent uniquement (dédup overlap) ; les bordures de périmètre sont recalculées après filtrage → les zones ne se superposent pas visuellement.
 

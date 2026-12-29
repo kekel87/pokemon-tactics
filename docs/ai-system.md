@@ -479,4 +479,4 @@ Comme le filet, un exemplaire par camp, sans hasard, et sans fin de partie forc�
 | `core/src/enums/ai-difficulty.ts` | Enum `AiDifficulty` |
 | `core/src/battle/knockback-prediction.ts` | Prédicteur pur du recul (déplacement/glissade/chute/terrain létal), source unique partagée avec `handle-knockback.ts` |
 | `core/src/battle/BattleEngine.ts` | `getTileAt`, `getPokemonTypes`, `computePathDistances`, `estimateDamage` (param `attackerPosition?`), `canHitFrom`, `predictKnockback` (API publique pour le scorer) |
-| `renderer/src/game/AiTeamController.ts` | Orchestration du tour IA |
+| `packages/view-core/src/AiTeamController.ts` | Orchestration du tour IA |
