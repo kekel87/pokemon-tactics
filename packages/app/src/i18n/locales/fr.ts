@@ -668,6 +668,7 @@ const fr: Translations = {
   "settings.combatSpeed": "Vitesse des combats",
   "settings.combatSpeed.normal": "NORMALE",
   "settings.combatSpeed.instant": "INSTANTANÉE",
+  "settings.weatherEffects": "Effets de météo",
   "settings.volume": "Volume",
   "settings.effectsVolume": "Effets",
   "settings.volume.mute": "Couper le son",

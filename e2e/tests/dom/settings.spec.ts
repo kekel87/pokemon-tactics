@@ -94,6 +94,7 @@ test("paramètres : les flèches traversent Vitesse, Volume, Cri de tour et Cont
     "setting-music-volume",
     "setting-effects-volume",
     "setting-volume",
+    "setting-weather-effects",
     "setting-combat-speed",
   ]) {
     await page.keyboard.press("ArrowUp");
@@ -105,6 +106,7 @@ test("paramètres : les flèches traversent Vitesse, Volume, Cri de tour et Cont
   expect(await focusedTestId(page)).toBe("setting-combat-speed");
 
   for (const testId of [
+    "setting-weather-effects",
     "setting-volume",
     "setting-effects-volume",
     "setting-music-volume",
@@ -129,7 +131,7 @@ test("paramètres : le curseur se règle aux flèches, Entrée y coupe le son, �
   const { settings } = await openSettings(page);
   await expect(settings.volumeSlider).toHaveValue("5");
 
-  await settings.combatSpeedToggle.focus();
+  await page.getByTestId("setting-weather-effects").focus();
   await page.keyboard.press("ArrowDown");
   expect(await focusedTestId(page)).toBe("setting-volume");
 
@@ -314,7 +316,7 @@ test("paramètres : à la manette, la croix règle le volume et A bascule la sou
   await holdPadUntil(
     page,
     PadButton.DpadDown,
-    async () => (await focusedTestId(page)) === "setting-combat-speed",
+    async () => (await focusedTestId(page)) === "setting-weather-effects",
   );
   await tapPadButton(page, PadButton.DpadDown);
   expect(await focusedTestId(page)).toBe("setting-volume");
@@ -350,7 +352,7 @@ test("paramètres : à la manette, la croix atteint Effets puis Musique de comba
   await holdPadUntil(
     page,
     PadButton.DpadDown,
-    async () => (await focusedTestId(page)) === "setting-combat-speed",
+    async () => (await focusedTestId(page)) === "setting-weather-effects",
   );
   for (const testId of ["setting-volume", "setting-effects-volume", "setting-music-volume"]) {
     await tapPadButton(page, PadButton.DpadDown);

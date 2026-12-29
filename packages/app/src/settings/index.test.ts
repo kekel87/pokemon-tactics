@@ -18,6 +18,7 @@ const DEFAULTS = {
   lastMapId: "simple-arena",
   invertRightStick: false,
   combatSpeed: CombatSpeed.Normal,
+  weatherEffects: true,
   volume: 75,
   muted: false,
   effectsVolume: 100,

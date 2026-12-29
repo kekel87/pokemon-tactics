@@ -660,6 +660,12 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         height,
       );
       isoCamera.frameOn(mapCenter.x, mapCenter.y, mapCenter.z);
+      battleWeather.setGround({
+        centerX: mapCenter.x,
+        centerZ: mapCenter.z,
+        width: width + 2 * loaded.margin,
+        depth: height + 2 * loaded.margin,
+      });
       const relief = Math.max(...loaded.visualTiles.flat().map((tile) => tile.height));
       const extent = width + height + 4 * loaded.margin;
       if (extent * Math.SQRT1_2 > 2 * BABYLON_CAMERA_DISTANCE) {

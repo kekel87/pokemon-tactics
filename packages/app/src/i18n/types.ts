@@ -643,6 +643,7 @@ export interface Translations {
   "settings.combatSpeed": string;
   "settings.combatSpeed.normal": string;
   "settings.combatSpeed.instant": string;
+  "settings.weatherEffects": string;
   "settings.volume": string;
   "settings.effectsVolume": string;
   "settings.volume.mute": string;

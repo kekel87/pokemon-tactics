@@ -27,6 +27,7 @@ import type {
   FieldTerrainSpec,
   PresentationContext,
   TurnClockView,
+  WeatherKind,
 } from "@pokemon-tactic/render-ports";
 import { EliminatedChoice, LENS_LOOKS } from "@pokemon-tactic/render-ports";
 import type {
@@ -128,6 +129,7 @@ import {
   toggleFullscreen,
 } from "../platform/fullscreen.js";
 import type { RendererBackend } from "../renderer-backend.js";
+import { getSettings, onSettingsChange } from "../settings/index";
 import {
   getCategoryIconUrl,
   getCursorSheetUrl,
@@ -1117,11 +1119,15 @@ export function runBattle(options: {
    * unique : la couverture est donc exhaustive, sans que le menu écoute les événements du combat ni
    * que `view-core` apprenne son existence.
    */
+  let weather: WeatherKind | null = null;
+  const showWeather = (): void => combat.setWeather(getSettings().weatherEffects ? weather : null);
+  onSettingsChange(showWeather, signal);
   const chromeWithMenuAwareVictory: typeof chrome = {
     ...chrome,
     updateWeather: (view) => {
       chrome.updateWeather(view);
-      combat.setWeather(view?.kind ?? null);
+      weather = view?.kind ?? null;
+      showWeather();
     },
     showVictory: (winnerId, summary) => {
       combatMenu.close();

@@ -307,6 +307,15 @@ export function createSettingsPanel(options: SettingsPanelOptions): Panel {
     combatSpeedToggle.dataset.testid = "setting-combat-speed";
     rows.append(row(t("settings.combatSpeed"), combatSpeedToggle));
 
+    const weatherLabel = (): string =>
+      t(getSettings().weatherEffects ? "settings.on" : "settings.off");
+    const weatherToggle = menuButton(weatherLabel(), () => {
+      updateSettings({ weatherEffects: !getSettings().weatherEffects });
+      weatherToggle.textContent = weatherLabel();
+    });
+    weatherToggle.dataset.testid = "setting-weather-effects";
+    rows.append(row(t("settings.weatherEffects"), weatherToggle));
+
     // Le son (plans 238 et 239) : le volume général, puis un volume par type de son — chacun une
     // sourdine en icône et un curseur, comme une app ordinaire.
     for (const line of VOLUME_LINES) {

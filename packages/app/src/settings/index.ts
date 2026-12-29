@@ -79,6 +79,8 @@ export interface GameSettings {
    * ni au réseau, donc il s'applique en direct, y compris en plein combat (menu de combat).
    */
   combatSpeed: CombatSpeed;
+  /** Pluie, neige, sable… dessinés sur le plateau. Coupés, l'icône de météo reste : rien ne change au jeu. */
+  weatherEffects: boolean;
   /** Volume général en pourcentage, 0 à `MAX_VOLUME` (plan 238). */
   volume: number;
   /** Tout le son coupé — à part des volumes, qu'on retrouve tels quels en réactivant. */
@@ -114,6 +116,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   lastMapId: DEFAULT_MAP_ID,
   invertRightStick: false,
   combatSpeed: CombatSpeed.Normal,
+  weatherEffects: true,
   volume: 75,
   muted: false,
   effectsVolume: 100,
@@ -132,6 +135,7 @@ const DEFAULT_SETTINGS: GameSettings = {
 };
 
 let currentSettings: GameSettings = DEFAULT_SETTINGS;
+const settingsListeners = new Set<() => void>();
 
 /**
  * Fusionne le magasin lu avec les défauts, en n'acceptant qu'une valeur du BON TYPE.
@@ -230,4 +234,13 @@ export function updateSettings(patch: Partial<GameSettings>): void {
   setCombatSpeed(currentSettings.combatSpeed);
   setAudioVolumes(audioVolumes(currentSettings));
   writeStoredOrHold(STORAGE_KEY, JSON.stringify(currentSettings));
+  for (const listener of settingsListeners) {
+    listener();
+  }
+}
+
+/** Prévenu à chaque réglage changé, jusqu'à l'abandon de `signal`. */
+export function onSettingsChange(listener: () => void, signal: AbortSignal): void {
+  settingsListeners.add(listener);
+  signal.addEventListener("abort", () => settingsListeners.delete(listener), { once: true });
 }
