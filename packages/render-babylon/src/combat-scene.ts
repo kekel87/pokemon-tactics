@@ -338,7 +338,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   sceneryInk.setLook(sceneryLook);
   const battleWeather = createBattleWeather(scene, camera);
   const boardLighting = createBoardLighting(scene);
-  const boardDaylight = createBoardDaylight(scene, (isWhole) => decorations?.showWhole(isWhole));
+  const boardDaylight = createBoardDaylight(scene, () => decorations);
   let daylightLook: DaylightLook | null = null;
   let lensLook: { dispose(): void } | null = null;
 

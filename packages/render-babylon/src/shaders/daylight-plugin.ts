@@ -8,12 +8,14 @@ import type { Scene } from "@babylonjs/core/scene";
 import type { DaylightLook } from "@pokemon-tactic/render-ports";
 import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "../babylon-constants.js";
 
-const SAMPLES = 16;
+const SAMPLES = 12;
 
 export interface Daylight {
   readonly look: DaylightLook;
   readonly towardsSun: Vector3;
-  readonly shadows: ShadowGenerator;
+  /** Of the map and its scenery, drawn once; of the Pokémon and the trainers, drawn on every frame. */
+  readonly still: ShadowGenerator;
+  readonly moving: ShadowGenerator;
 }
 
 /** The sun of one board, shared by every material it falls on; null at any other time. */
@@ -63,7 +65,7 @@ class DaylightPlugin extends MaterialPluginBase {
   }
 
   override getSamplers(samplers: string[]): void {
-    samplers.push("daylightShadow");
+    samplers.push("daylightStill", "daylightMoving");
   }
 
   override getUniforms(): {
@@ -98,8 +100,8 @@ class DaylightPlugin extends MaterialPluginBase {
     if (daylight === null) {
       return;
     }
-    const { look, towardsSun, shadows } = daylight;
-    uniformBuffer.updateMatrix("daylightMatrix", shadows.getTransformMatrix());
+    const { look, towardsSun, still } = daylight;
+    uniformBuffer.updateMatrix("daylightMatrix", still.getTransformMatrix());
     uniformBuffer.updateFloat4(
       "daylightSun",
       towardsSun.x,
@@ -123,9 +125,12 @@ class DaylightPlugin extends MaterialPluginBase {
     _engine: unknown,
     subMesh: SubMesh,
   ): void {
-    const map = this.source.daylight?.shadows.getShadowMap();
-    if (map) {
-      subMesh.effect?.setDepthStencilTexture("daylightShadow", map);
+    const { daylight } = this.source;
+    const still = daylight?.still.getShadowMap();
+    const moving = daylight?.moving.getShadowMap();
+    if (still && moving) {
+      subMesh.effect?.setDepthStencilTexture("daylightStill", still);
+      subMesh.effect?.setDepthStencilTexture("daylightMoving", moving);
     }
   }
 
@@ -135,7 +140,8 @@ class DaylightPlugin extends MaterialPluginBase {
     }
     return {
       CUSTOM_FRAGMENT_DEFINITIONS: `#ifdef DAYLIGHT
-        uniform highp sampler2DShadow daylightShadow;
+        uniform highp sampler2DShadow daylightStill;
+        uniform highp sampler2DShadow daylightMoving;
 
         /** Share of the sun that reaches a small disc laid on a face. */
         float daylightAt(vec3 place, vec3 normal) {
@@ -150,7 +156,7 @@ class DaylightPlugin extends MaterialPluginBase {
             float reach = sqrt((float(i) + 0.5) / ${SAMPLES}.0);
             float angle = float(i) * 2.39996323;
             vec3 at = center + reach * (cos(angle) * stepAcross + sin(angle) * stepAlong);
-            reached += texture(daylightShadow, at);
+            reached += min(texture(daylightStill, at), texture(daylightMoving, at));
           }
           return reached / ${SAMPLES}.0;
         }
