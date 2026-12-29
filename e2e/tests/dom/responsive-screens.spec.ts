@@ -264,27 +264,31 @@ test.describe("§6.7 Paramètres sur petit téléphone paysage", () => {
     await menu.settings.click();
     await expect(settings.title).toBeVisible();
 
-    for (const control of [
-      settings.back,
-      settings.controls,
-      settings.turnCriesToggle,
-      settings.menuThemeButton,
-      settings.interfaceVolumeSlider,
-      settings.interfaceMuteToggle,
-      settings.menuMusicVolumeSlider,
-      settings.menuMusicMuteToggle,
-      settings.musicVolumeSlider,
-      settings.musicMuteToggle,
-      settings.effectsVolumeSlider,
-      settings.effectsMuteToggle,
-      settings.volumeSlider,
-      settings.muteToggle,
-      settings.combatSpeedToggle,
-      settings.languageToggle,
-      settings.title,
-    ]) {
-      await control.scrollIntoViewIfNeeded();
-      await expect(control).toBeInViewport({ ratio: 1 });
+    for (const [tab, controls] of [
+      [
+        settings.soundTab,
+        [
+          settings.menuThemeButton,
+          settings.interfaceVolumeSlider,
+          settings.interfaceMuteToggle,
+          settings.menuMusicVolumeSlider,
+          settings.menuMusicMuteToggle,
+          settings.musicVolumeSlider,
+          settings.musicMuteToggle,
+          settings.effectsVolumeSlider,
+          settings.effectsMuteToggle,
+          settings.volumeSlider,
+          settings.muteToggle,
+        ],
+      ],
+      [settings.combatTab, [settings.turnCriesToggle, settings.combatSpeedToggle]],
+      [settings.generalTab, [settings.controls, settings.languageToggle]],
+    ] as const) {
+      await tab.click();
+      for (const control of [settings.back, ...controls, tab, settings.title]) {
+        await control.scrollIntoViewIfNeeded();
+        await expect(control).toBeInViewport({ ratio: 1 });
+      }
     }
   });
 });

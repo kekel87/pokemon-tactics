@@ -274,6 +274,7 @@ test("§4.20 les niveaux se dépilent un cran à la fois : Contrôles → Param�
 
   await combatMenu.settings.click();
   await expect(combatMenu.settingsTitle).toBeVisible();
+  await page.getByTestId("settings-tab-general").click();
   await page.getByTestId("setting-controls").click();
   await expect(combatMenu.controlsTitle).toBeVisible();
   // La table des contrôles annonce l'action, donc elle est découvrable ET remappable — c'est la
@@ -288,6 +289,7 @@ test("§4.20 les niveaux se dépilent un cran à la fois : Contrôles → Param�
   // Paramètres.
   await expect(combatMenu.controlsTitle).toHaveCount(0);
   await expect(combatMenu.settingsTitle).toBeVisible();
+  await expect(page.getByTestId("setting-controls")).toBeVisible(); // sur l'onglet qu'on a quitté
 
   await page.keyboard.press("Escape");
 
@@ -309,6 +311,7 @@ test("§4.20 une capture de touche dans la modale renonce à la capture, pas au 
   await waitForPlayerTurn(page, combatMenu);
   await combatMenu.openByEscape();
   await combatMenu.settings.click();
+  await page.getByTestId("settings-tab-general").click();
   await page.getByTestId("setting-controls").click();
   await expect(combatMenu.controlsTitle).toBeVisible();
 
@@ -591,8 +594,11 @@ test.describe("§4.20 menu de combat sur petit téléphone paysage", () => {
     await waitForPlayerTurn(page, combatMenu);
     await combatMenu.openByButton();
     await combatMenu.settings.tap();
+    const settings = new SettingsScreen(page);
+    await settings.soundTab.tap();
     await scrollToBack(combatMenu.settingsTitle);
-    await new SettingsScreen(page).controls.tap();
+    await settings.generalTab.tap();
+    await settings.controls.tap();
     await scrollToBack(combatMenu.controlsTitle);
   });
 });

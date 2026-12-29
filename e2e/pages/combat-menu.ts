@@ -70,6 +70,7 @@ export class CombatMenuOverlay {
     await this.openByButton();
     await this.settings.click();
     await expect(this.settingsTitle).toBeVisible();
+    await this.page.getByTestId("settings-tab-general").click();
     await this.languageToggle.click();
     await expect(this.languageToggle).toHaveText("EN");
     await this.page.keyboard.press("Escape");

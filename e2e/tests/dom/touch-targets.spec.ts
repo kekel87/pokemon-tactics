@@ -81,7 +81,10 @@ test.describe("§6.10 plancher tactile des écrans de menu", () => {
 
     await menu.settings.click();
     await expect(settings.title).toBeVisible();
-    await expectTouchFloorHeld(page, "paramètres");
+    for (const tab of [settings.combatTab, settings.soundTab, settings.generalTab]) {
+      await tab.tap();
+      await expectTouchFloorHeld(page, "paramètres");
+    }
 
     // L'écran des contrôles est le plus peuplé du jeu : 5 sections × 3 colonnes de boutons de
     // capture. Ils vivaient sur un `clamp()` dont le bas — 28 px — était sous le plancher, et c'est

@@ -17,12 +17,18 @@ interface OpenedSettings {
   settings: SettingsScreen;
 }
 
-async function openSettings(page: Page): Promise<OpenedSettings> {
+type Tab = "generalTab" | "combatTab" | "soundTab";
+
+async function openSettings(page: Page, tab: Tab = "generalTab"): Promise<OpenedSettings> {
   const menu = new MainMenu(page);
   const settings = new SettingsScreen(page);
   await menu.goto();
   await menu.settings.click();
   await expect(settings.title).toBeVisible();
+  await expect(settings.generalTab).toHaveAttribute("aria-selected", "true");
+  if (tab !== "generalTab") {
+    await settings[tab].click();
+  }
   return { menu, settings };
 }
 
@@ -32,9 +38,13 @@ async function openSettings(page: Page): Promise<OpenedSettings> {
  * magasin. On ressort d'abord : l'écran courant est lui-même persisté, un rechargement depuis
  * Paramètres rouvrirait Paramètres.
  */
-async function reloadIntoSettings(page: Page, settings: SettingsScreen): Promise<OpenedSettings> {
+async function reloadIntoSettings(
+  page: Page,
+  settings: SettingsScreen,
+  tab: Tab,
+): Promise<OpenedSettings> {
   await settings.back.click();
-  return openSettings(page);
+  return openSettings(page, tab);
 }
 
 // Cahier §6.7. La seule option INCONDITIONNELLE depuis le plan 198 (« Prévisualisation dégâts » est
@@ -64,7 +74,7 @@ test("paramètres : la langue persiste en localStorage et bascule les libellés"
 
 // Plans 233 et 238 : « Rapide » retirée au plan 238 — on ne va pas plus vite que les cris.
 test("paramètres : la vitesse des combats bascule Normale ⇄ Instantanée", async ({ page }) => {
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "combatTab");
 
   await expect(page.getByText("Vitesse des combats", { exact: true })).toBeVisible();
   await expect(settings.combatSpeedToggle).toHaveText("NORMALE");
@@ -76,13 +86,13 @@ test("paramètres : la vitesse des combats bascule Normale ⇄ Instantanée", as
 });
 
 test("paramètres : les effets de météo se coupent, et le choix est relu", async ({ page }) => {
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "combatTab");
   const weather = page.getByTestId("setting-weather-effects");
   await expect(weather).toHaveText("OUI");
   await weather.click();
   await expect(weather).toHaveText("NON");
 
-  await reloadIntoSettings(page, settings);
+  await reloadIntoSettings(page, settings, "combatTab");
   await expect(weather).toHaveText("NON");
 });
 
@@ -91,45 +101,69 @@ test("paramètres : les effets de météo se coupent, et le choix est relu", asy
 // spatiale qu'on veut prouver. Sur la ligne Volume, c'est le CURSEUR qui tient la colonne des
 // commandes, en face de ses voisines : c'est lui que ↑ ↓ atteignent, la sourdine en icône restant à
 // sa gauche, hors colonne. Entrée active une bascule comme un clic.
-test("paramètres : les flèches traversent Vitesse, Volume, Cri de tour et Contrôles dans les deux sens", async ({
+for (const [tab, controls] of [
+  ["generalTab", ["setting-language", "setting-fullscreen", "setting-controls"]],
+  ["combatTab", ["setting-combat-speed", "setting-weather-effects", "setting-turn-cries"]],
+  [
+    "soundTab",
+    [
+      "setting-volume",
+      "setting-effects-volume",
+      "setting-music-volume",
+      "setting-menu-music-volume",
+      "setting-interface-volume",
+      "setting-menu-theme",
+    ],
+  ],
+] as const) {
+  test(`paramètres : les flèches traversent chaque ligne dans les deux sens (${tab})`, async ({
+    page,
+  }) => {
+    const { settings } = await openSettings(page, tab);
+
+    await settings[tab].focus();
+    for (const testId of controls) {
+      await page.keyboard.press("ArrowDown");
+      expect(await focusedTestId(page)).toBe(testId);
+    }
+    await page.keyboard.press("ArrowDown");
+    await expect(settings.back).toBeFocused();
+
+    for (const testId of [...controls].reverse()) {
+      await page.keyboard.press("ArrowUp");
+      expect(await focusedTestId(page)).toBe(testId);
+    }
+    await page.keyboard.press("ArrowUp");
+    expect(await focusedTestId(page)).toMatch(/^settings-tab-/);
+  });
+}
+
+test("paramètres : au clavier, les onglets s'ouvrent aux flèches et Entrée, ou d'une touche", async ({
   page,
 }) => {
   const { settings } = await openSettings(page);
 
-  await settings.controls.focus();
-  for (const testId of [
-    "setting-turn-cries",
-    "setting-menu-theme",
-    "setting-interface-volume",
-    "setting-menu-music-volume",
-    "setting-music-volume",
-    "setting-effects-volume",
-    "setting-volume",
-    "setting-weather-effects",
-    "setting-combat-speed",
-  ]) {
-    await page.keyboard.press("ArrowUp");
-    expect(await focusedTestId(page)).toBe(testId);
-  }
-
+  await settings.generalTab.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(settings.combatTab).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(settings.combatSpeedToggle).toHaveText("INSTANTANÉE");
-  expect(await focusedTestId(page)).toBe("setting-combat-speed");
+  await expect(settings.combatSpeedToggle).toBeVisible();
+  await expect(settings.languageToggle).toBeHidden();
 
-  for (const testId of [
-    "setting-weather-effects",
-    "setting-volume",
-    "setting-effects-volume",
-    "setting-music-volume",
-    "setting-menu-music-volume",
-    "setting-interface-volume",
-    "setting-menu-theme",
-    "setting-turn-cries",
-    "setting-controls",
-  ]) {
-    await page.keyboard.press("ArrowDown");
-    expect(await focusedTestId(page)).toBe(testId);
-  }
+  await settings.combatSpeedToggle.focus();
+  await page.keyboard.press("KeyE");
+  await expect(settings.volumeSlider).toBeVisible();
+  await expect(settings.soundTab).toBeFocused();
+  await page.keyboard.press("KeyE");
+  await expect(settings.languageToggle).toBeVisible();
+  await page.keyboard.press("KeyQ");
+  await expect(settings.volumeSlider).toBeVisible();
+
+  // Le choix d'un thème, par-dessus : les onglets ne bougent pas dessous.
+  await settings.menuThemeButton.click();
+  await expect(new MenuThemePicker(page).title).toBeVisible();
+  await page.keyboard.press("KeyE");
+  await expect(settings.soundTab).toHaveAttribute("aria-selected", "true");
 });
 
 // Plan 238. Le curseur revendique ← → pour régler sa valeur (pas de 5). ↑ et ↓ en sortent SANS
@@ -139,10 +173,10 @@ test("paramètres : le curseur se règle aux flèches, Entrée y coupe le son, �
   page,
 }) => {
   await seedSettings(page, { volume: 5 });
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "soundTab");
   await expect(settings.volumeSlider).toHaveValue("5");
 
-  await page.getByTestId("setting-weather-effects").focus();
+  await settings.soundTab.focus();
   await page.keyboard.press("ArrowDown");
   expect(await focusedTestId(page)).toBe("setting-volume");
 
@@ -172,7 +206,7 @@ test("paramètres : Entrée sur le curseur Musique de combat ne coupe que cette 
   page,
 }) => {
   await seedSettings(page, { musicVolume: 40, effectsVolume: 80 });
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "soundTab");
   await expect(page.getByText("Effets", { exact: true })).toBeVisible();
   await expect(page.getByText("Musique de combat", { exact: true })).toBeVisible();
   await expect(page.getByText("Musique", { exact: true })).toHaveCount(0);
@@ -202,7 +236,7 @@ test("paramètres : Entrée sur le curseur Musique de combat ne coupe que cette 
     effectsVolume: 80,
   });
 
-  const reopened = (await reloadIntoSettings(page, settings)).settings;
+  const reopened = (await reloadIntoSettings(page, settings, "soundTab")).settings;
   await expect(reopened.musicMuteToggle).toHaveAccessibleName(
     "Remettre le son — Musique de combat",
   );
@@ -220,7 +254,7 @@ test("paramètres : Effets et Musique de combat se règlent et se coupent indép
   page,
 }) => {
   await seedSettings(page, { musicVolume: 40, musicMuted: true, effectsVolume: 80 });
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "soundTab");
 
   await settings.volumeSlider.focus();
   await page.keyboard.press("ArrowDown");
@@ -265,7 +299,7 @@ test("paramètres : Effets et Musique de combat se règlent et se coupent indép
 test("paramètres : la sourdine coupe le son en gardant le volume, le curseur le remet", async ({
   page,
 }) => {
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "soundTab");
   await expect(settings.muteToggle).toHaveAccessibleName("Couper le son");
 
   await settings.muteToggle.click();
@@ -282,7 +316,7 @@ test("paramètres : la sourdine coupe le son en gardant le volume, le curseur le
 });
 
 test("paramètres : le cri au début du tour défile Mes Pokémon, Tous, Aucun", async ({ page }) => {
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "combatTab");
 
   await expect(page.getByText("Cri au début du tour", { exact: true })).toBeVisible();
   await expect(settings.turnCriesToggle).toHaveText("MES POKÉMON");
@@ -297,19 +331,21 @@ test("paramètres : le cri au début du tour défile Mes Pokémon, Tous, Aucun",
 test("paramètres : vitesse, volume, sourdine et cri de tour persistent au rechargement", async ({
   page,
 }) => {
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "combatTab");
 
   await settings.combatSpeedToggle.click();
+  await settings.turnCriesToggle.click();
+  await settings.soundTab.click();
   await settings.volumeSlider.focus();
   await page.keyboard.press("ArrowLeft");
   await settings.muteToggle.click();
-  await settings.turnCriesToggle.click();
 
-  const reopened = (await reloadIntoSettings(page, settings)).settings;
+  const reopened = (await reloadIntoSettings(page, settings, "combatTab")).settings;
   await expect(reopened.combatSpeedToggle).toHaveText("INSTANTANÉE");
+  await expect(reopened.turnCriesToggle).toHaveText("TOUS");
+  await reopened.soundTab.click();
   await expect(reopened.volumeSlider).toHaveValue("70");
   await expect(reopened.muteToggle).toHaveAccessibleName("Remettre le son");
-  await expect(reopened.turnCriesToggle).toHaveText("TOUS");
 });
 
 // Plan 238, `.claude/rules/multi-input.md` : un curseur n'est pas un simple bouton — à la manette,
@@ -324,11 +360,9 @@ test("paramètres : à la manette, la croix règle le volume et A bascule la sou
   const { settings } = await openSettings(page);
   await connectPad(page);
 
-  await holdPadUntil(
-    page,
-    PadButton.DpadDown,
-    async () => (await focusedTestId(page)) === "setting-weather-effects",
-  );
+  await tapPadButton(page, PadButton.RightBumper);
+  await tapPadButton(page, PadButton.RightBumper);
+  await expect(settings.soundTab).toBeFocused();
   await tapPadButton(page, PadButton.DpadDown);
   expect(await focusedTestId(page)).toBe("setting-volume");
 
@@ -360,11 +394,9 @@ test("paramètres : à la manette, la croix atteint Effets puis Musique de comba
   const { settings } = await openSettings(page);
   await connectPad(page);
 
-  await holdPadUntil(
-    page,
-    PadButton.DpadDown,
-    async () => (await focusedTestId(page)) === "setting-weather-effects",
-  );
+  await tapPadButton(page, PadButton.RightBumper);
+  await tapPadButton(page, PadButton.RightBumper);
+  await expect(settings.soundTab).toBeFocused();
   for (const testId of ["setting-volume", "setting-effects-volume", "setting-music-volume"]) {
     await tapPadButton(page, PadButton.DpadDown);
     expect(await focusedTestId(page)).toBe(testId);
@@ -410,7 +442,7 @@ async function expectMuted(settings: SettingsScreen, muted: readonly MuteLine[])
 test("paramètres : Musique de menu et Interface ont chacune leur sourdine, qui ne coupe que sa ligne", async ({
   page,
 }) => {
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "soundTab");
   await expect(page.getByText("Musique de menu", { exact: true })).toBeVisible();
   await expect(page.getByText("Interface", { exact: true })).toBeVisible();
   await expect(settings.menuMusicVolumeSlider).toHaveValue("55");
@@ -446,7 +478,7 @@ test("paramètres : Musique de menu et Interface se règlent aux flèches et se 
     interfaceVolume: 60,
     interfaceMuted: true,
   });
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "soundTab");
   await expectMuted(settings, ["menuMusic", "interface"]);
 
   await settings.musicVolumeSlider.focus();
@@ -485,6 +517,7 @@ test("paramètres : à la manette, la croix atteint Musique de menu puis Interfa
   const { settings } = await openSettings(page);
   await connectPad(page);
 
+  await tapPadButton(page, PadButton.LeftBumper);
   await holdPadUntil(
     page,
     PadButton.DpadDown,
@@ -518,14 +551,14 @@ const DEFAULT_MENU_THEME = { id: "frlg-title", label: "Écran-titre — Rouge Fe
 test("paramètres : au clavier, le thème des menus se choisit dans sa liste, s'affiche et garde le focus", async ({
   page,
 }) => {
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "soundTab");
   const themes = new MenuThemePicker(page);
   const storedTheme = async (): Promise<unknown> => (await readStoredSettings(page)).menuMusicId;
   await expect(page.getByText("Thème des menus", { exact: true })).toBeVisible();
   await expect(settings.menuThemeButton).toHaveText(DEFAULT_MENU_THEME.label);
 
-  await settings.turnCriesToggle.focus();
-  await page.keyboard.press("ArrowUp");
+  await settings.interfaceVolumeSlider.focus();
+  await page.keyboard.press("ArrowDown");
   expect(await focusedTestId(page)).toBe("setting-menu-theme");
   await page.keyboard.press("Enter");
   await expect(themes.title).toBeVisible();
@@ -574,7 +607,7 @@ test("paramètres : au clavier, le thème des menus se choisit dans sa liste, s'
 test("paramètres : musique de menu, interface et thème des menus persistent au rechargement", async ({
   page,
 }) => {
-  const { settings } = await openSettings(page);
+  const { settings } = await openSettings(page, "soundTab");
   const themes = new MenuThemePicker(page);
 
   await settings.menuMusicMuteToggle.click();
@@ -591,7 +624,7 @@ test("paramètres : musique de menu, interface et thème des menus persistent au
   await chosen.click();
   await expect(themes.title).toHaveCount(0);
 
-  const reopened = (await reloadIntoSettings(page, settings)).settings;
+  const reopened = (await reloadIntoSettings(page, settings, "soundTab")).settings;
   await expectMuted(reopened, ["menuMusic"]);
   await expect(reopened.menuMusicVolumeSlider).toHaveValue(menuMusicVolume);
   await expect(reopened.interfaceVolumeSlider).toHaveValue(interfaceVolume);
@@ -612,6 +645,10 @@ test("paramètres en combat : les cinq lignes de son, sans la ligne « Thème de
   await combatMenu.settings.click();
   await expect(combatMenu.settingsTitle).toBeVisible();
 
+  // Une partie ouvre sur l'onglet Combat.
+  await expect(settings.combatTab).toHaveAttribute("aria-selected", "true");
+  await expect(settings.turnCriesToggle).toBeVisible();
+  await settings.soundTab.click();
   for (const slider of [
     settings.volumeSlider,
     settings.effectsVolumeSlider,
@@ -619,9 +656,8 @@ test("paramètres en combat : les cinq lignes de son, sans la ligne « Thème de
     settings.menuMusicVolumeSlider,
     settings.interfaceVolumeSlider,
   ]) {
-    await expect(combatMenu.dialog.locator(slider)).toHaveCount(1);
+    await expect(combatMenu.dialog.locator(slider)).toBeVisible();
   }
-  await expect(settings.turnCriesToggle).toBeVisible();
   await expect(settings.menuThemeButton).toHaveCount(0);
   await expect(combatMenu.dialog.getByText("Thème des menus", { exact: true })).toHaveCount(0);
 });

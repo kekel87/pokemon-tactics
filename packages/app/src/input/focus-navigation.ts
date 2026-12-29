@@ -28,7 +28,7 @@ const FOCUSABLE_SELECTOR =
  * Exporté pour que `preserve-focus.ts` ne redéclare pas le sélecteur ni le filtre : la duplication
  * avait déjà divergé (revue de code 2026-08-26), la restauration ignorant `data-nav-skip`.
  *
- * `data-nav-skip` retire un contrôle de la navigation POUR UNE SOURCE d'entrée donnée (plan 186) :
+ * `data-nav-skip` retire un contrôle de la navigation POUR LES SOURCES d'entrée citées (plan 186) :
  * les colonnes clavier de l'écran de contrôles n'ont rien à offrir à une manette, qui ne peut y écrire
  * que des touches qu'elle n'a pas. La source active est lue sur `<html>` — c'est là que l'`InputSystem`
  * la publie depuis le plan 188, pour que la règle CSS d'anneau de focus atteigne aussi les `<dialog>`,
@@ -38,7 +38,7 @@ export function focusableWithin(host: ParentNode): HTMLElement[] {
   const source = document.documentElement.dataset.inputSource ?? "";
   return [...host.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
     (control) =>
-      control.dataset.navSkip !== source &&
+      control.dataset.navSkip?.split(" ").includes(source) !== true &&
       (control.offsetParent !== null || control.getClientRects().length > 0),
   );
 }

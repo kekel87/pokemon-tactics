@@ -379,6 +379,10 @@ export class TeamSelectScreen {
 
 export class SettingsScreen {
   readonly title: Locator;
+  /** Les trois onglets : le menu ouvre sur Général, un combat sur Combat. Un réglage d'un onglet fermé est caché. */
+  readonly generalTab: Locator;
+  readonly combatTab: Locator;
+  readonly soundTab: Locator;
   readonly back: Locator;
   /** Each setting's control carries a dedicated `data-testid` (resilient to label/i18n changes). */
   readonly languageToggle: Locator;
@@ -415,6 +419,9 @@ export class SettingsScreen {
   readonly turnCriesToggle: Locator;
   constructor(page: Page) {
     this.title = page.getByRole("heading", { name: "Paramètres" });
+    this.generalTab = page.getByTestId("settings-tab-general");
+    this.combatTab = page.getByTestId("settings-tab-combat");
+    this.soundTab = page.getByTestId("settings-tab-sound");
     this.back = page.getByRole("button", { name: "Retour" });
     this.languageToggle = page.getByTestId("setting-language");
     this.fullscreenToggle = page.getByTestId("setting-fullscreen");

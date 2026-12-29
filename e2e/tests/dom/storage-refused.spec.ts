@@ -48,6 +48,7 @@ test("stockage refusé à l'accès : le jeu se joue, et ne dit jamais « sauvega
   await expect(menu.combat).toBeFocused();
 
   await menu.settings.click();
+  await settings.combatTab.click();
   await settings.combatSpeedToggle.click();
   await expect(settings.combatSpeedToggle).toHaveText(/instantanée/i);
   await settings.back.click();

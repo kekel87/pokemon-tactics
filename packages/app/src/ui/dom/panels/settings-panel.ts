@@ -4,6 +4,7 @@ import { musicDisplayName } from "../../../audio/music-names";
 import { playMenuMusic } from "../../../audio/music-player";
 import { getLanguage, nextLanguage, setLanguage, t } from "../../../i18n";
 import type { TranslationKey } from "../../../i18n/types";
+import { InputSource } from "../../../input/input-source";
 import {
   isFullscreen,
   isFullscreenSupported,
@@ -179,6 +180,8 @@ function createVolumeControl(line: VolumeLine): HTMLElement {
   const mute = createMuteControl(line, (volume) => {
     slider.value = String(volume);
   });
+  // Entrée sur le curseur coupe déjà le son : ↑ depuis « Retour » s'arrêtait sur l'icône.
+  mute.button.dataset.navSkip = `${InputSource.Keyboard} ${InputSource.Gamepad}`;
   const slider = el("input", undefined, line.sliderTestId);
   slider.type = "range";
   slider.min = "0";
@@ -442,12 +445,9 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
       if (next === undefined) {
         return;
       }
-      // Le contrôle focalisé part avec son onglet : le focus passe au nouvel onglet.
-      const hadFocus = root?.contains(document.activeElement) === true;
       showTab(next);
-      if (hadFocus) {
-        tabButton(next)?.focus();
-      }
+      // Le contrôle focalisé part avec son onglet : ↓ repart du nouveau.
+      tabButton(next)?.focus();
     },
     dispose() {
       unbindFullscreen?.();

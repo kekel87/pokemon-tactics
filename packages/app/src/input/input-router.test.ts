@@ -154,6 +154,26 @@ describe("createInputRouter", () => {
     ]);
   });
 
+  it("turns the tabs of a menu screen with the camera's rotation controls, when it has any", () => {
+    const steps: number[] = [];
+    const menu: MenuInputConsumer = { ...makeMenu(), cycleTab: (step) => steps.push(step) };
+    const withTabs = createInputRouter({
+      context: () => "screen",
+      board: () => null,
+      menu: () => menu,
+    });
+    const without = createInputRouter({
+      context: () => "screen",
+      board: () => null,
+      menu: () => makeMenu(),
+    });
+
+    expect(withTabs.handle(LogicalAction.RotateCameraRight)).toBe(true);
+    expect(withTabs.handle(LogicalAction.RotateCameraLeft)).toBe(true);
+    expect(steps).toEqual([1, -1]);
+    expect(without.handle(LogicalAction.RotateCameraRight)).toBe(false);
+  });
+
   it("consumes nothing at all while locked (animation, battle over)", () => {
     const { router, board, menu } = setup("locked");
 
