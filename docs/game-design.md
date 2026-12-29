@@ -180,7 +180,7 @@ Exemples :
 - **Par attaque** : PP ajustés, dégâts modifiés, portée/AoE ajoutée
 - **Par talent** : effet adapté pour contexte grille
 - **Formule dégâts** : multiplicateurs tactiques (hauteur, orientation, terrain)
-- **Par Pokemon** : stats dérivées (mouvement, saut, initiative)
+- **Par Pokemon** : stats dérivées (mouvement, saut)
 
 ---
 
