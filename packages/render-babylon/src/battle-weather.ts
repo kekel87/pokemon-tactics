@@ -1,4 +1,5 @@
 import type { Camera } from "@babylonjs/core/Cameras/camera";
+import { BoundingInfo } from "@babylonjs/core/Culling/boundingInfo";
 import { Constants } from "@babylonjs/core/Engines/constants";
 import { ShaderStore } from "@babylonjs/core/Engines/shaderStore";
 import { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
@@ -24,7 +25,7 @@ interface Fall {
   readonly width: number;
   /** 0 for a square. */
   readonly length: number;
-  readonly speed: readonly [x: number, y: number, z: number];
+  readonly speed: readonly [x: number, y: number];
   /** Tiles it wavers sideways. */
   readonly sway: number;
   /** A soft ray of light standing on the ground, leaning along `speed` without moving. */
@@ -55,7 +56,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [1, 0.95, 0.72, 0.24],
         width: 78,
         length: 330,
-        speed: [-0.5, -1, 0],
+        speed: [-0.5, -1],
         sway: 0,
         isBeam: true,
       },
@@ -64,7 +65,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [1, 0.98, 0.8, 0.5],
         width: 2,
         length: 0,
-        speed: [0.1, 0.3, 0],
+        speed: [0.1, 0.3],
         sway: 0.3,
       },
     ],
@@ -77,7 +78,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [0.6, 0.74, 0.95, 0.27],
         width: 1,
         length: 11,
-        speed: [-3, -14, 0],
+        speed: [-3, -14],
         sway: 0,
       },
       {
@@ -85,7 +86,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [0.83, 0.92, 1, 0.36],
         width: 1,
         length: 17,
-        speed: [-4.2, -20, 0],
+        speed: [-4.2, -20],
         sway: 0,
       },
     ],
@@ -99,7 +100,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [0.98, 0.87, 0.6, 0.36],
         width: 1,
         length: 9,
-        speed: [7, -0.5, 0],
+        speed: [7, -0.5],
         sway: 0,
       },
       {
@@ -107,7 +108,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [0.55, 0.37, 0.18, 0.32],
         width: 1,
         length: 5,
-        speed: [5, -0.3, 0],
+        speed: [5, -0.3],
         sway: 0,
       },
     ],
@@ -120,7 +121,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [0.86, 0.93, 1, 0.5],
         width: 1,
         length: 0,
-        speed: [0.25, -0.8, 0],
+        speed: [0.25, -0.8],
         sway: 0.12,
       },
       {
@@ -128,7 +129,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [1, 1, 1, 0.58],
         width: 2,
         length: 0,
-        speed: [0.4, -1.3, 0],
+        speed: [0.4, -1.3],
         sway: 0.18,
       },
       {
@@ -136,7 +137,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [1, 1, 1, 0.65],
         width: 3,
         length: 0,
-        speed: [0.6, -1.9, 0],
+        speed: [0.6, -1.9],
         sway: 0.25,
       },
     ],
@@ -149,7 +150,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [0.9, 1, 0.97, 0.3],
         width: 1,
         length: 64,
-        speed: [17, 0, 0],
+        speed: [17, 0],
         sway: 0,
       },
       {
@@ -157,7 +158,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
         paint: [0.8, 0.97, 0.93, 0.22],
         width: 1,
         length: 120,
-        speed: [23, 0, 0],
+        speed: [23, 0],
         sway: 0,
       },
     ],
@@ -168,7 +169,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
 const FADE_SECONDS = 0.8;
 /** Tiles of weather past the edge of the map, and the ones over which it thins out. */
 const MARGIN_TILES = 3;
-/** Tiles of air above the ground that the weather fills. */
+/** Air above the highest tile that the weather fills, in world units. */
 const AIR_HEIGHT = 9;
 
 ShaderStore.ShadersStore.weatherTintVertexShader = `
@@ -274,6 +275,10 @@ export interface WeatherGround {
   readonly centerZ: number;
   readonly width: number;
   readonly depth: number;
+  /** World height most of the map stands at. */
+  readonly level: number;
+  /** World height of its highest tile. */
+  readonly summit: number;
 }
 
 export interface BattleWeather {
@@ -317,6 +322,8 @@ function dress(mesh: Mesh, material: ShaderMaterial): void {
   mesh.isPickable = false;
   mesh.renderingGroupId = BABYLON_SPRITE_RENDERING_GROUP;
   mesh.alphaIndex = BABYLON_WEATHER_ALPHA_INDEX;
+  // At one same distance from the camera wherever it turns: the parts are drawn in the order they are made.
+  mesh.setBoundingInfo(new BoundingInfo(Vector3.Zero(), Vector3.Zero()));
 }
 
 function paintWith(material: ShaderMaterial, [red, green, blue, alpha]: Rgba, strength: number) {
@@ -364,7 +371,9 @@ function createFall(
   low: Vector3,
   size: Vector3,
 ): WeatherPart {
-  const count = Math.round(fall.perTile * size.x * size.z);
+  // The rays stand on the ground; the rest thins out if the air is taller.
+  const layers = fall.isBeam ? 1 : size.y / AIR_HEIGHT;
+  const count = Math.round(fall.perTile * size.x * size.z * layers);
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
@@ -399,7 +408,7 @@ function createFall(
       "margin",
     ],
   );
-  const speed = Vector3.FromArray([...fall.speed]);
+  const speed = new Vector3(...fall.speed, 0);
   material.setVector3("low", low);
   material.setVector3("size", size);
   material.setVector3(
@@ -422,11 +431,7 @@ function createFall(
       paintWith(material, fall.paint, strength);
       // Kept under one turn: a long battle would otherwise wear the shader's decimals out.
       if (!fall.isBeam) {
-        drift.set(
-          ((speed.x * time) / size.x) % 1,
-          ((speed.y * time) / size.y) % 1,
-          ((speed.z * time) / size.z) % 1,
-        );
+        drift.set(((speed.x * time) / size.x) % 1, ((speed.y * time) / size.y) % 1, 0);
       }
       material.setVector3("drift", drift);
       material.setFloat("time", time);
@@ -465,14 +470,14 @@ export function createBattleWeather(scene: Scene, camera: Camera): BattleWeather
     const { tint, veil, falls } = WEATHER_LOOKS[kind];
     const size = new Vector3(
       ground.width + 2 * MARGIN_TILES,
-      AIR_HEIGHT,
+      ground.summit - ground.level + AIR_HEIGHT,
       ground.depth + 2 * MARGIN_TILES,
     );
-    const low = new Vector3(ground.centerX - size.x / 2, 0, ground.centerZ - size.z / 2);
+    const low = new Vector3(ground.centerX - size.x / 2, ground.level, ground.centerZ - size.z / 2);
     const mapSize = new Vector3(ground.width, 0, ground.depth);
     const mapLow = new Vector3(
       ground.centerX - ground.width / 2,
-      0,
+      ground.level,
       ground.centerZ - ground.depth / 2,
     );
     parts = [

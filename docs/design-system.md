@@ -299,6 +299,14 @@ Les 5 icônes météo (Soleil, Pluie, Neige, Tempête de Sable, Vent mystérieux
 
 `getWeatherIconUrl` (`packages/app/src/team/asset-paths.ts`) résout vers `.svg`. Taille `.wh-icon` (`packages/ui-dom/src/styles/weather-hud.css`) : **56u** (`calc(56 * var(--wh-px))`) — augmentée depuis 32u, jugée trop petite en jeu. `image-rendering: pixelated` conservé (sans effet visible sur du SVG net, mais laissé pour cohérence avec le reste du HUD pixel art).
 
+### Météo sur le plateau
+
+Les couleurs, densités et vitesses vivent dans `WEATHER_LOOKS` (`packages/render-babylon/src/battle-weather.ts`), à côté des shaders qui les lisent. Conventions :
+
+- La météo est accrochée à la carte, du sol jusqu'au-dessus du sommet : la caméra tourne autour, murs et arbres cachent ce qui tombe derrière.
+- Elle reste discrète : on doit lire les Pokémon et les cases sans effort, tempête de sable comprise.
+- Elle se coupe dans les Paramètres (« Effets de météo ») et reste immobile si le système demande moins de mouvement.
+
 ---
 
 ## Battle Log

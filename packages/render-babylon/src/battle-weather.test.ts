@@ -1,11 +1,12 @@
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Scene } from "@babylonjs/core/scene";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type BattleWeather, createBattleWeather } from "./battle-weather.js";
 
-const GROUND = { centerX: 0, centerZ: 0, width: 8, depth: 6 };
+const GROUND = { centerX: 0, centerZ: 0, width: 8, depth: 6, level: 1, summit: 1 };
 
 let engine: NullEngine;
 let scene: Scene;
@@ -64,6 +65,29 @@ describe("battle weather", () => {
     letItSettle();
     expect(drawn()).toEqual([]);
     expect(scene.materials).toEqual([]);
+  });
+
+  it("lays the dust on the ground of a high map, and its air up to above the summit", () => {
+    const placed = vi.spyOn(ShaderMaterial.prototype, "setVector3");
+    weather.setGround({ ...GROUND, level: 3, summit: 7 });
+    weather.setWeather("sandstorm");
+    letItSettle();
+
+    const given = (name: string) =>
+      placed.mock.calls.filter(([key]) => key === name).map(([, { y }]) => y);
+    expect(given("low")).toEqual([3, 3, 3]);
+    expect(given("size")).toEqual([0, 13, 13]);
+  });
+
+  it("keeps its parts at one same distance, so that turning the camera never reorders them", () => {
+    weather.setGround({ ...GROUND, centerX: 5, level: 3, summit: 7 });
+    weather.setWeather("sandstorm");
+    letItSettle();
+
+    const centers = scene.meshes.map((mesh) =>
+      mesh.getBoundingInfo().boundingSphere.centerWorld.asArray(),
+    );
+    expect(centers).toEqual(centers.map(() => [0, 0, 0]));
   });
 
   it("fades out instead of vanishing at once", () => {

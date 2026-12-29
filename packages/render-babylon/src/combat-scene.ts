@@ -48,7 +48,6 @@ import { BabylonCompass, type TimelineFirstCell } from "./babylon-compass.js";
 import {
   BABYLON_ATTACK_ANIMATION_MAX_MS,
   BABYLON_BALL_SIZE,
-  BABYLON_CAMERA_DISTANCE,
   BABYLON_CLEAR_COLOR,
   BABYLON_DIRECTION_ARROW_TILE_FRACTION,
   BABYLON_DIRECTIONAL_LIGHT_INTENSITY,
@@ -75,6 +74,7 @@ import {
   BABYLON_MEGA_SIGN,
   BABYLON_SPRITE_HEAD_LIFT_FALLBACK,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
+  BABYLON_TILE_HEIGHT_SCALE,
   BABYLON_ZOOM_LEVELS,
 } from "./babylon-constants.js";
 import { createDecorations, type Decorations } from "./babylon-decorations.js";
@@ -658,18 +658,21 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         height,
       );
       isoCamera.frameOn(mapCenter.x, mapCenter.y, mapCenter.z);
+      const heights = loaded.visualTiles
+        .flat()
+        .map((tile) => tile.height)
+        .sort((low, high) => low - high);
+      const relief = heights.at(-1) ?? 0;
       battleWeather.setGround({
         centerX: mapCenter.x,
         centerZ: mapCenter.z,
         width: width + 2 * loaded.margin,
         depth: height + 2 * loaded.margin,
+        level: (heights[Math.floor(heights.length / 2)] ?? 0) * BABYLON_TILE_HEIGHT_SCALE,
+        summit: relief * BABYLON_TILE_HEIGHT_SCALE,
       });
-      const relief = Math.max(...loaded.visualTiles.flat().map((tile) => tile.height));
-      const extent = width + height + 4 * loaded.margin;
-      if (extent * Math.SQRT1_2 > 2 * BABYLON_CAMERA_DISTANCE) {
-        // Slid to one end of so large a map, the camera has the other end behind it.
-        camera.minZ = -camera.maxZ;
-      }
+      // Slid to one end of the map, the camera has the other end, or the air above it, behind it.
+      camera.minZ = -camera.maxZ;
       frameWholeMap = () => {
         isoCamera.panTo(mapCenter.x, mapCenter.y, mapCenter.z);
         isoCamera.zoomToFit(width, height, relief);
