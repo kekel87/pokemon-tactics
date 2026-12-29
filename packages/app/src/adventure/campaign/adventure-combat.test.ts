@@ -79,7 +79,7 @@ describe("buildAdventureCombat, first battle of a second region", () => {
 });
 
 describe("buildAdventureCombat, portraits of the trainers", () => {
-  it("gives Koga his own portrait, though he borrows the youngster's sprite", async () => {
+  it("gives Koga his own portrait and sprite", async () => {
     const fuchsia = new WorldMapGraph(await loadKantoWorldMap()).node("fuchsia-city");
     const save = newAdventureSave("Red");
     save.team.push(createOwnedPokemon(save, "charmander", 40, () => 0));
@@ -93,7 +93,7 @@ describe("buildAdventureCombat, portraits of the trainers", () => {
 
     expect(setup.adventure?.trainerPortraits).toEqual({
       "p1-trainer-red": "portrait:red",
-      "p2-trainer-gamin": "portrait:koga",
+      "p2-trainer-koga": "portrait:koga",
     });
   });
 });
