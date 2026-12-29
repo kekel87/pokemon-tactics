@@ -133,6 +133,8 @@ export interface Decorations {
   setInked(isInked: boolean): void;
   /** Draws every face, for an eye that is not the camera, until told to go back to those it sees. */
   showWhole(isWhole: boolean): void;
+  /** Goes up each time an object comes, goes or folds: a drawing kept from before is then out of date. */
+  readonly revision: number;
   /** Resolves once the decorations asked for so far stand on the map. */
   whenLaid(): Promise<void>;
   dispose(): void;
@@ -152,6 +154,7 @@ export function createDecorations(
   crowd: Crowd,
 ): Decorations {
   const root = new TransformNode("decorations", scene);
+  let revision = 0;
   const templates = new Map<ModelKind, Promise<DecorationTemplate | null>>();
   /** What the copies are drawn from: one mesh per model, way it is turned and rendering group. */
   const sources = new Map<string, DecorationSource>();
@@ -418,6 +421,7 @@ export function createDecorations(
     );
     disposeInstances();
     instances = next;
+    revision += 1;
   }
 
   function update(nextLoaded: LoadedTiledMap): void {
@@ -444,6 +448,7 @@ export function createDecorations(
       if (piece.raised === goal) {
         continue;
       }
+      revision += 1;
       piece.raised =
         goal === 1 ? Math.min(1, piece.raised + step) : Math.max(0, piece.raised - step);
       piece.mesh.setEnabled(piece.raised > 0);
@@ -479,6 +484,9 @@ export function createDecorations(
     faceCamera,
     setInked,
     showWhole,
+    get revision() {
+      return revision;
+    },
     whenLaid: () => laid,
     dispose: () => {
       disposed = true;
