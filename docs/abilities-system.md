@@ -257,7 +257,7 @@ Soucigraine (`worry-seed`), Suc Digestif (`gastro-acid`), Imitation (`role-play`
 | `onFlinch` | `processFlinch` (après pose de `flinchedThisTurn`) — ajouté plan 137 pour Impassible |
 | `onAccuracyModify` | `accuracy-check.ts` (côté attaquant porteur) — **ajouté plan 138** pour Agitation (×0.8 phys). Câblé en parallèle du hook objet, multiplicatif |
 | `onEvasionModify` | `accuracy-check.ts` (côté défenseur porteur) — **ajouté plan 138** pour Pieds Confus + Peau Miracle. Miroir du hook objet |
-| `onDrainAttempt` | `handle-drain.ts` (côté défenseur drainé) — **ajouté plan 138** pour Suintement. Si `redirect=true`, l'attaquant subit les dégâts |
+| `onDrainAttempt` | `drain-from-hit.ts` (côté défenseur drainé) — **ajouté plan 138** pour Suintement. Si `redirect=true`, l'attaquant subit les dégâts |
 | `statusSpeedBoost` | `current-speed.ts` (champ déclaratif, miroir `weatherSpeedBoost`) — **ajouté plan 138** pour Pied Véloce (×1.5 si statut majeur, ignore malus paralysie) |
 | `infiltratorBypass` | `substitute-system.ts` + `aura-system.ts` (flag `abilityId === "infiltrator"`) — **ajouté plan 138** : bypass Substitut, Mur Lumière, Protection, Voile Sacré, Brume |
 

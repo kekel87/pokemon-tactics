@@ -1038,7 +1038,7 @@ Move `taunt` (Ténèbres, Statut, Single r3, acc 100, PP 20). Pendant **3 tours*
 - `StatusType.Taunted` volatile ajouté à `volatileStatuses[]` (mirror Confused/Flinch).
 - Check dans `BattleEngine.executeUseMove` **avant** dépense PP : si caster taunted + `move.category === Status` → `ActionError.InvalidAction` + `BattleEventType.TauntBlocked`. Les PP ne sont **pas** consommés (parité Showdown).
 - `getLegalActions` omet les moves statut de la liste retournée si le caster est taunted (cohérence UI).
-- `taunt-tick-handler.ts` décrémente le compteur en EndTurn (priorité 350) — expiration via `StatusRemoved` standard.
+- `timed-volatile-tick-handler.ts` décrémente le compteur en EndTurn (priorité 350) — expiration via `StatusRemoved` standard.
 - `handleKo` nettoie automatiquement tous les volatiles (déjà câblé, zéro code nouveau).
 
 ### Interactions canon

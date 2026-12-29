@@ -57,7 +57,7 @@ Les overlays de grille utilisent des couleurs semi-transparentes superposées au
   contrôle rempli de jaune il devenait invisible — « on perd où on est ». Sur tout contrôle qui peut
   prendre le focus (segments, chips de filtre, onglets, cartes de slot, lignes de liste), l'état
   **sélectionné** se peint au **bleu des boutons** (`--color-btn-bg` / `--color-btn-border`), comme
-  `map-select.css` le faisait déjà pour la carte choisie. Le jaune reste l'accent partout où le focus
+  `map-picker.css` le faisait déjà pour la carte choisie. Le jaune reste l'accent partout où le focus
   n'existe pas : curseur de tuile, surbrillances au sol, titres, timeline CT.
 
 ### Langage couleur sémantique
@@ -155,7 +155,7 @@ Constantes dans `packages/app/src/constants.ts` :
 
 ### Direction picker (placement)
 
-Le picker de direction (composant DOM `ui/dom/combat/direction-picker.ts`) place 4 flèches autour du Pokemon à poser. Chaque flèche est positionnée par **projection iso-correcte de la tuile voisine** dans la direction correspondante :
+Le picker de direction (`packages/render-babylon/src/babylon-direction-picker.ts`, dans la scène) place 4 flèches autour du Pokemon à poser. Chaque flèche est positionnée par **projection iso-correcte de la tuile voisine** dans la direction correspondante :
 
 1. Pour chaque direction cardinale (N/S/E/O), calculer la coordonnée grille de la tuile voisine.
 2. Projeter cette coordonnée via `CombatScene.projectTile(x, y)` → coordonnées écran.
@@ -868,7 +868,7 @@ Source : `packages/app/src/styles/sandbox-studio.css` + tokens `tokens.css`.
 
 ### Règles de codage
 
-- **Zéro inline style** dans `SandboxPanel.ts` et `LanguageToggle.ts` : toutes les couleurs et propriétés structurelles passent par classes CSS ou tokens. Hex literals hardcodés (`#222`, `#1a1a2e`, etc.) interdits dans les composants TS — décision #347.
+- **Zéro inline style** dans `SandboxPanel.ts` : toutes les couleurs et propriétés structurelles passent par classes CSS ou tokens. Hex literals hardcodés (`#222`, `#1a1a2e`, etc.) interdits dans les composants TS — décision #347.
 - **Tokens plutôt que valeurs brutes** : les couleurs utilisent les custom properties de `tokens.css` (`--color-bg-elevated`, `--color-bg-surface`, `--color-border-surface`, `--color-text-muted`, `--color-text-secondary`, `--color-btn-*`).
 - **Aucun `!important`** : les surcharges locales passent par la spécificité CSS, pas par `!important`.
 - **Attributs `data-*` pour les variantes** : ex. `data-control-mode="ai|player"` sur `.sb-section` → CSS cible `.sb-section[data-control-mode="ai"] .sb-moves-grid { display: none }`.
