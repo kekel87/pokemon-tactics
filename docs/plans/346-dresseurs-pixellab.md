@@ -34,6 +34,8 @@ Montagnard (large, sac à dos). Rien d'autre n'est lancé avant l'accord de Mich
    - B : un clip `pixminimax` de 16 images avec deux gestes, coût à lire sur le reçu ;
    - C : `skeleton-v3` avec les mouvements tout prêts (`sit_seat`, `cheer`, `throw`, `point`, `fall_back`),
      3 générations. L'aide de PixelLab le dit plus sûr que B pour enchaîner deux gestes, sans rien garantir.
+   Demander une main vide au lancer : sinon une balle est dessinée dans la main et en vol, en plus de celle du jeu
+   (vu sur la planche de Red du 29/12).
    Assis et bras levés : repartir de la dernière image assise (`custom_start_frame_url`), pas du dessin debout.
 3. **Red complet** avec la meilleure méthode par geste, 5 directions, puis `mirror_animation` (gratuit) pour
    l'ouest, le nord-ouest et le sud-ouest.
