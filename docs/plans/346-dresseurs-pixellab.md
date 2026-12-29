@@ -32,7 +32,10 @@ long qui enchaîne deux gestes (s'asseoir puis lever les bras) ne coûte pas plu
 | 6 clips en 5 directions | 40 | 50 |
 | 3 clips qui regroupent les gestes | 25 | 80 |
 
-Le jeu a 311 personnages (306 portraits). Le compte complet demande donc 4 à 7 mois, ratés non compris.
+Le jeu a 311 personnages (306 portraits). Le compte complet demande donc, à 2000 par mois, 4 à 7 mois, ratés non compris.
+
+Michaël envisage le tiers 2, un seul mois, 5000 générations : 125 dresseurs à 40, 200 à 25. Kanto (43), Johto (24) et
+Hoenn (48) font 115 personnages, soit 4600 générations à 40.
 
 ## Ordre
 
