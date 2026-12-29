@@ -4,6 +4,7 @@ import type { EffectKind } from "../../enums/effect-kind";
 import type { BattleEvent } from "../../types/battle-event";
 import type { Effect } from "../../types/effect";
 import type { PokemonInstance } from "../../types/pokemon-instance";
+import { answerSetLoss, interruptCharge } from "../answer-hit";
 import { answerLastHit } from "../answer-last-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
@@ -26,11 +27,23 @@ export function handleSuperFang(context: EffectContext): BattleEvent[] {
   }
   let hitsLanded = 0;
   let hpLost = 0;
-  while (hitsLanded < hits && target.currentHp > 0) {
+  while (
+    hitsLanded < hits &&
+    target.currentHp > 0 &&
+    (hitsLanded === 0 || context.attacker.currentHp > 0)
+  ) {
     const hpBefore = target.currentHp;
-    const { events: strikeEvents, isShellHit } = strikeOnce(context, target);
+    const { events: strikeEvents, taken } = strikeOnce(context, target);
     events.push(...strikeEvents);
-    hpLost += isShellHit ? 0 : hpBefore - target.currentHp;
+    if (taken !== undefined) {
+      const damage = hpBefore - target.currentHp;
+      const isInSeries = hits > 1;
+      const wasAtMaxHp = hpBefore === target.maxHp;
+      hpLost += taken === "body" ? damage : 0;
+      events.push(
+        ...answerSetLoss(context, target, { damage, hpLost: damage, wasAtMaxHp, isInSeries }),
+      );
+    }
     hitsLanded++;
   }
   if (hits > 1 && hitsLanded > 0) {
@@ -40,25 +53,26 @@ export function handleSuperFang(context: EffectContext): BattleEvent[] {
       targetId: target.id,
       totalHits: hitsLanded,
     });
+    events.push(...answerLastHit(context, target, hpLost));
   }
-  return [...events, ...answerLastHit(context, target, hpLost), ...faintEvents(target)];
+  return events;
 }
 
 /** One bite: a Clone or a shell takes it whole for its holder. */
 function strikeOnce(
   context: EffectContext,
   target: PokemonInstance,
-): { events: BattleEvent[]; isShellHit: boolean } {
+): { events: BattleEvent[]; taken?: "shell" | "body" } {
   const caster = context.attacker;
   const damage = trainerDamage(target, Math.max(1, Math.floor(target.currentHp / 2)));
   const cloneEvents = strikeSubstituteInstead(context, target, damage);
   if (cloneEvents !== null) {
-    return { events: cloneEvents, isShellHit: false };
+    return { events: cloneEvents };
   }
   markStruck(context.shared, target);
   const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
   if (shellEvents !== null) {
-    return { events: shellEvents, isShellHit: true };
+    return { events: shellEvents, taken: "shell" };
   }
   const survival = surviveLethalHit(context, target, damage);
   const hpLost = survival === null ? damage : target.currentHp - 1;
@@ -66,6 +80,7 @@ function strikeOnce(
   recordSetLoss(context, target, hpLost);
   return {
     events: [
+      ...interruptCharge(context, target),
       {
         type: BattleEventType.SuperFangApplied,
         attackerId: caster.id,
@@ -73,7 +88,8 @@ function strikeOnce(
         damage: hpLost,
       },
       ...(survival ?? []),
+      ...faintEvents(target),
     ],
-    isShellHit: false,
+    taken: "body",
   };
 }

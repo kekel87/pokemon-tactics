@@ -1,7 +1,7 @@
 import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
-import { answerLastHit } from "../answer-last-hit";
+import { answerSetLoss, interruptCharge } from "../answer-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
 import { faintEvents, recordSetLoss } from "../record-set-loss";
@@ -28,21 +28,28 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
   if (cloneEvents !== null) {
     return cloneEvents;
   }
+  const hpBefore = target.currentHp;
+  const wasAtMaxHp = hpBefore === target.maxHp;
   markStruck(context.shared, target);
   const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
   if (shellEvents !== null) {
-    return shellEvents;
+    const lost = hpBefore - target.currentHp;
+    return [
+      ...shellEvents,
+      ...answerSetLoss(context, target, { damage: lost, hpLost: lost, wasAtMaxHp }),
+    ];
   }
   target.currentHp -= damage;
   recordSetLoss(context, target, damage);
   return [
+    ...interruptCharge(context, target),
     {
       type: BattleEventType.EndeavorApplied,
       attackerId: caster.id,
       targetId: target.id,
       damage,
     },
-    ...answerLastHit(context, target, damage),
     ...faintEvents(target),
+    ...answerSetLoss(context, target, { damage, hpLost: damage, wasAtMaxHp }),
   ];
 }

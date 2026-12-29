@@ -2,26 +2,19 @@ import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { Category } from "../../enums/category";
 import type { EffectKind } from "../../enums/effect-kind";
-import { FieldTerrain } from "../../enums/field-terrain";
 import { HeldItemId } from "../../enums/held-item-id";
 import type { PokemonType } from "../../enums/pokemon-type";
-import { StatName } from "../../enums/stat-name";
-import { StatusType } from "../../enums/status-type";
 import { Grid } from "../../grid/Grid";
 import type { BattleEvent } from "../../types/battle-event";
 import type { Effect } from "../../types/effect";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { RandomFn } from "../../utils/prng";
-import { abilityScaledStages } from "../ability-scaled-stages";
 import { resolveDefensiveAbility } from "../ability-suppression";
+import { answerHit, interruptCharge, withCheekPouch } from "../answer-hit";
 import { answerLastHit } from "../answer-last-hit";
-import { applyStatStage } from "../apply-stat-stage";
 import { removeAurasOfCaster } from "../aura-system";
 import { beatUpPowers } from "../beat-up-powers";
-import { applyChargeReaction } from "../charge-reaction";
-import { cheekPouchHeals } from "../cheek-pouch";
 import { effectConditionHolds } from "../condition-eval";
-import { isContactNullified } from "../contact-nullified";
 import { applyPostRoll, calculateDamageWithCrit } from "../damage-calculator";
 import { type DamageContext, resolveDamageContext } from "../damage-context";
 import {
@@ -37,18 +30,13 @@ import { resolveDynamicPower } from "../dynamic-power-system";
 import { eatBerryFromHit } from "../eat-berry-from-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { isHeldItemSuppressed } from "../field-global-system";
-import { isOnFieldTerrain } from "../field-terrain-system";
 import { breakShell, intactShell } from "../first-hit-shell";
-import { resistsForcedDisplacement } from "../forced-displacement";
-import { ejectionTile, ejectToSpawn } from "../forced-teleport";
-import { consumeHeldItem, removeHeldItem } from "../held-item-transfer";
+import { consumeHeldItem } from "../held-item-transfer";
 import { isSureToBeHit } from "../is-sure-to-be-hit";
 import { drawMagnitude, USUAL_MAGNITUDE_POWER } from "../magnitude-powers";
-import { tryMentalHerbCure } from "../mental-herb";
 import { moveEffectiveness } from "../move-effectiveness";
 import { loadedDiceDraw, type MultiHitLuck, multiHitLuck } from "../multi-hit-luck";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
-import { silencesAfterEffects } from "../pays-life-orb";
 import { shieldContactCost, shieldOf } from "../shields";
 import { storeDamage } from "../stored-damage";
 import { strikeSubstitute } from "../strike-substitute";
@@ -88,12 +76,6 @@ function getHitCount(
     return effect.hits.max;
   }
   return rollMultiHitCount(effect.hits.min, effect.hits.max, random);
-}
-
-/** Bajoues heals the moment the berry is eaten, in the middle of the attack. */
-function withCheekPouch(context: EffectContext, events: BattleEvent[]): BattleEvent[] {
-  const fighters = [context.attacker, ...context.targets];
-  return [...events, ...cheekPouchHeals(fighters, events, context.itemRegistry)];
 }
 
 /** What a move did, all its hits and targets together. */
@@ -283,12 +265,6 @@ function dealSingleHit(
     ? undefined
     : context.itemRegistry?.getForPokemon(target);
   const isSuperEffective = effectiveness > 1;
-  const isContact = context.move.flags?.contact === true;
-  // Pare-Effet (protective-pads) / Gant de Boxe (punching-glove): the holder's contact moves ignore
-  // the target's contact-triggered reactions (Casque Brut recoil, Statik, Peau Dure, Boom Final…).
-  // Pare-Effet covers every contact move; Gant de Boxe only its Poing moves. The move still counts as
-  // contact for the attacker's own effects (Poing de Fer, Toxitouche) — only the target's reactions are muted.
-  const contactNullified = isContact && isContactNullified(context);
 
   let focusSashTriggered = false;
   if (
@@ -380,24 +356,7 @@ function dealSingleHit(
   if (hasLanded) {
     markStruck(context.shared, target);
     target.timesHit = (target.timesHit ?? 0) + 1;
-    // Reactive-charge family (plan 150): a charging Mitra-Poing / Bec-Canon / Carapiège that is
-    // struck during its wait window reacts here (interrupt focus / burn contact attacker / arm the
-    // trap). Self-recoil never triggers it. Runs after the hit lands, before any KO resolution.
-    if (context.attacker.id !== target.id && target.chargingMove?.reaction !== undefined) {
-      for (const event of applyChargeReaction({
-        victim: target,
-        attacker: context.attacker,
-        attackerMove: context.move,
-        attackerTypes: context.attackerTypes,
-        victimTypes: defenderTypes,
-        touches: isContact && !contactNullified,
-        state: context.state,
-        random: context.random,
-        abilityRegistry: context.abilityRegistry,
-      })) {
-        events.push(event);
-      }
-    }
+    events.push(...interruptCharge(context, target));
   }
 
   events.push({
@@ -480,17 +439,6 @@ function dealSingleHit(
     events.push(...withCheekPouch(context, eatBerryFromHit(context, target)));
   }
 
-  // Frénésie (rage): Attack +1 on every hit taken.
-  if (
-    hasLanded &&
-    target.currentHp > 0 &&
-    context.attacker.id !== target.id &&
-    target.volatileStatuses.some((volatile) => volatile.type === StatusType.Raging)
-  ) {
-    const stages = abilityScaledStages(context.abilityRegistry, target, target, 1);
-    events.push(...applyStatStage(target, StatName.Attack, stages).events);
-  }
-
   if (defenseResult.reflectDamage > 0 && target.currentHp > 0 && context.attacker.currentHp > 0) {
     // Riposte and the like count what the blow dealt: nothing on a shell, so their minimum of 1 HP.
     const reflectDamage = shell === null ? defenseResult.reflectDamage : 1;
@@ -513,169 +461,18 @@ function dealSingleHit(
     }
   }
 
-  // Called even when the hit KO'd the target: most reactive abilities self-guard on `self.currentHp
-  // > 0` (a buff on a fainted holder is meaningless), but Boom Final (aftermath) needs the KO case
-  // to backfire on the attacker, so the engine must not gate this on the holder surviving.
-  const attackerAbility = context.abilityRegistry?.getForPokemon(context.attacker);
-  const attackerIgnoresIndirectDamage = attackerAbility?.blocksIndirectDamage === true;
-  const isSilenced = silencesAfterEffects(context.attacker, context.move);
-  if (
-    actualDamage > 0 &&
-    targetAbility?.onAfterDamageReceived &&
-    !(isSilenced && targetAbility.isSilencedBySheerForce === true)
-  ) {
-    const attackerTypes = context.attackerTypes;
-    const selfTypes = defenderTypes;
-    const abilityEvents = targetAbility.onAfterDamageReceived({
-      self: target,
-      attacker: context.attacker,
-      move: context.move,
-      damageDealt: actualDamage,
-      abilityRegistry: context.abilityRegistry,
-      itemRegistry: context.itemRegistry,
-      typesOf: context.typesOf,
+  events.push(
+    ...answerHit(context, target, {
+      damage: actualDamage,
       hpLost,
       wasAtMaxHp,
       isCrit,
-      state: context.state,
-      selfTypes,
-      attackerTypes,
-      random: context.random,
-      contactNullified,
-      attackerIgnoresIndirectDamage,
-      statusRules: context.statusRules,
-    });
-    events.push(...abilityEvents);
-    // Joli Sourire, then Nœud Destin sending it back: each infatuated holder may use its Herbe Mentale.
-    for (const event of abilityEvents) {
-      const infatuated =
-        event.type === BattleEventType.StatusApplied && event.status === StatusType.Infatuated
-          ? context.state.pokemon.get(event.targetId)
-          : undefined;
-      if (infatuated !== undefined) {
-        events.push(
-          ...tryMentalHerbCure(
-            context.state,
-            infatuated,
-            StatusType.Infatuated,
-            context.itemRegistry,
-          ),
-        );
-      }
-    }
-  }
-
-  if (!isInSeries) {
-    events.push(...answerLastHit(context, target, hpLost));
-  }
-
-  // Nothing sticks to an Aventure trainer but the hit itself (plan 255).
-  if (
-    hasLanded &&
-    target.currentHp > 0 &&
-    target.isTrainer !== true &&
-    attackerAbility?.onAfterDamageDealt
-  ) {
-    const abilityEvents = attackerAbility.onAfterDamageDealt({
-      self: context.attacker,
-      target,
-      move: context.move,
-      damageDealt: actualDamage,
-      state: context.state,
-      selfTypes: context.attackerTypes,
-      targetTypes: defenderTypes,
-      random: context.random,
-      abilityRegistry: context.abilityRegistry,
-      itemRegistry: context.itemRegistry,
-    });
-    events.push(...abilityEvents);
-  }
-
-  // A berry the attacker just ate (Picore) neither heals nor strikes back.
-  const reactingItem = target.heldItemId === heldBeforeHit ? targetItem : undefined;
-
-  // Tension (unnerve): a living enemy with Tension keeps the target from eating its berry.
-  const berrySuppressed =
-    reactingItem?.isBerry === true && damageContext.fieldGlobal.defenderBerriesSuppressed === true;
-  const survivedHit = target.currentHp > 0;
-  if (
-    hasLanded &&
-    (survivedHit || reactingItem?.retaliatesWhenKnockedOut === true) &&
-    reactingItem?.onAfterDamageReceived &&
-    !(isSilenced && reactingItem.isSilencedBySheerForce === true) &&
-    !berrySuppressed
-  ) {
-    const result = reactingItem.onAfterDamageReceived({
-      target,
-      attacker: context.attacker,
-      move: context.move,
-      damageDealt: actualDamage,
-      wasAtMaxHp,
       isSuperEffective,
-      isContact: isContact && !contactNullified,
-      attackerIgnoresIndirectDamage,
-      isOnMistyTerrain: isOnFieldTerrain(context.state, target, defenderTypes, FieldTerrain.Misty),
-    });
-    events.push(...withCheekPouch(context, result.events));
-    if (result.consumeItem && reactingItem.leavesNothing === true) {
-      removeHeldItem(target);
-    } else if (result.consumeItem) {
-      consumeHeldItem(target, { isBerry: reactingItem.isBerry });
-    }
-    if (survivedHit && target.currentHp <= 0) {
-      events.push({
-        type: BattleEventType.PokemonKo,
-        pokemonId: target.id,
-        countdownStart: 0,
-      });
-    }
-  }
-
-  // Eject items (Bouton Fuite / Carton Rouge): on a damaging hit, teleport a mon back to a safe tile
-  // of its spawn zone, then consume. No bench in this tactical game → spawn-zone teleport is the
-  // analogue of the canonical switch-out. Skipped (and not consumed) when no safe tile is free.
-  if (
-    hasLanded &&
-    !isSilenced &&
-    target.currentHp > 0 &&
-    (reactingItem?.ejectsHolderOnHit || reactingItem?.ejectsAttackerOnHit)
-  ) {
-    const grid = new Grid(
-      context.state.grid[0]?.length ?? 0,
-      context.state.grid.length,
-      context.state.grid,
-    );
-    const ejectsAttacker = reactingItem.ejectsAttackerOnHit === true;
-    const teleportee = ejectsAttacker ? context.attacker : target;
-    const teleporteeTypes = ejectsAttacker ? context.attackerTypes : defenderTypes;
-    const threat = ejectsAttacker ? target.position : context.attacker.position;
-    // Ventouse resists the Carton Rouge eject; the card is used up all the same.
-    const resisted =
-      ejectsAttacker && teleportee.currentHp > 0
-        ? resistsForcedDisplacement(context.abilityRegistry, context.attacker, target)
-        : null;
-    const hasRoom = ejectionTile(context.state, grid, teleportee, teleporteeTypes, threat) !== null;
-    if (teleportee.currentHp > 0 && hasRoom) {
-      const outcome =
-        resisted ?? ejectToSpawn(context.state, grid, teleportee, teleporteeTypes, threat);
-      if (outcome !== null) {
-        const itemId = reactingItem.id;
-        events.push({
-          type: BattleEventType.HeldItemActivated,
-          pokemonId: target.id,
-          itemId,
-          targetIds: [teleportee.id],
-        });
-        events.push(outcome);
-        events.push({
-          type: BattleEventType.HeldItemConsumed,
-          pokemonId: target.id,
-          itemId,
-        });
-        consumeHeldItem(target);
-      }
-    }
-  }
+      hasLanded,
+      item: target.heldItemId === heldBeforeHit ? targetItem : undefined,
+      isInSeries,
+    }),
+  );
 
   // Accumulate this hit's damage; the attacker's post-move item hook fires once in handleDamage.
   if (hasLanded) {

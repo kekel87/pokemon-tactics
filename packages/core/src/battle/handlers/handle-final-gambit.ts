@@ -1,7 +1,7 @@
 import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
-import { answerLastHit } from "../answer-last-hit";
+import { answerSetLoss, interruptCharge } from "../answer-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
 import { faintEvents, recordSetLoss } from "../record-set-loss";
@@ -26,10 +26,16 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
     return cloneEvents;
   }
 
+  const hpBefore = target.currentHp;
+  const wasAtMaxHp = hpBefore === target.maxHp;
   markStruck(context.shared, target);
   const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
   if (shellEvents !== null) {
-    return shellEvents;
+    const lost = hpBefore - target.currentHp;
+    return [
+      ...shellEvents,
+      ...answerSetLoss(context, target, { damage: lost, hpLost: lost, wasAtMaxHp }),
+    ];
   }
 
   const survival = surviveLethalHit(context, target, damage);
@@ -39,6 +45,7 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
   recordSetLoss(context, target, applied);
 
   const events: BattleEvent[] = [
+    ...interruptCharge(context, target),
     { type: BattleEventType.DamageDealt, targetId: target.id, amount: applied, effectiveness: 1 },
     {
       type: BattleEventType.FinalGambitApplied,
@@ -51,7 +58,10 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
   if (survival !== null) {
     events.push(...survival);
   }
-  events.push(...answerLastHit(context, target, applied), ...faintEvents(target));
+  events.push(
+    ...faintEvents(target),
+    ...answerSetLoss(context, target, { damage: applied, hpLost: applied, wasAtMaxHp }),
+  );
 
   return events;
 }
