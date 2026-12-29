@@ -130,9 +130,10 @@
     }
   }
 
-  /* La hauteur de l'onglet le plus long, six lignes : « Retour » reste à la même place partout. */
+  /* La largeur de l'onglet Son et la hauteur de ses six lignes : rien ne bouge d'un onglet à l'autre. */
   .mn-tab-panels {
     font-size: clamp(18px, 2.6vmin, 40px);
+    min-inline-size: 24em;
 
     @media (height >= 500px) {
       min-block-size: calc(6 * (1lh + 2 * var(--pad-control-y) + 2px) + 5 * var(--mn-gap));
