@@ -79,6 +79,7 @@ class DaylightPlugin extends MaterialPluginBase {
         { name: "daylightLit", size: 3, type: "vec3" },
         { name: "daylightShade", size: 3, type: "vec3" },
         { name: "daylightFoot", size: 3, type: "vec3" },
+        { name: "daylightTurnedAway", size: 1, type: "float" },
       ],
       fragment: `#ifdef DAYLIGHT
         uniform mat4 daylightMatrix;
@@ -86,6 +87,7 @@ class DaylightPlugin extends MaterialPluginBase {
         uniform vec3 daylightLit;
         uniform vec3 daylightShade;
         uniform vec3 daylightFoot;
+        uniform float daylightTurnedAway;
       #endif`,
     };
   }
@@ -117,6 +119,7 @@ class DaylightPlugin extends MaterialPluginBase {
         ? Vector3.TransformCoordinates(Vector3.Zero(), pivot.getWorldMatrix())
         : Vector3.Zero();
     uniformBuffer.updateVector3("daylightFoot", foot);
+    uniformBuffer.updateFloat("daylightTurnedAway", look.turnedAway);
   }
 
   override hardBindForSubMesh(
@@ -173,8 +176,9 @@ class DaylightPlugin extends MaterialPluginBase {
           vec3 daylightPlace = vPositionW + 0.25 * daylightNormal / ${BABYLON_SPRITE_PIXELS_PER_UNIT}.0;
           daylightPlace = (floor(daylightPlace * ${BABYLON_SPRITE_PIXELS_PER_UNIT}.0) + 0.5) / ${BABYLON_SPRITE_PIXELS_PER_UNIT}.0;
           daylightPlace += 0.02 * daylightNormal;
-          float daylightShare = smoothstep(0.02, 0.2, dot(daylightNormal, daylightSun.xyz));
-          if (daylightShare > 0.0) { daylightShare *= daylightAt(daylightPlace, daylightNormal); }
+          float daylightFacing = smoothstep(0.02, 0.2, dot(daylightNormal, daylightSun.xyz));
+          float daylightShare = daylightTurnedAway;
+          if (daylightFacing > 0.0) { daylightShare = mix(daylightShare, daylightAt(daylightPlace, daylightNormal), daylightFacing); }
         #endif
         color.rgb *= mix(daylightShade, daylightLit, daylightShare);
       #endif`,

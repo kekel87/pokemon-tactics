@@ -9,6 +9,11 @@ export interface DaylightLook {
   readonly shade: Tint;
   /** The same shade for the Pokémon and the trainers, who must stay easy to read. */
   readonly spriteShade: Tint;
+  /**
+   * Light left on a face turned away from the sun, from 0 (as in a shadow) to 1 (as in the sun): its own
+   * colours are already darker, and the steps of a roof would otherwise draw stripes.
+   */
+  readonly turnedAway: number;
   /** Softness of the edge of a shadow, in tiles. */
   readonly softness: number;
   /** The line around the objects: 1 black, 0 the colour of the object. */
@@ -23,6 +28,7 @@ export const DAYLIGHT_LOOK: DaylightLook = {
   lit: [1.08, 1.07, 1.01],
   shade: [0.56, 0.58, 0.76],
   spriteShade: [0.74, 0.76, 0.88],
+  turnedAway: 0.5,
   softness: 0.07,
   ink: 0.72,
   outline: 0.6,
