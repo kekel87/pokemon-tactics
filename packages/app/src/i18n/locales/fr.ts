@@ -108,6 +108,8 @@ const fr: Translations = {
   "placement.waiting.you": "vous",
   "placement.window.remaining": "Temps restant : {seconds} s",
   "placement.window.label": "Placement",
+  "sandbox.hidePanel": "Masquer le panneau",
+  "sandbox.showPanel": "Afficher le panneau",
   "sandbox.reset": "Réinitialiser",
   "sandbox.exportJson": "Exporter JSON",
   "sandbox.importJson": "Importer JSON",

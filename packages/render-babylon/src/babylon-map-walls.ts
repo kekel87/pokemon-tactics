@@ -28,6 +28,10 @@ export interface MapWalls {
   /** Puts down the walls between the camera and the map. Once per frame. */
   faceCamera(azimuth: number): void;
   setInked(isInked: boolean): void;
+  /** Stands them all up, for an eye that is not the camera, until told to go back. */
+  showWhole(isWhole: boolean): void;
+  /** Goes up each time a wall is built. */
+  readonly revision: number;
   whenBuilt(): Promise<void>;
   dispose(): void;
 }
@@ -54,6 +58,7 @@ export function createMapWalls(
   const standing: { mesh: Mesh; edge: MapEdge; drop: number; ink: SceneryInkPlugin }[] = [];
   let isInked = false;
   let isDisposed = false;
+  let azimuth = 0;
 
   function applyInk({ mesh, ink }: { mesh: Mesh; ink: SceneryInkPlugin }): void {
     mesh.layerMask = isInked ? SCENERY_INK_LAYER : VISIBLE_LAYERS;
@@ -104,7 +109,17 @@ export function createMapWalls(
         applyInk(wall);
       }
     },
-    faceCamera(azimuth) {
+    get revision() {
+      return standing.length;
+    },
+    showWhole(isWhole) {
+      for (const { mesh, edge, drop } of standing) {
+        mesh.position.y = isWhole ? ground : ground - drop * (1 - raisedShare(edge, azimuth));
+        mesh.computeWorldMatrix(true);
+      }
+    },
+    faceCamera(next) {
+      azimuth = next;
       light.direction.set(-Math.SQRT2 * Math.cos(azimuth), -2, -Math.SQRT2 * Math.sin(azimuth));
       for (const { mesh, edge, drop } of standing) {
         mesh.position.y = ground - drop * (1 - raisedShare(edge, azimuth));

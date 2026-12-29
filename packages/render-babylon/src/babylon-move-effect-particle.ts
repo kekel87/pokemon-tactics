@@ -49,6 +49,8 @@ export interface Particle {
   stretched: boolean;
   /** Drawn over the Pokémon sprites (a blow's mark), not among them. */
   inFront: boolean;
+  /** Tiles further still towards the camera. */
+  pull: number;
   /**
    * Drawn after everything on the board, a liquid's surface included, which covers `inFront` (a
    * translucent mesh is drawn after the sprites of its group). Terrain still hides it.
@@ -102,6 +104,7 @@ export function particle(
     mirrored: false,
     stretched: false,
     inFront: false,
+    pull: 0,
     onTop: false,
     embedded: false,
     behind: false,

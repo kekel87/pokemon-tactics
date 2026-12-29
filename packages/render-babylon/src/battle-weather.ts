@@ -45,6 +45,8 @@ interface WeatherLook {
   readonly tint: Rgba;
   readonly falls: readonly Fall[];
   readonly veil?: Veil;
+  /** How much of the sun it hides, from 0 to 1. */
+  readonly clouds?: number;
 }
 
 const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
@@ -71,6 +73,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
     ],
   },
   rain: {
+    clouds: 1,
     tint: [0.09, 0.16, 0.34, 0.15],
     falls: [
       {
@@ -92,6 +95,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
     ],
   },
   sandstorm: {
+    clouds: 0.8,
     tint: [0.72, 0.52, 0.27, 0.09],
     veil: { paint: [0.86, 0.68, 0.4, 0.18], speed: 1.6, spread: 9 },
     falls: [
@@ -114,6 +118,7 @@ const WEATHER_LOOKS: Readonly<Record<WeatherKind, WeatherLook>> = {
     ],
   },
   snow: {
+    clouds: 0.7,
     tint: [0.72, 0.83, 0.98, 0.07],
     falls: [
       {
@@ -285,6 +290,10 @@ export interface BattleWeather {
   /** The weather over the board; null for a clear sky. */
   setWeather(kind: WeatherKind | null): void;
   setGround(ground: WeatherGround): void;
+  /** Leans the rays of light along the shadows of the board; null for their own way. */
+  setSun(sun: readonly [number, number, number] | null): void;
+  /** How much of the sun the weather hides, from 0 to 1. */
+  clouds(): number;
   dispose(): void;
 }
 
@@ -370,6 +379,7 @@ function createFall(
   fall: Fall,
   low: Vector3,
   size: Vector3,
+  towardsSun: Vector3 | null,
 ): WeatherPart {
   // The rays stand on the ground; the rest thins out if the air is taller.
   const layers = fall.isBeam ? 1 : size.y / AIR_HEIGHT;
@@ -413,7 +423,9 @@ function createFall(
   material.setVector3("size", size);
   material.setVector3(
     "trail",
-    speed.normalizeToNew().scale(fall.length / BABYLON_SPRITE_PIXELS_PER_UNIT),
+    (fall.isBeam && towardsSun ? towardsSun.negate() : speed.normalizeToNew()).scale(
+      fall.length / BABYLON_SPRITE_PIXELS_PER_UNIT,
+    ),
   );
   material.setFloat("sway", fall.sway);
   material.setFloat("width", fall.width);
@@ -453,6 +465,7 @@ export function createBattleWeather(scene: Scene, camera: Camera): BattleWeather
   let wanted: WeatherKind | null = null;
   let shown: WeatherKind | null = null;
   let ground: WeatherGround | null = null;
+  let towardsSun: Vector3 | null = null;
   let parts: WeatherPart[] = [];
   let strength = 0;
   let time = 0;
@@ -483,7 +496,7 @@ export function createBattleWeather(scene: Scene, camera: Camera): BattleWeather
     parts = [
       createTint(scene, tint),
       ...(veil ? [createVeil(scene, veil, mapLow, mapSize)] : []),
-      ...falls.map((fall) => createFall(scene, camera, fall, low, size)),
+      ...falls.map((fall) => createFall(scene, camera, fall, low, size, towardsSun)),
     ];
   };
 
@@ -505,6 +518,11 @@ export function createBattleWeather(scene: Scene, camera: Camera): BattleWeather
   });
 
   return {
+    clouds: () => (shown === null ? 0 : (WEATHER_LOOKS[shown].clouds ?? 0) * strength),
+    setSun(sun) {
+      towardsSun = sun === null ? null : new Vector3(...sun).normalize();
+      show(shown);
+    },
     setWeather(kind) {
       wanted = kind;
     },
