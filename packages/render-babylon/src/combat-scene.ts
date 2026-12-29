@@ -11,6 +11,7 @@ import type {
   CombatPokemonHandle,
   CombatScene,
   CombatSceneSpawn,
+  DaylightLook,
   DirectionPickerCallbacks,
   DirectionPickerHandle,
   SceneryLook,
@@ -103,6 +104,7 @@ import {
   type TileLiquidLookup,
 } from "./babylon-tile-highlights.js";
 import { createBattleWeather } from "./battle-weather.js";
+import { createBoardDaylight } from "./board-daylight.js";
 import { createBoardLighting } from "./board-lighting.js";
 import {
   BATTLE_TEXT_DURATION_MS,
@@ -336,6 +338,8 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   sceneryInk.setLook(sceneryLook);
   const battleWeather = createBattleWeather(scene, camera);
   const boardLighting = createBoardLighting(scene);
+  const boardDaylight = createBoardDaylight(scene);
+  let daylightLook: DaylightLook | null = null;
   let lensLook: { dispose(): void } | null = null;
 
   const hemisphericLight = new HemisphericLight("hemi", new Vector3(0, 1, 0), scene);
@@ -383,6 +387,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       pixelsPerWorldUnit: BABYLON_SPRITE_PIXELS_PER_UNIT,
       teamColor,
     });
+    billboard.setSun(daylightLook?.sun ?? null);
     const ready = billboard.load();
     // HUD parented to the sprite root (follows the glide); the head lift is re-read
     // each frame (0 until the atlas loads, then the real head offset).
@@ -594,6 +599,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         return;
       }
       boardLighting.setMap(loaded);
+      boardDaylight.setMap(loaded);
       terrain = extrudeTerrain(scene, loaded);
       terrain.setLook(sceneryLook?.ground ?? null);
       const { width, height } = loaded.map;
@@ -1275,6 +1281,14 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       lensLook = look === null ? null : createLensLook(scene, camera, look);
       boardLighting.setLook(look);
     },
+    setDaylightLook: (look) => {
+      daylightLook = look;
+      boardDaylight.setLook(look);
+      sceneryInk.setDaylight(look);
+      for (const { billboard } of billboards) {
+        billboard.setSun(look?.sun ?? null);
+      }
+    },
     setGridVisible: (isVisible) => {
       isGridShown = isVisible;
       showGrid();
@@ -1708,6 +1722,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       battleWeather.dispose();
       lensLook?.dispose();
       boardLighting.dispose();
+      boardDaylight.dispose();
       sceneryInk.dispose();
       scene.dispose();
       engine.dispose();

@@ -12,7 +12,7 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
 import type { Scene } from "@babylonjs/core/scene";
-import type { SceneryLook } from "@pokemon-tactic/render-ports";
+import type { DaylightLook, SceneryLook } from "@pokemon-tactic/render-ports";
 import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "./babylon-constants.js";
 import { INK_MARKS } from "./shaders/scenery-ink-plugin.js";
 
@@ -42,6 +42,8 @@ uniform float depthUnit;
 uniform float outline;
 uniform float fold;
 uniform vec2 grade;
+uniform float ink;
+uniform float isDay;
 
 float depthAt(vec2 uv) { return texture2D(inkDepth, uv).r / depthUnit; }
 
@@ -72,6 +74,7 @@ void main(void) {
   float line = 0.0;
   float crease = 0.0;
   float front = depth;
+  vec3 drawn = here.rgb;
   for (int i = 0; i < 16; i++) {
     // The inner ring is for the thin things a thick line would step over.
     if (i == 8 && outline * inkTexels < 1.5) { break; }
@@ -84,13 +87,17 @@ void main(void) {
     float jump = depth - other;
     bool isSame = isMarked(mark, here.a);
     bool isBefore = !isSame && !isEmpty && jump > 4.0 + 2.0 * reach;
-    if (isEmpty || isBefore) { line = 1.0; front = min(front, other); }
+    if (isEmpty || isBefore) {
+      line = 1.0;
+      if (other < front) { front = other; drawn = texture2D(inkColor, there).rgb; }
+    }
     else if (isSame && jump > 8.0 + 2.0 * reach) { crease = 1.0; }
   }
   if (isEmpty && line == 0.0) { discard; }
 
   vec3 tone = here.rgb;
-  if (line == 0.0 && here.a < ${INK_MARKS.leastOwnLight}) {
+  // By day the sun of the map has already lit it.
+  if (isDay == 0.0 && line == 0.0 && here.a < ${INK_MARKS.leastOwnLight}) {
     vec2 slope = 0.3333 * vec2(
       slopeAlong(uv, vec2(1.0, 0.0), 2.0, here.a, depth) + slopeAlong(uv, vec2(1.0, 0.0), 4.0, here.a, depth) + slopeAlong(uv, vec2(1.0, 0.0), 6.0, here.a, depth),
       slopeAlong(uv, vec2(0.0, 1.0), 2.0, here.a, depth) + slopeAlong(uv, vec2(0.0, 1.0), 4.0, here.a, depth) + slopeAlong(uv, vec2(0.0, 1.0), 6.0, here.a, depth));
@@ -98,10 +105,11 @@ void main(void) {
     float light = dot(normalize(vec3(slope, 1.0)), normalize(vec3(-0.55, 0.8, 0.45)));
     tone *= light > 0.74 ? vec3(1.1, 1.09, 1.02) : light > 0.3 ? vec3(0.9, 0.9, 0.93) : vec3(0.62, 0.61, 0.74);
   }
+  tone = mix(tone, drawn, line);
   tone = mix(vec3(dot(tone, vec3(0.299, 0.587, 0.114))), tone, grade.x);
   tone = (tone - 0.5) * grade.y + 0.5;
   tone *= 1.0 - fold * crease;
-  gl_FragColor = vec4(clamp(tone, 0.0, 1.0) * (1.0 - line), 1.0);
+  gl_FragColor = vec4(clamp(tone, 0.0, 1.0) * (1.0 - ink * line), 1.0);
   // A line lies on the edge it goes around, a little before it: the ground at the foot must not cover it.
   gl_FragDepth = (line > 0.0 ? front - 3.0 * outline : depth) * depthUnit;
 }`;
@@ -109,6 +117,8 @@ void main(void) {
 export interface SceneryInk {
   /** Draws what is on `SCENERY_INK_LAYER` that way; null stops. */
   setLook(look: SceneryLook | null): void;
+  /** By day the light comes from the map, and the line gives way to it; null for the usual one. */
+  setDaylight(look: DaylightLook | null): void;
   dispose(): void;
 }
 
@@ -122,12 +132,13 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
   inkCamera.mode = camera.mode;
   inkCamera.layerMask = SCENERY_INK_LAYER;
   let look: SceneryLook | null = null;
+  let daylight: DaylightLook | null = null;
   let target: RenderTargetTexture | null = null;
   const frustum = Array.from({ length: 6 }, () => new Plane(0, 0, 0, 0));
 
   const material = new ShaderMaterial("scenery-ink", scene, "sceneryInk", {
     attributes: ["position"],
-    uniforms: ["inkPixel", "inkTexels", "depthUnit", "outline", "fold", "grade"],
+    uniforms: ["inkPixel", "inkTexels", "depthUnit", "outline", "fold", "grade", "ink", "isDay"],
     samplers: ["inkColor", "inkDepth"],
   });
   material.backFaceCulling = false;
@@ -148,7 +159,9 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
     effect.setFloat2("inkPixel", uniforms.pixelX, uniforms.pixelY);
     effect.setFloat("inkTexels", uniforms.texels);
     effect.setFloat("depthUnit", uniforms.unit);
-    effect.setFloat("outline", look.outline);
+    effect.setFloat("outline", look.outline * (daylight?.outline ?? 1));
+    effect.setFloat("ink", daylight?.ink ?? 1);
+    effect.setFloat("isDay", daylight === null ? 0 : 1);
     effect.setFloat("fold", look.fold);
     effect.setFloat2("grade", look.saturation, look.contrast);
   });
@@ -226,6 +239,9 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
         sheet.setEnabled(false);
         drop();
       }
+    },
+    setDaylight(next) {
+      daylight = next;
     },
     dispose() {
       scene.onBeforeRenderObservable.remove(observer);
