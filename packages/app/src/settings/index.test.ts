@@ -2,7 +2,14 @@ import { CombatSpeed, isInstantCombat } from "@pokemon-tactic/view-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { initAudio, setAudioVolumes } from "../audio/audio-player";
 import { createLocalStorageStub, type LocalStorageStub } from "../testing/local-storage-stub";
-import { getSettings, initSettings, MAX_VOLUME, TurnCries, updateSettings } from "./index";
+import {
+  getSettings,
+  initSettings,
+  MAX_VOLUME,
+  onSettingsChange,
+  TurnCries,
+  updateSettings,
+} from "./index";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -83,6 +90,19 @@ describe("préférences persistées", () => {
       autoPlacement: false,
       damagePreview: false,
     });
+  });
+
+  it("prévient d'un réglage changé, puis se tait une fois le combat quitté", () => {
+    initSettings();
+    const seen: boolean[] = [];
+    const battle = new AbortController();
+    onSettingsChange(() => seen.push(getSettings().weatherEffects), battle.signal);
+
+    updateSettings({ weatherEffects: false });
+    battle.abort();
+    updateSettings({ weatherEffects: true });
+
+    expect(seen).toEqual([false]);
   });
 
   it("complète une clé absente par son défaut, sans écraser les choix déjà enregistrés", () => {

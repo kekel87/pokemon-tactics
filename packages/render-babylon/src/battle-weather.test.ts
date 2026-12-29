@@ -1,0 +1,89 @@
+import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Scene } from "@babylonjs/core/scene";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { type BattleWeather, createBattleWeather } from "./battle-weather.js";
+
+const GROUND = { centerX: 0, centerZ: 0, width: 8, depth: 6 };
+
+let engine: NullEngine;
+let scene: Scene;
+let weather: BattleWeather;
+
+/** Longer than a weather takes to leave and the next one to settle. */
+function letItSettle(): void {
+  for (let frame = 0; frame < 30; frame++) {
+    scene.onBeforeRenderObservable.notifyObservers(scene);
+  }
+}
+
+const drawn = (): string[] => scene.meshes.map((mesh) => mesh.name).sort();
+
+beforeEach(() => {
+  vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+  engine = new NullEngine();
+  vi.spyOn(engine, "getDeltaTime").mockReturnValue(100);
+  scene = new Scene(engine);
+  weather = createBattleWeather(scene, new FreeCamera("camera", Vector3.Zero(), scene));
+});
+
+afterEach(() => {
+  scene.dispose();
+  vi.unstubAllGlobals();
+  engine.dispose();
+});
+
+describe("battle weather", () => {
+  it("draws nothing under a clear sky", () => {
+    weather.setGround(GROUND);
+    letItSettle();
+
+    expect(drawn()).toEqual([]);
+  });
+
+  it("waits for the map before it draws a weather already announced", () => {
+    weather.setWeather("rain");
+    letItSettle();
+    expect(drawn()).toEqual([]);
+
+    weather.setGround(GROUND);
+    letItSettle();
+    expect(drawn()).toEqual(["weather-fall", "weather-fall", "weather-tint"]);
+  });
+
+  it("replaces a weather by the next one, and leaves nothing behind", () => {
+    weather.setGround(GROUND);
+    weather.setWeather("rain");
+    letItSettle();
+    weather.setWeather("sandstorm");
+    letItSettle();
+    expect(drawn()).toEqual(["weather-fall", "weather-fall", "weather-tint", "weather-veil"]);
+
+    weather.setWeather(null);
+    letItSettle();
+    expect(drawn()).toEqual([]);
+    expect(scene.materials).toEqual([]);
+  });
+
+  it("fades out instead of vanishing at once", () => {
+    weather.setGround(GROUND);
+    weather.setWeather("snow");
+    letItSettle();
+
+    weather.setWeather(null);
+    scene.onBeforeRenderObservable.notifyObservers(scene);
+
+    expect(drawn()).not.toEqual([]);
+  });
+
+  it("clears its meshes when the battle ends", () => {
+    weather.setGround(GROUND);
+    weather.setWeather("sun");
+    letItSettle();
+
+    weather.dispose();
+
+    expect(drawn()).toEqual([]);
+  });
+});

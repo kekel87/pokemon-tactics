@@ -1,6 +1,5 @@
 import type { Direction } from "@pokemon-tactic/core";
 import type { HighlightKind } from "./highlight-kind.js";
-import type { LensLook } from "./lens-look.js";
 import type { MoveEffectPlayback, MoveEffectSpec } from "./move-effect.js";
 import type {
   AuraRingSpec,
@@ -335,8 +334,6 @@ export interface CombatScene {
   setGridVisible(isVisible: boolean): void;
   /** Shows the weather over the board; null for a clear sky. */
   setWeather(kind: WeatherKind | null): void;
-  /** Lays the 2D-HD look over the picture; null for none. */
-  setLensLook(look: LensLook | null): void;
   /** Draws the objects of the map another way; null for the way of the game. */
   setSceneryLook(look: SceneryLook | null): void;
   /** Jump straight to a zoom notch (the `1`/`2`/`3` keys); the index is clamped in range. */

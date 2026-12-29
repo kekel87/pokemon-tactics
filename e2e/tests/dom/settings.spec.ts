@@ -75,6 +75,17 @@ test("paramètres : la vitesse des combats bascule Normale ⇄ Instantanée", as
   }
 });
 
+test("paramètres : les effets de météo se coupent, et le choix est relu", async ({ page }) => {
+  const { settings } = await openSettings(page);
+  const weather = page.getByTestId("setting-weather-effects");
+  await expect(weather).toHaveText("OUI");
+  await weather.click();
+  await expect(weather).toHaveText("NON");
+
+  await reloadIntoSettings(page, settings);
+  await expect(weather).toHaveText("NON");
+});
+
 // Plans 233 et 238, `.claude/rules/multi-input.md` : chaque ligne est atteinte aux FLÈCHES depuis sa
 // voisine — on ne focalise jamais la cible elle-même, ce qui court-circuiterait la navigation
 // spatiale qu'on veut prouver. Sur la ligne Volume, c'est le CURSEUR qui tient la colonne des
