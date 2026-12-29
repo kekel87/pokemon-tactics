@@ -176,14 +176,14 @@ describe("the Mega Ring of the third League (plan 347)", () => {
     expect(await reopen()).toEqual([]);
   });
 
-  it("never comes to a champion of Kalos, who has it from the Tower of Mastery", async () => {
+  it("does not come to a champion of Kalos with no other League", async () => {
     startAdventure(buildTestSave("kalos-maitre"));
 
     expect(await reopen()).not.toContain(GOT);
-    expect(rings(requireAdventure())).toBe(1);
+    expect(rings(requireAdventure())).toBe(0);
   });
 
-  it("leaves the Tower of Mastery open to whoever has it already, without a second one", () => {
+  it("is promised, not given, at the Tower of Mastery", () => {
     const save = buildTestSave("kalos-mega");
     const scene = REGIONS.kalos.story.visits.find(
       ({ gives }) => gives.flag === KalosFlag.MegaScene,
@@ -193,10 +193,11 @@ describe("the Mega Ring of the third League (plan 347)", () => {
         ({ text }) => text,
       );
     startAdventure(save);
-    expect(linesOf()).toContain(GOT);
+    expect(linesOf()).toContain(story("kalos.gurkinn.promise", { name: save.playerName }));
+    receiveGain(save, scene?.gives ?? {});
+    expect(rings(save)).toBe(0);
 
     save.keyItems.push(MEGA_RING);
-    expect(linesOf()).not.toContain(GOT);
     expect(linesOf()).toContain(story("kalos.gurkinn.owned", { name: save.playerName }));
     receiveGain(save, scene?.gives ?? {});
     expect(rings(save)).toBe(1);

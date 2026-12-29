@@ -207,18 +207,16 @@ describe("the import check", () => {
     expect(migrateSave(older)).toEqual({ ...save, seen: [], caught: [], pendingMoves: [] });
   });
 
-  it("hands the Mega Ring, once, to a save that saw the tower's scene before it was given", () => {
+  it("leaves the Mega Ring to the third League, even once the tower's scene is seen", () => {
     const written = {
       ...saveWithStarter(),
       flags: [KalosFlag.MegaScene],
       keyItems: ["poke-flute"],
     };
 
-    const opened = migrateSave(JSON.parse(JSON.stringify(written)));
-
-    expect(opened).toEqual({ ...written, keyItems: ["poke-flute", MEGA_RING] });
-    expect(migrateSave(opened)).toEqual(opened);
-    expect(migrateSave({ ...written, flags: [] }).keyItems).toEqual(["poke-flute"]);
+    expect(migrateSave(written).keyItems).toEqual(["poke-flute"]);
+    const owned = { ...written, keyItems: [MEGA_RING] };
+    expect(migrateSave(owned).keyItems).toEqual([MEGA_RING]);
   });
 
   it.each(["bulbasaur", "charmander", "squirtle"])(

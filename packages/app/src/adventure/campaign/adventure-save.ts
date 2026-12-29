@@ -22,11 +22,9 @@ import {
   GalarFlag,
   hasPersonality,
   KANTO_TRAINERS,
-  KalosFlag,
   KantoFlag,
   KantoKeyItem,
   loadData,
-  MEGA_RING,
   PERSONALITY_VALUES,
   SinnohFlag,
 } from "@pokemon-tactic/data";
@@ -346,7 +344,6 @@ const MIGRATIONS: Readonly<
 
 /** Moment de la trame → l'objet clé qu'il donne depuis peu : une partie qui l'a déjà vécu le reçoit en s'ouvrant. */
 const LATE_KEY_ITEMS: Readonly<Record<string, string>> = {
-  [KalosFlag.MegaScene]: MEGA_RING,
   [SinnohFlag.EternaBuildingFreed]: BICYCLE,
   [GalarFlag.Bike]: BICYCLE,
 };

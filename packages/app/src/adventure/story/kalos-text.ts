@@ -107,14 +107,14 @@ export const KALOS_FR = {
   "kalos.korrina.geosenge":
     "Hé ! Mes deux Lucario te suivent des yeux depuis tout à l'heure. Un combat pour savoir lequel te préfère !",
   "kalos.serena.tower":
-    "Cornélius ne confiera son Méga-Anneau qu'à l'un de nous. Je ne te ferai pas de cadeau, {name}.",
+    "Cornélius ne montrera la Méga-Évolution qu'à l'un de nous. Je ne te ferai pas de cadeau, {name}.",
   "kalos.korrina.tower":
     "Te voilà au sommet ! Lucario veut se battre avec toi, une fois encore. Allons-y !",
   "kalos.visit.towerTop": "Parler à Cornélius",
   "kalos.gurkinn.mega":
     "Regarde Lucario et Cornélia. Une Gemme Sésame, une Méga-Gemme, et deux cœurs qui battent ensemble : voilà la Méga-Évolution.",
-  "kalos.gurkinn.bond":
-    "Ce lien, Lucario l'a senti chez toi. Ce Méga-Anneau te revient, {name}. Porte-le sur toutes les routes du monde.",
+  "kalos.gurkinn.promise":
+    "Ce lien, Lucario l'a senti chez toi, {name}. Mais un Méga-Anneau se mérite. Gagne trois Ligues, et le tien viendra jusqu'à toi.",
   "kalos.gurkinn.owned":
     "Cet anneau à ton poignet… Tu connais donc déjà ce lien, {name}. Lucario l'a senti chez toi. Garde ton Méga-Anneau, et porte-le sur toutes les routes du monde.",
   "kalos.korrina.lucario":
@@ -183,7 +183,7 @@ export const KALOS_FR = {
     "« Vous revenez de la Grotte Étincelante ? Cette pierre dormait avec nos fossiles. Elle est pour Ptéra, j'en suis sûr. »",
   "kalos.visit.korrinaStone": "Parler à Cornélia",
   "kalos.korrina.stone":
-    "J'allais oublier ! Voici la Méga-Gemme de Lucario. Sans elle, ton anneau ne lui sert à rien.",
+    "J'allais oublier ! Voici la Méga-Gemme de Lucario. Garde-la bien : c'est elle que le Méga-Anneau réveille.",
   "kalos.visit.oldMan": "Parler au vieil homme",
   "kalos.oldMan.stone":
     "« Personne ne vient jamais jusqu'ici. Prends cette pierre : elle luit la nuit, comme la queue d'un Pharamp. »",
@@ -429,13 +429,13 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "kalos.korrina.geosenge":
     "Hey! My two Lucario have been watching you for a while. A battle, to see which one likes you best!",
   "kalos.serena.tower":
-    "Gurkinn will entrust his Mega Ring to only one of us. I won't go easy on you, {name}.",
+    "Gurkinn will show Mega Evolution to only one of us. I won't go easy on you, {name}.",
   "kalos.korrina.tower": "You made it to the top! Lucario wants to battle you once more. Let's go!",
   "kalos.visit.towerTop": "Talk to Gurkinn",
   "kalos.gurkinn.mega":
     "Look at Lucario and Korrina. A Key Stone, a Mega Stone, and two hearts beating as one: that is Mega Evolution.",
-  "kalos.gurkinn.bond":
-    "Lucario felt that bond in you. This Mega Ring is yours, {name}. Wear it on every road in the world.",
+  "kalos.gurkinn.promise":
+    "Lucario felt that bond in you, {name}. But a Mega Ring must be earned. Win three Leagues, and yours will find its way to you.",
   "kalos.gurkinn.owned":
     "That ring on your wrist… So you already know this bond, {name}. Lucario felt it in you. Keep your Mega Ring, and wear it on every road in the world.",
   "kalos.korrina.lucario":
@@ -503,7 +503,7 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
     "\"Back from Glittering Cave? This stone was lying among our fossils. It's meant for Aerodactyl, I'm sure of it.\"",
   "kalos.visit.korrinaStone": "Talk to Korrina",
   "kalos.korrina.stone":
-    "I almost forgot! Here's Lucario's Mega Stone. Without it, your ring won't do it any good.",
+    "I almost forgot! Here's Lucario's Mega Stone. Keep it safe: it's what a Mega Ring awakens.",
   "kalos.visit.oldMan": "Talk to the old man",
   "kalos.oldMan.stone":
     '"Nobody ever comes all the way out here. Take this stone: it glows at night, like an Ampharos\'s tail."',
@@ -745,14 +745,14 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.korrina.geosenge":
     "¡Eh! Mis dos Lucario no te quitan ojo. ¡Un combate, para saber a cuál le gustas más!",
   "kalos.serena.tower":
-    "Cornelio solo confiará su Mega-Aro a uno de nosotros. No te lo pondré fácil, {name}.",
+    "Cornelio solo enseñará la Megaevolución a uno de nosotros. No te lo pondré fácil, {name}.",
   "kalos.korrina.tower":
     "¡Has llegado a la cima! Lucario quiere combatir contigo una vez más. ¡Vamos!",
   "kalos.visit.towerTop": "Hablar con Cornelio",
   "kalos.gurkinn.mega":
     "Mira a Lucario y a Corelia. Una Piedra Activadora, una megapiedra y dos corazones que laten juntos: eso es la Megaevolución.",
-  "kalos.gurkinn.bond":
-    "Lucario ha sentido ese lazo en ti. Este Mega-Aro es tuyo, {name}. Llévalo por todos los caminos del mundo.",
+  "kalos.gurkinn.promise":
+    "Lucario ha sentido ese lazo en ti, {name}. Pero un Mega-Aro hay que ganárselo. Gana tres Ligas y el tuyo llegará hasta ti.",
   "kalos.gurkinn.owned":
     "Ese aro en tu muñeca… Así que ya conoces este lazo, {name}. Lucario lo ha sentido en ti. Conserva tu Mega-Aro y llévalo por todos los caminos del mundo.",
   "kalos.korrina.lucario": "¡Lucario no quiere separarse de ti! Por favor, {name}, llévatelo.",
@@ -819,7 +819,7 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
     "«¿Vienes de la Cueva Brillante? Esta piedra dormía entre nuestros fósiles. Es para Aerodactyl, no me cabe duda».",
   "kalos.visit.korrinaStone": "Hablar con Corelia",
   "kalos.korrina.stone":
-    "¡Casi se me olvida! Esta es la megapiedra de Lucario. Sin ella, tu aro no le sirve de nada.",
+    "¡Casi se me olvida! Esta es la megapiedra de Lucario. Guárdala bien: es lo que despierta el Mega-Aro.",
   "kalos.visit.oldMan": "Hablar con el anciano",
   "kalos.oldMan.stone":
     "«Nadie viene nunca hasta aquí. Toma esta piedra: brilla de noche, como la cola de un Ampharos».",

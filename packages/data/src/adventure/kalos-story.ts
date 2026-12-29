@@ -260,19 +260,17 @@ export const KALOS_STORY = {
       nodeId: "tower-of-mastery",
       label: "kalos.visit.towerTop",
       needs: { rivalFought: KORRINA_TOWER },
+      // No ring from him: whoever has won enough Leagues came with theirs (`MEGA_RING_SCENE`).
       before: [
         { by: GURKINN, text: "kalos.gurkinn.mega" },
         {
           by: GURKINN,
-          text: "kalos.gurkinn.bond",
+          text: "kalos.gurkinn.promise",
           ifOwned: { item: MEGA_RING, text: "kalos.gurkinn.owned" },
         },
       ],
-      gives: { keyItems: [MEGA_RING], flag: KalosFlag.MegaScene, heals: true },
-      after: [
-        { text: "megaRing.got", obtained: true, ifOwned: { item: MEGA_RING } },
-        { by: KORRINA, text: "kalos.korrina.lucario" },
-      ],
+      gives: { flag: KalosFlag.MegaScene, heals: true },
+      after: [{ by: KORRINA, text: "kalos.korrina.lucario" }],
     },
     {
       id: "kalos-surf",

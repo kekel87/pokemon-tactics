@@ -62,8 +62,8 @@ Pas d'élevage : tout Pokémon capturé peut devenir celui qu'on veut, contre de
 
 ## Choix par défaut, à relire par Michaël
 
-1. À Kalos, Cornélius donne aujourd'hui l'anneau pendant l'histoire. Défaut : la scène reste, mais il le promet pour
-   plus tard tant que trois Ligues ne sont pas gagnées.
+1. Fait (accord du 29/12) : à Kalos, Cornélius ne donne plus l'anneau, il le promet pour la troisième Ligue ; les gemmes
+   cachées de Kalos attendent l'anneau.
 2. Une partie qui a déjà le Méga-Anneau le garde.
 3. Une partie qui a déjà battu des champions reçoit leurs CT d'un coup.
 4. Les CT suivent celles que le champion donne dans les jeux de sa région ; un champion sans CT connue de notre jeu en

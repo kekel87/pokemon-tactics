@@ -48,17 +48,21 @@ describe("Kalos, one-time Pokemon and gifts (plan 330)", () => {
     const stonesIn = (save: AdventureSave) => save.keyItems.filter(isMegaStone);
     const places = new Set(KALOS_REGION.story.visits.map(({ nodeId }) => nodeId));
 
-    expect(story.keyItems).toContain(MEGA_RING);
-    expect(stonesIn(story)).toHaveLength(21);
+    // The hidden ones wait for the ring, which comes with the third League.
+    expect(story.keyItems).not.toContain(MEGA_RING);
+    expect(stonesIn(story)).toHaveLength(7);
 
+    story.keyItems.push(MEGA_RING);
     registerSeen(story, ["gastly"]);
     registerCaught(story, ["charmeleon", "squirtle", "mewtwo"]);
-    for (const visit of [...places].flatMap((nodeId) => visitsAt(story, nodeId))) {
-      receiveGain(story, visit.gives);
+    const open = () => [...places].flatMap((nodeId) => visitsAt(story, nodeId));
+    for (let visits = open(); visits.length > 0; visits = open()) {
+      for (const visit of visits) {
+        receiveGain(story, visit.gives);
+      }
     }
     const stones = stonesIn(story);
     expect(stones).toHaveLength(27);
     expect(new Set(stones).size).toBe(27);
-    expect([...places].flatMap((nodeId) => visitsAt(story, nodeId))).toEqual([]);
   });
 });
