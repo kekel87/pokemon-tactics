@@ -4,6 +4,7 @@ import { adventureOutcome } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import { type AdventureEncounter, applyAdventureOutcome } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
+import { startAdventure } from "../campaign/adventure-store";
 import { buildTestSave } from "../campaign/test-saves";
 import { ALL_REGIONS, findTrainer, REGIONS } from "./regions";
 import { rematchTeam, rematchTrainers } from "./rematches";
@@ -78,6 +79,7 @@ describe("rematches (plan 347)", () => {
 
   it("losing one takes nothing back from the League", () => {
     const save = buildTestSave("kanto-fini");
+    startAdventure(save);
     const beaten = [...save.defeatedTrainers];
     const encounter: AdventureEncounter = {
       kind: "trainer",
