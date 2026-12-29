@@ -352,9 +352,9 @@ Planche, tableau et animations hors git : `assets-src/references/aventure/sprite
 Fiches animées et modèles hors git : `assets-src/references/aventure/sprites-dresseurs/` (`fiche-<id>-animations.gif`,
 `spritekiln-<id>/`).
 
-- Ce qui a fait la différence : partir de l'artwork officiel en pied (Poképédia), proportions chibi Mystery Dungeon
-  (épaules étroites, grosse tête), yeux peints et calés sur la grille de pixels, tête figée sur les images tenues.
-  Le détail est dans `assets-src/poc-sprites/regles-dresseurs.md`.
+- Ce qui a fait la différence : partir de l'artwork officiel en pied (Poképédia), proportions élancées et
+  épaules étroites (pas de grosse tête « chibi »), yeux peints et calés sur la grille de pixels, tête figée sur
+  les images tenues. Le détail est dans `assets-src/poc-sprites/regles-dresseurs.md`.
 - Taille sans l'ombre : Red et Ondine 28-29 px, Pierre 32 px, Major Bob 36 px, au-dessus de Machopeur.
 - Coût mesuré : en un coup (une seule image regardée, contrôles en texte), environ 7 min et 170 000 jetons par
   personnage ; une relecture de directeur artistique automatique multiplie le coût par quatre environ.

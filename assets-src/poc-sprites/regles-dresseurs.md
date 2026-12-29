@@ -20,6 +20,11 @@ Les docs complètes (`spritekiln/docs/agent/*.md`) ne servent que pour une quest
 | Ado (Pierre) | 0.80 | 1.6 | 0.235, 0.54 | 0.28 + 0.27 | 0.36 + 0.342 | 56 | 32 px |
 | Adulte (Major Bob) | 1.0 | 1.75 | 0.29, 0.55 | 0.36 + 0.34 | 0.46 + 0.44 | 72 (`center [0, 1.2, 0]`) | 36 px |
 
+Pas de dresseur à grosse tête (« chibi ») sans demande de l'humain : ce choix de style vaut pour tous à la fois. Une
+comparaison entre outils se fait à la même hauteur en pixels et au même agrandissement.
+
+Une pièce ajoutée au buste (écharpe, sac) déclare `space: torso_rot`, sinon elle suit le bassin.
+
 Jambes tendues : la somme des longueurs IK des jambes égale la distance hanche → cheville au repos.
 
 ## Expressions des yeux
