@@ -56,6 +56,13 @@ dans `CROWD_SPRITE_IDS` doit les avoir.
   franche ou disparaissent. Deux vêtements voisins de même teinte se confondent : écarter les couleurs.
 - Mains à 1 px : un geste se lit au bras, pas aux doigts. Un geste vers la caméra (s, n) se triche par direction.
 
+- **Assis** : bassin et pieds immobiles, seul le buste respire (`lean`) ; un `bob` qui oscille fait sautiller.
+- **Bras levé** : l'écarter en diagonale de profil et de trois quarts, sinon la tête le cache. Pour un ado :
+  `[0.66 - 0.2*pulse(abs(yaw), 90, 45), 0.9, 0.4*pulse(abs(yaw), 90, 45)]`.
+- Hauteur debout, mesurée sur l'atlas hors ombre : 27 à 29 px pour un enfant, 34 à 37 px pour un adulte.
+- **Uniforme d'équipe** : partir de la spec du sbire Rocket, changer rampes, coiffe et peinture du buste, emprunter
+  `throw`, `faint` et `celebrate` à un adulte réussi qui n'ajoute aucun canal (`validate` le dit).
+
 ## Caractère
 Chaque personnage a ses propres variantes de `throw`, `faint`, `item` et `celebrate`, proposées à l'humain avant de
 les faire. `item` part de ce que le personnage porte : sac à dos, sacoche, ceinture ou poche.

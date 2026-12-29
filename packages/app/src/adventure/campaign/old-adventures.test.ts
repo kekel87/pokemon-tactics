@@ -1,5 +1,6 @@
 import { BICYCLE } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { removeStored } from "../../app/game-storage";
 import { createLocalStorageStub, type LocalStorageStub } from "../../testing/local-storage-stub";
 import johtoGame from "../../testing/old-saves/adventure-aventure-johto.json";
 import kantoGame from "../../testing/old-saves/adventure-aventure-jouable.json";
@@ -14,6 +15,8 @@ describe("adventures saved by older versions", () => {
   beforeEach(() => {
     stub = createLocalStorageStub();
     vi.stubGlobal("localStorage", stub.storage);
+    // Sans stockage, un autre fichier de tests du même fil a pu laisser une partie en mémoire.
+    removeStored(STORAGE_KEY);
   });
   afterEach(() => {
     vi.unstubAllGlobals();

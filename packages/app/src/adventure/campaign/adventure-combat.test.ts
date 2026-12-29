@@ -6,8 +6,12 @@ import {
   loadData,
   loadKantoWorldMap,
   loadUnovaWorldMap,
+  TRAINER_CHARACTERS,
 } from "@pokemon-tactic/data";
 import { afterEach, describe, expect, it } from "vitest";
+import spriteManifest from "../../../public/assets/sprites/sprites-manifest.json" with {
+  type: "json",
+};
 import { getLanguage, Language, setLanguage, t } from "../../i18n";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { gymLineup, nextSiteOpponents } from "../story/storyline";
@@ -154,7 +158,7 @@ describe("a battle against several trainers (plan 313)", () => {
     expect(foes?.pokemonDefinitionIds).toEqual([
       ...pair.flatMap((trainer) => trainer.team.map((member) => member.species)),
       "trainer-fillette",
-      "trainer-fillette",
+      "trainer-pique-nique",
     ]);
     expect(foeTrainers.map((id) => context?.trainerNames[id])).toEqual(
       pair.map((trainer) => trainer.name),
@@ -370,5 +374,15 @@ describe("leaving a battle from its menu", () => {
 
     expect(t(labels.entry)).toBe("Abandonner");
     expect(t(labels.confirm)).toBe("Abandonner ce combat ? Il comptera comme une défaite.");
+  });
+});
+
+describe("trainer sprites", () => {
+  it("are packed for every character", () => {
+    const missing = Object.values(TRAINER_CHARACTERS).filter(
+      ({ sprite }) => !(`trainer-${sprite}` in spriteManifest.atlas),
+    );
+
+    expect(missing).toEqual([]);
   });
 });

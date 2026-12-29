@@ -106,8 +106,8 @@ export interface AdventureCombatContext {
   /** Id d'instance → `uid` du Pokémon du joueur. */
   playerUids: Record<string, string>;
   /**
-   * Id d'instance d'un dresseur engagé → son portrait. Le sprite ne suffit pas : Koga emprunte celui du
-   * gamin, et deux alliés d'un combat groupé peuvent partager le même.
+   * Id d'instance d'un dresseur engagé → son portrait. Le sprite ne suffit pas : plusieurs
+   * personnages partagent le même.
    */
   trainerPortraits: Record<string, string>;
   /** Combat du tutoriel : attaques réduites, IA qui frappe, bulles d'aide. */
@@ -139,26 +139,9 @@ export interface AdventureBattleOutcome {
 }
 
 const PLAYER_SPRITE = "red";
-/** Sprites de dresseurs empaquetés (`sprites-trainer-<id>.bin`) ; un absent retombe sur `gamin`. */
-const PACKED_TRAINER_SPRITES: ReadonlySet<string> = new Set([
-  "red",
-  "pierre",
-  "ondine",
-  "major-bob",
-  "erika",
-  "jeannine",
-  "morgane",
-  "fillette",
-  "gamin",
-  "blue",
-  "sbire-rocket",
-  "scout",
-  "montagnard",
-  "campeur",
-]);
 
 function spriteId(sprite: string): string {
-  return `${TRAINER_DEFINITION_PREFIX}${PACKED_TRAINER_SPRITES.has(sprite) ? sprite : "gamin"}`;
+  return `${TRAINER_DEFINITION_PREFIX}${sprite}`;
 }
 
 const portraitId = (portrait: string): string => `${TRAINER_PORTRAIT_PREFIX}${portrait}`;
