@@ -5299,15 +5299,6 @@ function closestDistanceToEnemies(
   pokemonId: string,
   engine: BattleEngine,
 ): number {
-  let minDistance = Number.POSITIVE_INFINITY;
   const targets = enemies.map((enemy) => enemy.position);
-  const pathDistances = engine.computePathDistances(from, targets, pokemonId);
-  for (const [index, target] of targets.entries()) {
-    const pathDist = pathDistances[index] ?? Number.POSITIVE_INFINITY;
-    const dist = pathDist === Number.POSITIVE_INFINITY ? manhattanDistance(from, target) : pathDist;
-    if (dist < minDistance) {
-      minDistance = dist;
-    }
-  }
-  return minDistance;
+  return engine.distanceToNearest(from, targets, pokemonId);
 }

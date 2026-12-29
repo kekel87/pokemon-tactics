@@ -3404,47 +3404,55 @@ export class BattleEngine {
   }
 
   /**
-   * Steps from `from` to each of `targets`, `Infinity` for the ones out of reach. One flood serves them
-   * all: the AI asks for every foe at each tile it may walk to.
+   * Steps from `from` to the nearest of `targets`; one no walk leads to counts as the crow flies. The AI asks
+   * at each tile it may walk to: the flood stops once none of the others can be nearer.
    */
-  computePathDistances(from: Position, targets: readonly Position[], pokemonId: string): number[] {
+  distanceToNearest(from: Position, targets: readonly Position[], pokemonId: string): number {
     const pokemon = this.state.pokemon.get(pokemonId);
     const pokemonTypes = pokemon ? this.effectiveTypesOf(pokemon) : [];
     const isGhost = pokemonTypes.includes(PokemonType.Ghost);
     const profileAt = pokemon ? this.movementProfiles(pokemon) : () => UNKNOWN_MON_PROFILE;
 
     const posKey = (p: Position): string => `${p.x},${p.y}`;
-    const awaited = new Set(targets.map(posKey));
-    awaited.delete(posKey(from));
-    const distances = new Map<string, number>([[posKey(from), 0]]);
+    // A walk is never shorter than the crow flies: what is awaited cannot be nearer than this.
+    const awaited = new Map(
+      targets.map((target) => [posKey(target), manhattanDistance(from, target)]),
+    );
+    const seen = new Set([posKey(from)]);
     let frontier: Position[] = [from];
+    let nearest = Number.POSITIVE_INFINITY;
 
-    for (let distance = 1; frontier.length > 0 && awaited.size > 0; distance++) {
+    for (let distance = 0; frontier.length > 0; distance++) {
+      for (const position of frontier) {
+        if (awaited.delete(posKey(position))) {
+          nearest = Math.min(nearest, distance);
+        }
+      }
+      if (Math.min(...awaited.values()) >= nearest) {
+        return nearest;
+      }
       const next: Position[] = [];
       for (const position of frontier) {
         const profile = profileAt(position);
         for (const neighbor of this.grid.getNeighbors(position)) {
           const key = posKey(neighbor.position);
           if (
-            distances.has(key) ||
-            !this.canStep(profile, profileAt(neighbor.position), position, neighbor, isGhost)
+            !seen.has(key) &&
+            this.canStep(profile, profileAt(neighbor.position), position, neighbor, isGhost)
           ) {
-            continue;
+            seen.add(key);
+            next.push(neighbor.position);
           }
-          distances.set(key, distance);
-          awaited.delete(key);
-          next.push(neighbor.position);
         }
       }
       frontier = next;
     }
-
-    return targets.map((target) => distances.get(posKey(target)) ?? Number.POSITIVE_INFINITY);
+    return Math.min(nearest, ...awaited.values());
   }
 
   /**
    * Where to stop this turn on the walk that takes the fewest turns to a tile `isGoal` accepts, or null
-   * if there is none or the mon already stands on one. Unlike `computePathDistances`, it counts the
+   * if there is none or the mon already stands on one. Unlike `distanceToNearest`, it counts the
    * stops: a fallen mon can be walked over, never stopped on, and the swamp halves the steps. Magma is
    * walked through only when there is no other way.
    */
