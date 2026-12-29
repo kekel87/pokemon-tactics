@@ -103,19 +103,22 @@ function fallenColumn(): VoxelModel {
 }
 
 /** An offering table, low, a turquoise sun set in its top. */
-function altar(): VoxelModel {
+/** The top of an altar, laid on a cell half a block up: one steps onto it. */
+function altarTop(): VoxelModel {
   const model = new VoxelModel();
-  masonry(model, [-11, -11, 0], [10, 10, 7], 5);
-  model.box([-12, -12, 8], [11, 11, 10], STONE[2]);
-  for (let x = -9; x < 9; x++) {
-    for (let y = -9; y < 9; y++) {
+  model.box([-12, -12, 0], [11, 11, 0], STONE[2]);
+  for (let x = -12; x < 12; x++) {
+    for (let y = -12; y < 12; y++) {
       const far = Math.hypot(x + 0.5, y + 0.5);
       const angle = Math.atan2(y + 0.5, x + 0.5);
       const isRay = Math.floor(((angle + Math.PI) * 6) / Math.PI) % 2 === 0;
-      if (far < 4) {
-        model.set(x, y, 11, GOLD[1]);
+      const isRim = Math.max(Math.abs(x + 0.5), Math.abs(y + 0.5)) > 11;
+      if (isRim) {
+        model.set(x, y, 0, STONE[1]);
+      } else if (far < 4) {
+        model.set(x, y, 0, GOLD[1]);
       } else if (far < 9 && far > 5) {
-        model.set(x, y, 10, isRay ? TEAL[1] : TEAL[0]);
+        model.set(x, y, 0, isRay ? TEAL[1] : TEAL[0]);
       }
     }
   }
@@ -387,7 +390,7 @@ const cliff = (seed: number): Prop =>
 const COLUMN = own("colonne", "Colonne", 3, () => column(58, true));
 const STUMP = own("colonne-brisee", "Colonne brisée", 1, () => column(26, false));
 const FALLEN = own("colonne-tombee", "Colonne couchée", 0.5, fallenColumn, { footprint: [2, 1] });
-const ALTAR = own("autel", "Autel", 0.5, altar);
+const ALTAR = own("autel", "Autel", 0, altarTop, { stand: "on" });
 const JARS = own("jarres", "Jarres", 1, jars);
 const TEMPLE = own("temple", "Temple", 5, temple);
 const OBELISK = own("obelisque", "Obélisque", 4, obelisk);
@@ -475,6 +478,8 @@ function heightAt(x: number, y: number): number {
 
 const isRuin = (x: number, y: number): boolean => x >= 6 && x <= 13 && y >= 6 && y <= 13;
 const isTerrace = (x: number, y: number): boolean => x >= 7 && x <= 12 && y >= 7 && y <= 12;
+/** Half a block above the terrace, in the middle of it. */
+const isAltar = (x: number, y: number): boolean => (x === 9 && y === 9) || (x === 10 && y === 10);
 
 export const sheet: MapSheet = {
   id: "dunes-ruines",
@@ -482,7 +487,7 @@ export const sheet: MapSheet = {
   name: "Dunes et Ruines",
   place: "Stade de Combat",
   intent:
-    "Une terrasse de temple au milieu du sable, ses colonnes coupent la vue de tous les côtés. Prendre les ruines met à l'abri des tirs ; tenir une des deux grandes dunes donne la hauteur, mais à découvert.",
+    "Une terrasse de temple au milieu du sable, ses colonnes coupent la vue de tous les côtés, deux autels où monter au centre. Prendre les ruines met à l'abri des tirs ; tenir une des deux grandes dunes donne la hauteur, mais à découvert.",
   replaces: "desert",
   cast: [
     ["sandslash", 3, 4, 1, "east"],
@@ -500,7 +505,11 @@ export const sheet: MapSheet = {
       margin: 6,
       around,
       heights: cells.map((line) =>
-        line.map(({ x, y }) => (isTerrace(x, y) ? 4 : isRuin(x, y) ? 3 : heightAt(x, y))).join(""),
+        line
+          .map(({ x, y }) =>
+            isAltar(x, y) ? 5 : isTerrace(x, y) ? 4 : isRuin(x, y) ? 3 : heightAt(x, y),
+          )
+          .join(""),
       ),
       grounds: halfTurn([
         "    aaaaavvaaaaa    ",
