@@ -1004,6 +1004,12 @@ export class BattleEngine {
       const heldItemId = isBerrySpared && laterHit === 0 ? defender.heldItemId : wounded.heldItemId;
       takers.push({ ...wounded, heldItemId, statStages });
     }
+    // The first blow wakes Assurance for the ones after it.
+    const wokenPower =
+      damageContext.resolvedMove.dynamicPower?.kind ===
+        DynamicPowerKind.TargetDamagedSinceLastAction && first.max > 0
+        ? damageContext.resolvedMove.power * 2
+        : undefined;
     const total = (hits: readonly number[], bound: "min" | "max") => {
       let cloneLeft = cloneHp ?? 0;
       let onClone = 0;
@@ -1016,7 +1022,8 @@ export class BattleEngine {
           onClone += absorbed;
           cloneLeft -= absorbed;
         } else {
-          past += estimateHit(power, takers[taken] ?? wounded, share)[bound];
+          const struck = taken === 0 ? power : (wokenPower ?? power);
+          past += estimateHit(struck, takers[taken] ?? wounded, share)[bound];
           taken += 1;
         }
       }

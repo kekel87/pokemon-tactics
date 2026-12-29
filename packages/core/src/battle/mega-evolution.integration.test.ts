@@ -509,6 +509,15 @@ describe("Amour Filial", () => {
     expect(dealt).toBeLessThanOrEqual(played.forecast?.max ?? 0);
   });
 
+  it("doubles the second blow of Assurance, that the first one wakes, as foreseen", () => {
+    const played = playMove("assurance", { caster: MOTHER, foe: { currentHp: 4000, maxHp: 4000 } });
+    const [first = 0, second = 0] = hits(played);
+
+    expect(second).toBeGreaterThan(first * 0.4);
+    expect(first + second).toBeLessThanOrEqual(played.forecast?.max ?? 0);
+    expect(played.forecast?.max ?? 0).toBeLessThanOrEqual((first + second) * 1.25);
+  });
+
   it.each(["double-kick", "rollout", "fissure", "dynamax-cannon"])(
     "adds nothing to %s",
     (moveId) => {
