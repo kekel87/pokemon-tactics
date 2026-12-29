@@ -103,6 +103,35 @@ describe("battle weather", () => {
     expect(drawn()).not.toEqual([]);
   });
 
+  it("leans the rays of light towards the sun that throws the shadows", () => {
+    const placed = vi.spyOn(ShaderMaterial.prototype, "setVector3");
+    weather.setGround(GROUND);
+    weather.setSun([0.6, 0.8, 0]);
+    weather.setWeather("sun");
+    letItSettle();
+
+    const [ray] = placed.mock.calls.filter(([key]) => key === "trail").map(([, trail]) => trail);
+    const way = ray && new Vector3(ray.x, ray.y, ray.z).normalize();
+    expect(way?.x).toBeCloseTo(-0.6);
+    expect(way?.y).toBeCloseTo(-0.8);
+    expect(way?.z).toBeCloseTo(0);
+  });
+
+  it("hides the sun under the rain, little by little, and never in full sunlight", () => {
+    weather.setGround(GROUND);
+    weather.setWeather("rain");
+    scene.onBeforeRenderObservable.notifyObservers(scene);
+    scene.onBeforeRenderObservable.notifyObservers(scene);
+    expect(weather.clouds()).toBeGreaterThan(0);
+    expect(weather.clouds()).toBeLessThan(1);
+    letItSettle();
+    expect(weather.clouds()).toBe(1);
+
+    weather.setWeather("sun");
+    letItSettle();
+    expect(weather.clouds()).toBe(0);
+  });
+
   it("clears its meshes when the battle ends", () => {
     weather.setGround(GROUND);
     weather.setWeather("sun");
