@@ -71,8 +71,10 @@ function loadMap(url: string): MapDefinition {
   return result.map;
 }
 
+const FULL_TEAM = buildTestSave("ligue");
+
 /** Une équipe complète, dans cette région. */
-const fullTeamIn = (region: AdventureRegionId) => ({ ...buildTestSave("ligue"), region });
+const fullTeamIn = (region: AdventureRegionId) => ({ ...FULL_TEAM, region });
 
 /** Tous les combats de dresseurs d'une région contre une équipe complète. */
 function everyTrainerBattle(
