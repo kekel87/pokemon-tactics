@@ -6,11 +6,19 @@ import { getCategoryIconUrl } from "../../team/asset-paths";
 import { getMoveInfo } from "../../team/team-builder-data";
 import { el } from "../../ui/dom/screens/elements";
 import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
-import { levelMovesOf, machineMovesOf, type TeachableMove } from "../campaign/team-moves";
+import { isOpen } from "../campaign/finished-regions";
+import {
+  levelMovesOf,
+  machineMovesOf,
+  specialMovesOf,
+  type TeachableMove,
+} from "../campaign/team-moves";
+import { SETTING_PRICES } from "../campaign/team-settings";
 import { pokemonHead } from "./pokemon-head";
+import { lockNote } from "./settings-panel";
 import { story } from "./story-text";
 
-type MovesTab = "level" | "machine";
+type MovesTab = "level" | "machine" | "special";
 
 /** Ce que le joueur a choisi dans l'écran des attaques d'un Pokémon : il survit au re-rendu. */
 export interface MovesView {
@@ -26,10 +34,12 @@ interface MovesPanel {
   readonly button: (label: string, run: () => void, testid: string) => HTMLButtonElement;
   readonly changeView: (change: Partial<MovesView>) => void;
   readonly teach: (moveId: string) => void;
+  /** Une attaque de maître des capacités, payante. */
+  readonly buy: (moveId: string) => void;
   readonly back: () => void;
 }
 
-/** L'écran des attaques d'un Pokémon : ses quatre places, puis ce qu'il peut y mettre, par niveau ou par CT. */
+/** L'écran des attaques d'un Pokémon : ses quatre places, puis ce qu'il peut y mettre, par origine. */
 export function movesPanel(panel: MovesPanel): HTMLElement[] {
   const { save, pokemon, view, button, changeView } = panel;
   const head = pokemonHead(pokemon, button(story("panel.back"), panel.back, "adv-moves-back"));
@@ -56,6 +66,7 @@ export function movesPanel(panel: MovesPanel): HTMLElement[] {
   for (const [tab, label] of [
     ["level", story("moves.byLevel")],
     ["machine", story("moves.byMachine")],
+    ["special", story("moves.special")],
   ] as const) {
     const choice = button(label, () => changeView({ tab }), `adv-moves-tab-${tab}`);
     choice.ariaPressed = String(view.tab === tab);
@@ -63,27 +74,47 @@ export function movesPanel(panel: MovesPanel): HTMLElement[] {
   }
 
   const list = el("div", "adv-move-list");
-  const moves = view.tab === "level" ? levelMovesOf(pokemon) : machineMovesOf(save, pokemon);
+  const isSpecial = view.tab === "special";
+  const moves = {
+    level: () => levelMovesOf(pokemon),
+    machine: () => machineMovesOf(save, pokemon),
+    special: () => specialMovesOf(save, pokemon),
+  }[view.tab]();
+  const isBuyable =
+    !isSpecial || (isOpen(save, "specialMoves") && SETTING_PRICES.specialMove <= save.money);
   if (moves.length === 0) {
     const none = el("small");
-    none.textContent = story("moves.noMachine");
+    none.textContent = story(isSpecial ? "moves.noSpecial" : "moves.noMachine");
     list.append(none);
   }
   for (const move of moves) {
     const isKnown = pokemon.moveIds.includes(move.moveId);
-    const choice = button("", () => panel.teach(move.moveId), "adv-move-choice");
+    const choice = button(
+      "",
+      () => (isSpecial ? panel.buy : panel.teach)(move.moveId),
+      "adv-move-choice",
+    );
     choice.dataset.move = move.moveId;
     // Pas `disabled` : l'attaque tout juste apprise garde le focus, à la manette comme au clavier.
-    choice.ariaDisabled = String(isKnown);
+    choice.ariaDisabled = String(isKnown || !isBuyable);
     choice.append(...moveSummary(pokemon, move));
     if (isKnown) {
       const known = el("small");
       known.textContent = story("moves.known");
       choice.append(known);
+    } else if (isSpecial) {
+      const price = el("small");
+      price.textContent = story("settings.price", { price: SETTING_PRICES.specialMove });
+      choice.append(price);
     }
     list.append(choice);
   }
-  return [head, help, slots, tabs, list];
+  if (!isSpecial) {
+    return [head, help, slots, tabs, list];
+  }
+  // Sur la même ligne que l'aide : un petit téléphone n'a pas la place d'une de plus.
+  help.textContent += ` ${story("panel.money", { amount: save.money })}`;
+  return [head, help, slots, tabs, ...lockNote(save, "specialMoves"), list];
 }
 
 /** Niveau, nom, type, catégorie et puissance d'une attaque, sur une ligne. */

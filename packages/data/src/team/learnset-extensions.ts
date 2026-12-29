@@ -91,6 +91,13 @@ export const ONCE_OFFERED_MOVES: Readonly<Record<string, readonly string[]>> = {
   starmie: ["taunt"],
 };
 
+/** Those of `getExtraLearnsetMoves` that some game did teach. */
+export function getPastGameMoves(pokemonId: string): readonly string[] {
+  return [...getExtraLearnsetMoves(pokemonId)].filter(
+    (moveId) => ONCE_OFFERED_MOVES[pokemonId]?.includes(moveId) !== true,
+  );
+}
+
 const EXTRA_MOVES_BY_POKEMON: Map<string, Set<string>> = (() => {
   const map = new Map<string, Set<string>>();
   const add = (pokemonId: string, moveId: string): void => {

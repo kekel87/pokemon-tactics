@@ -1,6 +1,6 @@
 import { POKEMON_INDEX } from "../loaders/reference-index";
 import { tacticalOverrides } from "../overrides/tactical";
-import { getExtraLearnsetMoves } from "./learnset-extensions";
+import { getExtraLearnsetMoves, getPastGameMoves } from "./learnset-extensions";
 
 const legalMovesByPokemonId = new Map<string, ReadonlySet<string>>();
 
@@ -41,6 +41,26 @@ export function getLegalMoves(pokemonId: string): ReadonlySet<string> {
   }
   legalMovesByPokemonId.set(pokemonId, result);
   return result;
+}
+
+/** Ce qu'un maître des capacités apprend à ce Pokémon ou à ses préévolutions, et les attaques d'anciens jeux. */
+export function getSpecialMoves(pokemonId: string): readonly string[] {
+  const legal = getLegalMoves(pokemonId);
+  const moves = new Set<string>();
+  const visited = new Set<string>();
+  let current: string | null = pokemonId;
+  while (current !== null && !visited.has(current)) {
+    visited.add(current);
+    const reference = POKEMON_INDEX.get(current);
+    for (const moveId of reference?.learnset.tutor ?? []) {
+      moves.add(moveId);
+    }
+    current = reference?.evolvesFrom ?? null;
+  }
+  for (const moveId of getPastGameMoves(pokemonId)) {
+    moves.add(moveId);
+  }
+  return [...moves].filter((moveId) => legal.has(moveId));
 }
 
 /** Les places d'un talent : celle qu'un Pokémon occupe le suit quand il évolue. */

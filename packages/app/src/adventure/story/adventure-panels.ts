@@ -48,7 +48,7 @@ import { missingObedience } from "../campaign/obedience";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { type PokedexEntry, PokedexStatus, regionPokedex } from "../campaign/pokedex";
 import { teachMove } from "../campaign/team-moves";
-import { buyAbility, buyNature, buyStatSpread } from "../campaign/team-settings";
+import { buyAbility, buyNature, buySpecialMove, buyStatSpread } from "../campaign/team-settings";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
 import { type MovesView, movesPanel } from "./moves-panel";
 import { regionalStory } from "./regional-text";
@@ -238,6 +238,7 @@ export class AdventurePanels {
           this.redraw?.();
         },
         teach: (moveId) => this.change((draft) => teachMove(draft, uid, view.slot, moveId)),
+        buy: (moveId) => this.change((draft) => buySpecialMove(draft, uid, view.slot, moveId)),
         back: () => this.team(),
       });
     });

@@ -10,6 +10,7 @@ export const OPENS_AFTER = {
   statPoints: 1,
   nature: 2,
   ability: 2,
+  specialMoves: 2,
   megaRing: 3,
   hiddenAbility: 4,
 } as const;

@@ -48,6 +48,7 @@ export const TEST_SAVE_NAMES = [
   "ligue",
   "champion",
   "apres-ligue",
+  "troisieme-ligue",
   "kanto-fini",
   "johto-depart",
   "johto-albert",
@@ -1527,6 +1528,15 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   },
   // Le Conseil des 4 battu, devant le Maître.
   champion: { ...STORY_CHECKPOINTS.ligue, siteBeforeLast: "elite-four" },
+  // Kanto fini après Johto et Hoenn : le Méga-Anneau arrive.
+  "troisieme-ligue": {
+    ...STORY_CHECKPOINTS["apres-ligue"],
+    flags: [
+      ...STORY_CHECKPOINTS["apres-ligue"].flags,
+      REGIONS.johto.story.championFlag,
+      REGIONS.hoenn.story.championFlag,
+    ],
+  },
   "hoenn-marc": { ...STORY_CHECKPOINTS["hoenn-ligue"], siteBeforeLast: "hoenn-elite-four" },
   // Devant Groudon : le Centre Météo a dit où il se cache, et Kyogre aussi.
   "hoenn-groudon": {

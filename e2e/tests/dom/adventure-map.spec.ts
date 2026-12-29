@@ -57,18 +57,16 @@ test("§6.2 Aventure après la Ligue : le menu ne propose plus la Ligue Pokémon
 }) => {
   // La sauvegarde s'ouvre à Azuria : on prouve le menu du lieu, pas le trajet jusqu'à Cramois'Île.
   await adventureMap.openSave("apres-ligue");
-  await adventureMap.advanceUntil("Pierre Rochard");
-  await adventureMap.closeDialogue();
   await adventureMap.openPlaceMenu();
 
   await expect(adventureMap.placeEntry("Centre Pokémon")).toBeVisible();
   await expect(adventureMap.placeEntry("Ligue Pokémon")).toHaveCount(0);
 });
 
-test("§6.2 Aventure première Ligue : le Méga-Anneau survit à une page fermée, puis une gemme se ramasse", async ({
+test("§6.2 Aventure troisième Ligue : le Méga-Anneau survit à une page fermée, puis une gemme se ramasse", async ({
   adventureMap,
 }) => {
-  await adventureMap.openSave("apres-ligue");
+  await adventureMap.openSave("troisieme-ligue");
   await adventureMap.advanceUntil("serti d'une Gemme Sésame");
 
   // Page fermée avant le don : la scène reprend, là où Red se tient.
@@ -172,8 +170,6 @@ test.describe("§6.2 Aventure sur un petit téléphone", () => {
   }) => {
     await adventureMap.openSave("galar-maitre");
     await adventureMap.continueFrom("galar-route-6-3");
-    await adventureMap.advanceUntil("Pierre Rochard");
-    await adventureMap.closeDialogue();
     await adventureMap.openPlaceMenu();
     await adventureMap.placeEntry("Parler à la chercheuse").click();
 

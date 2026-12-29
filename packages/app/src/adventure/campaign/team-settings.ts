@@ -8,6 +8,7 @@ import {
 import { type AbilitySlot, abilitySlotsOf, loadData } from "@pokemon-tactic/data";
 import { type AdventureSave, maxHpOf, type OwnedPokemon } from "./adventure-save";
 import { type Feature, isOpen } from "./finished-regions";
+import { teachMove } from "./team-moves";
 
 /** Les réglages payants d'un Pokémon, hors combat (plan 347). Des prix d'essai, à régler au lot 6. */
 export const SETTING_PRICES = {
@@ -16,6 +17,8 @@ export const SETTING_PRICES = {
   nature: 20_000,
   ability: 30_000,
   hiddenAbility: 100_000,
+  /** À chaque fois : une attaque oubliée se repaie. */
+  specialMove: 10_000,
 } as const;
 
 type StatKey = keyof StatSpread;
@@ -122,6 +125,22 @@ export function buyNature(save: AdventureSave, uid: string, nature: Nature): boo
     (pokemon) => {
       pokemon.nature = nature;
     },
+  );
+}
+
+/** Paie une attaque de maître des capacités et la met à la place `slot`. */
+export function buySpecialMove(
+  save: AdventureSave,
+  uid: string,
+  slot: number,
+  moveId: string,
+): boolean {
+  return buy(
+    save,
+    uid,
+    "specialMoves",
+    (pokemon) => (pokemon.moveIds.includes(moveId) ? 0 : SETTING_PRICES.specialMove),
+    () => teachMove(save, uid, slot, moveId),
   );
 }
 

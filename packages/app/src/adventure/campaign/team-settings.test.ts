@@ -7,10 +7,12 @@ import {
   maxHpOf,
   type OwnedPokemon,
 } from "./adventure-save";
+import { specialMovesOf } from "./team-moves";
 import {
   abilityChoicesOf,
   buyAbility,
   buyNature,
+  buySpecialMove,
   buyStatSpread,
   chosenAbilityOf,
   currentAbilityOf,
@@ -103,6 +105,23 @@ describe("the paid settings of a Pokémon (plan 347)", () => {
     finishRegions(4);
     expect(buyAbility(save, pokemon.uid, "hidden")).toBe(true);
     expect(currentAbilityOf(pokemon)).toBe("justified");
+  });
+
+  it("sells a tutor move after two regions, and puts it in the chosen place", () => {
+    const [special] = specialMovesOf(save, pokemon);
+    if (special === undefined) {
+      throw new Error("no special move");
+    }
+    pokemon.moveIds = ["bite", "roar"];
+    finishRegions(1);
+    expect(buySpecialMove(save, pokemon.uid, 0, special.moveId)).toBe(false);
+
+    finishRegions(2);
+    expect(buySpecialMove(save, pokemon.uid, 0, special.moveId)).toBe(true);
+    expect(pokemon.moveIds).toEqual([special.moveId, "roar"]);
+    expect(save.money).toBe(RICH - SETTING_PRICES.specialMove);
+    buySpecialMove(save, pokemon.uid, 1, special.moveId);
+    expect(save.money).toBe(RICH - SETTING_PRICES.specialMove);
   });
 
   it("changes nothing without the money", () => {

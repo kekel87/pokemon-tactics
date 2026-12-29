@@ -79,7 +79,7 @@ function note(text: string): HTMLElement {
 }
 
 /** Ce qui manque pour ouvrir ce réglage ; rien s'il est ouvert. */
-function lockNote(save: AdventureSave, feature: Feature): HTMLElement[] {
+export function lockNote(save: AdventureSave, feature: Feature): HTMLElement[] {
   const count = OPENS_AFTER[feature];
   return isOpen(save, feature)
     ? []

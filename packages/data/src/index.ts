@@ -169,6 +169,7 @@ export {
   abilitySlotsOf,
   getLegalAbilities,
   getLegalMoves,
+  getSpecialMoves,
 } from "./team/learnset-resolver";
 export type {
   DecorationObject,

@@ -1,5 +1,10 @@
-import { MAX_KNOWN_MOVES } from "@pokemon-tactic/core";
-import { getLegalMoves, MACHINE_OF_BADGE, movesByLevel } from "@pokemon-tactic/data";
+import { MAX_KNOWN_MOVES, MAX_LEVEL } from "@pokemon-tactic/core";
+import {
+  getLegalMoves,
+  getSpecialMoves,
+  MACHINE_OF_BADGE,
+  movesByLevel,
+} from "@pokemon-tactic/data";
 import { type AdventureSave, isPlayableMove, type OwnedPokemon } from "./adventure-save";
 
 /** Les attaques qu'on change depuis l'Équipe, hors combat (plan 347) : tout ce qui est ouvert est gratuit. */
@@ -38,6 +43,20 @@ export function machineMovesOf(
   const learnable = getLegalMoves(species);
   return ownedMachines(save)
     .filter((moveId) => learnable.has(moveId))
+    .map((moveId) => ({ moveId }));
+}
+
+/** Celles d'un maître des capacités, qu'il ne sait apprendre ni en montant de niveau ni par une CT du joueur. */
+export function specialMovesOf(
+  save: Pick<AdventureSave, "badges">,
+  { species }: Pick<OwnedPokemon, "species">,
+): readonly TeachableMove[] {
+  const elsewhere = new Set([
+    ...ownedMachines(save),
+    ...movesByLevel(species, MAX_LEVEL).map(({ moveId }) => moveId),
+  ]);
+  return getSpecialMoves(species)
+    .filter((moveId) => isPlayableMove(moveId) && !elsewhere.has(moveId))
     .map((moveId) => ({ moveId }));
 }
 
