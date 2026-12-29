@@ -8,12 +8,13 @@ import { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Frustum } from "@babylonjs/core/Maths/math.frustum";
 import { Plane } from "@babylonjs/core/Maths/math.plane";
-import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
 import type { Scene } from "@babylonjs/core/scene";
 import type { DaylightLook, SceneryLook } from "@pokemon-tactic/render-ports";
 import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "./babylon-constants.js";
+import { type BoardGround, HAZE_FUNCTION, hazeOf } from "./shaders/haze.js";
 import { INK_MARKS } from "./shaders/scenery-ink-plugin.js";
 
 /** Out of what a camera sees by default (0x0FFFFFFF): only the ink camera draws it. */
@@ -44,6 +45,10 @@ uniform float fold;
 uniform vec2 grade;
 uniform float ink;
 uniform float isDay;
+uniform mat4 clipToWorld;
+uniform vec4 hazeBoard;
+uniform vec4 haze;
+${HAZE_FUNCTION}
 
 float depthAt(vec2 uv) { return texture2D(inkDepth, uv).r / depthUnit; }
 
@@ -109,7 +114,13 @@ void main(void) {
   tone = mix(vec3(dot(tone, vec3(0.299, 0.587, 0.114))), tone, grade.x);
   tone = (tone - 0.5) * grade.y + 0.5;
   tone *= 1.0 - fold * crease;
-  gl_FragColor = vec4(clamp(tone, 0.0, 1.0) * (1.0 - ink * line), 1.0);
+  tone = clamp(tone, 0.0, 1.0) * (1.0 - ink * line);
+  // The object already fades in the haze; the line drawn over it follows.
+  if (line > 0.0 && haze.a > 0.0) {
+    vec3 place = (clipToWorld * vec4(vPlace * 2.0, front * depthUnit * 2.0 - 1.0, 1.0)).xyz;
+    tone = mix(tone, haze.rgb, hazeAt(place));
+  }
+  gl_FragColor = vec4(tone, 1.0);
   // A line lies on the edge it goes around, a little before it: the ground at the foot must not cover it.
   gl_FragDepth = (line > 0.0 ? front - 3.0 * outline : depth) * depthUnit;
 }`;
@@ -119,6 +130,8 @@ export interface SceneryInk {
   setLook(look: SceneryLook | null): void;
   /** By day the light comes from the map, and the line gives way to it; null for the usual one. */
   setDaylight(look: DaylightLook | null): void;
+  /** Where the board lies: the lines fade with the scenery past its edge. */
+  setBoard(board: BoardGround): void;
   dispose(): void;
 }
 
@@ -134,11 +147,25 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
   let look: SceneryLook | null = null;
   let daylight: DaylightLook | null = null;
   let target: RenderTargetTexture | null = null;
+  let board: BoardGround = [0, 0, 0, 0];
+  const clipToWorld = Matrix.Identity();
   const frustum = Array.from({ length: 6 }, () => new Plane(0, 0, 0, 0));
 
   const material = new ShaderMaterial("scenery-ink", scene, "sceneryInk", {
     attributes: ["position"],
-    uniforms: ["inkPixel", "inkTexels", "depthUnit", "outline", "fold", "grade", "ink", "isDay"],
+    uniforms: [
+      "inkPixel",
+      "inkTexels",
+      "depthUnit",
+      "outline",
+      "fold",
+      "grade",
+      "ink",
+      "isDay",
+      "clipToWorld",
+      "hazeBoard",
+      "haze",
+    ],
     samplers: ["inkColor", "inkDepth"],
   });
   material.backFaceCulling = false;
@@ -162,6 +189,9 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
     effect.setFloat("outline", look.outline * (daylight?.outline ?? 1));
     effect.setFloat("ink", daylight?.ink ?? 1);
     effect.setFloat("isDay", daylight === null ? 0 : 1);
+    effect.setMatrix("clipToWorld", clipToWorld);
+    effect.setFloat4("hazeBoard", ...board);
+    effect.setFloat4("haze", ...hazeOf(daylight));
     effect.setFloat("fold", look.fold);
     effect.setFloat2("grade", look.saturation, look.contrast);
   });
@@ -210,10 +240,9 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
     inkCamera.orthoTop = camera.orthoTop;
     inkCamera.orthoBottom = camera.orthoBottom;
     // Babylon sorts out what is off screen for the scene, not for a texture with its own list.
-    Frustum.GetPlanesToRef(
-      inkCamera.getViewMatrix(true).multiply(inkCamera.getProjectionMatrix(true)),
-      frustum,
-    );
+    const worldToClip = inkCamera.getViewMatrix(true).multiply(inkCamera.getProjectionMatrix(true));
+    Frustum.GetPlanesToRef(worldToClip, frustum);
+    worldToClip.invertToRef(clipToWorld);
 
     // The sheet costs a full screen of pixels: a machine without a graphics card feels it.
     const hasInk = scene.meshes.some(isInkedOnScreen);
@@ -242,6 +271,9 @@ export function createSceneryInk(scene: Scene, camera: Camera): SceneryInk {
     },
     setDaylight(next) {
       daylight = next;
+    },
+    setBoard(next) {
+      board = next;
     },
     dispose() {
       scene.onBeforeRenderObservable.remove(observer);

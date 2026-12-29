@@ -10,6 +10,7 @@ import type { Scene } from "@babylonjs/core/scene";
 import type { DaylightLook } from "@pokemon-tactic/render-ports";
 import type { LoadedTiledMap } from "@pokemon-tactic/view-core";
 import { DaylightSource } from "./shaders/daylight-plugin.js";
+import type { BoardGround } from "./shaders/haze.js";
 import { tileTopCenter } from "./terrain-extruder.js";
 
 /** Out of what any camera sees: drawn in the shadow map alone. */
@@ -62,6 +63,7 @@ export interface BoardDaylight {
 export function createBoardDaylight(
   scene: Scene,
   sceneryOf: () => readonly ShadowedScenery[],
+  onBoard: (board: BoardGround) => void,
 ): BoardDaylight {
   const source = new DaylightSource();
   let look: DaylightLook | null = null;
@@ -139,9 +141,24 @@ export function createBoardDaylight(
       isMovingCaster,
     );
     still.target.onAfterRenderObservable.add(() => showWhole(false));
+    // A column of the map is not always along x: its corners say how far it goes.
+    const corner = tileTopCenter(0, 0, 1, width, height);
+    const board = [
+      middle.x,
+      middle.z,
+      Math.abs(corner.x - middle.x) + 0.5,
+      Math.abs(corner.z - middle.z) + 0.5,
+    ] as const;
+    onBoard(board);
     sun = { still: still.shadows, moving: moving.shadows };
     drawnRevision = null;
-    source.set({ look, towardsSun, still: still.shadows, moving: moving.shadows });
+    source.set({
+      look,
+      towardsSun,
+      still: still.shadows,
+      moving: moving.shadows,
+      board,
+    });
   }
 
   /** Nothing of the map moves for the sun: its shadows are kept from one frame to the next. */
@@ -166,12 +183,9 @@ export function createBoardDaylight(
   const observer = scene.onNewMaterialAddedObservable.add((material: Material) => {
     queueMicrotask(() => {
       if (material.name.startsWith(SPRITE)) {
-        source.receive(material, true);
-      } else if (
-        !material.name.includes("lava") &&
-        FACES.some((start) => material.name.startsWith(start))
-      ) {
-        source.receive(material, false);
+        source.receive(material, "sprite");
+      } else if (FACES.some((start) => material.name.startsWith(start))) {
+        source.receive(material, material.name.includes("lava") ? "glowing" : "faces");
       }
     });
   });
