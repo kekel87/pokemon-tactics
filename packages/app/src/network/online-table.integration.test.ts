@@ -77,11 +77,11 @@ afterEach(() => {
 
 describe("an online battle of three camps and more", () => {
   it.each([
-    [3, 3],
-    [4, 2],
-    [6, 3],
-  ])("is the same on every screen (%i camps, %i players)", async (camps, humans) => {
-    const table = await openTable(1, camps, humans);
+    [3, 3, 3],
+    [4, 2, 1],
+    [6, 3, 1],
+  ])("is the same on every screen (%i camps, %i players)", async (camps, humans, seed) => {
+    const table = await openTable(seed, camps, humans);
     const players = [...table.players.values()];
 
     await playToTheEnd(players);
