@@ -34,6 +34,23 @@ export function readMegaStones(
   return stones;
 }
 
+/** How strong the one a stone is for: what says when the Adventure lets go of it. */
+export type MegaStoneRank = "common" | "strong" | "legendary";
+
+const STRONG_BASE_STAT_TOTAL = 600;
+
+export function megaStoneRank(stone: HeldItemId): MegaStoneRank {
+  const holder = POKEMON_INDEX.get(MEGA_STONES.get(stone)?.[0]?.holderId ?? "");
+  if (holder === undefined) {
+    return "common";
+  }
+  if (holder.flags.isLegendary || holder.flags.isMythical) {
+    return "legendary";
+  }
+  const total = Object.values(holder.baseStats).reduce((sum, stat) => sum + stat, 0);
+  return total >= STRONG_BASE_STAT_TOTAL ? "strong" : "common";
+}
+
 const PLAYABLE_IDS: ReadonlySet<string> = new Set(playablePokemon.map(({ id }) => id));
 
 /** The roster entries that fight as `holderId`: itself, or the ones that take that form in battle. */

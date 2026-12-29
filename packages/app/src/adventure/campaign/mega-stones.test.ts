@@ -1,6 +1,7 @@
 import { createPrng } from "@pokemon-tactic/core";
 import { MEGA_RING, MEGA_STONES } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
+import { ALL_REGIONS } from "../story/regions";
 import { createOwnedPokemon, newAdventureSave } from "./adventure-save";
 import { carriedMegaStones, giveMegaStone, megaStonesForSale, otherMegaStone } from "./mega-stones";
 
@@ -68,8 +69,23 @@ describe("the Mega Stones for sale", () => {
     expect(megaStonesForSale(teamOf(["lucario"], []))).toEqual([]);
   });
 
+  it("the strongest wait for more finished regions", () => {
+    const save = teamOf(["lucario"], [MEGA_RING]);
+    const sold = (regions: number) => {
+      save.flags = ALL_REGIONS.slice(0, regions).map(({ story }) => story.championFlag);
+      return megaStonesForSale(save);
+    };
+
+    expect(sold(4)).toContain("lucarionite");
+    expect(sold(4)).not.toContain("dragoninite");
+    expect(sold(5)).toContain("dragoninite");
+    expect(sold(6)).not.toContain("mewtwonite-x");
+    expect(sold(7)).toContain("mewtwonite-x");
+  });
+
   it("every one the bag lacks, those of the player's Pokémon first", () => {
     const save = teamOf(["lucario"], [MEGA_RING, "gengarite"]);
+    save.flags = ALL_REGIONS.map(({ story }) => story.championFlag);
     save.box = [createOwnedPokemon(save, "charizard", 50, createPrng(1))];
     const stones = megaStonesForSale(save);
 

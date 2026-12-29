@@ -5,6 +5,7 @@ import { playForRewards } from "../../testing/play-for-rewards";
 import { type AdventureSave, registerCaught, registerSeen } from "../campaign/adventure-save";
 import { requireAdventure } from "../campaign/adventure-store";
 import { isMegaStone } from "../campaign/mega-stones";
+import { ALL_REGIONS } from "./regions";
 import { receiveGain } from "./story-gain";
 import { visitsAt } from "./storyline";
 
@@ -53,6 +54,7 @@ describe("Kalos, one-time Pokemon and gifts (plan 330)", () => {
     expect(stonesIn(story)).toHaveLength(7);
 
     story.keyItems.push(MEGA_RING);
+    story.flags.push(...ALL_REGIONS.map(({ story: { championFlag } }) => championFlag));
     registerSeen(story, ["gastly"]);
     registerCaught(story, ["charmeleon", "squirtle", "mewtwo"]);
     const open = () => [...places].flatMap((nodeId) => visitsAt(story, nodeId));

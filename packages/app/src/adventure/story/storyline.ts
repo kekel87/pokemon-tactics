@@ -20,6 +20,7 @@ import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
 import { isOpen } from "../campaign/finished-regions";
+import { isMegaStone, isStoneAwake } from "../campaign/mega-stones";
 import { badgeOfLeader, findTrainer, REGIONS, regionBadgeCount, regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
 import { trainerGroups } from "./trainer-groups";
@@ -346,6 +347,31 @@ export function visitDone(save: AdventureSave, { gives }: StoryVisit<StoryKey>):
     : hasFlag(save, gives.flag);
 }
 
+const stonesOf = ({ gives }: StoryVisit<StoryKey>) => (gives.keyItems ?? []).filter(isMegaStone);
+
+/**
+ * Ce que répond une Méga-Gemme qui brille ici sans se laisser prendre : il manque l'anneau, ou assez de régions finies.
+ * `null` s'il n'y en a pas.
+ */
+export function shiningStoneAt(save: AdventureSave, nodeId: string): StoryKey | null {
+  const hasRing = hasKeyItem(save, MEGA_RING);
+  if (!hasRing && !isOpen(save, "shiningStones")) {
+    return null;
+  }
+  const shines = regionOf(save).story.visits.some((visit) => {
+    const { keyItem, ...needs } = visit.needs ?? {};
+    const stones = stonesOf(visit);
+    return (
+      visit.nodeId === nodeId &&
+      stones.length > 0 &&
+      !visitDone(save, visit) &&
+      meets(save, needs) &&
+      ((keyItem === MEGA_RING && !hasRing) || !stones.every((stone) => isStoneAwake(save, stone)))
+    );
+  });
+  return shines ? (hasRing ? "megaStone.tooStrong" : "megaStone.asleep") : null;
+}
+
 /**
  * Les visites à faire sur ce nœud (retour de recette du 2026-12-08 : le colis se reçoit en ouvrant la
  * Boutique, jamais en arrivant), et celles déjà faites qui ont encore une réplique.
@@ -355,6 +381,7 @@ export function visitsAt(save: AdventureSave, nodeId: string): StoryVisit<StoryK
     (visit) =>
       visit.nodeId === nodeId &&
       meets(save, visit.needs) &&
+      stonesOf(visit).every((stone) => isStoneAwake(save, stone)) &&
       (visit.again !== undefined || !visitDone(save, visit)),
   );
 }

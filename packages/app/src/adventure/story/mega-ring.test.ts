@@ -16,7 +16,7 @@ import { ALL_REGIONS, REGIONS, regionOf } from "./regions";
 import { receiveGain } from "./story-gain";
 import { visitLines } from "./story-lines";
 import { story } from "./story-text";
-import { lockedNodes, siteLineup, visitsAt } from "./storyline";
+import { lockedNodes, shiningStoneAt, siteLineup, visitsAt } from "./storyline";
 
 const flush = async (): Promise<void> => {
   for (let index = 0; index < 20; index++) {
@@ -225,6 +225,7 @@ describe("the Mega Stones out of Kalos (plan 345)", () => {
       expect(open()).toEqual([]);
 
       save.keyItems.push(MEGA_RING);
+      save.flags.push(...ALL_REGIONS.map(({ story: { championFlag } }) => championFlag));
       expect(open()).toEqual(visits.map((visit) => visit.id));
       const locked = lockedNodes(save, (await region.loadWorldMap()).edges);
       expect(visits.filter(({ nodeId }) => locked.has(nodeId))).toEqual([]);
@@ -235,6 +236,32 @@ describe("the Mega Stones out of Kalos (plan 345)", () => {
       expect(open()).toEqual([]);
     },
   );
+
+  it("shines before the ring, and a strong one after it, without being taken", () => {
+    const save = buildTestSave("kanto-fini");
+    const of = (stone: string) => {
+      const visit = REGIONS.kanto.story.visits.find(({ gives }) => gives.keyItems?.includes(stone));
+      registerCaught(save, visit?.needs?.caught ?? []);
+      return visit?.nodeId ?? "";
+    };
+    const common = of("alakazite");
+    const strong = of("mewtwonite-x");
+    const takenAt = (nodeId: string) =>
+      visitsAt(save, nodeId).flatMap(({ gives }) => gives.keyItems ?? []);
+
+    expect(shiningStoneAt(save, common)).toBe("megaStone.asleep");
+    expect(shiningStoneAt({ ...save, flags: [] }, common)).toBeNull();
+
+    winTwoElsewhere(save);
+    save.keyItems.push(MEGA_RING);
+    expect(takenAt(common)).toContain("alakazite");
+    expect(takenAt(strong)).not.toContain("mewtwonite-x");
+    expect(shiningStoneAt(save, strong)).toBe("megaStone.tooStrong");
+
+    save.flags.push(...ALL_REGIONS.map(({ story: { championFlag } }) => championFlag));
+    expect(takenAt(strong)).toContain("mewtwonite-x");
+    expect(shiningStoneAt(save, strong)).toBeNull();
+  });
 
   it("a stone taken in a region waits nowhere else", () => {
     const save = buildTestSave("hoenn-fini");

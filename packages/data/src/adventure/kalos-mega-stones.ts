@@ -163,7 +163,9 @@ export const kalosStoneVisits = (moments: StoryMoments) =>
     hidden("kalos-route-22-2", "banettite"),
     hidden("shabboneau-castle", "mawilite"),
     hidden("glittering-cave", "kangaskhanite"),
-    hidden("cyllage-city", "tyranitarite", "aggronite"),
+    // Séparées : celle de Tyranocif se réveille plus tard.
+    hidden("cyllage-city", "aggronite"),
+    hidden("cyllage-city", "tyranitarite"),
     hidden("reflection-cave-3", "alakazite"),
     hidden("laverre-city", "medichamite"),
     hidden("kalos-route-16-3", "manectite", "houndoominite"),

@@ -181,6 +181,11 @@ const FR = {
     "Tu obtiens le Méga-Anneau ! Un Pokémon qui porte sa Méga-Gemme peut maintenant méga-évoluer en combat.",
   "megaRing.steven.stones":
     "Il lui faut des Méga-Gemmes. Cherche là où vivent les Pokémon : dans bien des régions, l'une d'elles brille pour qui porte l'anneau.",
+  "megaStone.look": "Regarder la pierre qui brille",
+  "megaStone.asleep":
+    "Une pierre brille, à moitié prise dans le sol. Elle palpite, comme si elle attendait quelque chose que tu n'as pas.",
+  "megaStone.tooStrong":
+    "La pierre brûle les doigts et le Méga-Anneau tremble. Un Pokémon trop puissant y répond : reviens après d'autres Ligues.",
   "megaStone.pickUp": "Ramasser la Méga-Gemme",
   "megaStone.shines": "Une pierre brille par terre. Le Méga-Anneau lui répond.",
   "megaStone.got": "Tu obtiens une {item} !",
@@ -558,6 +563,11 @@ const EN: Partial<Record<StoryKey, string>> = {
     "You got the Mega Ring! A Pokémon holding its Mega Stone can now Mega Evolve in battle.",
   "megaRing.steven.stones":
     "It needs Mega Stones. Look where Pokémon live: in many regions, one of them shines for whoever wears the ring.",
+  "megaStone.look": "Look at the shining stone",
+  "megaStone.asleep":
+    "A stone shines, half buried in the ground. It pulses, as if waiting for something you don't have.",
+  "megaStone.tooStrong":
+    "The stone burns your fingers and the Mega Ring shakes. The Pokémon answering it is too powerful: come back after more Leagues.",
   "megaStone.pickUp": "Pick up the Mega Stone",
   "megaStone.shines": "A stone shines on the ground. Your Mega Ring responds to it.",
   "megaStone.got": "You obtained the {item}!",
@@ -1013,6 +1023,11 @@ const ES: Record<StoryKey, string> = {
     "¡Has obtenido el Mega-Aro! Un Pokémon que lleve su megapiedra ya puede megaevolucionar en combate.",
   "megaRing.steven.stones":
     "Necesita megapiedras. Busca donde viven los Pokémon: en muchas regiones, alguna brilla para quien lleva el aro.",
+  "megaStone.look": "Mirar la piedra que brilla",
+  "megaStone.asleep":
+    "Una piedra brilla, medio enterrada en el suelo. Palpita, como si esperara algo que no tienes.",
+  "megaStone.tooStrong":
+    "La piedra quema los dedos y el Mega-Aro tiembla. Le responde un Pokémon demasiado poderoso: vuelve tras ganar más Ligas.",
   "megaStone.pickUp": "Recoger la megapiedra",
   "megaStone.shines": "Una piedra brilla en el suelo. El Mega-Aro le responde.",
   "megaStone.got": "¡Has obtenido una {item}!",

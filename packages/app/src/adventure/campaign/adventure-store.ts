@@ -77,7 +77,7 @@ export function updateAdventure(change: (save: AdventureSave) => void): Adventur
   return save;
 }
 
-export function hasFlag(save: AdventureSave, flag: string): boolean {
+export function hasFlag(save: Pick<AdventureSave, "flags">, flag: string): boolean {
   return save.flags.includes(flag);
 }
 

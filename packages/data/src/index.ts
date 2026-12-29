@@ -128,7 +128,7 @@ export {
   resolveHeldItemForm,
   resolveHeldItemFormMoves,
 } from "./playable/held-item-forms";
-export type { MegaForm } from "./playable/mega-stones";
+export type { MegaForm, MegaStoneRank } from "./playable/mega-stones";
 export {
   getCurrentUnitName,
   getMegaHolderId,
@@ -138,6 +138,7 @@ export {
   MEGA_DEFINITIONS,
   MEGA_STONES,
   megaEvolutionWith,
+  megaStoneRank,
 } from "./playable/mega-stones";
 export { playablePokemon } from "./playable/playable-pokemon";
 export type {

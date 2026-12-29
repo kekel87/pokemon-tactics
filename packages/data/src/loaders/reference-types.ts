@@ -33,6 +33,7 @@ export interface ReferencePokemon {
   abilities: ReferenceAbilities;
   learnset: ReferenceLearnset;
   evolvesFrom: string | null;
+  flags: { isLegendary: boolean; isMythical: boolean };
   forms?: ReferencePokemonForm[];
 }
 

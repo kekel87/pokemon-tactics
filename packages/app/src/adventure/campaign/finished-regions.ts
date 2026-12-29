@@ -8,20 +8,24 @@ import { hasFlag } from "./adventure-store";
  */
 export const OPENS_AFTER = {
   statPoints: 1,
+  /** Sans Méga-Anneau, on voit briller les gemmes sans pouvoir les prendre. */
+  shiningStones: 1,
   nature: 2,
   ability: 2,
   specialMoves: 2,
   megaRing: 3,
   hiddenAbility: 4,
+  strongStones: 5,
+  legendaryStones: 7,
 } as const;
 
 export type Feature = keyof typeof OPENS_AFTER;
 
 /** Une région est finie quand sa Ligue est gagnée. */
-export function finishedRegionCount(save: AdventureSave): number {
+export function finishedRegionCount(save: Pick<AdventureSave, "flags">): number {
   return ALL_REGIONS.filter(({ story }) => hasFlag(save, story.championFlag)).length;
 }
 
-export function isOpen(save: AdventureSave, feature: Feature): boolean {
+export function isOpen(save: Pick<AdventureSave, "flags">, feature: Feature): boolean {
   return finishedRegionCount(save) >= OPENS_AFTER[feature];
 }

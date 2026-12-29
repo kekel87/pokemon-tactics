@@ -1,6 +1,7 @@
 import type { HeldItemId } from "@pokemon-tactic/core";
-import { MEGA_RING, MEGA_STONES, megaEvolutionWith } from "@pokemon-tactic/data";
+import { MEGA_RING, MEGA_STONES, megaEvolutionWith, megaStoneRank } from "@pokemon-tactic/data";
 import type { AdventureSave, OwnedPokemon } from "./adventure-save";
+import { isOpen } from "./finished-regions";
 
 /**
  * Les Méga-Gemmes en Aventure (plan 334) : aucun objet n'y est tenu, une gemme du Sac est donc portée d'office par le
@@ -16,20 +17,27 @@ export function isMegaStone(itemId: string): itemId is HeldItemId {
   return MEGA_STONES.has(itemId as HeldItemId);
 }
 
+/** Une gemme se prend et s'achète une fois assez de régions finies : plus son Pokémon est fort, plus elle attend. */
+export function isStoneAwake(save: Pick<AdventureSave, "flags">, stone: HeldItemId): boolean {
+  const rank = megaStoneRank(stone);
+  return rank === "common" || isOpen(save, rank === "strong" ? "strongStones" : "legendaryStones");
+}
+
 /**
  * Les gemmes que la Boutique vend encore au joueur : rien sans le Méga-Anneau, jamais une gemme déjà au Sac. Celles qui
  * vont à ses Pokémon viennent en tête.
  */
-export function megaStonesForSale({
-  keyItems,
-  team,
-  box,
-}: Pick<AdventureSave, "team" | "box" | "keyItems">): HeldItemId[] {
+export function megaStonesForSale(
+  save: Pick<AdventureSave, "team" | "box" | "keyItems" | "flags">,
+): HeldItemId[] {
+  const { keyItems, team, box } = save;
   if (!keyItems.includes(MEGA_RING)) {
     return [];
   }
   const species = [...new Set([...team, ...box].map((pokemon) => pokemon.species))];
-  const missing = [...MEGA_STONES.keys()].filter((stone) => !keyItems.includes(stone));
+  const missing = [...MEGA_STONES.keys()].filter(
+    (stone) => !keyItems.includes(stone) && isStoneAwake(save, stone),
+  );
   const isUseful = (stone: HeldItemId): boolean =>
     species.some((id) => megaEvolutionWith(id, stone) !== undefined);
   return [...missing.filter(isUseful), ...missing.filter((stone) => !isUseful(stone))];
