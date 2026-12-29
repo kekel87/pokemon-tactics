@@ -1,5 +1,5 @@
 # Modèle court d'un dresseur : copier en <dossier>/<id>.yaml, remplir les <…>, ne rien ajouter d'autre que ce
-# qui change. Le reste (squelette, caméra, snap, yeux calés, 9 animations) vient du gabarit.
+# qui change. Le reste (squelette, caméra, snap, yeux calés, 11 animations) vient du gabarit.
 # Règles et pièges : ../regles-dresseurs.md (expressions des yeux, proportions, images tenues).
 spritekiln: 1
 name: <id>

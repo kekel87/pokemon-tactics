@@ -201,11 +201,11 @@ export async function describeRegion(
 
       expect(
         trainers.filter(
-          ({ classId, id, kind }) =>
+          (trainer) =>
             // Une épreuve n'a pas de dresseur.
-            kind !== "trial" &&
-            classId !== youngster &&
-            trainerCharacterFor(classId, id).id === youngster,
+            trainer.kind !== "trial" &&
+            trainer.classId !== youngster &&
+            trainerCharacterFor(trainer).id === youngster,
         ),
       ).toEqual([]);
     });

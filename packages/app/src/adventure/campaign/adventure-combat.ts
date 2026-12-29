@@ -279,8 +279,7 @@ export function buildAdventureCombat(
     spriteId(PLAYER_SPRITE),
   ];
   const humans = humanTrainers(encounter);
-  const characterOf = (trainer: AdventureTrainer) =>
-    trainerCharacterFor(trainer.classId, trainer.id);
+  const characterOf = (trainer: AdventureTrainer) => trainerCharacterFor(trainer);
   const foeDefinitions = [
     ...foes.map((foe) => foe.species),
     ...humans.map((trainer) => spriteId(characterOf(trainer).sprite)),

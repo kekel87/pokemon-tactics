@@ -6,9 +6,9 @@ Les docs complètes (`spritekiln/docs/agent/*.md`) ne servent que pour une quest
 ## Outils
 - SpriteKiln : `cd ~/.local/share/comfyui/essais-iso/sk-test && SK=../spritekiln/.venv/bin/spritekiln`
   (le style du projet est dans `spritekiln.toml`).
-- Gabarit commun : `spritekiln/dresseur.yaml` (enfant de la taille de Red, yeux peints, 9 animations relues).
+- Gabarit commun : `spritekiln/dresseur.yaml` (enfant de la taille de Red, yeux peints, 11 animations relues, dont `sit` et `sitcheer`).
   Un personnage écrit `extends: <chemin relatif>/dresseur.yaml` et ne donne que ce qui change.
-- `spritekiln/adapter_animations.py <gabarit> <perso>` : réécrit les 9 animations pour une autre carrure.
+- `spritekiln/adapter_animations.py <gabarit> <perso>` : réécrit les 11 animations pour une autre carrure.
 - `spritekiln/verifier_yeux.py <atlas.json> <clip> [dirs] [images] [--lignes 12]` : le visage en texte, sans image (plus de lignes pour une pose basse).
 - `fiche_animations.py` : la fiche animée finale (une ligne par animation, 8 directions, Machopeur et Gallame).
 
@@ -27,6 +27,12 @@ Blocs prêts à copier dans `spritekiln/yeux-expressions.yaml` : normaux (Red), 
 peints sur la tête), ouverts (Ondine, iris 1×2 et un pixel de reflet émissif au-dessus), colère (Major Bob,
 sourcils en V collés à l'œil). Le visage ne fait que 6 à 8 px de large : un œil de 2×2 ou incliné n'y tient pas.
 Un sourcil de trois quarts disparaît sous une mèche de tempe.
+
+## Assis (public des gradins)
+`sit` (boucle) et `sitcheer` (bras levés) supposent un banc de 4 px : l'origine du sprite est au sol, sous le milieu
+du siège. Bras levés : avancés de profil, sinon la tête les cache. Jupe, robe ou manteau : le tissu doit couvrir le
+haut des cuisses. Le jeu les lit sous les noms `Sit` et `Sitcheer` (`babylon-crowd.ts`), et tout sprite qui entre
+dans `CROWD_SPRITE_IDS` doit les avoir.
 
 ## Pièges connus
 - **Yeux peints** (`parts.head.paint`, matériau `ink`), jamais extrudés. Leur x = 1,5 × `camera.scale` /

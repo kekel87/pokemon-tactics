@@ -7,7 +7,7 @@ camera:
 size: 56
 extends: humanoid
 brief:
-  summary: 'GABARIT dresseur enfant (~28 px, tête 1.55, proportions de Red validées le 2026-11-12) : corps neutre, yeux peints calés sur la grille, 9 animations relues. Un personnage l''étend et ne donne
+  summary: 'GABARIT dresseur enfant (~28 px, tête 1.55, proportions de Red validées le 2026-11-12) : corps neutre, yeux peints calés sur la grille, 11 animations relues. Un personnage l''étend et ne donne
     que ce qui change.'
   must_keep: []
   simplify: []
@@ -1172,6 +1172,29 @@ animations:
         bob: 0.0
         hand_R: *id001
         hand_L: *id001
+  # Assis sur un banc de 4 px (gradins) : hanches à hauteur du banc, pieds au sol devant, mains sur les genoux.
+  sit:
+    channels:
+      bob: -0.32
+      lean: 0.05 + 0.04*sin(p)
+      head_pitch: -0.08
+      hand_L: [0.15, 0.09, 0.25]
+      hand_R: [0.15, 0.09, 0.25]
+      foot_L: [0.13, 0, 0.3]
+      foot_R: [0.13, 0, 0.3]
+  # Bras levés : avancés de profil, sinon la tête les cache.
+  sitcheer:
+    loop: false
+    keys:
+    - ms: 130
+      set: {bob: -0.32, lean: 0.12, head_pitch: -0.04, hand_L: [0.24, 0.12, 0.2], hand_R: [0.24, 0.12, 0.2], foot_L: [0.13, 0, 0.3], foot_R: [0.13, 0, 0.3]}
+    - ms: 90
+      event: cheer
+      set: {bob: -0.32, lean: 0.05, head_pitch: -0.08, hand_L: '[0.44 + 0.06*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), 0.82 - 0.08*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), -0.05 + 0.30*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30))]', hand_R: '[0.44 + 0.06*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), 0.82 - 0.08*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), -0.05 + 0.30*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30))]', foot_L: [0.13, 0, 0.3], foot_R: [0.13, 0, 0.3]}
+    - ms: 120
+      set: {bob: -0.32, lean: 0.05, head_pitch: -0.08, hand_L: '[0.42 + 0.06*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), 0.76 - 0.08*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), -0.05 + 0.30*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30))]', hand_R: '[0.42 + 0.06*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), 0.76 - 0.08*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), -0.05 + 0.30*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30))]', foot_L: [0.13, 0, 0.3], foot_R: [0.13, 0, 0.3]}
+    - ms: 700
+      set: {bob: -0.32, lean: 0.05, head_pitch: -0.08, hand_L: '[0.44 + 0.06*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), 0.82 - 0.08*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), -0.05 + 0.30*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30))]', hand_R: '[0.44 + 0.06*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), 0.82 - 0.08*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30)), -0.05 + 0.30*(pulse(abs(yaw), 90, 70) + 0.6*pulse(abs(yaw), 45, 30))]', foot_L: [0.13, 0, 0.3], foot_R: [0.13, 0, 0.3]}
 channels:
   item_show: 0
 sockets:

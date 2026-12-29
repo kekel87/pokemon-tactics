@@ -83,5 +83,5 @@ export function leaderSpeech(
 }
 
 export function portraitOf(trainer: AdventureTrainer): string {
-  return trainerCharacterFor(trainer.classId, trainer.id).portrait;
+  return trainerCharacterFor(trainer).portrait;
 }

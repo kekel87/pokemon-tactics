@@ -1,6 +1,6 @@
 ---
 name: dresseur
-description: Fabrique le sprite animé d'un ou plusieurs dresseurs ou champions (SpriteKiln, 9 animations, 8 directions) depuis leur artwork, et sa fiche GIF. À lancer sur `/dresseur <nom>...`, ou quand l'humain demande un nouveau dresseur, champion ou personnage humain pour le jeu.
+description: Fabrique le sprite animé d'un ou plusieurs dresseurs ou champions (SpriteKiln, 11 animations dont assis, 8 directions) depuis leur artwork, et sa fiche GIF. À lancer sur `/dresseur <nom>...`, ou quand l'humain demande un nouveau dresseur, champion ou personnage humain pour le jeu.
 argument-hint: "<nom> [<nom>...]"
 user-invocable: true
 ---

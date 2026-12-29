@@ -1,5 +1,6 @@
 import type { PokemonDefinition } from "@pokemon-tactic/core";
 import { PokemonType } from "@pokemon-tactic/core";
+import type { AdventureTrainer } from "./adventure-trainer";
 
 /**
  * Les personnages humains de l'Aventure (plan 255) : leur sprite de grille (`trainer-<sprite>` dans
@@ -32,8 +33,8 @@ export const TRAINER_CHARACTERS = {
   hiker: { id: "hiker", sprite: "montagnard", portrait: "hiker" },
   camper: { id: "camper", sprite: "campeur", portrait: "camper" },
   picnicker: { id: "picnicker", sprite: "fillette", portrait: "picnicker" },
-  "super-nerd": { id: "super-nerd", sprite: "gamin", portrait: "super-nerd" },
-  swimmer: { id: "swimmer", sprite: "gamin", portrait: "swimmer" },
+  "super-nerd": { id: "super-nerd", sprite: "intello", portrait: "super-nerd" },
+  swimmer: { id: "swimmer", sprite: "nageur", portrait: "swimmer" },
   // Champions, Conseil et personnages de la suite de Kanto (plan 259). Sans sprite de grille à eux,
   // ils empruntent celui d'un personnage proche (à faire par `/dresseur`, voir le plan).
   "lt-surge": { id: "lt-surge", sprite: "major-bob", portrait: "lt-surge" },
@@ -50,20 +51,26 @@ export const TRAINER_CHARACTERS = {
   captain: { id: "captain", sprite: "montagnard", portrait: "captain" },
   channeler: { id: "channeler", sprite: "fillette", portrait: "channeler" },
   biker: { id: "biker", sprite: "gamin", portrait: "biker" },
-  "bird-keeper": { id: "bird-keeper", sprite: "gamin", portrait: "bird-keeper" },
-  fisherman: { id: "fisherman", sprite: "montagnard", portrait: "fisherman" },
+  "bird-keeper": { id: "bird-keeper", sprite: "ornithologue", portrait: "bird-keeper" },
+  fisherman: { id: "fisherman", sprite: "pecheur", portrait: "fisherman" },
   "cue-ball": { id: "cue-ball", sprite: "montagnard", portrait: "cue-ball" },
-  cooltrainer: { id: "cooltrainer", sprite: "gamin", portrait: "cooltrainer" },
+  cooltrainer: { id: "cooltrainer", sprite: "topdresseur", portrait: "cooltrainer" },
+  // Pas encore de portrait à elle.
+  "cooltrainer-woman": {
+    id: "cooltrainer-woman",
+    sprite: "topdresseuse",
+    portrait: "cooltrainer",
+  },
   gamer: { id: "gamer", sprite: "montagnard", portrait: "gamer" },
   juggler: { id: "juggler", sprite: "gamin", portrait: "juggler" },
-  beauty: { id: "beauty", sprite: "fillette", portrait: "beauty" },
+  beauty: { id: "beauty", sprite: "canon", portrait: "beauty" },
   tamer: { id: "tamer", sprite: "montagnard", portrait: "tamer" },
   burglar: { id: "burglar", sprite: "gamin", portrait: "burglar" },
-  sailor: { id: "sailor", sprite: "montagnard", portrait: "sailor" },
-  psychic: { id: "psychic", sprite: "gamin", portrait: "psychic" },
+  sailor: { id: "sailor", sprite: "marin", portrait: "sailor" },
+  psychic: { id: "psychic", sprite: "kinesiste", portrait: "psychic" },
   pokemaniac: { id: "pokemaniac", sprite: "gamin", portrait: "pokemaniac" },
   engineer: { id: "engineer", sprite: "montagnard", portrait: "engineer" },
-  "black-belt": { id: "black-belt", sprite: "montagnard", portrait: "black-belt" },
+  "black-belt": { id: "black-belt", sprite: "karateka", portrait: "black-belt" },
   scientist: { id: "scientist", sprite: "gamin", portrait: "scientist" },
   rocker: { id: "rocker", sprite: "gamin", portrait: "rocker" },
   gentleman: { id: "gentleman", sprite: "gamin", portrait: "gentleman" },
@@ -376,8 +383,16 @@ export function personIdOf(trainerId: string): string | null {
 }
 
 /** Personnage d'un dresseur de la campagne, par classe ; champions et Conseil par leur id. */
-export function trainerCharacterFor(classId: string, trainerId: string): TrainerCharacter {
-  const person = CHARACTERS_BY_ID.get(personIdOf(trainerId) ?? "");
+export function trainerCharacterFor({
+  classId,
+  id,
+  name,
+}: Pick<AdventureTrainer, "classId" | "id" | "name">): TrainerCharacter {
+  const person = CHARACTERS_BY_ID.get(personIdOf(id) ?? "");
+  // La classe est la même pour les deux : seul le titre français les distingue.
+  if (person === undefined && name.startsWith("Topdresseuse ")) {
+    return TRAINER_CHARACTERS["cooltrainer-woman"];
+  }
   return person ?? CHARACTERS_BY_ID.get(classId) ?? TRAINER_CHARACTERS.youngster;
 }
 

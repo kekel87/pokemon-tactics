@@ -62,7 +62,7 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Obstacles des CS | Verrous de carte ouverts par une étape de la trame, sans capacité ni Pokémon requis, valables pour toutes les régions | `decision-1234` |
 | Entraîner le générateur | Non : jamais documenté sur carte AMD | `decision-1235` |
 | Tracé des routes | Toujours en angles droits, alignées sur les axes, brisures autorisées (Grotte Taupiqueur) ; Souterrains retirés de la carte (pas de Pokémon) ; appliqué au plan 253, les grottes en pointillés au lot suivant | `journal-iterations-carte-du-monde` (2026-12-01) |
-| Sprites des dresseurs | SpriteKiln depuis l'artwork officiel, 9 animations dont 4 au caractère du personnage ; pas pour les Pokémon (Méga-Dracaufeu Y jugé « pas ouf ») | `decision-1236` |
+| Sprites des dresseurs | SpriteKiln depuis l'artwork officiel, 11 animations (dont deux assises) dont 4 au caractère du personnage ; pas pour les Pokémon (Méga-Dracaufeu Y jugé « pas ouf ») | `decision-1236` |
 | Ouverture publique | Quand Kanto se joue de bout en bout, en accès anticipé ; ne jamais casser les sauvegardes quand une région sort | `decision-1228` |
 
 ## Découpage en lots
@@ -122,6 +122,12 @@ jusqu'à Heatran. Changer de région :
 
 ## Idées (rien de décidé)
 
+- **Le public raconte la progression** (humain, 2026-12-29) : presque personne dans les tribunes au premier badge, de plus
+  en plus de monde ensuite, et des personnages importants (champions, Maître) assis dans le public des grands matchs ou à
+  haut niveau. Tout sprite de dresseur a déjà ses poses assises ; un visage de plus coûte 2,5 à 4,5 Mo de mémoire
+  graphique et un dessin par image.
+- **Un sprite à soi pour les champions et dresseurs de toutes les régions** : à faire de toute façon, les classes les plus
+  croisées d'abord ; en attendant, ils empruntent l'un des sprites existants (`trainer-characters.ts`).
 - **Une seule carte du monde**, sans travailler région par région ; entre deux régions, un trait avec des rencontres
   possibles. Les îles Orange peuvent y figurer (`idee-aventure-carte-en-graphe-de-noeuds`).
 - **Voyager en volant** d'une région à l'autre pendant que la carte défile, comme dans la vidéo vue par l'humain
