@@ -47,7 +47,9 @@ import {
 import { missingObedience } from "../campaign/obedience";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { type PokedexEntry, PokedexStatus, regionPokedex } from "../campaign/pokedex";
+import { teachMove } from "../campaign/team-moves";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
+import { type MovesView, movesPanel } from "./moves-panel";
 import { regionalStory } from "./regional-text";
 import { regionOf } from "./regions";
 import { badgeName, itemName, story } from "./story-text";
@@ -133,7 +135,7 @@ export class AdventurePanels {
       nodes.push(teamGrid);
       const megaStones = carriedMegaStones(save);
       save.team.forEach((pokemon, index) => {
-        const actions: HTMLButtonElement[] = [];
+        const actions: HTMLButtonElement[] = [this.movesButton(pokemon.uid)];
         if (index > 0) {
           actions.push(
             this.button(
@@ -196,9 +198,37 @@ export class AdventurePanels {
           "adv-box-to-team",
         );
         toTeam.disabled = save.team.length >= ADVENTURE_TEAM_SIZE;
-        boxGrid.append(pokemonCard(pokemon, [toTeam]));
+        boxGrid.append(pokemonCard(pokemon, [this.movesButton(pokemon.uid), toTeam]));
       });
       return nodes;
+    });
+  }
+
+  private movesButton(uid: string): HTMLButtonElement {
+    return this.button(story("moves.moves"), () => this.moves(uid), "adv-team-moves");
+  }
+
+  /** Les attaques d'un Pokémon de l'équipe ou du PC (plan 347). */
+  private moves(uid: string): void {
+    const view: MovesView = { tab: "level", slot: 0 };
+    this.show(() => {
+      const save = requireAdventure();
+      const pokemon = [...save.team, ...save.box].find((owned) => owned.uid === uid);
+      if (pokemon === undefined) {
+        return [];
+      }
+      return movesPanel({
+        save,
+        pokemon,
+        view,
+        button: (label, run, testid) => this.button(label, run, testid),
+        changeView: (change) => {
+          Object.assign(view, change);
+          this.redraw?.();
+        },
+        teach: (moveId) => this.change((draft) => teachMove(draft, uid, view.slot, moveId)),
+        back: () => this.team(),
+      });
     });
   }
 

@@ -1,6 +1,6 @@
 # Plan 347 : récompenses par région finie, et l'atelier d'équipe en Aventure
 
-> **Statut : draft** (rien n'est codé) · TACHE-6 · Décisions : `decision-1358` (niveaux), `decision-1360`
+> **Statut : en cours** (lot 1 codé, à essayer par Michaël) · TACHE-6 · Décisions : `decision-1358` (niveaux), `decision-1360`
 > (récompenses). Révise le plan 345 (Méga-Anneau à la première Ligue).
 
 ## Ce que tu verras à l'écran
@@ -35,7 +35,8 @@ Pas d'élevage : tout Pokémon capturé peut devenir celui qu'on veut, contre de
 
 ## Lots
 
-1. **Attaques de l'atelier.** Onglets par niveau et par CT, sauvegarde des CT obtenues, une CT par champion.
+1. **Attaques de l'atelier** (codé le 29/12, bouton « Attaques » sur chaque carte de l'Équipe et du PC ; les CT
+   se déduisent des badges, sans rien ajouter à la sauvegarde ; table `leader-machines.ts`). Onglets par niveau et par CT, sauvegarde des CT obtenues, une CT par champion.
    Fini quand un Pokémon capturé réapprend une attaque oubliée et en reçoit une par CT, à la souris, au clavier, à la
    manette et au doigt.
 2. **Compteur de régions finies et verrous.** Une seule table dit ce qui s'ouvre et quand ; l'atelier, la boutique et

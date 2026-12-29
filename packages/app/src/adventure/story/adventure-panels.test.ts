@@ -5,7 +5,7 @@ import { ScreenDirection } from "../../input/input-router";
 import { createDocumentStub, ElementStub } from "../../testing/dom-stub";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import { createOwnedPokemon } from "../campaign/adventure-save";
-import { startAdventure, updateAdventure } from "../campaign/adventure-store";
+import { requireAdventure, startAdventure, updateAdventure } from "../campaign/adventure-store";
 import { travelToRegion } from "../campaign/region-travel";
 import { buildTestSave } from "../campaign/test-saves";
 import { AdventurePanels } from "./adventure-panels";
@@ -206,5 +206,39 @@ describe("adventure panels and the Pokédex", () => {
     click("adv-menu-bag");
 
     expect(root.textContent).toContain("70\u00a0000");
+  });
+});
+
+describe("the moves of a Pokémon, from the team", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+    vi.stubGlobal("document", createDocumentStub());
+    vi.stubGlobal("HTMLElement", ElementStub);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("puts a TM won from a Gym Leader in the chosen place, and keeps the TM", () => {
+    const { root, click } = openPanels((save) => {
+      save.badges.push("earth-badge");
+      const charizard = createOwnedPokemon(save, "charizard", 65);
+      charizard.moveIds = ["flare-blitz", "inferno", "heat-wave", "flamethrower"];
+      save.team = [charizard];
+    });
+    click("adv-menu-team");
+    click("adv-team-moves");
+    root.byTestId("adv-move-slot")[1]?.click();
+    click("adv-moves-tab-machine");
+    click("adv-move-choice");
+
+    expect(requireAdventure().team[0]?.moveIds).toEqual([
+      "flare-blitz",
+      "earthquake",
+      "heat-wave",
+      "flamethrower",
+    ]);
+    expect(root.byTestId("adv-move-choice")).toHaveLength(1);
   });
 });

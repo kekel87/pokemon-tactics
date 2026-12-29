@@ -12,7 +12,11 @@ export {
   SINNOH_REGION,
   UNOVA_REGION,
 } from "./adventure/adventure-region";
-export { type AdventureSpecies, adventureSpecies } from "./adventure/adventure-species";
+export {
+  type AdventureSpecies,
+  adventureSpecies,
+  movesByLevel,
+} from "./adventure/adventure-species";
 export type {
   AdventureTrainer,
   AdventureTrainerKind,
@@ -50,6 +54,7 @@ export {
 export { KantoFlag, KantoKeyItem } from "./adventure/kanto-story";
 export { KANTO_TRAINERS } from "./adventure/kanto-trainers";
 export { loadKantoWorldMap } from "./adventure/kanto-world-map";
+export { MACHINE_OF_BADGE } from "./adventure/leader-machines";
 export { PaldeaFlag } from "./adventure/paldea-story";
 export { loadPaldeaWorldMap } from "./adventure/paldea-world-map";
 export {

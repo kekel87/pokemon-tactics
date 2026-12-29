@@ -156,6 +156,7 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
       story("outcome.won"),
       leaderLine(BROCK, "won"),
       story("badge.got", { badge: badgeName("boulder-badge") }),
+      story("machine.got", { move: moveName("rock-tomb") }),
       "panel",
     ]);
     expect(panels[0]?.money).toBeGreaterThan(0);
@@ -164,7 +165,7 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     await afterBattle.leave();
     const pending = pendingMoves(returns[0]);
     expect(pending.length).toBeGreaterThan(0);
-    expect(steps.slice(4)).toEqual([
+    expect(steps.slice(5)).toEqual([
       ...pending.flatMap((moveId) => [
         asksFor(moveId),
         story("outcome.didNotLearn", {

@@ -68,6 +68,7 @@ import { battleMapFor } from "./battle-map";
 import { deployedTeam } from "./deployment";
 import { carriedMegaStones } from "./mega-stones";
 import { mayDisobey, obedienceCap } from "./obedience";
+import { ownedMachines } from "./team-moves";
 
 export interface WildFoe {
   species: string;
@@ -428,6 +429,8 @@ export type OutcomeLine =
   | EvolvedLine
   | { kind: "captured"; species: string; toBox: boolean }
   | { kind: "money"; amount: number }
+  /** La CT d'un champion, si le joueur ne l'avait pas déjà. */
+  | { kind: "machine"; moveId: string }
   | { kind: "defeat"; lost: number };
 
 /** Ce que l'écran de combat rend à la carte : un résultat déjà écrit dans la sauvegarde (plan 311). */
@@ -585,7 +588,13 @@ function collectVictory(
     // Le badge s'écrit avec la victoire : un bilan interrompu ne doit pas fermer la Route 3.
     const badge = badgeOfLeader(trainer.id);
     if (badge !== undefined && !save.badges.includes(badge)) {
+      const machines = ownedMachines(save);
       save.badges.push(badge);
+      for (const moveId of ownedMachines(save)) {
+        if (!machines.includes(moveId)) {
+          lines.push({ kind: "machine", moveId });
+        }
+      }
     }
   }
   if (money > 0) {

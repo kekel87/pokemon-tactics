@@ -111,12 +111,16 @@ export class AfterBattle {
     // Seuls ceux qui se battent seuls ont une réplique : le premier du groupe suffit.
     const [trainer] = encounterTrainers(outcome.encounter);
     if (trainer !== undefined) {
-      await this.trainerReply(trainer, outcome.won);
+      await this.trainerReply(trainer, outcome.won, lines);
     }
   }
 
   /** La réplique du dresseur, puis ce qu'il laisse : badge, récompense du lieu. */
-  private async trainerReply(trainer: AdventureTrainer, won: boolean): Promise<void> {
+  private async trainerReply(
+    trainer: AdventureTrainer,
+    won: boolean,
+    lines: readonly OutcomeLine[],
+  ): Promise<void> {
     const dialogue = this.host.dialogue;
     const save = requireAdventure();
     const { intro } = regionOf(save).story;
@@ -141,6 +145,11 @@ export class AfterBattle {
         await dialogue.say(
           obtainedLine(regionalKey(save, "badge.got"), { badge: badgeName(badge) }),
         );
+      }
+      for (const line of lines) {
+        if (line.kind === "machine") {
+          await dialogue.say(obtainedLine("machine.got", { move: moveName(line.moveId) }));
+        }
       }
     }
     const site = siteOfTrainer(trainer.id);
