@@ -1,7 +1,6 @@
 export const ActionError = {
   NotYourTurn: "not_your_turn",
   WrongPokemon: "wrong_pokemon",
-  NotImplemented: "not_implemented",
   EmptyPath: "empty_path",
   PathTooLong: "path_too_long",
   NonAdjacentStep: "non_adjacent_step",
