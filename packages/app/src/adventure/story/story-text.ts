@@ -174,7 +174,7 @@ const FR = {
   "item.secret-key": "Clé Secrète",
   "item.mega-ring": "Méga-Anneau",
   "megaRing.steven.hello":
-    "Te voilà Maître de la Ligue, {name} ! Je cours le monde à la recherche de pierres rares, et la nouvelle est arrivée jusqu'à moi.",
+    "Encore une Ligue gagnée, {name} ! Je cours le monde à la recherche de pierres rares, et la nouvelle est arrivée jusqu'à moi.",
   "megaRing.steven.gift":
     "Tes Pokémon et toi, vous êtes liés pour de bon : ça se voit. Ce Méga-Anneau est serti d'une Gemme Sésame. Il te revient.",
   "megaRing.got":
@@ -538,7 +538,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   "item.secret-key": "Secret Key",
   "item.mega-ring": "Mega Ring",
   "megaRing.steven.hello":
-    "So you're the new Pokémon League Champion, {name}! I travel the world looking for rare stones, and the news reached even me.",
+    "Another Pokémon League won, {name}! I travel the world looking for rare stones, and the news reached even me.",
   "megaRing.steven.gift":
     "You and your Pokémon share a true bond. Anyone can see it. This Mega Ring is set with a Key Stone. It belongs with you.",
   "megaRing.got":
@@ -980,7 +980,7 @@ const ES: Record<StoryKey, string> = {
   "item.secret-key": "Llave Secreta",
   "item.mega-ring": "Mega-Aro",
   "megaRing.steven.hello":
-    "¡Así que has ganado la Liga Pokémon, {name}! Recorro el mundo en busca de piedras raras, y la noticia ha llegado hasta mí.",
+    "¡Otra Liga Pokémon ganada, {name}! Recorro el mundo en busca de piedras raras, y la noticia ha llegado hasta mí.",
   "megaRing.steven.gift":
     "Tus Pokémon y tú tenéis un lazo de verdad: salta a la vista. Este Mega-Aro lleva engarzada una Piedra Activadora. Es para ti.",
   "megaRing.got":

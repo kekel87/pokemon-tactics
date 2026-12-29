@@ -63,6 +63,15 @@ async function reopen(closedAt?: string): Promise<string[]> {
   return said;
 }
 
+/** Deux Ligues gagnées ailleurs qu'à Kanto et dans la région en cours : il n'en manque plus qu'une. */
+function winTwoElsewhere(save: AdventureSave): void {
+  const others = ALL_REGIONS.filter(
+    ({ id }) =>
+      id !== save.region && id !== AdventureRegionId.Kanto && id !== AdventureRegionId.Kalos,
+  );
+  save.flags.push(...others.slice(0, 2).map(({ story: { championFlag } }) => championFlag));
+}
+
 const rings = (save: AdventureSave): number =>
   save.keyItems.filter((item) => item === MEGA_RING).length;
 
@@ -86,9 +95,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("the Mega Ring of the first League (plan 345)", () => {
+describe("the Mega Ring of the third League (plan 347)", () => {
   it("comes on the map, right after the last fight of the League", async () => {
     startAdventure(buildTestSave("champion"));
+    updateAdventure(winTwoElsewhere);
     const last = siteLineup(requireAdventure(), "elite-four").at(-1);
     const encounter: AdventureEncounter = {
       kind: "trainer",
@@ -113,6 +123,7 @@ describe("the Mega Ring of the first League (plan 345)", () => {
     travelToRegion(save, region);
     const { intro, championFlag } = regionOf(save).story;
     save.flags = [intro.doneFlag];
+    winTwoElsewhere(save);
     startAdventure(save);
     expect(await reopen()).toEqual([]);
 
@@ -121,10 +132,22 @@ describe("the Mega Ring of the first League (plan 345)", () => {
     expect(rings(requireAdventure())).toBe(1);
   });
 
-  it("is brought once to a game that won its League before, even played in another region since", async () => {
+  it("waits for the third League", async () => {
+    startAdventure(buildTestSave("kanto-fini"));
+    expect(await reopen()).toEqual([]);
+
+    updateAdventure((save) => save.flags.push(REGIONS.johto.story.championFlag));
+    expect(await reopen()).toEqual([]);
+
+    updateAdventure((save) => save.flags.push(REGIONS.hoenn.story.championFlag));
+    expect(await reopen()).toContain(GOT);
+  });
+
+  it("is brought once to a game that won its Leagues before, even played in another region since", async () => {
     const old = buildTestSave("kanto-fini");
     travelToRegion(old, AdventureRegionId.Johto);
     old.flags.push(REGIONS.johto.story.intro.doneFlag);
+    winTwoElsewhere(old);
     startAdventure(migrateSave(JSON.parse(JSON.stringify(old))));
 
     expect(await reopen()).toContain(GOT);
@@ -134,6 +157,7 @@ describe("the Mega Ring of the first League (plan 345)", () => {
 
   it("waits for the end of the intro of a new region", async () => {
     const save = buildTestSave("kanto-fini");
+    winTwoElsewhere(save);
     travelToRegion(save, AdventureRegionId.Johto);
     startAdventure(save);
 
@@ -142,6 +166,7 @@ describe("the Mega Ring of the first League (plan 345)", () => {
 
   it("plays again when the page closes before the gift, never after", async () => {
     startAdventure(buildTestSave("kanto-fini"));
+    updateAdventure(winTwoElsewhere);
 
     await reopen(story("megaRing.steven.gift"));
     expect(rings(requireAdventure())).toBe(0);

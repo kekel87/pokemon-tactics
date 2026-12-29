@@ -768,7 +768,7 @@ export class AdventureDirector {
     await this.host.dialogue.sayAll(announced);
   }
 
-  /** Le Méga-Anneau de la première Ligue, là où Red se tient ; sans effet pour qui l'a déjà. */
+  /** Le Méga-Anneau, une fois assez de régions finies, là où Red se tient ; sans effet pour qui l'a déjà. */
   private async megaRing(): Promise<void> {
     if (awaitsMegaRing(requireAdventure())) {
       await this.receive(MEGA_RING_SCENE);

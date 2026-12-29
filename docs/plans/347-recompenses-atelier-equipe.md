@@ -39,7 +39,8 @@ Pas d'élevage : tout Pokémon capturé peut devenir celui qu'on veut, contre de
    se déduisent des badges, sans rien ajouter à la sauvegarde ; table `leader-machines.ts`). Onglets par niveau et par CT, sauvegarde des CT obtenues, une CT par champion.
    Fini quand un Pokémon capturé réapprend une attaque oubliée et en reçoit une par CT, à la souris, au clavier, à la
    manette et au doigt.
-2. **Compteur de régions finies et verrous.** Une seule table dit ce qui s'ouvre et quand ; l'atelier, la boutique et
+2. **Compteur de régions finies et verrous** (commencé le 29/12 : `campaign/finished-regions.ts`, le Méga-Anneau de
+   Pierre Rochard le lit et arrive à la troisième Ligue ; Kalos inchangé en attendant la réponse au choix 1). Une seule table dit ce qui s'ouvre et quand ; l'atelier, la boutique et
    les lieux la lisent. Fini quand changer une ligne de la table change les trois.
 3. **Réglages payants.** Points de stats, nature, talent, attaques d'œuf et spéciales, talent caché.
 4. **Méga-Anneau à la troisième Ligue**, gemmes par paliers, teasing.

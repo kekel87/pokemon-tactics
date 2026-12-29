@@ -388,7 +388,7 @@ const STEVEN = {
 } as const satisfies StoryPerson<string>;
 
 /**
- * Pierre Rochard apporte le Méga-Anneau à qui gagne sa première Ligue sans l'avoir reçu à Kalos (decision-1344) :
+ * Pierre Rochard apporte le Méga-Anneau à qui a fini assez de régions sans l'avoir reçu à Kalos (decision-1360) :
  * dans Rubis Oméga et Saphir Alpha, c'est lui qui remet le Méga-Bracelet.
  */
 export const MEGA_RING_SCENE = {

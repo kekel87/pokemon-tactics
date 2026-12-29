@@ -19,6 +19,7 @@ import {
 import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
+import { isOpen } from "../campaign/finished-regions";
 import { badgeOfLeader, findTrainer, REGIONS, regionBadgeCount, regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
 import { trainerGroups } from "./trainer-groups";
@@ -69,12 +70,9 @@ function hasFoughtRival(save: AdventureSave, trainerPrefix: string): boolean {
   return save.defeatedTrainers.some((id) => id.startsWith(trainerPrefix));
 }
 
-/** Une Ligue gagnée, où que ce soit, sans Méga-Anneau : quelqu'un vient le remettre. */
+/** Assez de régions finies, sans Méga-Anneau : quelqu'un vient le remettre. */
 export function awaitsMegaRing(save: AdventureSave): boolean {
-  return (
-    !hasKeyItem(save, MEGA_RING) &&
-    Object.values(REGIONS).some(({ story }) => hasFlag(save, story.championFlag))
-  );
+  return !hasKeyItem(save, MEGA_RING) && isOpen(save, "megaRing");
 }
 
 const STARTER_FLAG = "starter:";
