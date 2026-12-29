@@ -561,13 +561,6 @@ export class AdventureDirector {
       const replaced = items.findIndex((item) => item.label === action.label);
       items.splice(replaced < 0 ? items.length : replaced, replaced < 0 ? 0 : 1, action);
     }
-    const shiningStone = shiningStoneAt(save, node.id);
-    if (shiningStone !== null) {
-      items.push({
-        label: story("megaStone.look"),
-        run: () => void this.scene(() => this.host.dialogue.say(narrationLine(shiningStone))),
-      });
-    }
     for (const gift of giftsAt(save, node.id)) {
       items.push({ label: story(gift.label), run: () => this.gift(gift) });
     }
@@ -618,6 +611,13 @@ export class AdventureDirector {
         label: trainersActionLabel("menu.rematch", trainers),
         run: () =>
           void this.scene(() => this.challenge(trainers, node.id, "trainer.rematch", true)),
+      });
+    }
+    const shiningStone = shiningStoneAt(save, node.id);
+    if (shiningStone !== null) {
+      items.push({
+        label: story("megaStone.look"),
+        run: () => void this.scene(() => this.host.dialogue.say(narrationLine(shiningStone))),
       });
     }
     return items;

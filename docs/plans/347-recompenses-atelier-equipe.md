@@ -46,8 +46,13 @@ Pas d'élevage : tout Pokémon capturé peut devenir celui qu'on veut, contre de
    attaques d'œuf et spéciales). Prix d'essai dans `campaign/team-settings.ts` : 200 ₽ le point, 20 000 la nature,
    30 000 le talent, 100 000 le talent caché. Retirer un point ne coûte rien et ne rend rien. Le talent acheté garde sa
    place quand le Pokémon évolue.
-4. **Méga-Anneau à la troisième Ligue**, gemmes par paliers, teasing.
-5. **Revanches**, puis **légendaires**.
+4. **Méga-Anneau à la troisième Ligue**, gemmes par paliers, teasing (codé le 29/12). `megaStoneRank` range les gemmes :
+   ordinaires avec l'anneau, espèces à 600 de stats de base à 5 régions, légendaires et fabuleux à 7 ; la Boutique suit.
+   Dès une région finie, « Regarder la pierre qui brille » là où attend une gemme.
+5. **Revanches** (codé le 29/12 pour les champions, le Conseil 4 et le Maître : `story/rematches.ts`), puis
+   **légendaires**. Leur meilleur Pokémon a 5 niveaux de plus que le plus fort Pokémon de Ligue déjà battu, et leur équipe
+   a évolué. Giovanni, N, Ghetis et Prof. Olim, partis, n'en ont pas. Restent les rivaux qui se baladent et les méchants
+   laissés filer.
 6. **Prix**, réglés au robot : l'argent gagné par région contre ce que coûte un Pokémon refait en entier.
 
 ## Ce qu'on sait du code
