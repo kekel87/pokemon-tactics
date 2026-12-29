@@ -111,6 +111,8 @@ export interface Translations {
   "placement.waiting.you": string;
   "placement.window.remaining": string;
   "placement.window.label": string;
+  "sandbox.hidePanel": string;
+  "sandbox.showPanel": string;
   "sandbox.reset": string;
   "sandbox.exportJson": string;
   "sandbox.importJson": string;

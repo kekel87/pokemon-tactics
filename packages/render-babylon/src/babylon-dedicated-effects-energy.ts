@@ -431,11 +431,7 @@ export function fireBlastCast(scene: DedicatedScene): EffectLayout {
   const { context, origin, launch, target } = scene;
   const hitMs = flightMs(tileDistance(origin, target)) * 1.3;
   const center = context.worldAt(target);
-  const towardsCamera = Vector3.Cross(context.screenOffset(0, 1), context.screenOffset(1, 0));
-  const glyph = context
-    .groundAt(target)
-    .add(context.screenOffset(0, FIRE_GLYPH_LIFT))
-    .add(towardsCamera.scale(FIRE_GLYPH_PULL));
+  const glyph = context.groundAt(target).add(context.screenOffset(0, FIRE_GLYPH_LIFT));
   const [burning, lastBurning] = FIRE_GLYPH_BURNING_FRAMES;
   const frameMs = 40;
   const openMs = burning * frameMs;
@@ -446,18 +442,25 @@ export function fireBlastCast(scene: DedicatedScene): EffectLayout {
       frameMs: 35,
       inFront: true,
     }),
-    picture("fire-glyph", glyph, hitMs, { lifeMs: openMs, frameMs, inFront: true }),
+    picture("fire-glyph", glyph, hitMs, {
+      lifeMs: openMs,
+      frameMs,
+      inFront: true,
+      pull: FIRE_GLYPH_PULL,
+    }),
     picture("fire-glyph", glyph, hitMs + openMs, {
       lifeMs: burnMs,
       frameMs,
       loop: FIRE_GLYPH_BURNING_FRAMES,
       inFront: true,
+      pull: FIRE_GLYPH_PULL,
     }),
     ...Array.from({ length: dyingFrames }, (_, index) =>
       picture("fire-glyph", glyph, hitMs + openMs + burnMs + index * frameMs, {
         lifeMs: frameMs,
         heldFrame: lastBurning + 1 + index,
         inFront: true,
+        pull: FIRE_GLYPH_PULL,
       }),
     ),
   ];

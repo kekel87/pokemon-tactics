@@ -9,7 +9,6 @@ import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import type { Scene } from "@babylonjs/core/scene";
 import type { DaylightLook } from "@pokemon-tactic/render-ports";
 import type { LoadedTiledMap } from "@pokemon-tactic/view-core";
-import type { Decorations } from "./babylon-decorations.js";
 import { DaylightSource } from "./shaders/daylight-plugin.js";
 import { tileTopCenter } from "./terrain-extruder.js";
 
@@ -17,6 +16,8 @@ import { tileTopCenter } from "./terrain-extruder.js";
 export const SHADOW_ONLY_LAYER = 0x20000000;
 
 const SHADOW_MAP_SIZE = 2048;
+/** Past that many tiles across, the shadows would lose their pixels. */
+const WIDEST_FOR_SIZE = 40;
 /** Drawn again on every frame, for the few small silhouettes of the Pokémon and the trainers. */
 const MOVING_SHADOW_MAP_SIZE = 1024;
 /** Room around the map, in tiles, for what rises above it. */
@@ -25,9 +26,8 @@ const MARGIN = 5;
 /** The materials the sun falls on, by the start of their names. */
 const FACES = ["top_", "side_", "decoration_", "water_", "laid_pictures"];
 const SPRITE = "pokemon_mat";
-/** Among them, what stops it. The walls of an arena come and go with the camera: they do not. */
+/** Among them, what stops it. */
 const CASTERS = ["top_", "side_", "decoration_"];
-const WALL_MESH = "decoration_template_";
 
 function isMovingCaster(mesh: AbstractMesh): boolean {
   return mesh.layerMask === SHADOW_ONLY_LAYER && mesh.isEnabled() && mesh.isVisible;
@@ -40,12 +40,19 @@ function isStillCaster(mesh: AbstractMesh): boolean {
     mesh.isVisible &&
     mesh.layerMask !== SHADOW_ONLY_LAYER &&
     mesh.renderingGroupId === 0 &&
-    !mesh.name.startsWith(WALL_MESH) &&
     CASTERS.some((start) => material.startsWith(start))
   );
 }
 
+/** What the camera folds or takes apart, and the sun sees whole. */
+export interface ShadowedScenery {
+  showWhole(isWhole: boolean): void;
+  readonly revision: number;
+}
+
 export interface BoardDaylight {
+  /** 0 under a clear sky, 1 under clouds: the shadows fade with the sun. */
+  setClouds(share: number): void;
   setLook(look: DaylightLook | null): void;
   setMap(loaded: LoadedTiledMap): void;
   dispose(): void;
@@ -54,15 +61,20 @@ export interface BoardDaylight {
 /** A sun fixed over the map: it lights the faces turned to it, and everything throws a shadow. */
 export function createBoardDaylight(
   scene: Scene,
-  sceneryOf: () => Pick<Decorations, "showWhole" | "revision"> | null,
+  sceneryOf: () => readonly ShadowedScenery[],
 ): BoardDaylight {
   const source = new DaylightSource();
   let look: DaylightLook | null = null;
-  let map: LoadedTiledMap["map"] | null = null;
-  let sun: { light: DirectionalLight; still: ShadowGenerator; moving: ShadowGenerator } | null =
-    null;
+  let map: LoadedTiledMap | null = null;
+  let sun: { still: ShadowGenerator; moving: ShadowGenerator } | null = null;
   /** The scenery the still shadows were drawn from; null when they must be drawn again. */
-  let drawnRevision: number | null = null;
+  let drawnRevision: string | null = null;
+
+  const showWhole = (isWhole: boolean): void => {
+    for (const scenery of sceneryOf()) {
+      scenery.showWhole(isWhole);
+    }
+  };
 
   function drop(): void {
     source.set(null);
@@ -72,17 +84,25 @@ export function createBoardDaylight(
     for (const shadows of [sun.still, sun.moving]) {
       const target = shadows.getShadowMap();
       scene.customRenderTargets = scene.customRenderTargets.filter((each) => each !== target);
+      const light = shadows.getLight();
       shadows.dispose();
+      light.dispose();
     }
-    sun.light.dispose();
     sun = null;
   }
 
   function throwShadows(
-    light: DirectionalLight,
+    { middle, towardsSun, across }: { middle: Vector3; towardsSun: Vector3; across: number },
     size: number,
     casts: (mesh: AbstractMesh) => boolean,
   ): { shadows: ShadowGenerator; target: RenderTargetTexture } {
+    const light = new DirectionalLight("daylight", towardsSun.negate(), scene);
+    // It only draws the shadow map: the colours come from the plugin.
+    light.setEnabled(false);
+    light.position = middle.add(towardsSun.scale(across));
+    light.shadowFrustumSize = across;
+    light.shadowMinZ = 0;
+    light.shadowMaxZ = 2 * across;
     const shadows = new ShadowGenerator(size, light);
     shadows.usePercentageCloserFiltering = true;
     shadows.bias = 0.0002;
@@ -101,34 +121,40 @@ export function createBoardDaylight(
     if (look === null || map === null) {
       return;
     }
-    const { width, height } = map;
+    const { margin } = map;
+    const { width, height } = map.map;
     const towardsSun = new Vector3(...look.sun).normalize();
-    const size = Math.hypot(width, height) + MARGIN;
-    const middle = tileTopCenter((width - 1) / 2, (height - 1) / 2, 1, width, height);
-    const light = new DirectionalLight("daylight", towardsSun.negate(), scene);
-    // It only draws the shadow map: the colours come from the plugin.
-    light.setEnabled(false);
-    light.position = new Vector3(middle.x, middle.y, middle.z).addInPlace(towardsSun.scale(size));
-    light.shadowFrustumSize = size;
-    light.shadowMinZ = 0;
-    light.shadowMaxZ = 2 * size;
-    const still = throwShadows(light, SHADOW_MAP_SIZE, isStillCaster);
-    const moving = throwShadows(light, MOVING_SHADOW_MAP_SIZE, isMovingCaster);
-    // The scenery keeps the faces the camera sees: the sun, elsewhere, needs them all.
-    still.target.onBeforeRenderObservable.add(() => sceneryOf()?.showWhole(true));
-    still.target.onAfterRenderObservable.add(() => sceneryOf()?.showWhole(false));
-    sun = { light, still: still.shadows, moving: moving.shadows };
+    const across = Math.hypot(width, height) + MARGIN;
+    const whole = Math.hypot(width + 2 * margin, height + 2 * margin) + MARGIN;
+    const { x, y, z } = tileTopCenter((width - 1) / 2, (height - 1) / 2, 1, width, height);
+    const middle = new Vector3(x, y, z);
+    const still = throwShadows(
+      { middle, towardsSun, across: whole },
+      whole > WIDEST_FOR_SIZE ? 2 * SHADOW_MAP_SIZE : SHADOW_MAP_SIZE,
+      isStillCaster,
+    );
+    const moving = throwShadows(
+      { middle, towardsSun, across },
+      MOVING_SHADOW_MAP_SIZE,
+      isMovingCaster,
+    );
+    still.target.onAfterRenderObservable.add(() => showWhole(false));
+    sun = { still: still.shadows, moving: moving.shadows };
     drawnRevision = null;
     source.set({ look, towardsSun, still: still.shadows, moving: moving.shadows });
   }
 
-  /** Nothing of the map moves but what folds: its shadows are kept from one frame to the next. */
+  /** Nothing of the map moves for the sun: its shadows are kept from one frame to the next. */
   const frameObserver = scene.onBeforeRenderObservable.add(() => {
     const target = sun?.still.getShadowMap();
-    const revision = sceneryOf()?.revision ?? 0;
+    const revision = sceneryOf()
+      .map((scenery) => scenery.revision)
+      .join();
     if (!target || revision === drawnRevision) {
       return;
     }
+    // Before the target lists what it draws; it is drawn, and told so, before the camera looks.
+    showWhole(true);
     target.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
     // Until every model is ready to be drawn, one more try on the next frame.
     if (target.isReadyForRendering()) {
@@ -151,12 +177,15 @@ export function createBoardDaylight(
   });
 
   return {
+    setClouds(share) {
+      source.clouds = share;
+    },
     setLook(next) {
       look = next;
       rise();
     },
     setMap(loaded) {
-      map = loaded.map;
+      map = loaded;
       rise();
     },
     dispose() {

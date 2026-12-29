@@ -338,7 +338,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   sceneryInk.setLook(sceneryLook);
   const battleWeather = createBattleWeather(scene, camera);
   const boardLighting = createBoardLighting(scene);
-  const boardDaylight = createBoardDaylight(scene, () => decorations);
+  const boardDaylight = createBoardDaylight(scene, () =>
+    [decorations, walls].filter((each) => each !== null),
+  );
   let daylightLook: DaylightLook | null = null;
   let lensLook: { dispose(): void } | null = null;
 
@@ -888,6 +890,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     }
     moveEffects?.update(combatClock.deltaMs);
     boardLighting.update(moveEffects?.lights() ?? []);
+    boardDaylight.setClouds(battleWeather.clouds());
     spriteHud.update();
     if (render) {
       scene.render();
@@ -1284,6 +1287,8 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     setDaylightLook: (look) => {
       daylightLook = look;
       boardDaylight.setLook(look);
+      boardLighting.setLook(look?.glow ?? null);
+      battleWeather.setSun(look?.sun ?? null);
       sceneryInk.setDaylight(look);
       for (const { billboard } of billboards) {
         billboard.setSun(look?.sun ?? null);

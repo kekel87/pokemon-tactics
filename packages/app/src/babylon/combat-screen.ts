@@ -29,7 +29,7 @@ import type {
   TurnClockView,
   WeatherKind,
 } from "@pokemon-tactic/render-ports";
-import { DAYLIGHT_LOOK, EliminatedChoice, LENS_LOOKS, getTeamColorByPlayerId } from "@pokemon-tactic/render-ports";
+import { DAYLIGHT_LOOK, EliminatedChoice, LENS_LOOKS, NIGHT_LOOK, getTeamColorByPlayerId } from "@pokemon-tactic/render-ports";
 import type {
   ChromeInsetProbe,
   CombatMenuButton,
@@ -2346,13 +2346,15 @@ export function attachPointerSourceForScene(
   return attachPointerSource({ canvas, scene, tracker: system.tracker });
 }
 
-/** Essai TACHE-62, à comparer : `?rendu=light`, `?rendu=strong` ou `?rendu=day`. */
+/** Essai TACHE-62, à comparer : `?rendu=light`, `strong`, `day` ou `night`. */
 export function applyLensTrial(combat: CombatScene): void {
   const lens = new URLSearchParams(window.location.search).get("rendu");
   if (lens === "light" || lens === "strong") {
     combat.setLensLook(LENS_LOOKS[lens]);
   } else if (lens === "day") {
     combat.setDaylightLook(DAYLIGHT_LOOK);
+  } else if (lens === "night") {
+    combat.setDaylightLook(NIGHT_LOOK);
   }
 }
 

@@ -243,6 +243,14 @@ export function createMoveEffects(
     }
   };
 
+  /** How far from its place a particle is drawn, in camera pulls: past what it must cover. */
+  const depthOf = ({ behind, embedded, inFront, pull }: Particle): number => {
+    const beside = behind ? 1 : embedded ? 0 : -1;
+    // Pulled further towards the camera, past the struck Pokémon's sprite.
+    const past = inFront ? BABYLON_MOVE_EFFECT_IN_FRONT_PULL : 0;
+    return beside - past - pull / BABYLON_MOVE_EFFECT_CAMERA_PULL;
+  };
+
   const placeParticle = (item: Particle, ageMs: number): void => {
     const sprite = item.sprite ?? acquireSprite(item);
     if (!sprite) {
@@ -269,15 +277,7 @@ export function createMoveEffects(
         sprite.height = (strip.frameHeight / BABYLON_SPRITE_PIXELS_PER_UNIT) * scale * item.squash;
       }
     }
-    if (item.behind) {
-      position.addInPlace(cameraPull);
-    } else if (!item.embedded) {
-      position.subtractInPlace(cameraPull);
-    }
-    if (item.inFront) {
-      // Pulled further towards the camera, past the struck Pokémon's sprite.
-      position.subtractInPlace(cameraPull.scale(BABYLON_MOVE_EFFECT_IN_FRONT_PULL));
-    }
+    position.addInPlace(cameraPull.scale(depthOf(item)));
     const frame = particleFrame(item, ageMs);
     if (frame !== item.frame) {
       item.frame = frame;
@@ -321,7 +321,10 @@ export function createMoveEffects(
   /** One light at the heart of each effect, as wide as it spreads. */
   const lightOf = (effect: RunningEffect): BoardLight | null => {
     const glow = GLOWING_TYPES[effect.type];
-    const shown = effect.particles.flatMap((item) => (item.sprite ? [item.sprite.position] : []));
+    const shown = effect.particles.flatMap((item) =>
+      // Where it is, not where it is drawn: the light must reach the ground under it.
+      item.sprite ? [item.sprite.position.subtract(cameraPull.scale(depthOf(item)))] : [],
+    );
     if (glow === undefined || shown.length === 0) {
       return null;
     }
@@ -331,6 +334,8 @@ export function createMoveEffects(
     }
     heart.scaleInPlace(1 / shown.length);
     const spread = shown.reduce((sum, at) => sum + Vector3.Distance(at, heart), 0) / shown.length;
+    // A big flame would otherwise hide all of the ground it lights.
+    const widest = Math.max(...effect.particles.map(({ sprite }) => sprite?.width ?? 0));
     const left = effect.durationMs - effect.elapsedMs;
     return {
       position: heart.add(cameraPull.scale(-0.3)),
@@ -338,7 +343,7 @@ export function createMoveEffects(
         effect.type === PokemonType.Fire
           ? FIRE_LIGHT
           : hexToColor3(MOVE_EFFECT_TYPE_COLORS[effect.type]),
-      reach: 3 + 1.5 * spread,
+      reach: 2.5 + 1.5 * spread + widest,
       strength: glow * Math.min(1, effect.elapsedMs / 120, left / 200),
     };
   };

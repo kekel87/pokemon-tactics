@@ -72,6 +72,10 @@
     overflow-y: auto;
   }
 
+  .sb-panel-hidden :is(.sb-columns, .sb-battle-strip) {
+    display: none;
+  }
+
   .sb-column {
     padding: var(--spacing-md);
     background: var(--color-bg-elevated);

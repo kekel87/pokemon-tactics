@@ -7,7 +7,7 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import type { Scene } from "@babylonjs/core/scene";
-import type { LensLook } from "@pokemon-tactic/render-ports";
+import type { BoardGlow } from "@pokemon-tactic/render-ports";
 import type { LoadedTiledMap } from "@pokemon-tactic/view-core";
 import {
   BABYLON_SPRITE_PIXELS_PER_UNIT,
@@ -28,7 +28,7 @@ const HALO_SIZE = 2.2;
 const RELIEF = ["top_", "side_", "decoration_"];
 const FLAT = ["pokemon_mat", "water_"];
 
-function standingLights(loaded: LoadedTiledMap): { lamps: BoardLight[]; all: BoardLight[] } {
+function standingLights(loaded: LoadedTiledMap): { lamps: BoardLight[]; lava: BoardLight[] } {
   const { width, height } = loaded.map;
   const above = (x: number, y: number, rise: number): Vector3 => {
     const level = loaded.visualTiles[Math.round(y)]?.[Math.round(x)]?.height ?? 0;
@@ -55,7 +55,7 @@ function standingLights(loaded: LoadedTiledMap): { lamps: BoardLight[]; all: Boa
       const y = tiles.reduce((sum, tile) => sum + tile.y, 0) / tiles.length;
       return { ...LAVA, position: above(x, y, LAVA.rise) };
     });
-  return { lamps, all: [...lamps, ...lava].slice(0, MOST_STANDING) };
+  return { lamps, lava: lava.slice(0, Math.max(0, MOST_STANDING - lamps.length)) };
 }
 
 /** A soft round of light around each lamp: its glass alone does not look lit. */
@@ -98,7 +98,7 @@ function createHalos(scene: Scene, lamps: readonly BoardLight[]): { dispose(): v
 }
 
 export interface BoardLighting {
-  setLook(look: LensLook | null): void;
+  setLook(look: BoardGlow | null): void;
   setMap(loaded: LoadedTiledMap): void;
   /** The attacks first, then what stands on the map. */
   update(moving: readonly BoardLight[]): void;
@@ -108,11 +108,12 @@ export interface BoardLighting {
 /** Lamps, lava and attacks that light the ground, the scenery and the Pokémon around them. */
 export function createBoardLighting(scene: Scene): BoardLighting {
   const lights = new BoardLights();
-  let standing: ReturnType<typeof standingLights> = { lamps: [], all: [] };
+  let standing: ReturnType<typeof standingLights> = { lamps: [], lava: [] };
+  let areLampsLit = false;
   let halos: { dispose(): void } | null = null;
   const showHalos = (): void => {
     halos?.dispose();
-    halos = lights.ambient === null ? null : createHalos(scene, standing.lamps);
+    halos = areLampsLit ? createHalos(scene, standing.lamps) : null;
   };
   const receive = (material: Material): void => {
     // The lava gives light, and gets none: it keeps its own colours.
@@ -133,6 +134,7 @@ export function createBoardLighting(scene: Scene): BoardLighting {
     setLook(look) {
       lights.strength = look?.lights ?? 0;
       lights.setAmbient(look?.ambient ?? null);
+      areLampsLit = look?.areLampsLit === true;
       showHalos();
     },
     setMap(loaded) {
@@ -141,7 +143,7 @@ export function createBoardLighting(scene: Scene): BoardLighting {
     },
     update(moving) {
       if (lights.ambient !== null) {
-        lights.show([...moving, ...standing.all]);
+        lights.show([...moving, ...(areLampsLit ? standing.lamps : []), ...standing.lava]);
       }
     },
     dispose() {

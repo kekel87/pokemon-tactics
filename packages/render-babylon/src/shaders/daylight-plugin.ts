@@ -18,9 +18,14 @@ export interface Daylight {
   readonly moving: ShadowGenerator;
 }
 
+/** Under clouds, how far the sun and the shade draw together. */
+const CLOUDED = 0.75;
+
 /** The sun of one board, shared by every material it falls on; null at any other time. */
 export class DaylightSource {
   private current: Daylight | null = null;
+  /** 0 under a clear sky, 1 under clouds. */
+  clouds = 0;
   private readonly plugins = new Set<DaylightPlugin>();
 
   get daylight(): Daylight | null {
@@ -75,6 +80,8 @@ class DaylightPlugin extends MaterialPluginBase {
     return {
       ubo: [
         { name: "daylightMatrix", size: 16, type: "mat4" },
+        { name: "daylightMovingMatrix", size: 16, type: "mat4" },
+        { name: "daylightClouds", size: 1, type: "float" },
         { name: "daylightSun", size: 4, type: "vec4" },
         { name: "daylightLit", size: 3, type: "vec3" },
         { name: "daylightShade", size: 3, type: "vec3" },
@@ -83,6 +90,8 @@ class DaylightPlugin extends MaterialPluginBase {
       ],
       fragment: `#ifdef DAYLIGHT
         uniform mat4 daylightMatrix;
+        uniform mat4 daylightMovingMatrix;
+        uniform float daylightClouds;
         uniform vec4 daylightSun;
         uniform vec3 daylightLit;
         uniform vec3 daylightShade;
@@ -102,8 +111,10 @@ class DaylightPlugin extends MaterialPluginBase {
     if (daylight === null) {
       return;
     }
-    const { look, towardsSun, still } = daylight;
+    const { look, towardsSun, still, moving } = daylight;
     uniformBuffer.updateMatrix("daylightMatrix", still.getTransformMatrix());
+    uniformBuffer.updateMatrix("daylightMovingMatrix", moving.getTransformMatrix());
+    uniformBuffer.updateFloat("daylightClouds", CLOUDED * this.source.clouds);
     uniformBuffer.updateFloat4(
       "daylightSun",
       towardsSun.x,
@@ -111,7 +122,7 @@ class DaylightPlugin extends MaterialPluginBase {
       towardsSun.z,
       look.softness,
     );
-    uniformBuffer.updateFloat3("daylightLit", ...(this.isSprite ? ([1, 1, 1] as const) : look.lit));
+    uniformBuffer.updateFloat3("daylightLit", ...(this.isSprite ? look.spriteLit : look.lit));
     uniformBuffer.updateFloat3("daylightShade", ...(this.isSprite ? look.spriteShade : look.shade));
     const pivot = subMesh.getMesh().parent;
     const foot =
@@ -154,12 +165,17 @@ class DaylightPlugin extends MaterialPluginBase {
           vec3 center = (daylightMatrix * vec4(place, 1.0)).xyz * 0.5 + 0.5;
           vec3 stepAcross = (daylightMatrix * vec4(across, 0.0)).xyz * 0.5 * daylightSun.w;
           vec3 stepAlong = (daylightMatrix * vec4(along, 0.0)).xyz * 0.5 * daylightSun.w;
+          vec3 movingCenter = (daylightMovingMatrix * vec4(place, 1.0)).xyz * 0.5 + 0.5;
+          vec3 movingAcross = (daylightMovingMatrix * vec4(across, 0.0)).xyz * 0.5 * daylightSun.w;
+          vec3 movingAlong = (daylightMovingMatrix * vec4(along, 0.0)).xyz * 0.5 * daylightSun.w;
           float reached = 0.0;
           for (int i = 0; i < ${SAMPLES}; i++) {
             float reach = sqrt((float(i) + 0.5) / ${SAMPLES}.0);
             float angle = float(i) * 2.39996323;
-            vec3 at = center + reach * (cos(angle) * stepAcross + sin(angle) * stepAlong);
-            reached += min(texture(daylightStill, at), texture(daylightMoving, at));
+            vec2 way = reach * vec2(cos(angle), sin(angle));
+            vec3 at = center + way.x * stepAcross + way.y * stepAlong;
+            vec3 movingAt = movingCenter + way.x * movingAcross + way.y * movingAlong;
+            reached += min(texture(daylightStill, at), texture(daylightMoving, movingAt));
           }
           return reached / ${SAMPLES}.0;
         }
@@ -180,7 +196,12 @@ class DaylightPlugin extends MaterialPluginBase {
           float daylightShare = daylightTurnedAway;
           if (daylightFacing > 0.0) { daylightShare = mix(daylightShare, daylightAt(daylightPlace, daylightNormal), daylightFacing); }
         #endif
-        color.rgb *= mix(daylightShade, daylightLit, daylightShare);
+        vec3 daylightColor = mix(daylightShade, daylightLit, mix(daylightShare, 0.62, daylightClouds));
+        #ifdef BOARD_LIGHT
+          // Already multiplied by (ambient + lamps): a lamp adds to the sun, the shade does not dim it.
+          daylightColor = (daylightColor * boardAmbient + boardLight - boardAmbient) / max(boardLight, vec3(0.001));
+        #endif
+        color.rgb *= daylightColor;
       #endif`,
     };
   }

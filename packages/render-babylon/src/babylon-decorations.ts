@@ -131,9 +131,9 @@ export interface Decorations {
   faceCamera(azimuth: number, deltaMs: number): void;
   /** Hands the objects over to `SceneryInk`, or takes them back. Tall grass stays with the sprites. */
   setInked(isInked: boolean): void;
-  /** Draws every face, for an eye that is not the camera, until told to go back to those it sees. */
+  /** Stands everything up with all its faces, for an eye that is not the camera, until told to go back. */
   showWhole(isWhole: boolean): void;
-  /** Goes up each time an object comes, goes or folds: a drawing kept from before is then out of date. */
+  /** Goes up each time an object comes or goes: a drawing kept from before is then out of date. */
   readonly revision: number;
   /** Resolves once the decorations asked for so far stand on the map. */
   whenLaid(): Promise<void>;
@@ -448,19 +448,27 @@ export function createDecorations(
       if (piece.raised === goal) {
         continue;
       }
-      revision += 1;
       piece.raised =
         goal === 1 ? Math.min(1, piece.raised + step) : Math.max(0, piece.raised - step);
-      piece.mesh.setEnabled(piece.raised > 0);
-      piece.mesh.scaling.y = piece.raised;
-      piece.mesh.position.y =
-        piece.groundY + piece.lift * piece.raised - FOLDED_DEPTH * (1 - piece.raised);
+      raise(piece, piece.raised);
     }
+  }
+
+  function raise({ mesh, groundY, lift }: SceneryPiece, share: number): void {
+    mesh.setEnabled(share > 0);
+    mesh.scaling.y = share;
+    mesh.position.y = groundY + lift * share - FOLDED_DEPTH * (1 - share);
   }
 
   function showWhole(isWhole: boolean): void {
     for (const source of sources.values()) {
       showSide(source, isWhole ? null : restingQuarter);
+    }
+    for (const piece of scenery) {
+      if (piece.raised < 1) {
+        raise(piece, isWhole ? 1 : piece.raised);
+        piece.mesh.computeWorldMatrix(true);
+      }
     }
   }
 
