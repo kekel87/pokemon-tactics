@@ -4,9 +4,9 @@ import {
   connectPad,
   focusedDataValue,
   focusedTestId,
-  holdPadUntil,
   PadButton,
   tapPadButton,
+  tapPadUntil,
   withFakeGamepad,
 } from "../../pages/gamepad";
 import { MainMenu } from "../../pages/MainMenu";
@@ -145,13 +145,13 @@ test("§6.4 musique : à la manette, la croix atteint la ligne Musique et A choi
   const { music } = await openTeamSelect(page);
   await connectPad(page);
 
-  await holdPadUntil(page, PadButton.DpadDown, async () => (await focusedTestId(page)) !== null);
-  await holdPadUntil(page, PadButton.DpadRight, async () =>
+  await tapPadUntil(page, PadButton.DpadDown, async () => (await focusedTestId(page)) !== null);
+  await tapPadUntil(page, PadButton.DpadRight, async () =>
     ["room-change-map", "room-change-music", "format-segment"].includes(
       (await focusedTestId(page)) ?? "",
     ),
   );
-  await holdPadUntil(
+  await tapPadUntil(
     page,
     PadButton.DpadDown,
     async () => (await focusedTestId(page)) === "room-change-music",

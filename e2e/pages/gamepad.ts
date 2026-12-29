@@ -162,6 +162,27 @@ export async function holdPadUntil(
   }
 }
 
+/**
+ * Tape un bouton jusqu'à ce que `settled` soit vrai, un cran à la fois.
+ *
+ * Pour s'arrêter sur un contrôle au milieu d'une liste : tenue, la croix se répète, et sur une machine
+ * chargée le focus a dépassé la cible avant qu'on le lise.
+ */
+export async function tapPadUntil(
+  page: Page,
+  index: number,
+  settled: () => Promise<boolean>,
+  attempts = 30,
+): Promise<void> {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    if (await settled()) {
+      return;
+    }
+    await tapPadButton(page, index);
+  }
+  throw new Error(`le bouton ${index}, tapé ${attempts} fois, n'a pas atteint le contrôle attendu`);
+}
+
 /** `data-testid` du contrôle qui a le focus, ou `null`. */
 export function focusedTestId(page: Page): Promise<string | null> {
   return page.evaluate(
