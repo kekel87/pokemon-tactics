@@ -27,6 +27,7 @@ import { type AiProfileKey, type SandboxConfig, trainerSpriteId } from "../types
 import { type LoadingOverlayHandle, showLoadingOverlay } from "../ui/LoadingOverlay.js";
 import { SandboxPanel } from "../ui/SandboxPanel.js";
 import {
+  applyLensTrial,
   attachPointerSourceForScene,
   randomSeed,
   runBattle,
@@ -284,6 +285,7 @@ export function mountSandboxStudio(
       timelineFirstCell: () => probe.firstCell(),
     });
     combat = activeCombat;
+    applyLensTrial(activeCombat);
     // Mouse and touch gestures live in the app's input layer, next to the keyboard and the gamepad
     // (plan 184 étape E): the scene keeps picking, projection and the camera, not the rules.
     pointerSource?.dispose();

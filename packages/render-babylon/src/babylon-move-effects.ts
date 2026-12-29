@@ -1,10 +1,12 @@
 import { Texture } from "@babylonjs/core/Materials/Textures/texture";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Sprite } from "@babylonjs/core/Sprites/sprite";
 import { SpriteManager } from "@babylonjs/core/Sprites/spriteManager";
 import type { Scene } from "@babylonjs/core/scene";
-import type { Position } from "@pokemon-tactic/core";
+import { PokemonType, type Position } from "@pokemon-tactic/core";
 import type { MoveEffectPlayback, MoveEffectSpec } from "@pokemon-tactic/render-ports";
+import { hexToColor3 } from "./babylon-color.js";
 import {
   BABYLON_HUD_RENDERING_GROUP,
   BABYLON_MOVE_EFFECT_CAMERA_PULL,
@@ -21,6 +23,7 @@ import { createLaidPictures, type LaidPicture } from "./babylon-laid-pictures.js
 import { type LayoutContext, layoutMoveEffect } from "./babylon-move-effect-layouts.js";
 import { type Particle, particleFrame } from "./babylon-move-effect-particle.js";
 import type { TileHeightLookup } from "./babylon-tile-highlights.js";
+import { MOVE_EFFECT_TYPE_COLORS } from "./constants.js";
 import {
   MOVE_EFFECT_SHEET_HEIGHT,
   MOVE_EFFECT_SHEET_URL,
@@ -28,6 +31,7 @@ import {
   MOVE_EFFECT_STRIPS,
   type MoveEffectStripKey,
 } from "./move-effect-atlas.js";
+import type { BoardLight } from "./shaders/board-light-plugin.js";
 import { tileTopCenter } from "./terrain-extruder.js";
 
 export interface MoveEffects {
@@ -44,10 +48,26 @@ export interface MoveEffects {
   ): MoveEffectPlayback;
   /** Advance every effect by `combatDeltaMs` (the combat clock: speed, pause and scrub). */
   update(combatDeltaMs: number): void;
+  /** What the effects in flight light around them. */
+  lights(): readonly BoardLight[];
   /** Drop every effect in flight (the workshop's replay), settling their promises. */
   clear(): void;
   dispose(): void;
 }
+
+/** The red of the type turns the ground pink. */
+const FIRE_LIGHT = new Color3(1, 0.5, 0.16);
+
+/** The types whose attacks give light, and how much. */
+const GLOWING_TYPES: Partial<Record<PokemonType, number>> = {
+  [PokemonType.Fire]: 1.6,
+  [PokemonType.Electric]: 1.7,
+  [PokemonType.Fairy]: 1,
+  [PokemonType.Psychic]: 0.9,
+  [PokemonType.Dragon]: 0.9,
+  [PokemonType.Ice]: 0.8,
+  [PokemonType.Ghost]: 0.7,
+};
 
 const STRIP_KEYS = Object.keys(MOVE_EFFECT_STRIPS) as MoveEffectStripKey[];
 
@@ -94,6 +114,7 @@ interface SpriteLayer {
 }
 
 interface RunningEffect {
+  type: PokemonType;
   elapsedMs: number;
   impactMs: number;
   durationMs: number;
@@ -297,7 +318,33 @@ export function createMoveEffects(
     laidPictures.show([]);
   };
 
+  /** One light at the heart of each effect, as wide as it spreads. */
+  const lightOf = (effect: RunningEffect): BoardLight | null => {
+    const glow = GLOWING_TYPES[effect.type];
+    const shown = effect.particles.flatMap((item) => (item.sprite ? [item.sprite.position] : []));
+    if (glow === undefined || shown.length === 0) {
+      return null;
+    }
+    const heart = Vector3.Zero();
+    for (const position of shown) {
+      heart.addInPlace(position);
+    }
+    heart.scaleInPlace(1 / shown.length);
+    const spread = shown.reduce((sum, at) => sum + Vector3.Distance(at, heart), 0) / shown.length;
+    const left = effect.durationMs - effect.elapsedMs;
+    return {
+      position: heart.add(cameraPull.scale(-0.3)),
+      color:
+        effect.type === PokemonType.Fire
+          ? FIRE_LIGHT
+          : hexToColor3(MOVE_EFFECT_TYPE_COLORS[effect.type]),
+      reach: 3 + 1.5 * spread,
+      strength: glow * Math.min(1, effect.elapsedMs / 120, left / 200),
+    };
+  };
+
   return {
+    lights: () => running.map(lightOf).filter((light) => light !== null),
     play: (origin, spec, launch, bodyHeight = BABYLON_SPRITE_HEAD_LIFT_FALLBACK) => {
       const from = launch ?? context.worldAt(origin);
       const { particles, impactMs } =
@@ -322,7 +369,15 @@ export function createMoveEffects(
       if (durationMs <= 0) {
         finish();
       } else {
-        running.push({ elapsedMs: 0, impactMs, durationMs, particles, landImpact, finish });
+        running.push({
+          type: spec.type,
+          elapsedMs: 0,
+          impactMs,
+          durationMs,
+          particles,
+          landImpact,
+          finish,
+        });
       }
       return { impact, done, durationMs, impactMs };
     },
