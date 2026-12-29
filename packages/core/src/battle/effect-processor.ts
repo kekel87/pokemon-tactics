@@ -138,6 +138,7 @@ import { restoreLoweredStats } from "./restore-lowered-stats";
 import { isSecondaryEffect } from "./secondary-effect";
 import { shieldContactCost } from "./shields";
 import { canRest, isRest } from "./sleep-eligibility";
+import { hasSubstitute } from "./substitute-system";
 import { thawWounded } from "./thaw";
 import { enumerateZoneTiles } from "./zone-tiles";
 
@@ -321,6 +322,24 @@ function isStoppedByClone(
       event.type === BattleEventType.StatusBlocked) &&
     event.reason === ProtectionReason.Substitute
   );
+}
+
+/**
+ * The blow that breaks a Clone stops there: what the attack adds finds the Clone, as if it still stood.
+ * Bain de Smog aside, whose reset goes through once the Clone is broken (decision #599).
+ */
+function withClonesStanding(
+  broken: readonly PokemonInstance[],
+  process: () => BattleEvent[],
+): BattleEvent[] {
+  for (const target of broken) {
+    target.substituteHp = 1;
+  }
+  const events = process();
+  for (const target of broken) {
+    target.substituteHp = undefined;
+  }
+  return events;
 }
 
 export function processEffects(
@@ -558,6 +577,7 @@ export function processEffects(
     });
   }
 
+  const cloned = moveHasDamage ? unshieldedTargets.filter(hasSubstitute) : [];
   const chanceGroupResults = new Map<number, boolean>();
   for (const effect of context.move.effects) {
     if (effect.kind === EffectKind.StatChange && effect.chanceGroup !== undefined) {
@@ -630,9 +650,18 @@ export function processEffects(
       shared,
       pokemonInRadius: (center, radius) => pokemonInRadius(context.state, center, radius),
     };
-    const effectEvents = effectRegistry
-      .process(effectContext)
-      .filter((event) => !tellsCloneAgain(event, events));
+    const process = () => effectRegistry.process(effectContext);
+    const processed =
+      processedEffect.kind === EffectKind.Damage ||
+      processedEffect.kind === EffectKind.ResetStatStages
+        ? process()
+        : withClonesStanding(
+            cloned.filter(
+              (target) => !hasSubstitute(target) && !shared.struckPokemonIds?.has(target.id),
+            ),
+            process,
+          );
+    const effectEvents = processed.filter((event) => !tellsCloneAgain(event, events));
     events.push(...effectEvents, ...puppeteerConfusions(effectContext, effectEvents));
     // Bajoues heals as soon as the berry is eaten; a blow settles its own, hit by hit.
     if (processedEffect.kind !== EffectKind.Damage) {

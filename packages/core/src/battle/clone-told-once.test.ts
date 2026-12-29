@@ -29,3 +29,30 @@ describe("a Clone in the way of several effects", () => {
     expect(told).toHaveLength(1);
   });
 });
+
+describe("a blow that breaks a Clone", () => {
+  const WORN = { substituteHp: 1, currentHp: 4000, maxHp: 4000 };
+
+  it.each([
+    ["Morsure flinches nobody", "bite"],
+    ["Tonnerre paralyses nobody", "thunderbolt"],
+    ["Mâchouille lowers nothing", "crunch"],
+  ])("adds nothing: %s", (_name, moveId) => {
+    const { foe } = playMove(moveId, { foe: WORN });
+    expect(foe.substituteHp).toBeUndefined();
+    expect(foe.volatileStatuses).toEqual([]);
+    expect(foe.statusEffects).toEqual([]);
+    expect(foe.statStages.defense).toBe(0);
+  });
+
+  it("lets the next hits of the same attack bring their effect", () => {
+    const { foe } = playMove("twineedle", { foe: WORN });
+    expect(foe.currentHp).toBeLessThan(4000);
+    expect(foe.statusEffects).toHaveLength(1);
+  });
+
+  it("still gives its user what the attack brings", () => {
+    const { caster } = playMove("power-up-punch", { foe: WORN });
+    expect(caster.statStages.attack).toBe(1);
+  });
+});

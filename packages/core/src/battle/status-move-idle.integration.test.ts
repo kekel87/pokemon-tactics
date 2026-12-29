@@ -67,12 +67,14 @@ function boardOf(state: BattleState): string {
 }
 
 describe("BattleEngine.isStatusMoveIdleOn", () => {
-  it("never calls idle a move that changes the foe or the board, and touches nothing itself", () => {
-    const statusMoves = loadData().moves.filter((move) => move.category === Category.Status);
-    const mistaken: string[] = [];
-    let idleCount = 0;
-    for (const { id: moveId } of statusMoves) {
-      for (const [name, foe] of Object.entries(FOES)) {
+  const statusMoves = loadData().moves.filter((move) => move.category === Category.Status);
+  let idleCount = 0;
+
+  it.each(Object.entries(FOES))(
+    "never calls idle a move that changes a %s foe or the board, and touches nothing itself",
+    (_name, foe) => {
+      const mistaken: string[] = [];
+      for (const { id: moveId } of statusMoves) {
         const { engine, state } = setupMove(moveId, { foe });
         const action = engine
           .getLegalActions(PlayerId.Player1)
@@ -88,7 +90,7 @@ describe("BattleEngine.isStatusMoveIdleOn", () => {
         const before = boardOf(state);
         const isCalledIdle = engine.isStatusMoveIdleOn("caster", moveId, "foe", FOE_TILE);
         if (boardOf(state) !== before) {
-          mistaken.push(`${moveId} on ${name}: the forecast wrote on the board`);
+          mistaken.push(`${moveId}: the forecast wrote on the board`);
         }
         if (!isCalledIdle) {
           continue;
@@ -101,11 +103,14 @@ describe("BattleEngine.isStatusMoveIdleOn", () => {
           caster.currentHp += cost;
         }
         if (boardOf(state) !== before) {
-          mistaken.push(`${moveId} on ${name}: it does something`);
+          mistaken.push(`${moveId}: it does something`);
         }
       }
-    }
-    expect(mistaken).toEqual([]);
+      expect(mistaken).toEqual([]);
+    },
+  );
+
+  it("has judged enough idle moves above to mean something", () => {
     expect(idleCount).toBeGreaterThan(300);
   });
 
