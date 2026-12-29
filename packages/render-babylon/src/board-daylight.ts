@@ -27,6 +27,7 @@ const MARGIN = 5;
 /** The materials the sun falls on, by the start of their names. */
 const FACES = ["top_", "side_", "decoration_", "water_", "laid_pictures"];
 const SPRITE = "pokemon_mat";
+const CROWD = "crowd_";
 /** Among them, what stops it. */
 const CASTERS = ["top_", "side_", "decoration_"];
 
@@ -184,6 +185,8 @@ export function createBoardDaylight(
     queueMicrotask(() => {
       if (material.name.startsWith(SPRITE)) {
         source.receive(material, "sprite");
+      } else if (material.name.startsWith(CROWD)) {
+        source.receive(material, "crowd");
       } else if (FACES.some((start) => material.name.startsWith(start))) {
         source.receive(material, material.name.includes("lava") ? "glowing" : "faces");
       }
