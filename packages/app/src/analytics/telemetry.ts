@@ -13,7 +13,7 @@
 import type { NetworkErrorCode } from "@pokemon-tactic/network";
 import { getLanguage } from "../i18n";
 import { summarizeError } from "./error-summary";
-import { areStatisticsAllowed } from "./statistics-choice";
+import { areStatisticsAllowed, setStatisticsAllowed } from "./statistics-choice";
 import {
   AbandonSource,
   bucketOf,
@@ -394,8 +394,25 @@ function send(kind: EventKind, payload: Record<string, unknown>): void {
   }
 }
 
+function clearCounters(): void {
+  screenCounters.clear();
+  actionCounters.clear();
+  errorCounters.clear();
+  newlyReachedScreens = [];
+  loadTime = null;
+}
+
+/** Le choix du joueur. Ce qui attendait d'être envoyé se perd avec le refus. */
+export function chooseStatistics(isAllowed: boolean): void {
+  setStatisticsAllowed(isAllowed);
+  clearCounters();
+}
+
 /** Compte l'atteinte d'un écran. En mémoire — rien ne partira avant le prochain envoi groupé. */
 export function countScreen(screen: TelemetryScreen): void {
+  if (!areStatisticsAllowed()) {
+    return;
+  }
   screenCounters.set(screen, (screenCounters.get(screen) ?? 0) + 1);
   if (!reachedScreens.has(screen)) {
     reachedScreens.add(screen);
@@ -405,14 +422,18 @@ export function countScreen(screen: TelemetryScreen): void {
 
 /** Compte une action d'interface. En mémoire, même règle. */
 export function countAction(action: TelemetryAction): void {
+  if (!areStatisticsAllowed()) {
+    return;
+  }
   actionCounters.set(action, (actionCounters.get(action) ?? 0) + 1);
 }
 
-/** Compte une erreur du jeu que personne n'a rattrapée. En mémoire, même règle. */
-function countError(error: unknown): void {
+/** Compte une erreur du jeu : non rattrapée, ou un écran qui n'a pas pu s'ouvrir. Même règle. */
+export function countError(error: unknown): void {
   const summary = summarizeError(error);
   if (
     summary === null ||
+    !areStatisticsAllowed() ||
     (!errorCounters.has(summary) && errorCounters.size >= MAX_DISTINCT_ERRORS)
   ) {
     return;
@@ -459,11 +480,7 @@ export function flushSession(): void {
     firstFlushPending = false;
   }
 
-  screenCounters.clear();
-  actionCounters.clear();
-  errorCounters.clear();
-  newlyReachedScreens = [];
-  loadTime = null;
+  clearCounters();
   send(EventKind.Session, payload);
 }
 

@@ -216,7 +216,14 @@ function bucketLabelOf(key: string, granularity: Granularity): string {
 
 export type Tally = Map<string, number>;
 
+/**
+ * 🔴 Le relevé est une porte ouverte : n'importe qui peut poster une ligne, et le Worker ne lit pas son
+ * contenu. Ce qui n'est pas un texte et un nombre ne se compte pas, quoi qu'en dise le type.
+ */
 export function bump(tally: Tally, key: string, by = 1): void {
+  if (typeof key !== "string" || !Number.isFinite(by)) {
+    return;
+  }
   tally.set(key, (tally.get(key) ?? 0) + by);
 }
 
@@ -365,6 +372,8 @@ export interface Report {
   returning: Tally;
   /** Visites ayant atteint chaque écran, là où `screens` compte les passages. */
   reached: Tally;
+  /** Des versions d'avant `reached` sont dans la période : `reached` y est surestimé. */
+  isReachedEstimated: boolean;
   loadTimes: Tally;
   frameRates: Tally;
   graphicsCards: Tally;
@@ -523,6 +532,17 @@ function countComfort(report: Report, comfort: ComfortPayload): void {
   }
 }
 
+/** Une ligne mal formée est sautée : elle ne doit pas emporter toute la page. */
+function forEachReadable(rows: readonly EventRow[], read: (row: EventRow) => void): void {
+  for (const row of rows) {
+    try {
+      read(row);
+    } catch {
+      // Rien à en tirer : son contenu vient d'un client inconnu.
+    }
+  }
+}
+
 export function buildReport(rows: EventRow[], days: number): Report {
   const report: Report = {
     days,
@@ -576,6 +596,7 @@ export function buildReport(rows: EventRow[], days: number): Report {
     granularity: granularityFor(days),
     returning: new Map(),
     reached: new Map(),
+    isReachedEstimated: false,
     loadTimes: new Map(),
     frameRates: new Map(),
     graphicsCards: new Map(),
@@ -639,9 +660,9 @@ export function buildReport(rows: EventRow[], days: number): Report {
   const onlineBattleIds = new Set<string>();
   const soloBattles = new Map<string, SoloBattle>();
   const carriedMoves = new Map<string, string[]>();
-  for (const row of rows) {
+  forEachReadable(rows, (row) => {
     if (row.kind !== "battle_started") {
-      continue;
+      return;
     }
     const payload = JSON.parse(row.payload) as BattleStartedPayload;
     startedBattleIds.add(payload.battleId);
@@ -658,7 +679,7 @@ export function buildReport(rows: EventRow[], days: number): Report {
         (team.members ?? []).flatMap((member) => member.moves),
       );
     }
-  }
+  });
 
   /*
    * Deux ensembles DISTINCTS, un par genre d'événement — et c'est le piège de cette règle. Un
@@ -671,7 +692,7 @@ export function buildReport(rows: EventRow[], days: number): Report {
   /** Les camps de chaque partie finie, recollés sur les deux lignes d'une partie en ligne. */
   const matchupBattles = new Map<string, MatchupBattle>();
 
-  for (const row of rows) {
+  forEachReadable(rows, (row) => {
     if (row.kind === "session") {
       const payload = JSON.parse(row.payload) as SessionPayload;
       // 🔴 Les VISITES se comptent par le drapeau `first`, jamais par le nombre de lignes : les
@@ -718,7 +739,10 @@ export function buildReport(rows: EventRow[], days: number): Report {
           bump(report.returning, payload.returning);
         }
       }
-      // Les versions d'avant `reached` n'ont que les passages : une ligne y vaut une visite au plus.
+      // Les versions d'avant `reached` n'ont que les passages, et une visite y fait plusieurs lignes.
+      if (payload.reached === undefined && Object.keys(payload.screens ?? {}).length > 0) {
+        report.isReachedEstimated = true;
+      }
       for (const screen of payload.reached ?? Object.keys(payload.screens ?? {})) {
         bump(report.reached, screen);
       }
@@ -743,7 +767,7 @@ export function buildReport(rows: EventRow[], days: number): Report {
       for (const [action, count] of Object.entries(payload.actions ?? {})) {
         bump(report.actions, action, count);
       }
-      continue;
+      return;
     }
 
     if (row.kind === "battle_started") {
@@ -793,7 +817,7 @@ export function buildReport(rows: EventRow[], days: number): Report {
           }
         }
       }
-      continue;
+      return;
     }
 
     if (row.kind === "battle_abandoned") {
@@ -812,7 +836,7 @@ export function buildReport(rows: EventRow[], days: number): Report {
         countDevice(report, payload, "quick");
       }
       if (countedAbandons.has(payload.battleId)) {
-        continue;
+        return;
       }
       countedAbandons.add(payload.battleId);
       report.battlesAbandoned += 1;
@@ -824,12 +848,12 @@ export function buildReport(rows: EventRow[], days: number): Report {
       if (posture !== null) {
         bump(report.abandonByPosture, posture);
       }
-      continue;
+      return;
     }
 
     const payload = JSON.parse(row.payload) as BattleEndedPayload;
     if (!startedBattleIds.has(payload.battleId)) {
-      continue;
+      return;
     }
     countComfort(report, payload);
     const solo = soloBattles.get(payload.battleId);
@@ -908,7 +932,7 @@ export function buildReport(rows: EventRow[], days: number): Report {
         bump(report.diedWithoutActing, outcome.species);
       }
     }
-  }
+  });
 
   countMatchups(report, matchupBattles);
   report.uniqueVisitors = visitors.size;
@@ -1144,7 +1168,7 @@ function deviceEntry(table: Map<string, DeviceAbandons>, key: string): DeviceAba
  * `screen` et n'entre nulle part — ni au numérateur, ni au dénominateur.
  */
 function countDevice(report: Report, device: DevicePayload, field: keyof DeviceAbandons): void {
-  if (device.screen === undefined) {
+  if (typeof device.screen !== "string" || typeof (device.inputSource ?? "") !== "string") {
     return;
   }
   deviceEntry(report.quickAbandonByInput, device.inputSource ?? INPUT_SOURCE_UNKNOWN)[field] += 1;
@@ -1304,5 +1328,5 @@ export function languageLabel(tag: string): string {
 }
 
 export function label(dictionary: Record<string, string>, key: string): string {
-  return dictionary[key] ?? key;
+  return Object.hasOwn(dictionary, key) ? (dictionary[key] ?? key) : key;
 }

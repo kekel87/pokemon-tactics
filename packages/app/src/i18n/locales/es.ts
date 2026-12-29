@@ -682,7 +682,7 @@ const es: Translations = {
   "settings.turnCries.all": "TODOS",
   "settings.statistics": "Estadísticas anónimas",
   "settings.statisticsHint":
-    "Ayudan a mejorar el juego. No se guarda ningún nombre ni dirección, solo totales. El día de tu primera visita queda 13 meses en este dispositivo.",
+    "Ayudan a mejorar el juego: país, tipo de dispositivo, equipos jugados. No se guardan ni tu nombre ni tu dirección. El día de tu primera visita queda 13 meses en este dispositivo.",
   "settings.installApp": "Instalar app",
   "settings.installAppIosHint": "Compartir → Añadir a pantalla de inicio",
   "settings.on": "SÍ",

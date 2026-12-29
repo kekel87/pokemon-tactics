@@ -15,11 +15,11 @@ describe("summarizeError", () => {
 
   it("🔴 retire ce qui peut venir du joueur : texte cité et adresses", () => {
     const quoted = errorWith(`Unexpected token 'M', "Mon équipe" is not valid JSON`, "");
-    expect(summarizeError(quoted)).toBe(
-      "TypeError: Unexpected token 'M', (texte) is not valid JSON",
-    );
+    expect(summarizeError(quoted)).toBe("TypeError: Unexpected token 'M', (texte)");
     const cut = errorWith(`bad text "Mon équi`, "");
     expect(summarizeError(cut)).toBe("TypeError: bad text (texte)");
+    const nested = errorWith(`Unexpected token 'x', "[["Sacha",x]]" is not valid JSON`, "");
+    expect(summarizeError(nested)).not.toContain("Sacha");
     expect(summarizeError("échec de https://a.io/?nom=moi ici")).toBe(
       "Error: échec de (adresse) ici",
     );
@@ -28,6 +28,9 @@ describe("summarizeError", () => {
   it("écarte les extensions du navigateur et les scripts d'ailleurs", () => {
     expect(summarizeError(errorWith("x", "at chrome-extension://abc/a.js:1:2"))).toBeNull();
     expect(summarizeError("Script error.")).toBeNull();
+    expect(
+      summarizeError("ResizeObserver loop completed with undelivered notifications."),
+    ).toBeNull();
   });
 
   it("borne la longueur", () => {

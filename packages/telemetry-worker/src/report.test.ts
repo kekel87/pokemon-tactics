@@ -1103,6 +1103,23 @@ describe("retour, confort, erreurs et niveau de l'IA", () => {
     expect(report.reached.get("main-menu")).toBe(2);
   });
 
+  it("🔴 saute une ligne mal formée ou piégée au lieu de tomber", () => {
+    const report = buildReport(
+      [
+        rowOf({ id: 1, payload: { first: true, reached: 5 } }),
+        rowOf({ id: 2, kind: "battle_started", payload: {} }),
+        { ...rowOf({ id: 3, payload: {} }), payload: "pas du JSON" },
+        rowOf({ id: 4, payload: { errors: { x: "<script>alert(1)</script>" }, loadTime: 7 } }),
+        rowOf({ id: 5, payload: { first: true } }),
+      ],
+      30,
+    );
+
+    expect(report.visits).toBe(2);
+    expect([...report.errorsByBuild.values()].flatMap((errors) => [...errors])).toEqual([]);
+    expect(report.loadTimes.size).toBe(0);
+  });
+
   it("🔴 ne compte une attaque emportée que dans une partie finie", () => {
     const built = [
       {

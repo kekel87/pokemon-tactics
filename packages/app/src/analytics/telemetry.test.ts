@@ -514,9 +514,11 @@ describe("ce que la visite dit en plus", () => {
     const { storage, entries } = createLocalStorageStub();
     entries.set("pt-first-visit", "2026-12-01");
     const telemetry = await loadTelemetry(stub, storage);
-    const { setStatisticsAllowed } = await import("./statistics-choice");
 
-    setStatisticsAllowed(false);
+    telemetry.countScreen(telemetry.TelemetryScreen.Credits);
+    telemetry.chooseStatistics(false);
+    telemetry.countScreen(telemetry.TelemetryScreen.Lobby);
+    telemetry.countError("pendant le refus");
     telemetry.initTelemetry();
     telemetry.trackBattleAbandoned(
       {
@@ -533,10 +535,14 @@ describe("ce que la visite dit en plus", () => {
     expect(stub.beacon.envelopes).toEqual([]);
     expect(entries.has("pt-first-visit")).toBe(false);
 
-    setStatisticsAllowed(true);
+    telemetry.chooseStatistics(true);
     telemetry.countScreen(telemetry.TelemetryScreen.MainMenu);
     telemetry.flushSession();
-    expect(stub.beacon.envelopes).toHaveLength(1);
+    // Rien de ce qui a précédé ou suivi le refus ne ressort.
+    expect(stub.beacon.envelopes).toMatchObject([
+      { payload: { screens: { "main-menu": 1 }, reached: ["main-menu"], errors: {} } },
+    ]);
+    expect(JSON.stringify(stub.beacon.envelopes)).not.toMatch(/credits|lobby/);
   });
 });
 

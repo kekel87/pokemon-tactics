@@ -1,6 +1,6 @@
 import { CombatSpeed, nextCombatSpeed, nextInCycle } from "@pokemon-tactic/view-core";
-import { areStatisticsAllowed, setStatisticsAllowed } from "../../../analytics/statistics-choice";
-import { countAction, TelemetryAction } from "../../../analytics/telemetry";
+import { areStatisticsAllowed } from "../../../analytics/statistics-choice";
+import { chooseStatistics, countAction, TelemetryAction } from "../../../analytics/telemetry";
 import { musicDisplayName } from "../../../audio/music-names";
 import { playMenuMusic } from "../../../audio/music-player";
 import { getLanguage, nextLanguage, setLanguage, t } from "../../../i18n";
@@ -417,7 +417,7 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
     const statisticsLabel = (): string =>
       t(areStatisticsAllowed() ? "settings.on" : "settings.off");
     const statisticsToggle = menuButton(statisticsLabel(), () => {
-      setStatisticsAllowed(!areStatisticsAllowed());
+      chooseStatistics(!areStatisticsAllowed());
       statisticsToggle.textContent = statisticsLabel();
     });
     statisticsToggle.dataset.testid = "setting-statistics";

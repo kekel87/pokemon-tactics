@@ -675,7 +675,7 @@ const en: Translations = {
   "settings.turnCries.all": "ALL",
   "settings.statistics": "Anonymous statistics",
   "settings.statisticsHint":
-    "They help improve the game. No name or address is kept, only totals. The day of your first visit stays 13 months on this device.",
+    "They help improve the game: country, kind of device, teams played. Neither your name nor your address is kept. The day of your first visit stays 13 months on this device.",
   "settings.installApp": "Install app",
   "settings.installAppIosHint": "Share → Add to Home Screen",
   "settings.on": "ON",

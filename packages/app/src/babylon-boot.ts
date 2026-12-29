@@ -35,7 +35,7 @@ import "./styles/components/screen-header.css";
 import "./styles/lobby.css";
 import "./styles/adventure.css";
 import "./styles/map-editor.css";
-import { initTelemetry, recordLoadTime } from "./analytics/telemetry.js";
+import { countError, initTelemetry, recordLoadTime } from "./analytics/telemetry.js";
 import { initBrowserBack } from "./app/browser-back.js";
 import { type Navigate, ScreenManager } from "./app/screen-manager.js";
 import { loadPersistedScreen } from "./app/screen-persistence.js";
@@ -171,6 +171,7 @@ async function boot(root: HTMLElement): Promise<void> {
   recordLoadTime();
 
   const reportScreenError = (error: unknown): void => {
+    countError(error);
     // biome-ignore lint/suspicious/noConsole: surfacing a failed screen transition (otherwise swallowed by the FSM chain)
     console.error(error);
   };

@@ -407,7 +407,7 @@ ${panel(
 )}
 ${panel(
   "Arrivent-ils jusqu'au combat ?",
-  `${headline(reachesTeam === null ? "—" : percent(reachesTeam), "préparent une équipe", points(reachesTeam, reachedShare(previous, "team-select"), previous.visits))}<h3>Où on les perd</h3>${barList(
+  `${headline(reachesTeam === null ? "—" : percent(reachesTeam), "préparent une équipe", current.isReachedEstimated || previous.isReachedEstimated ? "" : points(reachesTeam, reachedShare(previous, "team-select"), previous.visits))}${current.isReachedEstimated ? `<p class="muted">Un peu surestimé : la période contient des versions du jeu d'avant la mesure exacte.</p>` : ""}<h3>Où on les perd</h3>${barList(
     current.visits === 0
       ? []
       : [
@@ -460,7 +460,8 @@ function errorList(report: Report): string {
       ([build, errors]) =>
         `<p class="build">${escapeHtml(build)}</p><ul class="errors">${top(errors, 5)
           .map(
-            ([error, count]) => `<li><b>${count} fois</b> <code>${escapeHtml(error)}</code></li>`,
+            ([error, count]) =>
+              `<li><b>${escapeHtml(String(count))} fois</b> <code>${escapeHtml(error)}</code></li>`,
           )
           .join("")}</ul>`,
     )
