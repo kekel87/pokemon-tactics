@@ -936,7 +936,7 @@ export class BattleEngine {
         const taken = shellLoss ?? move.fixedDamage;
         return {
           ...estimate,
-          ...(move.damageFromLevel === true ? { effectiveness: 1 } : {}),
+          effectiveness: 1,
           min: taken,
           max: taken,
           likely: taken,

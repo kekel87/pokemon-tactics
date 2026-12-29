@@ -77,6 +77,19 @@ describe("Patience (bide)", () => {
     expect(battle.caster.chargingMove).toBeUndefined();
   });
 
+  it("is announced as neutral, whatever its target's type", () => {
+    for (const type of [PokemonType.Rock, PokemonType.Ghost]) {
+      const { engine } = setupMove("bide", {
+        caster: readyToStrike(),
+        foe: { typeOverride: [type] },
+      });
+      expect(engine.previewMove("caster", "bide", "foe")?.damage).toMatchObject({
+        max: 100,
+        effectiveness: 1,
+      });
+    }
+  });
+
   it("strikes everyone alike, Ghosts included, whatever the stages", () => {
     const stages = (stage: number) => ({
       statStages: { ...ZERO_STAT_STAGES, attack: -stage, defense: stage, evasion: stage },
