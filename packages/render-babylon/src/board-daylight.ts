@@ -47,7 +47,11 @@ export interface BoardDaylight {
 }
 
 /** A sun fixed over the map: it lights the faces turned to it, and everything throws a shadow. */
-export function createBoardDaylight(scene: Scene): BoardDaylight {
+export function createBoardDaylight(
+  scene: Scene,
+  /** The scenery keeps the faces the camera sees: the sun, elsewhere, needs them all. */
+  showWholeScenery: (isWhole: boolean) => void,
+): BoardDaylight {
   const source = new DaylightSource();
   let look: DaylightLook | null = null;
   let map: LoadedTiledMap["map"] | null = null;
@@ -89,6 +93,8 @@ export function createBoardDaylight(scene: Scene): BoardDaylight {
       throw new Error("Pas de carte d'ombres");
     }
     target.renderListPredicate = castsShadow;
+    target.onBeforeRenderObservable.add(() => showWholeScenery(true));
+    target.onAfterRenderObservable.add(() => showWholeScenery(false));
     // First: the scenery is drawn in a texture of its own, which already reads the shadows.
     scene.customRenderTargets.unshift(target);
     sun = { light, shadows };

@@ -131,6 +131,8 @@ export interface Decorations {
   faceCamera(azimuth: number, deltaMs: number): void;
   /** Hands the objects over to `SceneryInk`, or takes them back. Tall grass stays with the sprites. */
   setInked(isInked: boolean): void;
+  /** Draws every face, for an eye that is not the camera, until told to go back to those it sees. */
+  showWhole(isWhole: boolean): void;
   /** Resolves once the decorations asked for so far stand on the map. */
   whenLaid(): Promise<void>;
   dispose(): void;
@@ -451,6 +453,12 @@ export function createDecorations(
     }
   }
 
+  function showWhole(isWhole: boolean): void {
+    for (const source of sources.values()) {
+      showSide(source, isWhole ? null : restingQuarter);
+    }
+  }
+
   // Advance the wind clock once per frame and push it to every wind material. Elapsed wraps at the
   // period so the shader's sine argument (and float precision) stays bounded over long sessions.
   let windElapsedMs = 0;
@@ -470,6 +478,7 @@ export function createDecorations(
     update,
     faceCamera,
     setInked,
+    showWhole,
     whenLaid: () => laid,
     dispose: () => {
       disposed = true;
