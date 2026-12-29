@@ -22,6 +22,30 @@
 Le jeu demande : `Walk`, `Throw`, `Command`, `Item`, `Celebrate`, `Hop`, `Hurt`, `Faint`, `Sit`, `Sitcheer`.
 `Hop` et `Hurt` peuvent se tirer du dessin fixe. Les autres se génèrent ou se regroupent dans un même clip.
 
+## Journée d'essai (30/12), avant toute série
+
+Quatre personnages : Red (déjà dessiné, dossier `pokemon-tactics` chez PixelLab), Ondine, le Gamin (petit) et le
+Montagnard (large, sac à dos). Rien d'autre n'est lancé avant l'accord de Michaël.
+
+1. **Compte** : lire `get_balance` (5000 générations, 10 travaux en parallèle attendus). Noter le solde avant et
+   après chaque étape : c'est le coût réel qui sert à la suite.
+2. **Gestes, sur Red, une seule direction (sud-est)**, trois méthodes côte à côte :
+   - A : un clip `pixminimax` de 8 images par geste, 1 génération chacun ;
+   - B : un clip `pixminimax` de 16 images avec deux gestes, coût à lire sur le reçu ;
+   - C : `skeleton-v3` avec les mouvements tout prêts (`sit_seat`, `cheer`, `throw`, `point`, `fall_back`),
+     3 générations. L'aide de PixelLab le dit plus sûr que B pour enchaîner deux gestes, sans rien garantir.
+   Assis et bras levés : repartir de la dernière image assise (`custom_start_frame_url`), pas du dessin debout.
+3. **Red complet** avec la meilleure méthode par geste, 5 directions, puis `mirror_animation` (gratuit) pour
+   l'ouest, le nord-ouest et le sud-ouest.
+4. **Les trois autres** : `create_character` en `pro` avec l'artwork (`concept_image_url`) ET Red comme modèle de
+   style (`style_character_id`). Les deux se combinent ; la taille de tête identique n'est pas garantie, on la mesure.
+5. **Convertisseur** vers l'atlas du jeu, contrôles automatiques (pieds à la même hauteur, tête de même taille,
+   couleurs stables, aucune image vide), planche animée, puis les quatre dans le jeu, debout et dans les gradins.
+6. **Bilan pour Michaël** : planche, coût réel par dresseur, taux de ratés, nombre de dresseurs possibles.
+
+Série ensuite : une file qui garde 10 travaux en cours, télécharge, contrôle, refait une fois un raté, puis le met
+de côté. Une planche par lot de dix à regarder, pas une par personnage.
+
 ## Ce que ça coûte
 
 Mesuré : 10 pour créer Red, 1 par geste et par direction. Hypothèse à vérifier dès le premier jour : un clip plus
@@ -39,7 +63,7 @@ Hoenn (48) font 115 personnages, soit 4600 générations à 40.
 
 ## Ordre
 
-1. **Essai de réglage** : Red complet, puis Ondine et le Gamin, montrés en jeu à Michaël. Rien d'autre avant son accord.
+1. **Journée d'essai** ci-dessus.
 2. **Kanto, 43 personnages qui paraissent sur une carte de combat** : Red, Blue, Pierre, Ondine, Major Bob, Erika,
    Koga, Morgane, Auguste, Giovanni, Olga, Aldo, Agatha, Peter, puis les classes de route de la plus fréquente à la
    plus rare. Elles forment aussi le public.
@@ -52,10 +76,10 @@ Les personnages vus seulement en portrait (Professeur Chen, Maman, Infirmière, 
 - Deux styles côte à côte tant qu'une région n'est pas finie : basculer région par région, public compris.
 - Pose assise ratée au premier essai sur Red (jambes croisées en l'air) : à régler sur Red avant la série.
 - Taille du paquet : la mesurer après Kanto, les dessins actuels pèsent 46 Mo avec les Pokémon.
-- Sauvegarder chaque personnage téléchargé hors de PixelLab : rien ne dit que l'accès reste après l'abonnement.
+- L'aide de PixelLab dit que les personnages restent après l'abonnement ; les télécharger au fur et à mesure quand même.
 
 ## Critères
 
-- Red, Ondine et le Gamin validés en jeu par Michaël.
+- Red, Ondine, le Gamin et le Montagnard validés en jeu par Michaël.
 - Chaque personnage de Kanto a tous les gestes demandés par le jeu, sans repli sur Red.
 - Gate complet vert.
