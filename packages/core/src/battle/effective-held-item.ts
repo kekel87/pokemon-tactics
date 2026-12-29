@@ -1,7 +1,8 @@
+import { FieldGlobalKind } from "../enums/field-global-kind";
 import type { BattleState } from "../types/battle-state";
 import type { HeldItemDefinition } from "../types/held-item-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { isHeldItemSuppressed } from "./field-global-system";
+import { isHeldItemSuppressed, isInFieldGlobalZone } from "./field-global-system";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 
 /**
@@ -37,4 +38,17 @@ export function effectiveHeldItem(
     return undefined;
   }
   return registry?.getForPokemon(pokemon);
+}
+
+/** The item as it weighs on the Speed of its holder: Maladresse does not lighten Balle Fer or Bracelet Macho. */
+export function speedHeldItem(
+  state: BattleState,
+  pokemon: PokemonInstance,
+  registry: HeldItemHandlerRegistry | null | undefined,
+): HeldItemDefinition | undefined {
+  const item = registry?.getForPokemon(pokemon);
+  return item?.slowsDespiteKlutz === true &&
+    !isInFieldGlobalZone(state, pokemon.position, FieldGlobalKind.MagicRoom)
+    ? item
+    : effectiveHeldItem(state, pokemon, registry);
 }

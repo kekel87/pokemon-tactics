@@ -1475,7 +1475,7 @@ const baseItemHandlers: HeldItemHandler[] = [
   },
 
   // Balle Fer : Vitesse ÷2 (gain de CT) et porteur au sol (`isEffectivelyGrounded`, core).
-  { id: HeldItemId.IronBall, onCtGainModify: () => HALVED_CT_MOD },
+  { id: HeldItemId.IronBall, onCtGainModify: () => HALVED_CT_MOD, slowsDespiteKlutz: true },
 
   // Encens Plein et Ralentiqueue : pas de priorité sur la grille, « agit en dernier » ralentit le gain de CT.
   { id: HeldItemId.FullIncense, actsLast: true, onCtGainModify: () => LAGGING_CT_MOD },
@@ -1650,7 +1650,9 @@ const baseItemHandlers: HeldItemHandler[] = [
     HeldItemId.PowerLens,
     HeldItemId.PowerBand,
     HeldItemId.PowerAnklet,
-  ].map((id): HeldItemHandler => ({ id, onCtGainModify: () => HALVED_CT_MOD })),
+  ].map(
+    (id): HeldItemHandler => ({ id, onCtGainModify: () => HALVED_CT_MOD, slowsDespiteKlutz: true }),
+  ),
 
   // Méga-Gemmes: nothing by themselves, the engine reads them when their holder Mega Evolves.
   ...[...MEGA_STONES.keys()].map((id): HeldItemHandler => ({ id })),

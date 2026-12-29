@@ -7,7 +7,7 @@ import { DEFAULT_STATUS_RULES, type StatusRules } from "../types/status-rules";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { effectiveBaseSpeed } from "./effective-base-speed";
 import { effectiveCombatStats } from "./effective-combat-stats";
-import { effectiveHeldItem } from "./effective-held-item";
+import { speedHeldItem } from "./effective-held-item";
 import { activeHeldItemId } from "./field-global-system";
 import { getFieldTerrainAt } from "./field-terrain-system";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
@@ -128,7 +128,7 @@ export function speedWithoutItem(context: SpeedContext, pokemon: PokemonInstance
  */
 export function currentSpeed(context: SpeedContext, mon: PokemonInstance): number {
   const pokemon = context.asSeen?.(mon) ?? mon;
-  const item = effectiveHeldItem(context.state, pokemon, context.itemRegistry);
+  const item = speedHeldItem(context.state, pokemon, context.itemRegistry);
   const itemMultiplier = item?.actsLast === true ? 1 : (item?.onCtGainModify?.({ pokemon }) ?? 1);
   return Math.floor(
     speedWithoutItem(context, pokemon) *

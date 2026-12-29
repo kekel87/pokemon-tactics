@@ -21,13 +21,13 @@ export interface SharedEffectState {
   loweredPokemonIds?: Set<string>;
   /** Targets that lost HP themselves (their Clone didn't take the hit). */
   woundedPokemonIds?: Set<string>;
-  /** Targets the attack reached themselves, even for no damage (Tête de Gel). */
-  struckPokemonIds?: Set<string>;
+  /** Targets the attack reached themselves, even for no damage (Tête de Gel), and by how many hits. */
+  struckPokemonIds?: Map<string, number>;
 }
 
 export function markStruck(shared: SharedEffectState, target: PokemonInstance): void {
-  shared.struckPokemonIds ??= new Set<string>();
-  shared.struckPokemonIds.add(target.id);
+  shared.struckPokemonIds ??= new Map<string, number>();
+  shared.struckPokemonIds.set(target.id, (shared.struckPokemonIds.get(target.id) ?? 0) + 1);
 }
 
 export interface EffectContext {

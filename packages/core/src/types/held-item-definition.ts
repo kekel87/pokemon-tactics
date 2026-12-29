@@ -121,6 +121,8 @@ export interface HeldItemHandler {
   /** Encens Plein, Ralentiqueue: `onCtGainModify` makes the holder act late, its Speed stays as it is. */
   actsLast?: boolean;
   onCtGainModify?: (context: ItemCtGainContext) => number;
+  /** Balle Fer, Bracelet Macho, Power items: too heavy for Maladresse to undo `onCtGainModify`. */
+  slowsDespiteKlutz?: boolean;
   onMoveLock?: () => boolean;
   /** A stage of the holder is below zero, whatever lowered it (Herbe Blanche). */
   onStatLowered?: (pokemon: PokemonInstance) => ItemReactionResult;

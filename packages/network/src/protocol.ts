@@ -145,7 +145,11 @@ import {
  * 25 → 26 (2026-12-28) : quatre règles suivent les vrais jeux (critique et crans, Carton Rouge contre
  * Ventouse, Sabotage contre Glu, Poudre Métal). Deux builds ne calculent plus les mêmes dégâts.
  */
-export const NETWORK_VERSION = 26;
+/**
+ * 26 → 27 (2026-12-29) : cinq règles suivent les vrais jeux (Clone cassé, réactions à Croc Fatal et
+ * Effort, auras d'alliés par porteur, objets lourds sous Maladresse, Roche Royale par coup).
+ */
+export const NETWORK_VERSION = 27;
 
 /**
  * Durée d'un tour en ligne — **déplacée dans `timings.ts`**, réexportée ici (plan 213).

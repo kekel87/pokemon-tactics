@@ -1004,6 +1004,12 @@ Effets latéraux appliqués **au T1** uniquement, **sur le caster (self-target)*
 
 **Qui n'a pas peur** : Attention (`inner-focus`) bloque toute peur, sauf face à Brise Moule. Écran Poudre (`shield-dust`) et Cape Obscure (`covert-cloak`) bloquent celle qui vient d'un effet secondaire, y compris la peur sûre de Bluff et Prio-Parade, et celle qu'ajoutent Roche Royale, Croc Rasoir et Puanteur. Brise Moule passe outre Écran Poudre, pas Cape Obscure. Sans Limite retire la peur de ses propres capacités contre 30 % de puissance.
 
+**Roche Royale et Croc Rasoir** : 10 % de peur par coup porté, un coup pris par un Clone ne compte pas.
+
+**Clone cassé** : le coup qui casse un Clone n'apporte aucun effet ajouté à la cible, comme si le Clone tenait encore. Les coups suivants de la même attaque les apportent. Exception : Bain de Smog remet les crans à zéro une fois le Clone cassé.
+
+**Croc Fatal, Effort, Ire de la Nature, Cataclysme, Tout ou Rien** : ils éveillent les mêmes réactions qu'un coup normal (Casque Brut et Statik si l'attaque touche, baies de soin, Frénésie, Bouton Fuite). Les baies de résistance n'y font rien.
+
 ### Abilities météo
 
 | Talent | Déclencheur | Effet |

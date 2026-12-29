@@ -1,14 +1,15 @@
 import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { repeatedProduct } from "../utils/repeated-product";
 import { ignoresBreakableAbilities } from "./ability-suppression";
-import { hasLivingAllyWithin } from "./ally-search";
+import { countLivingAlliesWithin } from "./ally-search";
 
 const FRIEND_GUARD_RADIUS = 2;
 const FRIEND_GUARD_MULTIPLIER = 0.75;
 
 /**
- * Garde Amie (friend-guard): a living ally of the defender within Manhattan r2 reduces the damage
+ * Garde Amie (friend-guard): each living ally of the defender within Manhattan r2 reduces the damage
  * the defender takes to ×0.75. Multiplicative with screens (Protection/Mur Lumière). Applied in
  * handle-damage after the core damage calc (which lacks `state`). Inert in 1v1 (no ally on field), and
  * against Brise Moule.
@@ -19,13 +20,12 @@ export function friendGuardMultiplier(
   defender: PokemonInstance,
   move: MoveDefinition,
 ): number {
-  return hasLivingAllyWithin(
+  const holders = countLivingAlliesWithin(
     state,
     defender,
     FRIEND_GUARD_RADIUS,
     (abilityId, ally) =>
       abilityId === "friend-guard" && !ignoresBreakableAbilities(attacker, ally, move),
-  )
-    ? FRIEND_GUARD_MULTIPLIER
-    : 1;
+  );
+  return repeatedProduct(FRIEND_GUARD_MULTIPLIER, holders);
 }

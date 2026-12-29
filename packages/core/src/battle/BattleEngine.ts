@@ -175,7 +175,7 @@ import {
   resolveBaseTypes,
   terrainTypesAt,
 } from "./effective-flying";
-import { effectiveHeldItem } from "./effective-held-item";
+import { effectiveHeldItem, speedHeldItem } from "./effective-held-item";
 import { effectiveMoveIds } from "./effective-move-ids";
 import { isElectrified, withElectrifiedType } from "./electrified";
 import {
@@ -7694,7 +7694,7 @@ export class BattleEngine {
     // (already inverted) gain.
     const windMultiplier = tailwindSpeedMultiplier(this.state, pokemon);
     // Zone Magique (magic-room) suppresses held-item effects while the holder stands inside it.
-    const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
+    const item = speedHeldItem(this.state, pokemon, this.itemRegistry);
     const modifier = item?.onCtGainModify?.({ pokemon }) ?? 1.0;
     return Math.round(base * speedTempo * windMultiplier * modifier);
   }

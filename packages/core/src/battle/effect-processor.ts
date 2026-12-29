@@ -13,6 +13,7 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import type { StatusRules } from "../types/status-rules";
 import type { RandomFn } from "../utils/prng";
+import { repeatedProduct } from "../utils/repeated-product";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { cheekPouchHeals } from "./cheek-pouch";
@@ -696,11 +697,8 @@ export function processEffects(
       );
       if (!moveInflictsFlinch) {
         for (const target of unshieldedTargets) {
-          if (
-            target.currentHp <= 0 ||
-            target.isTrainer === true ||
-            shared.struckPokemonIds?.has(target.id) !== true
-          ) {
+          const hitsTaken = shared.struckPokemonIds?.get(target.id) ?? 0;
+          if (target.currentHp <= 0 || target.isTrainer === true || hitsTaken === 0) {
             continue;
           }
           if (target.volatileStatuses.some((status) => status.type === StatusType.Flinch)) {
@@ -712,7 +710,7 @@ export function processEffects(
             move: context.move,
           });
           if (
-            context.random() * 100 >= chance ||
+            context.random() * 100 >= chanceOverHits(chance, hitsTaken) ||
             shrugsOffAddedFlinch(
               context.state,
               context.attacker,
@@ -764,6 +762,11 @@ export function processEffects(
   }
 
   return events;
+}
+
+/** Each hit has its own `chance` (in %) to do it: what one draw for all of them must be worth. */
+function chanceOverHits(chance: number, hits: number): number {
+  return hits === 1 ? chance : 100 * (1 - repeatedProduct(1 - chance / 100, hits));
 }
 
 /** Living mons standing inside the Manhattan diamond of `radius` centred on `center` (team-agnostic). */
