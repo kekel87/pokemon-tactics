@@ -28,8 +28,15 @@ async function openTable(seed: number, camps: number, humans = camps): Promise<O
 const isOver = (player: OnlinePlayer): boolean =>
   player.winnerId !== undefined || player.wasInterrupted;
 
+/** A test that ran out of time goes on in the background: it must leave the clock of the next one alone. */
+let testsDone = 0;
+
 async function playToTheEnd(players: readonly OnlinePlayer[]): Promise<void> {
+  const own = testsDone;
   for (let elapsed = 0; elapsed < BATTLE_MS && !players.every(isOver); elapsed += STEP_MS) {
+    if (testsDone !== own) {
+      throw new Error("this test is over: it ran out of time");
+    }
     await vi.advanceTimersByTimeAsync(STEP_MS);
   }
 }
@@ -63,6 +70,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  testsDone++;
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
