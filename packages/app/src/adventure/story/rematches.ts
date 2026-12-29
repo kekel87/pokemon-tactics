@@ -30,8 +30,24 @@ const topLevelOf = ({ team }: AdventureTrainer): number =>
 const isOfLeague = ({ kind }: AdventureTrainer): boolean =>
   kind === "elite-four" || kind === "champion";
 
+/** Ceux dont la revanche se mesure à la Ligue : champions, Conseil, Maître, rivaux. */
 const isMaster = (trainer: AdventureTrainer): boolean =>
-  trainer.kind === "gym-leader" || isOfLeague(trainer);
+  trainer.kind === "gym-leader" || trainer.kind === "rival" || isOfLeague(trainer);
+
+/**
+ * Un rival attend là où il a perdu pour la dernière fois ; monté jusqu'à la Ligue (Blue, N, Pepper),
+ * c'est elle qui le garde.
+ */
+function isLastMeeting(save: AdventureSave, rival: AdventureTrainer): boolean {
+  const meetings = regionOf(save).trainers.filter(({ name }) => name === rival.name);
+  const lost = meetings.filter(
+    (trainer) => save.defeatedTrainers.includes(trainer.id) && facesPlayer(save, trainer),
+  );
+  return (
+    !meetings.some(isOfLeague) &&
+    lost.every((trainer) => trainer === rival || topLevelOf(trainer) < topLevelOf(rival))
+  );
+}
 
 /** Les dresseurs déjà battus qui attendent leur revanche ici. */
 export function rematchTrainers(save: AdventureSave, nodeId: string): AdventureTrainer[] {
@@ -45,11 +61,12 @@ export function rematchTrainers(save: AdventureSave, nodeId: string): AdventureT
       (isMaster(trainer)
         ? !GONE.has(trainer.id) && facesPlayer(save, trainer)
         : trainer.kind === "route" && trainer.site === undefined) &&
-      save.defeatedTrainers.includes(trainer.id),
+      save.defeatedTrainers.includes(trainer.id) &&
+      (trainer.kind !== "rival" || isLastMeeting(save, trainer)),
   );
 }
 
-/** Le niveau du plus fort Pokémon d'un champion en revanche : il monte à chaque Ligue gagnée. */
+/** Le niveau du plus fort Pokémon d'un champion ou d'un rival en revanche : il monte à chaque Ligue gagnée. */
 function masterLevel(save: AdventureSave): number {
   const beaten = ALL_REGIONS.flatMap(({ trainers, story }) =>
     hasFlag(save, story.championFlag)
@@ -61,7 +78,7 @@ function masterLevel(save: AdventureSave): number {
   return Math.max(0, ...beaten.map(topLevelOf)) + MASTER_LEVEL_GAIN;
 }
 
-/** Son équipe de revanche ; celle d'un champion garde ses écarts de niveau et a fini de grandir. */
+/** Son équipe de revanche ; celle d'un champion ou d'un rival garde ses écarts de niveau et a fini de grandir. */
 export function rematchTeam(
   save: AdventureSave,
   trainer: AdventureTrainer,

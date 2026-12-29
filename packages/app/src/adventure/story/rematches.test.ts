@@ -1,4 +1,5 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
+import { AdventureRegionId } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
@@ -8,6 +9,7 @@ import { startAdventure } from "../campaign/adventure-store";
 import { buildTestSave } from "../campaign/test-saves";
 import { ALL_REGIONS, findTrainer, REGIONS } from "./regions";
 import { rematchTeam, rematchTrainers } from "./rematches";
+import { facesPlayer, starterFlag } from "./storyline";
 
 const idsAt = (save: AdventureSave, nodeId: string) =>
   rematchTrainers(save, nodeId).map(({ id }) => id);
@@ -48,6 +50,37 @@ describe("rematches (plan 347)", () => {
     save.flags = [];
     expect(idsAt(save, "pewter-city")).toEqual([]);
     expect(idsAt(save, "indigo-plateau")).toEqual([]);
+  });
+
+  it("a rival waits where they last lost, unless the League has them", () => {
+    const waiting = (region: AdventureRegionId) => {
+      const save = buildTestSave("kanto-fini");
+      const { story, trainers } = REGIONS[region];
+      save.region = region;
+      save.flags = [story.championFlag, starterFlag(story.starters[0] ?? "")];
+      save.defeatedTrainers = trainers
+        .filter((trainer) => facesPlayer(save, trainer))
+        .map(({ id }) => id);
+      const nodes = new Set(trainers.map(({ nodeId }) => nodeId));
+      return [...nodes].flatMap((nodeId) =>
+        rematchTrainers(save, nodeId)
+          .filter(({ kind }) => kind === "rival")
+          .map(({ name }) => `${name} @${nodeId}`),
+      );
+    };
+
+    expect(waiting(AdventureRegionId.Kanto)).toEqual([]);
+    expect(waiting(AdventureRegionId.Johto)).toEqual(["Silver @victory-road-2"]);
+    expect(waiting(AdventureRegionId.Sinnoh)).toEqual(["René @survival-area"]);
+    expect(waiting(AdventureRegionId.Unova)).toEqual([
+      "Tcheren @unova-route-10-1",
+      "Bianca @nuvema-town",
+    ]);
+    expect(waiting(AdventureRegionId.Alola)).toContain("Guzma @hauoli-city");
+    for (const region of ALL_REGIONS) {
+      const names = waiting(region.id).map((entry) => entry.split(" @")[0]);
+      expect(new Set(names).size).toBe(names.length);
+    }
   });
 
   it("a leader comes back above the League, with a grown team", () => {
