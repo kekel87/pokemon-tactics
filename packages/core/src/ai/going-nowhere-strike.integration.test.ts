@@ -73,7 +73,29 @@ function choiceOfDoomed(isGoingNowhere: boolean) {
   );
 }
 
+/** Hypnomade ne sait que Dévorêve, et sa cible est éveillée. */
+function choiceOfDreamEater() {
+  const { engine, state } = setupMove("dream-eater", {
+    caster: { definitionId: "hypno", moveIds: ["dream-eater"] },
+    foe: { definitionId: "snorlax", moveIds: ["tackle"] },
+  });
+  return pickScoredAction(
+    engine.getLegalActions(PlayerId.Player1),
+    state,
+    moveRegistry,
+    engine,
+    { ...HARD_PROFILE, randomWeight: 0 },
+    () => 0,
+    0,
+    true,
+  );
+}
+
 describe("un combat qui n'avance plus", () => {
+  it("ne fait pas jouer une attaque qui échouera à coup sûr", () => {
+    expect(choiceOfDreamEater()).not.toMatchObject({ kind: ActionKind.UseMove });
+  });
+
   it("fait frapper l'IA même si le coup doit lui coûter son dernier Pokémon", () => {
     expect(choiceOfDoomed(false)).not.toMatchObject({ kind: ActionKind.UseMove });
     expect(choiceOfDoomed(true)).toMatchObject({

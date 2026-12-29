@@ -164,7 +164,15 @@ function weakensOnlyFoes(action: Action, state: BattleState, engine: BattleEngin
     struck.some(
       (mon) =>
         mon !== undefined &&
-        (engine.estimateDamage(user.id, moveId, mon.id, targetPosition)?.max ?? 0) > 0,
+        (engine.estimateDamage(user.id, moveId, mon.id, targetPosition)?.max ?? 0) > 0 &&
+        !engine.isMoveWastedOn(
+          user.id,
+          moveId,
+          mon.id,
+          mon.revealedAbility === true,
+          undefined,
+          targetPosition,
+        ),
     )
   );
 }
