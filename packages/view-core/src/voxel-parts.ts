@@ -12,23 +12,19 @@ export const VoxelPart = {
   Shining: 192,
   /** Comes and goes on the water; the next two values are further from the object. */
   Foam: 176,
-  /** Somebody who hops; four values, that do not hop together. */
-  Crowd: 208,
 } as const;
 export type VoxelPart = (typeof VoxelPart)[keyof typeof VoxelPart];
 
-export const CROWD_GROUPS = 4;
 export const FOAM_RINGS = 3;
 
 const STILL = 255;
 
-/** What a model holds, from its vertex colours: four numbers between 0 and 1 for each. */
-export function partsIn(colors: ArrayLike<number>): { hasMoving: boolean; hasCrowd: boolean } {
-  let [hasMoving, hasCrowd] = [false, false];
+/** Whether anything moves in a model, from its vertex colours: four numbers between 0 and 1 for each. */
+export function hasMovingParts(colors: ArrayLike<number>): boolean {
   for (let at = 3; at < colors.length; at += 4) {
-    const part = Math.round((colors[at] ?? 1) * STILL);
-    hasMoving ||= part < STILL;
-    hasCrowd ||= part >= VoxelPart.Crowd && part < VoxelPart.Crowd + CROWD_GROUPS;
+    if (Math.round((colors[at] ?? 1) * STILL) < STILL) {
+      return true;
+    }
   }
-  return { hasMoving, hasCrowd };
+  return false;
 }

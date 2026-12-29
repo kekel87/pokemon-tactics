@@ -77,6 +77,7 @@ import {
   BABYLON_TILE_HEIGHT_SCALE,
   BABYLON_ZOOM_LEVELS,
 } from "./babylon-constants.js";
+import { createCrowd } from "./babylon-crowd.js";
 import { createDecorations, type Decorations } from "./babylon-decorations.js";
 import { createDirectionArrows } from "./babylon-direction-picker.js";
 import {
@@ -544,6 +545,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
 
   let terrain: ExtrudedTerrain | null = null;
   let decorations: Decorations | null = null;
+  const crowd = createCrowd(scene);
   let walls: MapWalls | null = null;
   let grid: LinesMesh | null = null;
   let isGridShown = false;
@@ -618,9 +620,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         isInside: (x, y) => isPlayable(loaded, x, y),
         isSlopeAt: (x, y) => loaded.slopeData[y * width + x] != null,
       };
-      decorations = createDecorations(scene, loaded, heightAt);
+      decorations = createDecorations(scene, loaded, heightAt, crowd);
       decorations.setInked(sceneryLook !== null);
-      walls = createMapWalls(scene, loaded, directional);
+      walls = createMapWalls(scene, loaded, directional, crowd);
       walls.setInked(sceneryLook !== null);
       showGrid = () => {
         if (grid === null && isGridShown) {
@@ -867,6 +869,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     isoCamera.tick(deltaMs);
     decorations?.faceCamera(isoCamera.azimuth, deltaMs);
     walls?.faceCamera(isoCamera.azimuth);
+    crowd.update(deltaMs, isoCamera.azimuth);
 
     camera.getViewMatrix().multiplyToRef(camera.getProjectionMatrix(), viewProjection);
     for (const { billboard } of billboards) {
@@ -1247,7 +1250,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     whenReady: () =>
       Promise.all([
         sceneReady.then(() =>
-          Promise.all([decorations?.whenLaid(), walls?.whenBuilt(), terrain?.whenDrawable()]),
+          Promise.all([decorations?.whenLaid(), walls?.whenBuilt(), terrain?.whenDrawable()]).then(
+            () => crowd.whenSeated(),
+          ),
         ),
         ...billboards.map((entry) => entry.ready),
       ]).then(() => undefined),
@@ -1289,6 +1294,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
             console.error(`[combat-scene] sprite of ${definitionId} not loaded`, error);
           });
       };
+      let isDown = false;
       const handle: CombatPokemonHandle = {
         setFacing: (direction) =>
           created.billboard.setWorldFacing(worldFacingFromDirection(direction)),
@@ -1383,6 +1389,10 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
           // The billboard now plays the Faint once on the KO edge (so a repeated
           // setKnockedOut from syncBoard doesn't restart it).
           created.billboard.setKnockedOut(knockedOut);
+          if (knockedOut && !isDown) {
+            crowd.roar();
+          }
+          isDown = knockedOut;
           // KO removes the HP bar + status icon.
           created.overlay.setVisible(!knockedOut);
         },
@@ -1680,6 +1690,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         billboard.dispose();
       }
       decorations?.dispose();
+      crowd.dispose();
       walls?.dispose();
       terrain?.dispose();
       engine.stopRenderLoop();

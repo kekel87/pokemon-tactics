@@ -11,6 +11,7 @@ import {
 import { loadedMapOf } from "@pokemon-tactic/view-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VoxelModel } from "../../../scripts/voxel-model.js";
+import { createCrowd } from "./babylon-crowd.js";
 import { createDecorations } from "./babylon-decorations.js";
 import { gridToWorldXZ } from "./terrain-extruder.js";
 
@@ -110,7 +111,7 @@ describe("objets d'une carte : le dessin couvre les cases bloquées", () => {
         },
         decorations: [decoration],
       };
-      const decorations = createDecorations(scene, loadedMapOf(map), () => 1);
+      const decorations = createDecorations(scene, loadedMapOf(map), () => 1, createCrowd(scene));
       await decorations.whenLaid();
 
       const drawn = scene.meshes.filter(

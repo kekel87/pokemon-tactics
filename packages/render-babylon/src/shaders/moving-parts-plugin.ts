@@ -79,10 +79,6 @@ varying float vPart;
           float swing = movingParts.y * 0.13 * max(0.0, reach - 2.0)
             * sin(partTime * ${turns(38)} - reach * 0.32 + partPhase);
           positionUpdated.xz += normalize(vec2(-positionUpdated.z, positionUpdated.x) + 1e-5) * swing;
-        } else if (${isPart(VoxelPart.Crowd, 4)}) {
-          // A hop now and then: only the top of the wave shows.
-          float hop = sin(partTime * ${turns(47)} + (part - ${VoxelPart.Crowd}.0) * 1.571 + partPhase);
-          positionUpdated.y += movingParts.y * 3.0 * max(0.0, hop - 0.4);
         }
       #endif`,
       };

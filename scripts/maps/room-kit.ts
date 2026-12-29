@@ -1,6 +1,5 @@
 /** What the rooms of the towns share: their walls, and the stands of the Gyms. */
 import { type VoxelColor, VoxelModel } from "../voxel-model.js";
-import { spectator } from "../voxel-props/gyms.js";
 import { grain, type Prop } from "../voxel-props/kit.js";
 import { WallSheet } from "../voxel-props/sheet.js";
 import type { MapDrawing } from "./map-kit.js";
@@ -89,7 +88,7 @@ export function stand(cells: number, look: StandLook, seed: number): VoxelModel 
       model.box([x - 5, y + 7, top], [x + 4, y + 10, top + 3], seat[0]);
       model.box([x - 5, y + 10, top], [x + 4, y + 11, top + 8], seat[1]);
       if (grain(slot, row, seed) > 0.32) {
-        spectator(model, [x, y + 7, top + 3], seed * 100 + row * 40 + slot);
+        model.seat([x, y + 7, top]);
       }
     }
   }

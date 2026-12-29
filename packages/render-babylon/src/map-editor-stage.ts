@@ -28,6 +28,7 @@ import {
   BABYLON_TILE_HEIGHT_SCALE,
   BABYLON_ZOOM_LEVELS,
 } from "./babylon-constants.js";
+import { createCrowd } from "./babylon-crowd.js";
 import { createDecorations, type Decorations, loadDecorationMesh } from "./babylon-decorations.js";
 // Side effect: registers the ray builders behind `createPickingRay`.
 import "@babylonjs/core/Culling/ray";
@@ -171,7 +172,8 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
   };
   const loaded = loadedMapOf(map);
   const terrain = extrudeTerrain(scene, loaded);
-  const decorations: Decorations = createDecorations(scene, loaded, heightAt);
+  const crowd = createCrowd(scene);
+  const decorations: Decorations = createDecorations(scene, loaded, heightAt, crowd);
   createSceneryInk(scene, isoCamera.camera).setLook(SCENERY_LOOK);
   terrain.setLook(SCENERY_LOOK.ground);
   decorations.setInked(true);
@@ -215,6 +217,7 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
 
   engine.runRenderLoop(() => {
     isoCamera.tick(engine.getDeltaTime());
+    crowd.update(engine.getDeltaTime(), isoCamera.azimuth);
     scene.render();
   });
 
@@ -294,6 +297,7 @@ export function createMapEditorStage(canvas: HTMLCanvasElement, first: CustomMap
       ghostView.dispose();
       ghostMaterials.dispose();
       decorations.dispose();
+      crowd.dispose();
       terrain.dispose();
       scene.dispose();
       engine.dispose();

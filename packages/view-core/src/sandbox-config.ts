@@ -26,7 +26,7 @@ export type AiProfileKey = "easy" | "medium" | "hard";
 export const SANDBOX_TRAINER_IDS = ["red"] as const;
 export type SandboxTrainerId = (typeof SANDBOX_TRAINER_IDS)[number];
 
-/** The nine SpriteKiln animations of a trainer, under their PMD names in the packed atlas. */
+/** The SpriteKiln animations of a trainer, under their PMD names in the packed atlas. */
 export const TRAINER_ANIMATIONS = [
   "Idle",
   "Walk",
@@ -37,6 +37,8 @@ export const TRAINER_ANIMATIONS = [
   "Command",
   "Item",
   "Celebrate",
+  "Sit",
+  "Sitcheer",
 ] as const;
 export type TrainerAnimation = (typeof TRAINER_ANIMATIONS)[number];
 

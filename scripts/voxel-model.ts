@@ -98,10 +98,9 @@ function partIn(color: VoxelColor): number {
   return color.length === 7 ? STILL : Number.parseInt(color.slice(7), 16);
 }
 
-/** What leaves its place, cloth and crowd, uncovers what stood behind it. */
+/** What leaves its place, as cloth does, uncovers what stood behind it. */
 function isLeaving(color: VoxelColor): boolean {
-  const part = partIn(color);
-  return part >= VoxelPart.Crowd && part <= VoxelPart.Cloth;
+  return partIn(color) === VoxelPart.Cloth;
 }
 
 /** One number per place, for coordinates within 512 of the origin. */
@@ -111,6 +110,13 @@ function keyOf(x: number, y: number, z: number): number {
 
 export class VoxelModel {
   private readonly voxels = new Map<number, { position: Vector; color: VoxelColor }>();
+
+  private readonly seats: Vector[] = [];
+
+  /** Somebody may sit there, looking towards -y: the middle of the seat, on the floor under it. */
+  seat(position: Vector): void {
+    this.seats.push(position);
+  }
 
   set(x: number, y: number, z: number, color: VoxelColor): void {
     this.voxels.set(keyOf(x, y, z), { position: [x, y, z], color });
@@ -243,7 +249,7 @@ export class VoxelModel {
       }
     }
     quads.sort((a, b) => a.views - b.views);
-    return glbOf(quads);
+    return glbOf(quads, this.seats);
   }
 
   /** Goxel's format, version 2: 16-voxel blocks stored as 64×64 pictures, then one layer. */
@@ -309,7 +315,7 @@ interface Quad {
 }
 
 /** Whole numbers all along: 16 bytes a corner instead of 28, and the same model once read. */
-function glbOf(quads: readonly Quad[]): Buffer {
+function glbOf(quads: readonly Quad[], seats: readonly Vector[]): Buffer {
   const all = quads.flatMap(({ corners }) => corners);
   const count = all.length;
   const isSmall = count <= 65_535;
@@ -347,7 +353,13 @@ function glbOf(quads: readonly Quad[]): Buffer {
     extensionsRequired: QUANTIZED,
     scene: 0,
     scenes: [{ nodes: [0] }],
-    nodes: [{ matrix: Z_UP_TO_Y_UP, mesh: 0, extras: { views } }],
+    nodes: [
+      {
+        matrix: Z_UP_TO_Y_UP,
+        mesh: 0,
+        extras: { views, ...(seats.length > 0 ? { seats: seats.flat() } : {}) },
+      },
+    ],
     meshes: [
       {
         primitives: [

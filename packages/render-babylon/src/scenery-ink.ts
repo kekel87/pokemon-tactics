@@ -66,7 +66,7 @@ float slopeAlong(vec2 uv, vec2 way, float reach, float mark, float depth) {
 void main(void) {
   vec2 uv = 0.5 + vPlace;
   vec4 here = texture2D(inkColor, uv);
-  bool isEmpty = here.a < ${INK_MARKS.leastCrowd};
+  bool isEmpty = here.a < ${INK_MARKS.leastObject};
   float depth = isEmpty ? 1.0e6 : depthAt(uv);
 
   float line = 0.0;
@@ -79,20 +79,18 @@ void main(void) {
     float reach = i < 8 ? outline : outline * 0.5;
     vec2 there = uv + vec2(cos(angle), sin(angle)) * inkPixel * reach;
     float mark = texture2D(inkColor, there).a;
-    if (mark < ${INK_MARKS.leastCrowd}) { continue; }
+    if (mark < ${INK_MARKS.leastObject}) { continue; }
     float other = depthAt(there);
     float jump = depth - other;
     bool isSame = isMarked(mark, here.a);
-    // A spectator sits against the seat: any step before it is an edge.
-    bool isAround = !isSame && mark < ${INK_MARKS.leastObject} && jump > -1.0;
-    bool isBefore = !isSame && here.a > ${INK_MARKS.leastObject} && jump > 4.0 + 2.0 * reach;
-    if (isEmpty || isAround || isBefore) { line = 1.0; front = min(front, other); }
+    bool isBefore = !isSame && !isEmpty && jump > 4.0 + 2.0 * reach;
+    if (isEmpty || isBefore) { line = 1.0; front = min(front, other); }
     else if (isSame && jump > 8.0 + 2.0 * reach) { crease = 1.0; }
   }
   if (isEmpty && line == 0.0) { discard; }
 
   vec3 tone = here.rgb;
-  if (line == 0.0 && here.a > ${INK_MARKS.leastObject} && here.a < ${INK_MARKS.leastOwnLight}) {
+  if (line == 0.0 && here.a < ${INK_MARKS.leastOwnLight}) {
     vec2 slope = 0.3333 * vec2(
       slopeAlong(uv, vec2(1.0, 0.0), 2.0, here.a, depth) + slopeAlong(uv, vec2(1.0, 0.0), 4.0, here.a, depth) + slopeAlong(uv, vec2(1.0, 0.0), 6.0, here.a, depth),
       slopeAlong(uv, vec2(0.0, 1.0), 2.0, here.a, depth) + slopeAlong(uv, vec2(0.0, 1.0), 4.0, here.a, depth) + slopeAlong(uv, vec2(0.0, 1.0), 6.0, here.a, depth));

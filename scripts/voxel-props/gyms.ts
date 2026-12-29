@@ -1,6 +1,4 @@
-import { CROWD_GROUPS, VoxelPart } from "../../packages/view-core/src/voxel-parts.js";
 import { type VoxelColor, VoxelModel } from "../voxel-model.js";
-import { partOf } from "../voxel-parts.js";
 import { blob, grain, limb, type Prop, type Ramp, shade } from "./kit.js";
 import { GREYED_WOOD, IRON, plank, type Sheet, WOOD } from "./places.js";
 
@@ -536,36 +534,6 @@ const RED: Ramp = ["#96313a", "#cf4a44", "#f07a5c"];
 const BLUE: Ramp = ["#2b4a8a", "#3f72bd", "#6ba2de"];
 export const CREAM: VoxelColor = "#ece3cc";
 const INK: VoxelColor = "#2f3242";
-const SHIRTS: readonly VoxelColor[] = ["#e2504a", "#f2c14e", "#5fb6e8", "#7ccf7a", "#b48be0"];
-const HAIRS: readonly VoxelColor[] = ["#5a3a2a", "#2f2c3a", "#c98a3c", "#a4482f", "#e0c070"];
-const SKINS: readonly VoxelColor[] = ["#f6cfa8", "#d99f6f", "#8f5d3d"];
-
-/** One seated person, 9 voxels wide, 12 with both arms up: the same crowd in every arena. */
-export function spectator(
-  model: VoxelModel,
-  [x, y, z]: Vector,
-  seed: number,
-  shirts: readonly VoxelColor[] = SHIRTS,
-): void {
-  const ink = "#35405a";
-  const pick = (list: readonly VoxelColor[], salt: number): VoxelColor =>
-    list[Math.floor(grain(seed, salt, 5) * list.length)] ?? ink;
-  const group = VoxelPart.Crowd + (seed % CROWD_GROUPS);
-  const shirt = partOf(pick(shirts, 1), group);
-  const skin = partOf(pick(SKINS, 3), group);
-  const eye = partOf(ink, group);
-  model.box([x - 4, y - 2, z], [x + 3, y + 2, z + 7], shirt);
-  model.box([x - 4, y - 5, z], [x + 3, y - 3, z + 2], eye);
-  blob(model, [x, y, z + 12], [4.4, 4, 4.6], partOf(pick(HAIRS, 2), group));
-  model.box([x - 3, y - 4, z + 9], [x + 2, y - 3, z + 13], skin);
-  model.box([x - 2, y - 4, z + 11], [x - 2, y - 4, z + 11], eye);
-  model.box([x + 1, y - 4, z + 11], [x + 1, y - 4, z + 11], eye);
-  if (grain(seed, 7, 1) > 0.7) {
-    // Arms up.
-    model.box([x - 6, y - 1, z + 5], [x - 5, y, z + 15], shirt);
-    model.box([x + 4, y - 1, z + 5], [x + 5, y, z + 15], shirt);
-  }
-}
 
 const TIERS = 4;
 const TIER_DEPTH = 17;
@@ -591,11 +559,9 @@ function stand(team: Ramp, seed: number): VoxelModel {
         CONCRETE[2],
       );
     }
-    // Half the crowd wears the colours of its side.
-    const shirts = [...SHIRTS, team[2], team[1], team[2], CREAM];
-    for (const [seat, x] of [-30, -20, -10, 10, 20, 30].entries()) {
+    for (const [seat, x] of [-28, -13, 12, 27].entries()) {
       if (grain(seat, tier, seed) < 0.82) {
-        spectator(model, [x, front + 11, top + 4], seed * 100 + tier * 41 + seat, shirts);
+        model.seat([x, front + 11, top + 1]);
       }
     }
   }

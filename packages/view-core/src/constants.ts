@@ -326,3 +326,21 @@ export const BATTLE_TEXT_COLOR_TAUNT = "#ff8855";
 
 /** Sprite-bundle id prefix of a trainer (plan 252): `pack-sprites` writes it, the sandbox reads it. */
 export const TRAINER_SPRITE_ID_PREFIX = "trainer-";
+
+/** Who sits in the stands: the everyday trainers, never a champion or somebody of the story. */
+export const CROWD_SPRITE_IDS: readonly string[] = [
+  "gamin",
+  "fillette",
+  "scout",
+  "campeur",
+  "montagnard",
+  "canon",
+  "pecheur",
+  "intello",
+  "topdresseuse",
+  "topdresseur",
+  "karateka",
+  "ornithologue",
+  "kinesiste",
+  "marin",
+].map((id) => `${TRAINER_SPRITE_ID_PREFIX}${id}`);

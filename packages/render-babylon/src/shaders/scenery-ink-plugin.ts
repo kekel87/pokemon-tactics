@@ -1,19 +1,15 @@
 import type { Material } from "@babylonjs/core/Materials/material";
 import { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase";
-import { CROWD_GROUPS, VoxelPart } from "@pokemon-tactic/view-core";
 import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "../babylon-constants.js";
 
 /**
  * The number each object leaves in the alpha channel, for `SceneryInk` to tell it from its neighbours.
- * From the lowest: nothing drawn, the spectators, the objects, and those that keep their own light.
+ * From the lowest: nothing drawn, the objects, and those that keep their own light.
  */
 export const INK_MARKS = {
-  crowd: 0.055,
-  crowdStep: 0.008,
   object: 0.1,
   objectSpan: 0.85,
-  /** Under this one, nothing; then a spectator; then an object; above the last, its own light. */
-  leastCrowd: 0.05,
+  /** Under this one, nothing; then an object; above the last, its own light. */
   leastObject: 0.09,
   leastOwnLight: 0.98,
   /** Two marks closer than that are the same. */
@@ -86,13 +82,6 @@ export class SceneryInkPlugin extends MaterialPluginBase {
             * (inkRise < 5.0 ? 0.5 : inkRise < 11.0 ? 0.78 : 1.0);
         #else
           color = vec4(baseColor.rgb * diffuseColor, vInkMark);
-        #endif
-        #ifdef MOVING_PARTS
-          // Each spectator is told from the seats, and from the one beside.
-          float inkCrowd = part - ${VoxelPart.Crowd}.0;
-          if (inkCrowd > -0.5 && inkCrowd < ${CROWD_GROUPS}.0 - 0.5) {
-            color.a = ${INK_MARKS.crowd} + ${INK_MARKS.crowdStep} * inkCrowd;
-          }
         #endif
       #endif`,
     };

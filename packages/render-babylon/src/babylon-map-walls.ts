@@ -9,6 +9,7 @@ import {
   BABYLON_DIRECTIONAL_LIGHT_INTENSITY,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
 } from "./babylon-constants.js";
+import type { Crowd } from "./babylon-crowd.js";
 import { loadDecorationMesh } from "./babylon-decorations.js";
 import { SCENERY_INK_LAYER, VISIBLE_LAYERS } from "./scenery-ink.js";
 import { SceneryInkPlugin } from "./shaders/scenery-ink-plugin.js";
@@ -44,6 +45,7 @@ export function createMapWalls(
   scene: Scene,
   { map, walls }: LoadedTiledMap,
   sun: DirectionalLight,
+  crowd: Crowd,
 ): MapWalls {
   // They always face the camera: lit from where it stands, none is ever in the shade.
   const light = new DirectionalLight("walls", new Vector3(-1, -2, -1), scene);
@@ -63,7 +65,7 @@ export function createMapWalls(
     if (loaded === null) {
       return;
     }
-    const { mesh, material } = loaded;
+    const { mesh, material, seats } = loaded;
     mesh.isPickable = false;
     sun.excludedMeshes.push(mesh);
     light.includedOnlyMeshes.push(mesh);
@@ -78,6 +80,7 @@ export function createMapWalls(
     const wall = { mesh, edge, drop, ink: new SceneryInkPlugin(material, "own-light") };
     applyInk(wall);
     standing.push(wall);
+    crowd.fill(mesh, seats, ground);
   }
 
   const built = Promise.all(
