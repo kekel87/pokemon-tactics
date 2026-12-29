@@ -140,6 +140,18 @@ describe("the paid settings of a Pokémon (plan 347)", () => {
     expect(currentAbilityOf({ species: "charizard", abilitySlot: "ability2" })).toBe("blaze");
   });
 
+  it("keeps the hidden ability paid for when an evolution without one goes by", () => {
+    finishRegions(4);
+    pokemon.species = "pupitar";
+    pokemon.abilitySlot = "hidden";
+    expect(currentAbilityOf(pokemon)).toBe("shed-skin");
+
+    buyAbility(save, pokemon.uid, "ability1");
+
+    expect(save.money).toBe(RICH);
+    expect(currentAbilityOf({ ...pokemon, species: "tyranitar" })).toBe("unnerve");
+  });
+
   it("lists an ability once, the hidden one apart", () => {
     expect(abilityChoicesOf({ species: "arcanine" }).map(({ feature }) => feature)).toEqual([
       "ability",

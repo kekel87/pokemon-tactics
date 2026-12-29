@@ -110,6 +110,21 @@ describe("rematches (plan 347)", () => {
     }
   });
 
+  it("writes in the Pokédex the grown Pokémon it showed", () => {
+    const save = buildTestSave("kanto-fini");
+    startAdventure(save);
+    save.seen = [];
+    const encounter: AdventureEncounter = {
+      kind: "trainer",
+      nodeId: "pewter-city",
+      trainerIds: ["leader-brock"],
+      rematch: true,
+    };
+    applyAdventureOutcome(save, adventureOutcome(encounter, { won: true }));
+
+    expect(save.seen).toEqual(expect.arrayContaining(["graveler", "onix"]));
+  });
+
   it("losing one takes nothing back from the League", () => {
     const save = buildTestSave("kanto-fini");
     startAdventure(save);

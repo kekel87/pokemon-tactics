@@ -146,18 +146,20 @@ export function buySpecialMove(
 
 export function buyAbility(save: AdventureSave, uid: string, slot: AbilitySlot): boolean {
   const feature = slot === "hidden" ? "hiddenAbility" : "ability";
+  const isCurrent = (pokemon: OwnedPokemon): boolean =>
+    abilitySlotsOf(pokemon.species).some(
+      ([own, abilityId]) => own === slot && abilityId === currentAbilityOf(pokemon),
+    );
   return buy(
     save,
     uid,
     feature,
+    (pokemon) => (isCurrent(pokemon) ? 0 : SETTING_PRICES[feature]),
     (pokemon) => {
-      const isCurrent = abilitySlotsOf(pokemon.species).some(
-        ([own, abilityId]) => own === slot && abilityId === currentAbilityOf(pokemon),
-      );
-      return isCurrent ? 0 : SETTING_PRICES[feature];
-    },
-    (pokemon) => {
-      pokemon.abilitySlot = slot;
+      // Une évolution sans talent à la place achetée la garde pour la suivante : rien à réécrire.
+      if (!isCurrent(pokemon)) {
+        pokemon.abilitySlot = slot;
+      }
     },
   );
 }

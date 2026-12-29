@@ -617,11 +617,15 @@ export function applyAdventureOutcome(
   const lines: OutcomeLine[] = [];
   const trainers = encounterTrainers(outcome.encounter);
   const [lead] = trainers;
+  const isRematch = outcome.encounter.kind === "trainer" && outcome.encounter.rematch === true;
+  // Avant tout changement de la partie : l'équipe d'une revanche en dépend.
   registerSeen(
     save,
     outcome.encounter.kind === "wild"
       ? outcome.encounter.foes.map((foe) => foe.species)
-      : trainers.flatMap((trainer) => trainer.team.map((member) => member.species)),
+      : trainers.flatMap((trainer) =>
+          (isRematch ? rematchTeam(save, trainer) : trainer.team).map(({ species }) => species),
+        ),
   );
   recordWildSighting(save, outcome);
   for (const pokemon of save.team) {
@@ -667,12 +671,10 @@ export function applyAdventureOutcome(
   }
   const rival = trainers.find((trainer) => trainer.kind === "rival");
   const site = lead === undefined ? undefined : siteOfTrainer(lead.id);
-  const restarts =
-    site?.restartsOnDefeat === true &&
-    !(outcome.encounter.kind === "trainer" && outcome.encounter.rematch === true);
+  const restarts = site?.restartsOnDefeat === true && !isRematch;
   if (outcome.won) {
     if (outcome.encounter.kind === "trainer") {
-      collectVictory(save, trainers, outcome.encounter.rematch === true, lines);
+      collectVictory(save, trainers, isRematch, lines);
     }
   } else if (rival !== undefined && !restarts && (!outcome.quit || introBattle)) {
     // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255), sauf en

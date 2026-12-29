@@ -194,6 +194,7 @@ describe("the import check", () => {
     ["a broken list", { version: 1, flags: "all" }],
     ["a broken pending move", { version: 1, pendingMoves: [null] }],
     ["a broken bag", { version: 1, bag: null }],
+    ["broken TMs", { version: 1, machines: 3 }],
     ["an unknown species", { version: 1, team: [{ species: "missingno", level: 5, moveIds: [] }] }],
     ["a Pokémon without moves", { version: 1, box: [{ species: "bulbasaur", level: 5 }] }],
   ])("refuses %s", (_label, raw) => {

@@ -442,7 +442,7 @@ function assertSaveShape(save: AdventureSave): void {
     save.caught,
     save.pendingMoves,
   ];
-  if (!lists.every(Array.isArray)) {
+  if (!lists.every(Array.isArray) || !Array.isArray(save.machines ?? [])) {
     throw new Error("save lists are malformed");
   }
   if (!Object.hasOwn(REGIONS, save.region)) {
@@ -467,7 +467,8 @@ function assertSaveShape(save: AdventureSave): void {
     if (
       typeof pokemon?.species !== "string" ||
       typeof pokemon.level !== "number" ||
-      !Array.isArray(pokemon.moveIds)
+      !Array.isArray(pokemon.moveIds) ||
+      typeof (pokemon.statSpread ?? {}) !== "object"
     ) {
       throw new Error("save Pokémon is malformed");
     }

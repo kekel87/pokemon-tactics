@@ -9,7 +9,7 @@ import {
 import { regionOf } from "../story/regions";
 import { type AdventureSave, isPlayableMove, type OwnedPokemon } from "./adventure-save";
 
-/** Les attaques qu'on change depuis l'Équipe, hors combat (plan 347) : tout ce qui est ouvert est gratuit. */
+/** Les attaques qu'on change depuis l'Équipe, hors combat (plan 347) : gratuites, sauf les spéciales. */
 export interface TeachableMove {
   readonly moveId: string;
   /** Le niveau où il l'a apprise ; absent d'une CT, 0 : en évoluant. */
