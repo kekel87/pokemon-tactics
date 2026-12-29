@@ -133,6 +133,9 @@
   /* La largeur de l'onglet Son et la hauteur de ses six lignes : rien ne bouge d'un onglet à l'autre. */
   .mn-tab-panels {
     font-size: clamp(18px, 2.6vmin, 40px);
+    /* Les lignes restent au milieu : décalées, ↑ depuis « Retour » les sautait pour un onglet. */
+    display: grid;
+    place-content: start center;
     min-inline-size: 24em;
 
     @media (height >= 500px) {
