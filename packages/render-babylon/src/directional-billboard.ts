@@ -56,6 +56,7 @@ import {
   BABYLON_SPRITE_RENDERING_GROUP,
   BABYLON_WATER_FOAM_ALPHA_INDEX,
 } from "./babylon-constants.js";
+import { SHADOW_ONLY_LAYER } from "./board-daylight.js";
 import {
   DAMAGE_FLASH_DURATION_MS,
   DAMAGE_FLASH_REPEAT,
@@ -209,6 +210,8 @@ export class DirectionalBillboard {
     finish: () => void;
   } | null = null;
   private readonly shadow: Mesh;
+  /** By day, the sprite turned to the sun: only the shadow map draws it. */
+  private sunCaster: Mesh | null = null;
   private readonly shadowMaterial: StandardMaterial;
   /** Flattens the sprite's depth to its foot point (native occlusion without self-clip). */
   private readonly depthPlugin: SpriteDepthPlugin;
@@ -771,6 +774,38 @@ export class DirectionalBillboard {
     this.root.setEnabled(!removed);
   }
 
+  /** By day (`sun`, seen from the map), the sprite throws its silhouette on the ground; null for none. */
+  setSun(sun: readonly [number, number, number] | null): void {
+    this.sunCaster?.dispose();
+    this.sunCaster = null;
+    if (sun === null) {
+      return;
+    }
+    const caster = MeshBuilder.CreatePlane(
+      "pokemon_sun_caster",
+      { width: 1, height: 1 },
+      this.options.scene,
+    );
+    caster.material = this.material;
+    caster.parent = this.root;
+    caster.rotation.y = Math.atan2(-sun[0], -sun[2]);
+    caster.layerMask = SHADOW_ONLY_LAYER;
+    caster.isPickable = false;
+    caster.isVisible = false;
+    this.sunCaster = caster;
+  }
+
+  private updateSunCaster(): void {
+    if (this.sunCaster === null) {
+      return;
+    }
+    this.sunCaster.isVisible =
+      this.plane.isVisible && this.plane.isEnabled() && this.shadow.isEnabled();
+    this.sunCaster.scaling.copyFrom(this.plane.scaling);
+    this.sunCaster.position.copyFrom(this.spritePivot.position);
+    this.sunCaster.position.y += this.plane.position.y;
+  }
+
   setSemiInvulnerable(state: SemiInvulnerableDisplay): void {
     const { hidden } = this.controller.setSemiInvulnerable(state);
     this.plane.setEnabled(!hidden);
@@ -817,6 +852,7 @@ export class DirectionalBillboard {
     this.applyTransform();
     this.applyTint();
     this.plane.rotation.z = this.controller.wobbleRoll();
+    this.updateSunCaster();
     this.updateAura(deltaMs);
     this.updateAfterImages(combatClock.deltaMs);
     this.updateFootDepth(viewProjection);
@@ -939,6 +975,7 @@ export class DirectionalBillboard {
     this.silhouettePlane.dispose();
     this.shadowMaterial.dispose();
     this.shadow.dispose();
+    this.sunCaster?.dispose();
     this.foamMaterial.dispose();
     this.waterFoam.dispose();
     this.root.dispose();

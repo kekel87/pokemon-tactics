@@ -1,4 +1,5 @@
 export * from "./combat-scene.js";
+export { DAYLIGHT_LOOK, type DaylightLook } from "./daylight-look.js";
 export * from "./highlight-kind.js";
 export * from "./i18n-context.js";
 export { LENS_LOOKS, type LensLook } from "./lens-look.js";
