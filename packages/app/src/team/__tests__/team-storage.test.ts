@@ -1,7 +1,7 @@
 import { Nature, type TeamSet } from "@pokemon-tactic/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStorageStub, type LocalStorageStub } from "../../testing/local-storage-stub";
-import { clearAllTeams, deleteTeam, listTeamSummaries, loadTeam, saveTeam } from "../team-storage";
+import { deleteTeam, listTeamSummaries, loadTeam, saveTeam } from "../team-storage";
 
 function buildTeam(id: string, name: string): TeamSet {
   return {
@@ -30,7 +30,6 @@ describe("team-storage", () => {
   });
 
   afterEach(() => {
-    clearAllTeams();
     vi.unstubAllGlobals();
   });
 

@@ -8,7 +8,7 @@ export {
   resolveAiDifficulty,
 } from "./ai/ai-profiles";
 export { createHealingGuard, type HealingGuard } from "./ai/healing-guard";
-export { pickAggressiveAction, pickRandomAction } from "./ai/index";
+export { pickAggressiveAction } from "./ai/index";
 export { createRepetitionGuard, type RepetitionGuard } from "./ai/repetition-guard";
 export { isSamePlay, pickScoredAction } from "./ai/scored-ai";
 export { AbilityHandlerRegistry } from "./battle/ability-handler-registry";
@@ -103,7 +103,6 @@ export {
 } from "./battle/field-global-system";
 export {
   FIELD_TERRAIN_RADIUS,
-  getActiveZonesOfKind,
   getFieldTerrainAt,
   isOnFieldTerrain,
   postFieldTerrain,
@@ -182,7 +181,6 @@ export {
   TAILWIND_SPEED_MULTIPLIER,
   tailwindSpeedMultiplier,
 } from "./battle/tailwind-system";
-export { validateTeamSelection } from "./battle/team-validator";
 export {
   getMovementFactor,
   getTerrainBonusType,

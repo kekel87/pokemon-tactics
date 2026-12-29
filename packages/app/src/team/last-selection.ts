@@ -1,4 +1,4 @@
-import { readStored, removeStored, writeStoredOrHold } from "../app/game-storage";
+import { readStored, writeStoredOrHold } from "../app/game-storage";
 
 const STORAGE_KEY = "pt:team-select:last-v1";
 
@@ -36,8 +36,4 @@ export function saveLastSelectionEntry(slotIndex: number, teamId: string | null)
   }
   const next: StoredSchema = { version: SCHEMA_VERSION, bySlot: current };
   writeStoredOrHold(STORAGE_KEY, JSON.stringify(next));
-}
-
-export function clearLastSelection(): void {
-  removeStored(STORAGE_KEY);
 }

@@ -5,7 +5,6 @@ import {
   codeOf,
   eraseBeforeActiveSlot,
   initialCodeWheelState,
-  moveActiveSlot,
   pasteCode,
   setActiveSlot,
   slotNeighbours,
@@ -53,24 +52,6 @@ describe("stepActiveSlot", () => {
 
   it("n'agit que sur l'emplacement actif", () => {
     expect(codeOf(stepActiveSlot(stateFrom("AAAAA", 2), 1))).toBe("AABAA");
-  });
-});
-
-describe("moveActiveSlot", () => {
-  it("change d'emplacement", () => {
-    expect(moveActiveSlot(stateFrom("AAAAA", 1), 1).activeSlot).toBe(2);
-    expect(moveActiveSlot(stateFrom("AAAAA", 1), -1).activeSlot).toBe(0);
-  });
-
-  it("s'arrête aux extrémités plutôt que de boucler", () => {
-    expect(moveActiveSlot(stateFrom("AAAAA", 0), -1).activeSlot).toBe(0);
-    expect(moveActiveSlot(stateFrom("AAAAA", ROOM_CODE_LENGTH - 1), 1).activeSlot).toBe(
-      ROOM_CODE_LENGTH - 1,
-    );
-  });
-
-  it("ne touche pas aux caractères", () => {
-    expect(codeOf(moveActiveSlot(stateFrom("A7K2M", 1), 1))).toBe("A7K2M");
   });
 });
 

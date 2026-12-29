@@ -361,10 +361,6 @@ export function loadSprites(ids: Iterable<string>): Promise<void> {
   );
 }
 
-export function isBundleLoaded(): boolean {
-  return bundle !== null;
-}
-
 export function hasSprite(id: string): boolean {
   const atlas = bundle?.manifest.atlas;
   return atlas !== undefined && atlas[drawnId(atlas, id)] !== undefined;

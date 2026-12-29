@@ -9,7 +9,6 @@ import {
   getPortraitSheetUrl,
   getResolvedAtlas,
   hasSprite,
-  isBundleLoaded,
   loadSpriteBundle,
   loadSprites,
   resetSpriteBundleForTest,
@@ -109,7 +108,6 @@ describe("sprite-bundle boot", () => {
 
     await loadSpriteBundle({ version: "v1-2 b", basePath: "assets/sprites" });
 
-    expect(isBundleLoaded()).toBe(true);
     expect(hasSprite("pikachu")).toBe(true);
     expect(hasSprite("missingno")).toBe(false);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
@@ -335,7 +333,6 @@ describe("sprite-bundle streaming path (content-length present)", () => {
       onProgress: (f) => progress.push(f),
     });
 
-    expect(isBundleLoaded()).toBe(true);
     expect(progress.at(-1)).toBe(1);
     expect(getAtlasJson("dummy")).toEqual(DUMMY_JSON);
   });

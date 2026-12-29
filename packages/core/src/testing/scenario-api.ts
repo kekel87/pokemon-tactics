@@ -11,6 +11,5 @@ export { MockMap } from "./mock-map";
 export { MockMove } from "./mock-move";
 export { MockPokemon } from "./mock-pokemon";
 export { MockTeam } from "./mock-team";
-export { MockTeamSelection } from "./mock-team-selection";
 export { MockValidation } from "./mock-validation";
 export { buildRandomBattle, pickRandomPlay } from "./random-battle";

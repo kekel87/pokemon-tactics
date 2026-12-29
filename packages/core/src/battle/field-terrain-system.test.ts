@@ -14,7 +14,6 @@ import {
   FIELD_TERRAIN_DEFAULT_DURATION,
   FIELD_TERRAIN_EXTENDED_DURATION,
   fieldTerrainDurationForCaster,
-  getActiveZonesOfKind,
   getFieldTerrainAt,
   isOnFieldTerrain,
   postFieldTerrain,
@@ -345,33 +344,6 @@ describe("decrementFieldTerrainsTimer", () => {
     expect(expiredA).toHaveLength(1);
     expect(expiredA[0]?.kind).toBe(FieldTerrain.Grassy);
     expect(expiredB).toHaveLength(0);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// getActiveZonesOfKind
-// ---------------------------------------------------------------------------
-
-describe("getActiveZonesOfKind", () => {
-  it("returns all zones of the requested kind and none of others", () => {
-    const casterA = MockPokemon.fresh(MockPokemon.base, { id: "a", position: { x: 0, y: 0 } });
-    const casterB = MockPokemon.fresh(MockPokemon.base, {
-      id: "b",
-      playerId: PlayerId.Player2,
-      position: { x: 5, y: 5 },
-    });
-    const { state } = buildMoveTestEngine([casterA, casterB]);
-    postFieldTerrain(state, casterA, FieldTerrain.Grassy);
-    postFieldTerrain(state, casterB, FieldTerrain.Misty);
-
-    const grassyZones = getActiveZonesOfKind(state, FieldTerrain.Grassy);
-    const mistyZones = getActiveZonesOfKind(state, FieldTerrain.Misty);
-    const electricZones = getActiveZonesOfKind(state, FieldTerrain.Electric);
-
-    expect(grassyZones).toHaveLength(1);
-    expect(grassyZones[0]?.casterId).toBe("a");
-    expect(mistyZones).toHaveLength(1);
-    expect(electricZones).toHaveLength(0);
   });
 });
 

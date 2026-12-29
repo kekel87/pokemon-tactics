@@ -102,10 +102,6 @@ export function removeFieldTerrainsAt(state: BattleState, position: Position): F
   return removed;
 }
 
-export function getActiveZonesOfKind(state: BattleState, kind: FieldTerrain): FieldZone[] {
-  return state.fieldTerrains.filter((zone) => zone.kind === kind);
-}
-
 const TERRAIN_BOOST_TYPE: Record<string, PokemonType> = {
   [FieldTerrain.Grassy]: PokemonType.Grass,
   [FieldTerrain.Electric]: PokemonType.Electric,

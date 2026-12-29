@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStorageStub, type LocalStorageStub } from "../../testing/local-storage-stub";
-import { clearLastSelection, loadLastSelection, saveLastSelectionEntry } from "../last-selection";
+import { loadLastSelection, saveLastSelectionEntry } from "../last-selection";
 
 const STORAGE_KEY = "pt:team-select:last-v1";
 
@@ -13,7 +13,6 @@ describe("last-selection storage", () => {
   });
 
   afterEach(() => {
-    clearLastSelection();
     vi.unstubAllGlobals();
   });
 
@@ -40,12 +39,6 @@ describe("last-selection storage", () => {
 
   it("recovers gracefully from corrupted JSON", () => {
     stub.entries.set(STORAGE_KEY, "not-valid-json{");
-    expect(loadLastSelection()).toEqual({});
-  });
-
-  it("clears all entries", () => {
-    saveLastSelectionEntry(0, "team-a");
-    clearLastSelection();
     expect(loadLastSelection()).toEqual({});
   });
 });

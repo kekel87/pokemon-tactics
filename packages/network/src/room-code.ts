@@ -95,16 +95,6 @@ export function hostPeerId(roomCode: string): string {
 }
 
 /**
- * Les adresses de toutes les places d'un format, dans l'ordre croissant. L'ordre importe : c'est lui
- * qui rend la dérivation des graines d'IA identique sur tous les pairs (décision #901).
- */
-export function peerIdsForRoom(roomCode: string, teamCount: number): readonly string[] {
-  return Array.from({ length: teamCount }, (_, index) =>
-    peerIdForSeat(roomCode, index + HOST_SEAT),
-  );
-}
-
-/**
  * Relit une place depuis une adresse. Renvoie `undefined` pour tout ce qui ne vient pas de ce salon —
  * un pair d'une autre application, un identifiant tronqué, une autre partie. Un pair qui se présente
  * avec une adresse illisible n'est pas une erreur à remonter à l'interface, c'est un pair à ignorer.

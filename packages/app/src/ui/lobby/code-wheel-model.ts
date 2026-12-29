@@ -60,10 +60,6 @@ export function stepActiveSlot(state: CodeWheelState, delta: number): CodeWheelS
  * navigation spatiale du clavier puisse sortir de la roue vers les boutons voisins — une roue qui
  * bouclerait retiendrait le focus prisonnier.
  */
-export function moveActiveSlot(state: CodeWheelState, delta: number): CodeWheelState {
-  return setActiveSlot(state, state.activeSlot + delta);
-}
-
 export function setActiveSlot(state: CodeWheelState, slot: number): CodeWheelState {
   const clamped = Math.min(Math.max(slot, 0), ROOM_CODE_LENGTH - 1);
   if (clamped === state.activeSlot) {

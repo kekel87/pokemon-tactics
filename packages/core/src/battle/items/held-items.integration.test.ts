@@ -4,14 +4,11 @@ import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { Direction } from "../../enums/direction";
 import { HeldItemId } from "../../enums/held-item-id";
-import { PlayerController } from "../../enums/player-controller";
 import { PlayerId } from "../../enums/player-id";
 import { StatusType } from "../../enums/status-type";
-import { TeamValidationError } from "../../enums/team-validation-error";
 import { TerrainType } from "../../enums/terrain-type";
 import { buildItemTestEngine, MockBattle, MockPokemon } from "../../testing";
 import { BattleEngine } from "../BattleEngine";
-import { validateTeamSelection } from "../team-validator";
 
 describe("Leftovers", () => {
   it("Given Pokemon avec Restes à HP incomplets, When fin de tour, Then HP augmente et event HpRestored émis", () => {
@@ -796,42 +793,5 @@ describe("Leftovers — pas de double déclenchement", () => {
 
     const hpRestoredEvents = result.events.filter((e) => e.type === BattleEventType.HpRestored);
     expect(hpRestoredEvents).toHaveLength(1);
-  });
-});
-
-describe("Team validator — duplicate item", () => {
-  it("Given équipe avec deux Restes, When valide, Then erreur DuplicateItem", () => {
-    const result = validateTeamSelection(
-      {
-        playerId: PlayerId.Player1,
-        pokemonDefinitionIds: ["bulbasaur", "charmander"],
-        controller: PlayerController.Human,
-        heldItems: {
-          bulbasaur: HeldItemId.Leftovers,
-          charmander: HeldItemId.Leftovers,
-        },
-      },
-      ["bulbasaur", "charmander"],
-      6,
-    );
-    expect(result.valid).toBe(false);
-    expect(result.errors).toContain(TeamValidationError.DuplicateItem);
-  });
-
-  it("Given équipe avec items différents, When valide, Then pas d'erreur duplicate", () => {
-    const result = validateTeamSelection(
-      {
-        playerId: PlayerId.Player1,
-        pokemonDefinitionIds: ["bulbasaur", "charmander"],
-        controller: PlayerController.Human,
-        heldItems: {
-          bulbasaur: HeldItemId.Leftovers,
-          charmander: HeldItemId.LifeOrb,
-        },
-      },
-      ["bulbasaur", "charmander"],
-      6,
-    );
-    expect(result.valid).toBe(true);
   });
 });

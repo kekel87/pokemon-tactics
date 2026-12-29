@@ -8,7 +8,6 @@ import {
   PEER_ID_PREFIX,
   parsePeerId,
   peerIdForSeat,
-  peerIdsForRoom,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
   seatFromPeerId,
@@ -101,16 +100,6 @@ describe("peerIdForSeat", () => {
   it("fait de la place 1 l'hôte", () => {
     expect(hostPeerId("A7K2M")).toBe(peerIdForSeat("A7K2M", HOST_SEAT));
     expect(HOST_SEAT).toBe(1);
-  });
-});
-
-describe("peerIdsForRoom", () => {
-  it("énumère les places du format dans l'ordre croissant", () => {
-    expect(peerIdsForRoom("A7K2M", 3)).toEqual([
-      `${PEER_ID_PREFIX}-A7K2M-1`,
-      `${PEER_ID_PREFIX}-A7K2M-2`,
-      `${PEER_ID_PREFIX}-A7K2M-3`,
-    ]);
   });
 });
 

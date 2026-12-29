@@ -106,7 +106,3 @@ export function deleteTeam(id: string): void {
   delete schema.teams[id];
   writeStorage(schema);
 }
-
-export function clearAllTeams(): void {
-  writeStorage({ version: SCHEMA_VERSION, teams: {} });
-}

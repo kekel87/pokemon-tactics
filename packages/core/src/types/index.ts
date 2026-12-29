@@ -47,7 +47,6 @@ export type * from "./tailwind";
 export type * from "./targeting-pattern";
 export type * from "./team-aura";
 export type * from "./team-selection";
-export type * from "./team-validation-result";
 export type * from "./tile-state";
 export type * from "./traversal-context";
 export type * from "./volatile-status";

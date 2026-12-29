@@ -1211,7 +1211,7 @@ Group 0 = terrain / décor / ombres. `setRenderingAutoClearDepthStencil(2, false
 | `BABYLON_TILE_HIGHLIGHT_ALPHA` | `0.4` | Alpha des fills de surbrillance (move bleu, attack rouge, retreat cyan, enemy orange). |
 | `BABYLON_TILE_CURSOR_WIDTH` | `0.05` | Épaisseur (unités monde) du contour jaune `CURSOR_COLOR` du curseur de survol de tile. Rendu via `GreasedLine` car WebGL n'épaissit pas les lignes 1px (`lineWidth` ignoré). |
 | `BABYLON_TILE_RANGE_OUTLINE_WIDTH` | `0.06` | Épaisseur (unités monde) du contour de portée attaque/déplacement. Rendu via `CreateGreasedLine` (remplace `CreateLineSystem`, qui ne donnait qu'un trait 1px). Recette Phase 5 (décision #498 context). |
-| `BABYLON_PICK_DRAG_THRESHOLD_PX` | `5` | Seuil en pixels de déplacement de la souris entre `pointerdown` et `pointerup` en-dessous duquel l'événement est interprété comme un **clic** (sélection de tile) et non un **pan** caméra. |
+| `PICK_DRAG_THRESHOLD_PX` | `5` | Seuil en pixels de déplacement de la souris entre `pointerdown` et `pointerup` en-dessous duquel l'événement est interprété comme un **clic** (sélection de tile) et non un **pan** caméra. |
 | `BABYLON_TILE_HEIGHT_SCALE` | `0.866` | Aplatissement des faces latérales des tuiles dans `tileBodyHeight` (le diamant du dessus / footprint reste 1×1). Applique le ratio mur:largeur du pipeline 2D (`TILE_ELEVATION_STEP 16 : TILE_WIDTH 32`) à la caméra iso vraie 35.26°. Décision #497. |
 | `BABYLON_ATTACK_DEPTH_BIAS` | `0.012` | Biais foot-depth additionnel pendant une animation d'attaque (`setAttacking`). Une tuile coplanaire ne clippe plus le sprite ; les tuiles plus hautes / piliers occludent encore (biais < un pas de hauteur). Décision #499. |
 

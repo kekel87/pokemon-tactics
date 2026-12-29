@@ -1,6 +1,6 @@
 export type { ShowdownExportRegistry } from "./showdown-export";
 export { exportTeamToShowdown } from "./showdown-export";
-export { buildShowdownIdMap, fromShowdownId, toShowdownId } from "./showdown-id";
+export { toShowdownId } from "./showdown-id";
 export type {
   ShowdownImportRegistry,
   ShowdownImportResult,
