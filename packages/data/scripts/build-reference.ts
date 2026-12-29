@@ -19,6 +19,7 @@ import {
   type DescriptionOverride,
   ITEM_DESCRIPTION_OVERRIDES,
   MOVE_DESCRIPTION_OVERRIDES,
+  SPANISH_ABILITY_DESCRIPTIONS,
 } from "./description-overrides";
 import { fetchChampionsData } from "./fetch-champions";
 import { CACHE_DIR, cachedFetch, cachedFetchText, ensureDir } from "./fetch-utils";
@@ -2293,6 +2294,10 @@ async function main(): Promise<void> {
   applyDescriptionOverrides(moveEntries, MOVE_DESCRIPTION_OVERRIDES);
   applyDescriptionOverrides(abilityEntries, ABILITY_DESCRIPTION_OVERRIDES);
   applyDescriptionOverrides(itemEntries, ITEM_DESCRIPTION_OVERRIDES);
+  for (const entry of abilityEntries) {
+    entry.shortDescription.es ??= SPANISH_ABILITY_DESCRIPTIONS[entry.id] ?? null;
+    entry.longDescription.es ??= SPANISH_ABILITY_DESCRIPTIONS[entry.id] ?? null;
+  }
   applyDescriptionOverrides(
     itemEntries,
     megaStoneDescriptions(itemEntries, pokemonEntries, abilityEntries),

@@ -1521,3 +1521,36 @@ export const MOVE_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     es: "El usuario reacciona al menor movimiento y golpea con la palma, lo que amedrenta al objetivo. Falla si la última acción del objetivo no fue un ataque.",
   },
 };
+
+/** PokeAPI has no Spanish text for these talents: the one it leaves empty, and nothing else, is filled. */
+export const SPANISH_ABILITY_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  "anger-shell":
+    "Cuando un ataque deja al Pokémon con la mitad de sus PS o menos, bajan su Defensa y su Defensa Especial, pero suben su Ataque, su Ataque Especial y su Velocidad.",
+  "earth-eater":
+    "Si lo alcanza un movimiento de tipo Tierra, el Pokémon recupera PS en vez de recibir daño.",
+  electromorphosis:
+    "Cuando el Pokémon recibe daño, se carga de electricidad y potencia su siguiente movimiento de tipo Eléctrico.",
+  "fire-mane": "Potencia los movimientos de tipo Fuego del Pokémon un 50 %.",
+  "good-as-gold":
+    "Su cuerpo de oro puro y macizo hace al Pokémon inmune a los movimientos de estado de los demás.",
+  "guard-dog":
+    "Si el Pokémon sufre los efectos de Intimidación, sube su Ataque. Además, no le afectan los movimientos ni los objetos que obligan a cambiar de Pokémon.",
+  "lingering-aroma":
+    "Cuando el Pokémon recibe un ataque de contacto, la habilidad del atacante pasa a ser Olor Persistente.",
+  "orichalcum-pulse":
+    "El Pokémon invoca el sol al entrar en combate. Además, su Ataque aumenta cuando hace sol.",
+  "purifying-salt":
+    "Su sal pura protege al Pokémon de los problemas de estado y reduce a la mitad el daño que recibe de los movimientos de tipo Fantasma.",
+  "rocky-payload": "Potencia los movimientos de tipo Roca del Pokémon un 50 %.",
+  sharpness: "Potencia los movimientos cortantes del Pokémon un 50 %.",
+  "thermal-exchange":
+    "Cuando lo alcanza un movimiento de tipo Fuego, sube el Ataque del Pokémon. Además, no puede sufrir quemaduras.",
+  "toxic-chain":
+    "Gracias al poder de su cadena impregnada de toxinas, el Pokémon puede envenenar gravemente al objetivo al que alcance con un movimiento.",
+  "well-baked-body":
+    "Si lo alcanza un movimiento de tipo Fuego, el Pokémon no recibe daño y su Defensa sube mucho.",
+  "wind-power":
+    "Cuando lo alcanza un movimiento de viento, el Pokémon se carga de electricidad y potencia su siguiente movimiento de tipo Eléctrico.",
+  "wind-rider":
+    "Si sopla Viento Afín o si lo alcanza un movimiento de viento, sube el Ataque del Pokémon. Además, los movimientos de viento no le hacen daño.",
+};

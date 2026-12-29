@@ -39,6 +39,13 @@ describe("committed reference abilities.json — game-specific descriptions", ()
     },
   );
 
+  it("every talent of the game has its text in Spanish", () => {
+    const untold = abilities.filter(
+      ({ id, shortDescription }) => loadData().abilityRegistry.get(id) && !shortDescription.es,
+    );
+    expect(untold.map(({ id }) => id)).toEqual([]);
+  });
+
   it("a talent says nothing of an effect it lacks, and does not hide the one it has", () => {
     const said = (id: string) => abilities.find((ability) => ability.id === id)?.shortDescription;
     expect(said("commander")).toEqual(said("ball-fetch"));

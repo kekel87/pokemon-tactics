@@ -166,12 +166,12 @@
     "shortDescription": {
       "en": "When the Pokémon's HP drops below half, Anger Shell lowers its Defense and Special Defense but its Attack, Special Attack and Speed are raised.",
       "fr": "Le Pokémon enrage s’il a moins de la moitié de ses PV après avoir subi une attaque. Sa Déf. et sa Déf. Spé. baissent, et son Atq., son Atq. Spé. et sa Vit. augmentent.",
-      "es": null
+      "es": "Cuando un ataque deja al Pokémon con la mitad de sus PS o menos, bajan su Defensa y su Defensa Especial, pero suben su Ataque, su Ataque Especial y su Velocidad."
     },
     "longDescription": {
       "en": "When an attack causes its HP to drop to half or less, the Pokémon gets angry. This lowers its Defense and Sp. Def stats but boosts its Attack, Sp. Atk, and Speed stats.",
       "fr": "Le Pokémon enrage s’il a moins de la moitié de ses PV après avoir subi une attaque. Sa Déf. et sa Déf. Spé. baissent, et son Atq., son Atq. Spé. et sa Vit. augmentent.",
-      "es": null
+      "es": "Cuando un ataque deja al Pokémon con la mitad de sus PS o menos, bajan su Defensa y su Defensa Especial, pero suben su Ataque, su Ataque Especial y su Velocidad."
     },
     "flags": {
       "breakable": false,
@@ -1596,12 +1596,12 @@
     "shortDescription": {
       "en": "Restores HP when hit by a Ground-type move.",
       "fr": "Si le Pokémon est touché par une capacité de type Sol, il regagne des PV au lieu de subir des dégâts.",
-      "es": null
+      "es": "Si lo alcanza un movimiento de tipo Tierra, el Pokémon recupera PS en vez de recibir daño."
     },
     "longDescription": {
       "en": "If hit by a Ground-type move, the Pokémon has its HP restored instead of taking damage.",
       "fr": "Si le Pokémon est touché par une capacité de type Sol, il regagne des PV au lieu de subir des dégâts.",
-      "es": null
+      "es": "Si lo alcanza un movimiento de tipo Tierra, el Pokémon recupera PS en vez de recibir daño."
     },
     "flags": {
       "breakable": true,
@@ -1700,12 +1700,12 @@
     "shortDescription": {
       "en": "When hit by an attack, the power of the next Electric-type move it uses is doubled.",
       "fr": "Si le Pokémon subit des dégâts, il se charge en électricité.",
-      "es": null
+      "es": "Cuando el Pokémon recibe daño, se carga de electricidad y potencia su siguiente movimiento de tipo Eléctrico."
     },
     "longDescription": {
       "en": "The Pokémon becomes charged when it takes damage, boosting the power of the next Electric-type move the Pokémon uses.",
       "fr": "Si le Pokémon subit des dégâts, il se charge en électricité.",
-      "es": null
+      "es": "Cuando el Pokémon recibe daño, se carga de electricidad y potencia su siguiente movimiento de tipo Eléctrico."
     },
     "flags": {
       "breakable": false,
@@ -1804,12 +1804,12 @@
     "shortDescription": {
       "en": "Boosts the power of the Pokémon's Fire-type moves by 50%.",
       "fr": null,
-      "es": null
+      "es": "Potencia los movimientos de tipo Fuego del Pokémon un 50 %."
     },
     "longDescription": {
       "en": "Boosts the power of the Pokémon's Fire-type moves by 50%.",
       "fr": null,
-      "es": null
+      "es": "Potencia los movimientos de tipo Fuego del Pokémon un 50 %."
     },
     "flags": {
       "breakable": false,
@@ -2220,12 +2220,12 @@
     "shortDescription": {
       "en": "Gives immunity to status moves.",
       "fr": "Le corps en or pur et robuste du Pokémon l’immunise contre les capacités de statut des autres Pokémon.",
-      "es": null
+      "es": "Su cuerpo de oro puro y macizo hace al Pokémon inmune a los movimientos de estado de los demás."
     },
     "longDescription": {
       "en": "A body of pure, solid gold gives the Pokémon full immunity to other Pokémon’s status moves.",
       "fr": "Le corps en or pur et robuste du Pokémon l’immunise contre les capacités de statut des autres Pokémon.",
-      "es": null
+      "es": "Su cuerpo de oro puro y macizo hace al Pokémon inmune a los movimientos de estado de los demás."
     },
     "flags": {
       "breakable": true,
@@ -2376,12 +2376,12 @@
     "shortDescription": {
       "en": "Boosts Attack if intimidated, and prevents being forced to switch out.",
       "fr": "L’Attaque du Pokémon augmente s’il subit l’effet du talent Intimidation. Les capacités ou objets qui font changer de Pokémon n’ont aucun effet sur lui.",
-      "es": null
+      "es": "Si el Pokémon sufre los efectos de Intimidación, sube su Ataque. Además, no le afectan los movimientos ni los objetos que obligan a cambiar de Pokémon."
     },
     "longDescription": {
       "en": "Boosts the Pokémon’s Attack stat if intimidated. Moves and items that would force the Pokémon to switch out also fail to work.",
       "fr": "L’Attaque du Pokémon augmente s’il subit l’effet du talent Intimidation. Les capacités ou objets qui font changer de Pokémon n’ont aucun effet sur lui.",
-      "es": null
+      "es": "Si el Pokémon sufre los efectos de Intimidación, sube su Ataque. Además, no le afectan los movimientos ni los objetos que obligan a cambiar de Pokémon."
     },
     "flags": {
       "breakable": true,
@@ -3390,12 +3390,12 @@
     "shortDescription": {
       "en": "Contact changes the attacker's Ability to Lingering Aroma.",
       "fr": "Lorsque le Pokémon subit une attaque directe, le talent de l’attaquant est remplacé par Odeur Tenace.",
-      "es": null
+      "es": "Cuando el Pokémon recibe un ataque de contacto, la habilidad del atacante pasa a ser Olor Persistente."
     },
     "longDescription": {
       "en": "Contact with the Pokémon changes the attacker’s Ability to Lingering Aroma.",
       "fr": "Lorsque le Pokémon subit une attaque directe, le talent de l’attaquant est remplacé par Odeur Tenace.",
-      "es": null
+      "es": "Cuando el Pokémon recibe un ataque de contacto, la habilidad del atacante pasa a ser Olor Persistente."
     },
     "flags": {
       "breakable": false,
@@ -4274,12 +4274,12 @@
     "shortDescription": {
       "en": "Turns the sunlight harsh when entering battle, and boosts Attack while active.",
       "fr": "Le Pokémon invoque le soleil quand il rejoint le combat. Quand le soleil brille, une pulsation primitive augmente son Attaque.",
-      "es": null
+      "es": "El Pokémon invoca el sol al entrar en combate. Además, su Ataque aumenta cuando hace sol."
     },
     "longDescription": {
       "en": "Turns the sunlight harsh when the Pokémon enters a battle. The ancient pulse thrumming through the Pokémon also boosts its Attack stat in harsh sunlight.",
       "fr": "Le Pokémon invoque le soleil quand il rejoint le combat. Quand le soleil brille, une pulsation primitive augmente son Attaque.",
-      "es": null
+      "es": "El Pokémon invoca el sol al entrar en combate. Además, su Ataque aumenta cuando hace sol."
     },
     "flags": {
       "breakable": false,
@@ -5028,12 +5028,12 @@
     "shortDescription": {
       "en": "Protects from status conditions and halves damage from Ghost-type moves.",
       "fr": "Le sel pur immunise le Pokémon contre les altérations de statut, et diminue de moitié les dégâts des capacités de type Spectre.",
-      "es": null
+      "es": "Su sal pura protege al Pokémon de los problemas de estado y reduce a la mitad el daño que recibe de los movimientos de tipo Fantasma."
     },
     "longDescription": {
       "en": "The Pokémon’s pure salt protects it from status conditions and halves the damage taken from Ghost-type moves.",
       "fr": "Le sel pur immunise le Pokémon contre les altérations de statut, et diminue de moitié les dégâts des capacités de type Spectre.",
-      "es": null
+      "es": "Su sal pura protege al Pokémon de los problemas de estado y reduce a la mitad el daño que recibe de los movimientos de tipo Fantasma."
     },
     "flags": {
       "breakable": true,
@@ -5418,12 +5418,12 @@
     "shortDescription": {
       "en": "Powers up Rock-type moves.",
       "fr": "Augmente la puissance des capacités de type Roche.",
-      "es": null
+      "es": "Potencia los movimientos de tipo Roca del Pokémon un 50 %."
     },
     "longDescription": {
       "en": "Increases the power of Rock-type moves used by this Pokémon by 50%.",
       "fr": "Augmente la puissance des capacités de type Roche.",
-      "es": null
+      "es": "Potencia los movimientos de tipo Roca del Pokémon un 50 %."
     },
     "flags": {
       "breakable": false,
@@ -5834,12 +5834,12 @@
     "shortDescription": {
       "en": "Powers up slicing moves.",
       "fr": "Augmente la puissance des capacités tranchantes.",
-      "es": null
+      "es": "Potencia los movimientos cortantes del Pokémon un 50 %."
     },
     "longDescription": {
       "en": "Increases the power of all 'slicing' moves by 50%.",
       "fr": "Augmente la puissance des capacités tranchantes.",
-      "es": null
+      "es": "Potencia los movimientos cortantes del Pokémon un 50 %."
     },
     "flags": {
       "breakable": false,
@@ -7264,12 +7264,12 @@
     "shortDescription": {
       "en": "Raises Attack when hit by a Fire-type move. Cannot be burned.",
       "fr": "Lorsque le Pokémon est touché par une capacité de type Feu, son Attaque augmente. Il ne peut pas être brûlé.",
-      "es": null
+      "es": "Cuando lo alcanza un movimiento de tipo Fuego, sube el Ataque del Pokémon. Además, no puede sufrir quemaduras."
     },
     "longDescription": {
       "en": "Boosts the Attack stat when the Pokémon is hit by a Fire-type move. The Pokémon also cannot be burned.",
       "fr": "Lorsque le Pokémon est touché par une capacité de type Feu, son Attaque augmente. Il ne peut pas être brûlé.",
-      "es": null
+      "es": "Cuando lo alcanza un movimiento de tipo Fuego, sube el Ataque del Pokémon. Además, no puede sufrir quemaduras."
     },
     "flags": {
       "breakable": true,
@@ -7420,12 +7420,12 @@
     "shortDescription": {
       "en": "May cause bad poisoning when the Pokémon hits an opponent with a move.",
       "fr": "Grâce aux pouvoirs de sa chaîne imprégnée de toxines, le Pokémon peut empoisonner gravement sa cible en la touchant avec une capacité.",
-      "es": null
+      "es": "Gracias al poder de su cadena impregnada de toxinas, el Pokémon puede envenenar gravemente al objetivo al que alcance con un movimiento."
     },
     "longDescription": {
       "en": "The power of the Pokémon's toxic chain may badly poison any target the Pokémon hits with a move.",
       "fr": "Grâce aux pouvoirs de sa chaîne imprégnée de toxines, le Pokémon peut empoisonner gravement sa cible en la touchant avec une capacité.",
-      "es": null
+      "es": "Gracias al poder de su cadena impregnada de toxinas, el Pokémon puede envenenar gravemente al objetivo al que alcance con un movimiento."
     },
     "flags": {
       "breakable": false,
@@ -7966,12 +7966,12 @@
     "shortDescription": {
       "en": "Immune to Fire-type moves, and Defense is sharply boosted.",
       "fr": "Si le Pokémon est touché par une capacité de type Feu, il ne subit aucun dégât et sa Défense augmente beaucoup.",
-      "es": null
+      "es": "Si lo alcanza un movimiento de tipo Fuego, el Pokémon no recibe daño y su Defensa sube mucho."
     },
     "longDescription": {
       "en": "The Pokémon takes no damage when hit by Fire-type moves. Instead, its Defense stat is sharply boosted.",
       "fr": "Si le Pokémon est touché par une capacité de type Feu, il ne subit aucun dégât et sa Défense augmente beaucoup.",
-      "es": null
+      "es": "Si lo alcanza un movimiento de tipo Fuego, el Pokémon no recibe daño y su Defensa sube mucho."
     },
     "flags": {
       "breakable": true,
@@ -8044,12 +8044,12 @@
     "shortDescription": {
       "en": "When hit by a wind move, the power of the next Electric-type move it uses is doubled.",
       "fr": "Si le Pokémon est touché par une capacité faisant appel au vent, il se charge en électricité.",
-      "es": null
+      "es": "Cuando lo alcanza un movimiento de viento, el Pokémon se carga de electricidad y potencia su siguiente movimiento de tipo Eléctrico."
     },
     "longDescription": {
       "en": "The Pokémon becomes charged when it is hit by a wind move, boosting the power of the next Electric-type move the Pokémon uses.",
       "fr": "Si le Pokémon est touché par une capacité faisant appel au vent, il se charge en électricité.",
-      "es": null
+      "es": "Cuando lo alcanza un movimiento de viento, el Pokémon se carga de electricidad y potencia su siguiente movimiento de tipo Eléctrico."
     },
     "flags": {
       "breakable": false,
@@ -8070,12 +8070,12 @@
     "shortDescription": {
       "en": "Gives immunity to wind moves, and causes the Pokémon's Attack to increase by one stage when hit by one.",
       "fr": "L’Attaque du Pokémon augmente si un vent arrière souffle ou s’il est touché par une capacité faisant appel au vent. Dans ce dernier cas, il ne subit aucun dégât.",
-      "es": null
+      "es": "Si sopla Viento Afín o si lo alcanza un movimiento de viento, sube el Ataque del Pokémon. Además, los movimientos de viento no le hacen daño."
     },
     "longDescription": {
       "en": "Boosts the Pokémon’s Attack stat if Tailwind takes effect or if the Pokémon is hit by a wind move. The Pokémon also takes no damage from wind moves.",
       "fr": "L’Attaque du Pokémon augmente si un vent arrière souffle ou s’il est touché par une capacité faisant appel au vent. Dans ce dernier cas, il ne subit aucun dégât.",
-      "es": null
+      "es": "Si sopla Viento Afín o si lo alcanza un movimiento de viento, sube el Ataque del Pokémon. Además, los movimientos de viento no le hacen daño."
     },
     "flags": {
       "breakable": true,
