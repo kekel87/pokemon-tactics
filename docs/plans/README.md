@@ -82,3 +82,4 @@ Les seuls sur lesquels on travaille.
 | 254 | [Plan 254 : grottes et Forêt de Jade découpées en étapes](./254-grottes-en-etapes.md) | done |
 | 268 | [Plan 268 : le reste-à-faire dans un tableau Backlog.md](./268-tableau-backlog.md) | done |
 | 346 | [Plan 346 : les dresseurs refaits avec PixelLab](./346-dresseurs-pixellab.md) | ready |
+| 347 | [Plan 347 : récompenses par région finie et atelier d'équipe](./347-recompenses-atelier-equipe.md) | draft |
