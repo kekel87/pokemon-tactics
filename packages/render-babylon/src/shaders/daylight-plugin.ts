@@ -7,6 +7,7 @@ import type { SubMesh } from "@babylonjs/core/Meshes/subMesh";
 import type { Scene } from "@babylonjs/core/scene";
 import type { DaylightLook } from "@pokemon-tactic/render-ports";
 import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "../babylon-constants.js";
+import { type BoardGround, HAZE_FUNCTION, hazeOf } from "./haze.js";
 
 const SAMPLES = 12;
 
@@ -16,10 +17,14 @@ export interface Daylight {
   /** Of the map and its scenery, drawn once; of the Pokémon and the trainers, drawn on every frame. */
   readonly still: ShadowGenerator;
   readonly moving: ShadowGenerator;
+  readonly board: BoardGround;
 }
 
 /** Under clouds, how far the sun and the shade draw together. */
 const CLOUDED = 0.75;
+
+/** `sprite`: lit as a whole from the tile it stands on, having no faces. `glowing`: the lava, its own light. */
+export type LitKind = "faces" | "sprite" | "glowing";
 
 /** The sun of one board, shared by every material it falls on; null at any other time. */
 export class DaylightSource {
@@ -32,9 +37,8 @@ export class DaylightSource {
     return this.current;
   }
 
-  /** `isSprite`: lit as a whole from the tile it stands on, having no faces. */
-  receive(material: Material, isSprite: boolean): void {
-    const plugin = new DaylightPlugin(material, this, isSprite);
+  receive(material: Material, kind: LitKind): void {
+    const plugin = new DaylightPlugin(material, this, kind);
     this.plugins.add(plugin);
     material.onDisposeObservable.addOnce(() => this.plugins.delete(plugin));
   }
@@ -51,10 +55,14 @@ class DaylightPlugin extends MaterialPluginBase {
   constructor(
     material: Material,
     private readonly source: DaylightSource,
-    private readonly isSprite: boolean,
+    private readonly kind: LitKind,
   ) {
     // After the drawing of the ground (215) and of the objects (210): it lights the finished colour.
-    super(material, "Daylight", 225, { DAYLIGHT: false, DAYLIGHT_SPRITE: false });
+    super(material, "Daylight", 225, {
+      DAYLIGHT: false,
+      DAYLIGHT_SPRITE: false,
+      DAYLIGHT_GLOWING: false,
+    });
     // Without it Babylon never calls `hardBindForSubMesh`.
     this.registerForExtraEvents = true;
     this._enable(true);
@@ -66,7 +74,8 @@ class DaylightPlugin extends MaterialPluginBase {
 
   override prepareDefines(defines: Record<string, unknown>): void {
     defines.DAYLIGHT = this.source.daylight !== null;
-    defines.DAYLIGHT_SPRITE = this.source.daylight !== null && this.isSprite;
+    defines.DAYLIGHT_SPRITE = this.source.daylight !== null && this.kind === "sprite";
+    defines.DAYLIGHT_GLOWING = this.source.daylight !== null && this.kind === "glowing";
   }
 
   override getSamplers(samplers: string[]): void {
@@ -87,6 +96,8 @@ class DaylightPlugin extends MaterialPluginBase {
         { name: "daylightShade", size: 3, type: "vec3" },
         { name: "daylightFoot", size: 3, type: "vec3" },
         { name: "daylightTurnedAway", size: 1, type: "float" },
+        { name: "hazeBoard", size: 4, type: "vec4" },
+        { name: "haze", size: 4, type: "vec4" },
       ],
       fragment: `#ifdef DAYLIGHT
         uniform mat4 daylightMatrix;
@@ -97,6 +108,8 @@ class DaylightPlugin extends MaterialPluginBase {
         uniform vec3 daylightShade;
         uniform vec3 daylightFoot;
         uniform float daylightTurnedAway;
+        uniform vec4 hazeBoard;
+        uniform vec4 haze;
       #endif`,
     };
   }
@@ -111,7 +124,7 @@ class DaylightPlugin extends MaterialPluginBase {
     if (daylight === null) {
       return;
     }
-    const { look, towardsSun, still, moving } = daylight;
+    const { look, towardsSun, still, moving, board } = daylight;
     uniformBuffer.updateMatrix("daylightMatrix", still.getTransformMatrix());
     uniformBuffer.updateMatrix("daylightMovingMatrix", moving.getTransformMatrix());
     uniformBuffer.updateFloat("daylightClouds", CLOUDED * this.source.clouds);
@@ -122,15 +135,18 @@ class DaylightPlugin extends MaterialPluginBase {
       towardsSun.z,
       look.softness,
     );
-    uniformBuffer.updateFloat3("daylightLit", ...(this.isSprite ? look.spriteLit : look.lit));
-    uniformBuffer.updateFloat3("daylightShade", ...(this.isSprite ? look.spriteShade : look.shade));
+    const isSprite = this.kind === "sprite";
+    uniformBuffer.updateFloat3("daylightLit", ...(isSprite ? look.spriteLit : look.lit));
+    uniformBuffer.updateFloat3("daylightShade", ...(isSprite ? look.spriteShade : look.shade));
     const pivot = subMesh.getMesh().parent;
     const foot =
-      this.isSprite && pivot !== null
+      isSprite && pivot !== null
         ? Vector3.TransformCoordinates(Vector3.Zero(), pivot.getWorldMatrix())
         : Vector3.Zero();
     uniformBuffer.updateVector3("daylightFoot", foot);
     uniformBuffer.updateFloat("daylightTurnedAway", look.turnedAway);
+    uniformBuffer.updateFloat4("hazeBoard", ...board);
+    uniformBuffer.updateFloat4("haze", ...hazeOf(look));
   }
 
   override hardBindForSubMesh(
@@ -156,6 +172,7 @@ class DaylightPlugin extends MaterialPluginBase {
       CUSTOM_FRAGMENT_DEFINITIONS: `#ifdef DAYLIGHT
         uniform highp sampler2DShadow daylightStill;
         uniform highp sampler2DShadow daylightMoving;
+        ${HAZE_FUNCTION}
 
         /** Share of the sun that reaches a small disc laid on a face. */
         float daylightAt(vec3 place, vec3 normal) {
@@ -181,6 +198,7 @@ class DaylightPlugin extends MaterialPluginBase {
         }
       #endif`,
       CUSTOM_FRAGMENT_BEFORE_FRAGCOLOR: `#ifdef DAYLIGHT
+        #ifndef DAYLIGHT_GLOWING
         #ifdef DAYLIGHT_SPRITE
           // Taken a little before the Pokémon, on the side of the sun: its own shadow is not on it.
           vec3 daylightPlace = daylightFoot + vec3(0.0, 0.4, 0.0) + 0.2 * normalize(vec3(daylightSun.x, 0.0, daylightSun.z));
@@ -202,6 +220,10 @@ class DaylightPlugin extends MaterialPluginBase {
           daylightColor = (daylightColor * boardAmbient + boardLight - boardAmbient) / max(boardLight, vec3(0.001));
         #endif
         color.rgb *= daylightColor;
+        #endif
+        #ifndef DAYLIGHT_SPRITE
+          color.rgb = mix(color.rgb, haze.rgb, hazeAt(vPositionW));
+        #endif
       #endif`,
     };
   }

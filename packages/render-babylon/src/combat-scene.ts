@@ -121,6 +121,7 @@ import { installE2eSceneHook } from "./e2e-debug-hook.js";
 import { IsometricCamera } from "./isometric-camera.js";
 import { createLensLook } from "./lens-look.js";
 import { createSceneryInk } from "./scenery-ink.js";
+import { withoutHaze } from "./shaders/haze.js";
 import { isSoftwareRenderer } from "./software-rendering.js";
 import {
   createTileGrid,
@@ -259,6 +260,9 @@ function floatAway(
   disposeObserver = scene.onDisposeObservable.add(finish);
 }
 
+/** Tiles of scenery around the board from which there is a distance to look at. */
+const LEAST_DISTANCE = 3;
+
 /**
  * Production combat-scene renderer (Jalon 3a): a Tiled map extruded to 3D with
  * stacked elevation layers, PMD directional billboards placed on it, and a
@@ -338,10 +342,21 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   sceneryInk.setLook(sceneryLook);
   const battleWeather = createBattleWeather(scene, camera);
   const boardLighting = createBoardLighting(scene);
-  const boardDaylight = createBoardDaylight(scene, () =>
-    [decorations, walls].filter((each) => each !== null),
+  const boardDaylight = createBoardDaylight(
+    scene,
+    () => [decorations, walls].filter((each) => each !== null),
+    (board) => sceneryInk.setBoard(board),
   );
   let daylightLook: DaylightLook | null = null;
+  /** A room has nothing around it to fade in the haze. */
+  let hasDistance = false;
+  function showDaylight(): void {
+    const look = daylightLook === null || hasDistance ? daylightLook : withoutHaze(daylightLook);
+    boardDaylight.setLook(look);
+    sceneryInk.setDaylight(look);
+    const { r, g, b } = BABYLON_CLEAR_COLOR;
+    scene.clearColor = new Color4(...(look?.haze ?? ([r, g, b] as const)), 1);
+  }
   let lensLook: { dispose(): void } | null = null;
 
   const hemisphericLight = new HemisphericLight("hemi", new Vector3(0, 1, 0), scene);
@@ -600,6 +615,8 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       if (loadCancelled) {
         return;
       }
+      hasDistance = loaded.margin >= LEAST_DISTANCE;
+      showDaylight();
       boardLighting.setMap(loaded);
       boardDaylight.setMap(loaded);
       terrain = extrudeTerrain(scene, loaded);
@@ -1286,10 +1303,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     },
     setDaylightLook: (look) => {
       daylightLook = look;
-      boardDaylight.setLook(look);
+      showDaylight();
       boardLighting.setLook(look?.glow ?? null);
       battleWeather.setSun(look?.sun ?? null);
-      sceneryInk.setDaylight(look);
       for (const { billboard } of billboards) {
         billboard.setSun(look?.sun ?? null);
       }

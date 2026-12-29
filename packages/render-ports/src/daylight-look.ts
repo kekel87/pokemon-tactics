@@ -23,6 +23,8 @@ export interface DaylightLook {
   readonly ink: number;
   /** Thickness of that line, against the usual one. */
   readonly outline: number;
+  /** Colour the scenery fades to, away from the board, which stays clear; it fills the sky too. */
+  readonly haze?: Tint;
   /** What the lamps, the lava and the attacks add to it. */
   readonly glow: BoardGlow;
 }
@@ -41,6 +43,9 @@ export const DAYLIGHT_LOOK: DaylightLook = {
   glow: { ambient: [1, 1, 1], lights: 0.6, areLampsLit: false },
 };
 
+/** The same, the scenery fading in the distance. */
+export const HAZY_DAY_LOOK: DaylightLook = { ...DAYLIGHT_LOOK, haze: [0.72, 0.84, 0.92] };
+
 /** The same board under the moon, its lamps lit. */
 export const NIGHT_LOOK: DaylightLook = {
   sun: DAYLIGHT_LOOK.sun,
@@ -54,3 +59,5 @@ export const NIGHT_LOOK: DaylightLook = {
   outline: 0.6,
   glow: { ambient: [1, 1, 1], lights: 0.8, areLampsLit: true },
 };
+
+export const HAZY_NIGHT_LOOK: DaylightLook = { ...NIGHT_LOOK, haze: [0.1, 0.13, 0.27] };
