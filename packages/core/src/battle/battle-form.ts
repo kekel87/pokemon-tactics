@@ -80,7 +80,6 @@ export function changeBattleForm(
   pokemon.derivedStats = {
     ...pokemon.derivedStats,
     movement: computeMovement(effectiveBaseSpeed(pokemon), pokemon.statStages[StatName.Speed]),
-    initiative: form.combatStats.speed,
   };
   const announced: BattleEvent[] =
     abilityId === undefined

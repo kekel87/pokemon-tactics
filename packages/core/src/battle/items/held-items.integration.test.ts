@@ -19,7 +19,7 @@ describe("Leftovers", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.Leftovers,
       currentHp: 50,
     });
@@ -27,7 +27,7 @@ describe("Leftovers", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildItemTestEngine([pokemon, foe]);
 
@@ -47,14 +47,14 @@ describe("Leftovers", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.Leftovers,
     });
     const foe = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildItemTestEngine([pokemon, foe]);
     const maxHp = pokemon.maxHp;
@@ -76,14 +76,14 @@ describe("Life Orb", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.LifeOrb,
     });
     const p2 = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildItemTestEngine([p1, p2]);
     const hpBefore = p1.maxHp;
@@ -106,7 +106,7 @@ describe("Life Orb", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.LifeOrb,
       moveIds: ["double-kick"],
     });
@@ -114,7 +114,7 @@ describe("Life Orb", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       combatStats: { hp: 300, attack: 5, defense: 200, spAttack: 5, spDefense: 200, speed: 10 },
       currentHp: 300,
       maxHp: 300,
@@ -146,7 +146,7 @@ describe("Focus Sash", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.FocusSash,
       currentHp: 99,
       maxHp: 99,
@@ -156,7 +156,7 @@ describe("Focus Sash", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       combatStats: { hp: 104, attack: 200, defense: 70, spAttack: 55, spDefense: 69, speed: 100 },
     });
     const { engine } = buildItemTestEngine([strongAttacker, weakDefender]);
@@ -183,13 +183,13 @@ describe("Rocky Helmet", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const p2 = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.RockyHelmet,
     });
     const { engine } = buildItemTestEngine([p1, p2]);
@@ -213,7 +213,7 @@ describe("Rocky Helmet", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       moveIds: ["double-kick"],
       combatStats: { hp: 60, attack: 80, defense: 50, spAttack: 50, spDefense: 50, speed: 100 },
       currentHp: 1,
@@ -223,7 +223,7 @@ describe("Rocky Helmet", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.RockyHelmet,
       combatStats: { hp: 300, attack: 5, defense: 200, spAttack: 5, spDefense: 200, speed: 10 },
       currentHp: 300,
@@ -255,13 +255,13 @@ describe("Weakness Policy", () => {
       position: { x: 1, y: 0 },
       orientation: Direction.West,
       heldItemId: HeldItemId.WeaknessPolicy,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const p1 = MockPokemon.fresh(MockPokemon.squirtle, {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildItemTestEngine([p1, p2]);
 
@@ -293,14 +293,14 @@ describe("Scope Lens", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.ScopeLens,
     });
     const p2 = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildItemTestEngine([p1, p2]);
 
@@ -331,7 +331,7 @@ describe("Light Ball", () => {
       orientation: Direction.West,
       currentHp: 300,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       combatStats: { hp: 300, attack: 50, defense: 100, spAttack: 50, spDefense: 50, speed: 10 },
     });
     const { engine: engineWith } = buildItemTestEngine([
@@ -341,7 +341,7 @@ describe("Light Ball", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         orientation: Direction.East,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         moveIds: ["thunderbolt"],
         baseStats: { hp: 35, attack: 55, defense: 40, spAttack: 50, spDefense: 50, speed: 90 },
         combatStats: { hp: 70, attack: 58, defense: 45, spAttack: 55, spDefense: 55, speed: 95 },
@@ -363,7 +363,7 @@ describe("Light Ball", () => {
       orientation: Direction.West,
       currentHp: 300,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       combatStats: { hp: 300, attack: 50, defense: 100, spAttack: 50, spDefense: 50, speed: 10 },
     });
     const { engine: engineWithout } = buildItemTestEngine([
@@ -373,7 +373,7 @@ describe("Light Ball", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         orientation: Direction.East,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         moveIds: ["thunderbolt"],
         baseStats: { hp: 35, attack: 55, defense: 40, spAttack: 50, spDefense: 50, speed: 90 },
         combatStats: { hp: 70, attack: 58, defense: 45, spAttack: 55, spDefense: 55, speed: 95 },
@@ -399,7 +399,7 @@ describe("Choice lock", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.ChoiceBand,
       lockedMoveId: "tackle",
     });
@@ -407,7 +407,7 @@ describe("Choice lock", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildItemTestEngine([p1, p2]);
 
@@ -425,14 +425,14 @@ describe("Choice lock", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.ChoiceScarf,
     });
     const p2 = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildItemTestEngine([p1, p2]);
 
@@ -458,13 +458,13 @@ describe("Critical hit", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const p2 = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const state = MockBattle.stateFrom([p1, p2], 6, 6);
 
@@ -497,14 +497,14 @@ describe("Heavy-Duty Boots — terrain", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.HeavyDutyBoots,
     });
     const foe = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player2,
       position: { x: 3, y: 3 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildItemTestEngine([pokemon, foe], 6);
     MockBattle.setTile(state, 0, 0, { terrain: TerrainType.Swamp });
@@ -525,7 +525,7 @@ describe("Heavy-Duty Boots — terrain", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.HeavyDutyBoots,
       moveIds: [],
     });
@@ -533,7 +533,7 @@ describe("Heavy-Duty Boots — terrain", () => {
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildItemTestEngine([pokemon, foe], 6);
     MockBattle.setTile(state, 1, 0, { terrain: TerrainType.Magma });
@@ -567,7 +567,7 @@ describe("Expert Belt", () => {
       orientation: Direction.West,
       currentHp: 300,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       combatStats: { hp: 300, attack: 57, defense: 48, spAttack: 65, spDefense: 55, speed: 70 },
     });
     const { engine: engineWith } = buildItemTestEngine([
@@ -576,7 +576,7 @@ describe("Expert Belt", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         orientation: Direction.East,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.ExpertBelt,
       }),
       targetWith,
@@ -595,7 +595,7 @@ describe("Expert Belt", () => {
       orientation: Direction.West,
       currentHp: 300,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       combatStats: { hp: 300, attack: 57, defense: 48, spAttack: 65, spDefense: 55, speed: 70 },
     });
     const { engine: engineWithout } = buildItemTestEngine([
@@ -604,7 +604,7 @@ describe("Expert Belt", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         orientation: Direction.East,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       }),
       targetWithout,
     ]);
@@ -627,7 +627,7 @@ describe("Sitrus Berry", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       combatStats: { hp: 100, attack: 100, defense: 70, spAttack: 55, spDefense: 69, speed: 100 },
     });
     // p2 starts at 65% HP; tackle min damage (~39) → 91/200 = 45.5% → berry triggers
@@ -635,7 +635,7 @@ describe("Sitrus Berry", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.SitrusBerry,
       currentHp: 130,
       maxHp: 200,
@@ -673,7 +673,7 @@ describe("Choice Band", () => {
       orientation: Direction.West,
       currentHp: 300,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       combatStats: { hp: 300, attack: 57, defense: 48, spAttack: 65, spDefense: 55, speed: 70 },
     });
     const { engine: engineWith } = buildItemTestEngine([
@@ -682,7 +682,7 @@ describe("Choice Band", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         orientation: Direction.East,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.ChoiceBand,
       }),
       targetWith,
@@ -701,7 +701,7 @@ describe("Choice Band", () => {
       orientation: Direction.West,
       currentHp: 300,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       combatStats: { hp: 300, attack: 57, defense: 48, spAttack: 65, spDefense: 55, speed: 70 },
     });
     const { engine: engineWithout } = buildItemTestEngine([
@@ -710,7 +710,7 @@ describe("Choice Band", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         orientation: Direction.East,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       }),
       targetWithout,
     ]);
@@ -740,7 +740,7 @@ describe("Choice Scarf", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 45 },
+      derivedStats: { movement: 3, jump: 1 },
       baseStats: { hp: 44, attack: 48, defense: 65, spAttack: 50, spDefense: 64, speed: 45 },
       heldItemId: HeldItemId.ChoiceScarf,
     });
@@ -749,7 +749,7 @@ describe("Choice Scarf", () => {
       playerId: PlayerId.Player2,
       position: { x: 3, y: 3 },
       orientation: Direction.West,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
       baseStats: { hp: 39, attack: 52, defense: 43, spAttack: 60, spDefense: 50, speed: 100 },
     });
     const state = MockBattle.stateFrom([p1, p2], 6, 6);
@@ -776,7 +776,7 @@ describe("Leftovers — pas de double déclenchement", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.Leftovers,
       currentHp: 50,
     });
@@ -784,7 +784,7 @@ describe("Leftovers — pas de double déclenchement", () => {
       playerId: PlayerId.Player2,
       position: { x: 3, y: 3 },
       orientation: Direction.West,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildItemTestEngine([p1, p2]);
 

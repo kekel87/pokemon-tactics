@@ -14,7 +14,7 @@ describe("hyper-beam", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["hyper-beam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
@@ -22,7 +22,7 @@ describe("hyper-beam", () => {
       position: { x: 3, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
     const hpBefore = state.pokemon.get(defender.id)!.currentHp;
@@ -50,7 +50,7 @@ describe("hyper-beam", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["hyper-beam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe1 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe1",
@@ -58,7 +58,7 @@ describe("hyper-beam", () => {
       position: { x: 2, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe2",
@@ -66,7 +66,7 @@ describe("hyper-beam", () => {
       position: { x: 4, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foe1, foe2]);
 
@@ -91,13 +91,13 @@ describe("hyper-beam", () => {
       position: { x: 0, y: 2 },
       orientation: Direction.East,
       moveIds: ["hyper-beam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([attacker, foe]);

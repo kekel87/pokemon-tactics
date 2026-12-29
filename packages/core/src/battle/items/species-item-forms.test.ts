@@ -11,7 +11,7 @@ function damageDealt(moveId: string, attackerId: string, targetId: string, items
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: [moveId],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
     ...(items.attacker ? { heldItemId: items.attacker } : {}),
   });
   const target = MockPokemon.fresh(MockPokemon.base, {
@@ -21,7 +21,7 @@ function damageDealt(moveId: string, attackerId: string, targetId: string, items
     position: { x: 1, y: 0 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
     ...(items.target ? { heldItemId: items.target } : {}),
   });
   const { engine } = buildItemTestEngine([attacker, target]);

@@ -21,14 +21,14 @@ describe("Normal Gem", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
           id: "att-with",
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
           heldItemId: HeldItemId.NormalGem,
         }),
         targetWith,
@@ -47,14 +47,14 @@ describe("Normal Gem", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
           id: "att-without",
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         targetWithout,
       ]);
@@ -82,14 +82,14 @@ describe("Normal Gem", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
           id: "att-with",
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
           heldItemId: HeldItemId.NormalGem,
         }),
         targetWith,
@@ -108,14 +108,14 @@ describe("Normal Gem", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
           id: "att-without",
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         targetWithout,
       ]);
@@ -138,7 +138,7 @@ describe("Normal Gem", () => {
         id: "attacker",
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.NormalGem,
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
@@ -148,7 +148,7 @@ describe("Normal Gem", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([attacker, target]);
 
@@ -181,7 +181,7 @@ describe("Normal Gem", () => {
         id: "attacker",
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.NormalGem,
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
@@ -191,7 +191,7 @@ describe("Normal Gem", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([attacker, target]);
 
@@ -216,7 +216,7 @@ describe("Normal Gem", () => {
         id: "attacker",
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.NormalGem,
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
@@ -226,7 +226,7 @@ describe("Normal Gem", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([attacker, target]);
 

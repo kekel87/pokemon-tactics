@@ -17,7 +17,7 @@ function setup(playerOverrides: Partial<PokemonInstance>, foeOverrides: Partial<
     playerId: PlayerId.Player1,
     position: { x: 2, y: 2 },
     orientation: Direction.East,
-    derivedStats: { movement: 4, jump: 1, initiative: 100 },
+    derivedStats: { movement: 4, jump: 1 },
     ...playerOverrides,
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
@@ -26,7 +26,7 @@ function setup(playerOverrides: Partial<PokemonInstance>, foeOverrides: Partial<
     position: { x: 3, y: 2 },
     currentHp: 300,
     maxHp: 300,
-    derivedStats: { movement: 4, jump: 1, initiative: 10 },
+    derivedStats: { movement: 4, jump: 1 },
     ...foeOverrides,
   });
   return buildMoveTestEngine([player, foe]);
@@ -253,7 +253,7 @@ describe("Ventouse (suction-cups)", () => {
       moveIds: ["tackle"],
       abilityId: "suction-cups",
       spawnPosition: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const holder = MockPokemon.fresh(MockPokemon.charmander, {
       id: "holder",
@@ -262,7 +262,7 @@ describe("Ventouse (suction-cups)", () => {
       currentHp: 300,
       maxHp: 300,
       heldItemId: HeldItemId.RedCard,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildItemTestEngine([attacker, holder]);
 

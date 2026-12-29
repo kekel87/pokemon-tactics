@@ -13,13 +13,13 @@ describe("phantom-force", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["phantom-force"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], {
       gridSize: 8,
@@ -55,7 +55,7 @@ describe("phantom-force", () => {
       chargingMove: { moveId: "phantom-force", targetPosition: { x: 0, y: 0 } },
       lockedMoveId: "phantom-force",
       semiInvulnerableState: SemiInvulnerableState.Vanished,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
@@ -63,7 +63,7 @@ describe("phantom-force", () => {
       position: { x: 3, y: 1 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], {
       gridSize: 8,

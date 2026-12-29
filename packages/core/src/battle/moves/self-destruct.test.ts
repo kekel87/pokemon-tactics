@@ -12,7 +12,7 @@ describe("self-destruct", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["self-destruct"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -20,7 +20,7 @@ describe("self-destruct", () => {
       position: { x: 3, y: 2 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe]);
     const hpBefore = state.pokemon.get(foe.id)!.currentHp;
@@ -45,7 +45,7 @@ describe("self-destruct", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["self-destruct"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe1 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe1",
@@ -53,7 +53,7 @@ describe("self-destruct", () => {
       position: { x: 3, y: 2 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe2",
@@ -61,7 +61,7 @@ describe("self-destruct", () => {
       position: { x: 2, y: 4 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([user, foe1, foe2]);
 
@@ -91,7 +91,7 @@ describe("self-destruct", () => {
       currentHp: 100,
       maxHp: 100,
       moveIds: ["self-destruct"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -99,7 +99,7 @@ describe("self-destruct", () => {
       position: { x: 3, y: 2 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe]);
 
@@ -125,7 +125,7 @@ describe("self-destruct", () => {
       currentHp: 100,
       maxHp: 100,
       moveIds: ["self-destruct"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const farFoe = MockPokemon.fresh(MockPokemon.base, {
       id: "far-foe",
@@ -133,7 +133,7 @@ describe("self-destruct", () => {
       position: { x: 5, y: 5 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, farFoe]);
 
@@ -157,7 +157,7 @@ describe("self-destruct", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["self-destruct"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const farFoe = MockPokemon.fresh(MockPokemon.base, {
       id: "far-foe",
@@ -165,7 +165,7 @@ describe("self-destruct", () => {
       position: { x: 5, y: 2 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, farFoe]);
     const hpBefore = state.pokemon.get(farFoe.id)!.currentHp;

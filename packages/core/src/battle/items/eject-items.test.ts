@@ -20,7 +20,7 @@ describe("Eject items", () => {
         position: { x: 3, y: 2 },
         orientation: Direction.West,
         moveIds: ["tackle"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.charmander, {
         id: "holder",
@@ -29,7 +29,7 @@ describe("Eject items", () => {
         orientation: Direction.East,
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.EjectButton,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -60,7 +60,7 @@ describe("Eject items", () => {
         position: { x: 3, y: 2 },
         orientation: Direction.West,
         moveIds: ["tackle"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.charmander, {
         id: "holder",
@@ -69,7 +69,7 @@ describe("Eject items", () => {
         orientation: Direction.East,
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.RedCard,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -100,14 +100,14 @@ describe("Eject items", () => {
         orientation: Direction.West,
         moveIds: ["tackle"],
         spawnPosition: { x: 5, y: 5 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.charmander, {
         id: "holder",
         playerId: PlayerId.Player2,
         position: { x: 2, y: 2 },
         currentHp: 1,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.RedCard,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);

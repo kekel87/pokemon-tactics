@@ -14,21 +14,21 @@ describe("roar", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["roar"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const near = MockPokemon.fresh(MockPokemon.base, {
       id: "near",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       spawnPosition: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const far = MockPokemon.fresh(MockPokemon.base, {
       id: "far",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
       spawnPosition: { x: 5, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, near, far]);
 
@@ -56,14 +56,14 @@ describe("roar", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["roar"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeBehindPillar = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-behind",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
       spawnPosition: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([user, foeBehindPillar]);

@@ -15,13 +15,13 @@ describe("fly", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["fly"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], {
       gridSize: 8,
@@ -58,7 +58,7 @@ describe("fly", () => {
       chargingMove: { moveId: "fly", targetPosition: { x: 0, y: 0 } },
       lockedMoveId: "fly",
       semiInvulnerableState: SemiInvulnerableState.Flying,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
@@ -66,7 +66,7 @@ describe("fly", () => {
       position: { x: 3, y: 1 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], {
       gridSize: 8,
@@ -102,13 +102,13 @@ describe("fly — sun does not skip the charge turn", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["fly"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], {
       gridSize: 8,
@@ -133,13 +133,13 @@ describe("fly — sun does not skip the charge turn", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["fly"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], {
       gridSize: 8,

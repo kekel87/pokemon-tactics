@@ -25,7 +25,7 @@ describe("baton-pass", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["baton-pass"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       statStages: {
         [StatName.Hp]: 0,
         [StatName.Attack]: 2,
@@ -68,7 +68,7 @@ describe("baton-pass", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["baton-pass"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.charmander, {
       id: "ally-1",
@@ -96,7 +96,7 @@ describe("baton-pass", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["baton-pass"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.charmander, {
       id: "ally-1",
@@ -122,7 +122,7 @@ describe("baton-pass", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["baton-pass"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       statStages: { ...ATTACK_2_STAGES },
     });
     const enemy = MockPokemon.fresh(MockPokemon.squirtle, {
@@ -150,7 +150,7 @@ describe("baton-pass", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["baton-pass"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.charmander, {
       id: "ally-1",
@@ -176,7 +176,7 @@ describe("baton-pass", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["baton-pass"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       statStages: {
         [StatName.Hp]: 0,
         [StatName.Attack]: -2,
@@ -213,7 +213,7 @@ describe("baton-pass", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["baton-pass"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       statStages: {
         [StatName.Hp]: 0,
         [StatName.Attack]: 3,
@@ -260,7 +260,7 @@ describe("baton-pass", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["baton-pass"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       statStages: {
         [StatName.Hp]: 0,
         [StatName.Attack]: 0,
@@ -302,7 +302,7 @@ describe("baton-pass", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["baton-pass"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       statStages: { ...ATTACK_2_STAGES },
     });
     const ally = MockPokemon.fresh(MockPokemon.charmander, {

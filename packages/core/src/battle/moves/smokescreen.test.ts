@@ -10,13 +10,13 @@ describe("smokescreen", () => {
     const caster = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.bulbasaur, {
       id: "target-1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 
@@ -36,13 +36,13 @@ describe("smokescreen", () => {
     const caster = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const farTarget = MockPokemon.fresh(MockPokemon.bulbasaur, {
       id: "far-target",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, farTarget]);
 

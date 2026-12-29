@@ -21,7 +21,7 @@ function psystrikeDamage(defenderStats: typeof BASE_STATS): number {
     position: { x: 0, y: 0 },
     moveIds: ["psystrike"],
     combatStats: { hp: 100, attack: 50, defense: 50, spAttack: 130, spDefense: 50, speed: 50 },
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const defender = MockPokemon.fresh(MockPokemon.base, {
     id: "defender",
@@ -30,7 +30,7 @@ function psystrikeDamage(defenderStats: typeof BASE_STATS): number {
     maxHp: defenderStats.hp,
     currentHp: defenderStats.hp,
     combatStats: defenderStats,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([attacker, defender], { random: createPrng(0) });
   const hpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;
@@ -50,13 +50,13 @@ describe("psystrike", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["psystrike"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
     const hpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;
@@ -79,13 +79,13 @@ describe("psystrike", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["psystrike"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, defender]);
 

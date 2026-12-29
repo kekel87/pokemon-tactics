@@ -15,7 +15,7 @@ describe("endure", () => {
       maxHp: 100,
       orientation: Direction.South,
       moveIds: ["endure"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
@@ -30,7 +30,7 @@ describe("endure", () => {
         spDefense: 55,
         speed: 55,
       },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker]);
 
@@ -70,7 +70,7 @@ describe("endure", () => {
       lastActedAtAction: 0,
       orientation: Direction.South,
       moveIds: ["endure"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
@@ -85,7 +85,7 @@ describe("endure", () => {
         spDefense: 55,
         speed: 55,
       },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker]);
 
@@ -113,7 +113,7 @@ describe("endure", () => {
       maxHp: 100,
       orientation: Direction.South,
       moveIds: ["endure"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
@@ -128,7 +128,7 @@ describe("endure", () => {
         spDefense: 55,
         speed: 55,
       },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker]);
 

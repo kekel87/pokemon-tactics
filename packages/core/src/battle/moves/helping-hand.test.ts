@@ -11,7 +11,7 @@ function makeAlly() {
     playerId: PlayerId.Player1,
     position: { x: 1, y: 0 },
     moveIds: ["water-gun"],
-    derivedStats: { movement: 3, jump: 1, initiative: 60 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 
@@ -22,7 +22,7 @@ function makeFoe() {
     position: { x: 2, y: 0 },
     currentHp: 400,
     maxHp: 400,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 
@@ -32,7 +32,7 @@ function makeCaster() {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["helping-hand"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 

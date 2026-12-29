@@ -13,7 +13,7 @@ describe("recharge", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["hyper-beam", "scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
   }
 
@@ -24,7 +24,7 @@ describe("recharge", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
   }
 
@@ -130,7 +130,7 @@ describe("recharge", () => {
       maxHp: 500,
       moveIds: ["scratch"],
       combatStats: { hp: 500, attack: 200, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foe]);
 

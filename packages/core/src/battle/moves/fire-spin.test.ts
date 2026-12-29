@@ -15,13 +15,13 @@ describe("fire-spin", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["fire-spin"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
     const hpBefore = state.pokemon.get(target.id)!.currentHp;
@@ -55,13 +55,13 @@ describe("fire-spin", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["fire-spin"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
     const hpBefore = state.pokemon.get(target.id)!.currentHp;
@@ -94,14 +94,14 @@ describe("fire-spin", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["fire-spin"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 
@@ -139,7 +139,7 @@ describe("fire-spin", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["fire-spin"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -147,7 +147,7 @@ describe("fire-spin", () => {
       position: { x: 1, y: 0 },
       currentHp: 100,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 

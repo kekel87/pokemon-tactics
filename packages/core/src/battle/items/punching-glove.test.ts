@@ -22,7 +22,7 @@ describe("Punching Glove", () => {
         currentHp: 200,
         maxHp: 200,
         moveIds: ["mach-punch"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.PunchingGlove,
       });
       const holder = MockPokemon.fresh(MockPokemon.charmander, {
@@ -32,7 +32,7 @@ describe("Punching Glove", () => {
         orientation: Direction.West,
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.RockyHelmet,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -59,7 +59,7 @@ describe("Punching Glove", () => {
         currentHp: 200,
         maxHp: 200,
         moveIds: ["mach-punch"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.charmander, {
         id: "holder",
@@ -68,7 +68,7 @@ describe("Punching Glove", () => {
         orientation: Direction.West,
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.RockyHelmet,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -95,7 +95,7 @@ describe("Punching Glove", () => {
         orientation: Direction.West,
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
@@ -104,7 +104,7 @@ describe("Punching Glove", () => {
           position: { x: 0, y: 0 },
           orientation: Direction.East,
           moveIds: ["mach-punch"],
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
           heldItemId: HeldItemId.PunchingGlove,
         }),
         targetWith,
@@ -123,7 +123,7 @@ describe("Punching Glove", () => {
         orientation: Direction.West,
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
@@ -132,7 +132,7 @@ describe("Punching Glove", () => {
           position: { x: 0, y: 0 },
           orientation: Direction.East,
           moveIds: ["mach-punch"],
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         targetWithout,
       ]);
@@ -161,7 +161,7 @@ describe("Punching Glove", () => {
         currentHp: 200,
         maxHp: 200,
         moveIds: ["tackle"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.PunchingGlove,
       });
       const holder = MockPokemon.fresh(MockPokemon.charmander, {
@@ -171,7 +171,7 @@ describe("Punching Glove", () => {
         orientation: Direction.West,
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.RockyHelmet,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);

@@ -12,13 +12,13 @@ describe("charge", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["charge"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe], { random: () => 0.5 });
 
@@ -38,13 +38,13 @@ describe("charge", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["charge"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe], { random: () => 0.5 });
 
@@ -67,14 +67,14 @@ describe("charge", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attackerNoCharge = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker-no-charge",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["spark"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: engineNormal } = buildMoveTestEngine([attackerNoCharge, foe1], {
       random: () => 0.5,
@@ -95,14 +95,14 @@ describe("charge", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attackerCharged = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker-charged",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["spark"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Charged, remainingTurns: 1 }],
     });
     const { engine: engineCharged } = buildMoveTestEngine([attackerCharged, foe2], {
@@ -128,14 +128,14 @@ describe("charge", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["spark"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Charged, remainingTurns: 1 }],
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe], { random: () => 0.5 });
 
@@ -156,14 +156,14 @@ describe("charge", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Charged, remainingTurns: 1 }],
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe], { random: () => 0.5 });
 

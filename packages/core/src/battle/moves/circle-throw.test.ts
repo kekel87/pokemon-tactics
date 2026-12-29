@@ -14,14 +14,14 @@ describe("circle-throw", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       moveIds: ["circle-throw"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
       spawnPosition: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
     const hpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;

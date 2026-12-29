@@ -12,13 +12,13 @@ describe("u-turn", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["u-turn"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([user, foe], {
       gridSize: 8,
@@ -46,13 +46,13 @@ describe("u-turn", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["u-turn"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([user, foe], {
       gridSize: 8,

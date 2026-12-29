@@ -15,13 +15,13 @@ function setup(terrain: FieldTerrain | null) {
     playerId: PlayerId.Player1,
     position: { x: 5, y: 5 },
     moveIds: ["terrain-pulse"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const target = MockPokemon.fresh(MockPokemon.base, {
     id: "target",
     playerId: PlayerId.Player2,
     position: { x: 5, y: 7 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([caster, target], {
     gridSize: 12,

@@ -19,14 +19,14 @@ function setup(playerOverrides: Partial<PokemonInstance>, foeOverrides: Partial<
     id: "player",
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
-    derivedStats: { movement: 4, jump: 1, initiative: 100 },
+    derivedStats: { movement: 4, jump: 1 },
     ...playerOverrides,
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
     playerId: PlayerId.Player2,
     position: { x: 1, y: 0 },
-    derivedStats: { movement: 4, jump: 1, initiative: 10 },
+    derivedStats: { movement: 4, jump: 1 },
     ...foeOverrides,
   });
   return buildMoveTestEngine([player, foe]);

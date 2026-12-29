@@ -12,7 +12,7 @@ function setup(foePosition: { x: number; y: number }) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["doom-desire"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -20,7 +20,7 @@ function setup(foePosition: { x: number; y: number }) {
     position: foePosition,
     currentHp: 300,
     maxHp: 300,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   return buildMoveTestEngine([caster, foe], { random: () => 0.5 });
 }

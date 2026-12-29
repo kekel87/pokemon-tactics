@@ -16,13 +16,13 @@ describe("rock-smash", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["rock-smash"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target-1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const hpBefore = target.currentHp;
     const { engine, state } = buildMoveTestEngine([caster, target]);
@@ -46,13 +46,13 @@ describe("rock-smash", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["rock-smash"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target-1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 
@@ -72,13 +72,13 @@ describe("rock-smash", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["rock-smash"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const diagonalTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "diagonal-target",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const hpBefore = diagonalTarget.currentHp;
     const { engine, state } = buildMoveTestEngine([caster, diagonalTarget]);

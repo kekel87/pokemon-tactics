@@ -12,13 +12,13 @@ describe("meteor-beam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["meteor-beam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
 
@@ -47,7 +47,7 @@ describe("meteor-beam", () => {
       moveIds: ["meteor-beam"],
       chargingMove: { moveId: "meteor-beam", targetPosition: { x: 0, y: 0 } },
       lockedMoveId: "meteor-beam",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
@@ -55,7 +55,7 @@ describe("meteor-beam", () => {
       position: { x: 3, y: 0 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
 
@@ -85,7 +85,7 @@ describe("meteor-beam", () => {
       moveIds: ["meteor-beam"],
       chargingMove: { moveId: "meteor-beam", targetPosition: { x: 0, y: 0 } },
       lockedMoveId: "meteor-beam",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe1 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-1",
@@ -93,7 +93,7 @@ describe("meteor-beam", () => {
       position: { x: 2, y: 0 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-2",
@@ -101,7 +101,7 @@ describe("meteor-beam", () => {
       position: { x: 3, y: 0 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foe1, foe2]);
 

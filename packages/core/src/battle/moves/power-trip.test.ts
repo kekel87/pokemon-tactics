@@ -12,7 +12,7 @@ function fire(foeX: number, attackerOverrides: Partial<PokemonInstance> = {}) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 2 },
     moveIds: ["power-trip"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
     ...attackerOverrides,
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
@@ -21,7 +21,7 @@ function fire(foeX: number, attackerOverrides: Partial<PokemonInstance> = {}) {
     position: { x: foeX, y: 2 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine } = buildMoveTestEngine([attacker, foe], { random: () => 0.5 });
   return engine.submitAction(PlayerId.Player1, {

@@ -13,13 +13,13 @@ describe("alluring-voice", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["alluring-voice"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, defender], { random: () => 0 });
 
@@ -39,13 +39,13 @@ describe("alluring-voice", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["alluring-voice"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, defender], { random: () => 0 });
 
@@ -65,13 +65,13 @@ describe("alluring-voice", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["alluring-voice"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       hasFreshStatBoost: true,
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], { random: () => 0 });
@@ -95,13 +95,13 @@ describe("alluring-voice", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["alluring-voice"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], { random: () => 0 });
 
@@ -122,14 +122,14 @@ describe("alluring-voice", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["alluring-voice"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       orientation: Direction.South,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       hasFreshStatBoost: true,
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], { random: () => 0 });

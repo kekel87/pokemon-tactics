@@ -28,7 +28,7 @@ describe("Choice Specs", () => {
           spDefense: 200,
           speed: 10,
         },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.base, {
@@ -45,7 +45,7 @@ describe("Choice Specs", () => {
             spDefense: 120,
             speed: 130,
           },
-          derivedStats: { movement: 4, jump: 1, initiative: 130 },
+          derivedStats: { movement: 4, jump: 1 },
           heldItemId: HeldItemId.ChoiceSpecs,
         }),
         targetWith,
@@ -71,7 +71,7 @@ describe("Choice Specs", () => {
           spDefense: 200,
           speed: 10,
         },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.base, {
@@ -88,7 +88,7 @@ describe("Choice Specs", () => {
             spDefense: 120,
             speed: 130,
           },
-          derivedStats: { movement: 4, jump: 1, initiative: 130 },
+          derivedStats: { movement: 4, jump: 1 },
         }),
         targetWithout,
       ]);
@@ -123,7 +123,7 @@ describe("Choice Specs", () => {
           spDefense: 300,
           speed: 10,
         },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.base, {
@@ -140,7 +140,7 @@ describe("Choice Specs", () => {
             spDefense: 120,
             speed: 130,
           },
-          derivedStats: { movement: 4, jump: 1, initiative: 130 },
+          derivedStats: { movement: 4, jump: 1 },
           heldItemId: HeldItemId.ChoiceSpecs,
         }),
         targetWith,
@@ -166,7 +166,7 @@ describe("Choice Specs", () => {
           spDefense: 300,
           speed: 10,
         },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.base, {
@@ -183,7 +183,7 @@ describe("Choice Specs", () => {
             spDefense: 120,
             speed: 130,
           },
-          derivedStats: { movement: 4, jump: 1, initiative: 130 },
+          derivedStats: { movement: 4, jump: 1 },
         }),
         targetWithout,
       ]);
@@ -216,7 +216,7 @@ describe("Choice Specs", () => {
           spDefense: 120,
           speed: 130,
         },
-        derivedStats: { movement: 4, jump: 1, initiative: 130 },
+        derivedStats: { movement: 4, jump: 1 },
         heldItemId: HeldItemId.ChoiceSpecs,
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
@@ -233,7 +233,7 @@ describe("Choice Specs", () => {
           spDefense: 500,
           speed: 10,
         },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([mewtwo, target]);
 
@@ -263,7 +263,7 @@ describe("Choice Specs", () => {
           spDefense: 120,
           speed: 130,
         },
-        derivedStats: { movement: 4, jump: 1, initiative: 130 },
+        derivedStats: { movement: 4, jump: 1 },
         heldItemId: HeldItemId.ChoiceSpecs,
         lockedMoveId: "psychic",
       });
@@ -271,7 +271,7 @@ describe("Choice Specs", () => {
         id: "target",
         playerId: PlayerId.Player2,
         position: { x: 0, y: 2 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([mewtwo, target]);
 
@@ -301,7 +301,7 @@ describe("Choice Specs", () => {
           spDefense: 120,
           speed: 130,
         },
-        derivedStats: { movement: 4, jump: 1, initiative: 130 },
+        derivedStats: { movement: 4, jump: 1 },
         heldItemId: HeldItemId.ChoiceSpecs,
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
@@ -318,7 +318,7 @@ describe("Choice Specs", () => {
           spDefense: 500,
           speed: 10,
         },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([mewtwo, target]);
 

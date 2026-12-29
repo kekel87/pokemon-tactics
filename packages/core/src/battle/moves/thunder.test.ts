@@ -14,13 +14,13 @@ describe("thunder", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["thunder"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe]);
     const hpBefore = state.pokemon.get(foe.id)?.currentHp ?? 0;
@@ -45,13 +45,13 @@ describe("thunder", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["thunder"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe]);
 
@@ -75,13 +75,13 @@ describe("thunder", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["thunder"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe]);
 
@@ -103,13 +103,13 @@ describe("thunder", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["thunder"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([user, foe]);
 

@@ -11,7 +11,7 @@ function setup(casterHp: number) {
     moveIds: ["steel-beam"],
     currentHp: casterHp,
     maxHp: 100,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -19,7 +19,7 @@ function setup(casterHp: number) {
     position: { x: 1, y: 0 },
     maxHp: 500,
     currentHp: 500,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   return buildMoveTestEngine([caster, foe]);
 }

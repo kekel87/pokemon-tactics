@@ -88,7 +88,7 @@ describe("knock-off", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["knock-off"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
     const makeDefender = (heldItemId?: HeldItemId) =>
       MockPokemon.fresh(MockPokemon.charmander, {

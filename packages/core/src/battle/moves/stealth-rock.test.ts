@@ -12,7 +12,7 @@ function mover(definitionId = "test") {
     definitionId,
     playerId: PlayerId.Player2,
     position: { x: 0, y: 0 },
-    derivedStats: { movement: 5, jump: 1, initiative: 100 },
+    derivedStats: { movement: 5, jump: 1 },
   });
 }
 

@@ -13,14 +13,14 @@ describe("speed-swap (Permuvitesse)", () => {
       position: { x: 0, y: 0 },
       moveIds: ["speed-swap"],
       baseStats: { hp: 100, attack: 50, defense: 50, spAttack: 50, spDefense: 50, speed: 40 },
-      derivedStats: { movement: 3, jump: 1, initiative: 40 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       baseStats: { hp: 100, attack: 50, defense: 50, spAttack: 50, spDefense: 50, speed: 120 },
-      derivedStats: { movement: 5, jump: 1, initiative: 120 },
+      derivedStats: { movement: 5, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 

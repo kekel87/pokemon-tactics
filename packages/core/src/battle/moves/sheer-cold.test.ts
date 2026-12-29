@@ -12,7 +12,7 @@ describe("sheer-cold", () => {
       playerId: PlayerId.Player1,
       position: { x: 1, y: 2 },
       moveIds: ["sheer-cold"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -21,7 +21,7 @@ describe("sheer-cold", () => {
       position: { x: 2, y: 2 },
       currentHp: 250,
       maxHp: 250,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe]);
 

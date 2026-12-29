@@ -14,21 +14,21 @@ function slowFastTrio() {
     playerId: PlayerId.Player1,
     position: { x: 5, y: 5 },
     moveIds: ["trick-room"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const slow = MockPokemon.fresh(MockPokemon.base, {
     id: "slow",
     playerId: PlayerId.Player1,
     position: { x: 5, y: 6 },
     baseStats: { hp: 100, attack: 50, defense: 50, spAttack: 50, spDefense: 50, speed: 20 },
-    derivedStats: { movement: 3, jump: 1, initiative: 20 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const fast = MockPokemon.fresh(MockPokemon.base, {
     id: "fast",
     playerId: PlayerId.Player2,
     position: { x: 5, y: 4 },
     baseStats: { hp: 100, attack: 50, defense: 50, spAttack: 50, spDefense: 50, speed: 150 },
-    derivedStats: { movement: 3, jump: 1, initiative: 150 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   return buildMoveTestEngine([caster, slow, fast], { gridSize: 12 });
 }

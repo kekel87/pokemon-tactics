@@ -11,14 +11,14 @@ function setup() {
     position: { x: 0, y: 0 },
     moveIds: ["guard-split"],
     combatStats: { hp: 100, attack: 55, defense: 100, spAttack: 55, spDefense: 40, speed: 55 },
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
     playerId: PlayerId.Player2,
     position: { x: 1, y: 0 },
     combatStats: { hp: 100, attack: 55, defense: 50, spAttack: 55, spDefense: 80, speed: 55 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   return buildMoveTestEngine([caster, foe]);
 }

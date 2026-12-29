@@ -21,7 +21,7 @@ describe("Assault Vest", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 55, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.AssaultVest,
       });
       const { engine: engineWith } = buildItemTestEngine([
@@ -30,7 +30,7 @@ describe("Assault Vest", () => {
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
           moveIds: ["water-gun"],
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         holderWith,
       ]);
@@ -48,7 +48,7 @@ describe("Assault Vest", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 55, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
@@ -56,7 +56,7 @@ describe("Assault Vest", () => {
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
           moveIds: ["water-gun"],
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         holderWithout,
       ]);
@@ -83,7 +83,7 @@ describe("Assault Vest", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 55, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.AssaultVest,
       });
       const { engine: engineWith } = buildItemTestEngine([
@@ -92,7 +92,7 @@ describe("Assault Vest", () => {
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
           moveIds: ["tackle"],
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         holderWith,
       ]);
@@ -110,7 +110,7 @@ describe("Assault Vest", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 55, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
@@ -118,7 +118,7 @@ describe("Assault Vest", () => {
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
           moveIds: ["tackle"],
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         holderWithout,
       ]);
@@ -143,7 +143,7 @@ describe("Assault Vest", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["water-gun"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.AssaultVest,
       });
       const targetWith = MockPokemon.fresh(MockPokemon.base, {
@@ -152,7 +152,7 @@ describe("Assault Vest", () => {
         position: { x: 1, y: 0 },
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([attackerWith, targetWith]);
       engineWith.submitAction(PlayerId.Player1, {
@@ -167,7 +167,7 @@ describe("Assault Vest", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["water-gun"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const targetWithout = MockPokemon.fresh(MockPokemon.base, {
         id: "target-without",
@@ -175,7 +175,7 @@ describe("Assault Vest", () => {
         position: { x: 1, y: 0 },
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([attackerWithout, targetWithout]);
       engineWithout.submitAction(PlayerId.Player1, {
@@ -199,14 +199,14 @@ describe("Assault Vest", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["water-gun", "withdraw"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.AssaultVest,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([holder, foe]);
 
@@ -227,13 +227,13 @@ describe("Assault Vest", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["water-gun", "withdraw"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([holder, foe]);
 
@@ -251,14 +251,14 @@ describe("Assault Vest", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["water-gun", "withdraw"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.AssaultVest,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([holder, foe]);
 

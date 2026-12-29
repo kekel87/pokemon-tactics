@@ -11,20 +11,20 @@ function setup(allyOverrides: Partial<PokemonInstance> = {}) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["dragon-cheer"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const ally = MockPokemon.fresh(MockPokemon.base, {
     id: "ally",
     playerId: PlayerId.Player1,
     position: { x: 1, y: 0 },
-    derivedStats: { movement: 3, jump: 1, initiative: 90 },
+    derivedStats: { movement: 3, jump: 1 },
     ...allyOverrides,
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
     playerId: PlayerId.Player2,
     position: { x: 4, y: 0 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   return buildMoveTestEngine([attacker, ally, foe]);
 }

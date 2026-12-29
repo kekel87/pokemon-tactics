@@ -11,7 +11,7 @@ function fire(targetX: number) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 2 },
     moveIds: ["meteor-assault"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -19,7 +19,7 @@ function fire(targetX: number) {
     position: { x: targetX, y: 2 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([caster, foe], {
     gridSize: 8,

@@ -15,14 +15,14 @@ describe("strength-sap", () => {
       moveIds: ["strength-sap"],
       currentHp: 10,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       // combatStats.attack = 55 (MockPokemon.base), stages 0 => effective = 55
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 
@@ -45,13 +45,13 @@ describe("strength-sap", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["strength-sap"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 
@@ -73,7 +73,7 @@ describe("strength-sap", () => {
       moveIds: ["strength-sap"],
       currentHp: 10,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const boostedTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "boosted",
@@ -83,7 +83,7 @@ describe("strength-sap", () => {
         ...MockPokemon.base.statStages,
         [StatName.Attack]: 2,
       },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, boostedTarget]);
 
@@ -106,7 +106,7 @@ describe("strength-sap", () => {
       moveIds: ["strength-sap"],
       currentHp: 10,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const minAttackTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "min-atk",
@@ -116,7 +116,7 @@ describe("strength-sap", () => {
         ...MockPokemon.base.statStages,
         [StatName.Attack]: -6,
       },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, minAttackTarget]);
 
@@ -137,13 +137,13 @@ describe("strength-sap", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["strength-sap"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const farTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "far",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([caster, farTarget]);
 

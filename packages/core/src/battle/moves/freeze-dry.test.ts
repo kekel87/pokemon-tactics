@@ -11,13 +11,13 @@ describe("freeze-dry", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["freeze-dry"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
     const hpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;
@@ -40,13 +40,13 @@ describe("freeze-dry", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["freeze-dry"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, defender]);
 
@@ -66,7 +66,7 @@ describe("freeze-dry", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["freeze-dry"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const waterTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "water-target",
@@ -75,7 +75,7 @@ describe("freeze-dry", () => {
       position: { x: 2, y: 0 },
       maxHp: 300,
       currentHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, waterTarget]);
 
@@ -102,7 +102,7 @@ describe("freeze-dry", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["freeze-dry"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const waterFlyingTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "water-flying-target",
@@ -111,7 +111,7 @@ describe("freeze-dry", () => {
       position: { x: 2, y: 0 },
       maxHp: 500,
       currentHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, waterFlyingTarget]);
 
@@ -137,7 +137,7 @@ describe("freeze-dry", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["freeze-dry"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const waterIceTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "water-ice-target",
@@ -146,7 +146,7 @@ describe("freeze-dry", () => {
       position: { x: 2, y: 0 },
       maxHp: 400,
       currentHp: 400,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, waterIceTarget]);
 
@@ -173,13 +173,13 @@ describe("freeze-dry", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["freeze-dry"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
 

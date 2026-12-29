@@ -19,7 +19,7 @@ function makeConfusedEngine(options?: {
     position: { x: 2, y: 2 },
     orientation: Direction.East,
     moveIds: ["ember"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
     volatileStatuses: [{ type: StatusType.Confused, remainingTurns: 3 }],
   });
 
@@ -28,7 +28,7 @@ function makeConfusedEngine(options?: {
     playerId: PlayerId.Player2,
     position: { x: 4, y: 2 },
     baseStats: { ...MockPokemon.base.baseStats, speed: 200 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 
   const pokemon = [attacker, enemy];
@@ -38,7 +38,7 @@ function makeConfusedEngine(options?: {
       id: "ally",
       playerId: PlayerId.Player1,
       position: options?.allyPosition ?? { x: 1, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     pokemon.push(ally);
   }
@@ -157,7 +157,7 @@ describe("confusion status", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["ember"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         volatileStatuses: [{ type: StatusType.Confused, remainingTurns: 1 }],
       });
       const enemy = MockPokemon.fresh(MockPokemon.base, {
@@ -165,7 +165,7 @@ describe("confusion status", () => {
         playerId: PlayerId.Player2,
         position: { x: 4, y: 4 },
         baseStats: { ...MockPokemon.base.baseStats, speed: 200 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
 
       const state = MockBattle.stateFrom([attacker, enemy]);
@@ -209,7 +209,7 @@ describe("confusion status", () => {
         id: "p1",
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: null }],
         volatileStatuses: [{ type: StatusType.Confused, remainingTurns: 3 }],
       });
@@ -217,7 +217,7 @@ describe("confusion status", () => {
         id: "p2",
         playerId: PlayerId.Player2,
         position: { x: 4, y: 4 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
 
       const _state = MockBattle.stateFrom([pokemon, enemy]);

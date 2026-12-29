@@ -12,7 +12,7 @@ describe("horn-drill", () => {
       playerId: PlayerId.Player1,
       position: { x: 1, y: 2 },
       moveIds: ["horn-drill"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const near = MockPokemon.fresh(MockPokemon.base, {
       id: "near",
@@ -21,7 +21,7 @@ describe("horn-drill", () => {
       position: { x: 2, y: 2 },
       currentHp: 200,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const far = MockPokemon.fresh(MockPokemon.base, {
       id: "far",
@@ -30,7 +30,7 @@ describe("horn-drill", () => {
       position: { x: 3, y: 2 },
       currentHp: 200,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, near, far]);
 

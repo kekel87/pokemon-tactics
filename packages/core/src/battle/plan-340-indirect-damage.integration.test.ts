@@ -18,7 +18,7 @@ function build(player: Partial<PokemonInstance>, foe: Partial<PokemonInstance>) 
       orientation: Direction.East,
       currentHp: 300,
       maxHp: 300,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
       ...player,
     }),
     MockPokemon.fresh(MockPokemon.base, {

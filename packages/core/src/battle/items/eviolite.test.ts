@@ -21,7 +21,7 @@ describe("Eviolite", () => {
         currentHp: 500,
         maxHp: 500,
         combatStats: { hp: 500, attack: 10, defense: 10, spAttack: 50, spDefense: 110, speed: 55 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.Eviolite,
       });
       const { engine: engineWith } = buildItemTestEngine([
@@ -29,7 +29,7 @@ describe("Eviolite", () => {
           id: "attacker-with",
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         chanseyWith,
       ]);
@@ -48,14 +48,14 @@ describe("Eviolite", () => {
         currentHp: 500,
         maxHp: 500,
         combatStats: { hp: 500, attack: 10, defense: 10, spAttack: 50, spDefense: 110, speed: 55 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
           id: "attacker-without",
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         chanseyWithout,
       ]);
@@ -91,7 +91,7 @@ describe("Eviolite", () => {
             spDefense: 90,
             speed: 115,
           },
-          derivedStats: { movement: 3, jump: 1, initiative: 10 },
+          derivedStats: { movement: 3, jump: 1 },
           heldItemId: HeldItemId.Eviolite,
         });
         const { engine: engineWith } = buildItemTestEngine([
@@ -99,7 +99,7 @@ describe("Eviolite", () => {
             id: "attacker-with",
             playerId: PlayerId.Player1,
             position: { x: 0, y: 0 },
-            derivedStats: { movement: 3, jump: 1, initiative: 100 },
+            derivedStats: { movement: 3, jump: 1 },
           }),
           holderWith,
         ]);
@@ -125,14 +125,14 @@ describe("Eviolite", () => {
             spDefense: 90,
             speed: 115,
           },
-          derivedStats: { movement: 3, jump: 1, initiative: 10 },
+          derivedStats: { movement: 3, jump: 1 },
         });
         const { engine: engineWithout } = buildItemTestEngine([
           MockPokemon.fresh(MockPokemon.squirtle, {
             id: "attacker-without",
             playerId: PlayerId.Player1,
             position: { x: 0, y: 0 },
-            derivedStats: { movement: 3, jump: 1, initiative: 100 },
+            derivedStats: { movement: 3, jump: 1 },
           }),
           holderWithout,
         ]);
@@ -161,14 +161,14 @@ describe("Eviolite", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
           id: "attacker-with",
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
           heldItemId: HeldItemId.Eviolite,
         }),
         targetWith,
@@ -187,14 +187,14 @@ describe("Eviolite", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.squirtle, {
           id: "attacker-without",
           playerId: PlayerId.Player1,
           position: { x: 0, y: 0 },
-          derivedStats: { movement: 3, jump: 1, initiative: 100 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         targetWithout,
       ]);
@@ -232,7 +232,7 @@ describe("Eviolite", () => {
             spDefense: 75,
             speed: 65,
           },
-          derivedStats: { movement: 3, jump: 1, initiative: 10 },
+          derivedStats: { movement: 3, jump: 1 },
           heldItemId: HeldItemId.Eviolite,
         });
         const { engine: engineWith } = buildItemTestEngine([
@@ -240,7 +240,7 @@ describe("Eviolite", () => {
             id: "attacker-with",
             playerId: PlayerId.Player1,
             position: { x: 0, y: 0 },
-            derivedStats: { movement: 3, jump: 1, initiative: 100 },
+            derivedStats: { movement: 3, jump: 1 },
           }),
           holderWith,
         ]);
@@ -266,14 +266,14 @@ describe("Eviolite", () => {
             spDefense: 75,
             speed: 65,
           },
-          derivedStats: { movement: 3, jump: 1, initiative: 10 },
+          derivedStats: { movement: 3, jump: 1 },
         });
         const { engine: engineWithout } = buildItemTestEngine([
           MockPokemon.fresh(MockPokemon.squirtle, {
             id: "attacker-without",
             playerId: PlayerId.Player1,
             position: { x: 0, y: 0 },
-            derivedStats: { movement: 3, jump: 1, initiative: 100 },
+            derivedStats: { movement: 3, jump: 1 },
           }),
           holderWithout,
         ]);

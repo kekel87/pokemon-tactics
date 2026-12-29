@@ -12,13 +12,13 @@ describe("psybeam", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["psybeam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([attacker, foe]);
@@ -44,19 +44,19 @@ describe("psybeam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["psybeam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe1 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-1",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-2",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([attacker, foe1, foe2]);
@@ -81,19 +81,19 @@ describe("psybeam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["psybeam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeOnLine = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-on-line",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeOffLine = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-off-line",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([attacker, foeOnLine, foeOffLine]);
@@ -123,13 +123,13 @@ describe("psybeam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["psybeam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeBehind = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-behind",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([attacker, foeBehind]);

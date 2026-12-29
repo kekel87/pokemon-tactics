@@ -11,7 +11,7 @@ function damageAgainst(defenseStage: number): number {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["darkest-lariat"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const defender = MockPokemon.fresh(MockPokemon.base, {
     id: "defender",
@@ -20,7 +20,7 @@ function damageAgainst(defenseStage: number): number {
     currentHp: 400,
     maxHp: 400,
     combatStats: { hp: 400, attack: 50, defense: 100, spAttack: 50, spDefense: 100, speed: 10 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
     statStages: {
       ...ZERO_STAT_STAGES,
       [StatName.Attack]: 0,

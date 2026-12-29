@@ -30,14 +30,14 @@ describe("Salac Berry", () => {
           spDefense: 500,
           speed: 50,
         },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.SalacBerry,
       });
       const attacker = MockPokemon.fresh(MockPokemon.squirtle, {
         id: "attacker",
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         combatStats: { hp: 104, attack: 53, defense: 70, spAttack: 55, spDefense: 69, speed: 48 },
       });
       const { engine } = buildItemTestEngine([attacker, holder]);
@@ -78,14 +78,14 @@ describe("Salac Berry", () => {
           spDefense: 200,
           speed: 50,
         },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.SalacBerry,
       });
       const attacker = MockPokemon.fresh(MockPokemon.squirtle, {
         id: "attacker",
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         combatStats: { hp: 104, attack: 500, defense: 70, spAttack: 55, spDefense: 69, speed: 48 },
       });
       const { engine } = buildItemTestEngine([attacker, holder]);
@@ -141,7 +141,7 @@ describe("Salac Berry", () => {
           spDefense: 200,
           speed: 50,
         },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.SalacBerry,
         statStages: {
           hp: 0,
@@ -158,7 +158,7 @@ describe("Salac Berry", () => {
         id: "attacker",
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         combatStats: { hp: 104, attack: 500, defense: 70, spAttack: 55, spDefense: 69, speed: 48 },
       });
       const { engine } = buildItemTestEngine([attacker, holder]);

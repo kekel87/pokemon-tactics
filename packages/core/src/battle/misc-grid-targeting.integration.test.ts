@@ -84,13 +84,13 @@ describe("Misc Batch E — grille-problématiques (plan 155)", () => {
       id: "slowAlly",
       playerId: PlayerId.Player1,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const fastFoe = MockPokemon.fresh(MockPokemon.base, {
       id: "fastFoe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 250 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, slowAlly, fastFoe]);
 

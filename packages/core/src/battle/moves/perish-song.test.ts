@@ -11,7 +11,7 @@ function makeCaster() {
     playerId: PlayerId.Player1,
     position: { x: 4, y: 4 },
     moveIds: ["perish-song"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 
@@ -43,7 +43,7 @@ describe("perish-song", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([makeCaster(), foe]);
 
@@ -65,7 +65,7 @@ describe("perish-song", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([makeCaster(), foe]);
 
@@ -86,7 +86,7 @@ describe("perish-song", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([makeCaster(), farFoe]);
 
@@ -108,7 +108,7 @@ describe("perish-song", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([makeCaster(), foe]);
 

@@ -19,7 +19,7 @@ function fire(foeX: number, foeStats: typeof BASE_STATS = BASE_STATS) {
     position: { x: 0, y: 2 },
     moveIds: ["secret-sword"],
     combatStats: { hp: 100, attack: 50, defense: 50, spAttack: 100, spDefense: 50, speed: 50 },
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -28,7 +28,7 @@ function fire(foeX: number, foeStats: typeof BASE_STATS = BASE_STATS) {
     currentHp: 900,
     maxHp: 900,
     combatStats: foeStats,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine } = buildMoveTestEngine([attacker, foe], { gridSize: 8, random: () => 0 });
   return engine.submitAction(PlayerId.Player1, {

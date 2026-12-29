@@ -15,7 +15,7 @@ describe("final-gambit", () => {
       currentHp: 120,
       maxHp: 200,
       moveIds: ["final-gambit"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -24,7 +24,7 @@ describe("final-gambit", () => {
       position: { x: 3, y: 2 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe]);
 
@@ -50,7 +50,7 @@ describe("final-gambit", () => {
       currentHp: 120,
       maxHp: 200,
       moveIds: ["final-gambit"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -59,7 +59,7 @@ describe("final-gambit", () => {
       position: { x: 3, y: 2 },
       currentHp: 300,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe]);
 

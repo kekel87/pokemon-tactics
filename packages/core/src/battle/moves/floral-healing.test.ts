@@ -11,7 +11,7 @@ function fire(allyX: number) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 2 },
     moveIds: ["floral-healing"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const ally = MockPokemon.fresh(MockPokemon.base, {
     id: "ally",
@@ -19,7 +19,7 @@ function fire(allyX: number) {
     position: { x: allyX, y: 2 },
     currentHp: 60,
     maxHp: 200,
-    derivedStats: { movement: 3, jump: 1, initiative: 50 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([caster, ally], { gridSize: 8 });
   const result = engine.submitAction(PlayerId.Player1, {

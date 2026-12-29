@@ -10,13 +10,13 @@ describe("sludge-bomb", () => {
     const caster = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.charmander, {
       id: "target-1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const hpBefore = target.currentHp;
     const { engine, state } = buildMoveTestEngine([caster, target]);
@@ -39,7 +39,7 @@ describe("sludge-bomb", () => {
     const caster = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.charmander, {
       id: "target-1",
@@ -47,7 +47,7 @@ describe("sludge-bomb", () => {
       position: { x: 3, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 
@@ -69,19 +69,19 @@ describe("sludge-bomb", () => {
     const caster = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.charmander, {
       id: "target-1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const farTarget = MockPokemon.fresh(MockPokemon.squirtle, {
       id: "far-target",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const hpBefore = farTarget.currentHp;
     const { engine, state } = buildMoveTestEngine([caster, target, farTarget]);
@@ -102,12 +102,12 @@ describe("sludge-bomb", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["sludge-bomb"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const targetBehindPillar = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player2,
       position: { x: 4, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, targetBehindPillar]);
@@ -131,19 +131,19 @@ describe("sludge-bomb", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["sludge-bomb"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const onEpicenterTile = MockPokemon.fresh(MockPokemon.charmander, {
       id: "on-epicenter",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const justBehindPillar = MockPokemon.fresh(MockPokemon.charmander, {
       id: "just-behind",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, onEpicenterTile, justBehindPillar]);

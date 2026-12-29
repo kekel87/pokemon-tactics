@@ -18,14 +18,14 @@ describe("Black Sludge", () => {
         currentHp: 100,
         maxHp: 200,
         combatStats: { hp: 200, attack: 95, defense: 125, spAttack: 90, spDefense: 75, speed: 65 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.BlackSludge,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 5, y: 5 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([weezing, foe]);
 
@@ -50,14 +50,14 @@ describe("Black Sludge", () => {
         currentHp: 200,
         maxHp: 200,
         combatStats: { hp: 200, attack: 95, defense: 125, spAttack: 90, spDefense: 75, speed: 65 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.BlackSludge,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 5, y: 5 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([weezing, foe]);
 
@@ -82,14 +82,14 @@ describe("Black Sludge", () => {
         orientation: Direction.East,
         currentHp: 104,
         maxHp: 104,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.BlackSludge,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 5, y: 5 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([squirtle, foe]);
 
@@ -116,14 +116,14 @@ describe("Black Sludge", () => {
         currentHp: 10,
         maxHp,
         combatStats: { hp: maxHp, attack: 53, defense: 70, spAttack: 55, spDefense: 69, speed: 48 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.BlackSludge,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 5, y: 5 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([squirtle, foe]);
 

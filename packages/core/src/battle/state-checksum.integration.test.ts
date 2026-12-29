@@ -206,20 +206,20 @@ describe("battleStateChecksum — parité entre deux moteurs", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["tackle"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
         id: "target",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
         currentHp: 1,
-        derivedStats: { movement: 3, jump: 1, initiative: 50 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const bystander = MockPokemon.fresh(MockPokemon.base, {
         id: "bystander",
         playerId: PlayerId.Player2,
         position: { x: 4, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 5 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       return buildMoveTestEngine([attacker, target, bystander], { random: createPrng(7) });
     };

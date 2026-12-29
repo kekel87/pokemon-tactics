@@ -116,14 +116,14 @@ function damageWith(
     currentHp: 300,
     maxHp: 300,
     combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine } = buildItemTestEngine([
     MockPokemon.fresh(MockPokemon.squirtle, {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId,
     }),
     target,

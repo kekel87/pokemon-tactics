@@ -12,7 +12,7 @@ describe("beat-up", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["beat-up"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -20,7 +20,7 @@ describe("beat-up", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foe], { random: () => 0.5 });
 
@@ -40,13 +40,13 @@ describe("beat-up", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["beat-up"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foe], { random: () => 0.5 });
 
@@ -67,21 +67,21 @@ describe("beat-up", () => {
       position: { x: 0, y: 0 },
       moveIds: ["beat-up"],
       baseStats: { hp: 100, attack: 50, defense: 50, spAttack: 50, spDefense: 50, speed: 50 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally1 = MockPokemon.fresh(MockPokemon.base, {
       id: "ally1",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 1 },
       baseStats: { hp: 100, attack: 60, defense: 50, spAttack: 50, spDefense: 50, speed: 50 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally2 = MockPokemon.fresh(MockPokemon.base, {
       id: "ally2",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       baseStats: { hp: 100, attack: 70, defense: 50, spAttack: 50, spDefense: 50, speed: 50 },
-      derivedStats: { movement: 3, jump: 1, initiative: 80 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -89,7 +89,7 @@ describe("beat-up", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, ally1, ally2, foe], {
       gridSize: 6,
@@ -119,13 +119,13 @@ describe("beat-up", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["beat-up"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const statusedAlly = MockPokemon.fresh(MockPokemon.base, {
       id: "statused-ally",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
       statusEffects: [{ type: StatusType.Burned, remainingTurns: null }],
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
@@ -134,7 +134,7 @@ describe("beat-up", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, statusedAlly, foe], {
       gridSize: 6,

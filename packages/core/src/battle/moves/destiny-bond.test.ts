@@ -13,7 +13,7 @@ describe("destiny-bond", () => {
       currentHp: 1,
       maxHp: 200,
       moveIds: ["destiny-bond"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -23,7 +23,7 @@ describe("destiny-bond", () => {
       currentHp: 300,
       maxHp: 300,
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 

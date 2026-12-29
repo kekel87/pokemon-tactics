@@ -28,7 +28,7 @@ function foulPlayDamage(
     moveIds: ["foul-play"],
     combatStats: { hp: 100, attack: 30, defense: 50, spAttack: 50, spDefense: 50, speed: 50 },
     statStages: { ...MockPokemon.base.statStages, ...options.attackerStages },
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const defender = MockPokemon.fresh(MockPokemon.charmander, {
     id: "defender",
@@ -38,7 +38,7 @@ function foulPlayDamage(
     currentHp: defenderStats.hp,
     combatStats: defenderStats,
     statStages: { ...MockPokemon.charmander.statStages, ...options.defenderStages },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([attacker, defender], { random: createPrng(0) });
   const hpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;
@@ -87,14 +87,14 @@ describe("foul-play", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["foul-play"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       substituteHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
     const hpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;

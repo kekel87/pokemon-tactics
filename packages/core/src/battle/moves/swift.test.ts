@@ -11,7 +11,7 @@ describe("swift", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["swift"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -19,7 +19,7 @@ describe("swift", () => {
       position: { x: 3, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
     const hpBefore = state.pokemon.get("target")?.currentHp ?? 0;
@@ -42,7 +42,7 @@ describe("swift", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["swift"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target1 = MockPokemon.fresh(MockPokemon.base, {
       id: "target1",
@@ -50,7 +50,7 @@ describe("swift", () => {
       position: { x: 3, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target2 = MockPokemon.fresh(MockPokemon.base, {
       id: "target2",
@@ -58,7 +58,7 @@ describe("swift", () => {
       position: { x: 3, y: 1 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([caster, target1, target2]);
 
@@ -80,7 +80,7 @@ describe("swift", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["swift"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -88,7 +88,7 @@ describe("swift", () => {
       position: { x: 3, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const farTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "far-target",
@@ -96,7 +96,7 @@ describe("swift", () => {
       position: { x: 5, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const hpBefore = farTarget.currentHp;
     const { engine, state } = buildMoveTestEngine([caster, target, farTarget]);

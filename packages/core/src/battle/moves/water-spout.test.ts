@@ -11,13 +11,13 @@ function fire(foeX: number, attackerHp: number) {
     moveIds: ["water-spout"],
     currentHp: attackerHp,
     maxHp: 100,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
     playerId: PlayerId.Player2,
     position: { x: foeX, y: 2 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine } = buildMoveTestEngine([attacker, foe], { gridSize: 8, random: () => 0.5 });
   return engine.submitAction(PlayerId.Player1, {

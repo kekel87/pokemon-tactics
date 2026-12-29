@@ -11,13 +11,13 @@ describe("razor-wind", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 0 },
       moveIds: ["razor-wind"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
 
@@ -44,13 +44,13 @@ describe("razor-wind", () => {
       moveIds: ["razor-wind"],
       chargingMove: { moveId: "razor-wind", targetPosition: { x: 2, y: 0 } },
       lockedMoveId: "razor-wind",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
 

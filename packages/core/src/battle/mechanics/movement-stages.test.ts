@@ -15,13 +15,13 @@ describe("movement recalculation after speed stage changes", () => {
       orientation: Direction.East,
       baseStats: { hp: 55, attack: 70, defense: 45, spAttack: 70, spDefense: 50, speed: 60 },
       moveIds: ["agility"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 4, jump: 1, initiative: 10 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([growlithe, foe]);
 
@@ -48,13 +48,13 @@ describe("movement recalculation after speed stage changes", () => {
       orientation: Direction.East,
       baseStats: { hp: 35, attack: 55, defense: 40, spAttack: 50, spDefense: 50, speed: 90 },
       moveIds: ["agility"],
-      derivedStats: { movement: 5, jump: 1, initiative: 100 },
+      derivedStats: { movement: 5, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 4, jump: 1, initiative: 10 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([pikachu, foe]);
 

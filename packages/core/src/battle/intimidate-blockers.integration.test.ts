@@ -19,7 +19,7 @@ function intimidator(): PokemonInstance {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     abilityId: "intimidate",
-    derivedStats: { movement: 4, jump: 1, initiative: 100 },
+    derivedStats: { movement: 4, jump: 1 },
   });
 }
 

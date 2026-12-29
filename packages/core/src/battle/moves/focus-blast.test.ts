@@ -13,7 +13,7 @@ describe("focus-blast", () => {
       position: { x: 0, y: 0 },
       moveIds: ["focus-blast"],
       combatStats: { hp: 100, attack: 50, defense: 50, spAttack: 130, spDefense: 50, speed: 100 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
@@ -21,7 +21,7 @@ describe("focus-blast", () => {
       position: { x: 3, y: 0 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
 
@@ -60,7 +60,7 @@ describe("focus-blast", () => {
       position: { x: 0, y: 0 },
       moveIds: ["focus-blast"],
       combatStats: { hp: 100, attack: 50, defense: 50, spAttack: 130, spDefense: 50, speed: 100 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.charmander, {
       id: "defender",
@@ -68,7 +68,7 @@ describe("focus-blast", () => {
       position: { x: 3, y: 0 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], { random: createPrng(1) });
 

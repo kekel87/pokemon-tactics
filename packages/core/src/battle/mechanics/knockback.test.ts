@@ -15,7 +15,7 @@ describe("knockback", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       moveIds: ["dragon-tail"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       ...overrides,
     });
   }
@@ -25,7 +25,7 @@ describe("knockback", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       ...overrides,
     });
   }
@@ -78,7 +78,7 @@ describe("knockback", () => {
       id: "blocker",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe, blocker]);
 
@@ -119,13 +119,13 @@ describe("knockback", () => {
       id: "foe-front",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeDiag = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-diag",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foeFront, foeDiag]);
 

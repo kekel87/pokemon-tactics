@@ -13,13 +13,13 @@ describe("coaching", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["coaching"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, ally]);
 
@@ -43,13 +43,13 @@ describe("coaching", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["coaching"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, ally]);
 
@@ -70,13 +70,13 @@ describe("coaching", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["coaching"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([user, enemy]);
 

@@ -18,20 +18,20 @@ describe("misty-terrain — major status blocked for grounded mon on zone", () =
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 4 },
       moveIds: ["thunder-wave"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target, enemy], {
       activePokemonId: "enemy",
@@ -67,20 +67,20 @@ describe("misty-terrain — major status blocked for grounded mon on zone", () =
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 4 },
       moveIds: ["confuse-ray"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target, enemy], {
       activePokemonId: "enemy",
@@ -116,20 +116,20 @@ describe("misty-terrain — major status blocked for grounded mon on zone", () =
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     // Pidgey is Normal/Flying — not grounded
     const flyer = MockPokemon.fresh(MockPokemon.pidgey, {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 4 },
       moveIds: ["thunder-wave"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, flyer, enemy], {
       activePokemonId: "enemy",
@@ -164,7 +164,7 @@ describe("misty-terrain — Dragon move ×0.5 vs grounded target on zone", () =>
       position: { x: 1, y: 0 },
       moveIds: ["dragon-breath"],
       combatStats: { hp: 100, attack: 50, defense: 50, spAttack: 200, spDefense: 50, speed: 80 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baseTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -172,7 +172,7 @@ describe("misty-terrain — Dragon move ×0.5 vs grounded target on zone", () =>
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baseEngine, state: baseState } = buildMoveTestEngine([
       baseAttacker,
@@ -191,7 +191,7 @@ describe("misty-terrain — Dragon move ×0.5 vs grounded target on zone", () =>
       id: "caster",
       playerId: PlayerId.Player2,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const terrainAttacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
@@ -200,7 +200,7 @@ describe("misty-terrain — Dragon move ×0.5 vs grounded target on zone", () =>
       position: { x: 1, y: 0 },
       moveIds: ["dragon-breath"],
       combatStats: { hp: 100, attack: 50, defense: 50, spAttack: 200, spDefense: 50, speed: 80 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const terrainTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -208,7 +208,7 @@ describe("misty-terrain — Dragon move ×0.5 vs grounded target on zone", () =>
       position: { x: 3, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: terrainEngine, state: terrainState } = buildMoveTestEngine([
       terrainAttacker,
@@ -241,13 +241,13 @@ describe("misty-terrain — move posting", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["misty-terrain"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 

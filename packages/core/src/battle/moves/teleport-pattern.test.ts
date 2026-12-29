@@ -12,13 +12,13 @@ describe("teleport (pure 1-turn)", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["teleport"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const bystander = MockPokemon.fresh(MockPokemon.charmander, {
       id: "bystander",
       playerId: PlayerId.Player2,
       position: { x: 7, y: 7 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, bystander], {
       gridSize: 8,
@@ -43,13 +43,13 @@ describe("teleport (pure 1-turn)", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["teleport"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const blocker = MockPokemon.fresh(MockPokemon.charmander, {
       id: "blocker",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([caster, blocker], {
       gridSize: 8,
@@ -86,13 +86,13 @@ describe("two-turn TP charge — T1 behaviour", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: [moveId],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const defender = MockPokemon.fresh(MockPokemon.charmander, {
         id: "defender",
         playerId: PlayerId.Player2,
         position: { x: 3, y: 1 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildMoveTestEngine([caster, defender], {
         gridSize: 8,
@@ -126,13 +126,13 @@ describe("teleport range invariants", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["teleport"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.charmander, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 6, y: 6 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([caster, enemy], {
       gridSize: 8,

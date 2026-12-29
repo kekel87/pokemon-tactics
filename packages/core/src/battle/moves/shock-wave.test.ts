@@ -11,13 +11,13 @@ describe("shock-wave", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["shock-wave"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, foe]);
     const hpBefore = state.pokemon.get(foe.id)?.currentHp ?? 0;
@@ -40,19 +40,19 @@ describe("shock-wave", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["shock-wave"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe1 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-2",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([user, foe1, foe2]);
 
@@ -74,19 +74,19 @@ describe("shock-wave", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["shock-wave"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeOutside = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-outside",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeInside = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-inside",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([user, foeOutside, foeInside]);
 

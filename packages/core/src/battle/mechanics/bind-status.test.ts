@@ -14,14 +14,14 @@ describe("trapped status", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["wrap"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([source, target]);
 
@@ -54,14 +54,14 @@ describe("trapped status", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["wrap"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([source, target]);
 
@@ -91,7 +91,7 @@ describe("trapped status", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["wrap"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -99,7 +99,7 @@ describe("trapped status", () => {
       position: { x: 1, y: 0 },
       currentHp: 100,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([source, target]);
 
@@ -141,7 +141,7 @@ describe("trapped status", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["wrap"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -150,7 +150,7 @@ describe("trapped status", () => {
       currentHp: 200,
       maxHp: 200,
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([source, target]);
 
@@ -196,7 +196,7 @@ describe("trapped status", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["wrap"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const knocker = MockPokemon.fresh(MockPokemon.base, {
       id: "knocker",
@@ -204,13 +204,13 @@ describe("trapped status", () => {
       position: { x: 0, y: 1 },
       orientation: Direction.East,
       moveIds: ["dragon-tail"],
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([source, knocker, target]);
 

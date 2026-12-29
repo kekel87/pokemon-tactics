@@ -46,13 +46,13 @@ function loneSacrificeScene(extraCamps: number) {
     playerId: PlayerId.Player1,
     position: { x: 2, y: 2 },
     moveIds: ["healing-wish"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const target = fresh(MockPokemon.base, {
     id: "foe",
     playerId: PlayerId.Player2,
     position: { x: 3, y: 2 },
-    derivedStats: { movement: 3, jump: 1, initiative: 1 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const others =
     extraCamps === 0
@@ -62,7 +62,7 @@ function loneSacrificeScene(extraCamps: number) {
             id: "third",
             playerId: PlayerId.Player3,
             position: { x: 6, y: 6 },
-            derivedStats: { movement: 3, jump: 1, initiative: 1 },
+            derivedStats: { movement: 3, jump: 1 },
           }),
         ];
   return buildMoveTestEngine([caster, target, ...others]);
@@ -156,10 +156,10 @@ describe("BattleEngine — PlayerEliminated", () => {
 describe("BattleEngine — PlayerEliminated, cas de la revue du plan 210", () => {
   it("à quatre camps, trois éliminations s'annoncent dans l'ordre et le vainqueur jamais", () => {
     const camps = [
-      { id: "camp-1", playerId: PlayerId.Player1, position: { x: 1, y: 1 }, initiative: 100 },
-      { id: "camp-2", playerId: PlayerId.Player2, position: { x: 4, y: 1 }, initiative: 80 },
-      { id: "camp-3", playerId: PlayerId.Player3, position: { x: 1, y: 4 }, initiative: 60 },
-      { id: "camp-4", playerId: PlayerId.Player4, position: { x: 4, y: 4 }, initiative: 40 },
+      { id: "camp-1", playerId: PlayerId.Player1, position: { x: 1, y: 1 } },
+      { id: "camp-2", playerId: PlayerId.Player2, position: { x: 4, y: 1 } },
+      { id: "camp-3", playerId: PlayerId.Player3, position: { x: 1, y: 4 } },
+      { id: "camp-4", playerId: PlayerId.Player4, position: { x: 4, y: 4 } },
     ];
     const { engine, state } = buildMoveTestEngine(
       camps.map((camp) =>
@@ -168,7 +168,7 @@ describe("BattleEngine — PlayerEliminated, cas de la revue du plan 210", () =>
           playerId: camp.playerId,
           position: camp.position,
           moveIds: ["healing-wish"],
-          derivedStats: { movement: 3, jump: 1, initiative: camp.initiative },
+          derivedStats: { movement: 3, jump: 1 },
         }),
       ),
     );
@@ -211,13 +211,13 @@ describe("BattleEngine — PlayerEliminated, cas de la revue du plan 210", () =>
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["healing-wish"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 6, y: 6 },
-      derivedStats: { movement: 3, jump: 1, initiative: 1 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
     const bonded = state.pokemon.get("user");

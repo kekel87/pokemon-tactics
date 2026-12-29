@@ -12,7 +12,7 @@ describe("fissure", () => {
       playerId: PlayerId.Player1,
       position: { x: 1, y: 2 },
       moveIds: ["fissure"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const near = MockPokemon.fresh(MockPokemon.base, {
       id: "near",
@@ -21,7 +21,7 @@ describe("fissure", () => {
       position: { x: 2, y: 2 },
       currentHp: 200,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const far = MockPokemon.fresh(MockPokemon.base, {
       id: "far",
@@ -30,7 +30,7 @@ describe("fissure", () => {
       position: { x: 3, y: 2 },
       currentHp: 200,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([user, near, far]);
 

@@ -103,7 +103,6 @@ function makePokemon(opts: {
   playerId: PlayerId;
   position: { x: number; y: number };
   moveIds: string[];
-  initiative?: number;
 }): PokemonInstance {
   const data = loadData();
   const def = data.pokemon.find((p) => p.id === opts.definitionId);
@@ -123,7 +122,6 @@ function makePokemon(opts: {
     derivedStats: {
       movement: computeMovement(def.baseStats.speed, 0),
       jump: 1,
-      initiative: opts.initiative ?? combat.speed,
     },
     statStages: { ...ZERO_STAGES },
     statusEffects: [],
@@ -151,7 +149,6 @@ describe("Realistic 2v2 aura protection (full BattleEngine + registries)", () =>
       playerId: PlayerId.Player1,
       position: { x: 3, y: 3 },
       moveIds: ["mist"],
-      initiative: 10,
     });
     const lapras = makePokemon({
       id: "p1-lapras",
@@ -159,7 +156,6 @@ describe("Realistic 2v2 aura protection (full BattleEngine + registries)", () =>
       playerId: PlayerId.Player1,
       position: { x: 4, y: 3 },
       moveIds: ["surf"],
-      initiative: 10,
     });
     const charizard = makePokemon({
       id: "p2-charizard",
@@ -167,7 +163,6 @@ describe("Realistic 2v2 aura protection (full BattleEngine + registries)", () =>
       playerId: PlayerId.Player2,
       position: { x: 5, y: 3 },
       moveIds: ["growl"],
-      initiative: 100,
     });
 
     const { engine, state } = buildFullEngine([articuno, lapras, charizard]);
@@ -175,7 +170,7 @@ describe("Realistic 2v2 aura protection (full BattleEngine + registries)", () =>
 
     postAura(state, articuno, AuraKind.Mist);
 
-    // First action: Charizard (highest initiative)
+    // First action: Charizard
     const result = engine.submitAction(PlayerId.Player2, {
       kind: ActionKind.UseMove,
       pokemonId: "p2-charizard",
@@ -205,7 +200,6 @@ describe("Realistic 2v2 aura protection (full BattleEngine + registries)", () =>
       playerId: PlayerId.Player1,
       position: { x: 3, y: 3 },
       moveIds: ["safeguard"],
-      initiative: 10,
     });
     const venusaur = makePokemon({
       id: "p1-venusaur",
@@ -213,7 +207,6 @@ describe("Realistic 2v2 aura protection (full BattleEngine + registries)", () =>
       playerId: PlayerId.Player1,
       position: { x: 4, y: 3 },
       moveIds: ["tackle"],
-      initiative: 10,
     });
     const raichu = makePokemon({
       id: "p2-raichu",
@@ -221,7 +214,6 @@ describe("Realistic 2v2 aura protection (full BattleEngine + registries)", () =>
       playerId: PlayerId.Player2,
       position: { x: 5, y: 3 },
       moveIds: ["thunder-wave"],
-      initiative: 100,
     });
 
     const { engine, state } = buildFullEngine([alakazam, venusaur, raichu]);

@@ -38,7 +38,7 @@ describe("Reflect aura — Physical damage reduction", () => {
       position: { x: 1, y: 0 },
       moveIds: ["tackle"],
       combatStats: STRONG_PHYS_ATTACK,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baselineTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -46,7 +46,7 @@ describe("Reflect aura — Physical damage reduction", () => {
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baselineEngine, state: baselineState } = buildMoveTestEngine(
       [baselineTarget, baselineAttacker],
@@ -66,7 +66,7 @@ describe("Reflect aura — Physical damage reduction", () => {
       position: { x: 1, y: 0 },
       moveIds: ["tackle"],
       combatStats: STRONG_PHYS_ATTACK,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const screenTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -74,7 +74,7 @@ describe("Reflect aura — Physical damage reduction", () => {
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: screenEngine, state: screenState } = buildMoveTestEngine(
       [screenTarget, screenAttacker],
@@ -110,7 +110,7 @@ describe("Light Screen aura — Special damage reduction", () => {
       position: { x: 1, y: 0 },
       moveIds: ["water-gun"],
       combatStats: STRONG_SPECIAL_ATTACK,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baselineTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -118,7 +118,7 @@ describe("Light Screen aura — Special damage reduction", () => {
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baselineEngine, state: baselineState } = buildMoveTestEngine(
       [baselineTarget, baselineAttacker],
@@ -138,7 +138,7 @@ describe("Light Screen aura — Special damage reduction", () => {
       position: { x: 1, y: 0 },
       moveIds: ["water-gun"],
       combatStats: STRONG_SPECIAL_ATTACK,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const screenTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -146,7 +146,7 @@ describe("Light Screen aura — Special damage reduction", () => {
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: screenEngine, state: screenState } = buildMoveTestEngine(
       [screenTarget, screenAttacker],
@@ -182,7 +182,7 @@ describe("Brick Break vs caster of aura in melee", () => {
       position: { x: 1, y: 0 },
       moveIds: ["brick-break"],
       combatStats: STRONG_PHYS_ATTACK,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baselineTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "caster",
@@ -190,7 +190,7 @@ describe("Brick Break vs caster of aura in melee", () => {
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baselineEngine, state: baselineState } = buildMoveTestEngine(
       [baselineTarget, baselineAttacker],
@@ -210,7 +210,7 @@ describe("Brick Break vs caster of aura in melee", () => {
       position: { x: 1, y: 0 },
       moveIds: ["brick-break"],
       combatStats: STRONG_PHYS_ATTACK,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const auraCaster = MockPokemon.fresh(MockPokemon.base, {
       id: "caster",
@@ -218,7 +218,7 @@ describe("Brick Break vs caster of aura in melee", () => {
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: auraEngine, state: auraState } = buildMoveTestEngine(
       [auraCaster, auraAttacker],
@@ -265,7 +265,7 @@ describe("Brick Break vs protected ally of aura caster", () => {
       position: { x: 3, y: 0 },
       moveIds: ["brick-break"],
       combatStats: STRONG_PHYS_ATTACK,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baselineTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -273,13 +273,13 @@ describe("Brick Break vs protected ally of aura caster", () => {
       position: { x: 2, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baselineCaster = MockPokemon.fresh(MockPokemon.base, {
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baselineEngine, state: baselineState } = buildMoveTestEngine(
       [baselineCaster, baselineTarget, baselineAttacker],
@@ -299,7 +299,7 @@ describe("Brick Break vs protected ally of aura caster", () => {
       position: { x: 3, y: 0 },
       moveIds: ["brick-break"],
       combatStats: STRONG_PHYS_ATTACK,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const auraTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -307,13 +307,13 @@ describe("Brick Break vs protected ally of aura caster", () => {
       position: { x: 2, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const auraCaster = MockPokemon.fresh(MockPokemon.base, {
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: auraEngine, state: auraState } = buildMoveTestEngine(
       [auraCaster, auraTarget, auraAttacker],
@@ -353,7 +353,7 @@ describe("Brick Break vs unprotected target", () => {
       position: { x: 1, y: 0 },
       moveIds: ["brick-break"],
       combatStats: STRONG_PHYS_ATTACK,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -361,13 +361,13 @@ describe("Brick Break vs unprotected target", () => {
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const farCaster = MockPokemon.fresh(MockPokemon.base, {
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 11, y: 11 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([target, attacker, farCaster], {
       activePokemonId: "attacker",
@@ -403,7 +403,7 @@ describe("Brick Break vs double-protected caster in melee", () => {
       position: { x: 3, y: 0 },
       moveIds: ["brick-break"],
       combatStats: STRONG_PHYS_ATTACK,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -411,13 +411,13 @@ describe("Brick Break vs double-protected caster in melee", () => {
       position: { x: 2, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([ally, target, attacker], {
       activePokemonId: "attacker",

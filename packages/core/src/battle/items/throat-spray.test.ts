@@ -22,7 +22,7 @@ describe("Throat Spray", () => {
         position: { x: 0, y: 0 },
         orientation: Direction.East,
         moveIds: ["snarl"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.ThroatSpray,
       });
       const foe = MockPokemon.fresh(MockPokemon.charmander, {
@@ -32,7 +32,7 @@ describe("Throat Spray", () => {
         orientation: Direction.West,
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([holder, foe]);
 
@@ -79,7 +79,7 @@ describe("Throat Spray", () => {
         position: { x: 0, y: 0 },
         orientation: Direction.East,
         moveIds: ["growl"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.ThroatSpray,
       });
       const foe = MockPokemon.fresh(MockPokemon.charmander, {
@@ -87,7 +87,7 @@ describe("Throat Spray", () => {
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
         orientation: Direction.West,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([holder, foe]);
 
@@ -114,7 +114,7 @@ describe("Throat Spray", () => {
         position: { x: 0, y: 0 },
         orientation: Direction.East,
         moveIds: ["tackle"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.ThroatSpray,
       });
       const foe = MockPokemon.fresh(MockPokemon.charmander, {
@@ -124,7 +124,7 @@ describe("Throat Spray", () => {
         orientation: Direction.West,
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([holder, foe]);
 

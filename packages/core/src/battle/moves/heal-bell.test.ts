@@ -12,7 +12,7 @@ function team(allyX: number) {
     position: { x: 0, y: 0 },
     moveIds: ["heal-bell"],
     statusEffects: [{ type: StatusType.Burned, remainingTurns: 3 }],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const ally = MockPokemon.fresh(MockPokemon.base, {
     id: "ally",
@@ -20,14 +20,14 @@ function team(allyX: number) {
     position: { x: allyX, y: 0 },
     statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: 3 }],
     volatileStatuses: [{ type: StatusType.Confused, remainingTurns: 2 }],
-    derivedStats: { movement: 3, jump: 1, initiative: 50 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
     playerId: PlayerId.Player2,
     position: { x: 1, y: 1 },
     statusEffects: [{ type: StatusType.Poisoned, remainingTurns: 5 }],
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([caster, ally, foe]);
   const result = engine.submitAction(PlayerId.Player1, {

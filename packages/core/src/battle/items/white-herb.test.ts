@@ -14,7 +14,7 @@ describe("White Herb", () => {
         playerId: PlayerId.Player2,
         position: { x: 2, y: 2 },
         heldItemId: HeldItemId.WhiteHerb,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const magneton = MockPokemon.fresh(MockPokemon.base, {
         id: "magneton",
@@ -22,7 +22,7 @@ describe("White Herb", () => {
         playerId: PlayerId.Player1,
         position: { x: 2, y: 0 },
         moveIds: ["growl"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([magneton, holder]);
 
@@ -70,7 +70,7 @@ describe("White Herb", () => {
         id: "target",
         playerId: PlayerId.Player2,
         position: { x: 2, y: 2 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const magneton = MockPokemon.fresh(MockPokemon.base, {
         id: "magneton",
@@ -78,7 +78,7 @@ describe("White Herb", () => {
         playerId: PlayerId.Player1,
         position: { x: 2, y: 0 },
         moveIds: ["growl"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([magneton, target]);
 
@@ -105,7 +105,7 @@ describe("White Herb", () => {
         playerId: PlayerId.Player2,
         position: { x: 2, y: 2 },
         heldItemId: HeldItemId.WhiteHerb,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const magneton = MockPokemon.fresh(MockPokemon.base, {
         id: "magneton",
@@ -113,7 +113,7 @@ describe("White Herb", () => {
         playerId: PlayerId.Player1,
         position: { x: 2, y: 0 },
         moveIds: ["growl"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([magneton, holder]);
 
@@ -158,7 +158,7 @@ describe("White Herb", () => {
         playerId: PlayerId.Player2,
         position: { x: 2, y: 2 },
         heldItemId: HeldItemId.WhiteHerb,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const magneton = MockPokemon.fresh(MockPokemon.base, {
         id: "magneton",
@@ -166,7 +166,7 @@ describe("White Herb", () => {
         playerId: PlayerId.Player1,
         position: { x: 2, y: 0 },
         moveIds: ["growl"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([magneton, holder]);
 
@@ -197,7 +197,7 @@ describe("White Herb", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["close-combat"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.WhiteHerb,
         combatStats: { hp: 130, attack: 130, defense: 80, spAttack: 65, spDefense: 85, speed: 55 },
       });
@@ -205,7 +205,7 @@ describe("White Herb", () => {
         id: "target",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([machamp, target]);
 
@@ -236,7 +236,7 @@ describe("White Herb", () => {
         position: { x: 2, y: 2 },
         abilityId: "clear-body",
         heldItemId: HeldItemId.WhiteHerb,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const magneton = MockPokemon.fresh(MockPokemon.base, {
         id: "magneton",
@@ -244,7 +244,7 @@ describe("White Herb", () => {
         playerId: PlayerId.Player1,
         position: { x: 2, y: 0 },
         moveIds: ["growl"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([magneton, holder]);
 

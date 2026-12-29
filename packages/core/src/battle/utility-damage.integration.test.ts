@@ -14,7 +14,7 @@ function duel(attackerMoves: string[]) {
     position: { x: 0, y: 0 },
     moveIds: attackerMoves,
     combatStats: { hp: 100, attack: 120, defense: 55, spAttack: 120, spDefense: 55, speed: 120 },
-    derivedStats: { movement: 3, jump: 1, initiative: 200 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -24,7 +24,7 @@ function duel(attackerMoves: string[]) {
     currentHp: 300,
     maxHp: 300,
     combatStats: { hp: 300, attack: 40, defense: 40, spAttack: 40, spDefense: 40, speed: 10 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   return buildMoveTestEngine([attacker, foe]);
 }

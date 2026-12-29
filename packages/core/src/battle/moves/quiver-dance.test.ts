@@ -10,7 +10,7 @@ describe("quiver-dance", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["quiver-dance"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const dummy = MockPokemon.fresh(MockPokemon.charmander, {
       id: "dummy",

@@ -14,14 +14,14 @@ describe("Mental Herb (end to end)", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["taunt"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.squirtle, {
         id: "holder",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
         moveIds: ["water-gun", "withdraw"],
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.MentalHerb,
       });
       const { engine } = buildItemTestEngine([taunter, holder]);
@@ -55,14 +55,14 @@ describe("Mental Herb (end to end)", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["taunt"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.squirtle, {
         id: "holder",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
         moveIds: ["water-gun", "withdraw"],
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([taunter, holder]);
 

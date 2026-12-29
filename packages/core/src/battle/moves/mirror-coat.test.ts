@@ -13,13 +13,13 @@ describe("mirror-coat", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.South,
       moveIds: ["mirror-coat"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.charmander, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker]);
     const attackerHpBefore = state.pokemon.get(attacker.id)?.currentHp ?? 0;
@@ -54,14 +54,14 @@ describe("mirror-coat", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.South,
       moveIds: ["mirror-coat"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 3 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker]);
     const attackerHpBefore = state.pokemon.get(attacker.id)?.currentHp ?? 0;

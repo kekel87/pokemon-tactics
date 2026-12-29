@@ -13,7 +13,7 @@ describe("life-dew", () => {
       moveIds: ["life-dew"],
       currentHp: 60,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const allyNear = MockPokemon.fresh(MockPokemon.base, {
       id: "ally-near",
@@ -21,7 +21,7 @@ describe("life-dew", () => {
       position: { x: 3, y: 2 },
       currentHp: 50,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -29,7 +29,7 @@ describe("life-dew", () => {
       position: { x: 0, y: 0 },
       currentHp: 50,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, allyNear, foe]);
 
@@ -56,7 +56,7 @@ describe("life-dew", () => {
       moveIds: ["life-dew"],
       currentHp: 50,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const allyFar = MockPokemon.fresh(MockPokemon.base, {
       id: "ally-far",
@@ -64,13 +64,13 @@ describe("life-dew", () => {
       position: { x: 3, y: 0 },
       currentHp: 50,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, allyFar, foe]);
 
@@ -93,7 +93,7 @@ describe("life-dew", () => {
       moveIds: ["life-dew"],
       currentHp: 100,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeNear = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-near",
@@ -101,7 +101,7 @@ describe("life-dew", () => {
       position: { x: 2, y: 3 },
       currentHp: 50,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foeNear]);
 

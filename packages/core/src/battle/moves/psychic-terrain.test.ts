@@ -17,7 +17,7 @@ describe("psychic-terrain — anti-dash barrier", () => {
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 4, y: 6 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     // Zone r3 around (4,6): tile (2,5) has manhattan = 2+1 = 3 ≤ 3 → INSIDE zone; tile (1,5) has
     // manhattan = 3+1 = 4 > 3 → outside. Dasher at (0,5) heading +x toward (2,5):
@@ -27,7 +27,7 @@ describe("psychic-terrain — anti-dash barrier", () => {
       playerId: PlayerId.Player2,
       position: { x: 0, y: 5 },
       moveIds: ["extreme-speed"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, dasher], {
       gridSize: 9,
@@ -63,20 +63,20 @@ describe("psychic-terrain — anti-dash barrier", () => {
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 5 },
       moveIds: ["extreme-speed"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 8, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, ally, foe], {
       gridSize: 9,
@@ -105,14 +105,14 @@ describe("psychic-terrain — anti-dash barrier", () => {
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     // Pidgey is Normal/Flying — not grounded → immune to barrier
     const flyer = MockPokemon.fresh(MockPokemon.pidgey, {
       playerId: PlayerId.Player2,
       position: { x: 0, y: 5 },
       moveIds: ["quick-attack"],
-      derivedStats: { movement: 4, jump: 2, initiative: 100 },
+      derivedStats: { movement: 4, jump: 2 },
     });
     const { engine, state } = buildMoveTestEngine([caster, flyer], {
       gridSize: 9,
@@ -143,14 +143,14 @@ describe("psychic-terrain — anti-dash barrier", () => {
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const dasher = MockPokemon.fresh(MockPokemon.base, {
       id: "dasher",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
       moveIds: ["extreme-speed"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, dasher], {
       gridSize: 9,
@@ -185,7 +185,7 @@ describe("psychic-terrain — Psychic move ×1.3 boost", () => {
       position: { x: 1, y: 0 },
       moveIds: ["psychic"],
       combatStats: { hp: 55, attack: 50, defense: 45, spAttack: 200, spDefense: 95, speed: 120 },
-      derivedStats: { movement: 4, jump: 1, initiative: 120 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const baseTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -193,7 +193,7 @@ describe("psychic-terrain — Psychic move ×1.3 boost", () => {
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baseEngine, state: baseState } = buildMoveTestEngine([
       baseAttacker,
@@ -215,7 +215,7 @@ describe("psychic-terrain — Psychic move ×1.3 boost", () => {
       position: { x: 2, y: 2 },
       moveIds: ["psychic"],
       combatStats: { hp: 55, attack: 50, defense: 45, spAttack: 200, spDefense: 95, speed: 120 },
-      derivedStats: { movement: 4, jump: 1, initiative: 120 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const terrainTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -223,7 +223,7 @@ describe("psychic-terrain — Psychic move ×1.3 boost", () => {
       position: { x: 3, y: 2 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: terrainEngine, state: terrainState } = buildMoveTestEngine([
       terrainAttacker,
@@ -254,13 +254,13 @@ describe("psychic-terrain — move posting", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["psychic-terrain"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 

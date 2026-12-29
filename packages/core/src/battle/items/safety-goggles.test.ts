@@ -23,13 +23,13 @@ describe("Safety Goggles", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["sleep-powder"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.base, {
         id: "holder",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.SafetyGoggles,
       });
       const { engine, state } = buildItemTestEngine([caster, holder]);
@@ -60,13 +60,13 @@ describe("Safety Goggles", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["sleep-powder"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
         id: "target",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([caster, target]);
 
@@ -90,7 +90,7 @@ describe("Safety Goggles", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["water-gun"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.base, {
         id: "holder",
@@ -98,7 +98,7 @@ describe("Safety Goggles", () => {
         position: { x: 1, y: 0 },
         currentHp: 200,
         maxHp: 200,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.SafetyGoggles,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -122,7 +122,7 @@ describe("Safety Goggles", () => {
         position: { x: 0, y: 0 },
         currentHp: 160,
         maxHp: 160,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.SafetyGoggles,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
@@ -131,7 +131,7 @@ describe("Safety Goggles", () => {
         position: { x: 4, y: 4 },
         currentHp: 160,
         maxHp: 160,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([holder, foe]);
       setWeather(state, Weather.Sandstorm, 5);
@@ -154,7 +154,7 @@ describe("Safety Goggles", () => {
         position: { x: 0, y: 0 },
         currentHp: 160,
         maxHp: 160,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
@@ -162,7 +162,7 @@ describe("Safety Goggles", () => {
         position: { x: 4, y: 4 },
         currentHp: 160,
         maxHp: 160,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([control, foe]);
       setWeather(state, Weather.Sandstorm, 5);

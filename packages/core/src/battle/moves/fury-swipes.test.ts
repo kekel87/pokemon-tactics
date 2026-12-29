@@ -14,7 +14,7 @@ describe("fury-swipes", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["fury-swipes"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
@@ -22,7 +22,7 @@ describe("fury-swipes", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
     const hpBefore = state.pokemon.get(defender.id)!.currentHp;
@@ -51,7 +51,7 @@ describe("fury-swipes", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["fury-swipes"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
@@ -59,7 +59,7 @@ describe("fury-swipes", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, defender]);
 

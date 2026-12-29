@@ -14,13 +14,13 @@ describe("dragon-tail", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       moveIds: ["dragon-tail"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
     const hpBefore = state.pokemon.get(defender.id)!.currentHp;
@@ -48,25 +48,25 @@ describe("dragon-tail", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       moveIds: ["dragon-tail"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const front = MockPokemon.fresh(MockPokemon.base, {
       id: "front",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const diag1 = MockPokemon.fresh(MockPokemon.base, {
       id: "diag1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const diag2 = MockPokemon.fresh(MockPokemon.base, {
       id: "diag2",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 8 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, front, diag1, diag2]);
 

@@ -17,7 +17,7 @@ describe("heart-swap (Permucœur)", () => {
       position: { x: 0, y: 0 },
       moveIds: ["heart-swap"],
       statStages: stages({ [StatName.Attack]: 1, [StatName.Speed]: 4 }),
-      derivedStats: { movement: 5, jump: 1, initiative: 55 },
+      derivedStats: { movement: 5, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",

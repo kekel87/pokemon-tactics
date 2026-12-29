@@ -10,7 +10,7 @@ function damageWithOrientation(orientation: Direction): number {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["pursuit"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -19,7 +19,7 @@ function damageWithOrientation(orientation: Direction): number {
     orientation,
     currentHp: 200,
     maxHp: 200,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([caster, foe], { random: () => 0.5 });
   engine.submitAction(PlayerId.Player1, {

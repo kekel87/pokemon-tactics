@@ -14,14 +14,14 @@ describe("wide-guard", () => {
       position: { x: 3, y: 2 },
       orientation: Direction.South,
       moveIds: ["wide-guard"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.pidgey, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 5 },
       orientation: Direction.North,
-      derivedStats: { movement: 4, jump: 2, initiative: 10 },
+      derivedStats: { movement: 4, jump: 2 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker]);
     const defenderHpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;
@@ -58,14 +58,14 @@ describe("wide-guard", () => {
       position: { x: 3, y: 2 },
       orientation: Direction.North,
       moveIds: ["wide-guard"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.pidgey, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 5 },
       orientation: Direction.North,
-      derivedStats: { movement: 4, jump: 2, initiative: 10 },
+      derivedStats: { movement: 4, jump: 2 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker]);
     const defenderHpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;
@@ -102,13 +102,13 @@ describe("wide-guard", () => {
       position: { x: 3, y: 3 },
       orientation: Direction.South,
       moveIds: ["wide-guard"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.charmander, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker]);
     const defenderHpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;
@@ -143,21 +143,21 @@ describe("wide-guard", () => {
       position: { x: 3, y: 2 },
       orientation: Direction.South,
       moveIds: ["wide-guard"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const nearAlly = MockPokemon.fresh(MockPokemon.base, {
       id: "near-ally",
       playerId: PlayerId.Player1,
       position: { x: 3, y: 4 },
       orientation: Direction.South,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.pidgey, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 7 },
       orientation: Direction.North,
-      derivedStats: { movement: 4, jump: 2, initiative: 10 },
+      derivedStats: { movement: 4, jump: 2 },
     });
     const { engine, state } = buildMoveTestEngine([guard, nearAlly, attacker]);
     const nearHpBefore = state.pokemon.get(nearAlly.id)?.currentHp ?? 0;
@@ -194,21 +194,21 @@ describe("wide-guard", () => {
       position: { x: 3, y: 2 },
       orientation: Direction.South,
       moveIds: ["wide-guard"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const wallAlly = MockPokemon.fresh(MockPokemon.base, {
       id: "wall-ally",
       playerId: PlayerId.Player1,
       position: { x: 3, y: 4 },
       orientation: Direction.South,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.pidgey, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 7 },
       orientation: Direction.North,
-      derivedStats: { movement: 4, jump: 2, initiative: 10 },
+      derivedStats: { movement: 4, jump: 2 },
     });
     const { engine, state } = buildMoveTestEngine([guard, wallAlly, attacker]);
     MockBattle.setTile(state, 3, 3, { height: 4 });
@@ -246,21 +246,21 @@ describe("wide-guard", () => {
       position: { x: 3, y: 2 },
       orientation: Direction.South,
       moveIds: ["wide-guard"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const nearAlly = MockPokemon.fresh(MockPokemon.base, {
       id: "near-ally",
       playerId: PlayerId.Player1,
       position: { x: 3, y: 4 },
       orientation: Direction.North,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.pidgey, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 7 },
       orientation: Direction.North,
-      derivedStats: { movement: 4, jump: 2, initiative: 10 },
+      derivedStats: { movement: 4, jump: 2 },
     });
     const { engine, state } = buildMoveTestEngine([guard, nearAlly, attacker]);
     const nearHpBefore = state.pokemon.get(nearAlly.id)?.currentHp ?? 0;

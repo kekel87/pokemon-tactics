@@ -16,20 +16,20 @@ describe("Mist aura — blocks enemy stat decreases", () => {
       id: "mist-caster",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
       moveIds: ["growl"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, ally, enemy], {
@@ -65,26 +65,26 @@ describe("Mist aura — blocks enemy stat decreases", () => {
       id: "mist-caster",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally1 = MockPokemon.fresh(MockPokemon.base, {
       id: "ally1",
       playerId: PlayerId.Player1,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally2 = MockPokemon.fresh(MockPokemon.base, {
       id: "ally2",
       playerId: PlayerId.Player1,
       position: { x: 4, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 2 },
       moveIds: ["growl"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, ally1, ally2, enemy], {
@@ -125,20 +125,20 @@ describe("Mist aura — blocks enemy stat decreases", () => {
       id: "mist-caster",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const allyAttacker = MockPokemon.fresh(MockPokemon.base, {
       id: "ally-attacker",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 0 },
       moveIds: ["growl"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, ally, allyAttacker], {
@@ -169,20 +169,20 @@ describe("Mist aura — blocks enemy stat decreases", () => {
       id: "mist-caster",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const farAlly = MockPokemon.fresh(MockPokemon.base, {
       id: "far-ally",
       playerId: PlayerId.Player1,
       position: { x: 5, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 6, y: 0 },
       moveIds: ["growl"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, farAlly, enemy], {
@@ -213,20 +213,20 @@ describe("Mist aura — blocks enemy stat decreases", () => {
       position: { x: 0, y: 0 },
       currentHp: 1,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
       moveIds: ["growl"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, ally, enemy], {
@@ -265,20 +265,20 @@ describe("Mist aura — blocks enemy stat decreases", () => {
       id: "mist-caster",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
       moveIds: ["growl"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, ally, enemy], {

@@ -14,7 +14,7 @@ describe("draco-meteor", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["draco-meteor"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -22,7 +22,7 @@ describe("draco-meteor", () => {
       position: { x: 3, y: 0 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
     const hpBefore = state.pokemon.get("target")?.currentHp ?? 0;
@@ -49,7 +49,7 @@ describe("draco-meteor", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["draco-meteor"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -57,7 +57,7 @@ describe("draco-meteor", () => {
       position: { x: 3, y: 0 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 
@@ -81,7 +81,7 @@ describe("draco-meteor", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["draco-meteor"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const inRange = MockPokemon.fresh(MockPokemon.base, {
       id: "in-range",
@@ -89,7 +89,7 @@ describe("draco-meteor", () => {
       position: { x: 3, y: 0 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const outOfRadius = MockPokemon.fresh(MockPokemon.base, {
       id: "out-of-radius",
@@ -97,7 +97,7 @@ describe("draco-meteor", () => {
       position: { x: 5, y: 0 },
       currentHp: 9999,
       maxHp: 9999,
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const hpBefore = outOfRadius.currentHp;
     const { engine, state } = buildMoveTestEngine([caster, inRange, outOfRadius]);

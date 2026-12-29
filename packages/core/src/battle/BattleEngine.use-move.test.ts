@@ -17,8 +17,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { BattleEngine } from "./BattleEngine";
 
-const HIGH_INIT = { movement: 3, jump: 1, initiative: 100 };
-const LOW_INIT = { movement: 3, jump: 1, initiative: 10 };
+const DERIVED_STATS = { movement: 3, jump: 1 };
 
 function freshPokemon(
   base: PokemonInstance,
@@ -57,14 +56,14 @@ describe("BattleEngine.executeUseMove — valid move hits and deals damage", () 
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { ...MockPokemon.bulbasaur.derivedStats, initiative: 100 },
+      derivedStats: { ...MockPokemon.bulbasaur.derivedStats },
       moveIds: ["razor-leaf"],
     });
     const defender = freshPokemon(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { ...MockPokemon.charmander.derivedStats, initiative: 10 },
+      derivedStats: { ...MockPokemon.charmander.derivedStats },
     });
 
     const state = MockBattle.stateFrom([attacker, defender]);
@@ -107,7 +106,7 @@ describe("BattleEngine.executeUseMove — valid move hits and deals damage", () 
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { ...MockPokemon.bulbasaur.derivedStats, initiative: 100 },
+      derivedStats: { ...MockPokemon.bulbasaur.derivedStats },
       moveIds: ["razor-leaf"],
     });
     const defender = freshPokemon(MockPokemon.charmander, {
@@ -215,14 +214,14 @@ describe("BattleEngine.executeUseMove — status move hits", () => {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: HIGH_INIT,
+      derivedStats: DERIVED_STATS,
       moveIds: ["sleep-powder"],
     });
     const defender = freshPokemon(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: LOW_INIT,
+      derivedStats: DERIVED_STATS,
     });
 
     const state = MockBattle.stateFrom([attacker, defender]);
@@ -274,20 +273,20 @@ describe("BattleEngine.executeUseMove — AoE cross hits multiple targets", () =
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: HIGH_INIT,
+      derivedStats: DERIVED_STATS,
       moveIds: ["bubble-beam"],
     });
     const targetNorth = freshPokemon(MockPokemon.charmander, {
       id: "target-north",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 1 },
-      derivedStats: LOW_INIT,
+      derivedStats: DERIVED_STATS,
     });
     const targetSouth = freshPokemon(MockPokemon.charmander, {
       id: "target-south",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 3 },
-      derivedStats: LOW_INIT,
+      derivedStats: DERIVED_STATS,
     });
 
     const state = MockBattle.stateFrom([attacker, targetNorth, targetSouth], 5, 5);
@@ -332,20 +331,20 @@ describe("BattleEngine.executeUseMove — friendly fire on AoE", () => {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: HIGH_INIT,
+      derivedStats: DERIVED_STATS,
       moveIds: ["bubble-beam"],
     });
     const ally = freshPokemon(MockPokemon.bulbasaur, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 1 },
-      derivedStats: LOW_INIT,
+      derivedStats: DERIVED_STATS,
     });
     const enemy = freshPokemon(MockPokemon.charmander, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 3 },
-      derivedStats: LOW_INIT,
+      derivedStats: DERIVED_STATS,
     });
 
     const state = MockBattle.stateFrom([attacker, ally, enemy], 5, 5);
@@ -391,14 +390,14 @@ describe("BattleEngine.executeUseMove — friendly fire on AoE", () => {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
-      derivedStats: HIGH_INIT,
+      derivedStats: DERIVED_STATS,
       moveIds: ["sludge-bomb"],
     });
     const ally = freshPokemon(MockPokemon.squirtle, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 3, y: 1 },
-      derivedStats: LOW_INIT,
+      derivedStats: DERIVED_STATS,
     });
 
     const state = MockBattle.stateFrom([attacker, ally], 5, 5);
@@ -434,14 +433,14 @@ describe("BattleEngine.executeUseMove — miss", () => {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { ...MockPokemon.bulbasaur.derivedStats, initiative: 100 },
+      derivedStats: { ...MockPokemon.bulbasaur.derivedStats },
       moveIds: ["razor-leaf"],
     });
     const defender = freshPokemon(MockPokemon.charmander, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { ...MockPokemon.charmander.derivedStats, initiative: 10 },
+      derivedStats: { ...MockPokemon.charmander.derivedStats },
     });
 
     const state = MockBattle.stateFrom([attacker, defender]);

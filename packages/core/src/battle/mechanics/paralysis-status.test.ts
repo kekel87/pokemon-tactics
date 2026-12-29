@@ -11,12 +11,12 @@ describe("paralysis status", () => {
     const charmander = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const bulbasaur = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
       statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: null }],
     });
 
@@ -37,12 +37,12 @@ describe("paralysis status", () => {
     const charmander = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const pidgey = MockPokemon.fresh(MockPokemon.pidgey, {
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 4, jump: 2, initiative: 50 },
+      derivedStats: { movement: 4, jump: 2 },
       statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: null }],
     });
 
@@ -67,12 +67,12 @@ describe("paralysis status", () => {
     const charmander = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const bulbasaur = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
       statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: null }],
     });
 

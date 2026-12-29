@@ -14,7 +14,7 @@ describe("supersonic", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["supersonic"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
   }
 
@@ -23,7 +23,7 @@ describe("supersonic", () => {
       id: "target",
       playerId: PlayerId.Player2,
       position,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
   }
 
@@ -118,7 +118,7 @@ describe("supersonic", () => {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, targetBehindPillar]);

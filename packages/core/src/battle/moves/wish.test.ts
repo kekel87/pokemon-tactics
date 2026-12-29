@@ -14,7 +14,7 @@ describe("wish", () => {
       moveIds: ["wish"],
       currentHp: 200,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -22,13 +22,13 @@ describe("wish", () => {
       position: { x: 1, y: 0 },
       currentHp: 50,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, ally, foe]);
 
@@ -53,7 +53,7 @@ describe("wish", () => {
       moveIds: ["wish"],
       currentHp: 200,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -61,13 +61,13 @@ describe("wish", () => {
       position: { x: 1, y: 0 },
       currentHp: 50,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, ally, foe]);
 
@@ -90,7 +90,7 @@ describe("wish", () => {
       moveIds: ["wish"],
       currentHp: 200,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -98,13 +98,13 @@ describe("wish", () => {
       position: { x: 1, y: 0 },
       currentHp: 50,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, ally, foe]);
 
@@ -135,7 +135,7 @@ describe("wish", () => {
       moveIds: ["wish"],
       currentHp: 300,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -143,13 +143,13 @@ describe("wish", () => {
       position: { x: 1, y: 0 },
       currentHp: 10,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, ally, foe]);
 
@@ -177,13 +177,13 @@ describe("wish", () => {
       moveIds: ["wish"],
       currentHp: 80,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 
@@ -222,7 +222,7 @@ describe("wish", () => {
       moveIds: ["wish"],
       currentHp: 200,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -230,7 +230,7 @@ describe("wish", () => {
       position: { x: 2, y: 0 },
       currentHp: 200,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -238,7 +238,7 @@ describe("wish", () => {
       position: { x: 1, y: 0 },
       currentHp: 50,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe, ally]);
 

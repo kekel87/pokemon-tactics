@@ -13,7 +13,7 @@ describe("endeavor", () => {
       moveIds: ["endeavor"],
       currentHp: 12,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -21,7 +21,7 @@ describe("endeavor", () => {
       position: { x: 1, y: 0 },
       currentHp: 180,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 
@@ -46,7 +46,7 @@ describe("endeavor", () => {
       moveIds: ["endeavor"],
       currentHp: 150,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -54,7 +54,7 @@ describe("endeavor", () => {
       position: { x: 1, y: 0 },
       currentHp: 40,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 

@@ -27,7 +27,7 @@ describe("end-turn hook order: Sandstorm damage then Leftovers heal", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       heldItemId: HeldItemId.Leftovers,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 100,
       maxHp: 160,
     });
@@ -35,7 +35,7 @@ describe("end-turn hook order: Sandstorm damage then Leftovers heal", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildItemTestEngine([pokemon, foe]);
     setWeather(state, Weather.Sandstorm, 5);
@@ -67,7 +67,7 @@ describe("end-turn hook order: Sandstorm damage then Leftovers heal", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       heldItemId: HeldItemId.Leftovers,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 160,
       maxHp: 160,
     });
@@ -75,7 +75,7 @@ describe("end-turn hook order: Sandstorm damage then Leftovers heal", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildItemTestEngine([pokemon, foe]);
     setWeather(state, Weather.Sandstorm, 5);
@@ -102,7 +102,7 @@ describe("end-turn hook order: Sandstorm damage then Leftovers heal", () => {
       playerId: PlayerId.Player2,
       position: { x: 2, y: 2 },
       heldItemId: HeldItemId.WhiteHerb,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 100,
       maxHp: 160,
     });
@@ -112,7 +112,7 @@ describe("end-turn hook order: Sandstorm damage then Leftovers heal", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 0 },
       moveIds: ["growl"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildItemTestEngine([attacker, pokemon]);
     setWeather(state, Weather.Sandstorm, 5);

@@ -9,7 +9,7 @@ function fire(timesHit: number) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["rage-fist"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
     timesHit,
   });
   const defender = MockPokemon.fresh(MockPokemon.base, {
@@ -18,7 +18,7 @@ function fire(timesHit: number) {
     position: { x: 1, y: 0 },
     currentHp: 500,
     maxHp: 500,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine } = buildMoveTestEngine([attacker, defender], { random: () => 0.5 });
   return damageTo(
@@ -43,13 +43,13 @@ describe("rage-fist", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["rage-fist"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, defender], { random: () => 0.5 });
 

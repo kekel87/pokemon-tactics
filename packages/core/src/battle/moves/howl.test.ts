@@ -11,25 +11,25 @@ describe("howl", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["howl"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const allyNear = MockPokemon.fresh(MockPokemon.base, {
       id: "ally-near",
       playerId: PlayerId.Player1,
       position: { x: 3, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const allyFar = MockPokemon.fresh(MockPokemon.base, {
       id: "ally-far",
       playerId: PlayerId.Player1,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 40 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemyNear = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy-near",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, allyNear, allyFar, enemyNear]);
 

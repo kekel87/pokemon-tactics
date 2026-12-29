@@ -23,7 +23,7 @@ describe("Protective Pads", () => {
         currentHp: 200,
         maxHp: 200,
         moveIds: ["tackle"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.ProtectivePads,
       });
       const holder = MockPokemon.fresh(MockPokemon.charmander, {
@@ -31,7 +31,7 @@ describe("Protective Pads", () => {
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
         orientation: Direction.West,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.RockyHelmet,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -58,14 +58,14 @@ describe("Protective Pads", () => {
         currentHp: 200,
         maxHp: 200,
         moveIds: ["tackle"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.charmander, {
         id: "holder",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
         orientation: Direction.West,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.RockyHelmet,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -89,7 +89,7 @@ describe("Protective Pads", () => {
         position: { x: 0, y: 0 },
         orientation: Direction.East,
         moveIds: ["scratch"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.ProtectivePads,
       });
       const pikachu = MockPokemon.fresh(MockPokemon.base, {
@@ -99,7 +99,7 @@ describe("Protective Pads", () => {
         position: { x: 1, y: 0 },
         orientation: Direction.West,
         abilityId: "static",
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([attacker, pikachu]);
 
@@ -125,7 +125,7 @@ describe("Protective Pads", () => {
         position: { x: 0, y: 0 },
         orientation: Direction.East,
         moveIds: ["scratch"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const pikachu = MockPokemon.fresh(MockPokemon.base, {
         id: "pikachu",
@@ -134,7 +134,7 @@ describe("Protective Pads", () => {
         position: { x: 1, y: 0 },
         orientation: Direction.West,
         abilityId: "static",
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([attacker, pikachu]);
 
@@ -161,7 +161,7 @@ describe("Protective Pads", () => {
         position: { x: 0, y: 0 },
         orientation: Direction.East,
         moveIds: ["water-gun"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.ProtectivePads,
       });
       const target = MockPokemon.fresh(MockPokemon.charmander, {
@@ -171,7 +171,7 @@ describe("Protective Pads", () => {
         orientation: Direction.West,
         currentHp: 200,
         maxHp: 200,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([attacker, target]);
 

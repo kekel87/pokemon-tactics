@@ -110,7 +110,7 @@ describe("Orbe Toxique (toxic-orb)", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       orientation: Direction.East,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.ToxicOrb,
       statusEffects,
     });
@@ -118,7 +118,7 @@ describe("Orbe Toxique (toxic-orb)", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     return buildItemTestEngine([holder, foe]);
   }

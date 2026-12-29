@@ -19,20 +19,20 @@ describe("electric-terrain — sleep blocked for grounded mon on zone", () => {
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 4 },
       moveIds: ["sleep-powder"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target, enemy], {
       activePokemonId: "enemy",
@@ -68,20 +68,20 @@ describe("electric-terrain — sleep blocked for grounded mon on zone", () => {
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 4 },
       moveIds: ["confuse-ray"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target, enemy], {
       activePokemonId: "enemy",
@@ -110,20 +110,20 @@ describe("electric-terrain — sleep blocked for grounded mon on zone", () => {
       id: "caster",
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     // Pidgey is Normal/Flying — not grounded
     const flyer = MockPokemon.fresh(MockPokemon.pidgey, {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 4 },
       moveIds: ["sleep-powder"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, flyer, enemy], {
       activePokemonId: "enemy",
@@ -158,7 +158,7 @@ describe("electric-terrain — Electric move ×1.3 boost", () => {
       position: { x: 1, y: 0 },
       moveIds: ["thunderbolt"],
       combatStats: { hp: 110, attack: 90, defense: 55, spAttack: 90, spDefense: 80, speed: 110 },
-      derivedStats: { movement: 4, jump: 1, initiative: 110 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const baseTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -167,7 +167,7 @@ describe("electric-terrain — Electric move ×1.3 boost", () => {
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baseEngine, state: baseState } = buildMoveTestEngine([
       baseAttacker,
@@ -189,7 +189,7 @@ describe("electric-terrain — Electric move ×1.3 boost", () => {
       position: { x: 2, y: 2 },
       moveIds: ["thunderbolt"],
       combatStats: { hp: 110, attack: 90, defense: 55, spAttack: 90, spDefense: 80, speed: 110 },
-      derivedStats: { movement: 4, jump: 1, initiative: 110 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const terrainTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -198,7 +198,7 @@ describe("electric-terrain — Electric move ×1.3 boost", () => {
       position: { x: 3, y: 2 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: terrainEngine, state: terrainState } = buildMoveTestEngine([
       terrainAttacker,
@@ -229,13 +229,13 @@ describe("electric-terrain — move posting", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["electric-terrain"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 

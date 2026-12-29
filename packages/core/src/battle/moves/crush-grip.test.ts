@@ -10,7 +10,7 @@ function fire(foeX: number, random = 0, foeHp = 900) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 2 },
     moveIds: ["crush-grip"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -18,7 +18,7 @@ function fire(foeX: number, random = 0, foeHp = 900) {
     position: { x: foeX, y: 2 },
     currentHp: foeHp,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([attacker, foe], {
     gridSize: 8,
@@ -56,7 +56,7 @@ describe("crush-grip", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["hard-press"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -64,7 +64,7 @@ describe("crush-grip", () => {
       position: { x: 1, y: 2 },
       currentHp: 900,
       maxHp: 900,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foe], { gridSize: 8, random: () => 0 });
     const hardPress = engine.submitAction(PlayerId.Player1, {

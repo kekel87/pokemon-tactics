@@ -13,7 +13,7 @@ describe("pain-split", () => {
       moveIds: ["pain-split"],
       currentHp: 30,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -21,7 +21,7 @@ describe("pain-split", () => {
       position: { x: 1, y: 0 },
       currentHp: 170,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 
@@ -46,7 +46,7 @@ describe("pain-split", () => {
       moveIds: ["pain-split"],
       currentHp: 20,
       maxHp: 60,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -54,7 +54,7 @@ describe("pain-split", () => {
       position: { x: 1, y: 0 },
       currentHp: 380,
       maxHp: 400,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 

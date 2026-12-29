@@ -413,13 +413,13 @@ describe("multi-zones — zone survives caster KO (decision #426 / #89)", () => 
       position: { x: 2, y: 2 },
       currentHp: 100,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { state } = buildMoveTestEngine([caster, foe]);
     postFieldTerrain(state, caster, FieldTerrain.Grassy);
@@ -446,7 +446,7 @@ describe("multi-zones — zone survives caster KO (decision #426 / #89)", () => 
       position: { x: 2, y: 2 },
       currentHp: 100,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -454,7 +454,7 @@ describe("multi-zones — zone survives caster KO (decision #426 / #89)", () => 
       position: { x: 2, y: 3 },
       currentHp: 50,
       maxHp: 160,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, ally]);
     postFieldTerrain(state, caster, FieldTerrain.Grassy);
@@ -497,13 +497,13 @@ describe("field-terrain-tick-handler — Grassy heal fires end-of-turn (per CT t
       moveIds: ["grassy-terrain"],
       currentHp: 80,
       maxHp: 160,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 

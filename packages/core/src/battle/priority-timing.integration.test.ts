@@ -9,20 +9,20 @@ import { buildMoveTestEngine, endTurnUntilActor, MockPokemon } from "../testing"
 // Priorité / timing conditionnel (plan 150): end-to-end coverage of the reactive-charge wiring
 // (the handle-damage hook firing during the wait window) and the conditional gates.
 
-function duel(attackerMoves: string[], foeMoves: string[], foeInitiative = 10) {
+function duel(attackerMoves: string[], foeMoves: string[]) {
   const attacker = MockPokemon.fresh(MockPokemon.base, {
     id: "attacker",
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: attackerMoves,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
     playerId: PlayerId.Player2,
     position: { x: 1, y: 0 },
     moveIds: foeMoves,
-    derivedStats: { movement: 3, jump: 1, initiative: foeInitiative },
+    derivedStats: { movement: 3, jump: 1 },
   });
   return buildMoveTestEngine([attacker, foe]);
 }
@@ -120,7 +120,7 @@ describe("Bec-Canon (beak-blast) — contact burn during charge", () => {
 
 describe("Coup Bas (sucker-punch) — freshness gate", () => {
   it("hits a foe whose last action was an attack", () => {
-    const { engine, state } = duel(["sucker-punch", "tackle"], ["tackle"], 200);
+    const { engine, state } = duel(["sucker-punch", "tackle"], ["tackle"]);
 
     // The foe acts first and attacks (its last action is offensive).
     endTurnUntilActor(engine, state, "foe");
@@ -145,7 +145,7 @@ describe("Coup Bas (sucker-punch) — freshness gate", () => {
   });
 
   it("fizzles against a foe that only waited", () => {
-    const { engine, state } = duel(["sucker-punch", "tackle"], ["tackle"], 200);
+    const { engine, state } = duel(["sucker-punch", "tackle"], ["tackle"]);
 
     // The foe acts first but only waits (its last action is not offensive).
     endTurnUntilActor(engine, state, "foe");

@@ -12,7 +12,7 @@ function makeCaster() {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["outrage", "tackle"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 
@@ -21,7 +21,7 @@ function makeFoe(position: { x: number; y: number }) {
     id: "defender",
     playerId: PlayerId.Player2,
     position,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 

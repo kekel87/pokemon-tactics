@@ -21,7 +21,7 @@ describe("Air Balloon", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["mud-slap"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.base, {
         id: "holder",
@@ -29,7 +29,7 @@ describe("Air Balloon", () => {
         position: { x: 1, y: 0 },
         currentHp: 200,
         maxHp: 200,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.AirBalloon,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -56,7 +56,7 @@ describe("Air Balloon", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["tackle"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.base, {
         id: "holder",
@@ -64,7 +64,7 @@ describe("Air Balloon", () => {
         position: { x: 1, y: 0 },
         currentHp: 200,
         maxHp: 200,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.AirBalloon,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -99,7 +99,7 @@ describe("Air Balloon", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["tackle"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.base, {
         id: "holder",
@@ -108,7 +108,7 @@ describe("Air Balloon", () => {
         currentHp: 200,
         maxHp: 200,
         substituteHp: 150,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.AirBalloon,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -136,7 +136,7 @@ describe("Air Balloon", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: ["mud-slap"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const grounded = MockPokemon.fresh(MockPokemon.base, {
         id: "grounded",
@@ -144,7 +144,7 @@ describe("Air Balloon", () => {
         position: { x: 1, y: 0 },
         currentHp: 200,
         maxHp: 200,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([attacker, grounded]);
 
@@ -167,14 +167,14 @@ describe("Air Balloon", () => {
         position: { x: 0, y: 0 },
         currentHp: 200,
         maxHp: 200,
-        derivedStats: { movement: 5, jump: 1, initiative: 100 },
+        derivedStats: { movement: 5, jump: 1 },
         heldItemId: HeldItemId.AirBalloon,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 5, y: 5 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([holder, foe], 8);
       postEntryHazard(state, EntryHazardKind.Spikes, { x: 0, y: 1 });

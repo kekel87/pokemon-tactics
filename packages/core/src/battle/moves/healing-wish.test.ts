@@ -12,7 +12,7 @@ describe("healing-wish", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["healing-wish"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -26,7 +26,7 @@ describe("healing-wish", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 1 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, ally, foe]);
 
@@ -50,7 +50,7 @@ describe("healing-wish", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["healing-wish"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -63,7 +63,7 @@ describe("healing-wish", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 1 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, ally, foe]);
 
@@ -85,13 +85,13 @@ describe("healing-wish", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["healing-wish"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 1 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 
@@ -115,7 +115,7 @@ describe("Vœu Soin — un camp rayé ne revient pas (plan 210, lot D0)", () => 
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["healing-wish"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -128,7 +128,7 @@ describe("Vœu Soin — un camp rayé ne revient pas (plan 210, lot D0)", () => 
       id: "third",
       playerId: PlayerId.Player3,
       position: { x: 6, y: 6 },
-      derivedStats: { movement: 3, jump: 1, initiative: 1 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const built = buildMoveTestEngine([caster, foe, third]);
     built.state.reviveDefeatedCamps = options.reviveDefeatedCamps;
@@ -183,7 +183,7 @@ describe("Vœu Soin — un camp rayé ne revient pas (plan 210, lot D0)", () => 
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["healing-wish"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
@@ -196,7 +196,7 @@ describe("Vœu Soin — un camp rayé ne revient pas (plan 210, lot D0)", () => 
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 6, y: 6 },
-      derivedStats: { movement: 3, jump: 1, initiative: 1 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, ally, foe]);
     state.reviveDefeatedCamps = false;

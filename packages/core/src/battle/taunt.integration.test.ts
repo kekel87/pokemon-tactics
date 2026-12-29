@@ -17,14 +17,14 @@ describe("Taunt — disrupts status moves for 3 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["taunt"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["recover", "tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([attacker, target]);
@@ -59,21 +59,21 @@ describe("Taunt — disrupts status moves for 3 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Taunted, remainingTurns: 3 }],
     });
     const dummy = MockPokemon.fresh(MockPokemon.base, {
       id: "dummy",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 1 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const tauntedCaster = MockPokemon.fresh(MockPokemon.base, {
       id: "taunted",
       playerId: PlayerId.Player1,
       position: { x: 1, y: 0 },
       moveIds: ["recover", "tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Taunted, remainingTurns: 3 }],
     });
 
@@ -102,14 +102,14 @@ describe("Taunt — disrupts status moves for 3 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Taunted, remainingTurns: 3 }],
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([tauntedCaster, enemy]);
@@ -136,14 +136,14 @@ describe("Taunt — disrupts status moves for 3 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["recover", "tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Taunted, remainingTurns: 3 }],
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([tauntedCaster, enemy]);
@@ -167,14 +167,14 @@ describe("Taunt — disrupts status moves for 3 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Taunted, remainingTurns: 3 }],
     });
     const dummy = MockPokemon.fresh(MockPokemon.base, {
       id: "dummy",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 1 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([tauntedCaster, dummy]);
@@ -205,13 +205,13 @@ describe("Taunt — disrupts status moves for 3 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["taunt"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
       substituteHp: 25,
     });
 
@@ -241,20 +241,20 @@ describe("Taunt — disrupts status moves for 3 turns", () => {
       id: "safeguard-caster",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["taunt"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([attacker, target, safeguardCaster]);
@@ -283,7 +283,7 @@ describe("Taunt — disrupts status moves for 3 turns", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       currentHp: 1,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Taunted, remainingTurns: 3 }],
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
@@ -291,13 +291,13 @@ describe("Taunt — disrupts status moves for 3 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([attacker, target, ally]);

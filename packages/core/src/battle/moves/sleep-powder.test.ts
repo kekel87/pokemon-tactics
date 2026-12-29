@@ -12,13 +12,13 @@ describe("sleep-powder", () => {
     const caster = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.charmander, {
       id: "target-1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 
@@ -44,13 +44,13 @@ describe("sleep-powder", () => {
     const caster = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const grassTarget = MockPokemon.fresh(MockPokemon.bulbasaur, {
       id: "grass-target",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, grassTarget]);
 
@@ -80,13 +80,13 @@ describe("sleep-powder", () => {
     const caster = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const farTarget = MockPokemon.fresh(MockPokemon.charmander, {
       id: "far-target",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, farTarget]);
 

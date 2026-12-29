@@ -11,7 +11,7 @@ function setup(defenderOverrides: Partial<PokemonInstance> = {}) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["storm-throw"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const defender = MockPokemon.fresh(MockPokemon.base, {
     id: "defender",
@@ -20,7 +20,7 @@ function setup(defenderOverrides: Partial<PokemonInstance> = {}) {
     currentHp: 300,
     maxHp: 300,
     combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
     ...defenderOverrides,
   });
   // random = 0.99 → far above every crit threshold; only a forced crit can fire.

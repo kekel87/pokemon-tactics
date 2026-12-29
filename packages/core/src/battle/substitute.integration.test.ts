@@ -15,13 +15,13 @@ describe("Substitute — post + cost + invariants", () => {
       maxHp: 100,
       currentHp: 100,
       moveIds: ["substitute"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, enemy]);
@@ -49,13 +49,13 @@ describe("Substitute — post + cost + invariants", () => {
       maxHp: 100,
       currentHp: 25,
       moveIds: ["substitute"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, enemy]);
@@ -85,13 +85,13 @@ describe("Substitute — post + cost + invariants", () => {
       currentHp: 75,
       substituteHp: 25,
       moveIds: ["substitute"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([caster, enemy]);
@@ -123,14 +123,14 @@ describe("Substitute — damage absorption", () => {
       maxHp: 100,
       currentHp: 75,
       substituteHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, enemy], { activePokemonId: "enemy" });
@@ -163,14 +163,14 @@ describe("Substitute — damage absorption", () => {
       maxHp: 100,
       currentHp: 75,
       substituteHp: 1,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, enemy], { activePokemonId: "enemy" });
@@ -204,14 +204,14 @@ describe("Substitute — status block", () => {
       maxHp: 100,
       currentHp: 75,
       substituteHp: 25,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["thunder-wave"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, enemy], { activePokemonId: "enemy" });
@@ -247,14 +247,14 @@ describe("Substitute — stat change block", () => {
       maxHp: 200,
       currentHp: 150,
       substituteHp: 50,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["icy-wind"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, enemy], { activePokemonId: "enemy" });
@@ -290,14 +290,14 @@ describe("Substitute — sound bypass", () => {
       maxHp: 100,
       currentHp: 75,
       substituteHp: 25,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
       moveIds: ["sing"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, enemy], { activePokemonId: "enemy" });
@@ -331,14 +331,14 @@ describe("Substitute — sound bypass", () => {
       maxHp: 100,
       currentHp: 75,
       substituteHp: 25,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["growl"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, enemy], { activePokemonId: "enemy" });
@@ -369,13 +369,13 @@ describe("Substitute — KO cleanup", () => {
       currentHp: 50,
       substituteHp: 25,
       moveIds: ["self-destruct"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([caster, enemy]);

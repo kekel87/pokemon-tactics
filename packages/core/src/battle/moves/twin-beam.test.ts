@@ -10,7 +10,7 @@ function fire(foeXs: number[]) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["twin-beam"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foes = foeXs.map((x) =>
     MockPokemon.fresh(MockPokemon.base, {
@@ -19,7 +19,7 @@ function fire(foeXs: number[]) {
       position: { x, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     }),
   );
   const { engine } = buildMoveTestEngine([attacker, ...foes], { random: () => 0.5 });

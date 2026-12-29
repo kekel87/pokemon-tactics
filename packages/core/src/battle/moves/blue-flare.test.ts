@@ -10,16 +10,16 @@ function fire(random = 0) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 2 },
     moveIds: ["blue-flare"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
-  const foes = [2, 4, 5].map((x, index) =>
+  const foes = [2, 4, 5].map((x) =>
     MockPokemon.fresh(MockPokemon.base, {
       id: `foe-${x}`,
       playerId: PlayerId.Player2,
       position: { x, y: 2 },
       currentHp: 900,
       maxHp: 900,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 - index },
+      derivedStats: { movement: 3, jump: 1 },
     }),
   );
   const { engine, state } = buildMoveTestEngine([user, ...foes], {

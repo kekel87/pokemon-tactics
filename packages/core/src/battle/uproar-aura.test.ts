@@ -11,13 +11,13 @@ function setup(foePosition: { x: number; y: number }) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["uproar"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
     playerId: PlayerId.Player2,
     position: foePosition,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { state } = buildMoveTestEngine([caster, foe]);
   const liveCaster = state.pokemon.get("caster");

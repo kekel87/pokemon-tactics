@@ -29,7 +29,7 @@ function build(player: Partial<PokemonInstance>, foe: Partial<PokemonInstance> =
       position: { x: 4, y: 2 },
       maxHp: 320,
       currentHp: 320,
-      derivedStats: { movement: 3, jump: 1, initiative: 1 },
+      derivedStats: { movement: 3, jump: 1 },
       ...foe,
     }),
   ]);

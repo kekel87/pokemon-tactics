@@ -29,7 +29,7 @@ describe("ability system integration", () => {
       currentHp: 25,
       maxHp: 100,
       abilityId: "overgrow",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -49,7 +49,7 @@ describe("ability system integration", () => {
       moveIds: ["razor-leaf"],
       currentHp: 25,
       maxHp: 100,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -97,7 +97,7 @@ describe("ability system integration", () => {
       currentHp: 25,
       maxHp: 100,
       abilityId: "blaze",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -113,7 +113,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       currentHp: 25,
       maxHp: 100,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -158,7 +158,7 @@ describe("ability system integration", () => {
       currentHp: 25,
       maxHp: 100,
       abilityId: "torrent",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -174,7 +174,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       currentHp: 25,
       maxHp: 100,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -217,7 +217,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["kinesis"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.pidgey, {
       playerId: PlayerId.Player2,
@@ -254,7 +254,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const pikachu = MockPokemon.fresh(MockPokemon.base, {
       id: "pikachu",
@@ -293,7 +293,7 @@ describe("ability system integration", () => {
       moveIds: ["karate-chop"],
       abilityId: "guts",
       statusEffects: [{ type: StatusType.Burned, remainingTurns: null }],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -311,7 +311,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["karate-chop"],
       statusEffects: [{ type: StatusType.Burned, remainingTurns: null }],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -354,7 +354,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["toxic"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const abra = MockPokemon.fresh(MockPokemon.base, {
       id: "abra",
@@ -392,7 +392,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["earthquake"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const gastly = MockPokemon.fresh(MockPokemon.base, {
       id: "gastly",
@@ -430,7 +430,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["karate-chop"],
       combatStats: { hp: 100, attack: 999, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const geodude = MockPokemon.fresh(MockPokemon.base, {
       id: "geodude",
@@ -496,7 +496,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       abilityId: "intimidate",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
@@ -538,7 +538,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
       gender: PokemonGender.Male,
     });
     const jigglypuff = MockPokemon.fresh(MockPokemon.base, {
@@ -578,7 +578,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
       gender: PokemonGender.Female,
     });
     const jigglypuff = MockPokemon.fresh(MockPokemon.base, {
@@ -614,7 +614,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
       gender: PokemonGender.Genderless,
     });
     const jigglypuff = MockPokemon.fresh(MockPokemon.base, {
@@ -650,7 +650,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
       gender: PokemonGender.Male,
     });
     const jigglypuff = MockPokemon.fresh(MockPokemon.base, {
@@ -685,7 +685,7 @@ describe("ability system integration", () => {
       id: "charmander",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const seelWith = MockPokemon.fresh(MockPokemon.base, {
       id: "seel-with",
@@ -701,7 +701,7 @@ describe("ability system integration", () => {
       id: "charmander-2",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const seelWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "seel-without",
@@ -748,7 +748,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
       abilityId: "adaptability",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -765,7 +765,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -808,7 +808,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["kinesis"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const tentacool = MockPokemon.fresh(MockPokemon.base, {
       id: "tentacool",
@@ -848,7 +848,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const nidoran = MockPokemon.fresh(MockPokemon.base, {
       id: "nidoran",
@@ -885,7 +885,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
       abilityId: "technician",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -902,7 +902,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -980,7 +980,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const sandshrew = MockPokemon.fresh(MockPokemon.base, {
       id: "sandshrew",
@@ -1013,7 +1013,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["supersonic"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const lickitung = MockPokemon.fresh(MockPokemon.base, {
       id: "lickitung",
@@ -1051,7 +1051,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["hypnosis"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const kangaskhan = MockPokemon.fresh(MockPokemon.base, {
       id: "kangaskhan",
@@ -1093,7 +1093,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const bulbasaur = MockPokemon.fresh(MockPokemon.base, {
       id: "bulbasaur",
@@ -1132,7 +1132,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const bulbasaur = MockPokemon.fresh(MockPokemon.base, {
       id: "bulbasaur",
@@ -1169,7 +1169,7 @@ describe("ability system integration", () => {
       definitionId: "test",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const bulbasaur = MockPokemon.fresh(MockPokemon.base, {
       id: "bulbasaur",
@@ -1196,7 +1196,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["thunder-wave"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const machop = MockPokemon.fresh(MockPokemon.base, {
       id: "machop",
@@ -1230,7 +1230,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["earthquake"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const gastly = MockPokemon.fresh(MockPokemon.base, {
       id: "gastly",
@@ -1262,7 +1262,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["growl"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const tentacool = MockPokemon.fresh(MockPokemon.base, {
       id: "tentacool",
@@ -1328,14 +1328,14 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       abilityId: "vital-spirit",
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["hypnosis"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -1370,14 +1370,14 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       abilityId: "insomnia",
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["sleep-powder"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -1412,14 +1412,14 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       abilityId: "cursed-body",
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0.1);
@@ -1452,14 +1452,14 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       abilityId: "cursed-body",
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0.5);
@@ -1488,7 +1488,7 @@ describe("ability system integration", () => {
       currentHp: 100,
       maxHp: 100,
       moveIds: ["double-edge"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
@@ -1496,7 +1496,7 @@ describe("ability system integration", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -1527,14 +1527,14 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       abilityId: "limber",
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["thunder-wave"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -1570,7 +1570,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 0 },
       abilityId: "iron-fist",
       moveIds: ["thunder-punch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     // Given same attacker without iron-fist using thunder-punch
     const hitmonchanNoAbility = MockPokemon.fresh(MockPokemon.base, {
@@ -1578,7 +1578,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["thunder-punch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const target1 = MockPokemon.fresh(MockPokemon.base, {
@@ -1587,7 +1587,7 @@ describe("ability system integration", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target2 = MockPokemon.fresh(MockPokemon.base, {
       id: "target-2",
@@ -1595,7 +1595,7 @@ describe("ability system integration", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -1633,13 +1633,13 @@ describe("ability system integration", () => {
       abilityId: "natural-cure",
       statusEffects: [{ type: StatusType.Burned, remainingTurns: null }],
       moveIds: ["surf"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -1689,14 +1689,14 @@ describe("ability system integration", () => {
       abilityId: "battle-armor",
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["cross-chop"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     // random=0 would normally crit (0 < any crit threshold), but battle-armor prevents it
@@ -1722,7 +1722,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const vileplume = MockPokemon.fresh(MockPokemon.base, {
       id: "vileplume",
@@ -1763,7 +1763,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const vileplume = MockPokemon.fresh(MockPokemon.base, {
       id: "vileplume",
@@ -1795,7 +1795,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const golduck = MockPokemon.fresh(MockPokemon.base, {
       id: "golduck",
@@ -1831,14 +1831,14 @@ describe("ability system integration", () => {
       abilityId: "shell-armor",
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["cross-chop"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     // random=0 would normally crit, but Shell Armor prevents it
@@ -1864,7 +1864,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["growl"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const kingler = MockPokemon.fresh(MockPokemon.base, {
       id: "kingler",
@@ -1903,7 +1903,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const jynx = MockPokemon.fresh(MockPokemon.base, {
       id: "jynx",
@@ -1936,7 +1936,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const magmar = MockPokemon.fresh(MockPokemon.base, {
       id: "magmar",
@@ -1977,7 +1977,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const magmar = MockPokemon.fresh(MockPokemon.base, {
       id: "magmar",
@@ -2064,7 +2064,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const omastar = MockPokemon.fresh(MockPokemon.base, {
       id: "omastar",
@@ -2100,7 +2100,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
       abilityId: "poison-touch",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -2142,7 +2142,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 0 },
       moveIds: ["scratch"],
       abilityId: "poison-touch",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -2175,7 +2175,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 1, y: 2 },
       moveIds: ["sludge-bomb"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const mrMimeWith = MockPokemon.fresh(MockPokemon.base, {
       id: "mr-mime-with",
@@ -2192,7 +2192,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 1, y: 2 },
       moveIds: ["sludge-bomb"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const mrMimeWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "mr-mime-without",
@@ -2234,7 +2234,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["will-o-wisp"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const seakingWith = MockPokemon.fresh(MockPokemon.base, {
       id: "seaking",
@@ -2266,7 +2266,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["sludge-bomb"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const venomothWith = MockPokemon.fresh(MockPokemon.base, {
       id: "venomoth-with",
@@ -2303,7 +2303,7 @@ describe("ability system integration", () => {
         position: { x: 0, y: 2 },
         moveIds: ["sleep-powder"],
         ...(withAbility ? { abilityId: "compound-eyes" as const } : {}),
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const defender = MockPokemon.fresh(MockPokemon.base, {
         id: `defender-${label}`,
@@ -2351,7 +2351,7 @@ describe("ability system integration", () => {
       currentHp: 20,
       maxHp: 100,
       abilityId: "swarm",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -2368,7 +2368,7 @@ describe("ability system integration", () => {
       moveIds: ["twineedle"],
       currentHp: 20,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -2415,7 +2415,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["sleep-powder"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const venomothWith = MockPokemon.fresh(MockPokemon.base, {
       id: "venomoth",
@@ -2452,7 +2452,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["double-edge", "body-slam"],
       abilityId: "reckless",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const recklessTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "reckless-target",
@@ -2469,7 +2469,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["double-edge", "body-slam"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const plainTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "plain-target",
@@ -2513,7 +2513,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["body-slam"],
       abilityId: "reckless",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const recklessTarget2 = MockPokemon.fresh(MockPokemon.base, {
       id: "reckless-target-2",
@@ -2528,7 +2528,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["body-slam"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const plainTarget2 = MockPokemon.fresh(MockPokemon.base, {
       id: "plain-target-2",
@@ -2565,7 +2565,7 @@ describe("ability system integration", () => {
         moveIds: ["body-slam"],
         abilityId: "rivalry",
         gender: selfGender,
-        derivedStats: { movement: 4, jump: 1, initiative: 100 },
+        derivedStats: { movement: 4, jump: 1 },
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
         id: "rivalry-target",
@@ -2609,7 +2609,7 @@ describe("ability system integration", () => {
         position: { x: 0, y: 2 },
         moveIds: ["karate-chop"],
         ...(withAbility ? { abilityId: "tinted-lens" } : {}),
-        derivedStats: { movement: 4, jump: 1, initiative: 100 },
+        derivedStats: { movement: 4, jump: 1 },
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
         id: "tinted-target",
@@ -2653,13 +2653,13 @@ describe("ability system integration", () => {
       currentHp: 50,
       maxHp: 160,
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 4, jump: 1, initiative: 10 },
+      derivedStats: { movement: 4, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -2695,13 +2695,13 @@ describe("ability system integration", () => {
       abilityId: "regenerator",
       currentHp: 160,
       maxHp: 160,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 4, jump: 1, initiative: 10 },
+      derivedStats: { movement: 4, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -2730,7 +2730,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["cross-chop"],
       abilityId: "sniper",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const sniperTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "sniper-target",
@@ -2746,7 +2746,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["cross-chop"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const plainTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "plain-target",
@@ -2790,7 +2790,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["cross-chop"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holder = MockPokemon.fresh(MockPokemon.base, {
       id: "holder",
@@ -2858,7 +2858,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holder = MockPokemon.fresh(MockPokemon.base, {
       id: "holder",
@@ -2891,7 +2891,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["growl"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holder = MockPokemon.fresh(MockPokemon.base, {
       id: "holder",
@@ -2939,7 +2939,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["leaf-storm"],
       abilityId: "defiant",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -2970,7 +2970,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["growl"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holder = MockPokemon.fresh(MockPokemon.base, {
       id: "holder",
@@ -3019,7 +3019,7 @@ describe("ability system integration", () => {
         position: { x: 0, y: 2 },
         moveIds: ["body-slam"],
         abilityId: "unaware",
-        derivedStats: { movement: 4, jump: 1, initiative: 100 },
+        derivedStats: { movement: 4, jump: 1 },
       });
       const defender = MockPokemon.fresh(MockPokemon.base, {
         id: "unaware-defender",
@@ -3054,7 +3054,7 @@ describe("ability system integration", () => {
         position: { x: 0, y: 2 },
         moveIds: ["body-slam"],
         statStages: { ...MockPokemon.base.statStages, [StatName.Attack]: attackStage },
-        derivedStats: { movement: 4, jump: 1, initiative: 100 },
+        derivedStats: { movement: 4, jump: 1 },
       });
       const defender = MockPokemon.fresh(MockPokemon.base, {
         id: "unaware-defender",
@@ -3088,7 +3088,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["tackle"],
       abilityId: "scrappy",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const ghost = MockPokemon.fresh(MockPokemon.base, {
       id: "ghost",
@@ -3105,7 +3105,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const ghost2 = MockPokemon.fresh(MockPokemon.base, {
       id: "ghost-2",
@@ -3157,7 +3157,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["fury-attack"],
       abilityId: "skill-link",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -3173,7 +3173,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["fury-attack"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const target2 = MockPokemon.fresh(MockPokemon.base, {
       id: "target-2",
@@ -3219,7 +3219,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["leer"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -3253,7 +3253,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["kinesis"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -3287,14 +3287,14 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       abilityId: "immunity",
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["poison-powder"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -3326,7 +3326,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const sandshrew = MockPokemon.fresh(MockPokemon.base, {
       id: "sandshrew",
@@ -3357,7 +3357,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const articuno = MockPokemon.fresh(MockPokemon.base, {
       id: "articuno",
@@ -3389,7 +3389,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["bite"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holderDark = MockPokemon.fresh(MockPokemon.base, {
       id: "holder-dark",
@@ -3426,7 +3426,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holderNormal = MockPokemon.fresh(MockPokemon.base, {
       id: "holder-normal",
@@ -3455,7 +3455,7 @@ describe("ability system integration", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     // When the 1/3 roll succeeds (random < 1/3)
@@ -3465,7 +3465,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 0 },
       abilityId: "shed-skin",
       statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: null }],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: engineCure, state: stateCure } = buildMoveTestEngine([holderCure, foe], {
       random: () => 0,
@@ -3492,13 +3492,13 @@ describe("ability system integration", () => {
       position: { x: 0, y: 0 },
       abilityId: "shed-skin",
       statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: null }],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe2",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: engineKeep, state: stateKeep } = buildMoveTestEngine([holderKeep, foe2], {
       random: () => 0.9,
@@ -3519,7 +3519,7 @@ describe("ability system integration", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const holder = MockPokemon.fresh(MockPokemon.base, {
       id: "holder",
@@ -3527,7 +3527,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 0 },
       abilityId: "hydration",
       statusEffects: [{ type: StatusType.Burned, remainingTurns: null }],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -3556,7 +3556,7 @@ describe("ability system integration", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 4, jump: 1, initiative: 10 },
+      derivedStats: { movement: 4, jump: 1 },
     });
 
     // Under Rain → heals floor(160/16) = 10
@@ -3567,7 +3567,7 @@ describe("ability system integration", () => {
       abilityId: "rain-dish",
       currentHp: 50,
       maxHp: 160,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -3596,13 +3596,13 @@ describe("ability system integration", () => {
       abilityId: "rain-dish",
       currentHp: 50,
       maxHp: 160,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe2",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 4, jump: 1, initiative: 10 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const { engine: engineClear, state: stateClear } = buildMoveTestEngine([holderClear, foe2]);
     engineClear.submitAction(PlayerId.Player1, {
@@ -3619,7 +3619,7 @@ describe("ability system integration", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 4, jump: 1, initiative: 10 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holder = MockPokemon.fresh(MockPokemon.base, {
       id: "holder",
@@ -3628,7 +3628,7 @@ describe("ability system integration", () => {
       abilityId: "ice-body",
       currentHp: 50,
       maxHp: 160,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -3656,7 +3656,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holderWith = MockPokemon.fresh(MockPokemon.base, {
       id: "holder-with",
@@ -3673,7 +3673,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holderWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "holder-without",
@@ -3714,7 +3714,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["bite"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holderDark = MockPokemon.fresh(MockPokemon.base, {
       id: "holder-dark",
@@ -3750,7 +3750,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const holderNormal = MockPokemon.fresh(MockPokemon.base, {
       id: "holder-normal",
@@ -3849,13 +3849,13 @@ describe("ability system integration", () => {
       abilityId: "steadfast",
       moveIds: ["scratch"],
       volatileStatuses: [{ type: StatusType.Flinch, remainingTurns: 1 }],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 2 },
-      derivedStats: { movement: 4, jump: 1, initiative: 10 },
+      derivedStats: { movement: 4, jump: 1 },
     });
 
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -3887,7 +3887,7 @@ describe("ability system integration", () => {
       abilityId: "solar-power",
       currentHp: 80,
       maxHp: 80,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -3903,7 +3903,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       currentHp: 80,
       maxHp: 80,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -3969,7 +3969,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["rock-slide"],
       abilityId: "sand-force",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -3985,7 +3985,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["rock-slide"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -4034,7 +4034,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["water-gun"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const paras = MockPokemon.fresh(MockPokemon.base, {
       id: "paras",
@@ -4074,7 +4074,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["toxic"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const tangela = MockPokemon.fresh(MockPokemon.base, {
       id: "tangela",
@@ -4116,7 +4116,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 1, y: 2 },
       moveIds: ["sleep-powder"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const cloyster = MockPokemon.fresh(MockPokemon.base, {
       id: "cloyster",
@@ -4156,7 +4156,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const onix = MockPokemon.fresh(MockPokemon.base, {
       id: "onix",
@@ -4199,7 +4199,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["body-slam"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const pidgeot = MockPokemon.fresh(MockPokemon.base, {
       id: "pidgeot",
@@ -4232,7 +4232,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["hyper-voice"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const electrode = MockPokemon.fresh(MockPokemon.base, {
       id: "electrode",
@@ -4322,7 +4322,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["toxic"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const venomoth = MockPokemon.fresh(MockPokemon.base, {
       id: "venomoth",
@@ -4356,7 +4356,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
       abilityId: "hustle",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -4372,7 +4372,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -4415,7 +4415,7 @@ describe("ability system integration", () => {
       moveIds: ["swift"],
       abilityId: "analytic",
       lastActedAtAction: 0,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWith = MockPokemon.fresh(MockPokemon.base, {
       id: "target-with",
@@ -4434,7 +4434,7 @@ describe("ability system integration", () => {
       moveIds: ["swift"],
       abilityId: "analytic",
       lastActedAtAction: 5,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const targetWithout = MockPokemon.fresh(MockPokemon.base, {
       id: "target-without",
@@ -4478,7 +4478,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
       abilityId: "stench",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -4518,7 +4518,7 @@ describe("ability system integration", () => {
       moveIds: ["mega-drain"],
       currentHp: 100,
       maxHp: 200,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const tentacool = MockPokemon.fresh(MockPokemon.base, {
       id: "tentacool",
@@ -4562,7 +4562,7 @@ describe("ability system integration", () => {
       combatStats: { hp: 100, attack: 999, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
       currentHp: 100,
       maxHp: 100,
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const weezing = MockPokemon.fresh(MockPokemon.base, {
       id: "weezing",
@@ -4605,7 +4605,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
       abilityId: "infiltrator",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -4644,7 +4644,7 @@ describe("ability system integration", () => {
         position: { x: 0, y: 2 },
         moveIds: ["sludge-bomb"],
         abilityId: "serene-grace",
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       }),
       MockPokemon.fresh(MockPokemon.base, {
         id: "target-with",
@@ -4672,7 +4672,7 @@ describe("ability system integration", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 2 },
         moveIds: ["sludge-bomb"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       }),
       MockPokemon.fresh(MockPokemon.base, {
         id: "target-without",
@@ -4716,7 +4716,7 @@ describe("ability system integration", () => {
         position: { x: 0, y: 2 },
         moveIds: ["sludge-bomb"],
         abilityId: "sheer-force",
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       }),
       targetWith,
     ]);
@@ -4741,7 +4741,7 @@ describe("ability system integration", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 2 },
         moveIds: ["sludge-bomb"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       }),
       targetWithout,
     ]);
@@ -4763,7 +4763,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["sludge-bomb"],
       abilityId: "sheer-force",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -4812,7 +4812,7 @@ describe("ability system integration", () => {
         position: { x: 0, y: 2 },
         moveIds: ["scratch"],
         abilityId: "sheer-force",
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       }),
       targetWith,
     ]);
@@ -4836,7 +4836,7 @@ describe("ability system integration", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 2 },
         moveIds: ["scratch"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       }),
       targetWithout,
     ]);
@@ -4862,7 +4862,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["earthquake"],
       abilityId: "mold-breaker",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const gastly = MockPokemon.fresh(MockPokemon.base, {
       id: "gastly",
@@ -4899,7 +4899,7 @@ describe("ability system integration", () => {
       moveIds: ["karate-chop"],
       abilityId: "mold-breaker",
       combatStats: { hp: 100, attack: 999, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const geodude = MockPokemon.fresh(MockPokemon.base, {
       id: "geodude",
@@ -4937,7 +4937,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["kinesis"],
       abilityId: "mold-breaker",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const tentacool = MockPokemon.fresh(MockPokemon.base, {
       id: "tentacool",
@@ -4972,7 +4972,7 @@ describe("ability system integration", () => {
       position: { x: 0, y: 2 },
       moveIds: ["scratch"],
       abilityId: "mold-breaker",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const pikachu = MockPokemon.fresh(MockPokemon.base, {
       id: "pikachu",
@@ -5008,7 +5008,7 @@ describe("ability system integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["earthquake"],
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     });
     const gastly = MockPokemon.fresh(MockPokemon.base, {
       id: "gastly",

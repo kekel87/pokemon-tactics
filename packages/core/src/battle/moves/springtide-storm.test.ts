@@ -12,7 +12,7 @@ function fire(foeX: number, foeY = 2, random = 0, attackerHp = 100) {
     moveIds: ["springtide-storm"],
     currentHp: attackerHp,
     maxHp: 100,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -20,7 +20,7 @@ function fire(foeX: number, foeY = 2, random = 0, attackerHp = 100) {
     position: { x: foeX, y: foeY },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([attacker, foe], {
     gridSize: 8,

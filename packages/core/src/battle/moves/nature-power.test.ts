@@ -16,7 +16,7 @@ function makeCaster(position = { x: 5, y: 5 }) {
     playerId: PlayerId.Player1,
     position,
     moveIds: ["nature-power"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 
@@ -25,7 +25,7 @@ function makeFoe(position = { x: 5, y: 7 }) {
     id: "foe",
     playerId: PlayerId.Player2,
     position,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 

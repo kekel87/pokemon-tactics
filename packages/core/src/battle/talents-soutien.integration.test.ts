@@ -23,13 +23,13 @@ describe("Plan 141 — talents soutien & couplage objet", () => {
         maxHp: 100,
         heldItemId: HeldItemId.LiechiBerry,
         abilityId,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 5, y: 5 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       return buildItemTestEngine([holder, foe]);
     };
@@ -68,14 +68,14 @@ describe("Plan 141 — talents soutien & couplage objet", () => {
         currentHp: 20,
         maxHp: 100,
         heldItemId: HeldItemId.LiechiBerry,
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 5, y: 5 },
         abilityId: foeAbility,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       return buildItemTestEngine([holder, foe]);
     };
@@ -111,7 +111,7 @@ describe("Plan 141 — talents soutien & couplage objet", () => {
         playerId: PlayerId.Player1,
         position: { x: 2, y: 2 },
         moveIds: ["self-destruct"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
         id: "target",
@@ -120,7 +120,7 @@ describe("Plan 141 — talents soutien & couplage objet", () => {
         currentHp: 200,
         maxHp: 200,
         abilityId: targetAbility,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       return buildItemTestEngine([attacker, target]);
     };
@@ -167,7 +167,7 @@ describe("Plan 141 — talents soutien & couplage objet", () => {
         playerId: PlayerId.Player1,
         position: { x: 2, y: 2 },
         moveIds: ["self-destruct"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
         id: "target",
@@ -175,14 +175,14 @@ describe("Plan 141 — talents soutien & couplage objet", () => {
         position: { x: 3, y: 2 },
         currentHp: 200,
         maxHp: 200,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const bystander = MockPokemon.fresh(MockPokemon.base, {
         id: "bystander",
         playerId: PlayerId.Player2,
         position: { x: 5, y: 5 },
         abilityId: "damp",
-        derivedStats: { movement: 3, jump: 1, initiative: 5 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([attacker, target, bystander]);
       engine.submitAction(PlayerId.Player1, {
@@ -203,20 +203,20 @@ describe("Plan 141 — talents soutien & couplage objet", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         abilityId: "healer",
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const ally = MockPokemon.fresh(MockPokemon.base, {
         id: "ally",
         playerId: PlayerId.Player1,
         position: allyPosition,
         statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: null }],
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 5, y: 5 },
-        derivedStats: { movement: 3, jump: 1, initiative: 5 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       return buildItemTestEngine([healerMon, ally, foe]);
     };
@@ -273,7 +273,7 @@ describe("Plan 141 — talents soutien & couplage objet", () => {
         playerId: PlayerId.Player2,
         position: { x: 2, y: 2 },
         moveIds: ["tackle"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const defender = MockPokemon.fresh(MockPokemon.base, {
         id: "defender",
@@ -281,14 +281,14 @@ describe("Plan 141 — talents soutien & couplage objet", () => {
         position: { x: 3, y: 2 },
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 50 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const guardian = MockPokemon.fresh(MockPokemon.base, {
         id: "guardian",
         playerId: PlayerId.Player1,
         position: { x: 4, y: 2 },
         abilityId: guardianAbility,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       return buildItemTestEngine([attacker, defender, guardian], 6, "attacker");
     };

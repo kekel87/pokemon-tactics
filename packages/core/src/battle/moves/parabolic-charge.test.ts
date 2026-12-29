@@ -12,7 +12,7 @@ function cast(foeXs: number[]) {
     moveIds: ["parabolic-charge"],
     currentHp: 100,
     maxHp: 200,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foes = foeXs.map((x) =>
     MockPokemon.fresh(MockPokemon.base, {
@@ -21,7 +21,7 @@ function cast(foeXs: number[]) {
       position: { x, y: 2 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     }),
   );
   const { engine, state } = buildMoveTestEngine([caster, ...foes], { random: () => 0.5 });

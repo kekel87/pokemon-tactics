@@ -13,7 +13,7 @@ function attacker(overrides: Partial<Parameters<typeof MockPokemon.fresh>[1]> = 
     playerId: PlayerId.Player1,
     position: { x: 1, y: 2 },
     moveIds: ["guillotine"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
     ...overrides,
   });
 }
@@ -26,7 +26,7 @@ function foe(overrides: Partial<Parameters<typeof MockPokemon.fresh>[1]> = {}) {
     position: { x: 2, y: 2 },
     currentHp: 300,
     maxHp: 300,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
     ...overrides,
   });
 }

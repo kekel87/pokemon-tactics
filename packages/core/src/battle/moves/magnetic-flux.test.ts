@@ -12,14 +12,14 @@ describe("magnetic-flux", () => {
       position: { x: 2, y: 2 },
       moveIds: ["magnetic-flux"],
       abilityId: "pressure",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player1,
       position: { x: 3, y: 2 },
       abilityId: "soundproof",
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, ally]);
 
@@ -44,14 +44,14 @@ describe("magnetic-flux", () => {
       position: { x: 2, y: 2 },
       moveIds: ["magnetic-flux"],
       abilityId: "pressure",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const plusAlly = MockPokemon.fresh(MockPokemon.base, {
       id: "plus-ally",
       playerId: PlayerId.Player1,
       position: { x: 3, y: 3 },
       abilityId: "plus",
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, plusAlly]);
 

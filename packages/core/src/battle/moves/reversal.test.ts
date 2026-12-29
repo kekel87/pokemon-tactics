@@ -11,13 +11,13 @@ function fire(defenderX: number, attackerHp: number) {
     moveIds: ["reversal"],
     currentHp: attackerHp,
     maxHp: 100,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const defender = MockPokemon.fresh(MockPokemon.base, {
     id: "defender",
     playerId: PlayerId.Player2,
     position: { x: defenderX, y: 0 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine } = buildMoveTestEngine([attacker, defender], { gridSize: 8, random: () => 0.5 });
   return engine.submitAction(PlayerId.Player1, {

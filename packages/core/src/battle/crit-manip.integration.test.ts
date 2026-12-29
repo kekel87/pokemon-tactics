@@ -15,7 +15,7 @@ function duel(attackerMoves: string[]) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: attackerMoves,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -25,7 +25,7 @@ function duel(attackerMoves: string[]) {
     currentHp: 500,
     maxHp: 500,
     combatStats: { hp: 500, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   // random = 0.99 → no natural crit ever; only a forced one (Affilage) can fire.
   return buildMoveTestEngine([attacker, foe], { random: () => 0.99 });

@@ -9,14 +9,14 @@ function fire(defenderX: number, defenderWeight: number) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["grass-knot"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const defender = MockPokemon.fresh(MockPokemon.base, {
     id: "defender",
     playerId: PlayerId.Player2,
     position: { x: defenderX, y: 0 },
     weight: defenderWeight,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine } = buildMoveTestEngine([attacker, defender], { gridSize: 8, random: () => 0.5 });
   return engine.submitAction(PlayerId.Player1, {

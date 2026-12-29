@@ -14,7 +14,7 @@ describe("rock-slide", () => {
       position: { x: 0, y: 0 },
       orientation: Direction.East,
       moveIds: ["rock-slide"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const defender = MockPokemon.fresh(MockPokemon.base, {
       id: "defender",
@@ -22,7 +22,7 @@ describe("rock-slide", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);
     const hpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;
@@ -48,7 +48,7 @@ describe("rock-slide", () => {
       position: { x: 0, y: 2 },
       orientation: Direction.East,
       moveIds: ["rock-slide"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe1 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-1",
@@ -56,7 +56,7 @@ describe("rock-slide", () => {
       position: { x: 1, y: 2 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-2",
@@ -64,7 +64,7 @@ describe("rock-slide", () => {
       position: { x: 2, y: 2 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foe1, foe2]);
 

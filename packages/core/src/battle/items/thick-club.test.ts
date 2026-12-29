@@ -20,7 +20,7 @@ describe("Thick Club", () => {
         currentHp: 500,
         maxHp: 500,
         combatStats: { hp: 500, attack: 50, defense: 100, spAttack: 50, spDefense: 100, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.base, {
@@ -37,7 +37,7 @@ describe("Thick Club", () => {
             spDefense: 85,
             speed: 50,
           },
-          derivedStats: { movement: 3, jump: 1, initiative: 50 },
+          derivedStats: { movement: 3, jump: 1 },
           heldItemId: HeldItemId.ThickClub,
         }),
         targetWith,
@@ -56,7 +56,7 @@ describe("Thick Club", () => {
         currentHp: 500,
         maxHp: 500,
         combatStats: { hp: 500, attack: 50, defense: 100, spAttack: 50, spDefense: 100, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.base, {
@@ -73,7 +73,7 @@ describe("Thick Club", () => {
             spDefense: 85,
             speed: 50,
           },
-          derivedStats: { movement: 3, jump: 1, initiative: 50 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         targetWithout,
       ]);
@@ -101,7 +101,7 @@ describe("Thick Club", () => {
         currentHp: 500,
         maxHp: 500,
         combatStats: { hp: 500, attack: 50, defense: 100, spAttack: 50, spDefense: 100, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.base, {
@@ -118,7 +118,7 @@ describe("Thick Club", () => {
             spDefense: 50,
             speed: 75,
           },
-          derivedStats: { movement: 3, jump: 1, initiative: 75 },
+          derivedStats: { movement: 3, jump: 1 },
           heldItemId: HeldItemId.ThickClub,
         }),
         targetWith,
@@ -137,7 +137,7 @@ describe("Thick Club", () => {
         currentHp: 500,
         maxHp: 500,
         combatStats: { hp: 500, attack: 50, defense: 100, spAttack: 50, spDefense: 100, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.base, {
@@ -154,7 +154,7 @@ describe("Thick Club", () => {
             spDefense: 50,
             speed: 75,
           },
-          derivedStats: { movement: 3, jump: 1, initiative: 75 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         targetWithout,
       ]);
@@ -182,7 +182,7 @@ describe("Thick Club", () => {
         currentHp: 500,
         maxHp: 500,
         combatStats: { hp: 500, attack: 50, defense: 100, spAttack: 50, spDefense: 100, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.base, {
@@ -199,7 +199,7 @@ describe("Thick Club", () => {
             spDefense: 85,
             speed: 50,
           },
-          derivedStats: { movement: 3, jump: 1, initiative: 50 },
+          derivedStats: { movement: 3, jump: 1 },
           heldItemId: HeldItemId.ThickClub,
         }),
         targetWith,
@@ -218,7 +218,7 @@ describe("Thick Club", () => {
         currentHp: 500,
         maxHp: 500,
         combatStats: { hp: 500, attack: 50, defense: 100, spAttack: 50, spDefense: 100, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([
         MockPokemon.fresh(MockPokemon.base, {
@@ -235,7 +235,7 @@ describe("Thick Club", () => {
             spDefense: 85,
             speed: 50,
           },
-          derivedStats: { movement: 3, jump: 1, initiative: 50 },
+          derivedStats: { movement: 3, jump: 1 },
         }),
         targetWithout,
       ]);

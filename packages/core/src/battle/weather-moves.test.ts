@@ -28,13 +28,13 @@ describe("sunny-day setter move", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["sunny-day"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe]);
 
@@ -61,13 +61,13 @@ describe("rain-dance setter move", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["rain-dance"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe]);
 
@@ -94,13 +94,13 @@ describe("sandstorm setter move", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["sandstorm"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe]);
 
@@ -127,13 +127,13 @@ describe("snowscape setter move", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["snowscape"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe]);
 
@@ -164,7 +164,7 @@ describe("weather-ball", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["weather-ball"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -172,7 +172,7 @@ describe("weather-ball", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe]);
 
@@ -201,7 +201,7 @@ describe("weather-ball", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["weather-ball"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baseFoe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -209,7 +209,7 @@ describe("weather-ball", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baseEngine, state: baseState } = buildMoveTestEngine([baseAttacker, baseFoe]);
     baseEngine.submitAction(PlayerId.Player1, {
@@ -226,7 +226,7 @@ describe("weather-ball", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["weather-ball"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const sunFoe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -234,7 +234,7 @@ describe("weather-ball", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: sunEngine, state: sunState } = buildMoveTestEngine([sunAttacker, sunFoe]);
     setWeather(sunState, Weather.Sun, 5);
@@ -258,7 +258,7 @@ describe("weather-ball", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["weather-ball"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baseFoe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -266,7 +266,7 @@ describe("weather-ball", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baseEngine, state: baseState } = buildMoveTestEngine([baseAttacker, baseFoe]);
     baseEngine.submitAction(PlayerId.Player1, {
@@ -282,7 +282,7 @@ describe("weather-ball", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["weather-ball"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const rainFoe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -290,7 +290,7 @@ describe("weather-ball", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: rainEngine, state: rainState } = buildMoveTestEngine([rainAttacker, rainFoe]);
     setWeather(rainState, Weather.Rain, 5);
@@ -314,7 +314,7 @@ describe("weather-ball", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["weather-ball"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const sandFoe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -322,7 +322,7 @@ describe("weather-ball", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: sandEngine, state: sandState } = buildMoveTestEngine([sandAttacker, sandFoe]);
     setWeather(sandState, Weather.Sandstorm, 5);
@@ -339,7 +339,7 @@ describe("weather-ball", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["weather-ball"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baseFoe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -347,7 +347,7 @@ describe("weather-ball", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baseEngine2, state: baseState2 } = buildMoveTestEngine([
       baseAttacker2,
@@ -373,7 +373,7 @@ describe("weather-ball", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["weather-ball"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const snowFoe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -381,7 +381,7 @@ describe("weather-ball", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: snowEngine, state: snowState } = buildMoveTestEngine([snowAttacker, snowFoe]);
     setWeather(snowState, Weather.Snow, 5);
@@ -398,7 +398,7 @@ describe("weather-ball", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["weather-ball"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baseFoe3 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -406,7 +406,7 @@ describe("weather-ball", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baseEngine3, state: baseState3 } = buildMoveTestEngine([
       baseAttacker3,
@@ -439,7 +439,7 @@ describe("solar-beam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["solar-beam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -447,7 +447,7 @@ describe("solar-beam", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe]);
 
@@ -479,7 +479,7 @@ describe("solar-beam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["solar-beam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -487,7 +487,7 @@ describe("solar-beam", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe]);
     setWeather(state, Weather.Sun, 5);
@@ -515,13 +515,13 @@ describe("solar-beam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["solar-beam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foe]);
 
@@ -558,7 +558,7 @@ describe("solar-beam", () => {
       moveIds: ["solar-beam"],
       currentHp: 1,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker2 = MockPokemon.fresh(MockPokemon.base, {
       id: "venusaur2",
@@ -566,7 +566,7 @@ describe("solar-beam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: [],
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -574,7 +574,7 @@ describe("solar-beam", () => {
       position: { x: 1, y: 0 },
       moveIds: ["scratch"],
       combatStats: { hp: 100, attack: 200, defense: 55, spAttack: 55, spDefense: 55, speed: 10 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, attacker2, foe]);
 
@@ -616,7 +616,7 @@ describe("solar-beam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["solar-beam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -625,7 +625,7 @@ describe("solar-beam", () => {
       moveIds: ["rain-dance"],
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe]);
 
@@ -677,7 +677,7 @@ describe("solar-beam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["solar-beam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const sunFoe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -685,7 +685,7 @@ describe("solar-beam", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: sunEngine, state: sunState } = buildMoveTestEngine([sunAttacker, sunFoe]);
     setWeather(sunState, Weather.Sun, 5);
@@ -711,7 +711,7 @@ describe("solar-beam", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["solar-beam"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
@@ -719,7 +719,7 @@ describe("solar-beam", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe]);
 
@@ -768,13 +768,13 @@ describe("synthesis", () => {
       moveIds: ["synthesis"],
       currentHp: 50,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([venusaur, foe]);
 
@@ -801,13 +801,13 @@ describe("synthesis", () => {
       moveIds: ["synthesis"],
       currentHp: 10,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([venusaur, foe]);
     setWeather(state, Weather.Sun, 5);
@@ -835,13 +835,13 @@ describe("synthesis", () => {
       moveIds: ["synthesis"],
       currentHp: 10,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([venusaur, foe]);
     setWeather(state, Weather.Rain, 5);
@@ -869,14 +869,14 @@ describe("synthesis", () => {
       moveIds: ["synthesis"],
       currentHp: 10,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       definitionId: "onix",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([venusaur, foe]);
     setWeather(state, Weather.Sandstorm, 5);
@@ -904,13 +904,13 @@ describe("synthesis", () => {
       moveIds: ["synthesis"],
       currentHp: 10,
       maxHp: 300,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([venusaur, foe]);
     setWeather(state, Weather.Snow, 5);
@@ -942,14 +942,14 @@ describe("weather war", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["sunny-day"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const slowSetter = MockPokemon.fresh(MockPokemon.base, {
       id: "slow-setter",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
       moveIds: ["rain-dance"],
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([fastSetter, slowSetter]);
 

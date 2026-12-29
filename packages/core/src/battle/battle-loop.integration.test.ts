@@ -56,12 +56,12 @@ describe("Battle loop integration", () => {
       position: { x: 3, y: 3 },
       currentHp: 30,
       maxHp: 45,
-      derivedStats: { movement: 3, jump: 1, initiative: 70 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const charmander = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player2,
       position: { x: 4, y: 3 },
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildEngine([bulbasaur, charmander]);

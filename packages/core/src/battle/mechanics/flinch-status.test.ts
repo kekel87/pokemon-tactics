@@ -15,14 +15,14 @@ describe("Flinch volatile status", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Flinch, remainingTurns: 1 }],
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([flinched, enemy], { activePokemonId: "enemy" });
 
@@ -45,14 +45,14 @@ describe("Flinch volatile status", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Flinch, remainingTurns: 1 }],
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([flinched, enemy], { activePokemonId: "enemy" });
 
@@ -73,14 +73,14 @@ describe("Flinch volatile status", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Flinch, remainingTurns: 1 }],
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([flinched, enemy]);
 
@@ -102,14 +102,14 @@ describe("Flinch volatile status", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Flinch, remainingTurns: 1 }],
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([flinched, enemy]);
 

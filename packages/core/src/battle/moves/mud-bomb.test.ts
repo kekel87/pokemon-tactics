@@ -13,13 +13,13 @@ function setup(random: () => number) {
     playerId: PlayerId.Player1,
     position: { x: 1, y: 1 },
     moveIds: ["mud-bomb"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const target = MockPokemon.fresh(MockPokemon.base, {
     id: "target",
     playerId: PlayerId.Player2,
     position: { x: 3, y: 1 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([caster, target], { gridSize: 6, random });
   return { engine, state, caster, target };

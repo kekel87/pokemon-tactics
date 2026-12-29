@@ -43,7 +43,7 @@ describe("setWeather", () => {
       id: "attacker",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { state } = buildMoveTestEngine([attacker]);
 
@@ -87,13 +87,13 @@ describe("weather tick — Sun expires after 5 turns", () => {
       id: "fast",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const slow = MockPokemon.fresh(MockPokemon.base, {
       id: "slow",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([fast, slow]);
 
@@ -131,7 +131,7 @@ describe("heat-rock item", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["sunny-day"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       // TODO(plan-084-étape-9): HeldItemId.HeatRock n'est pas encore dans l'enum
       heldItemId: "heat-rock" as HeldItemId,
     });
@@ -139,7 +139,7 @@ describe("heat-rock item", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildItemTestEngine([attacker, foe]);
 
@@ -160,14 +160,14 @@ describe("heat-rock item", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["sunny-day"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       heldItemId: HeldItemId.HeatRock,
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildItemTestEngine([attacker, foe]);
     postFieldGlobalZone(state, attacker, FieldGlobalKind.MagicRoom);
@@ -202,14 +202,14 @@ describe("weather duration rocks", () => {
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
         moveIds: [moveId],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: rock,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
         id: "foe",
         playerId: PlayerId.Player2,
         position: { x: 4, y: 4 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([setter, foe]);
 
@@ -236,7 +236,7 @@ describe("Sandstorm residual damage", () => {
       id: "normal-type",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 160,
       maxHp: 160,
     });
@@ -244,7 +244,7 @@ describe("Sandstorm residual damage", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 160,
       maxHp: 160,
     });
@@ -275,7 +275,7 @@ describe("Sandstorm residual damage", () => {
       definitionId: "onix",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 100,
       maxHp: 100,
     });
@@ -283,7 +283,7 @@ describe("Sandstorm residual damage", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([rockType, foe]);
     setWeather(state, Weather.Sandstorm, 5);
@@ -310,7 +310,7 @@ describe("Sandstorm residual damage", () => {
       definitionId: "magneton",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 100,
       maxHp: 100,
     });
@@ -318,7 +318,7 @@ describe("Sandstorm residual damage", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([steelType, foe]);
     setWeather(state, Weather.Sandstorm, 5);
@@ -345,7 +345,7 @@ describe("Sandstorm residual damage", () => {
       definitionId: "rhydon",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 100,
       maxHp: 100,
     });
@@ -353,7 +353,7 @@ describe("Sandstorm residual damage", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([groundType, foe]);
     setWeather(state, Weather.Sandstorm, 5);
@@ -385,7 +385,7 @@ describe("Snow — no residual damage", () => {
       id: "normal-type",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 100,
       maxHp: 100,
     });
@@ -393,7 +393,7 @@ describe("Snow — no residual damage", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([normalType, foe]);
     setWeather(state, Weather.Snow, 5);
@@ -460,7 +460,7 @@ describe("Fire move damage in Sun — integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["flamethrower"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baseTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -468,7 +468,7 @@ describe("Fire move damage in Sun — integration", () => {
       position: { x: 2, y: 2 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: normalEngine, state: normalState } = buildMoveTestEngine([
       baseAttacker,
@@ -489,7 +489,7 @@ describe("Fire move damage in Sun — integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["flamethrower"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const sunTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -497,7 +497,7 @@ describe("Fire move damage in Sun — integration", () => {
       position: { x: 2, y: 2 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: sunEngine, state: sunState } = buildMoveTestEngine([sunAttacker, sunTarget]);
     setWeather(sunState, Weather.Sun, 5);
@@ -528,7 +528,7 @@ describe("Water move damage in Sun — integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["water-gun"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baseTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -536,7 +536,7 @@ describe("Water move damage in Sun — integration", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: normalEngine, state: normalState } = buildMoveTestEngine([
       baseAttacker,
@@ -556,7 +556,7 @@ describe("Water move damage in Sun — integration", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["water-gun"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const sunTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -564,7 +564,7 @@ describe("Water move damage in Sun — integration", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: sunEngine, state: sunState } = buildMoveTestEngine([sunAttacker, sunTarget]);
     setWeather(sunState, Weather.Sun, 5);
@@ -753,13 +753,13 @@ describe("Freeze status blocked in Sun", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       moveIds: ["blizzard"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, target]);
     setWeather(state, Weather.Sun, 5);

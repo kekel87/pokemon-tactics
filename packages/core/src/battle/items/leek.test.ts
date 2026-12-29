@@ -21,7 +21,7 @@ describe("Leek (Stick)", () => {
         position: { x: 0, y: 0 },
         moveIds: ["slash"],
         combatStats: { hp: 157, attack: 95, defense: 60, spAttack: 63, spDefense: 67, speed: 65 },
-        derivedStats: { movement: 4, jump: 1, initiative: 65 },
+        derivedStats: { movement: 4, jump: 1 },
         heldItemId: HeldItemId.Leek,
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
@@ -29,7 +29,7 @@ describe("Leek (Stick)", () => {
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         currentHp: 300,
         maxHp: 300,
       });
@@ -56,7 +56,7 @@ describe("Leek (Stick)", () => {
         position: { x: 0, y: 0 },
         moveIds: ["slash"],
         combatStats: { hp: 157, attack: 95, defense: 60, spAttack: 63, spDefense: 67, speed: 65 },
-        derivedStats: { movement: 4, jump: 1, initiative: 65 },
+        derivedStats: { movement: 4, jump: 1 },
         heldItemId: HeldItemId.Leek,
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
@@ -66,7 +66,7 @@ describe("Leek (Stick)", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([farfetchd, target]);
 
@@ -90,7 +90,7 @@ describe("Leek (Stick)", () => {
         id: "squirtle",
         playerId: PlayerId.Player1,
         position: { x: 0, y: 0 },
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.Leek,
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
@@ -100,7 +100,7 @@ describe("Leek (Stick)", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([squirtle, target]);
 
@@ -127,7 +127,7 @@ describe("Leek (Stick)", () => {
         position: { x: 0, y: 0 },
         moveIds: ["scratch"],
         combatStats: { hp: 157, attack: 95, defense: 60, spAttack: 63, spDefense: 67, speed: 65 },
-        derivedStats: { movement: 4, jump: 1, initiative: 65 },
+        derivedStats: { movement: 4, jump: 1 },
         heldItemId: HeldItemId.Leek,
       });
       const targetWith = MockPokemon.fresh(MockPokemon.base, {
@@ -137,7 +137,7 @@ describe("Leek (Stick)", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([farfetchdWithLeek, targetWith]);
       const resultWith = engineWith.submitAction(PlayerId.Player1, {
@@ -154,7 +154,7 @@ describe("Leek (Stick)", () => {
         position: { x: 0, y: 0 },
         moveIds: ["scratch"],
         combatStats: { hp: 157, attack: 95, defense: 60, spAttack: 63, spDefense: 67, speed: 65 },
-        derivedStats: { movement: 4, jump: 1, initiative: 65 },
+        derivedStats: { movement: 4, jump: 1 },
       });
       const targetWithout = MockPokemon.fresh(MockPokemon.base, {
         id: "target-without",
@@ -163,7 +163,7 @@ describe("Leek (Stick)", () => {
         currentHp: 300,
         maxHp: 300,
         combatStats: { hp: 300, attack: 50, defense: 80, spAttack: 50, spDefense: 80, speed: 10 },
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([farfetchdWithout, targetWithout]);
       const resultWithout = engineWithout.submitAction(PlayerId.Player1, {

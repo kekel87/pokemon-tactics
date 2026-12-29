@@ -14,13 +14,13 @@ describe("leech-seed", () => {
     const caster = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.charmander, {
       id: "target-1",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 
@@ -50,7 +50,7 @@ describe("leech-seed", () => {
       position: { x: 0, y: 0 },
       currentHp: 50,
       maxHp: 105,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.charmander, {
       id: "target-1",
@@ -58,7 +58,7 @@ describe("leech-seed", () => {
       position: { x: 2, y: 0 },
       currentHp: 99,
       maxHp: 99,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
 
@@ -106,13 +106,13 @@ describe("leech-seed", () => {
     const caster = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const farTarget = MockPokemon.fresh(MockPokemon.charmander, {
       id: "far-target",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([caster, farTarget]);
 
@@ -135,13 +135,13 @@ describe("leech-seed", () => {
       position: { x: 0, y: 0 },
       currentHp: 1,
       maxHp: 105,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.charmander, {
       id: "target-1",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const killer = MockPokemon.fresh(MockPokemon.base, {
       id: "killer-1",
@@ -149,7 +149,7 @@ describe("leech-seed", () => {
       position: { x: 0, y: 1 },
       moveIds: ["scratch"],
       combatStats: { hp: 100, attack: 200, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([source, target, killer]);
 
@@ -207,13 +207,13 @@ describe("leech-seed", () => {
     const caster = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const grassTarget = MockPokemon.fresh(MockPokemon.bulbasaur, {
       id: "grass-target",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, grassTarget]);
 
@@ -241,19 +241,19 @@ describe("leech-seed", () => {
       id: "caster-1",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const caster2 = MockPokemon.fresh(MockPokemon.bulbasaur, {
       id: "caster-2",
       playerId: PlayerId.Player1,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.charmander, {
       id: "target-1",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster1, caster2, target]);
 

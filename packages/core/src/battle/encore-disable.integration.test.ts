@@ -16,14 +16,14 @@ describe("Disable — blocks the target's last used move for 4 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["disable"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["tackle", "recover"],
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
       lastUsedMoveId: "tackle",
     });
 
@@ -59,14 +59,14 @@ describe("Disable — blocks the target's last used move for 4 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle", "ember"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Disabled, remainingTurns: 4, moveId: "tackle" }],
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([caster, enemy]);
@@ -93,14 +93,14 @@ describe("Disable — blocks the target's last used move for 4 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle", "ember"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Disabled, remainingTurns: 4, moveId: "tackle" }],
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([caster, enemy]);
@@ -122,14 +122,14 @@ describe("Disable — blocks the target's last used move for 4 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["disable"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([attacker, target]);
@@ -155,14 +155,14 @@ describe("Disable — blocks the target's last used move for 4 turns", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["disable"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
       lastUsedMoveId: "tackle",
       volatileStatuses: [{ type: StatusType.Disabled, remainingTurns: 4, moveId: "tackle" }],
     });
@@ -191,14 +191,14 @@ describe("Encore — forces the target to repeat its last move for 3 turns", () 
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["encore"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["recover", "tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
       lastUsedMoveId: "recover",
     });
 
@@ -235,14 +235,14 @@ describe("Encore — forces the target to repeat its last move for 3 turns", () 
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle", "ember"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Encored, remainingTurns: 3, moveId: "tackle" }],
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([caster, enemy]);
@@ -260,14 +260,14 @@ describe("Encore — forces the target to repeat its last move for 3 turns", () 
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle", "ember"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Encored, remainingTurns: 3, moveId: "tackle" }],
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([caster, enemy]);
@@ -291,14 +291,14 @@ describe("Encore — forces the target to repeat its last move for 3 turns", () 
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["encore"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([attacker, target]);
@@ -333,14 +333,14 @@ describe("Encore/Disable — interactions", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [{ type: StatusType.Taunted, remainingTurns: 3 }],
     });
     const dummy = MockPokemon.fresh(MockPokemon.base, {
       id: "dummy",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 1 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([tauntedCaster, dummy]);
@@ -371,7 +371,7 @@ describe("Encore/Disable — interactions", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       currentHp: 1,
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [
         { type: StatusType.Disabled, remainingTurns: 4, moveId: "tackle" },
         { type: StatusType.Encored, remainingTurns: 3, moveId: "tackle" },
@@ -382,13 +382,13 @@ describe("Encore/Disable — interactions", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.base, {
       id: "ally",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([attacker, target, ally]);
@@ -413,7 +413,7 @@ describe("Encore/Disable — interactions", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["tackle", "ember"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       volatileStatuses: [
         { type: StatusType.Disabled, remainingTurns: 4, moveId: "tackle" },
         { type: StatusType.Encored, remainingTurns: 3, moveId: "tackle" },
@@ -423,7 +423,7 @@ describe("Encore/Disable — interactions", () => {
       id: "enemy",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine } = buildMoveTestEngine([caster, enemy]);

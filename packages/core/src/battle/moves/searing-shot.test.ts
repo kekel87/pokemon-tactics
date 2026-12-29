@@ -10,7 +10,7 @@ function fire(random = 0) {
     playerId: PlayerId.Player1,
     position: { x: 2, y: 2 },
     moveIds: ["searing-shot"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const near = MockPokemon.fresh(MockPokemon.base, {
     id: "near",
@@ -18,7 +18,7 @@ function fire(random = 0) {
     position: { x: 3, y: 2 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const far = MockPokemon.fresh(MockPokemon.base, {
     id: "far",
@@ -26,7 +26,7 @@ function fire(random = 0) {
     position: { x: 4, y: 2 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 9 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([user, near, far], { random: () => random });
   const result = engine.submitAction(PlayerId.Player1, {

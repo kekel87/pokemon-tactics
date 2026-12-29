@@ -13,13 +13,13 @@ function intimidatedBy(holder: Partial<PokemonInstance>) {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       abilityId: "intimidate",
-      derivedStats: { movement: 4, jump: 1, initiative: 100 },
+      derivedStats: { movement: 4, jump: 1 },
     }),
     MockPokemon.fresh(MockPokemon.base, {
       id: "holder",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 4, jump: 1, initiative: 10 },
+      derivedStats: { movement: 4, jump: 1 },
       ...holder,
     }),
   ]).state.pokemon.get("holder");

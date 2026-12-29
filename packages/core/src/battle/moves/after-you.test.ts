@@ -16,13 +16,13 @@ function setup() {
     id: "ally",
     playerId: PlayerId.Player1,
     position: { x: 1, y: 0 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const fastFoe = MockPokemon.fresh(MockPokemon.base, {
     id: "fastFoe",
     playerId: PlayerId.Player2,
     position: { x: 3, y: 0 },
-    derivedStats: { movement: 3, jump: 1, initiative: 200 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   return buildMoveTestEngine([caster, ally, fastFoe]);
 }

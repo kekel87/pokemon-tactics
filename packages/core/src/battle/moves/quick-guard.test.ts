@@ -21,14 +21,14 @@ describe("quick-guard", () => {
       position: { x: 3, y: 3 },
       orientation: Direction.North,
       moveIds: ["quick-guard"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 4 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker]);
     const defenderHpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;
@@ -64,14 +64,14 @@ describe("quick-guard", () => {
       position: { x: 3, y: 3 },
       orientation: Direction.North,
       moveIds: ["quick-guard"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 4 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker]);
 
@@ -104,21 +104,21 @@ describe("quick-guard", () => {
       position: { x: 3, y: 3 },
       orientation: Direction.North,
       moveIds: ["quick-guard"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker1 = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker-1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 4 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const attacker2 = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker-2",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
       moveIds: ["scratch"],
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([defender, attacker1, attacker2]);
     const defenderHpBefore = state.pokemon.get(defender.id)?.currentHp ?? 0;

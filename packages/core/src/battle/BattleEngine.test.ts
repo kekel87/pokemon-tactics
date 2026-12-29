@@ -120,7 +120,7 @@ describe("BattleEngine.getLegalActions", () => {
     const ally = fresh(P1, {
       id: "ally",
       position: { x: 1, y: 0 },
-      derivedStats: { ...P1.derivedStats, initiative: 50 },
+      derivedStats: { ...P1.derivedStats },
     });
     const enemy = fresh(P2, { id: "enemy", position: { x: 4, y: 0 } });
     const state = MockBattle.stateFrom([mover, ally, enemy], 5, 1);
@@ -356,7 +356,7 @@ describe("BattleEngine.submitAction move", () => {
     const ally = fresh(P1, {
       id: "ally",
       position: { x: 2, y: 0 },
-      derivedStats: { ...P1.derivedStats, initiative: 50 },
+      derivedStats: { ...P1.derivedStats },
     });
     const enemy = fresh(P2, { id: "enemy" });
     const state = MockBattle.stateFrom([mover, ally, enemy]);
@@ -1245,13 +1245,13 @@ describe("BattleEngine KO body blocking", () => {
     const attacker = fresh(P1, {
       id: "attacker",
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const koEnemy = fresh(P2, {
       id: "ko-enemy",
       position: { x: 1, y: 0 },
       currentHp: 0,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const state = MockBattle.stateFrom([attacker, koEnemy], 5, 1);
     const engine = new BattleEngine(state, new Map());
@@ -1268,13 +1268,13 @@ describe("BattleEngine KO body blocking", () => {
     const attacker = fresh(P1, {
       id: "attacker",
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const koEnemy = fresh(P2, {
       id: "ko-enemy",
       position: { x: 1, y: 0 },
       currentHp: 0,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const state = MockBattle.stateFrom([attacker, koEnemy], 5, 1);
     const engine = new BattleEngine(state, new Map());
@@ -1292,18 +1292,18 @@ describe("BattleEngine KO body blocking", () => {
       id: "attacker",
       position: { x: 0, y: 0 },
       moveIds: ["quick-attack"],
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const koEnemy = fresh(P2, {
       id: "ko-enemy",
       position: { x: 1, y: 0 },
       currentHp: 0,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const livingEnemy = fresh(P2, {
       id: "living-enemy",
       position: { x: 3, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const state = MockBattle.stateFrom([attacker, koEnemy, livingEnemy], 5, 1);
     const engine = new BattleEngine(state, new Map([["quick-attack", dashMove]]));
@@ -1327,12 +1327,12 @@ describe("BattleEngine KO body blocking", () => {
       id: "attacker",
       position: { x: 0, y: 0 },
       moveIds: ["quick-attack"],
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const livingEnemy = fresh(P2, {
       id: "living-enemy",
       position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const state = MockBattle.stateFrom([attacker, livingEnemy], 5, 1);
     const engine = new BattleEngine(state, new Map([["quick-attack", dashMove]]));
@@ -1356,13 +1356,13 @@ describe("BattleEngine KO body blocking", () => {
       id: "attacker",
       position: { x: 0, y: 0 },
       moveIds: ["earthquake"],
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const koEnemy = fresh(P2, {
       id: "ko-enemy",
       position: { x: 1, y: 0 },
       currentHp: 0,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const state = MockBattle.stateFrom([attacker, koEnemy], 5, 5);
     const engine = new BattleEngine(state, new Map([["earthquake", aoeMove]]));

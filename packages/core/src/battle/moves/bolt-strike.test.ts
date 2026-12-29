@@ -12,7 +12,7 @@ function fire(targetX: number, targetY = 2, random = 0) {
     moveIds: ["bolt-strike"],
     currentHp: 400,
     maxHp: 400,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -20,7 +20,7 @@ function fire(targetX: number, targetY = 2, random = 0) {
     position: { x: 3, y: 2 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([attacker, foe], {
     gridSize: 8,

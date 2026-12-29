@@ -12,7 +12,7 @@ function fire(foeX: number, foeY = 2, attackerHp = 100, roll = 0.5) {
     moveIds: ["silver-wind"],
     currentHp: attackerHp,
     maxHp: 100,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -20,7 +20,7 @@ function fire(foeX: number, foeY = 2, attackerHp = 100, roll = 0.5) {
     position: { x: foeX, y: foeY },
     currentHp: 500,
     maxHp: 500,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([attacker, foe], { random: () => roll });
   const result = engine.submitAction(PlayerId.Player1, {

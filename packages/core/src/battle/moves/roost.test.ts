@@ -19,7 +19,7 @@ describe("roost", () => {
       moveIds: ["roost"],
       currentHp: 50,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const dummy = MockPokemon.fresh(MockPokemon.charmander, {
       id: "dummy",
@@ -47,7 +47,7 @@ describe("roost", () => {
       moveIds: ["roost"],
       currentHp: 100,
       maxHp: 200,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const dummy = MockPokemon.fresh(MockPokemon.charmander, {
       id: "dummy",

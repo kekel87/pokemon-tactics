@@ -11,7 +11,7 @@ function setup() {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["worry-seed"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const foe = MockPokemon.fresh(MockPokemon.base, {
     id: "foe",
@@ -19,7 +19,7 @@ function setup() {
     position: { x: 1, y: 0 },
     abilityId: "blaze",
     statusEffects: [{ type: StatusType.Asleep, remainingTurns: 3 }],
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   return buildMoveTestEngine([caster, foe]);
 }

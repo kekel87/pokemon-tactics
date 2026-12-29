@@ -10,7 +10,7 @@ function fire() {
     playerId: PlayerId.Player1,
     position: { x: 2, y: 2 },
     moveIds: ["clanging-scales"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const front = MockPokemon.fresh(MockPokemon.base, {
     id: "front",
@@ -18,7 +18,7 @@ function fire() {
     position: { x: 3, y: 2 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const behind = MockPokemon.fresh(MockPokemon.base, {
     id: "behind",
@@ -26,7 +26,7 @@ function fire() {
     position: { x: 1, y: 2 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 8 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([user, front, behind], { random: () => 0 });
   const result = engine.submitAction(PlayerId.Player1, {

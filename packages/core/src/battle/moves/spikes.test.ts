@@ -12,7 +12,7 @@ function mover(definitionId = "test") {
     definitionId,
     playerId: PlayerId.Player2,
     position: { x: 0, y: 0 },
-    derivedStats: { movement: 5, jump: 1, initiative: 100 },
+    derivedStats: { movement: 5, jump: 1 },
   });
 }
 
@@ -104,7 +104,7 @@ describe("spikes — triggering on entry", () => {
       id: "mover",
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
-      derivedStats: { movement: 5, jump: 1, initiative: 100 },
+      derivedStats: { movement: 5, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([ally, owner()], { gridSize: 8 });
     postEntryHazard(state, EntryHazardKind.Spikes, { x: 0, y: 1 });

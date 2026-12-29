@@ -85,7 +85,6 @@ export function buildTestEngineFromPlacements(
       derivedStats: {
         movement: computeMovement(definition.baseStats.speed, 0),
         jump: 1,
-        initiative: combatStats.speed,
       },
       statStages: { ...ZERO_STAT_STAGES },
       statusEffects: [],

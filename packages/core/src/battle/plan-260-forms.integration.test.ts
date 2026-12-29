@@ -23,7 +23,7 @@ function player(overrides: Partial<PokemonInstance>): PokemonInstance {
     playerId: PlayerId.Player1,
     position: { x: 2, y: 2 },
     orientation: Direction.East,
-    derivedStats: { movement: 4, jump: 1, initiative: 100 },
+    derivedStats: { movement: 4, jump: 1 },
     typeOverride: [PokemonType.Normal],
     ...overrides,
   });
@@ -36,7 +36,7 @@ function foe(overrides: Partial<PokemonInstance>): PokemonInstance {
     position: NEAR_FOE,
     currentHp: MAX_HP,
     maxHp: MAX_HP,
-    derivedStats: { movement: 4, jump: 1, initiative: 10 },
+    derivedStats: { movement: 4, jump: 1 },
     typeOverride: [PokemonType.Normal],
     ...overrides,
   });

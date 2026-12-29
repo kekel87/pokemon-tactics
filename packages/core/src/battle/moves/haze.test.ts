@@ -23,7 +23,7 @@ describe("haze (Buée Noire)", () => {
       playerId: PlayerId.Player2,
       position: { x: 2, y: 0 },
       statStages: stages({ [StatName.Attack]: 3, [StatName.Speed]: 2 }),
-      derivedStats: { movement: 5, jump: 1, initiative: 70 },
+      derivedStats: { movement: 5, jump: 1 },
     });
     const outZoneEnemy = MockPokemon.fresh(MockPokemon.squirtle, {
       id: "out-zone",
@@ -62,7 +62,7 @@ describe("haze (Buée Noire)", () => {
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
       statStages: stages({ [StatName.Speed]: 2 }),
-      derivedStats: { movement: 5, jump: 1, initiative: 70 },
+      derivedStats: { movement: 5, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, boosted], { gridSize: 6 });
 

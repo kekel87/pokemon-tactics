@@ -11,7 +11,7 @@ function fire(otherX: number, otherPlayerId: PlayerId = PlayerId.Player2, attack
     moveIds: ["eruption"],
     currentHp: attackerHp,
     maxHp: 100,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const other = MockPokemon.fresh(MockPokemon.base, {
     id: "other",
@@ -19,7 +19,7 @@ function fire(otherX: number, otherPlayerId: PlayerId = PlayerId.Player2, attack
     position: { x: otherX, y: 2 },
     currentHp: 500,
     maxHp: 500,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine } = buildMoveTestEngine([attacker, other], { random: () => 0.5 });
   return engine.submitAction(PlayerId.Player1, {

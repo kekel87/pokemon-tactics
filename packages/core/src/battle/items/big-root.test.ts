@@ -24,7 +24,7 @@ describe("Big Root", () => {
         currentHp: 1,
         maxHp: 200,
         moveIds: ["giga-drain"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.BigRoot,
       });
       const foeWith = MockPokemon.fresh(MockPokemon.base, {
@@ -33,7 +33,7 @@ describe("Big Root", () => {
         position: { x: 1, y: 0 },
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWith } = buildItemTestEngine([holderWith, foeWith]);
       const resultWith = engineWith.submitAction(PlayerId.Player1, {
@@ -50,7 +50,7 @@ describe("Big Root", () => {
         currentHp: 1,
         maxHp: 200,
         moveIds: ["giga-drain"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const foeWithout = MockPokemon.fresh(MockPokemon.base, {
         id: "foe-without",
@@ -58,7 +58,7 @@ describe("Big Root", () => {
         position: { x: 1, y: 0 },
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine: engineWithout } = buildItemTestEngine([holderWithout, foeWithout]);
       const resultWithout = engineWithout.submitAction(PlayerId.Player1, {
@@ -99,7 +99,7 @@ describe("Big Root", () => {
         currentHp: 150,
         maxHp: 200,
         moveIds: ["giga-drain"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.BigRoot,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
@@ -110,7 +110,7 @@ describe("Big Root", () => {
         currentHp: 300,
         maxHp: 300,
         abilityId: "liquid-ooze",
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([holder, foe]);
 
@@ -142,7 +142,7 @@ describe("Big Root", () => {
         currentHp: 1,
         maxHp: 200,
         moveIds: ["giga-drain"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.BigRoot,
         volatileStatuses: [{ type: StatusType.HealBlocked, remainingTurns: 3 }],
       });
@@ -152,7 +152,7 @@ describe("Big Root", () => {
         position: { x: 1, y: 0 },
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine } = buildItemTestEngine([holder, foe]);
 

@@ -13,21 +13,21 @@ describe("aromatherapy", () => {
       position: { x: 2, y: 2 },
       moveIds: ["aromatherapy"],
       statusEffects: [{ type: StatusType.Burned, remainingTurns: 3 }],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const allyNear = MockPokemon.fresh(MockPokemon.base, {
       id: "ally-near",
       playerId: PlayerId.Player1,
       position: { x: 3, y: 2 },
       statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: 3 }],
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 0, y: 0 },
       statusEffects: [{ type: StatusType.Poisoned, remainingTurns: 5 }],
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, allyNear, foe]);
 
@@ -52,7 +52,7 @@ describe("aromatherapy", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["aromatherapy"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const allyConfused = MockPokemon.fresh(MockPokemon.base, {
       id: "ally-confused",
@@ -60,13 +60,13 @@ describe("aromatherapy", () => {
       position: { x: 1, y: 0 },
       statusEffects: [{ type: StatusType.Burned, remainingTurns: 3 }],
       volatileStatuses: [{ type: StatusType.Confused, remainingTurns: 2 }],
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, allyConfused, foe]);
 
@@ -93,20 +93,20 @@ describe("aromatherapy", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["aromatherapy"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const allyFar = MockPokemon.fresh(MockPokemon.base, {
       id: "ally-far",
       playerId: PlayerId.Player1,
       position: { x: 3, y: 0 },
       statusEffects: [{ type: StatusType.Burned, remainingTurns: 3 }],
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, allyFar, foe]);
 
@@ -127,13 +127,13 @@ describe("aromatherapy", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["aromatherapy"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([caster, foe]);
 

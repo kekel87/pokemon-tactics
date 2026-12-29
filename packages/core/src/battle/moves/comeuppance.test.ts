@@ -14,7 +14,7 @@ function exchange(attackerMove: string) {
     moveIds: ["comeuppance"],
     currentHp: 200,
     maxHp: 200,
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const attacker = MockPokemon.fresh(MockPokemon.base, {
     id: "attacker",
@@ -23,7 +23,7 @@ function exchange(attackerMove: string) {
     moveIds: [attackerMove],
     currentHp: 200,
     maxHp: 200,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([defender, attacker], { random: () => 0.5 });
   engine.submitAction(PlayerId.Player1, {

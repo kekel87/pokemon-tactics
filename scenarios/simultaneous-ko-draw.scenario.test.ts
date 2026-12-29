@@ -22,7 +22,7 @@ function caster(moveId: string) {
     playerId: PlayerId.Player1,
     position: { x: 5, y: 5 },
     moveIds: [moveId],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 
@@ -32,7 +32,7 @@ function foe(currentHp: number) {
     playerId: PlayerId.Player2,
     position: { x: 5, y: 6 },
     currentHp,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 
@@ -106,7 +106,7 @@ describe("K.O. simultanés d'une même résolution — scenario", () => {
       position: { x: 5, y: 6 },
       currentHp: 1,
       volatileStatuses: [{ type: StatusType.DestinyBond, remainingTurns: 999 }],
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster("tackle"), victim], {
       gridSize: 10,

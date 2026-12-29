@@ -21,13 +21,13 @@ describe("screens lifecycle — Reflect decrement", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["reflect"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 
@@ -75,7 +75,7 @@ describe("screens lifecycle — caster KO dissipates aura", () => {
       moveIds: ["light-screen"],
       currentHp: 1,
       maxHp: 1,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.base, {
       id: "enemy",
@@ -91,7 +91,7 @@ describe("screens lifecycle — caster KO dissipates aura", () => {
         spDefense: 50,
         speed: 50,
       },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, enemy]);
 
@@ -138,13 +138,13 @@ describe("screens lifecycle — Light Clay extends duration", () => {
       position: { x: 0, y: 0 },
       moveIds: ["reflect"],
       heldItemId: HeldItemId.LightClay,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildItemTestEngine([caster, foe]);
 

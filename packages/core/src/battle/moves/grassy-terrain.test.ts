@@ -22,13 +22,13 @@ describe("grassy-terrain — zone posting", () => {
       playerId: PlayerId.Player1,
       position: { x: 5, y: 5 },
       moveIds: ["grassy-terrain"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 9, y: 9 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe], { gridSize: 10 });
 
@@ -59,13 +59,13 @@ describe("grassy-terrain — zone posting", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["grassy-terrain"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 
@@ -89,13 +89,13 @@ describe("grassy-terrain — end-of-turn heal", () => {
       moveIds: ["grassy-terrain"],
       currentHp: 80,
       maxHp: 160,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 
@@ -131,13 +131,13 @@ describe("grassy-terrain — end-of-turn heal", () => {
       moveIds: ["grassy-terrain"],
       currentHp: 159,
       maxHp: 160,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 
@@ -167,7 +167,7 @@ describe("grassy-terrain — end-of-turn heal", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["grassy-terrain"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     // Pidgey is Normal/Flying — not grounded
     const flyer = MockPokemon.fresh(MockPokemon.pidgey, {
@@ -175,13 +175,13 @@ describe("grassy-terrain — end-of-turn heal", () => {
       position: { x: 2, y: 3 },
       currentHp: 80,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, flyer, foe]);
 
@@ -216,7 +216,7 @@ describe("grassy-terrain — end-of-turn heal", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["grassy-terrain"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     // Placed at (5,5) — outside r3 from (0,0): manhattan(5,5,0,0) = 10 > 3
     const offZone = MockPokemon.fresh(MockPokemon.base, {
@@ -225,13 +225,13 @@ describe("grassy-terrain — end-of-turn heal", () => {
       position: { x: 5, y: 5 },
       currentHp: 50,
       maxHp: 100,
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, offZone, foe]);
 
@@ -269,7 +269,7 @@ describe("grassy-terrain — Grass move ×1.3 boost", () => {
     const baseAttacker = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 1, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baseTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -277,7 +277,7 @@ describe("grassy-terrain — Grass move ×1.3 boost", () => {
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baseEngine, state: baseState } = buildMoveTestEngine([
       baseAttacker,
@@ -295,7 +295,7 @@ describe("grassy-terrain — Grass move ×1.3 boost", () => {
     const terrainAttacker = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const terrainTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -303,7 +303,7 @@ describe("grassy-terrain — Grass move ×1.3 boost", () => {
       position: { x: 3, y: 2 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: terrainEngine, state: terrainState } = buildMoveTestEngine([
       terrainAttacker,
@@ -341,7 +341,7 @@ describe("grassy-terrain — Earthquake ×0.5 vs grounded target on zone", () =>
       position: { x: 1, y: 0 },
       moveIds: ["earthquake"],
       combatStats: { hp: 100, attack: 200, defense: 50, spAttack: 50, spDefense: 50, speed: 50 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const baseTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -349,7 +349,7 @@ describe("grassy-terrain — Earthquake ×0.5 vs grounded target on zone", () =>
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: baseEngine, state: baseState } = buildMoveTestEngine([
       baseAttacker,
@@ -370,7 +370,7 @@ describe("grassy-terrain — Earthquake ×0.5 vs grounded target on zone", () =>
       position: { x: 1, y: 0 },
       moveIds: ["earthquake"],
       combatStats: { hp: 100, attack: 200, defense: 50, spAttack: 50, spDefense: 50, speed: 50 },
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const terrainTarget = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -378,7 +378,7 @@ describe("grassy-terrain — Earthquake ×0.5 vs grounded target on zone", () =>
       position: { x: 0, y: 0 },
       currentHp: 1000,
       maxHp: 1000,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: terrainEngine, state: terrainState } = buildMoveTestEngine([
       terrainAttacker,
@@ -411,13 +411,13 @@ describe("grassy-terrain — zone expiration", () => {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
       moveIds: ["grassy-terrain"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([caster, foe]);
 
@@ -457,13 +457,13 @@ describe("grassy-terrain — zone expiration", () => {
       position: { x: 2, y: 2 },
       moveIds: ["grassy-terrain"],
       heldItemId: HeldItemId.TerrainExtender,
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildItemTestEngine([caster, foe]);
 

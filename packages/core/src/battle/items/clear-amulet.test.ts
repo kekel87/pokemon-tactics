@@ -21,14 +21,14 @@ describe("Clear Amulet", () => {
         position: { x: 0, y: 0 },
         orientation: Direction.East,
         moveIds: ["leer"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const holder = MockPokemon.fresh(MockPokemon.base, {
         id: "holder",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
         orientation: Direction.West,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.ClearAmulet,
       });
       const { engine, state } = buildItemTestEngine([attacker, holder]);
@@ -67,14 +67,14 @@ describe("Clear Amulet", () => {
         position: { x: 0, y: 0 },
         orientation: Direction.East,
         moveIds: ["leer"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const target = MockPokemon.fresh(MockPokemon.base, {
         id: "target",
         playerId: PlayerId.Player2,
         position: { x: 1, y: 0 },
         orientation: Direction.West,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([attacker, target]);
 
@@ -101,7 +101,7 @@ describe("Clear Amulet", () => {
         position: { x: 0, y: 0 },
         orientation: Direction.East,
         moveIds: ["overheat"],
-        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+        derivedStats: { movement: 3, jump: 1 },
         heldItemId: HeldItemId.ClearAmulet,
       });
       const foe = MockPokemon.fresh(MockPokemon.base, {
@@ -111,7 +111,7 @@ describe("Clear Amulet", () => {
         orientation: Direction.West,
         currentHp: 300,
         maxHp: 300,
-        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        derivedStats: { movement: 3, jump: 1 },
       });
       const { engine, state } = buildItemTestEngine([holder, foe]);
 

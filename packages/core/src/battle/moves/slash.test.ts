@@ -14,19 +14,19 @@ describe("slash", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       moveIds: ["slash"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeFront = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-front",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeDiag = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-diag",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([user, foeFront, foeDiag]);
 

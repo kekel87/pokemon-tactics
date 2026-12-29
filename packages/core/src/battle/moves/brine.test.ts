@@ -9,7 +9,7 @@ function fire(defenderX: number, defenderHp: number) {
     playerId: PlayerId.Player1,
     position: { x: 0, y: 0 },
     moveIds: ["brine"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const defender = MockPokemon.fresh(MockPokemon.base, {
     id: "defender",
@@ -17,7 +17,7 @@ function fire(defenderX: number, defenderHp: number) {
     position: { x: defenderX, y: 0 },
     currentHp: defenderHp,
     maxHp: 100,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine } = buildMoveTestEngine([attacker, defender], { gridSize: 8, random: () => 0.5 });
   return engine.submitAction(PlayerId.Player1, {

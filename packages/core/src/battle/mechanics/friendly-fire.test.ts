@@ -15,17 +15,17 @@ describe("friendly fire", () => {
       playerId: PlayerId.Player1,
       position: { x: 3, y: 3 },
       moveIds: ["magnitude"],
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const ally = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player1,
       position: { x: 3, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 60 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([geodude, ally, enemy]);
@@ -59,17 +59,17 @@ describe("friendly fire", () => {
     const pidgey = MockPokemon.fresh(MockPokemon.pidgey, {
       playerId: PlayerId.Player1,
       position: { x: 3, y: 3 },
-      derivedStats: { movement: 4, jump: 2, initiative: 90 },
+      derivedStats: { movement: 4, jump: 2 },
     });
     const ally = MockPokemon.fresh(MockPokemon.charmander, {
       playerId: PlayerId.Player1,
       position: { x: 3, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 60 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const enemy = MockPokemon.fresh(MockPokemon.bulbasaur, {
       playerId: PlayerId.Player2,
       position: { x: 5, y: 5 },
-      derivedStats: { movement: 3, jump: 1, initiative: 50 },
+      derivedStats: { movement: 3, jump: 1 },
     });
 
     const { engine, state } = buildMoveTestEngine([pidgey, ally, enemy]);

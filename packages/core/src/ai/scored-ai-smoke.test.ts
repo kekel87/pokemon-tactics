@@ -113,7 +113,6 @@ describe("Smoke test: Aggressive AI vs Easy AI (6v6)", () => {
         derivedStats: {
           movement: computeMovement(definition.baseStats.speed, 0),
           jump: 1,
-          initiative: combatStats.speed,
         },
         statStages: { ...ZERO_STAT_STAGES },
         statusEffects: [],

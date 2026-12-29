@@ -16,7 +16,7 @@ function makeCaster() {
     playerId: PlayerId.Player1,
     position: { x: 5, y: 1 },
     moveIds: ["rising-voltage"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
 }
 
@@ -27,7 +27,7 @@ function damageFrom(targetDefinitionId: string, onElectric: boolean) {
     definitionId: targetDefinitionId,
     playerId: PlayerId.Player2,
     position: { x: 5, y: 5 },
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([caster, target], {
     gridSize: 10,

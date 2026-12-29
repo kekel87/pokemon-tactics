@@ -15,13 +15,13 @@ describe("burning-jealousy", () => {
       position: { x: 0, y: 2 },
       orientation: Direction.East,
       moveIds: ["burning-jealousy"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foe], { random: () => 0 });
 
@@ -42,19 +42,19 @@ describe("burning-jealousy", () => {
       position: { x: 0, y: 2 },
       orientation: Direction.East,
       moveIds: ["burning-jealousy"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe1 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-1",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-2",
       playerId: PlayerId.Player2,
       position: { x: 2, y: 1 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foe1, foe2], { random: () => 0 });
 
@@ -76,19 +76,19 @@ describe("burning-jealousy", () => {
       position: { x: 2, y: 2 },
       orientation: Direction.East,
       moveIds: ["burning-jealousy"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeFront = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-front",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foeBehind = MockPokemon.fresh(MockPokemon.base, {
       id: "foe-behind",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 9 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine } = buildMoveTestEngine([attacker, foeFront, foeBehind], {
       gridSize: 6,
@@ -118,13 +118,13 @@ describe("burning-jealousy", () => {
       position: { x: 0, y: 2 },
       orientation: Direction.East,
       moveIds: ["burning-jealousy"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       hasFreshStatBoost: true,
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe], { random: () => 0 });
@@ -149,13 +149,13 @@ describe("burning-jealousy", () => {
       position: { x: 0, y: 2 },
       orientation: Direction.East,
       moveIds: ["burning-jealousy"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 2 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, foe], { random: () => 0 });
 

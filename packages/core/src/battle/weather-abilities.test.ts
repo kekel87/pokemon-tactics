@@ -30,13 +30,13 @@ describe("chlorophyll ability", () => {
       position: { x: 0, y: 0 },
       abilityId: "chlorophyll",
       combatStats: { hp: 100, attack: 55, defense: 55, spAttack: 55, spDefense: 55, speed: 80 },
-      derivedStats: { movement: 3, jump: 1, initiative: 80 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: noWeatherEngine } = buildMoveTestEngine([venusaurBase, foe]);
     const baseSpeed = noWeatherEngine.getDisplaySpeed(venusaurBase);
@@ -49,13 +49,13 @@ describe("chlorophyll ability", () => {
       position: { x: 0, y: 0 },
       abilityId: "chlorophyll",
       combatStats: { hp: 100, attack: 55, defense: 55, spAttack: 55, spDefense: 55, speed: 80 },
-      derivedStats: { movement: 3, jump: 1, initiative: 80 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: sunEngine, state: sunState } = buildMoveTestEngine([venusaurSun, foe2]);
     setWeather(sunState, Weather.Sun, 5);
@@ -88,13 +88,13 @@ describe("chlorophyll ability", () => {
       position: { x: 0, y: 0 },
       abilityId: "chlorophyll",
       combatStats: { hp: 100, attack: 55, defense: 55, spAttack: 55, spDefense: 55, speed: 80 },
-      derivedStats: { movement: 3, jump: 1, initiative: 80 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([venusaur, foe]);
     setWeather(state, Weather.Rain, 5);
@@ -118,13 +118,13 @@ describe("swift-swim ability", () => {
       position: { x: 0, y: 0 },
       abilityId: "swift-swim",
       combatStats: { hp: 100, attack: 55, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-      derivedStats: { movement: 3, jump: 1, initiative: 55 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: noRainEngine } = buildMoveTestEngine([omastarBase, foe]);
     const baseSpeed = noRainEngine.getDisplaySpeed(omastarBase);
@@ -137,13 +137,13 @@ describe("swift-swim ability", () => {
       position: { x: 0, y: 0 },
       abilityId: "swift-swim",
       combatStats: { hp: 100, attack: 55, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-      derivedStats: { movement: 3, jump: 1, initiative: 55 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: rainEngine, state: rainState } = buildMoveTestEngine([omastarRain, foe2]);
     setWeather(rainState, Weather.Rain, 5);
@@ -176,13 +176,13 @@ describe("swift-swim ability", () => {
       position: { x: 0, y: 0 },
       abilityId: "swift-swim",
       combatStats: { hp: 100, attack: 55, defense: 55, spAttack: 55, spDefense: 55, speed: 55 },
-      derivedStats: { movement: 3, jump: 1, initiative: 55 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([omastar, foe]);
     setWeather(state, Weather.Sun, 5);
@@ -204,13 +204,13 @@ describe("sand-veil ability", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       abilityId: "sand-veil",
-      derivedStats: { movement: 3, jump: 1, initiative: 65 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe2 = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: sandEngine, state: sandState } = buildMoveTestEngine([sandslashSand, foe2]);
     setWeather(sandState, Weather.Sandstorm, 5);
@@ -242,13 +242,13 @@ describe("sand-veil ability", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       abilityId: "sand-veil",
-      derivedStats: { movement: 3, jump: 1, initiative: 65 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const foe = MockPokemon.fresh(MockPokemon.base, {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine, state } = buildMoveTestEngine([sandslash, foe]);
     setWeather(state, Weather.Snow, 5);
@@ -282,7 +282,7 @@ describe("cloud-nine ability (Golduck)", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["ember"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const targetRef = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -290,7 +290,7 @@ describe("cloud-nine ability (Golduck)", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: refEngine, state: refState } = buildMoveTestEngine([fireUserRef, targetRef]);
     setWeather(refState, Weather.Sun, 5);
@@ -309,7 +309,7 @@ describe("cloud-nine ability (Golduck)", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 2 },
       abilityId: "cloud-nine",
-      derivedStats: { movement: 3, jump: 1, initiative: 90 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const fireUser = MockPokemon.fresh(MockPokemon.base, {
       id: "fire-user",
@@ -317,7 +317,7 @@ describe("cloud-nine ability (Golduck)", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       moveIds: ["ember"],
-      derivedStats: { movement: 3, jump: 1, initiative: 80 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target",
@@ -325,7 +325,7 @@ describe("cloud-nine ability (Golduck)", () => {
       position: { x: 1, y: 0 },
       currentHp: 500,
       maxHp: 500,
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
     });
     const { engine: cloudEngine, state: cloudState } = buildMoveTestEngine([
       golduck,
@@ -355,7 +355,7 @@ describe("cloud-nine ability (Golduck)", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       abilityId: "cloud-nine",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 100,
       maxHp: 100,
     });
@@ -363,7 +363,7 @@ describe("cloud-nine ability (Golduck)", () => {
       id: "foe",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 100,
       maxHp: 100,
     });
@@ -401,7 +401,7 @@ describe("cloud-nine ability (Golduck)", () => {
       playerId: PlayerId.Player1,
       position: { x: 0, y: 0 },
       abilityId: "cloud-nine",
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 0,
       maxHp: 100,
     });
@@ -409,7 +409,7 @@ describe("cloud-nine ability (Golduck)", () => {
       id: "normal-type",
       playerId: PlayerId.Player2,
       position: { x: 4, y: 4 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+      derivedStats: { movement: 3, jump: 1 },
       currentHp: 100,
       maxHp: 100,
     });

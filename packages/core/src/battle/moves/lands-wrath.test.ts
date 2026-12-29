@@ -9,7 +9,7 @@ function fire(random = 0) {
     playerId: PlayerId.Player1,
     position: { x: 1, y: 2 },
     moveIds: ["lands-wrath"],
-    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const front = MockPokemon.fresh(MockPokemon.base, {
     id: "front",
@@ -17,7 +17,7 @@ function fire(random = 0) {
     position: { x: 2, y: 2 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const side = MockPokemon.fresh(MockPokemon.base, {
     id: "side",
@@ -25,7 +25,7 @@ function fire(random = 0) {
     position: { x: 3, y: 1 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 9 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const far = MockPokemon.fresh(MockPokemon.base, {
     id: "far",
@@ -33,7 +33,7 @@ function fire(random = 0) {
     position: { x: 5, y: 2 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 8 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const behind = MockPokemon.fresh(MockPokemon.base, {
     id: "behind",
@@ -41,7 +41,7 @@ function fire(random = 0) {
     position: { x: 0, y: 2 },
     currentHp: 900,
     maxHp: 900,
-    derivedStats: { movement: 3, jump: 1, initiative: 7 },
+    derivedStats: { movement: 3, jump: 1 },
   });
   const { engine, state } = buildMoveTestEngine([user, front, side, far, behind], {
     gridSize: 8,
