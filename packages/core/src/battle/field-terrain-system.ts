@@ -16,8 +16,6 @@ export const FIELD_TERRAIN_DEFAULT_DURATION = 5;
 export const FIELD_TERRAIN_EXTENDED_DURATION = 8;
 export const FIELD_TERRAIN_RADIUS = 3;
 export const GRASSY_HEAL_FRACTION = 16;
-/** End-turn tick: after the heal-over-time tick (250, Ingrain/Aqua Ring), before traps (300). */
-export const FIELD_TERRAIN_TICK_PRIORITY = 260;
 
 /** ×1.3 boost for a move matching the active terrain, used by an attacker standing on the zone. */
 export const FIELD_TERRAIN_BOOST = 1.3;

@@ -15,7 +15,7 @@ export {
   SP_TO_EV_RATIO,
   spToEv,
 } from "./sp-ev-conversion";
-export { TEAM_FORMAT_PARTICIPANT_COUNT, TeamFormat } from "./team-format";
+export { TeamFormat } from "./team-format";
 export type { TeamSet } from "./team-set";
 export type { TeamSetValidationError } from "./team-set-validation-error";
 export { TeamSetValidationErrorKind } from "./team-set-validation-error-kind";

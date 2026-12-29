@@ -192,58 +192,6 @@ export function createLabeledRange(options: CreateLabeledRangeOptions): LabeledR
   return { row, input, valueLabel };
 }
 
-export interface CreateOptionalNumberInputOptions {
-  label: string;
-  min: number;
-  max: number;
-  value: number | undefined;
-  placeholder?: string;
-  labelWidth?: "narrow" | "medium" | "wide";
-  onChange?: (value: number | undefined) => void;
-  signal?: AbortSignal;
-}
-
-export interface OptionalNumberInput {
-  row: HTMLDivElement;
-  input: HTMLInputElement;
-}
-
-export function createOptionalNumberInput(
-  options: CreateOptionalNumberInputOptions,
-): OptionalNumberInput {
-  const row = document.createElement("div");
-  row.className = "sb-form-row";
-
-  const labelEl = document.createElement("span");
-  labelEl.className = "sb-form-label";
-  labelEl.dataset.width = options.labelWidth ?? "medium";
-  labelEl.textContent = options.label;
-  row.appendChild(labelEl);
-
-  const input = document.createElement("input");
-  input.type = "number";
-  input.className = "sb-form-input";
-  input.dataset.size = "number";
-  input.min = String(options.min);
-  input.max = String(options.max);
-  input.value = options.value === undefined ? "" : String(options.value);
-  if (options.placeholder !== undefined) {
-    input.placeholder = options.placeholder;
-  }
-  if (options.onChange !== undefined) {
-    input.addEventListener(
-      "change",
-      () => {
-        const value = input.value === "" ? undefined : Number(input.value);
-        options.onChange?.(value);
-      },
-      { signal: options.signal },
-    );
-  }
-  row.appendChild(input);
-  return { row, input };
-}
-
 export interface CreatePickerCardOptions {
   label: string;
   text: string;

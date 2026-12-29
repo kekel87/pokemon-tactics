@@ -632,15 +632,6 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       ).toBeNull();
     });
 
-    it("returns null for PokemonDashed", () => {
-      expect(
-        formatBattleEvent(
-          { type: BattleEventType.PokemonDashed, pokemonId: "pika", path: [] },
-          frContext,
-        ),
-      ).toBeNull();
-    });
-
     it("returns null for DefenseCleared", () => {
       expect(
         formatBattleEvent(

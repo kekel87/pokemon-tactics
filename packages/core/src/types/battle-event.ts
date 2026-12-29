@@ -101,12 +101,6 @@ export type BattleEvent =
     }
   | { type: typeof BattleEventType.PokemonMoved; pokemonId: string; path: Position[] }
   | {
-      type: typeof BattleEventType.PokemonDashed;
-      pokemonId: string;
-      path: Position[];
-      hitId?: string;
-    }
-  | {
       type: typeof BattleEventType.DamageDealt;
       targetId: string;
       amount: number;

@@ -201,11 +201,6 @@ function getCache(): TeamBuilderDataCache {
   return cache;
 }
 
-export function refreshTeamBuilderData(): void {
-  cache = null;
-  cachedLanguage = null;
-}
-
 export function getPlayablePokemon(): readonly PlayablePokemon[] {
   return getCache().playable;
 }
@@ -243,10 +238,6 @@ export function getItemsFor(pokemonId: string): readonly AvailableItem[] {
   ];
 }
 
-export function getMoveDefinition(id: string): MoveDefinition | null {
-  return getCache().moveDefById.get(id) ?? null;
-}
-
 export function getOpSetsByPokemonId(pokemonId: string): readonly OpSet[] {
   return getOpSetsForPokemon(pokemonId);
 }
@@ -258,11 +249,6 @@ export function getAllOpSetsRaw(): readonly OpSet[] {
 export function getLearnsetForPokemon(pokemonId: string): readonly string[] {
   const data = getCache();
   return Array.from(data.registry.validator.getLegalMoves(pokemonId));
-}
-
-export function getLegalAbilitiesForPokemon(pokemonId: string): readonly string[] {
-  const data = getCache();
-  return Array.from(data.registry.validator.getLegalAbilities(pokemonId));
 }
 
 // Item icon URLs are cropped from the bundled item-icon sheet (plan 168) — see

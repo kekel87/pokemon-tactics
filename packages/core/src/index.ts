@@ -85,7 +85,6 @@ export { effectiveMoveIds } from "./battle/effective-move-ids";
 export {
   floatsOnLiquid,
   getEntryHazardsAt,
-  HAZARD_REMOVAL_RADIUS,
   isGroundedOnlyHazard,
   maxLayersFor,
   postEntryHazard,

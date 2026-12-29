@@ -3,7 +3,6 @@ export const BattleEventType = {
   TurnEnded: "turn_ended",
   MoveStarted: "move_started",
   PokemonMoved: "pokemon_moved",
-  PokemonDashed: "pokemon_dashed",
   DamageDealt: "damage_dealt",
   StatusApplied: "status_applied",
   StatusRemoved: "status_removed",

@@ -19,6 +19,7 @@ import type {
   DirectionPickerHandle,
   SpawnZoneHighlight,
 } from "@pokemon-tactic/render-ports";
+import { TEAM_COLORS } from "@pokemon-tactic/render-ports";
 import {
   PlacementRoster,
   type PlacementRosterEntry,
@@ -27,7 +28,6 @@ import {
 import { countAction, TelemetryAction } from "../analytics/telemetry.js";
 import { playCursorSound } from "../audio/interface-sounds.js";
 import {
-  TEAM_COLORS,
   TILE_SPAWN_ZONE_ALPHA,
   TILE_SPAWN_ZONE_INACTIVE_ALPHA,
   TILE_SPAWN_ZONE_INACTIVE_COLOR,

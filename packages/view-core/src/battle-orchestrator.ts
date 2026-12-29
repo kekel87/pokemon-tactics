@@ -321,7 +321,6 @@ const INPUT_CONTEXT_BY_PHASE: Readonly<Record<InputState["phase"], InputContext>
 /** Displacements that carry the attacker to its target before the blow (dash moves). */
 const DISPLACEMENT_EVENT_TYPES = new Set<string>([
   BattleEventType.PokemonMoved,
-  BattleEventType.PokemonDashed,
   BattleEventType.Teleported,
 ]);
 
@@ -397,7 +396,6 @@ interface AttackStaging {
 
 const BOARD_EVENT_TYPES = new Set<string>([
   BattleEventType.PokemonMoved,
-  BattleEventType.PokemonDashed,
   BattleEventType.Teleported,
   BattleEventType.HitAndRunRetreat,
   // PokemonKo / PokemonEliminated are handled explicitly in applyEvents (they pace
@@ -2932,10 +2930,7 @@ export class BattleOrchestrator {
         if (this.disposed) {
           return;
         }
-      } else if (
-        event.type === BattleEventType.PokemonMoved ||
-        event.type === BattleEventType.PokemonDashed
-      ) {
+      } else if (event.type === BattleEventType.PokemonMoved) {
         // Glide along the path with per-step Walk/Hop + flyer glide (plan 123 4d-5).
         const moverTypes = this.engine.getPokemonTypes(event.pokemonId);
         const mover = this.state.pokemon.get(event.pokemonId);
@@ -3785,10 +3780,7 @@ export class BattleOrchestrator {
   ): ((tile: Position) => void) | undefined {
     // Those of this very step: the AI may cross the same trap twice in one turn.
     const nextStep = upcoming.findIndex(
-      (event) =>
-        (event.type === BattleEventType.PokemonMoved ||
-          event.type === BattleEventType.PokemonDashed) &&
-        event.pokemonId === pokemonId,
+      (event) => event.type === BattleEventType.PokemonMoved && event.pokemonId === pokemonId,
     );
     const triggers = upcoming
       .slice(0, nextStep === -1 ? undefined : nextStep)

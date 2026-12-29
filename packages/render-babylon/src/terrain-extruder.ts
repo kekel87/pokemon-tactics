@@ -34,7 +34,6 @@ import {
   BABYLON_SCENERY_GROUND_SHADE,
   BABYLON_SIDE_DARKEN,
   BABYLON_SPRITE_RENDERING_GROUP,
-  BABYLON_TILE_CENTER_MARKER_COLOR,
   BABYLON_TILE_GRID_COLOR,
   BABYLON_TILE_GRID_Z_OFFSET,
   BABYLON_TILE_HEIGHT_SCALE,
@@ -485,42 +484,6 @@ export function extrudeTerrain(scene: Scene, loaded: TerrainPiles): ExtrudedTerr
       materials.dispose();
     },
   };
-}
-
-/**
- * Debug helper: a small marker at the centre of every tile top, to verify sprite
- * placement / picking alignment. Returns a root node (toggle via `setEnabled`).
- */
-export function createTileCenterMarkers(scene: Scene, loaded: LoadedTiledMap): TransformNode {
-  const { map, visualTiles } = loaded;
-  const { width, height } = map;
-  const root = new TransformNode("tile_center_markers", scene);
-
-  const material = new StandardMaterial("tile_center_marker_mat", scene);
-  material.emissiveColor = new Color3(
-    BABYLON_TILE_CENTER_MARKER_COLOR.r,
-    BABYLON_TILE_CENTER_MARKER_COLOR.g,
-    BABYLON_TILE_CENTER_MARKER_COLOR.b,
-  );
-  material.disableLighting = true;
-
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const tile = visualTiles[y]?.[x];
-      if (!tile) {
-        continue;
-      }
-      const center = tileTopCenter(x, y, tile.height, width, height);
-      const marker = MeshBuilder.CreateBox(`center_${x}_${y}`, { size: 0.12 }, scene);
-      marker.scaling.set(1, 0.05, 1);
-      marker.position.set(center.x, center.y + 0.03, center.z);
-      marker.material = material;
-      marker.isPickable = false;
-      marker.parent = root;
-    }
-  }
-
-  return root;
 }
 
 /**

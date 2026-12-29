@@ -5,8 +5,6 @@ import type { BattleState } from "../types/battle-state";
 import type { EntryHazardCell } from "../types/entry-hazard-cell";
 import type { Position } from "../types/position";
 
-/** Manhattan radius around the user cleared by a remover (Tour Rapide / Anti-Brume). */
-export const HAZARD_REMOVAL_RADIUS = 2;
 /** HP fraction divisor for Picots, per layer: 1 → maxHp/8, 2 → maxHp/6, 3 → maxHp/4. */
 export const SPIKES_DAMAGE_DIVISOR_BY_LAYER: Readonly<Record<number, number>> = {
   1: 8,

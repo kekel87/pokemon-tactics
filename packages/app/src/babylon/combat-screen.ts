@@ -29,7 +29,7 @@ import type {
   TurnClockView,
   WeatherKind,
 } from "@pokemon-tactic/render-ports";
-import { EliminatedChoice } from "@pokemon-tactic/render-ports";
+import { EliminatedChoice, getTeamColorByPlayerId } from "@pokemon-tactic/render-ports";
 import type {
   ChromeInsetProbe,
   CombatMenuButton,
@@ -59,6 +59,8 @@ import {
   type BattleSetupResult,
   combatClock,
   createFloatingTextSpawner,
+  FIELD_TERRAIN_COLOR_ELECTRIC,
+  FIELD_TERRAIN_COLOR_GRASSY,
   type InputContext,
   loadTiledMap,
   preloadCombatSprites,
@@ -101,11 +103,6 @@ import {
 } from "../audio/music-player";
 import { ADVENTURE_SOUND_IDS, soundBundleReady } from "../audio/sound-bank";
 import { forcedBattleSeed } from "../capture-seed";
-import {
-  FIELD_TERRAIN_COLOR_ELECTRIC,
-  FIELD_TERRAIN_COLOR_GRASSY,
-  getTeamColorByPlayerId,
-} from "../constants.js";
 import { HighlightKind } from "../enums/highlight-kind.js";
 import { getLanguage, onLanguageChange, t } from "../i18n/index.js";
 import type { TranslationKey } from "../i18n/types.js";

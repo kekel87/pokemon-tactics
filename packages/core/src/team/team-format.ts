@@ -7,11 +7,3 @@ export const TeamFormat = {
 } as const;
 
 export type TeamFormat = (typeof TeamFormat)[keyof typeof TeamFormat];
-
-export const TEAM_FORMAT_PARTICIPANT_COUNT: Record<TeamFormat, number> = {
-  [TeamFormat.OneVsOne]: 1,
-  [TeamFormat.TwoVsTwo]: 2,
-  [TeamFormat.ThreeVsThree]: 3,
-  [TeamFormat.FourVsFour]: 4,
-  [TeamFormat.SixVsSix]: 6,
-};

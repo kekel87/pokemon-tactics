@@ -19,7 +19,6 @@ const GAMBLES = new Set(["present"]);
 const EMPTY_EVENTS: ReadonlySet<BattleEvent["type"]> = new Set([
   BattleEventType.MoveStarted,
   BattleEventType.PokemonMoved,
-  BattleEventType.PokemonDashed,
   BattleEventType.RechargeStarted,
   BattleEventType.MoveFailed,
   BattleEventType.FutureSightFailed,

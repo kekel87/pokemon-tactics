@@ -27,4 +27,3 @@ export * from "./map-marks.js";
 export * from "./map-preview-stage.js";
 export * from "./sprite-depth-plugin.js";
 export * from "./terrain-extruder.js";
-export * from "./world-projection.js";

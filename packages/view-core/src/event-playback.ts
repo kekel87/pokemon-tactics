@@ -82,7 +82,6 @@ export function pendingDisplay(upcoming: readonly BattleEvent[]): PendingDisplay
   for (const event of upcoming) {
     switch (event.type) {
       case BattleEventType.PokemonMoved:
-      case BattleEventType.PokemonDashed:
       case BattleEventType.Teleported:
       case BattleEventType.HitAndRunRetreat:
       case BattleEventType.KnockbackApplied:

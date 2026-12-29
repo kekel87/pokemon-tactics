@@ -367,8 +367,6 @@ export const BABYLON_BALL_CAPTURE_DIM = 0.45;
 export const BABYLON_BALL_STAR_COLOR = "#ffe14d";
 export const BABYLON_BALL_STAR_RISE = 0.5;
 
-/** Tile-centre debug marker colour (rgb 0..1). */
-export const BABYLON_TILE_CENTER_MARKER_COLOR = { r: 1, g: 1, b: 0 } as const;
 /** Tile-edge debug grid colour (rgb 0..1). */
 export const BABYLON_TILE_GRID_COLOR = { r: 0, g: 1, b: 1 } as const;
 /** World-Y lift of the debug tile-grid lines above the tile top (z-fight guard). */

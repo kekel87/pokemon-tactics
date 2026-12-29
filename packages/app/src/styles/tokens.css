@@ -1,6 +1,6 @@
 /* Design tokens — primitives + sémantiques.
  * Conventions: .claude/rules/css.md
- * Source canon couleurs DOM. Rendu moteur (Babylon) → packages/app/src/constants.ts.
+ * Source canon couleurs DOM. Rendu moteur (Babylon) → packages/render-babylon/src/constants.ts.
  */
 
 /* Police du jeu — déclarée ici pour que tout point d'entrée (index + babylon)
@@ -82,7 +82,7 @@
   --type-text-steel: var(--color-text-primary);
   --type-text-fairy: var(--color-text-dark);
 
-  /* Couleurs équipes — canon, miroir de TEAM_COLORS (constants.ts). 1-based. */
+  /* Couleurs équipes — canon, miroir de TEAM_COLORS (render-ports). 1-based. */
   --team-1: #2255aa; /* bleu */
   --team-2: #aa2233; /* rouge */
   --team-3: #22aa44; /* vert */
@@ -96,7 +96,7 @@
   --team-11: #4488dd; /* bleu clair */
   --team-12: #777777; /* gris */
 
-  /* Sémantiques — badges InfoPanel (miroir STAT_BADGE_*_BG de constants.ts) */
+  /* Sémantiques — badges InfoPanel */
   --color-badge-buff-bg: #1a4a8a;
   --color-badge-debuff-bg: #8a1a1a;
   --color-badge-volatile-bg: #6a3a8a;
@@ -186,7 +186,7 @@
   --color-stat-speed: #ee66cc;
   --color-stat-default: #5577dd;
 
-  /* Sémantiques — symbole genre Pokemon (aligné GENDER_SYMBOL_*_COLOR de constants.ts) */
+  /* Sémantiques — symbole genre Pokemon */
   --color-gender-male: #5fa8ff;
   --color-gender-female: #ff7fb4;
 

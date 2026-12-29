@@ -62,7 +62,7 @@ function silent<T extends object>(methods: Partial<T>): T {
 /** What each event brings to the screen, and the mon it brings it to. */
 const TELLS: Record<string, RegExp> = {
   HP: /move_cancelled|damage|hazard_triggered|dealt|collision|restored|healed|revived|struck|endeavor|super_fang|pain_split|cursed|belly_drum|substitute_posted|_ko$/,
-  tile: /moved|dashed|knockback_applied|slide_applied|teleported|retreat|swapped|move_cancelled/,
+  tile: /moved|knockback_applied|slide_applied|teleported|retreat|swapped|move_cancelled/,
   fall: /_ko$|eliminated|revived/,
   status: /status_applied|status_removed|hazard_triggered|burn$|_ko$/,
   confusion: /status_applied|status_removed|_ko$/,
