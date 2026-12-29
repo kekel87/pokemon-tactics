@@ -64,7 +64,9 @@ describe("battle weather", () => {
     weather.setWeather(null);
     letItSettle();
     expect(drawn()).toEqual([]);
-    expect(scene.materials).toEqual([]);
+    // The engine may add a default material of its own, which stays.
+    const left = scene.materials.filter((material) => material instanceof ShaderMaterial);
+    expect(left).toHaveLength(0);
   });
 
   it("lays the dust on the ground of a high map, and its air up to above the summit", () => {
