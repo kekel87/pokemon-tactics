@@ -173,6 +173,26 @@ export function synthesizeFlyingIdle(framesByKey: Map<string, AtlasFrame[]>): vo
   }
 }
 
+/** How somebody breathes at rest: a head start and a pace of their own, or a whole field breathes as one. */
+export interface RestingRhythm {
+  readonly pace: number;
+  readonly headStartMs: number;
+}
+
+const RESTING_PACE = { slowest: 0.85, fastest: 1.15 };
+const LONGEST_HEAD_START_MS = 2000;
+/** Steps of the golden ratio never fall close to one another: neighbours in rank differ clearly. */
+const GOLDEN_RATIO_STEP = 0.618034;
+
+/** The rhythm of the `rank`-th sprite put on the field: always the same one, so a scene replays alike. */
+export function restingRhythmFor(rank: number): RestingRhythm {
+  const share = (rank * GOLDEN_RATIO_STEP) % 1;
+  return {
+    pace: RESTING_PACE.slowest + share * (RESTING_PACE.fastest - RESTING_PACE.slowest),
+    headStartMs: share * LONGEST_HEAD_START_MS,
+  };
+}
+
 export class PmdAnimationController {
   private framesByKey = new Map<string, AtlasFrame[]>();
   private durationsByAnimation = new Map<string, number[]>();
@@ -197,6 +217,7 @@ export class PmdAnimationController {
   private onAnimationComplete: (() => void) | null = null;
   private onAnimationHit: (() => void) | null = null;
   private frameElapsedMs = 0;
+  private readonly restingPace: number;
   /** Hit-stop: the displayed frame holds (no frame advance) while this runs down. */
   private holdRemainingMs = 0;
   private whiteFlashRemainingMs = 0;
@@ -227,13 +248,20 @@ export class PmdAnimationController {
 
   constructor(
     private readonly config: PmdAnimationConfig,
-    initial: { animation: string; worldFacing: number; pixelsPerWorldUnit: number },
+    initial: {
+      animation: string;
+      worldFacing: number;
+      pixelsPerWorldUnit: number;
+      restingRhythm?: RestingRhythm;
+    },
   ) {
     this.animation = initial.animation;
     this.restingAnimation = initial.animation;
     this.currentLoops = LOOPING_ANIMATIONS.has(initial.animation);
     this.worldFacing = { value: initial.worldFacing };
     this.pixelsPerWorldUnit = initial.pixelsPerWorldUnit;
+    this.restingPace = initial.restingRhythm?.pace ?? 1;
+    this.frameElapsedMs = initial.restingRhythm?.headStartMs ?? 0;
     this.footOffsetY = config.spriteGroundOffsetPx;
     this.koTint = {
       r: ((config.koTintColor >> 16) & 0xff) / 255,
@@ -617,7 +645,7 @@ export class PmdAnimationController {
     if (held) {
       frameDeltaMs = 0;
     } else if (this.animation === this.restingAnimation) {
-      frameDeltaMs = deltaMs;
+      frameDeltaMs = deltaMs * this.restingPace;
     }
 
     const faintStillPlaying = this.knockedOut && !this.currentLoops && !this.oneShotComplete;

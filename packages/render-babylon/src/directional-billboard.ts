@@ -20,6 +20,7 @@ import {
   type LungeFrames,
   PmdAnimationController,
   type PmdDirection,
+  restingRhythmFor,
   type SemiInvulnerableDisplay,
   type SpriteOffsets,
   synthesizeFlyingIdle,
@@ -67,6 +68,9 @@ import { createWaterFoamMaterial, type WaterFoamMaterial } from "./shaders/water
 import { SpriteDepthPlugin } from "./sprite-depth-plugin.js";
 import { SpriteFlashPlugin } from "./sprite-flash-plugin.js";
 import { SpriteOutlinePlugin } from "./sprite-outline-plugin.js";
+
+/** Billboards made so far: gives each its own breathing rhythm. */
+let billboardCount = 0;
 
 /** Waterline foam band width relative to the shadow diameter (the mon's footprint, ≈ body width). */
 const WATER_FOAM_WIDTH_FACTOR = 1.8;
@@ -262,6 +266,7 @@ export class DirectionalBillboard {
         animation: options.animation,
         worldFacing: options.worldFacing,
         pixelsPerWorldUnit: options.pixelsPerWorldUnit,
+        restingRhythm: restingRhythmFor(billboardCount++),
       },
     );
     this.worldFacing = this.controller.worldFacing;

@@ -5,6 +5,7 @@ import {
   type AtlasIndex,
   type PmdAnimationConfig,
   PmdAnimationController,
+  restingRhythmFor,
 } from "./pmd-animation-controller.js";
 
 const CONFIG: PmdAnimationConfig = {
@@ -133,6 +134,29 @@ describe("PmdAnimationController KO", () => {
     expect(controller.tint()).toEqual({ r: 1, g: 1, b: 1 });
     controller.setKnockedOut(true);
     expect(controller.tint()).toEqual({ r: 128 / 255, g: 128 / 255, b: 128 / 255 });
+  });
+});
+
+describe("resting rhythm", () => {
+  it("gives neighbours a different pace and head start, and the same rank the same rhythm", () => {
+    const rhythms = [0, 1, 2, 3].map(restingRhythmFor);
+    expect(new Set(rhythms.map((rhythm) => rhythm.pace)).size).toBe(4);
+    expect(new Set(rhythms.map((rhythm) => rhythm.headStartMs)).size).toBe(4);
+    expect(restingRhythmFor(3)).toEqual(rhythms[3]);
+  });
+
+  it("slows the resting loop only", () => {
+    const controller = new PmdAnimationController(CONFIG, {
+      animation: "Idle",
+      worldFacing: 0,
+      pixelsPerWorldUnit: 24,
+      restingRhythm: { pace: 0.5, headStartMs: 0 },
+    });
+    controller.bindAtlas(makeAtlas());
+    controller.tick(100, 0);
+    expect(controller.currentFrame()).toEqual(frame(0));
+    controller.tick(100, 0);
+    expect(controller.currentFrame()).toEqual(frame(1));
   });
 });
 
