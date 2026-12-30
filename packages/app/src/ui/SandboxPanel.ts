@@ -183,6 +183,15 @@ const TRAINER_LABELS: Readonly<Record<SandboxTrainerId, string>> = {
   "major-bob": "Major Bob",
   "sbire-rocket": "Sbire de la Team Rocket",
   "pique-nique": "Pique-niqueuse",
+  jumelle: "Jumelle",
+  levy: "Lévy",
+  tatia: "Tatia",
+  "grande-soeur": "Grande sœur",
+  "couple-elle": "Jeune Couple (elle)",
+  "couple-lui": "Jeune Couple (lui)",
+  senior: "Senior",
+  junior: "Junior",
+  "vieille-dame": "Vieux Couple (elle)",
 };
 
 /** Single control-select value: three of them collapse `control:"scored"` + `aiProfile`. */

@@ -95,7 +95,7 @@ export const TRAINER_CHARACTERS = {
   firebreather: { id: "firebreather", sprite: "montagnard", portrait: "firebreather" },
   "school-kid": { id: "school-kid", sprite: "ecolier", portrait: "school-kid" },
   pokefan: { id: "pokefan", sprite: "montagnard", portrait: "pokefan" },
-  twins: { id: "twins", sprite: "fillette", portrait: "twins", partnerSprite: "fillette" },
+  twins: { id: "twins", sprite: "jumelle", portrait: "twins", partnerSprite: "jumelle" },
   boarder: { id: "boarder", sprite: "gamin", portrait: "boarder" },
   skier: { id: "skier", sprite: "fillette", portrait: "skier" },
   policeman: { id: "policeman", sprite: "montagnard", portrait: "policeman" },
@@ -110,9 +110,9 @@ export const TRAINER_CHARACTERS = {
   winona: { id: "winona", sprite: "alizee", portrait: "winona" },
   "tate-and-liza": {
     id: "tate-and-liza",
-    sprite: "levy-et-tatia",
+    sprite: "levy",
     portrait: "tate-and-liza",
-    partnerSprite: "levy-et-tatia",
+    partnerSprite: "tatia",
   },
   juan: { id: "juan", sprite: "juan", portrait: "juan" },
   sidney: { id: "sidney", sprite: "damien", portrait: "sidney" },
@@ -150,7 +150,7 @@ export const TRAINER_CHARACTERS = {
     id: "old-couple",
     sprite: "gentleman",
     portrait: "old-couple",
-    partnerSprite: "agatha",
+    partnerSprite: "vieille-dame",
   },
   "parasol-lady": { id: "parasol-lady", sprite: "fillette", portrait: "parasol-lady" },
   "pokemon-breeder": { id: "pokemon-breeder", sprite: "fillette", portrait: "pokemon-breeder" },
@@ -159,24 +159,24 @@ export const TRAINER_CHARACTERS = {
   "ruin-maniac": { id: "ruin-maniac", sprite: "montagnard", portrait: "ruin-maniac" },
   "sis-and-bro": {
     id: "sis-and-bro",
-    sprite: "fillette",
+    sprite: "grande-soeur",
     portrait: "sis-and-bro",
     partnerSprite: "gamin",
   },
   "sr-and-jr": {
     id: "sr-and-jr",
-    sprite: "fillette",
+    sprite: "senior",
     portrait: "sr-and-jr",
-    partnerSprite: "pique-nique",
+    partnerSprite: "junior",
   },
   triathlete: { id: "triathlete", sprite: "gamin", portrait: "triathlete" },
   tuber: { id: "tuber", sprite: "gamin", portrait: "tuber" },
   winstrate: { id: "winstrate", sprite: "fillette", portrait: "winstrate" },
   "young-couple": {
     id: "young-couple",
-    sprite: "topdresseur",
+    sprite: "couple-elle",
     portrait: "young-couple",
-    partnerSprite: "canon",
+    partnerSprite: "couple-lui",
   },
   // Sinnoh (plan 328) : mêmes emprunts.
   barry: { id: "barry", sprite: "blue", portrait: "barry" },
@@ -450,6 +450,10 @@ export function trainerDefinition(sprite: string): PokemonDefinition {
 
 /** Une définition par sprite de personnage connu, pour le registre du combat. */
 export function allTrainerDefinitions(): PokemonDefinition[] {
-  const sprites = new Set(Object.values(TRAINER_CHARACTERS).map((character) => character.sprite));
+  const sprites = new Set(
+    [...CHARACTERS_BY_ID.values()].flatMap(({ sprite, partnerSprite }) =>
+      partnerSprite === undefined ? [sprite] : [sprite, partnerSprite],
+    ),
+  );
   return [...sprites].map(trainerDefinition);
 }

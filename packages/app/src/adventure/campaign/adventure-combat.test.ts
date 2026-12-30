@@ -158,7 +158,7 @@ describe("a battle against a pair of trainers (plan 346)", () => {
 
   it("puts the twins side by side, each with her own first name and Pokémon", async () => {
     const { foes, figures, context, nameOfTrainerOf } = await against(["johto-twins-amy-and-mimi"]);
-    expect(foes).toEqual(["spinarak", "ledyba", "trainer-fillette", "trainer-fillette"]);
+    expect(foes).toEqual(["spinarak", "ledyba", "trainer-jumelle", "trainer-jumelle"]);
     expect(new Set(figures).size).toBe(2);
     expect(figures.map((id) => context?.trainerNames[id])).toEqual(["Amy", "Mimi"]);
     expect(nameOfTrainerOf("p2-spinarak")).toBe("Amy");

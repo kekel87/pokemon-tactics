@@ -194,5 +194,59 @@
   },
   "scientifique": {
     "pixellab": "c20933b2-14bb-43b1-859f-441683e35120"
+  },
+  "jumelle": {
+    "pixellab": "0fcdfcfa-c271-400c-bbe4-62faf59720f9",
+    "skip": {
+      "throw-command/north": [4, 6, 11]
+    }
+  },
+  "levy": {
+    "pixellab": "0b1faddd-4c00-4407-bc6a-32ad9103c6b5"
+  },
+  "tatia": {
+    "pixellab": "a74baa22-ecb7-4a0c-aa36-7e50e4a8a541",
+    "skip": {
+      "throw-command/north-east": [6]
+    }
+  },
+  "grande-soeur": {
+    "pixellab": "c9f19312-a761-4068-8e0c-1c247490df81",
+    "skip": {
+      "throw-command/south": [5]
+    }
+  },
+  "couple-elle": {
+    "pixellab": "fe7b4e52-ba69-44d3-9feb-8f85d0d6bc8e",
+    "skip": {
+      "marche-chute/south-east": [11]
+    }
+  },
+  "couple-lui": {
+    "pixellab": "c9d48b29-20f4-4ea6-b710-a41796031aff",
+    "skip": {
+      "throw-command/north-east": [6, 7],
+      "throw-command/south": [5]
+    }
+  },
+  "senior": {
+    "pixellab": "f652179d-71dd-4b59-a4b6-629481f8915b",
+    "skip": {
+      "throw-command/north": [11],
+      "marche-chute/south": [9, 10],
+      "attente-depit/north-east": [13]
+    }
+  },
+  "junior": {
+    "pixellab": "a12a9c79-1d0e-4c18-93b0-994747c90249",
+    "skip": {
+      "throw-command/north": [11]
+    }
+  },
+  "vieille-dame": {
+    "pixellab": "69864ee7-c2a5-427c-83ec-3244a7c33ce7",
+    "skip": {
+      "marche-chute/north": [6]
+    }
   }
 }

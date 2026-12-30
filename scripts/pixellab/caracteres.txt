@@ -104,3 +104,12 @@ pokemon-ranger|M|F|
 hex-maniac|M|T|Doigts crochus, comme un mauvais sort
 expert|M|C|Mains dans le dos, puis un geste parfait
 dragon-tamer|M|O|Fait claquer sa cape
+twins|P|J|
+tate|P|C|Main posée sur la tempe, télépathie avec sa sœur
+liza|P|C|Main posée sur la tempe, télépathie avec son frère
+sis-and-bro-sister|M|J|
+young-couple-her|M|J|
+young-couple-him|M|O|
+senior|M|F|
+junior|M|T|
+old-couple-her|M|C|Trace un cercle de la main, puis s'incline mains jointes

@@ -200,7 +200,16 @@
     "trainer-medium": { "json": [37410, 3532], "hash": "982f7d7c" },
     "trainer-motard": { "json": [59164, 3616], "hash": "cd23985e" },
     "trainer-pokemaniaque": { "json": [47914, 3644], "hash": "5da7e832" },
-    "trainer-rockeur": { "json": [42946, 3570], "hash": "e29f2363" }
+    "trainer-rockeur": { "json": [42946, 3570], "hash": "e29f2363" },
+    "trainer-jumelle": { "json": [29822, 2991], "hash": "cb40c0ca" },
+    "trainer-levy": { "json": [21150, 2834], "hash": "c510ffc5" },
+    "trainer-tatia": { "json": [34310, 3054], "hash": "da8f7795" },
+    "trainer-grande-soeur": { "json": [33730, 3058], "hash": "6efcf326" },
+    "trainer-couple-lui": { "json": [29342, 3036], "hash": "9c14f08e" },
+    "trainer-couple-elle": { "json": [32512, 3079], "hash": "425cfacd" },
+    "trainer-senior": { "json": [37390, 3087], "hash": "d6df868e" },
+    "trainer-junior": { "json": [27524, 3019], "hash": "255ee40b" },
+    "trainer-vieille-dame": { "json": [31216, 3030], "hash": "720b9017" }
   },
   "atlas": {
     "bulbasaur": { "file": "dex-0001", "image": [0, 23112] },
@@ -1473,7 +1482,16 @@
     "trainer-medium": { "file": "trainer-medium", "image": [0, 37410] },
     "trainer-motard": { "file": "trainer-motard", "image": [0, 59164] },
     "trainer-pokemaniaque": { "file": "trainer-pokemaniaque", "image": [0, 47914] },
-    "trainer-rockeur": { "file": "trainer-rockeur", "image": [0, 42946] }
+    "trainer-rockeur": { "file": "trainer-rockeur", "image": [0, 42946] },
+    "trainer-jumelle": { "file": "trainer-jumelle", "image": [0, 29822] },
+    "trainer-levy": { "file": "trainer-levy", "image": [0, 21150] },
+    "trainer-tatia": { "file": "trainer-tatia", "image": [0, 34310] },
+    "trainer-grande-soeur": { "file": "trainer-grande-soeur", "image": [0, 33730] },
+    "trainer-couple-lui": { "file": "trainer-couple-lui", "image": [0, 29342] },
+    "trainer-couple-elle": { "file": "trainer-couple-elle", "image": [0, 32512] },
+    "trainer-senior": { "file": "trainer-senior", "image": [0, 37390] },
+    "trainer-junior": { "file": "trainer-junior", "image": [0, 27524] },
+    "trainer-vieille-dame": { "file": "trainer-vieille-dame", "image": [0, 31216] }
   },
   "offsets": {
     "bulbasaur": {
@@ -44079,7 +44097,16 @@
     "trainer-medium": { "footOffsetY": 12, "headOffsetY": -13, "shadowSize": 1 },
     "trainer-motard": { "footOffsetY": 12, "headOffsetY": -17, "shadowSize": 1 },
     "trainer-pokemaniaque": { "footOffsetY": 12, "headOffsetY": -15, "shadowSize": 1 },
-    "trainer-rockeur": { "footOffsetY": 12, "headOffsetY": -14, "shadowSize": 1 }
+    "trainer-rockeur": { "footOffsetY": 12, "headOffsetY": -14, "shadowSize": 1 },
+    "trainer-jumelle": { "footOffsetY": 12, "headOffsetY": -8, "shadowSize": 1 },
+    "trainer-levy": { "footOffsetY": 12, "headOffsetY": -10, "shadowSize": 1 },
+    "trainer-tatia": { "footOffsetY": 12, "headOffsetY": -9, "shadowSize": 1 },
+    "trainer-grande-soeur": { "footOffsetY": 12, "headOffsetY": -13, "shadowSize": 1 },
+    "trainer-couple-lui": { "footOffsetY": 12, "headOffsetY": -13, "shadowSize": 1 },
+    "trainer-couple-elle": { "footOffsetY": 12, "headOffsetY": -13, "shadowSize": 1 },
+    "trainer-senior": { "footOffsetY": 12, "headOffsetY": -13, "shadowSize": 1 },
+    "trainer-junior": { "footOffsetY": 12, "headOffsetY": -12, "shadowSize": 1 },
+    "trainer-vieille-dame": { "footOffsetY": 12, "headOffsetY": -13, "shadowSize": 1 }
   },
   "portraits": {
     "bulbasaur": 0,

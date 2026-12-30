@@ -66,6 +66,15 @@ export const SANDBOX_TRAINER_IDS = [
   "kinesiste",
   "cambrioleur",
   "scientifique",
+  "jumelle",
+  "levy",
+  "tatia",
+  "grande-soeur",
+  "couple-lui",
+  "couple-elle",
+  "senior",
+  "junior",
+  "vieille-dame",
 ] as const;
 export type SandboxTrainerId = (typeof SANDBOX_TRAINER_IDS)[number];
 

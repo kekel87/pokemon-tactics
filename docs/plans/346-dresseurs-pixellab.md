@@ -1,6 +1,6 @@
 # Plan 346 : les dresseurs refaits avec PixelLab
 
-> Statut : in-progress. Kanto dessiné et monté dans le jeu (42 dresseurs), dans `main` ; duos codés, à dessiner ; Johto et Hoenn à faire
+> Statut : in-progress. Kanto dessiné et monté dans le jeu (42 dresseurs), dans `main` ; neuf duos dessinés et montés ; Johto et Hoenn à faire
 > Date : 2026-12-29. Carte : TACHE-65.
 
 ## Ce que tu verras à l'écran
@@ -123,9 +123,21 @@ une Jumelle posée deux fois, Lévy, Tatia, la grande sœur (le petit frère est
 Senior, Junior, la dame du Vieux Couple (l'homme est l'Expert).
 
 Codé le 30/12 : `partnerSprite` dans `trainer-characters.ts` pose la seconde personne, chacun porte son prénom, l'équipe se
-partage à tour de rôle (un Pokémon chacun, comme en combat double) et `trainerOfPokemon` fait réagir le bon dresseur. Tant
-que les neuf dessins manquent, les sprites sont empruntés. Difficulté mesurée au robot, 60 combats à niveau égal : Lévy et
-Tatia 25 victoires du joueur au lieu de 29, Jumelles inchangées (60 sur 60).
+partage à tour de rôle (un Pokémon chacun, comme en combat double) et `trainerOfPokemon` fait réagir le bon dresseur. Difficulté
+mesurée au robot, 60 combats à niveau égal : Lévy et Tatia 25 victoires du joueur au lieu de 29, Jumelles inchangées
+(60 sur 60).
+
+Dessiné le 30/12 : 273 générations (90 de dessins, 180 de clips, 3 directions refaites). Empruntés jusqu'à Hoenn : le petit
+frère (`gamin`) et l'homme du Vieux Couple (`gentleman`). Dans un Jeune Couple, `couple-elle` d'abord : c'est elle que le
+nom cite en premier.
+
+**Les 8 directions restent** (Michaël, 30/12), dans le jeu comme sur PixelLab. À l'arrêt, seules les diagonales se
+montrent, mais face, profil et dos se voient quand la caméra tourne. Les retirer aurait ôté une vingtaine de Mo de sprites
+et environ 950 générations sur Johto et Hoenn ; le code de l'essai est dans
+`~/.cache/pokemon-tactics-brouillons/quatre-directions/`.
+
+**Retoucher une taille** : corriger aussi les trois directions de gauche sur PixelLab. Le jeu fait ses miroirs seul, le site
+non.
 
 Tailles, caractères et gestes propres : `scripts/pixellab/caracteres.txt` (P, M, G = 22, 28, 32 ;
 F, C, O, T, J, B = fougueux, calme, fier, timide, joueur, brute).

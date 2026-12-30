@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { trainerCharacterFor } from "./trainer-characters";
+import { allTrainerDefinitions, trainerCharacterFor } from "./trainer-characters";
 
 describe("trainerCharacterFor", () => {
   it("tells an Ace Trainer's two sprites apart by the French title", () => {
@@ -13,5 +13,18 @@ describe("trainerCharacterFor", () => {
   it("reads a Gym Leader in the id, whatever the class", () => {
     const misty = { classId: "leader", id: "leader-misty", name: "Ondine" };
     expect(trainerCharacterFor(misty).sprite).toBe("ondine");
+  });
+});
+
+describe("allTrainerDefinitions", () => {
+  it("knows both people of a pair", () => {
+    const { sprite, partnerSprite } = trainerCharacterFor({
+      classId: "leader",
+      id: "leader-tate-and-liza",
+      name: "Lévy et Tatia",
+    });
+    const ids = allTrainerDefinitions().map(({ id }) => id);
+    expect(ids).toContain(`trainer-${sprite}`);
+    expect(ids).toContain(`trainer-${partnerSprite}`);
   });
 });
