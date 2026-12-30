@@ -112,7 +112,7 @@ de côté. Une planche par lot de dix, pas une par personnage.
 | Costaud | + 20 | son cadre dépasse 44 : un clip de 16 images y coûte double |
 
 106 dresseurs sans les duos : Kanto 42 (1 798, fait), Johto 23 (environ 880), Hoenn 41 (environ 1 660). Johto et Hoenn
-tiennent dans les 2 997 qui restent, ratés et duos à compter en plus.
+tiennent dans les 2 724 qui restent après les duos, ratés à compter en plus.
 Un clip de 24 images coûte 2 : regrouper trois gestes ne fait rien gagner, 16 images est le bon format.
 La coupure entre marche et chute change selon la direction : la choisir à l'œil, direction par direction.
 
