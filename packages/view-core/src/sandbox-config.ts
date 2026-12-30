@@ -22,8 +22,51 @@ export type TeamControl = "player" | "passive" | "scored";
 /** AI difficulty for a "scored" team (maps to core EASY/MEDIUM/HARD profiles). */
 export type AiProfileKey = "easy" | "medium" | "hard";
 
-/** Trainers whose SpriteKiln atlas is packed as `sprites-trainer-<id>.bin` (plan 252). */
-export const SANDBOX_TRAINER_IDS = ["red"] as const;
+/** Trainers the sandbox can field, each packed as `sprites-trainer-<id>.bin` (plans 252, 346). */
+export const SANDBOX_TRAINER_IDS = [
+  "red",
+  "blue",
+  "pierre",
+  "ondine",
+  "major-bob",
+  "erika",
+  "koga",
+  "morgane",
+  "auguste",
+  "giovanni",
+  "olga",
+  "aldo",
+  "agatha",
+  "peter",
+  "sbire-rocket",
+  "gamin",
+  "fillette",
+  "scout",
+  "montagnard",
+  "campeur",
+  "pique-nique",
+  "intello",
+  "nageur",
+  "motard",
+  "joueur",
+  "ingenieur",
+  "pecheur",
+  "rockeur",
+  "ornithologue",
+  "canon",
+  "cogneur",
+  "pokemaniaque",
+  "topdresseur",
+  "jongleur",
+  "dompteur",
+  "karateka",
+  "gentleman",
+  "marin",
+  "medium",
+  "kinesiste",
+  "cambrioleur",
+  "scientifique",
+] as const;
 export type SandboxTrainerId = (typeof SANDBOX_TRAINER_IDS)[number];
 
 /** The SpriteKiln animations of a trainer, under their PMD names in the packed atlas. */

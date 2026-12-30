@@ -1,6 +1,6 @@
 # Plan 346 : les dresseurs refaits avec PixelLab
 
-> Statut : ready, abonnement actif depuis le 30/12 (5000 générations jusqu'au 30/01/2027) ; attend le feu vert de Michaël pour générer
+> Statut : in-progress. Kanto dessiné et monté dans le jeu (42 dresseurs), attend l'accord pour `main` ; duos, Johto et Hoenn à faire
 > Date : 2026-12-29. Carte : TACHE-65.
 
 ## Ce que tu verras à l'écran
@@ -59,6 +59,26 @@ et `pixellab-tutoriels-2026-12-30` au graphe.
   Tempérament pour tous (fougueux, calme, fier, timide, joueur, brute), geste propre aux champions et rivaux.
 - **Éclat qui coupe le corps en deux** : remplacer l'image par sa voisine ; un nettoyage par taches y perdrait le corps.
 - **Respiration** : chaque sprite a son rythme (`restingRhythmFor`), sinon tout le terrain respire ensemble.
+
+## Kanto (30/12, 1 528 générations, ratés compris)
+
+- 42 dresseurs avec Red, 3 267 générations restantes. Planches : `~/.cache/pokemon-tactics-brouillons/pixellab-red/`.
+- **Un seul fichier de réglages** : `scripts/pixellab/dresseurs.json` (identifiant PixelLab, coupe choisie à l'œil `cut`,
+  images à remplacer `skip`). Le convertisseur coupe seul les gestes groupés à la pose de repos ; l'œil ne corrige que les ratés.
+- **Éclat aux couleurs du personnage** : invisible au nettoyage, à nommer dans `skip`.
+- **Mots à éviter** dans une consigne : « fiery », « explosive », l'IA dessine des flammes.
+- **Aldo** a une tête plus petite que les autres : gardé tel quel (Michaël, 30/12).
+- Rangement dans le jeu : `pnpm pack-sprites --trainers <ids>`, qui ne touche ni aux Pokémon ni aux objets.
+
+Consignes de gestes qui marchent :
+
+- `marche-chute`, 16 images : « first half: walks in place at a steady pace, one full step with the left leg then one full step
+  with the right leg, arms swinging; second half: stops, the shoulders drop, falls down on both knees, the head hangs low and
+  both hands rest on the ground, and holds the pose ».
+- `sitcheer`, 8 images depuis l'état assis : « stays seated the whole time, the legs do not move: throws both arms up high above
+  the head, cheering with a big smile, and holds the arms up ».
+- De dos (`north`), commencer par : « seen from behind, only the back is visible the whole time, the body and the head never
+  turn, both feet stay in place: ».
 
 ## Suite de l'essai, avant toute série
 

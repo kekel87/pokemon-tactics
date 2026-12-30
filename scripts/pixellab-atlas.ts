@@ -1,15 +1,15 @@
 /**
  * PixelLab character → trainer atlas (plan 346).
  *
- * Reads the unzipped download of a PixelLab character (`rotations/<direction>.png`,
- * `animations/<clip>/<direction>/frame_NNN.png`) and writes `assets-src/sprites/trainers/<id>/`
- * in the format `pack-sprites` already reads. Name the animations in PixelLab as the clips below.
+ * Reads the unzipped download of a PixelLab character (`Idle/` standing and `Sitting/` seated, each
+ * with `rotations/<direction>.png` and `animations/<clip>/<direction>/frame_NNN.png`) and writes
+ * `assets-src/sprites/trainers/<id>/` in the format `pack-sprites` already reads. The clips drawn in
+ * PixelLab carry two gestures each: see `GROUPED_CLIPS`.
  *
  * Usage: pnpm tsx scripts/pixellab-atlas.ts <folder> <id> [--out <folder>] [--like <folder>] [--partial]
  *   --like     character whose head and height the new one must match (Red)
  *   --partial  stand still in place of a missing clip instead of refusing (trials only)
  *
- * A `recipe.json` in the folder may override a clip: `{ "throw": { "frames": [0, 2, 4], "impact": 2 } }`.
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,11 +17,19 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
 import {
+  closePinholes,
+  cutGestures,
+  cutWalkAndFall,
+  GESTURE_IMPACT,
+  paletteOf,
+  removeEffects,
+  replaceDamaged,
+} from "./pixellab-cut.js";
+import {
   boundsOf,
   breatheOut,
   createPicture,
   drawOn,
-  foreignColourShare,
   headWidth,
   mirror,
   type Picture,
@@ -49,15 +57,15 @@ interface Clip {
   readonly duration: number;
   /** The last frame stays longer: a fall, raised arms. */
   readonly lastDuration?: number;
-  /** The game's name for the moment the gesture acts, and when it falls (0 to 1). */
-  readonly event?: { readonly name: string; readonly at: number };
+  /** The game's name for the moment the gesture acts, and its frame. */
+  readonly event?: { readonly name: string; readonly frame: number };
 }
 
 const DRAWN_CLIPS: Readonly<Record<string, Clip>> = {
   walk: { duration: 100 },
-  throw: { duration: 100, event: { name: "release", at: 0.55 } },
-  command: { duration: 110, event: { name: "order", at: 0.5 } },
-  item: { duration: 120, event: { name: "use", at: 0.6 } },
+  throw: { duration: 100, event: { name: "release", frame: GESTURE_IMPACT } },
+  command: { duration: 110, event: { name: "order", frame: GESTURE_IMPACT } },
+  item: { duration: 120, event: { name: "use", frame: GESTURE_IMPACT } },
   celebrate: { duration: 110, lastDuration: 700 },
   faint: { duration: 110, lastDuration: 700 },
   sitcheer: { duration: 110, lastDuration: 700 },
@@ -68,13 +76,32 @@ const HOP_HEIGHTS = [0, 0, 3, 6, 6, 3, 0, 0];
 const HURT_STEPS = [2, 2, 1, 0];
 
 const MAX_HEAD_GAP = 2;
-const MAX_FOREIGN_COLOURS = 0.08;
 
-interface Recipe {
-  readonly frames?: readonly number[];
-  readonly durations?: readonly number[];
-  readonly impact?: number;
+/** The clips drawn in PixelLab, and the gestures cut out of them. */
+const GROUPED_CLIPS = {
+  "throw-command": ["throw", "command"],
+  "item-celebrate": ["item", "celebrate"],
+  "marche-chute": ["walk", "faint"],
+} as const;
+
+/** Clips that hold a single gesture, under the game's own name. */
+const LONE_CLIPS = [
+  ["Idle", "walk"],
+  ["Idle", "faint"],
+  ["Sitting", "sitcheer"],
+] as const;
+
+/** What the measures cannot tell, seen by eye on the contact sheets, by `<clip>/<direction>`. */
+interface Retouches {
+  /** Last frame of the first gesture. */
+  readonly cut?: Readonly<Record<string, number>>;
+  /** Frames spoilt by an effect in the character's own colours. */
+  readonly skip?: Readonly<Record<string, readonly number[]>>;
 }
+
+const RETOUCHES: Readonly<Record<string, Retouches>> = JSON.parse(
+  readFileSync(new URL("./pixellab/dresseurs.json", import.meta.url), "utf8"),
+);
 
 interface Pose {
   readonly picture: Picture;
@@ -91,21 +118,58 @@ async function readPicture(path: string): Promise<Picture> {
   return { width: info.width, height: info.height, data: new Uint8Array(data) };
 }
 
-/** The frames of a clip seen from a direction, flipped from the opposite side when not drawn. */
-async function readClip(
-  folder: string,
-  clip: string,
-  direction: { name: string; mirrorOf: string | null },
-): Promise<Picture[] | null> {
-  const drawn = join(folder, "animations", clip, direction.name);
-  const opposite = direction.mirrorOf && join(folder, "animations", clip, direction.mirrorOf);
-  const source = existsSync(drawn) ? drawn : opposite;
-  if (!source || !existsSync(source)) {
-    return null;
+async function readClip(folder: string): Promise<Picture[]> {
+  if (!existsSync(folder)) {
+    return [];
   }
-  const names = readdirSync(source).filter((name) => name.endsWith(".png"));
-  const pictures = await Promise.all(names.sort().map((name) => readPicture(join(source, name))));
-  return source === drawn ? pictures : pictures.map(mirror);
+  const names = readdirSync(folder).filter((name) => name.endsWith(".png"));
+  return Promise.all(names.sort().map((name) => readPicture(join(folder, name))));
+}
+
+/** Every gesture of a character seen from one drawn direction, cleaned, cut and resampled. */
+async function readGestures(
+  folder: string,
+  direction: string,
+  palette: ReturnType<typeof paletteOf>,
+  retouches: Retouches,
+  warn: (message: string) => void,
+): Promise<Record<string, Picture[]>> {
+  const gestures: Record<string, Picture[]> = {};
+  const read = async (pose: string, clip: string): Promise<Picture[]> => {
+    const drawn = await readClip(join(folder, pose, "animations", clip, direction));
+    const { frames, replaced } = replaceDamaged(
+      drawn.map((picture) => closePinholes(removeEffects(picture, palette))),
+      retouches.skip?.[`${clip}/${direction}`],
+    );
+    if (replaced.length > 0) {
+      warn(`${clip} ${direction} : images ${replaced.join(", ")} remplacées`);
+    }
+    return frames;
+  };
+  for (const [clip, [first, second]] of Object.entries(GROUPED_CLIPS)) {
+    const frames = await read("Idle", clip);
+    if (frames.length === 0) {
+      continue;
+    }
+    const pick = (indices: readonly number[]): Picture[] =>
+      indices.flatMap((index) => frames[index] ?? []);
+    if (clip === "marche-chute") {
+      const { walk, fall } = cutWalkAndFall(frames);
+      gestures[first] = pick(walk);
+      gestures[second] = pick(fall);
+    } else {
+      const cut = cutGestures(frames, retouches.cut?.[`${clip}/${direction}`]);
+      gestures[first] = pick(cut.first);
+      gestures[second] = pick(cut.second);
+    }
+  }
+  for (const [pose, clip] of LONE_CLIPS) {
+    const frames = await read(pose, clip);
+    if (frames.length > 0) {
+      gestures[clip] = frames;
+    }
+  }
+  return gestures;
 }
 
 function hold(picture: Picture, duration: number): Pose {
@@ -147,31 +211,35 @@ async function main(): Promise<void> {
       "Usage: pixellab-atlas <folder> <id> [--out <folder>] [--like <folder>] [--partial]",
     );
   }
-  const recipePath = join(folder, "recipe.json");
-  const recipes: Record<string, Recipe> = existsSync(recipePath)
-    ? JSON.parse(readFileSync(recipePath, "utf8"))
-    : {};
+  const retouches = RETOUCHES[id] ?? {};
   const errors: string[] = [];
   const warnings: string[] = [];
   const cells: { name: string; pose: Pose; footOffset: number }[] = [];
   const events: Record<string, Record<string, string[]>> = {};
 
+  const stills = await Promise.all(
+    ["Idle", "Sitting"].map((pose) => readClip(join(folder, pose, "rotations"))),
+  );
+  const palette = paletteOf(stills.flat());
+  // Champions never sit in the stands: they are drawn standing only.
+  const isSeatable = existsSync(join(folder, "Sitting/animations/sitcheer"));
+
   for (const [suffix, direction] of Object.entries(DIRECTIONS)) {
-    const standing = await readPicture(join(folder, "rotations", `${direction.name}.png`));
+    const side = direction.mirrorOf ?? direction.name;
+    const turn = direction.mirrorOf ? mirror : (picture: Picture) => picture;
+    const standing = turn(await readPicture(join(folder, "Idle/rotations", `${side}.png`)));
     const bounds = boundsOf(standing);
     if (!bounds) {
-      throw new Error(`Empty rotation: ${direction.name}`);
+      throw new Error(`Empty rotation: ${side}`);
     }
     // PixelLab grows an animation's canvas around its centre: the feet are placed from there.
     const footOffset = bounds.bottom - standing.height / 2;
 
     if (values.like) {
-      const model = await readPicture(join(values.like, "rotations", `${direction.name}.png`));
+      const model = await readPicture(join(values.like, "Idle/rotations", `${side}.png`));
       const gap = headWidth(standing) - headWidth(model);
       if (Math.abs(gap) > MAX_HEAD_GAP) {
-        warnings.push(
-          `${direction.name} : tête de ${gap > 0 ? "+" : ""}${gap} px contre le modèle`,
-        );
+        warnings.push(`${side} : tête de ${gap > 0 ? "+" : ""}${gap} px contre le modèle`);
       }
     }
 
@@ -183,42 +251,37 @@ async function main(): Promise<void> {
         shiftX: -step * direction.forward,
       })),
     };
+    if (isSeatable) {
+      const seated = await readPicture(join(folder, "Sitting/rotations", `${side}.png`));
+      poses.sit = breathe(turn(seated));
+    }
 
+    const gestures = await readGestures(folder, side, palette, retouches, (message) => {
+      if (!direction.mirrorOf) {
+        warnings.push(message);
+      }
+    });
     for (const [clip, timing] of Object.entries(DRAWN_CLIPS)) {
-      const recipe = recipes[clip];
-      const drawn = await readClip(folder, clip, direction);
+      if (clip === "sitcheer" && !isSeatable) {
+        continue;
+      }
+      const drawn = gestures[clip];
       if (!drawn) {
-        (values.partial ? warnings : errors).push(`${clip} ${direction.name} : absent`);
+        (values.partial ? warnings : errors).push(`${clip} ${side} : absent`);
       }
-      const all = drawn ?? [standing];
-      const kept = recipe?.frames ?? all.map((_, index) => index);
-      const last = kept.length - 1;
-      poses[clip] = kept.map((frame, index) => {
-        const picture = all[frame];
-        if (!picture) {
-          throw new Error(`${clip} ${direction.name}: no frame ${frame}`);
-        }
-        if (foreignColourShare(picture, standing) > MAX_FOREIGN_COLOURS) {
-          warnings.push(
-            `${clip} ${direction.name} image ${frame} : couleurs étrangères au personnage`,
-          );
-        }
-        const usual = index === last ? (timing.lastDuration ?? timing.duration) : timing.duration;
-        return hold(picture, recipe?.durations?.[index] ?? usual);
-      });
+      const pictures = drawn ?? [standing];
+      poses[clip] = pictures.map((picture, index) =>
+        hold(
+          turn(picture),
+          index === pictures.length - 1
+            ? (timing.lastDuration ?? timing.duration)
+            : timing.duration,
+        ),
+      );
       if (timing.event) {
-        const impact = recipe?.impact ?? Math.round(last * timing.event.at);
-        events[clip] = { [impact]: [timing.event.name] };
+        events[clip] = { [timing.event.frame]: [timing.event.name] };
       }
     }
-
-    // Seated rest: the pose the character sits in once down, breathing.
-    const sitting = await readClip(folder, "sit", direction);
-    if (!sitting) {
-      (values.partial ? warnings : errors).push(`sit ${direction.name} : absent`);
-    }
-    const seatedFrame = recipes.sit?.frames?.[0] ?? (sitting?.length ?? 1) - 1;
-    poses.sit = breathe(sitting?.[seatedFrame] ?? standing);
 
     for (const [clip, list] of Object.entries(poses)) {
       list.forEach((pose, index) => {

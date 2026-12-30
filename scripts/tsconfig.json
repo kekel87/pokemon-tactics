@@ -20,6 +20,11 @@
   "files": [
     "ai-bench.ts",
     "generation-inventory.ts",
+    "pixellab-atlas.ts",
+    "pixellab-cut.ts",
+    "pixellab-cut.test.ts",
+    "pixellab-frames.ts",
+    "pixellab-frames.test.ts",
     "intro-beats.ts",
     "trailer-icons.ts",
     "build-intro-video.ts",

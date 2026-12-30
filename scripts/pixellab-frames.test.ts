@@ -4,7 +4,6 @@ import {
   breatheOut,
   createPicture,
   drawOn,
-  foreignColourShare,
   headWidth,
   mirror,
   type Picture,
@@ -55,9 +54,5 @@ describe("pixellab frames", () => {
 
   it("measures the head on the upper half only", () => {
     expect(headWidth(draw([".rr..", ".rr..", "rrrrr", "rrrrr"]))).toBe(2);
-  });
-
-  it("spots colours the character does not have", () => {
-    expect(foreignColourShare(draw(["rrrb"]), draw(["r"]))).toBe(0.25);
   });
 });

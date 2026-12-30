@@ -21,6 +21,7 @@
  * `assets-src/sprites/` (plan 237), outside `public/`, so Vite never copies them into a build.
  *
  * Usage: pnpm pack-sprites   (run after `pnpm extract-sprites`)
+ *        pnpm pack-sprites --trainers [red,blue]   (these trainers alone, all by default)
  */
 
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -202,6 +203,52 @@ function resolvePackOrder(config: SpriteConfig, spritesRoot: string): string[] {
   return [...ordered, ...extra].filter((name) => existsSync(join(spritesRoot, name, "atlas.png")));
 }
 
+function drawnTrainerIds(): string[] {
+  return existsSync(TRAINERS_DIR)
+    ? readdirSync(TRAINERS_DIR)
+        .filter((id) => existsSync(join(TRAINERS_DIR, id, "atlas.png")))
+        .sort()
+    : [];
+}
+
+/** Adds one trainer to its own sprite file, and to the manifest's index and offsets. */
+async function packTrainer(
+  trainerId: string,
+  fileFor: (key: string) => SpriteFile,
+  atlas: SpriteManifest["atlas"],
+  offsets: SpriteManifest["offsets"],
+): Promise<void> {
+  const trainerDirectory = join(TRAINERS_DIR, trainerId);
+  const pngBuffer = readFileSync(join(trainerDirectory, "atlas.png"));
+  const source = JSON.parse(
+    readFileSync(join(trainerDirectory, "atlas.json"), "utf-8"),
+  ) as SpriteKilnAtlas;
+  const id = `${TRAINER_SPRITE_ID_PREFIX}${trainerId}`;
+  const file = fileFor(id);
+  atlas[id] = { file: id, image: file.append(await encodeWebp(pngBuffer)) };
+  file.jsonById[id] = pruneAtlasJson(convertSpriteKilnAtlas(source));
+  offsets[id] = await measureTrainerOffsets(pngBuffer, source);
+}
+
+/**
+ * Repacks these trainers alone and leaves every other file of the bundle as it is: the Pokémon and
+ * item sources are gitignored, so a machine rarely holds them all.
+ */
+async function packTrainersOnly(trainerIds: readonly string[]): Promise<void> {
+  const manifestPath = join(BUNDLE_DIR, "sprites-manifest.json");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf-8")) as SpriteManifest;
+  for (const trainerId of trainerIds) {
+    const file = new SpriteFile();
+    await packTrainer(trainerId, () => file, manifest.atlas, manifest.offsets);
+    const { bytes, json } = file.finish();
+    const key = `${TRAINER_SPRITE_ID_PREFIX}${trainerId}`;
+    writeFileSync(join(BUNDLE_DIR, `sprites-${key}.bin`), bytes);
+    manifest.files[key] = { json, hash: contentHash(bytes) };
+  }
+  writeFileSync(manifestPath, JSON.stringify(manifest));
+  console.log(`Packed ${trainerIds.length} trainers, the rest of the bundle untouched.`);
+}
+
 async function main(): Promise<void> {
   const config = loadConfig();
   const spritesRoot = join(ROOT_DIR, config.outputDir);
@@ -302,22 +349,9 @@ async function main(): Promise<void> {
     }
   }
 
-  const trainerIds = existsSync(TRAINERS_DIR)
-    ? readdirSync(TRAINERS_DIR)
-        .filter((id) => existsSync(join(TRAINERS_DIR, id, "atlas.png")))
-        .sort()
-    : [];
+  const trainerIds = drawnTrainerIds();
   for (const trainerId of trainerIds) {
-    const trainerDirectory = join(TRAINERS_DIR, trainerId);
-    const pngBuffer = readFileSync(join(trainerDirectory, "atlas.png"));
-    const source = JSON.parse(
-      readFileSync(join(trainerDirectory, "atlas.json"), "utf-8"),
-    ) as SpriteKilnAtlas;
-    const id = `${TRAINER_SPRITE_ID_PREFIX}${trainerId}`;
-    const file = fileFor(id);
-    atlas[id] = { file: id, image: file.append(await encodeWebp(pngBuffer)) };
-    file.jsonById[id] = pruneAtlasJson(convertSpriteKilnAtlas(source));
-    offsets[id] = await measureTrainerOffsets(pngBuffer, source);
+    await packTrainer(trainerId, fileFor, atlas, offsets);
   }
 
   // item-icons.png — grid sheet of the held-item icons, indexed by HeldItemId.
@@ -422,7 +456,13 @@ async function main(): Promise<void> {
   );
 }
 
-main().catch((error: unknown) => {
+const trainersFlag = process.argv.indexOf("--trainers");
+const run =
+  trainersFlag < 0
+    ? main
+    : () => packTrainersOnly(process.argv[trainersFlag + 1]?.split(",") ?? drawnTrainerIds());
+
+run().catch((error: unknown) => {
   console.error(error);
   process.exit(1);
 });

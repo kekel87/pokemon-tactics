@@ -1,0 +1,174 @@
+{
+  "red": {
+    "pixellab": "eef39335-be1e-438b-b7ea-b0c4b3653baa"
+  },
+  "blue": {
+    "pixellab": "446be4e7-41fe-40dd-b659-b21945a9ea4e"
+  },
+  "pierre": {
+    "pixellab": "f8fde5a6-4734-4f0e-bccb-96ccf11051a3",
+    "skip": {
+      "throw-command/south": [5]
+    }
+  },
+  "ondine": {
+    "pixellab": "cc0e03fa-f352-4858-8624-fa9f44ea6636"
+  },
+  "major-bob": {
+    "pixellab": "48c60500-9986-4941-b68f-08d1741510c1",
+    "cut": {
+      "throw-command/south": 11,
+      "throw-command/south-east": 11
+    },
+    "skip": {
+      "throw-command/south-east": [7]
+    }
+  },
+  "erika": {
+    "pixellab": "a79c2db8-a8de-42db-a0ec-9c6fc60f9ad9"
+  },
+  "koga": {
+    "pixellab": "8fd81a89-9b3f-4478-960b-7d1c7cfe4303",
+    "cut": {
+      "throw-command/east": 11,
+      "throw-command/north-east": 10
+    },
+    "skip": {
+      "throw-command/south": [5],
+      "throw-command/east": [7],
+      "throw-command/north-east": [7]
+    }
+  },
+  "morgane": {
+    "pixellab": "796d274b-cb68-4616-bb12-a59848451814"
+  },
+  "auguste": {
+    "pixellab": "93ec46cd-6bf0-4aa5-b369-df0f011b5513"
+  },
+  "giovanni": {
+    "pixellab": "f6365b4a-e12b-4793-851d-bc8b99edb38c"
+  },
+  "olga": {
+    "pixellab": "8180662f-2361-4d0f-91c8-b19dfa9d7343"
+  },
+  "aldo": {
+    "pixellab": "ead4cc31-24d0-4cd5-afa7-d4bde4312866"
+  },
+  "agatha": {
+    "pixellab": "be5937a6-f994-455c-a63c-03d409b05c8d"
+  },
+  "peter": {
+    "pixellab": "7720bbfe-4a6b-4db9-8496-690295fd4c76"
+  },
+  "sbire-rocket": {
+    "pixellab": "d680e773-4228-4af0-addf-bea47822e370",
+    "skip": {
+      "throw-command/north": [7]
+    }
+  },
+  "gamin": {
+    "pixellab": "101a1f86-9ae6-4420-973c-1b11fecd7509"
+  },
+  "fillette": {
+    "pixellab": "55158aa3-be5c-4282-a083-7b22513ca56a"
+  },
+  "scout": {
+    "pixellab": "82da5152-bcf0-4545-ad9d-dbd253515035",
+    "skip": {
+      "throw-command/south": [3]
+    }
+  },
+  "montagnard": {
+    "pixellab": "791e0798-e9e8-45e0-af22-c83beb66d601",
+    "cut": {
+      "throw-command/south": 12,
+      "throw-command/south-east": 10
+    }
+  },
+  "campeur": {
+    "pixellab": "b7e6f1af-04a3-4f23-b97f-84db20bebac6"
+  },
+  "pique-nique": {
+    "pixellab": "a7d0bf31-0622-4dd5-af21-e2c80e939374"
+  },
+  "intello": {
+    "pixellab": "485ac02b-4383-491c-93e5-b29a9d1d8fcc"
+  },
+  "nageur": {
+    "pixellab": "745f5e04-a351-48a6-ba1a-16b710b28b96"
+  },
+  "motard": {
+    "pixellab": "f559991d-6b16-4270-b816-5d00aa0e6bbd",
+    "skip": {
+      "throw-command/south": [5]
+    }
+  },
+  "joueur": {
+    "pixellab": "43fc747a-d14d-4aaf-8ca1-e545de7c1839"
+  },
+  "ingenieur": {
+    "pixellab": "2b82db6c-0f79-4a13-a70a-c79f271499c6"
+  },
+  "pecheur": {
+    "pixellab": "6a37dace-b422-4031-b0a1-5f270a895a25"
+  },
+  "rockeur": {
+    "pixellab": "52e14849-82ef-4d82-84e9-a7df244189ef"
+  },
+  "ornithologue": {
+    "pixellab": "2839ea5c-7813-4467-b159-62d766c36684"
+  },
+  "canon": {
+    "pixellab": "75e51b46-9fe7-495a-a370-cf120361b749"
+  },
+  "cogneur": {
+    "pixellab": "b05ef5ab-14e0-4d00-89a0-cf58ba34b51f"
+  },
+  "pokemaniaque": {
+    "pixellab": "b27aaea0-8ac8-493f-abdd-8d5ecbe1940c"
+  },
+  "topdresseur": {
+    "pixellab": "02c188e9-30b3-4c69-b6c5-02c5d38e315c",
+    "skip": {
+      "throw-command/north": [7],
+      "item-celebrate/south-east": [6, 7]
+    }
+  },
+  "jongleur": {
+    "pixellab": "0395e40d-8f23-4c5e-ac39-942681919742"
+  },
+  "dompteur": {
+    "pixellab": "6679852f-d8bf-4af5-9cdc-79604e16b348",
+    "skip": {
+      "throw-command/south": [5],
+      "throw-command/east": [4]
+    }
+  },
+  "karateka": {
+    "pixellab": "0caae32c-f392-45f7-9b62-a46ab0912432",
+    "skip": {
+      "throw-command/south": [4, 5, 12, 13]
+    }
+  },
+  "gentleman": {
+    "pixellab": "86d274e9-1f8a-43d1-b14d-08b6aa3bcfd9"
+  },
+  "marin": {
+    "pixellab": "ae8f3d32-7c3c-4755-915e-d5b491c3c63e",
+    "skip": {
+      "throw-command/south": [5, 6]
+    }
+  },
+  "medium": {
+    "pixellab": "2f3964fa-a4d3-4f20-96ef-77cd93ec3197"
+  },
+  "kinesiste": {
+    "pixellab": "5d156114-044a-4699-93e5-592318fd15f1"
+  },
+  "cambrioleur": {
+    "pixellab": "a7709db4-6900-49c3-8488-df53acb4c736"
+  },
+  "scientifique": {
+    "pixellab": "c20933b2-14bb-43b1-859f-441683e35120"
+  }
+}

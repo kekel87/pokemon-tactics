@@ -21,8 +21,6 @@ const CHANNELS = 4;
 const BREATHING_PART = 0.7;
 /** The head of these big-headed figures fills their upper half. */
 const HEAD_PART = 0.5;
-/** Past this distance (RGB), a colour is not one of the character's. */
-const FOREIGN_COLOUR_DISTANCE = 60;
 
 export function createPicture(width: number, height: number): Picture {
   return { width, height, data: new Uint8Array(width * height * CHANNELS) };
@@ -126,34 +124,4 @@ export function headWidth(picture: Picture): number {
     widest = Math.max(widest, last < 0 ? 0 : last - first + 1);
   }
   return widest;
-}
-
-function coloursOf(picture: Picture): [number, number, number][] {
-  const colours = new Map<number, [number, number, number]>();
-  for (let i = 0; i < picture.data.length; i += CHANNELS) {
-    const [red = 0, green = 0, blue = 0, alpha = 0] = picture.data.subarray(i, i + CHANNELS);
-    if (alpha > 0) {
-      colours.set(red * 65536 + green * 256 + blue, [red, green, blue]);
-    }
-  }
-  return [...colours.values()];
-}
-
-/** Share (0 to 1) of the pixels whose colour is far from every colour of the reference. */
-export function foreignColourShare(picture: Picture, reference: Picture): number {
-  const known = coloursOf(reference);
-  let visible = 0;
-  let foreign = 0;
-  for (let i = 0; i < picture.data.length; i += CHANNELS) {
-    const [red = 0, green = 0, blue = 0, alpha = 0] = picture.data.subarray(i, i + CHANNELS);
-    if (alpha === 0) {
-      continue;
-    }
-    visible++;
-    const isKnown = known.some(
-      ([r, g, b]) => Math.hypot(r - red, g - green, b - blue) <= FOREIGN_COLOUR_DISTANCE,
-    );
-    foreign += isKnown ? 0 : 1;
-  }
-  return visible === 0 ? 0 : foreign / visible;
 }

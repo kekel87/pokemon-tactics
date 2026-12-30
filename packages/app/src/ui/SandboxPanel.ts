@@ -139,8 +139,51 @@ function mapOptions(): SelectOption[] {
   ];
 }
 
-/** A trainer's name as the games print it (Red keeps his name in every language). */
-const TRAINER_LABELS: Readonly<Record<SandboxTrainerId, string>> = { red: "Red" };
+/** A trainer's name as the French games print it: the sandbox is a developer's tool. */
+const TRAINER_LABELS: Readonly<Record<SandboxTrainerId, string>> = {
+  red: "Red",
+  blue: "Blue",
+  pierre: "Pierre",
+  ondine: "Ondine",
+  erika: "Erika",
+  koga: "Koga",
+  morgane: "Morgane",
+  auguste: "Auguste",
+  giovanni: "Giovanni",
+  olga: "Olga",
+  aldo: "Aldo",
+  agatha: "Agatha",
+  peter: "Peter",
+  gamin: "Gamin",
+  fillette: "Fillette",
+  scout: "Scout",
+  montagnard: "Montagnard",
+  campeur: "Campeur",
+  intello: "Intello",
+  nageur: "Nageur",
+  motard: "Motard",
+  joueur: "Joueur",
+  ingenieur: "Ingénieur",
+  pecheur: "Pêcheur",
+  rockeur: "Rockeur",
+  ornithologue: "Oiseleur",
+  canon: "Canon",
+  cogneur: "Cogneur",
+  pokemaniaque: "Pokémaniaque",
+  topdresseur: "Topdresseur",
+  jongleur: "Jongleur",
+  dompteur: "Dompteur",
+  karateka: "Karatéka",
+  gentleman: "Gentleman",
+  marin: "Marin",
+  medium: "Médium",
+  kinesiste: "Psy",
+  cambrioleur: "Cambrioleur",
+  scientifique: "Scientifique",
+  "major-bob": "Major Bob",
+  "sbire-rocket": "Sbire de la Team Rocket",
+  "pique-nique": "Pique-niqueuse",
+};
 
 /** Single control-select value: three of them collapse `control:"scored"` + `aiProfile`. */
 type ControlValue = "player" | "passive" | "easy" | "medium" | "hard";
