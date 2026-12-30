@@ -121,7 +121,7 @@ import { installE2eSceneHook } from "./e2e-debug-hook.js";
 import { IsometricCamera } from "./isometric-camera.js";
 import { createLensLook } from "./lens-look.js";
 import { createSceneryInk } from "./scenery-ink.js";
-import { withoutHaze } from "./shaders/haze.js";
+import { withHazeOf, withoutHaze } from "./shaders/haze.js";
 import { isSoftwareRenderer } from "./software-rendering.js";
 import {
   createTileGrid,
@@ -350,8 +350,10 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   let daylightLook: DaylightLook | null = null;
   /** A room has nothing around it to fade in the haze. */
   let hasDistance = false;
+  let mapId = "";
   function showDaylight(): void {
-    const look = daylightLook === null || hasDistance ? daylightLook : withoutHaze(daylightLook);
+    const look =
+      daylightLook && (hasDistance ? withHazeOf(mapId, daylightLook) : withoutHaze(daylightLook));
     boardDaylight.setLook(look);
     sceneryInk.setDaylight(look);
     const { r, g, b } = BABYLON_CLEAR_COLOR;
@@ -616,6 +618,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         return;
       }
       hasDistance = loaded.margin >= LEAST_DISTANCE;
+      mapId = loaded.map.id;
       showDaylight();
       boardLighting.setMap(loaded);
       boardDaylight.setMap(loaded);
