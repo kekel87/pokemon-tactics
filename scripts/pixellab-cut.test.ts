@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   closePinholes,
+  cutBreathAndVexation,
   cutGestures,
   cutWalkAndFall,
+  darkenPupils,
   GESTURE_FRAMES,
   GESTURE_IMPACT,
   paletteOf,
@@ -92,5 +94,32 @@ describe("pixellab cut", () => {
     expect(walk.at(-1)).toBeLessThan(9);
     expect(fall[0]).toBe(10);
     expect(fall.at(-1)).toBe(13);
+  });
+
+  it("plays the breath there and back, then keeps the end of the clip for the vexation", () => {
+    const { breath, vexation } = cutBreathAndVexation(
+      Array.from({ length: 17 }, () => draw(["r"])),
+    );
+    expect(breath).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1]);
+    expect(vexation).toEqual([9, 10, 11, 12, 13, 14, 15, 16]);
+  });
+
+  it("darkens a brown pupil between the white of the eye and the skin, not the hair", () => {
+    const brown = [140, 90, 60, 255];
+    const face = createPicture(4, 7);
+    const paint = (x: number, y: number, colour: readonly number[]) =>
+      face.data.set(colour, (y * face.width + x) * 4);
+    paint(1, 0, brown);
+    paint(0, 6, [250, 250, 250, 255]);
+    paint(1, 6, brown);
+    paint(2, 6, [250, 180, 140, 255]);
+    paint(3, 6, brown);
+    const darkened = darkenPupils(face);
+    const at = (x: number, y: number) => [
+      ...darkened.data.subarray((y * 4 + x) * 4, (y * 4 + x) * 4 + 4),
+    ];
+    expect(at(1, 6)).toEqual([33, 16, 43, 255]);
+    expect(at(1, 0)).toEqual(brown);
+    expect(at(3, 6)).toEqual(brown);
   });
 });

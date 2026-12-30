@@ -1,6 +1,6 @@
 # Plan 347 : récompenses par région finie, et l'atelier d'équipe en Aventure
 
-> **Statut : en cours** (lots 1 à 6 dans `main` ; les légendaires du lot 5 sur `legendaires-defi`, accord attendu pour `main`) · TACHE-6 · Décisions : `decision-1358` (niveaux), `decision-1360`
+> **Statut : en cours** (lots 1 à 6 dans `main`, légendaires compris) · TACHE-6 · Décisions : `decision-1358` (niveaux), `decision-1360`
 > (récompenses). Révise le plan 345 (Méga-Anneau à la première Ligue).
 
 ## Ce que tu verras à l'écran

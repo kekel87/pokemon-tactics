@@ -22,11 +22,12 @@
    personnage asymétrique se dessine dans les 8. Une consigne par direction (`direction_prompts`), surtout de dos.
 5. **Réparer** : retoucher ou recopier la tête du dessin fixe pour quelques pixels ; ne relancer que la direction ratée
    (`replace_existing`).
-6. **Attente** : tirée du dessin fixe (buste d'un pixel, genoux immobiles), aucune génération.
+6. **Attente et dépit** : un clip `attente-depit` de 16 images (voir plus bas). Assis dans les gradins, la respiration se
+   tire du dessin fixe (la tête descend d'un pixel, puis le buste), aucune génération.
 7. **Convertir** avec `scripts/pixellab-atlas.ts` : pieds et ombre calés comme aujourd'hui.
 
 Le jeu demande : `Walk`, `Throw`, `Command`, `Item`, `Celebrate`, `Hop`, `Hurt`, `Faint`, `Sit`, `Sitcheer`.
-`Hop` et `Hurt` se tirent du dessin fixe.
+`Hop` se tire du dessin fixe ; `Hurt` est le dépit du dresseur quand un de ses Pokémon tombe K.O., jamais un coup reçu.
 
 ## Essai des gestes sur Red, sud-est (30/12, 18 générations)
 
@@ -60,15 +61,18 @@ et `pixellab-tutoriels-2026-12-30` au graphe.
 - **Éclat qui coupe le corps en deux** : remplacer l'image par sa voisine ; un nettoyage par taches y perdrait le corps.
 - **Respiration** : chaque sprite a son rythme (`restingRhythmFor`), sinon tout le terrain respire ensemble.
 
-## Kanto (30/12, 1 528 générations, ratés compris)
+## Kanto (30/12, 1 798 générations, ratés compris)
 
-- 42 dresseurs avec Red, 3 267 générations restantes. Planches : `~/.cache/pokemon-tactics-brouillons/pixellab-red/`.
+- 42 dresseurs avec Red, 2 997 générations restantes. Planches : `~/.cache/pokemon-tactics-brouillons/pixellab-red/`.
 - **Un seul fichier de réglages** : `scripts/pixellab/dresseurs.json` (identifiant PixelLab, coupe choisie à l'œil `cut`,
   images à remplacer `skip`). Le convertisseur coupe seul les gestes groupés à la pose de repos ; l'œil ne corrige que les ratés.
 - **Éclat aux couleurs du personnage** : invisible au nettoyage, à nommer dans `skip`.
 - **Mots à éviter** dans une consigne : « fiery », « explosive », l'IA dessine des flammes.
 - **Réactions en Aventure** : ordre, touché, fête et chute à genoux (`decision-1240`) ne vivaient que dans le bac à sable ;
   `packages/app/src/babylon/trainer-reactions.ts` sert désormais les deux.
+- **Respiration et dépit dessinés** (retours de Michaël, 30/12) : une ligne de pixels retirée « rend pas bien », et une image
+  qui tremble se lit comme un coup reçu.
+- **Yeux trop clairs** (Fillette) : `darkPupils` dans les réglages refonce les pupilles de toutes ses images.
 - **Aldo** a une tête plus petite que les autres : gardé tel quel (Michaël, 30/12).
 - Rangement dans le jeu : `pnpm pack-sprites --trainers <ids>`, qui ne touche ni aux Pokémon ni aux objets.
 
@@ -77,6 +81,10 @@ Consignes de gestes qui marchent :
 - `marche-chute`, 16 images : « first half: walks in place at a steady pace, one full step with the left leg then one full step
   with the right leg, arms swinging; second half: stops, the shoulders drop, falls down on both knees, the head hangs low and
   both hands rest on the ground, and holds the pose ».
+- `attente-depit`, 16 images : « <tempérament>. Both feet and legs stay planted the whole time. first half: stands still and
+  breathes slowly, the chest and shoulders rise gently then settle back, ends exactly in the starting pose; second half: <geste
+  de dépit>, then relaxes back to the starting pose ». La respiration (images 0 à 8) se joue en aller-retour. « Slash » et
+  « stomp » font dessiner des traînées blanches : préférer un poing serré, une main au front, des bras croisés.
 - `sitcheer`, 8 images depuis l'état assis : « stays seated the whole time, the legs do not move: throws both arms up high above
   the head, cheering with a big smile, and holds the arms up ».
 - De dos (`north`), commencer par : « seen from behind, only the back is visible the whole time, the body and the head never
@@ -99,17 +107,18 @@ de côté. Une planche par lot de dix, pas une par personnage.
 
 | | Générations | Contenu |
 |---|---|---|
-| Champion, rival, chef | 25 | dessin 10, lancer + ordre 5, objet + fête 5, marche + chute 5 |
-| Dresseur de route | 40 | les mêmes, plus état assis 10 et bras levés assis 5 : lui seul s'assoit dans le public |
-| Costaud | + 15 | son cadre dépasse 44 : un clip de 16 images y coûte double |
+| Champion, rival, chef | 30 | dessin 10, lancer + ordre 5, objet + fête 5, marche + chute 5, attente + dépit 5 |
+| Dresseur de route | 45 | les mêmes, plus état assis 10 et bras levés assis 5 : lui seul s'assoit dans le public |
+| Costaud | + 20 | son cadre dépasse 44 : un clip de 16 images y coûte double |
 
-106 dresseurs sans les duos : Kanto 42 (1635), Johto 23 (755), Hoenn 41 (1430), soit 3820 sur les 4795 qui restent au 30/12.
+106 dresseurs sans les duos : Kanto 42 (1 798, fait), Johto 23 (environ 880), Hoenn 41 (environ 1 660). Johto et Hoenn
+tiennent dans les 2 997 qui restent, ratés et duos à compter en plus.
 Un clip de 24 images coûte 2 : regrouper trois gestes ne fait rien gagner, 16 images est le bon format.
 La coupure entre marche et chute change selon la direction : la choisir à l'œil, direction par direction.
 
 **Duos séparés** (Michaël aime l'idée, 30/12) : deux dresseurs sur le terrain contre un, comme les combats de sbires groupés
 (`trainerGroups`, `context.trainerIds`). Le duo reste un seul dresseur dans la sauvegarde (une victoire, une récompense) et
-pose deux personnages, chacun avec sa moitié d'équipe. Neuf dessins au lieu de douze, sans pose assise, 225 générations :
+pose deux personnages, chacun avec sa moitié d'équipe. Neuf dessins au lieu de douze, sans pose assise, 270 générations :
 une Jumelle posée deux fois, Lévy, Tatia, la grande sœur (le petit frère est le Garçon à la Bouée), les deux du Jeune Couple,
 Senior, Junior, la dame du Vieux Couple (l'homme est l'Expert).
 

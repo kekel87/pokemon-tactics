@@ -2,7 +2,7 @@
  * From PixelLab's grouped clips to the game's gestures (plan 346), free of any file access.
  *
  * A generation costs the same for 8 or 16 frames, so each drawn clip holds two gestures
- * (throw then order, item then celebration, walk then fall). The AI does not switch at the same
+ * (throw then order, item then celebration, walk then fall, breath then vexation). The AI does not switch at the same
  * frame in every direction: the cut is measured, then each gesture is resampled to a fixed count,
  * because the game times all directions on the South one.
  */
@@ -30,6 +30,11 @@ const EFFECT_COLOUR_DISTANCE = 30;
 const CHANGED_COLOUR_DISTANCE = 35;
 /** A frame with this share of its smaller neighbour's pixels lost part of the body to an effect. */
 const DAMAGED_SHARE = 0.8;
+/** The breath is the first half of its clip, played there and back so that it loops. */
+const BREATH_END = 8;
+/** Rows under the top of the figure where the eyes are looked for. */
+const EYE_ROWS = { from: 5, to: 13 };
+const PUPIL: Colour = [33, 16, 43];
 
 function colourAt(picture: Picture, pixel: number): Colour | null {
   const from = pixel * CHANNELS;
@@ -305,4 +310,50 @@ export function cutWalkAndFall(frames: readonly Picture[]): { walk: number[]; fa
     walk: spread(1, closing, GESTURE_FRAMES + 1).slice(0, GESTURE_FRAMES),
     fall: spread(fallStart, last, GESTURE_FRAMES),
   };
+}
+
+/** A slow breath that loops, then the vexed gesture that ends the clip. */
+export function cutBreathAndVexation(frames: readonly Picture[]): {
+  breath: number[];
+  vexation: number[];
+} {
+  const inhale = spread(0, BREATH_END, BREATH_END + 1);
+  return {
+    breath: [...inhale, ...inhale.slice(1, -1).reverse()],
+    vexation: spread(BREATH_END + 1, frames.length - 1, GESTURE_FRAMES),
+  };
+}
+
+function isEyeWhite([red, green, blue]: Colour): boolean {
+  return Math.min(red, green, blue) > 215;
+}
+
+function isSkin([red, green, blue]: Colour): boolean {
+  return red > 215 && green > 130 && green < 215 && blue < 190;
+}
+
+function isPaleBrown([red, , blue]: Colour): boolean {
+  return red < 150 && red > blue + 25;
+}
+
+/** Darken pupils drawn in the brown of the hair, which leave the eyes looking empty. */
+export function darkenPupils(picture: Picture): Picture {
+  const darkened = createPicture(picture.width, picture.height);
+  darkened.data.set(picture.data);
+  const top = boundsOf(picture)?.top ?? 0;
+  for (let y = top + EYE_ROWS.from; y < Math.min(top + EYE_ROWS.to, picture.height); y++) {
+    for (let x = 1; x < picture.width - 1; x++) {
+      const pixel = y * picture.width + x;
+      const colour = colourAt(picture, pixel);
+      const left = colourAt(picture, pixel - 1);
+      const right = colourAt(picture, pixel + 1);
+      if (!colour || !left || !right || !isPaleBrown(colour)) {
+        continue;
+      }
+      if ((isEyeWhite(left) && isSkin(right)) || (isSkin(left) && isEyeWhite(right))) {
+        darkened.data.set(PUPIL, pixel * CHANNELS);
+      }
+    }
+  }
+  return darkened;
 }

@@ -55,7 +55,10 @@
     "pixellab": "ead4cc31-24d0-4cd5-afa7-d4bde4312866"
   },
   "agatha": {
-    "pixellab": "be5937a6-f994-455c-a63c-03d409b05c8d"
+    "pixellab": "be5937a6-f994-455c-a63c-03d409b05c8d",
+    "skip": {
+      "attente-depit/east": [4]
+    }
   },
   "peter": {
     "pixellab": "7720bbfe-4a6b-4db9-8496-690295fd4c76"
@@ -70,7 +73,8 @@
     "pixellab": "101a1f86-9ae6-4420-973c-1b11fecd7509"
   },
   "fillette": {
-    "pixellab": "55158aa3-be5c-4282-a083-7b22513ca56a"
+    "pixellab": "55158aa3-be5c-4282-a083-7b22513ca56a",
+    "darkPupils": true
   },
   "scout": {
     "pixellab": "82da5152-bcf0-4545-ad9d-dbd253515035",
@@ -95,12 +99,21 @@
     "pixellab": "485ac02b-4383-491c-93e5-b29a9d1d8fcc"
   },
   "nageur": {
-    "pixellab": "745f5e04-a351-48a6-ba1a-16b710b28b96"
+    "pixellab": "745f5e04-a351-48a6-ba1a-16b710b28b96",
+    "skip": {
+      "attente-depit/south": [14],
+      "attente-depit/south-east": [13],
+      "attente-depit/east": [14],
+      "attente-depit/north": [11]
+    }
   },
   "motard": {
     "pixellab": "f559991d-6b16-4270-b816-5d00aa0e6bbd",
     "skip": {
-      "throw-command/south": [5]
+      "throw-command/south": [5],
+      "attente-depit/south": [14],
+      "attente-depit/south-east": [14],
+      "attente-depit/north": [14]
     }
   },
   "joueur": {
@@ -116,7 +129,11 @@
     "pixellab": "52e14849-82ef-4d82-84e9-a7df244189ef"
   },
   "ornithologue": {
-    "pixellab": "2839ea5c-7813-4467-b159-62d766c36684"
+    "pixellab": "2839ea5c-7813-4467-b159-62d766c36684",
+    "skip": {
+      "attente-depit/south-east": [14],
+      "attente-depit/north": [15]
+    }
   },
   "canon": {
     "pixellab": "75e51b46-9fe7-495a-a370-cf120361b749"
@@ -141,7 +158,12 @@
     "pixellab": "6679852f-d8bf-4af5-9cdc-79604e16b348",
     "skip": {
       "throw-command/south": [5],
-      "throw-command/east": [4]
+      "throw-command/east": [4],
+      "attente-depit/south": [12],
+      "attente-depit/south-east": [11],
+      "attente-depit/east": [13, 14],
+      "attente-depit/north-east": [13],
+      "attente-depit/north": [13, 14]
     }
   },
   "karateka": {
@@ -156,7 +178,9 @@
   "marin": {
     "pixellab": "ae8f3d32-7c3c-4755-915e-d5b491c3c63e",
     "skip": {
-      "throw-command/south": [5, 6]
+      "throw-command/south": [5, 6],
+      "attente-depit/south": [6, 7, 8, 9, 10],
+      "attente-depit/east": [1]
     }
   },
   "medium": {

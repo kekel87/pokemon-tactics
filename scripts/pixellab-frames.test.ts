@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   boundsOf,
-  breatheOut,
   createPicture,
   drawOn,
   headWidth,
+  lowerTop,
   mirror,
   type Picture,
 } from "./pixellab-frames.js";
@@ -45,9 +45,9 @@ describe("pixellab frames", () => {
     expect(cell).toEqual(draw([".r"]));
   });
 
-  it("lowers head and chest by one pixel when breathing, feet still", () => {
+  it("lowers the top of the figure by one pixel, feet still", () => {
     const standing = draw([".", "r", "r", "r", "r", "r", "r", "r", "b", "b", "b"]);
-    const lowered = breatheOut(standing);
+    const lowered = lowerTop(standing, 0.7);
     expect(boundsOf(lowered)).toEqual({ left: 0, top: 2, right: 1, bottom: 11 });
     expect(lowered.data.subarray(-12)).toEqual(standing.data.subarray(-12));
   });

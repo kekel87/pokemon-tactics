@@ -17,8 +17,6 @@ export interface Bounds {
 }
 
 const CHANNELS = 4;
-/** Part of the figure, from the top, that a breath lowers: the legs under it never move. */
-const BREATHING_PART = 0.7;
 /** The head of these big-headed figures fills their upper half. */
 const HEAD_PART = 0.5;
 
@@ -87,18 +85,18 @@ export function mirror(picture: Picture): Picture {
   return flipped;
 }
 
-/** The same figure, head and chest one pixel lower: the calm breath of a standing trainer. */
-export function breatheOut(picture: Picture): Picture {
+/** The same figure, its upper `share` one pixel lower: what is under it never moves. */
+export function lowerTop(picture: Picture, share: number): Picture {
   const bounds = boundsOf(picture);
   if (!bounds) {
     return picture;
   }
-  const waist = bounds.top + Math.round((bounds.bottom - bounds.top) * BREATHING_PART);
+  const cut = bounds.top + Math.round((bounds.bottom - bounds.top) * share);
   const row = picture.width * CHANNELS;
   const lowered = createPicture(picture.width, picture.height);
-  lowered.data.set(picture.data.subarray(waist * row), waist * row);
+  lowered.data.set(picture.data.subarray(cut * row), cut * row);
   lowered.data.set(
-    picture.data.subarray(bounds.top * row, (waist - 1) * row),
+    picture.data.subarray(bounds.top * row, (cut - 1) * row),
     (bounds.top + 1) * row,
   );
   return lowered;
