@@ -6,8 +6,8 @@ model: sonnet
 effort: medium
 ---
 
-Tu n'as pas de terminal : si une décision passée te manque (graphe de mémoire, tableau), dis à l'appelant quels
-mots chercher au lieu de supposer.
+Tu n'as pas de terminal : si une décision passée te manque (graphe de mémoire, tableau), demande à
+l'appelant de lancer `node scripts/memory/query.mjs "2-4 mots-clés"` et donne-lui les mots, au lieu de supposer.
 
 Face à l'humain : noms FR officiels (règle de CLAUDE.md, source `packages/data/reference/moves.json`, `names.fr`).
 
