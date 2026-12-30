@@ -39,6 +39,20 @@ Le jeu demande : `Walk`, `Throw`, `Command`, `Item`, `Celebrate`, `Hop`, `Hurt`,
 Planche : `~/.cache/pokemon-tactics-brouillons/pixellab-red/planche.png`. Sources : `pixellab-changelog-discord-2026-12-30`
 et `pixellab-tutoriels-2026-12-30` au graphe.
 
+## Leçons de l'essai à quatre (30/12, 155 générations)
+
+- **Taille** : tout sort à 27 pixels, quels que soient le texte et le cadre jusqu'à 40 ; à 48, il saute à 44. Garder 40, puis
+  retirer ou doubler des lignes de pixels (jambes, buste) : enfant 23, ado 27, costaud 31. Gratuit, avant toute animation.
+- **État assis** : juste du premier coup dans les 8 directions pour les quatre, bras levés compris.
+- **Deux gestes par clip de 16 images** : bons pour les quatre. Paires retenues : lancer puis ordre, objet puis fête.
+- **Prix** : 1 par direction jusqu'à un cadre de 44, **2 au-delà** (costaud, 16 images). Un clip de 8 images reste à 1 : pour
+  un costaud, le regroupement ne fait rien gagner. Lire la ligne `cost` du premier clip avant de lancer les suivants.
+- **Pied levé au repos** de biais, sur les quatre : à reposer au pixel avant d'animer.
+- **Traînées et éclats** dessinés dans l'image, surtout de dos : effacés d'office (couleur absente du personnage, tache
+  détachée). La ball et les effets viennent du jeu.
+- **De dos**, la tête se déforme pendant le lancer si la consigne ne dit pas qu'elle reste immobile.
+- **Regarder un personnage entier avant de lancer les suivants.**
+
 ## Suite de l'essai, avant toute série
 
 Red, Ondine, le Gamin (petit) et le Montagnard (large, sac à dos), environ 100 générations.
