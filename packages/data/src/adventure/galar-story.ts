@@ -462,6 +462,7 @@ export const GALAR_STORY = {
     {
       species: "eternatus",
       level: 60,
+      plain: true,
       nodeId: "hammerlocke",
       needs: { flag: GalarFlag.RoseStopped },
     },

@@ -13,6 +13,7 @@ import {
 } from "../adventure/campaign/adventure-store";
 import { AdventureDirector } from "../adventure/story/adventure-director";
 import { badgeOfLeader, regionOf } from "../adventure/story/regions";
+import { legendChallenge } from "../adventure/story/rematches";
 import { receiveGain, receiveSiteReward } from "../adventure/story/story-gain";
 import { type StoryKey, story } from "../adventure/story/story-text";
 import {
@@ -183,6 +184,7 @@ export async function playForRewards(region: AdventureRegion<StoryKey>, starter:
         if (legend === null || !isOpen(nodeId)) {
           continue;
         }
+        const { level } = legendChallenge(requireAdventure(), legend);
         await runAction(
           nodeId,
           story("legend.action", { pokemon: getPokemonName(legend.species, "fr") }),
@@ -191,7 +193,7 @@ export async function playForRewards(region: AdventureRegion<StoryKey>, starter:
         expect(fight).toMatchObject({
           kind: "wild",
           nodeId,
-          foes: [{ species: legend.species, level: legend.level }],
+          foes: [{ species: legend.species, level }],
         });
         if (fight !== undefined) {
           beginEncounter(fight);

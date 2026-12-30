@@ -26,7 +26,7 @@ import {
   visitLines,
 } from "./story-lines";
 import { badgeName, type StoryKey, story } from "./story-text";
-import { nextSiteOpponents, siteOfTrainer } from "./storyline";
+import { legendsAt, nextSiteOpponents, siteOfTrainer } from "./storyline";
 
 type AfterBattleDialogue = Pick<DialogueBox, "say" | "sayAll" | "choose" | "close">;
 
@@ -106,6 +106,12 @@ export class AfterBattle {
         );
       } else if (line.kind === "defeat") {
         await dialogue.say(narrationLine(line.lost > 0 ? "outcome.defeat" : "outcome.defeatRival"));
+      }
+    }
+    const { nodeId } = outcome.encounter;
+    for (const { species } of legendsAt(requireAdventure(), nodeId)) {
+      if (outcome.encounter.kind === "wild" && outcome.encounter.foes[0]?.species === species) {
+        await dialogue.say(narrationLine("legend.stays", { pokemon: pokemonName(species) }));
       }
     }
     // Seuls ceux qui se battent seuls ont une réplique : le premier du groupe suffit.

@@ -589,6 +589,7 @@ export const HOENN_STORY = {
     {
       species: "kecleon",
       level: 30,
+      plain: true,
       nodeId: "route-120-2",
       needs: { flag: HoennFlag.DevonScope },
     },

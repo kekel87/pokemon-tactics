@@ -337,19 +337,22 @@ export const JOHTO_STORY = {
     {
       species: "sudowoodo",
       level: 20,
+      plain: true,
       nodeId: "route-36-2",
       needs: { badge: "plain-badge" },
     },
     {
       species: "lapras",
       level: 20,
+      plain: true,
       nodeId: "union-cave-2",
       needs: { flag: JohtoFlag.UnionCaveDepths },
     },
-    { species: "gyarados", level: 30, nodeId: "lake-of-rage" },
+    { species: "gyarados", level: 30, plain: true, nodeId: "lake-of-rage" },
     {
       species: "ho-oh",
       level: 45,
+      plain: true,
       nodeId: "bell-tower",
       needs: { flag: JohtoFlag.KimonoGirlsBeaten },
     },

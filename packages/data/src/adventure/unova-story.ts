@@ -509,7 +509,7 @@ export const UNOVA_STORY = {
       needs: { flag: UnovaFlag.LibertyFreed },
     },
     // Un évènement dans le jeu : ici il attend, comme les autres.
-    { species: "zoroark", level: 25, nodeId: "lostlorn-forest" },
+    { species: "zoroark", level: 25, plain: true, nodeId: "lostlorn-forest" },
     // Le chef des trois épéistes ouvre la voie aux deux autres.
     { species: "cobalion", level: 42, nodeId: "mistralton-cave" },
     { species: "virizion", level: 42, nodeId: "pinwheel-forest-2", needs: AFTER_COBALION },
@@ -523,7 +523,7 @@ export const UNOVA_STORY = {
     },
     // Il s'éveille dans la salle de N ; quand il n'y est pas capturé, le jeu le fait attendre au sommet de la tour.
     { species: "reshiram", level: 50, nodeId: "dragonspiral-tower", needs: CHAMPION },
-    { species: "volcarona", level: 70, nodeId: "relic-castle", needs: CHAMPION },
+    { species: "volcarona", level: 70, plain: true, nodeId: "relic-castle", needs: CHAMPION },
     { species: "kyurem", level: 75, nodeId: "giant-chasm" },
     // Dans le jeu, il faut aussi le Fulguris de l'autre version.
     {

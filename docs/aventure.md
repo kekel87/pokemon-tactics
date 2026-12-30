@@ -95,6 +95,11 @@ d'y entrer. Le traverser ne déclenche rien ; s'y arrêter propose de le combatt
 Red une fois sur vingt (« Combattre » ou « Fuir »), sauf si l'équipe dépasse la route de plus de 5 niveaux. Il part une fois battu, capturé ou
 fui, dès la fin du combat ; quitter pendant le placement le laisse en place, comme une défaite. Un rival, un dresseur,
 un Ronflex ou un légendaire qui attend sur l'étape passe avant lui. Les étapes se renouvellent toutes les 5 victoires.
+
+**Légendaires** (`decision-1366`) : seule la capture les fait partir. K.O., fuite ou défaite, le légendaire attend au même
+endroit. Il a 5 niveaux de plus que le plus fort Pokémon de Ligue déjà battu, jamais moins que le sien, et commence avec un
+cran de Défense, de Défense Spéciale et de Vitesse. Le mettre K.O. paie une fois, comme un Maître. Ceux que l'histoire exige
+(Léviator rouge, Ho-Oh, Éthernatos) et les Pokémon ordinaires qui attendent seuls gardent leur niveau.
 « Chercher des Pokémon » reste un combat sûr.
 
 **Pokédex** (plan 309, codé, recette à faire) : écran du Menu de la carte, offert une fois le Pokédex reçu du

@@ -1,9 +1,11 @@
-import { MAX_LEVEL } from "@pokemon-tactic/core";
+import { MAX_LEVEL, StatName } from "@pokemon-tactic/core";
 import {
   type AdventureTrainer,
   type AdventureTrainerMember,
+  type Legend,
   levelEvolutionOf,
 } from "@pokemon-tactic/data";
+import type { LegendChallenge } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
 import { ALL_REGIONS, regionOf } from "./regions";
@@ -94,6 +96,30 @@ export function rematchTeam(
     const level = Math.min(MAX_LEVEL, member.level + gain);
     return { ...member, level, species: grownSpecies(member.species, level) };
   });
+}
+
+/** Seul contre toute une équipe, il lui faut de quoi tenir : l'aura d'un Pokémon Dominant. */
+const LEGEND_BOOSTS = {
+  [StatName.Defense]: 1,
+  [StatName.SpDefense]: 1,
+  [StatName.Speed]: 1,
+} as const;
+
+/** Un légendaire suit la meilleure Ligue battue, comme les revanches, et paie comme un Maître. */
+export function legendChallenge(
+  save: AdventureSave,
+  legend: Legend,
+): { level: number; challenge: LegendChallenge } {
+  if (legend.plain) {
+    return { level: legend.level, challenge: {} };
+  }
+  const rewards = regionOf(save)
+    .trainers.filter(isOfLeague)
+    .map(({ reward }) => reward);
+  return {
+    level: Math.min(MAX_LEVEL, Math.max(legend.level, masterLevel(save))),
+    challenge: { boosts: LEGEND_BOOSTS, reward: Math.max(0, ...rewards) },
+  };
 }
 
 function grownSpecies(species: string, level: number): string {

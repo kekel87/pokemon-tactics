@@ -437,10 +437,11 @@ export const SINNOH_STORY = {
     {
       species: "rotom",
       level: 20,
+      plain: true,
       nodeId: "eterna-forest-north",
       needs: { badge: "forest-badge" },
     },
-    { species: "spiritomb", level: 25, nodeId: "route-209-1" },
+    { species: "spiritomb", level: 25, plain: true, nodeId: "route-209-1" },
     { species: "giratina", level: 47, nodeId: "spear-pillar", needs: AFTER_SPEAR_PILLAR },
     { species: "uxie", level: 50, nodeId: "lake-acuity", needs: AFTER_SPEAR_PILLAR },
     { species: "azelf", level: 50, nodeId: "lake-valor", needs: AFTER_SPEAR_PILLAR },

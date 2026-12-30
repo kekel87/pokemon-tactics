@@ -237,16 +237,19 @@ export function siteOfTrainer(trainerId: string): StorySite<StoryKey> | undefine
   return site === undefined ? undefined : siteById(site);
 }
 
-/** La rencontre légendaire encore possible à ce nœud. */
-export function legendAt(save: AdventureSave, nodeId: string): Legend | null {
-  return (
-    regionOf(save).story.legends.find(
-      (legend) =>
-        legend.nodeId === nodeId &&
-        meets(save, legend.needs) &&
-        !hasFlag(save, legendFlag(legend.species)),
-    ) ?? null
+/** Les légendaires qui attendent à ce nœud : seule la capture les fait partir. */
+export function legendsAt(save: AdventureSave, nodeId: string): Legend[] {
+  return regionOf(save).story.legends.filter(
+    (legend) =>
+      legend.nodeId === nodeId &&
+      meets(save, legend.needs) &&
+      !(hasFlag(save, legendFlag(legend.species)) && save.caught.includes(legend.species)),
   );
+}
+
+/** Le premier légendaire de ce nœud que le joueur n'a pas encore affronté. */
+export function legendAt(save: AdventureSave, nodeId: string): Legend | null {
+  return legendsAt(save, nodeId).find(({ species }) => !hasFlag(save, legendFlag(species))) ?? null;
 }
 
 export const giftFlag = (gift: Gift<StoryKey>): string => `gift-${gift.id}`;

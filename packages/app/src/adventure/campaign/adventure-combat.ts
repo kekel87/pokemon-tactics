@@ -59,7 +59,7 @@ import {
   startingMoves,
   trainerMoves,
 } from "./adventure-save";
-import { setFlag, updateAdventure } from "./adventure-store";
+import { hasFlag, setFlag, updateAdventure } from "./adventure-store";
 import { battleMapFor } from "./battle-map";
 import { deployedTeam } from "./deployment";
 import { carriedMegaStones } from "./mega-stones";
@@ -72,12 +72,27 @@ export interface WildFoe {
   level: number;
 }
 
+/** Ce qui fait d'un légendaire un vrai défi ; vide pour ceux qui gardent leurs stats. */
+export interface LegendChallenge {
+  boosts?: AdventureTrainer["boosts"];
+  /** Payé à la première victoire sans capture. */
+  reward?: number;
+}
+
 export type AdventureEncounter =
   /**
-   * `onceFlag` : la rencontre n'a lieu qu'une fois ; posé quand le combat commence (`beginEncounter`).
+   * `onceFlag` : la rencontre a eu lieu ; posé quand le combat commence (`beginEncounter`).
+   * `legend` : un légendaire, qui revient tant qu'il n'est pas capturé.
    * `sighted` : le groupe visible sur l'étape (plan 310), pas un sauvage cherché.
    */
-  | { kind: "wild"; nodeId: string; foes: WildFoe[]; onceFlag?: string; sighted?: boolean }
+  | {
+      kind: "wild";
+      nodeId: string;
+      foes: WildFoe[];
+      onceFlag?: string;
+      legend?: LegendChallenge;
+      sighted?: boolean;
+    }
   /**
    * Un dresseur, ou plusieurs du même lieu alliés dans un seul camp (plan 313).
    * `rematch` : la revanche d'après la Ligue, leurs équipes relevées de niveau.
@@ -351,8 +366,9 @@ export function buildAdventureCombat(
     }
   });
   const [totemId] = foeIds;
-  if (lead?.boosts !== undefined && totemId !== undefined) {
-    context.statStages[totemId] = lead.boosts;
+  const boosts = encounter.kind === "wild" ? encounter.legend?.boosts : lead?.boosts;
+  if (boosts !== undefined && totemId !== undefined) {
+    context.statStages[totemId] = boosts;
   }
   const names = battleNames(humans);
   humans.forEach((trainer, index) => {
@@ -564,7 +580,7 @@ export function healTeam(save: AdventureSave): void {
 }
 
 /**
- * Le combat commence, placement fini : une rencontre unique est dépensée. Pas avant, car quitter
+ * Le combat commence, placement fini : une rencontre unique est marquée. Pas avant, car quitter
  * pendant le placement ne compte pas (plan 308) ; pas après, car fermer la page en plein combat
  * donnerait un second essai.
  */
@@ -572,6 +588,24 @@ export function beginEncounter(encounter: AdventureEncounter): void {
   if (encounter.kind === "wild" && encounter.onceFlag !== undefined) {
     const { onceFlag } = encounter;
     updateAdventure((draft) => setFlag(draft, onceFlag));
+  }
+}
+
+/** Un légendaire mis K.O. paie une fois, sans quoi le rebattre serait la meilleure source d'argent du jeu. */
+function collectLegend(
+  save: AdventureSave,
+  { encounter, captured }: AdventureBattleOutcome,
+  lines: OutcomeLine[],
+): void {
+  if (encounter.kind !== "wild" || captured.length > 0) {
+    return;
+  }
+  const reward = encounter.legend?.reward ?? 0;
+  const paid = `${encounter.onceFlag}:paid`;
+  if (reward > 0 && !hasFlag(save, paid)) {
+    setFlag(save, paid);
+    save.money += reward;
+    lines.push({ kind: "money", amount: reward });
   }
 }
 
@@ -675,6 +709,8 @@ export function applyAdventureOutcome(
   if (outcome.won) {
     if (outcome.encounter.kind === "trainer") {
       collectVictory(save, trainers, isRematch, lines);
+    } else {
+      collectLegend(save, outcome, lines);
     }
   } else if (rival !== undefined && !restarts && (!outcome.quit || introBattle)) {
     // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255), sauf en

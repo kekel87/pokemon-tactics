@@ -1,6 +1,6 @@
 # Plan 347 : récompenses par région finie, et l'atelier d'équipe en Aventure
 
-> **Statut : en cours** (lots 1 à 6 codés sur `aventure-pour-main`, sauf les légendaires du lot 5 ; accord de Michaël attendu pour `main`) · TACHE-6 · Décisions : `decision-1358` (niveaux), `decision-1360`
+> **Statut : en cours** (lots 1 à 6 dans `main` ; les légendaires du lot 5 sur `legendaires-defi`, accord attendu pour `main`) · TACHE-6 · Décisions : `decision-1358` (niveaux), `decision-1360`
 > (récompenses). Révise le plan 345 (Méga-Anneau à la première Ligue).
 
 ## Ce que tu verras à l'écran
@@ -51,7 +51,7 @@ Pas d'élevage : tout Pokémon capturé peut devenir celui qu'on veut, contre de
    Dès une région finie, « Regarder la pierre qui brille » là où attend une gemme.
 5. **Revanches** (codées le 29/12 pour les champions, le Conseil 4, le Maître et les rivaux : `story/rematches.ts`, `decision-1364`), puis
    **légendaires**. Leur meilleur Pokémon a 5 niveaux de plus que le plus fort Pokémon de Ligue déjà battu, et leur équipe
-   a évolué. Giovanni, N, Ghetis et Prof. Olim, partis, n'en ont pas. Restent les légendaires (TACHE-67) et les
+   a évolué. Giovanni, N, Ghetis et Prof. Olim, partis, n'en ont pas. Les légendaires suivent la même règle de niveau (`decision-1366`). Restent les
    méchants laissés filer que personne ne représente encore.
 6. **Prix**, mesurés le 29/12 et gardés : refaire un Pokémon coûte environ 70 000 ₽, 170 000 avec son talent caché ; les dresseurs
    rapportent 222 000 ₽ à Kanto, 990 000 après trois régions, 5,5 millions après neuf.

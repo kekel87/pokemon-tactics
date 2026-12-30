@@ -143,7 +143,8 @@ const FR = {
   "snorlax.wake": "Tu joues de la Pokéflûte… Ronflex se réveille, de mauvaise humeur !",
   "snorlax.action": "Jouer de la Pokéflûte",
   "legend.action": "S'approcher de {pokemon}",
-  "legend.appears": "{pokemon} apparaît ! C'est ta seule chance.",
+  "legend.appears": "{pokemon} apparaît !",
+  "legend.stays": "{pokemon} disparaît… Tu pourras le retrouver au même endroit.",
   "gift.eevee.place": "Manoir Céladon",
   "gift.eevee.text":
     "Au dernier étage du Manoir Céladon, une Poké Ball attend sur une table : c'est un {pokemon} !",
@@ -532,7 +533,8 @@ const EN: Partial<Record<StoryKey, string>> = {
   "snorlax.wake": "You play the Poké Flute… Snorlax wakes up in a bad mood!",
   "snorlax.action": "Play the Poké Flute",
   "legend.action": "Approach {pokemon}",
-  "legend.appears": "{pokemon} appears! This is your only chance.",
+  "legend.appears": "{pokemon} appears!",
+  "legend.stays": "{pokemon} vanishes… You can find it again in the same place.",
   "gift.eevee.place": "Celadon Mansion",
   "gift.eevee.text":
     "On the top floor of Celadon Mansion, a Poké Ball waits on a table: it's an {pokemon}!",
@@ -1001,7 +1003,8 @@ const ES: Record<StoryKey, string> = {
   "snorlax.wake": "Tocas la Pokéflauta… ¡Snorlax se despierta de mal humor!",
   "snorlax.action": "Tocar la Pokéflauta",
   "legend.action": "Acercarse a {pokemon}",
-  "legend.appears": "¡Aparece {pokemon}! Es tu única oportunidad.",
+  "legend.appears": "¡Aparece {pokemon}!",
+  "legend.stays": "{pokemon} desaparece… Podrás encontrarlo de nuevo en el mismo lugar.",
   "gift.eevee.place": "Edificio Azulona",
   "gift.eevee.text":
     "En la última planta del Edificio Azulona hay una Poké Ball sobre una mesa: ¡es un {pokemon}!",

@@ -49,7 +49,7 @@ import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
 import { regionalKey, regionalStory } from "./regional-text";
 import { REGIONS, regionOf, rivalPerson } from "./regions";
-import { rematchTrainers } from "./rematches";
+import { legendChallenge, rematchTrainers } from "./rematches";
 import { receiveGain } from "./story-gain";
 import {
   leaderSpeech,
@@ -70,7 +70,7 @@ import {
   gymLineup,
   gymLock,
   hasWildPokemon,
-  legendAt,
+  legendsAt,
   nextGymOpponents,
   nextSiteOpponents,
   pendingRival,
@@ -577,8 +577,7 @@ export class AdventureDirector {
         run: () => this.travel(region),
       });
     }
-    const legend = legendAt(save, node.id);
-    if (legend !== null) {
+    for (const legend of legendsAt(save, node.id)) {
       items.push({
         label: story("legend.action", { pokemon: pokemonName(legend.species) }),
         quest: goals.some(
@@ -818,7 +817,7 @@ export class AdventureDirector {
     });
   }
 
-  /** Un légendaire : la rencontre se joue une seule fois, quoi qu'il arrive une fois le combat lancé. */
+  /** Un légendaire : il attend ici jusqu'à sa capture. */
   private legend(legend: Legend, nodeId: string): void {
     void this.scene(async () => {
       if (!canFight(requireAdventure())) {
@@ -828,11 +827,13 @@ export class AdventureDirector {
       await this.host.dialogue.say(
         narrationLine("legend.appears", { pokemon: pokemonName(legend.species) }),
       );
+      const { level, challenge } = legendChallenge(requireAdventure(), legend);
       this.host.fight({
         kind: "wild",
         nodeId,
-        foes: [{ species: legend.species, level: legend.level }],
+        foes: [{ species: legend.species, level }],
         onceFlag: legendFlag(legend.species),
+        legend: challenge,
       });
     });
   }

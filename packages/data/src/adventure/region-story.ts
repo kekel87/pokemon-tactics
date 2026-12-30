@@ -81,10 +81,12 @@ export interface StorySite<Text extends string> {
   };
 }
 
-/** Les Pokémon légendaires (plan 259) : un sauvage seul, une seule chance par lieu. */
+/** Les Pokémon légendaires (plan 259) : un sauvage seul, qui attend au même endroit jusqu'à sa capture. */
 export interface Legend {
   readonly species: string;
   readonly level: number;
+  /** Il garde son niveau et ses stats : l'histoire l'exige, ou ce n'est pas un légendaire. */
+  readonly plain?: true;
   readonly nodeId: string;
   /** Ce qu'il faut pour que la rencontre ait lieu ; sans lui, elle attend dès le début. */
   readonly needs?: StoryCondition;
