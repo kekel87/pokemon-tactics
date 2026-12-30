@@ -42,7 +42,7 @@ et `pixellab-tutoriels-2026-12-30` au graphe.
 ## Leçons de l'essai à quatre (30/12, 155 générations)
 
 - **Taille** : tout sort à 27 pixels, quels que soient le texte et le cadre jusqu'à 40 ; à 48, il saute à 44. Garder 40, puis
-  retirer ou doubler des lignes de pixels (jambes, buste) : enfant 23, ado 27, costaud 31. Gratuit, avant toute animation.
+  retirer ou doubler des lignes de pixels (jambes, buste) : enfant 22, ado et adulte 28, costaud 32 (Michaël, 30/12). Gratuit, avant toute animation.
 - **État assis** : juste du premier coup dans les 8 directions pour les quatre, bras levés compris.
 - **Deux gestes par clip de 16 images** : bons pour les quatre. Paires retenues : lancer puis ordre, objet puis fête.
 - **Prix** : 1 par direction jusqu'à un cadre de 44, **2 au-delà** (costaud, 16 images). Un clip de 8 images reste à 1 : pour
@@ -52,6 +52,13 @@ et `pixellab-tutoriels-2026-12-30` au graphe.
   détachée). La ball et les effets viennent du jeu.
 - **De dos**, la tête se déforme pendant le lancer si la consigne ne dit pas qu'elle reste immobile.
 - **Regarder un personnage entier avant de lancer les suivants.**
+
+- **Un pixel de taille se corrige après coup** : ajouter ou retirer une ligne de jambe dans toutes les images, sans regénérer.
+- **Caractère** (Red et Ondine, 20 générations) : commencer la consigne par le tempérament (« a calm, silent hero with small
+  precise moves », « a fiery tomboy with big bold moves ») change tout le jeu du corps, au même prix qu'un geste commun.
+  Tempérament pour tous (fougueux, calme, fier, timide, joueur, brute), geste propre aux champions et rivaux.
+- **Éclat qui coupe le corps en deux** : remplacer l'image par sa voisine ; un nettoyage par taches y perdrait le corps.
+- **Respiration** : chaque sprite a son rythme (`restingRhythmFor`), sinon tout le terrain respire ensemble.
 
 ## Suite de l'essai, avant toute série
 
