@@ -1,6 +1,6 @@
 # Plan 346 : les dresseurs refaits avec PixelLab
 
-> Statut : in-progress. Kanto dessiné et monté dans le jeu (42 dresseurs), attend l'accord pour `main` ; duos, Johto et Hoenn à faire
+> Statut : in-progress. Kanto dessiné et monté dans le jeu (42 dresseurs), dans `main` ; duos codés, à dessiner ; Johto et Hoenn à faire
 > Date : 2026-12-29. Carte : TACHE-65.
 
 ## Ce que tu verras à l'écran
@@ -121,6 +121,11 @@ La coupure entre marche et chute change selon la direction : la choisir à l'œi
 pose deux personnages, chacun avec sa moitié d'équipe. Neuf dessins au lieu de douze, sans pose assise, 270 générations :
 une Jumelle posée deux fois, Lévy, Tatia, la grande sœur (le petit frère est le Garçon à la Bouée), les deux du Jeune Couple,
 Senior, Junior, la dame du Vieux Couple (l'homme est l'Expert).
+
+Codé le 30/12 : `partnerSprite` dans `trainer-characters.ts` pose la seconde personne, chacun porte son prénom, l'équipe se
+partage à tour de rôle (un Pokémon chacun, comme en combat double) et `trainerOfPokemon` fait réagir le bon dresseur. Tant
+que les neuf dessins manquent, les sprites sont empruntés. Difficulté mesurée au robot, 60 combats à niveau égal : Lévy et
+Tatia 25 victoires du joueur au lieu de 29, Jumelles inchangées (60 sur 60).
 
 Tailles, caractères et gestes propres : `scripts/pixellab/caracteres.txt` (P, M, G = 22, 28, 32 ;
 F, C, O, T, J, B = fougueux, calme, fier, timide, joueur, brute).

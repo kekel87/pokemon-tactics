@@ -27,6 +27,7 @@ import {
   type AdventureTrainer,
   type AdventureTrainerMember,
   adventureSpecies,
+  getTrainerPeople,
   itemEvolutionOf,
   levelEvolutionOf,
   loadData,
@@ -37,12 +38,13 @@ import {
 } from "@pokemon-tactic/data";
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
+import { getLanguage } from "../../i18n";
 import { mapUrlFromId } from "../../maps/map-identity";
 import type { AbandonLabels } from "../../ui/dom/combat-menu";
 import { ALL_REGIONS, badgeOfLeader, findTrainer, regionOf } from "../story/regions";
 import { rematchTeam } from "../story/rematches";
 import { pendingRival, rivalFacedFlag, siteLineup, siteOfTrainer } from "../story/storyline";
-import { battleNames } from "../story/trainer-groups";
+import { numberNamesakes } from "../story/trainer-groups";
 import { trainerName } from "../story/trainer-text";
 import { recordWildSighting } from "../story/wild-sightings";
 import {
@@ -116,6 +118,8 @@ export interface AdventureCombatContext {
   currentHp: Record<string, number>;
   trainerIds: string[];
   trainerNames: Record<string, string>;
+  /** Id d'instance d'un Pokémon → son dresseur, qui réagit pour lui ; absent d'un combat repris d'avant les duos. */
+  trainerOfPokemon?: Record<string, string>;
   catchRates: Record<string, number>;
   /** Hausses de stats au début du combat : l'aura d'un Pokémon Dominant. */
   statStages: Record<string, NonNullable<AdventureTrainer["boosts"]>>;
@@ -233,16 +237,40 @@ function humanTrainers(encounter: AdventureEncounter): AdventureTrainer[] {
   return encounterTrainers(encounter).filter((trainer) => trainer.kind !== "trial");
 }
 
+/** Une personne debout sur la grille : un dresseur, ou l'un des deux d'un duo. */
+interface TrainerFigure {
+  readonly trainer: AdventureTrainer;
+  readonly sprite: string;
+  readonly name: string;
+}
+
+function trainerFigures(encounter: AdventureEncounter): TrainerFigure[] {
+  const figures = humanTrainers(encounter).flatMap((trainer): TrainerFigure[] => {
+    const { sprite, partnerSprite } = trainerCharacterFor(trainer);
+    if (partnerSprite === undefined) {
+      return [{ trainer, sprite, name: trainerName(trainer) }];
+    }
+    const people = getTrainerPeople(trainer, getLanguage());
+    return [sprite, partnerSprite].map((ownSprite, rank) => ({
+      trainer,
+      sprite: ownSprite,
+      name: people[rank] ?? trainerName(trainer),
+    }));
+  });
+  const names = numberNamesakes(figures.map((figure) => figure.name));
+  return figures.map((figure, index) => ({ ...figure, name: names[index] ?? figure.name }));
+}
+
 /** La langue a changé en plein combat : les dresseurs d'en face prennent leur nom dans la nouvelle. */
 export function renameFoeTrainers(
   state: BattleState,
   { encounter, trainerIds }: Pick<AdventureCombatContext, "encounter" | "trainerIds">,
 ): void {
-  const names = battleNames(humanTrainers(encounter));
+  const figures = trainerFigures(encounter);
   // Le premier est le joueur, qui garde le sien.
   trainerIds.slice(1).forEach((id, index) => {
     const trainer = state.pokemon.get(id);
-    const name = names[index];
+    const name = figures[index]?.name;
     if (trainer !== undefined && name !== undefined) {
       trainer.displayName = name;
     }
@@ -259,12 +287,15 @@ export function buildAdventureCombat(
   const trainers = encounterTrainers(encounter);
   // Champions, rival, Conseil et Maître se battent seuls : le premier dresseur donne le ton du combat.
   const [lead] = trainers;
-  const foes: readonly AdventureTrainerMember[] =
+  const trainerTeams =
     encounter.kind === "wild"
-      ? encounter.foes
-      : trainers.flatMap((trainer) =>
-          encounter.rematch === true ? rematchTeam(save, trainer) : trainer.team,
-        );
+      ? []
+      : trainers.map((trainer) => ({
+          trainer,
+          team: encounter.rematch === true ? rematchTeam(save, trainer) : trainer.team,
+        }));
+  const foes: readonly AdventureTrainerMember[] =
+    encounter.kind === "wild" ? encounter.foes : trainerTeams.flatMap(({ team }) => team);
   const deployed = deployedTeam(save, foes.length, wild);
   const tutorial = isTutorialTrainer(lead) && save.leftRegions === undefined;
   const movesFor = (moveIds: readonly string[]): string[] =>
@@ -274,14 +305,15 @@ export function buildAdventureCombat(
     ...deployed.map((pokemon) => pokemon.species),
     spriteId(PLAYER_SPRITE),
   ];
-  const humans = humanTrainers(encounter);
-  const characterOf = (trainer: AdventureTrainer) => trainerCharacterFor(trainer);
+  const figures = trainerFigures(encounter);
   const foeDefinitions = [
     ...foes.map((foe) => foe.species),
-    ...humans.map((trainer) => spriteId(characterOf(trainer).sprite)),
+    ...figures.map(({ sprite }) => spriteId(sprite)),
   ];
   const playerIds = combatInstanceIds(0, playerDefinitions);
   const foeIds = combatInstanceIds(1, foeDefinitions);
+
+  const trainerOfPokemon: Record<string, string> = {};
 
   const context: AdventureCombatContext = {
     encounter,
@@ -302,6 +334,7 @@ export function buildAdventureCombat(
     currentHp: {},
     trainerIds: [],
     trainerNames: {},
+    trainerOfPokemon,
     catchRates: {},
     statStages: {},
     playerUids: {},
@@ -347,6 +380,9 @@ export function buildAdventureCombat(
     context.trainerNames[playerTrainerId] = save.playerName;
     context.trainerPortraits[playerTrainerId] = portraitId(TRAINER_CHARACTERS.player.portrait);
     context.levels[playerTrainerId] = highestPlayerLevel;
+    for (const id of playerIds.slice(0, -1)) {
+      trainerOfPokemon[id] = playerTrainerId;
+    }
   }
 
   foes.forEach((foe, index) => {
@@ -370,17 +406,30 @@ export function buildAdventureCombat(
   if (boosts !== undefined && totemId !== undefined) {
     context.statStages[totemId] = boosts;
   }
-  const names = battleNames(humans);
-  humans.forEach((trainer, index) => {
+  figures.forEach(({ trainer, name }, index) => {
     const id = foeIds[foes.length + index];
     if (id === undefined) {
       return;
     }
     context.trainerIds.push(id);
-    context.trainerNames[id] = names[index] ?? trainerName(trainer);
-    context.trainerPortraits[id] = portraitId(characterOf(trainer).portrait);
+    context.trainerNames[id] = name;
+    context.trainerPortraits[id] = portraitId(trainerCharacterFor(trainer).portrait);
     context.levels[id] = Math.max(1, ...foes.map((foe) => foe.level));
   });
+  let firstOfTeam = 0;
+  for (const { trainer, team } of trainerTeams) {
+    const own = figures.flatMap((figure, index) =>
+      figure.trainer === trainer ? (foeIds[foes.length + index] ?? []) : [],
+    );
+    // Un duo se partage l'équipe comme dans un combat en double : un Pokémon chacun, à tour de rôle.
+    foeIds.slice(firstOfTeam, firstOfTeam + team.length).forEach((id, index) => {
+      const commander = own[index % own.length];
+      if (commander !== undefined) {
+        trainerOfPokemon[id] = commander;
+      }
+    });
+    firstOfTeam += team.length;
+  }
   if (lead !== undefined) {
     // Sacs adverses finis : 2 Potions pour les champions, le Conseil, le Maître et le rival hors du
     // labo de Kanto, rien ailleurs.

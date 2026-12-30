@@ -12,8 +12,8 @@ export interface TrainerCharacter {
   /** Sprite de grille ; absent du paquet → repli sur `red` au chargement. */
   readonly sprite: string;
   readonly portrait: string;
-  /** Deux personnes sous un même nom (les Jumelles) : le verbe s'accorde. */
-  readonly plural?: true;
+  /** Deux personnes sous un même nom (les Jumelles) : le sprite de la seconde, posée à côté. */
+  readonly partnerSprite?: string;
 }
 
 export const TRAINER_CHARACTERS = {
@@ -95,7 +95,7 @@ export const TRAINER_CHARACTERS = {
   firebreather: { id: "firebreather", sprite: "montagnard", portrait: "firebreather" },
   "school-kid": { id: "school-kid", sprite: "ecolier", portrait: "school-kid" },
   pokefan: { id: "pokefan", sprite: "montagnard", portrait: "pokefan" },
-  twins: { id: "twins", sprite: "fillette", portrait: "twins", plural: true },
+  twins: { id: "twins", sprite: "fillette", portrait: "twins", partnerSprite: "fillette" },
   boarder: { id: "boarder", sprite: "gamin", portrait: "boarder" },
   skier: { id: "skier", sprite: "fillette", portrait: "skier" },
   policeman: { id: "policeman", sprite: "montagnard", portrait: "policeman" },
@@ -112,7 +112,7 @@ export const TRAINER_CHARACTERS = {
     id: "tate-and-liza",
     sprite: "levy-et-tatia",
     portrait: "tate-and-liza",
-    plural: true,
+    partnerSprite: "levy-et-tatia",
   },
   juan: { id: "juan", sprite: "juan", portrait: "juan" },
   sidney: { id: "sidney", sprite: "damien", portrait: "sidney" },
@@ -137,22 +137,47 @@ export const TRAINER_CHARACTERS = {
   expert: { id: "expert", sprite: "montagnard", portrait: "expert" },
   guitarist: { id: "guitarist", sprite: "gamin", portrait: "guitarist" },
   "hex-maniac": { id: "hex-maniac", sprite: "fillette", portrait: "hex-maniac" },
-  interviewers: { id: "interviewers", sprite: "gamin", portrait: "interviewers", plural: true },
+  interviewers: {
+    id: "interviewers",
+    sprite: "gamin",
+    portrait: "interviewers",
+    partnerSprite: "canon",
+  },
   kindler: { id: "kindler", sprite: "montagnard", portrait: "kindler" },
   lady: { id: "lady", sprite: "fillette", portrait: "lady" },
   "ninja-boy": { id: "ninja-boy", sprite: "scout", portrait: "ninja-boy" },
-  "old-couple": { id: "old-couple", sprite: "montagnard", portrait: "old-couple", plural: true },
+  "old-couple": {
+    id: "old-couple",
+    sprite: "gentleman",
+    portrait: "old-couple",
+    partnerSprite: "agatha",
+  },
   "parasol-lady": { id: "parasol-lady", sprite: "fillette", portrait: "parasol-lady" },
   "pokemon-breeder": { id: "pokemon-breeder", sprite: "fillette", portrait: "pokemon-breeder" },
   "pokemon-ranger": { id: "pokemon-ranger", sprite: "ranger", portrait: "pokemon-ranger" },
   "rich-boy": { id: "rich-boy", sprite: "gamin", portrait: "rich-boy" },
   "ruin-maniac": { id: "ruin-maniac", sprite: "montagnard", portrait: "ruin-maniac" },
-  "sis-and-bro": { id: "sis-and-bro", sprite: "fillette", portrait: "sis-and-bro", plural: true },
-  "sr-and-jr": { id: "sr-and-jr", sprite: "fillette", portrait: "sr-and-jr", plural: true },
+  "sis-and-bro": {
+    id: "sis-and-bro",
+    sprite: "fillette",
+    portrait: "sis-and-bro",
+    partnerSprite: "gamin",
+  },
+  "sr-and-jr": {
+    id: "sr-and-jr",
+    sprite: "fillette",
+    portrait: "sr-and-jr",
+    partnerSprite: "pique-nique",
+  },
   triathlete: { id: "triathlete", sprite: "gamin", portrait: "triathlete" },
   tuber: { id: "tuber", sprite: "gamin", portrait: "tuber" },
   winstrate: { id: "winstrate", sprite: "fillette", portrait: "winstrate" },
-  "young-couple": { id: "young-couple", sprite: "gamin", portrait: "young-couple", plural: true },
+  "young-couple": {
+    id: "young-couple",
+    sprite: "topdresseur",
+    portrait: "young-couple",
+    partnerSprite: "canon",
+  },
   // Sinnoh (plan 328) : mêmes emprunts.
   barry: { id: "barry", sprite: "blue", portrait: "barry" },
   roark: { id: "roark", sprite: "gamin", portrait: "roark" },
@@ -178,11 +203,16 @@ export const TRAINER_CHARACTERS = {
     id: "belle-and-pa",
     sprite: "montagnard",
     portrait: "belle-and-pa",
-    plural: true,
+    partnerSprite: "fillette",
   },
   cowgirl: { id: "cowgirl", sprite: "fillette", portrait: "cowgirl" },
   cyclist: { id: "cyclist", sprite: "gamin", portrait: "cyclist" },
-  "double-team": { id: "double-team", sprite: "gamin", portrait: "double-team", plural: true },
+  "double-team": {
+    id: "double-team",
+    sprite: "topdresseur",
+    portrait: "double-team",
+    partnerSprite: "canon",
+  },
   jogger: { id: "jogger", sprite: "gamin", portrait: "jogger" },
   maid: { id: "maid", sprite: "fillette", portrait: "maid" },
   "poke-kid": { id: "poke-kid", sprite: "fillette", portrait: "poke-kid" },

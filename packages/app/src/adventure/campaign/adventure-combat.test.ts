@@ -138,6 +138,58 @@ describe("renameFoeTrainers, the language changed in the middle of a battle", ()
   });
 });
 
+describe("a battle against a pair of trainers (plan 346)", () => {
+  const against = async (trainerIds: readonly string[], language: Language = Language.French) => {
+    setLanguage(language);
+    const { setup } = buildAdventureCombat(
+      buildTestSave("celadopole"),
+      { kind: "trainer", nodeId: "celadon-city", trainerIds },
+      new WorldMapGraph(await loadKantoWorldMap()).node("celadon-city"),
+    );
+    const context = setup.adventure;
+    const foes = setup.teams[1]?.pokemonDefinitionIds ?? [];
+    const figures = (context?.trainerIds ?? []).filter((id) => id.startsWith("p2-"));
+    const nameOfTrainerOf = (id: string) =>
+      context?.trainerNames[context.trainerOfPokemon?.[id] ?? ""];
+    return { foes, figures, context, nameOfTrainerOf };
+  };
+  const initial = getLanguage();
+  afterEach(() => setLanguage(initial));
+
+  it("puts the twins side by side, each with her own first name and Pokémon", async () => {
+    const { foes, figures, context, nameOfTrainerOf } = await against(["johto-twins-amy-and-mimi"]);
+    expect(foes).toEqual(["spinarak", "ledyba", "trainer-fillette", "trainer-fillette"]);
+    expect(new Set(figures).size).toBe(2);
+    expect(figures.map((id) => context?.trainerNames[id])).toEqual(["Amy", "Mimi"]);
+    expect(nameOfTrainerOf("p2-spinarak")).toBe("Amy");
+    expect(nameOfTrainerOf("p2-ledyba")).toBe("Mimi");
+  });
+
+  it.each([
+    [Language.French, "Lévy", "Tatia"],
+    [Language.English, "Tate", "Liza"],
+    [Language.Spanish, "Vito", "Leti"],
+  ])("shares the gym leaders' team in turn (%s)", async (language, first, second) => {
+    const { nameOfTrainerOf } = await against(["leader-tate-and-liza"], language);
+    expect(["p2-claydol", "p2-xatu", "p2-lunatone", "p2-solrock"].map(nameOfTrainerOf)).toEqual([
+      first,
+      second,
+      first,
+      second,
+    ]);
+  });
+
+  it("keeps each team with its own trainers when a pair joins another one", async () => {
+    const { nameOfTrainerOf, figures } = await against([
+      "johto-psychic-m-greg",
+      "johto-twins-amy-and-mimi",
+    ]);
+    expect(figures).toHaveLength(3);
+    expect(nameOfTrainerOf("p2-spinarak")).toBe("Amy");
+    expect(nameOfTrainerOf("p2-ledyba")).toBe("Mimi");
+  });
+});
+
 describe("a battle against several trainers (plan 313)", () => {
   const pair = gymLineup(newAdventureSave("Red"), "celadon-city").slice(0, 2);
   const encounter = {

@@ -92,5 +92,5 @@ export function getLocationName(locationId: string, language: string): string {
 }
 
 export { localizedText } from "./localized-text";
-export { getTrainerName } from "./trainer-names";
+export { getTrainerName, getTrainerPeople } from "./trainer-names";
 export { getTypeName } from "./type-names";

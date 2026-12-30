@@ -375,6 +375,9 @@ const PEOPLE: readonly Readonly<LocalizedText>[] = [
   { fr: "Jean-Fleuret", en: "Sordward", es: "Tizonio" },
 ];
 
+/** Ce qui sépare les deux prénoms d'un duo, en français, en anglais et en espagnol. */
+const PAIR_CONJUNCTION = / (?:et|and|y) /;
+
 const PEOPLE_BY_NAME = new Map(PEOPLE.map((person) => [person.fr, person]));
 
 /** Les dresseuses dont le titre français ne dit pas que ce sont des femmes. */
@@ -467,6 +470,12 @@ const WOMEN: ReadonlySet<string> = new Set([
   "galar-poke-kid-mia",
 ]);
 
+/** « Jumelles Amy et Mimi » → Amy, Mimi. */
+function firstNamesOf(name: string, title: string): string[] {
+  const firstNames = name.slice(title.length).trim();
+  return firstNames === "" ? [] : firstNames.split(PAIR_CONJUNCTION);
+}
+
 /** Le nom affiché d'un dresseur de l'Aventure. */
 export function getTrainerName(
   { id, name }: Pick<AdventureTrainer, "id" | "name">,
@@ -484,10 +493,24 @@ export function getTrainerName(
     language === "es" && title.esWoman !== undefined && WOMEN.has(id)
       ? title.esWoman
       : localizedText(title, language);
-  const firstNames = name.slice(title.fr.length).trim();
-  if (firstNames === "") {
+  const firstNames = firstNamesOf(name, title.fr);
+  if (firstNames.length === 0) {
     return label;
   }
   const pair = new Intl.ListFormat(language, { type: "conjunction" });
-  return `${label} ${pair.format(firstNames.split(" et "))}`;
+  return `${label} ${pair.format(firstNames)}`;
+}
+
+/** Chaque personne d'un duo par son prénom ; un dresseur seul garde son nom entier. */
+export function getTrainerPeople(
+  trainer: Pick<AdventureTrainer, "id" | "name">,
+  language: string,
+): string[] {
+  const person = PEOPLE_BY_NAME.get(trainer.name);
+  if (person !== undefined) {
+    return localizedText(person, language).split(PAIR_CONJUNCTION);
+  }
+  const title = LONGEST_TITLES_FIRST.find(({ fr }) => trainer.name.startsWith(`${fr} `));
+  const people = firstNamesOf(trainer.name, title?.fr ?? "");
+  return people.length > 1 ? people : [getTrainerName(trainer, language)];
 }

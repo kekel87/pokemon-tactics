@@ -33,7 +33,7 @@ export function trainerName(trainer: AdventureTrainer): string {
 
 /** Un dresseur qui est deux personnes : les Jumelles. */
 export function isPlural(trainer: AdventureTrainer): boolean {
-  return trainerCharacterFor(trainer).plural === true;
+  return trainerCharacterFor(trainer).partnerSprite !== undefined;
 }
 
 /** L'annonce de ce dresseur, accordée ; `name` : le sien, ou son nom numéroté dans un groupe. */

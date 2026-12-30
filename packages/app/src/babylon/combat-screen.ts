@@ -1984,7 +1984,9 @@ function adventureSceneryOf(
       trainersByPlayer.set(pokemon.playerId, [...camp, handle]);
     }
   }
-  const reactions = trainerReactions(state, trainersByPlayer);
+  const reactions = trainerReactions(state, trainersByPlayer, (pokemonId) =>
+    handles.get(adventure.trainerOfPokemon?.[pokemonId] ?? ""),
+  );
   signal.addEventListener("abort", () => reactions.dispose(), { once: true });
   const hint = adventure.tutorial ? mountTutorialHints(stage.screenLayer, state, signal) : null;
   return (event) => {

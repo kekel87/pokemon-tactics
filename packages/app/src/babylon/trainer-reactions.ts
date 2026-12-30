@@ -11,12 +11,21 @@ export interface TrainerReactions {
   dispose(): void;
 }
 
-/** Trainers order an attack, flinch at a KO, then celebrate or fall to their knees (`decision-1240`). */
+/**
+ * Trainers order an attack, show their vexation at a KO (`Hurt`, `decision-1367`), then celebrate or
+ * fall to their knees (`decision-1240`). `trainerOf` names the one who sent a Pokémon; without it the
+ * whole camp reacts.
+ */
 export function trainerReactions(
   state: BattleState,
   trainersByPlayer: ReadonlyMap<string, readonly CombatPokemonHandle[]>,
+  trainerOf: (pokemonId: string) => CombatPokemonHandle | undefined = () => undefined,
 ): TrainerReactions {
   const trainersOf = (pokemonId: string): readonly CombatPokemonHandle[] => {
+    const own = trainerOf(pokemonId);
+    if (own !== undefined) {
+      return [own];
+    }
     const playerId = state.pokemon.get(pokemonId)?.playerId;
     return (playerId === undefined ? undefined : trainersByPlayer.get(playerId)) ?? [];
   };

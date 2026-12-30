@@ -13,7 +13,10 @@ export function fightsAlone(trainer: AdventureTrainer): boolean {
  * Team Rocket 1 », « Sbire de la Team Rocket 2 »), les autres gardent leur nom seul.
  */
 export function battleNames(trainers: readonly AdventureTrainer[]): string[] {
-  const names = trainers.map(trainerName);
+  return numberNamesakes(trainers.map(trainerName));
+}
+
+export function numberNamesakes(names: readonly string[]): string[] {
   return names.map((name, index) => {
     const namesakes = names.filter((other) => other === name);
     const rank = names.slice(0, index + 1).filter((other) => other === name).length;

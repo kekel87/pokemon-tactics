@@ -36,12 +36,28 @@ describe("trainer reactions", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it("orders its own camp's attacks and flinches at its own KOs", () => {
+  it("orders its own camp's attacks and shows its vexation at its own KOs", () => {
     const { red, scout, reactions } = camps();
     reactions.observe({ type: BattleEventType.MoveStarted, attackerId: "mine" } as BattleEvent);
     reactions.observe({ type: BattleEventType.PokemonKo, pokemonId: "theirs" } as BattleEvent);
     expect(red).toEqual(["Command"]);
     expect(scout).toEqual(["Hurt"]);
+  });
+
+  it("lets only the trainer who sent the Pokémon react, when known", () => {
+    const amy = trainer();
+    const mimi = trainer();
+    const state = MockBattle.stateFrom([
+      { ...MockPokemon.base, id: "hers", playerId: PlayerId.Player2 },
+    ]);
+    const reactions = trainerReactions(
+      state,
+      new Map([[PlayerId.Player2, [amy.handle, mimi.handle]]]),
+      (pokemonId) => (pokemonId === "hers" ? mimi.handle : undefined),
+    );
+    reactions.observe({ type: BattleEventType.PokemonKo, pokemonId: "hers" } as BattleEvent);
+    expect(amy.played).toEqual([]);
+    expect(mimi.played).toEqual(["Hurt"]);
   });
 
   it("every winner celebrates until the scene goes away, the loser falls to its knees", () => {
