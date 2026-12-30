@@ -1,8 +1,6 @@
-import { getTypeName } from "@pokemon-tactic/data";
 import { Modal } from "@pokemon-tactic/ui-dom";
-import { getLanguage, t } from "../../i18n";
+import { t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
-import { getTypeIconUrl } from "../../team/asset-paths";
 import { matchesSearch } from "../../team/search-index";
 import {
   getPlayablePokemon,
@@ -12,6 +10,7 @@ import {
 import { createDwell } from "../../utils/dwell";
 import { renderPreservingFocus } from "../dom/preserve-focus";
 import { focusPickerEntry } from "./picker-focus";
+import { createTypeFilterChip } from "./type-filter-chip";
 
 export interface PokemonPickerOptions {
   onSelect: (pokemon: PlayablePokemon) => void;
@@ -118,36 +117,10 @@ export function openPokemonPickerModal(options: PokemonPickerOptions): void {
   const renderFilters = (): void => {
     typeRow.innerHTML = "";
     for (const type of TYPE_FILTERS) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "tb-filter-chip";
-      chip.dataset.type = type;
-      chip.dataset.testid = "pokemon-type-filter";
+      const chip = createTypeFilterChip(type, activeTypes, "pokemon-type-filter", render);
       // `disabled` réel, pas un `data-state` : c'est ce que `focusableControls()` lit pour ne pas
       // proposer un filtre inerte au clavier / à la manette (plan 188, trou A).
       chip.disabled = !availableTypes.has(type);
-      if (activeTypes.has(type)) {
-        chip.dataset.state = "active";
-      }
-      // Localised name, not the raw English id (plan 179): these chips were the last place in
-      // the UI still showing `Dark`/`Fairy`/`Grass`. `getTypeName` is the single source since
-      // plan 178.
-      const typeName = getTypeName(type, getLanguage());
-      const icon = document.createElement("img");
-      icon.src = getTypeIconUrl(type);
-      icon.alt = typeName;
-      chip.appendChild(icon);
-      const label = document.createElement("span");
-      label.textContent = typeName;
-      chip.appendChild(label);
-      chip.addEventListener("click", () => {
-        if (activeTypes.has(type)) {
-          activeTypes.delete(type);
-        } else {
-          activeTypes.add(type);
-        }
-        render();
-      });
       typeRow.appendChild(chip);
     }
 

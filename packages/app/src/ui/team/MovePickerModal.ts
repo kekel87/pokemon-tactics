@@ -1,5 +1,5 @@
 import { CT_TEMPO_MAX } from "@pokemon-tactic/core";
-import { getMoveName, getTypeName } from "@pokemon-tactic/data";
+import { getMoveName } from "@pokemon-tactic/data";
 import { Modal } from "@pokemon-tactic/ui-dom";
 import { getLanguage, Language, t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
@@ -13,6 +13,7 @@ import {
 } from "../../team/team-builder-data";
 import { renderPreservingFocus } from "../dom/preserve-focus";
 import { focusPickerEntry } from "./picker-focus";
+import { createTypeFilterChip } from "./type-filter-chip";
 
 export interface MovePickerOptions {
   pokemonId: string;
@@ -140,36 +141,7 @@ export function openMovePickerModal(options: MovePickerOptions): void {
     typeRow.innerHTML = "";
     const types = Array.from(availableTypes).sort();
     for (const type of types) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "tb-filter-chip";
-      chip.dataset.type = type;
-      // Same test contract as the Pokemon picker's chips, whose label is localised — testid to
-      // locate, `data-type` (stable EN id) to pick one. Le `<button>` remplace le `<div>` cliquable
-      // depuis le plan 188 : un chip inatteignable au focus n'existait pas pour la manette.
-      chip.dataset.testid = "move-type-filter";
-      if (activeTypes.has(type)) {
-        chip.dataset.state = "active";
-      }
-      // Localised name, not the raw English id (plan 179) — `getTypeName` is the single source
-      // since plan 178.
-      const typeName = getTypeName(type, getLanguage());
-      const icon = document.createElement("img");
-      icon.src = getTypeIconUrl(type);
-      icon.alt = typeName;
-      chip.appendChild(icon);
-      const label = document.createElement("span");
-      label.textContent = typeName;
-      chip.appendChild(label);
-      chip.addEventListener("click", () => {
-        if (activeTypes.has(type)) {
-          activeTypes.delete(type);
-        } else {
-          activeTypes.add(type);
-        }
-        render();
-      });
-      typeRow.appendChild(chip);
+      typeRow.appendChild(createTypeFilterChip(type, activeTypes, "move-type-filter", render));
     }
     const reset = document.createElement("button");
     reset.type = "button";
