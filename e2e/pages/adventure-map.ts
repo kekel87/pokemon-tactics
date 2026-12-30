@@ -15,6 +15,8 @@ export class AdventureMap {
   readonly purchases: Locator;
   readonly focusedPurchase: Locator;
   readonly closePanel: Locator;
+  /** Les places de l'équipe ; celle du Pokémon affiché porte `data-state="active"`. */
+  readonly teamSlots: Locator;
   /** Les cartes d'un choix entre Pokémon : starters, fossiles. */
   readonly choiceCards: Locator;
   /** Un combat monté : la file des tours n'existe que dans l'écran de combat. */
@@ -29,6 +31,7 @@ export class AdventureMap {
     this.purchases = page.locator('[data-testid="adv-shop-buy"]:enabled');
     this.focusedPurchase = page.locator('[data-testid="adv-shop-buy"]:focus');
     this.closePanel = page.getByTestId("adv-panel-close");
+    this.teamSlots = page.getByTestId("adv-team-slot");
     this.choiceCards = page.locator(".adv-choice-card");
     this.combatTimeline = page.getByTestId("timeline");
   }
@@ -122,6 +125,7 @@ export class AdventureMap {
   /** Panneau Menu → bouton `name` (Équipe, Sac…). */
   async openMenuPanel(name: string): Promise<void> {
     await this.page.getByRole("button", { name: "Menu", exact: true }).click();
-    await this.page.getByRole("button", { name, exact: true }).click();
+    // Le Sac et le Pokédex ont aussi leur bouton sur la carte.
+    await this.panel.getByRole("button", { name, exact: true }).click();
   }
 }
