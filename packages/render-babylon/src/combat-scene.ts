@@ -821,10 +821,12 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     event.preventDefault();
     isoCamera.zoomByWheel(event.deltaY);
   };
-  const onResize = (): void => {
-    engine.resize();
-    isoCamera.update();
-  };
+  // The canvas itself, not the window: a panel that closes gives it room too. Applied by the next frame,
+  // right before it is drawn, for a resized canvas is blank.
+  let isResized = false;
+  const resizeObserver = new ResizeObserver(() => {
+    isResized = true;
+  });
 
   // Tile picking callbacks (wired by the host — core/FSM lands at Jalon 4).
   const noop = (): void => {
@@ -889,7 +891,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   // On the canvas (not window): an embedded scene (map picker preview) must not
   // steal the wheel from surrounding scrollable DOM panels.
   canvas.addEventListener("wheel", onWheel, { passive: false });
-  window.addEventListener("resize", onResize);
+  resizeObserver.observe(canvas);
 
   let lastTime = performance.now();
   // Reused each frame so the shared view-projection matrix is built once, not per sprite.
@@ -927,6 +929,11 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   };
   engine.runRenderLoop(() => {
     if (!document.hidden) {
+      if (isResized) {
+        isResized = false;
+        engine.resize();
+        isoCamera.update();
+      }
       tick(true);
     }
   });
@@ -1723,7 +1730,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         clearInterval(hiddenTicker);
       }
       canvas.removeEventListener("wheel", onWheel);
-      window.removeEventListener("resize", onResize);
+      resizeObserver.disconnect();
       uninstallE2eSceneHook();
       directionArrows.dispose();
       hoverCursor?.dispose();
