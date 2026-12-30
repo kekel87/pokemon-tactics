@@ -223,6 +223,30 @@ function writeModule(file: string, content: string): void {
   });
 }
 
+/** Le module des sauvages : une liste commune à plusieurs étapes n'y est écrite qu'une fois, au nom de la première. */
+export function encountersModule(
+  region: string,
+  encounters: Readonly<Record<string, readonly WildEncounterSlot[]>>,
+): string {
+  const places = new Map<string, string[]>();
+  for (const [place, slots] of Object.entries(encounters)) {
+    const list = JSON.stringify(slots);
+    places.set(list, [...(places.get(list) ?? []), place]);
+  }
+  const nameOf = (place = ""): string => place.toUpperCase().replaceAll("-", "_");
+  const shared = [...places].filter(([, { length }]) => length > 1);
+  const names = new Map(shared.map(([list, [first]]) => [list, nameOf(first)]));
+  const lines = Object.entries(encounters).map(([place, slots]) => {
+    const list = JSON.stringify(slots);
+    return `${JSON.stringify(place)}: ${names.get(list) ?? list},\n`;
+  });
+  return `import type { WildEncounterSlot } from "./wild-encounter";
+
+${[...names].map(([list, name]) => `const ${name}: readonly WildEncounterSlot[] = ${list};\n\n`).join("")}export const ${region.toUpperCase()}_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlot[]>> = {
+${lines.join("")}};
+`;
+}
+
 /** Écrit les deux modules d'une région, puis le bilan : ce qui est pris, et les plans laissés avec leur raison. */
 export function writeRegion({
   region,
@@ -252,11 +276,7 @@ export function writeRegion({
       .join("");
   writeModule(
     `${id}-encounters.ts`,
-    `${header(encounterNotes)}
-import type { WildEncounterSlot } from "./wild-encounter";
-
-export const ${region.toUpperCase()}_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlot[]>> = ${JSON.stringify(encounters)};
-`,
+    `${header(encounterNotes)}\n${encountersModule(region, encounters)}`,
   );
   writeModule(
     `${id}-trainers.ts`,

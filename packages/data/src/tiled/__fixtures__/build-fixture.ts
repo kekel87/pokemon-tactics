@@ -148,10 +148,8 @@ export const WATER_BASE: TiledTile = {
 /** Grass base, GID = tile.id + firstgid (1) */
 export const GRASS_BASE_GID = 23;
 export const GRASS_HALF_GID = 24;
-export const GRASS_SLOPE_EAST_GID = 25;
 export const ROCK_BASE_GID = 115;
 export const ROCK_HALF_GID = 116;
-export const WATER_BASE_GID = 199;
 
 export const ALL_TILE_DEFINITIONS: TiledTile[] = [
   GRASS_BASE,

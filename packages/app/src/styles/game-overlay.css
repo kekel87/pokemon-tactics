@@ -4,7 +4,7 @@
  * docs/babylon/babylon-2d-overlay-scaling.md. Tokens from `tokens.css`.
  */
 
-@layer reset, base, components, utilities;
+@layer reset, base, components;
 
 @layer components {
   #game-root {

@@ -2,7 +2,7 @@
  * Voir .claude/rules/css.md.
  */
 
-@layer reset, base, components, utilities;
+@layer reset, base, components;
 
 @import "./tokens.css";
 @import "./reset.css";
@@ -23,4 +23,3 @@
 @import "./orientation-prompt.css";
 /* Combat-chrome + modal styles co-located in @pokemon-tactic/ui-dom (plan 125 Phase 4),
  * imported once at boot (babylon-boot.ts). */
-@import "./utilities.css";

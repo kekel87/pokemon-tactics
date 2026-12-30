@@ -155,9 +155,3 @@ export function getPokemonAbilities(pokemonId: string): CatalogPokemonAbilities 
     ),
   };
 }
-
-export function resetTeamBuilderCatalogForTests(): void {
-  cachedAbilities = null;
-  cachedItems = null;
-  cachedMoves = null;
-}

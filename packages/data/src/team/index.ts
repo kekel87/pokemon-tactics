@@ -19,7 +19,6 @@ export {
   getCatalogItems,
   getCatalogMoves,
   getPokemonAbilities,
-  resetTeamBuilderCatalogForTests,
 } from "./team-builder-catalog";
 export {
   buildTeamBuilderRegistry,
