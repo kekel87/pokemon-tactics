@@ -67,6 +67,8 @@ et `pixellab-tutoriels-2026-12-30` au graphe.
   images à remplacer `skip`). Le convertisseur coupe seul les gestes groupés à la pose de repos ; l'œil ne corrige que les ratés.
 - **Éclat aux couleurs du personnage** : invisible au nettoyage, à nommer dans `skip`.
 - **Mots à éviter** dans une consigne : « fiery », « explosive », l'IA dessine des flammes.
+- **Réactions en Aventure** : ordre, touché, fête et chute à genoux (`decision-1240`) ne vivaient que dans le bac à sable ;
+  `packages/app/src/babylon/trainer-reactions.ts` sert désormais les deux.
 - **Aldo** a une tête plus petite que les autres : gardé tel quel (Michaël, 30/12).
 - Rangement dans le jeu : `pnpm pack-sprites --trainers <ids>`, qui ne touche ni aux Pokémon ni aux objets.
 

@@ -65,6 +65,7 @@ import {
   loadTiledMap,
   preloadCombatSprites,
 } from "@pokemon-tactic/view-core";
+import type { AdventureCombatContext } from "../adventure/campaign/adventure-combat";
 import { assistedPlacementFor } from "../adventure/campaign/assisted-placement";
 import { battleFormat, findMapFormat } from "../adventure/campaign/close-spawn-zones";
 import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
@@ -156,6 +157,7 @@ import {
   startPlacementFlow,
 } from "./placement-flow.js";
 import { createReplayDriver, type ReplayDriver } from "./replay-driver.js";
+import { trainerReactions } from "./trainer-reactions.js";
 
 // confirmAttack defaults to true (plan 123 4d-3): a target click locks the
 // target into a confirm step (with preview flash + damage preview); a second
@@ -1787,9 +1789,9 @@ function runResolvedBattle(options: {
       }
       void afterBattle.leave();
     },
-    ...(inputs.setup.adventure?.tutorial === true
-      ? { onBattleEvent: mountTutorialHints(stage.screenLayer, battle.state, signal) }
-      : {}),
+    ...(adventure === undefined
+      ? {}
+      : { onBattleEvent: adventureSceneryOf(adventure, stage, battle.state, handles, signal) }),
     wireTurnReady: (built) => {
       if (online === null) {
         return ai?.playTurn ?? null;
@@ -1963,6 +1965,31 @@ function replayExportOf(currentBattle: () => SharedReplay): {
           console.warn("[replay] code impossible à produire :", error);
         });
     },
+  };
+}
+
+/** What reacts to an Aventure battle besides the Pokémon: its trainers, and the tutorial's hints. */
+function adventureSceneryOf(
+  adventure: AdventureCombatContext,
+  stage: GameStage,
+  state: BattleState,
+  handles: ReadonlyMap<string, CombatPokemonHandle>,
+  signal: AbortSignal,
+): (event: BattleEvent) => void {
+  const trainersByPlayer = new Map<string, CombatPokemonHandle[]>();
+  for (const pokemon of state.pokemon.values()) {
+    const handle = handles.get(pokemon.id);
+    if (pokemon.isTrainer === true && handle !== undefined) {
+      const camp = trainersByPlayer.get(pokemon.playerId) ?? [];
+      trainersByPlayer.set(pokemon.playerId, [...camp, handle]);
+    }
+  }
+  const reactions = trainerReactions(state, trainersByPlayer);
+  signal.addEventListener("abort", () => reactions.dispose(), { once: true });
+  const hint = adventure.tutorial ? mountTutorialHints(stage.screenLayer, state, signal) : null;
+  return (event) => {
+    reactions.observe(event);
+    hint?.(event);
   };
 }
 

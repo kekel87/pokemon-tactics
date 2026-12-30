@@ -5,8 +5,6 @@
  */
 
 import {
-  type BattleEvent,
-  BattleEventType,
   type BattleState,
   directionFromTo,
   type MapDefinition,
@@ -20,17 +18,11 @@ import {
   type TrainerAnimation,
   trainerSpriteId,
 } from "../types/SandboxConfig";
+import { type TrainerReactions, trainerReactions } from "./trainer-reactions";
 
-/** Rest on the idle pose between two victory celebrations (human's call, plan 252 recette). */
-const CELEBRATION_PAUSE_MS = 1500;
-
-export interface SandboxTrainers {
-  /** Feed every reported battle event; trainers react to their own team's. */
-  observe(event: BattleEvent): void;
+export interface SandboxTrainers extends TrainerReactions {
   /** Studio debug list: play one animation once on a team's trainer. */
   play(teamIndex: number, animation: TrainerAnimation): void;
-  /** Stop the victory loop: the scene is going away. */
-  dispose(): void;
 }
 
 /** Ground a trainer may stand on: no liquid, nothing that hurts or slides. */
@@ -111,41 +103,13 @@ export function spawnSandboxTrainers(
     trainerByPlayer.set(playerId, handle);
   });
 
-  const trainerOf = (pokemonId: string): CombatPokemonHandle | undefined => {
-    const playerId = state.pokemon.get(pokemonId)?.playerId;
-    return playerId === undefined ? undefined : trainerByPlayer.get(playerId);
-  };
-
-  let celebrationTimer: ReturnType<typeof setTimeout> | undefined;
-  const celebrate = (handle: CombatPokemonHandle): void => {
-    handle.playOnce("Celebrate");
-    celebrationTimer = setTimeout(
-      () => celebrate(handle),
-      handle.animationDurationMs("Celebrate") + CELEBRATION_PAUSE_MS,
-    );
-  };
-
   return {
-    observe(event) {
-      if (event.type === BattleEventType.MoveStarted) {
-        trainerOf(event.attackerId)?.playOnce("Command");
-      } else if (event.type === BattleEventType.PokemonKo) {
-        trainerOf(event.pokemonId)?.playOnce("Hurt");
-      } else if (event.type === BattleEventType.BattleEnded && event.winnerId !== null) {
-        for (const [playerId, handle] of trainerByPlayer) {
-          if (playerId === event.winnerId) {
-            celebrate(handle);
-          } else {
-            handle.setKnockedOut(true);
-          }
-        }
-      }
-    },
+    ...trainerReactions(
+      state,
+      new Map([...trainerByPlayer].map(([playerId, handle]) => [playerId, [handle]])),
+    ),
     play(teamIndex, animation) {
       trainerByPlayer.get(teamPlayerId(teamIndex))?.playOnce(animation);
-    },
-    dispose() {
-      clearTimeout(celebrationTimer);
     },
   };
 }
