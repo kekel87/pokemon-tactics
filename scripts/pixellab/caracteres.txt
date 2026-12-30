@@ -1,0 +1,106 @@
+red|M|C|Tient sa casquette, baisse la visière quand il gagne
+rival|M|O|Fait sauter la ball dans sa main, fête d'un pouce vers lui-même
+brock|G|C|Bras croisés comme un roc, fête d'un seul poing serré
+misty|M|F|Main sur la hanche, crie ses ordres, saute le poing en l'air
+lt-surge|G|B|Salut militaire, puis montre ses biceps
+erika|M|C|Mains dans les manches, s'incline doucement
+koga|M|C|Lance comme un shuriken, fait un signe de ninja
+sabrina|M|C|Ne lance pas du bras : tend la paume, comme par télékinésie
+blaine|M|J|Remonte ses lunettes noires, fête en tapant sa canne
+giovanni|G|O|Une main dans la poche, ordonne d'un geste du menton
+lorelei|M|O|Remonte ses lunettes, rejette ses cheveux
+bruno|G|B|Prend une garde d'arts martiaux, frappe le sol du pied
+agatha|P|O|Ordonne avec sa canne, ricane en la levant
+lance|G|O|Fait claquer sa cape
+youngster|P|F|
+lass|P|J|
+bug-catcher|P|F|Geste du filet à insectes
+hiker|G|B|Rit à pleines dents, mains sur les bretelles
+camper|P|F|
+picnicker|P|J|
+super-nerd|M|T|Remonte ses lunettes
+rocket-grunt|M|O|
+swimmer|M|F|
+biker|G|B|
+gamer|M|J|Fait rouler une pièce entre ses doigts
+engineer|M|C|
+fisherman|G|C|Lance comme une canne à pêche
+rocker|M|J|Joue d'une guitare invisible
+bird-keeper|M|O|Écarte les bras comme des ailes
+beauty|M|O|Rejette ses cheveux
+cue-ball|G|B|Fait craquer ses poings
+pokemaniac|M|T|
+cooltrainer|M|O|
+juggler|M|J|Jongle avant de lancer
+tamer|G|B|Geste du fouet
+black-belt|G|F|Coup de poing droit, puis salut
+gentleman|M|C|Soulève son chapeau
+sailor|G|B|
+channeler|M|T|Bras tendus, comme possédée
+psychic|M|C|Deux doigts sur la tempe
+burglar|M|T|Regarde derrière lui
+scientist|M|C|Remonte ses lunettes
+silver|M|O|Lance d'un geste rageur, tourne la tête quand il gagne
+falkner|M|O|Bras levé comme pour faire décoller un oiseau
+bugsy|P|J|Main en visière, puis bondit
+whitney|M|F|Trépigne, saute sur place les deux bras levés
+morty|M|C|Yeux fermés, main devant le visage
+chuck|G|B|Se frappe le ventre, éclate de rire
+jasmine|M|T|Mains jointes sur le cœur
+pryce|M|C|Appuyé sur sa canne, un simple hochement
+clair|M|O|Fait claquer sa cape, main sur la hanche
+will|M|J|Révérence de scène
+karen|M|O|Rejette ses cheveux, sourire en coin
+proton|M|O|Main au béret, sourire froid
+petrel|M|J|Se frotte les mains, rit
+ariana|M|O|Main sur la hanche, revers de main
+archer|M|C|Mains dans le dos, ordonne d'un doigt
+policeman|G|C|Salut réglementaire
+pokefan|G|J|
+firebreather|G|F|Mains en porte-voix, comme pour cracher du feu
+school-kid|P|T|
+sage|M|C|Mains jointes, s'incline
+skier|M|F|
+boarder|M|J|
+kimono-girl|M|C|Pas de danse lent, geste d'éventail
+may|M|F|Deux poings serrés, tourne sur place
+wally|P|T|Prend son courage, fête surpris de lui-même
+roxanne|M|C|Doigt levé, comme au tableau
+brawly|G|J|En équilibre comme sur une planche de surf
+wattson|M|J|Mains sur le ventre, éclate de rire
+flannery|M|F|Se force à prendre l'air sévère, puis explose de joie
+norman|G|C|Immobile, un seul geste sec
+winona|M|C|Bras ouverts comme des ailes
+juan|M|O|Grand salut de scène, baise-main
+sidney|M|J|Doigt sur la crête, tire la langue
+phoebe|M|J|Danse, bras qui ondulent
+glacia|M|C|Révérence, tient sa robe
+drake|G|B|Bras croisés, main sur sa casquette de capitaine
+steven|M|C|Ajuste son bracelet, lance du poignet
+wallace|M|O|Tournoie, cape au vent
+aqua-grunt|M|B|
+magma-grunt|M|O|
+matt|G|B|Montre ses muscles
+shelly|M|O|Mains sur les hanches, rit
+archie|G|B|Bras grands ouverts, rit très fort
+tabitha|G|O|Bras croisés, ricane
+maxie|M|O|Remonte ses lunettes, main tendue
+ruin-maniac|G|F|Geste de la pelle
+triathlete|M|F|Court sur place
+tuber|P|J|
+collector|M|T|
+guitarist|M|F|Accord de guitare, bras en moulin
+kindler|G|J|Geste du cracheur de feu
+aroma-lady|M|C|Respire une fleur
+winstrate|M|F|
+ninja-boy|P|J|Signe de ninja maladroit
+parasol-lady|M|C|Fait tourner son ombrelle
+lady|P|O|Main devant la bouche, rit
+rich-boy|P|O|
+pokemon-breeder|M|C|
+bug-maniac|M|T|
+battle-girl|M|F|Coup de pied haut
+pokemon-ranger|M|F|
+hex-maniac|M|T|Doigts crochus, comme un mauvais sort
+expert|M|C|Mains dans le dos, puis un geste parfait
+dragon-tamer|M|O|Fait claquer sa cape

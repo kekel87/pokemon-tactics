@@ -75,13 +75,22 @@ de côté. Une planche par lot de dix, pas une par personnage.
 
 ## Ce que ça coûte
 
-| Par dresseur | Générations | Pour les 115 de Kanto, Johto et Hoenn |
+| | Générations | Contenu |
 |---|---|---|
-| Dessin 10, état assis 10, gestes regroupés par deux en 5 directions 15 | 35 | 4025 |
-| Sans état, si l'assise par le texte devient bonne | 25 | 2875 |
+| Champion, rival, chef | 25 | dessin 10, lancer + ordre 5, objet + fête 5, marche + chute 5 |
+| Dresseur de route | 40 | les mêmes, plus état assis 10 et bras levés assis 5 : lui seul s'assoit dans le public |
+| Costaud | + 15 | son cadre dépasse 44 : un clip de 16 images y coûte double |
 
-Hors ratés, à mesurer sur les quatre : à 35, il reste 975 générations de marge sur 5000. Deux états feraient 45, soit 5175 :
-trop. Une génération échouée n'est pas facturée. Le jeu a 311 personnages.
+106 dresseurs sans les duos : Kanto 42 (1635), Johto 23 (755), Hoenn 41 (1430), soit 3820 sur les 4795 qui restent au 30/12.
+Un clip de 24 images coûte 2 : regrouper trois gestes ne fait rien gagner, 16 images est le bon format.
+La coupure entre marche et chute change selon la direction : la choisir à l'œil, direction par direction.
+
+**Duos écartés** (Michaël, 30/12) : Jumelles, Lévy et Tatia, Frère et Sœur, Jeune Couple, Senior et Junior, Vieux Couple
+gardent leur dessin actuel. Tailles, caractères et gestes propres : `scripts/pixellab/caracteres.txt` (P, M, G = 22, 28, 32 ;
+F, C, O, T, J, B = fougueux, calme, fier, timide, joueur, brute).
+
+**Compte PixelLab propre** : un seul personnage par dresseur, nom français, rangé dans le projet `pokemon-tactics` ; un raté
+se supprime dès qu'il est remplacé (copie locale d'abord).
 
 ## Ordre
 
