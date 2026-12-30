@@ -1,6 +1,6 @@
 # Plan 346 : les dresseurs refaits avec PixelLab
 
-> Statut : ready, attend l'abonnement de Michaël
+> Statut : ready, abonnement actif depuis le 30/12 (5000 générations jusqu'au 30/01/2027) ; attend le feu vert de Michaël pour générer
 > Date : 2026-12-29. Carte : TACHE-65.
 
 ## Ce que tu verras à l'écran
@@ -11,61 +11,59 @@
 
 ## Comment faire un personnage
 
-1. Partir du portrait officiel (`assets-src/sprites/trainer-portraits/<portrait>.png`), jamais d'un texte seul :
-   `create_character` en mode `pro` avec `concept_image_url`. 10 générations, 40×40, 8 directions.
-2. Regarder les 8 directions à côté du portrait avant d'animer : un raté se refait ici, pas après.
-3. Animer 5 directions (sud, sud-est, est, nord-est, nord) en `pixminimax`, 8 images, 1 génération par direction ;
-   les 3 autres en miroir. Un personnage asymétrique se dessine dans les 8.
-4. Attente : tirée du dessin fixe (buste d'un pixel, genoux immobiles), aucune génération.
-5. Convertir vers le format des atlas actuels (`Idle`, `Walk`, `Throw`...), pieds et ombre calés comme aujourd'hui.
+1. **Dessiner** : `create_character` en `pro`, avec le portrait officiel
+   (`assets-src/sprites/trainer-portraits/<portrait>.png`) en `concept_image_url` ET Red en `style_character_id`.
+   10 générations, 8 directions. Décrire ce qui est là (« empty hands »), jamais ce qui manque.
+2. **Nettoyer les 8 directions au pixel** (`pixelart_workbench`, gratuit) à côté du portrait, avant tout geste : un défaut
+   du dessin fixe se recopie dans chaque animation. Yeux, casquette, sac, contour.
+3. **Créer deux états**, assis et à genoux (`create_character_state`, 8 directions d'un coup) : le modèle anime mieux depuis
+   une pose dessinée que depuis le dessin debout. Lire le coût exact de l'outil avant le premier appel.
+4. **Animer** 5 directions (sud, sud-est, est, nord-est, nord) en `pixminimax`, puis `mirror_animation` (gratuit). Un
+   personnage asymétrique se dessine dans les 8. Une consigne par direction (`direction_prompts`), surtout de dos.
+5. **Réparer** : retoucher ou recopier la tête du dessin fixe pour quelques pixels ; ne relancer que la direction ratée
+   (`replace_existing`).
+6. **Attente** : tirée du dessin fixe (buste d'un pixel, genoux immobiles), aucune génération.
+7. **Convertir** avec `scripts/pixellab-atlas.ts` : pieds et ombre calés comme aujourd'hui.
 
 Le jeu demande : `Walk`, `Throw`, `Command`, `Item`, `Celebrate`, `Hop`, `Hurt`, `Faint`, `Sit`, `Sitcheer`.
-`Hop` et `Hurt` peuvent se tirer du dessin fixe. Les autres se génèrent ou se regroupent dans un même clip.
+`Hop` et `Hurt` se tirent du dessin fixe.
 
-## Journée d'essai (30/12), avant toute série
+## Essai des gestes sur Red, sud-est (30/12, 18 générations)
 
-Quatre personnages : Red (déjà dessiné, dossier `pokemon-tactics` chez PixelLab), Ondine, le Gamin (petit) et le
-Montagnard (large, sac à dos). Rien d'autre n'est lancé avant l'accord de Michaël.
+| Méthode | Coût par direction | Verdict |
+|---|---|---|
+| `pixminimax`, 8 images | 1 | Retenue. Ordre, fête et chute à genoux très lisibles ; lancer et objet trop timides, à redécrire |
+| `pixminimax`, 16 images, deux gestes | 1 à notre taille (cadre de 40 px) | Regrouper ne coûte rien. Bras levés bons, assise pas nette : partir de l'état assis |
+| `skeleton-v3` | 3 | Écartée : gestes presque invisibles à notre taille, balle parasite au lancer |
 
-1. **Compte** : lire `get_balance` (5000 générations, 10 travaux en parallèle attendus). Noter le solde avant et
-   après chaque étape : c'est le coût réel qui sert à la suite.
-2. **Gestes, sur Red, une seule direction (sud-est)**, trois méthodes côte à côte :
-   - A : un clip `pixminimax` de 8 images par geste, 1 génération chacun ;
-   - B : un clip `pixminimax` de 16 images avec deux gestes, coût à lire sur le reçu ;
-   - C : `skeleton-v3` avec les mouvements tout prêts (`sit_seat`, `cheer`, `throw`, `point`, `fall_back`),
-     3 générations. L'aide de PixelLab le dit plus sûr que B pour enchaîner deux gestes, sans rien garantir.
-   Demander une main vide au lancer : sinon une balle est dessinée dans la main et en vol, en plus de celle du jeu
-   (vu sur la planche de Red du 29/12).
-   Assis et bras levés : repartir de la dernière image assise (`custom_start_frame_url`), pas du dessin debout.
-3. **Red complet** avec la meilleure méthode par geste, 5 directions, puis `mirror_animation` (gratuit) pour
-   l'ouest, le nord-ouest et le sud-ouest.
-4. **Les trois autres** : `create_character` en `pro` avec l'artwork (`concept_image_url`) ET Red comme modèle de
-   style (`style_character_id`). Les deux se combinent ; la taille de tête identique n'est pas garantie, on la mesure.
-5. **Convertisseur** vers l'atlas du jeu, contrôles automatiques (pieds à la même hauteur, tête de même taille,
-   couleurs stables, aucune image vide), planche animée, puis les quatre dans le jeu, debout et dans les gradins.
-6. **Bilan pour Michaël** : planche, coût réel par dresseur, taux de ratés, nombre de dresseurs possibles.
+Planche : `~/.cache/pokemon-tactics-brouillons/pixellab-red/planche.png`. Sources : `pixellab-changelog-discord-2026-12-30`
+et `pixellab-tutoriels-2026-12-30` au graphe.
 
-Série ensuite : une file qui garde 10 travaux en cours, télécharge, contrôle, refait une fois un raté, puis le met
-de côté. Une planche par lot de dix à regarder, pas une par personnage.
+## Suite de l'essai, avant toute série
+
+Red, Ondine, le Gamin (petit) et le Montagnard (large, sac à dos), environ 100 générations.
+
+1. Red complet : nettoyage, deux états, gestes regroupés deux par deux dans un clip de 16 images, 5 directions et miroirs.
+2. Les trois autres de la même façon ; mesurer la hauteur de tête, que le modèle de style ne garantit pas.
+3. Conversion, contrôles automatiques (pieds, tête, couleurs stables, aucune image vide), planche animée, puis les quatre
+   dans le jeu, debout et dans les gradins.
+4. **Bilan pour Michaël** : planche, coût réel par dresseur (`get_balance` avant et après), taux de ratés.
+
+Série après son accord : une file qui garde 10 travaux en cours, télécharge, contrôle, refait une fois un raté, puis le met
+de côté. Une planche par lot de dix, pas une par personnage.
 
 ## Ce que ça coûte
 
-Mesuré : 10 pour créer Red, 1 par geste et par direction. Hypothèse à vérifier dès le premier jour : un clip plus
-long qui enchaîne deux gestes (s'asseoir puis lever les bras) ne coûte pas plus cher.
-
-| Par dresseur | Générations | Dresseurs pour 2000 |
+| Par dresseur | Générations | Pour les 115 de Kanto, Johto et Hoenn |
 |---|---|---|
-| 6 clips en 5 directions | 40 | 50 |
-| 3 clips qui regroupent les gestes | 25 | 80 |
+| Dessin 10, six gestes un par un en 5 directions 30 | 40 | 4600 |
+| Dessin 10, gestes regroupés par deux en 5 directions 15 | 25 | 2875 |
 
-Le jeu a 311 personnages (306 portraits). Le compte complet demande donc, à 2000 par mois, 4 à 7 mois, ratés non compris.
-
-Michaël envisage le tiers 2, un seul mois, 5000 générations : 125 dresseurs à 40, 200 à 25. Kanto (43), Johto (24) et
-Hoenn (48) font 115 personnages, soit 4600 générations à 40.
+Hors états et ratés, à mesurer sur les quatre. Une génération échouée n'est pas facturée. Le jeu a 311 personnages.
 
 ## Ordre
 
-1. **Journée d'essai** ci-dessus.
+1. **Essai** ci-dessus.
 2. **Kanto, 43 personnages qui paraissent sur une carte de combat** : Red, Blue, Pierre, Ondine, Major Bob, Erika,
    Koga, Morgane, Auguste, Giovanni, Olga, Aldo, Agatha, Peter, puis les classes de route de la plus fréquente à la
    plus rare. Elles forment aussi le public.
@@ -76,7 +74,7 @@ Les personnages vus seulement en portrait (Professeur Chen, Maman, Infirmière, 
 ## Risques
 
 - Deux styles côte à côte tant qu'une région n'est pas finie : basculer région par région, public compris.
-- Pose assise ratée au premier essai sur Red (jambes croisées en l'air) : à régler sur Red avant la série.
+- Pose assise ratée deux fois sur Red depuis le dessin debout : à régler avec un état assis avant la série.
 - Taille du paquet : la mesurer après Kanto, les dessins actuels pèsent 46 Mo avec les Pokémon.
 - L'aide de PixelLab dit que les personnages restent après l'abonnement ; les télécharger au fur et à mesure quand même.
 
