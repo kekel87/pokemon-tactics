@@ -16,8 +16,8 @@
    10 générations, 8 directions. Décrire ce qui est là (« empty hands »), jamais ce qui manque.
 2. **Nettoyer les 8 directions au pixel** (`pixelart_workbench`, gratuit) à côté du portrait, avant tout geste : un défaut
    du dessin fixe se recopie dans chaque animation. Yeux, casquette, sac, contour.
-3. **Créer deux états**, assis et à genoux (`create_character_state`, 8 directions d'un coup) : le modèle anime mieux depuis
-   une pose dessinée que depuis le dessin debout. Lire le coût exact de l'outil avant le premier appel.
+3. **Créer un état assis** (`create_character_state`, `use_color_palette_from_reference`) : 10 générations pour les 8
+   directions, point de départ des bras levés assis. À genoux n'en a pas besoin, le texte suffit.
 4. **Animer** 5 directions (sud, sud-est, est, nord-est, nord) en `pixminimax`, puis `mirror_animation` (gratuit). Un
    personnage asymétrique se dessine dans les 8. Une consigne par direction (`direction_prompts`), surtout de dos.
 5. **Réparer** : retoucher ou recopier la tête du dessin fixe pour quelques pixels ; ne relancer que la direction ratée
@@ -43,7 +43,7 @@ et `pixellab-tutoriels-2026-12-30` au graphe.
 
 Red, Ondine, le Gamin (petit) et le Montagnard (large, sac à dos), environ 100 générations.
 
-1. Red complet : nettoyage, deux états, gestes regroupés deux par deux dans un clip de 16 images, 5 directions et miroirs.
+1. Red complet : nettoyage, état assis, gestes regroupés deux par deux dans un clip de 16 images, 5 directions et miroirs.
 2. Les trois autres de la même façon ; mesurer la hauteur de tête, que le modèle de style ne garantit pas.
 3. Conversion, contrôles automatiques (pieds, tête, couleurs stables, aucune image vide), planche animée, puis les quatre
    dans le jeu, debout et dans les gradins.
@@ -56,10 +56,11 @@ de côté. Une planche par lot de dix, pas une par personnage.
 
 | Par dresseur | Générations | Pour les 115 de Kanto, Johto et Hoenn |
 |---|---|---|
-| Dessin 10, six gestes un par un en 5 directions 30 | 40 | 4600 |
-| Dessin 10, gestes regroupés par deux en 5 directions 15 | 25 | 2875 |
+| Dessin 10, état assis 10, gestes regroupés par deux en 5 directions 15 | 35 | 4025 |
+| Sans état, si l'assise par le texte devient bonne | 25 | 2875 |
 
-Hors états et ratés, à mesurer sur les quatre. Une génération échouée n'est pas facturée. Le jeu a 311 personnages.
+Hors ratés, à mesurer sur les quatre : à 35, il reste 975 générations de marge sur 5000. Deux états feraient 45, soit 5175 :
+trop. Une génération échouée n'est pas facturée. Le jeu a 311 personnages.
 
 ## Ordre
 
