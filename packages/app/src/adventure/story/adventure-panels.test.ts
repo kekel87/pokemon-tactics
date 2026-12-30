@@ -70,6 +70,23 @@ describe("adventure panels and the Pokédex", () => {
     expect(root.textContent).toContain("il te faut 1 badge(s) de la région");
   });
 
+  it.each([
+    ["adv-team-moves", "adv-moves-back"],
+    ["adv-team-settings", "adv-settings-back"],
+  ])("goes back from %s to the same Pokémon in the team, then closes", (entry, back) => {
+    const { panels, root, click } = openPanels((save) => {
+      save.team.push(createOwnedPokemon(save, "pidgey", 24));
+    });
+    click("adv-menu-team");
+    root.byTestId(entry)[1]?.click();
+    expect(root.byTestId(back)).toHaveLength(1);
+    panels.cancel();
+
+    expect(document.activeElement).toBe(root.byTestId(entry)[1]);
+    panels.cancel();
+    expect(panels.isOpen).toBe(false);
+  });
+
   it("keeps the row of a Mega Stone just bought, with nothing left to buy on it", () => {
     const { panels, root } = openPanels((save) => {
       save.money = 25_000;

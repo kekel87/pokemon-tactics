@@ -483,7 +483,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
                 system.tracker.current() === InputSource.Gamepad && activateFocusedControl(),
               cancel: () => {
                 if (panels.isOpen) {
-                  panels.close();
+                  panels.cancel();
                 } else {
                   menu.close();
                 }

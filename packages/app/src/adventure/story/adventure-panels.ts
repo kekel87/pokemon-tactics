@@ -81,6 +81,8 @@ interface MenuActions {
 export class AdventurePanels {
   readonly element: HTMLElement;
   private redraw: (() => void) | null = null;
+  /** Le « Retour » du panneau ouvert, quand il en a un. */
+  private back: (() => void) | null = null;
   private pokedexGrid: HTMLElement | null = null;
   private actions: MenuActions | null = null;
 
@@ -99,6 +101,16 @@ export class AdventurePanels {
     this.element.hidden = true;
     this.element.replaceChildren();
     this.redraw = null;
+    this.back = null;
+  }
+
+  /** Échap ou B : le « Retour » du panneau s'il en a un, sinon « Fermer ». */
+  cancel(): void {
+    if (this.back === null) {
+      this.close();
+    } else {
+      this.back();
+    }
   }
 
   focusMove(direction: ScreenDirection): void {
@@ -220,6 +232,16 @@ export class AdventurePanels {
     });
   }
 
+  /** L'Équipe, sur le bouton par lequel le joueur en était parti. */
+  private backToTeam(uid: string, testid: string): void {
+    this.team();
+    const { team, box } = requireAdventure();
+    const rank = [...team, ...box].findIndex((owned) => owned.uid === uid);
+    focusableWithin(this.element)
+      .filter((control) => control.dataset.testid === testid)
+      [rank]?.focus();
+  }
+
   private movesButton(uid: string): HTMLButtonElement {
     return this.button(story("moves.moves"), () => this.moves(uid), "adv-team-moves");
   }
@@ -227,6 +249,7 @@ export class AdventurePanels {
   /** Les attaques d'un Pokémon de l'équipe ou du PC (plan 347). */
   private moves(uid: string): void {
     const view: MovesView = { tab: "level", slot: 0 };
+    const back = () => this.backToTeam(uid, "adv-team-moves");
     this.show(() => {
       const save = requireAdventure();
       const pokemon = [...save.team, ...save.box].find((owned) => owned.uid === uid);
@@ -244,9 +267,10 @@ export class AdventurePanels {
         },
         teach: (moveId) => this.change((draft) => teachMove(draft, uid, view.slot, moveId)),
         buy: (moveId) => this.change((draft) => buySpecialMove(draft, uid, view.slot, moveId)),
-        back: () => this.team(),
+        back,
       });
     });
+    this.back = back;
   }
 
   private settingsButton(uid: string): HTMLButtonElement {
@@ -261,6 +285,7 @@ export class AdventurePanels {
       tab: "statPoints",
       spread: find(requireAdventure())?.statSpread ?? {},
     };
+    const back = () => this.backToTeam(uid, "adv-team-settings");
     this.show(() => {
       const save = requireAdventure();
       const pokemon = find(save);
@@ -279,9 +304,10 @@ export class AdventurePanels {
         setStatSpread: (spread) => this.change((draft) => buyStatSpread(draft, uid, spread)),
         setNature: (nature) => this.change((draft) => buyNature(draft, uid, nature)),
         setAbility: (slot) => this.change((draft) => buyAbility(draft, uid, slot)),
-        back: () => this.team(),
+        back,
       });
     });
+    this.back = back;
   }
 
   bag(): void {
@@ -369,6 +395,7 @@ export class AdventurePanels {
 
   /** Sur quel Pokémon de l'équipe donner l'objet d'évolution. */
   private chooseTarget(itemId: AdventureItemId): void {
+    const back = () => this.bag();
     this.show(() => {
       const save = requireAdventure();
       const nodes: HTMLElement[] = [this.title(story("panel.useOn", { item: itemName(itemId) }))];
@@ -388,12 +415,10 @@ export class AdventurePanels {
         pick.disabled = evolution === undefined;
         grid.append(pokemonCard(pokemon, [pick]));
       }
-      nodes.push(
-        grid,
-        this.button(story("panel.back"), () => this.bag(), "adv-panel-back"),
-      );
+      nodes.push(grid, this.button(story("panel.back"), back, "adv-panel-back"));
       return nodes;
     });
+    this.back = back;
   }
 
   shop(
@@ -464,6 +489,7 @@ export class AdventurePanels {
 
   /** `closeAtEnd` à faux : le panneau pose lui-même son « Fermer ». */
   private show(render: () => HTMLElement[], closeAtEnd = true): void {
+    this.back = null;
     this.redraw = () => {
       renderPreservingFocus(this.element, () => {
         this.element.replaceChildren(...render());

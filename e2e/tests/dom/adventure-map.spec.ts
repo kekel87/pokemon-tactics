@@ -1,4 +1,5 @@
 import { expect, test } from "../../fixtures";
+import { connectPad, PadButton, tapPadButton, withFakeGamepad } from "../../pages/gamepad";
 
 // Cahier §6.2 — l'Aventure jouable (plan 259), sur les sauvegardes de test `?sauvegarde=<nom>`.
 
@@ -163,6 +164,29 @@ test.describe("§6.2 Aventure sur un petit téléphone", () => {
         close?.y ?? 0,
       );
     }
+  });
+
+  test("à la manette, bas traverse les stats et B revient à l'Équipe sur le même Pokémon", async ({
+    page,
+    adventureMap,
+  }) => {
+    await withFakeGamepad(page);
+    await adventureMap.openSave("kanto-fini");
+    await connectPad(page);
+    await adventureMap.openMenuPanel("Équipe");
+    const third = adventureMap.panel.getByRole("button", { name: "Réglages" }).nth(2);
+    await third.click();
+
+    await adventureMap.panel.getByRole("button", { name: "Points de stats" }).focus();
+    for (const stat of ["PV", "Def", "SpD"]) {
+      await tapPadButton(page, PadButton.DpadDown);
+      await expect(adventureMap.panel.getByRole("button", { name: `${stat} −` })).toBeFocused();
+    }
+
+    await tapPadButton(page, PadButton.B);
+    await expect(third).toBeFocused();
+    await tapPadButton(page, PadButton.B);
+    await expect(adventureMap.panel).toBeHidden();
   });
 
   test("les quatre fossiles de Galar tiennent dans l'écran, sans couvrir la question", async ({
