@@ -158,6 +158,7 @@ import {
   replayFingerprint,
   resumeBattle,
 } from "./battle-resume.js";
+import { measureLooks } from "./lens-measure";
 import {
   type PlacementFlow,
   type PlacementNetwork,
@@ -2356,6 +2357,7 @@ export function attachPointerSourceForScene(
 
 /** Essai TACHE-62, à comparer : `?rendu=light`, `strong`, `day`, `night`, `day-haze` ou `night-haze`. */
 export function applyLensTrial(combat: CombatScene): void {
+  void measureLooks(combat);
   const lens = new URLSearchParams(window.location.search).get("rendu");
   if (lens === "light" || lens === "strong") {
     combat.setLensLook(LENS_LOOKS[lens]);
