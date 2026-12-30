@@ -4,6 +4,8 @@ Sources : méthode agents de l'humain, section 2 (`~/Documents/claude-assistant/
 
 - Ton humain et concis, en français ; jamais de tournure « IA » (« ce changement introduit / garantit / s'appuie sur »).
 - Un brouillon à copier va dans un bloc de code, un paragraphe par ligne, sans retour à la ligne forcé.
+- Un fichier ou une page à regarder se donne en lien complet cliquable, un par ligne (`file:///home/…`,
+  `http://localhost:…`), vérifié avant l'envoi ; jamais en `~` ni en nom relatif à un dossier cité plus haut.
 - Une commande locale, réversible et sans effet de bord (tests, lint, typecheck, lecture de logs, install du
   lockfile) se lance sans demander, puis une ligne pour le dire. Demander seulement pour ce qui sort de la
   machine, une suppression, ou ce que le workflow réserve au menu (commits).
