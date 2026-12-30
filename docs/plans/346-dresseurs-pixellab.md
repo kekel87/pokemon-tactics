@@ -85,8 +85,13 @@ de côté. Une planche par lot de dix, pas une par personnage.
 Un clip de 24 images coûte 2 : regrouper trois gestes ne fait rien gagner, 16 images est le bon format.
 La coupure entre marche et chute change selon la direction : la choisir à l'œil, direction par direction.
 
-**Duos écartés** (Michaël, 30/12) : Jumelles, Lévy et Tatia, Frère et Sœur, Jeune Couple, Senior et Junior, Vieux Couple
-gardent leur dessin actuel. Tailles, caractères et gestes propres : `scripts/pixellab/caracteres.txt` (P, M, G = 22, 28, 32 ;
+**Duos séparés** (Michaël aime l'idée, 30/12) : deux dresseurs sur le terrain contre un, comme les combats de sbires groupés
+(`trainerGroups`, `context.trainerIds`). Le duo reste un seul dresseur dans la sauvegarde (une victoire, une récompense) et
+pose deux personnages, chacun avec sa moitié d'équipe. Neuf dessins au lieu de douze, sans pose assise, 225 générations :
+une Jumelle posée deux fois, Lévy, Tatia, la grande sœur (le petit frère est le Garçon à la Bouée), les deux du Jeune Couple,
+Senior, Junior, la dame du Vieux Couple (l'homme est l'Expert).
+
+Tailles, caractères et gestes propres : `scripts/pixellab/caracteres.txt` (P, M, G = 22, 28, 32 ;
 F, C, O, T, J, B = fougueux, calme, fier, timide, joueur, brute).
 
 **Compte PixelLab propre** : un seul personnage par dresseur, nom français, rangé dans le projet `pokemon-tactics` ; un raté
