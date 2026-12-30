@@ -77,3 +77,4 @@ Un plan terminé est de l'**histoire** : ce qu'on a décidé et trouvé. Le syst
 | 268 | [Plan 268 : le reste-à-faire dans un tableau Backlog.md](./268-tableau-backlog.md) | done |
 | 346 | [Plan 346 : les dresseurs refaits avec PixelLab](./346-dresseurs-pixellab.md) | in-progress |
 | 347 | [Plan 347 : récompenses par région finie et atelier d'équipe](./347-recompenses-atelier-equipe.md) | draft |
+| 348 | [Plan 348 : l'interface de l'Aventure, équipe visible depuis la carte](./348-interface-aventure.md) | in-progress |

@@ -20,6 +20,8 @@
   /* L'interface posée sur la carte, à l'échelle de l'écran (`--wm-scale`, posé par l'écran). Le calque
      laisse passer le pointeur vers la carte ; ses enfants le reprennent. */
   .wm-ui {
+    --team-bar-size: 64px;
+
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
@@ -44,10 +46,8 @@
     pointer-events: none;
   }
 
-  /* La légende des contrôles de la carte se range : la boîte de dialogue et la liste du Pokédex
-     passaient dessous. */
-  .wm-ui:has(> .adv-dialogue:not([hidden])) .wm-legend,
-  .wm-ui:has(.adv-pokedex) .wm-legend {
+  /* La légende et l'équipe se rangent : la boîte de dialogue prend leur place. */
+  .wm-ui:has(> .adv-dialogue:not([hidden])) :is(.wm-legend, .adv-bar) {
     visibility: hidden;
   }
 
@@ -99,7 +99,7 @@
 
   .wm-legend {
     position: absolute;
-    inset-block-end: var(--spacing-md);
+    inset-block-end: calc(var(--team-bar-size) + 2 * var(--spacing-md));
     inset-inline-end: var(--spacing-md);
     max-inline-size: calc(min(320px, 50vw) + 2 * var(--spacing-sm) + 2px);
     padding: var(--spacing-xs) var(--spacing-sm);
@@ -262,5 +262,11 @@
   .wm-menu-quest {
     block-size: 0.7em;
     aspect-ratio: 2 / 9;
+  }
+
+  @media (height < 500px) {
+    .wm-ui {
+      --team-bar-size: 44px;
+    }
   }
 }

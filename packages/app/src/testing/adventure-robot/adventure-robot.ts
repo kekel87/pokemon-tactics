@@ -30,7 +30,6 @@ import {
   loadAdventureSave,
   maxHpOf,
   newAdventureSave,
-  raiseInTeam,
 } from "../../adventure/campaign/adventure-save";
 import {
   hasFlag,
@@ -39,6 +38,7 @@ import {
   updateAdventure,
 } from "../../adventure/campaign/adventure-store";
 import { isMegaStone } from "../../adventure/campaign/mega-stones";
+import { movePokemon } from "../../adventure/campaign/pokemon-places";
 import type { DialogueLine } from "../../adventure/dialogue/dialogue-box";
 import {
   AdventureDirector,
@@ -720,7 +720,7 @@ export class AdventureRobot {
       for (let end = draft.team.length - 1; end > 0; end--) {
         for (let index = end; index > 0; index--) {
           if ((draft.team[index]?.level ?? 0) > (draft.team[index - 1]?.level ?? 0)) {
-            raiseInTeam(draft, index);
+            movePokemon(draft, { list: "team", index }, { list: "team", index: index - 1 });
           }
         }
       }

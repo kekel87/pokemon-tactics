@@ -194,9 +194,11 @@ export function appendNatureLabel(
   const name = document.createElement("span");
   name.className = "name";
   name.textContent = t(nameKey);
-  target.appendChild(name);
-  target.appendChild(buildModifierCell(effect.boost, "boost"));
-  target.appendChild(buildModifierCell(effect.lowered, "lower"));
+  target.append(
+    name,
+    buildModifierCell(effect.boost, "boost"),
+    buildModifierCell(effect.lowered, "lower"),
+  );
 }
 
 function buildModifierCell(stat: StatName | null, kind: "boost" | "lower"): HTMLElement {

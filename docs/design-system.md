@@ -628,6 +628,11 @@ Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.
   `--color-encounter-wipe` (`--gray-1000`).
 - **XP** : barre `--color-xp-fill` (`--blue-400`), remplie en `--duration-xp-fill` (0,9 s) au panneau de fin ; la
   même couleur sert à la barre d'XP des cartes de l'Équipe.
+- **Écrans pleins** (`adv-full`, plan 348) : Équipe, PC, Sac et Pokédex couvrent la carte sous la barre
+  `scr-header` (retour, onglets, argent) et reprennent les classes `tb-*` du constructeur d'équipe. Les boutiques et
+  les choix de cible restent des fenêtres (`adv-panel` seul). `.adv-panel button` est écrit sous `:where()` pour
+  laisser gagner les `tb-*`.
+- **Équipe sur la carte** : hauteur `--team-bar-size` (64 px, 44 px sous 500 px de haut), que la légende contourne.
 - **PV de l'Équipe** : jauge `adv-hp`, couleur par `data-level` : `--color-hp-high` (`--green-600`),
   `--color-hp-mid` (`--yellow-400`), `--color-hp-low` (`--red-400`), aux mêmes seuils que les barres de combat.
 - **Évolution** : voile `--color-evolution-backdrop` `rgb(8 12 32 / 92%)` (z-index 18, au-dessus de la carte et des
