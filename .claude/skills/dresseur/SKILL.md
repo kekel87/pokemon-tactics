@@ -31,5 +31,5 @@ Dossier de travail, hors git : `B = ~/.cache/pokemon-tactics-brouillons/pixellab
 
 - Style : Red est le `style_character_id` de tous. Jamais « chibi » ni « grosse tête » dans une consigne.
 - Compte PixelLab : un seul personnage par dresseur, nom français, dans le projet `pokemon-tactics`.
-- Retoucher un dresseur encore fait avec SpriteKiln (Johto, Hoenn) : [brief-en-un-coup.md](brief-en-un-coup.md) et
+- Retoucher un dresseur encore fait avec SpriteKiln (Hoenn et après) : [brief-en-un-coup.md](brief-en-un-coup.md) et
   `assets-src/poc-sprites/regles-dresseurs.md`.

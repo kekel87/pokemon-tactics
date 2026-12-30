@@ -1,6 +1,6 @@
 # Plan 346 : les dresseurs refaits avec PixelLab
 
-> Statut : in-progress. Kanto dessiné et monté dans le jeu (42 dresseurs), dans `main` ; neuf duos dessinés et montés ; Johto et Hoenn à faire
+> Statut : in-progress. Kanto dessiné et monté dans le jeu (42 dresseurs), dans `main` ; neuf duos dans `main` ; Johto (23 dresseurs) dessiné et monté sur la branche `dresseurs-johto` ; Hoenn à faire
 > Date : 2026-12-29. Carte : TACHE-65.
 
 ## Ce que tu verras à l'écran
@@ -109,10 +109,10 @@ de côté. Une planche par lot de dix, pas une par personnage.
 |---|---|---|
 | Champion, rival, chef | 30 | dessin 10, lancer + ordre 5, objet + fête 5, marche + chute 5, attente + dépit 5 |
 | Dresseur de route | 45 | les mêmes, plus état assis 10 et bras levés assis 5 : lui seul s'assoit dans le public |
-| Costaud | + 20 | son cadre dépasse 44 : un clip de 16 images y coûte double |
+| Costaud | + 20 à 40 | son cadre dépasse 44 : un clip de 16 images y coûte double |
 
-106 dresseurs sans les duos : Kanto 42 (1 798, fait), Johto 23 (environ 880), Hoenn 41 (environ 1 660). Johto et Hoenn
-tiennent dans les 2 724 qui restent après les duos, ratés à compter en plus.
+106 dresseurs sans les duos : Kanto 42 (1 798, fait), Johto 23 (894, ratés compris, fait), Hoenn 41 (environ 1 660).
+Il reste 1 830 générations jusqu'au 30/01/2027 : Hoenn y tient, avec environ 170 de marge pour les ratés.
 Un clip de 24 images coûte 2 : regrouper trois gestes ne fait rien gagner, 16 images est le bon format.
 La coupure entre marche et chute change selon la direction : la choisir à l'œil, direction par direction.
 
@@ -144,6 +144,16 @@ F, C, O, T, J, B = fougueux, calme, fier, timide, joueur, brute).
 
 **Compte PixelLab propre** : un seul personnage par dresseur, nom français, rangé dans le projet `pokemon-tactics` ; un raté
 se supprime dès qu'il est remplacé (copie locale d'abord).
+
+## Johto (30/12, 894 générations, ratés compris)
+
+- 15 personnages nommés et 8 dresseurs de route, qui rejoignent aussi le public. Planche animée :
+  `~/.cache/pokemon-tactics-brouillons/pixellab-red/johto.html`.
+- **Remettre 8 directions retouchées** (taille, pied levé) : un seul import, 0,25 génération.
+- **Cadre d'un costaud** : 48 à 52 pixels, donc 2 par direction sur les quatre clips de 16 images.
+- **De dos, dire ce qu'on voit à chaque image** (« the back of the head faces the viewer in every frame, no face, no
+  profile », « the shoulders, the head and both feet stay still ») : les huit reprises ainsi écrites sont bonnes du premier coup.
+- **Fond clair opaque** sur un état assis (Kimono) : à effacer depuis les bords, sur la pose et sur ses clips.
 
 ## Ordre
 

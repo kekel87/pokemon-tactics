@@ -74,7 +74,7 @@ export const TRAINER_CHARACTERS = {
   scientist: { id: "scientist", sprite: "scientifique", portrait: "scientist" },
   rocker: { id: "rocker", sprite: "rockeur", portrait: "rocker" },
   gentleman: { id: "gentleman", sprite: "gentleman", portrait: "gentleman" },
-  // Johto (plan 322) : sprites empruntés à un personnage proche, en attendant les leurs.
+  // Johto.
   silver: { id: "silver", sprite: "silver", portrait: "silver" },
   falkner: { id: "falkner", sprite: "albert", portrait: "falkner" },
   bugsy: { id: "bugsy", sprite: "hector", portrait: "bugsy" },
@@ -90,16 +90,16 @@ export const TRAINER_CHARACTERS = {
   petrel: { id: "petrel", sprite: "lambda", portrait: "petrel" },
   ariana: { id: "ariana", sprite: "ariane", portrait: "ariana" },
   archer: { id: "archer", sprite: "amos", portrait: "archer" },
-  sage: { id: "sage", sprite: "montagnard", portrait: "sage" },
-  "kimono-girl": { id: "kimono-girl", sprite: "fillette", portrait: "kimono-girl" },
-  firebreather: { id: "firebreather", sprite: "montagnard", portrait: "firebreather" },
+  sage: { id: "sage", sprite: "sage", portrait: "sage" },
+  "kimono-girl": { id: "kimono-girl", sprite: "kimono", portrait: "kimono-girl" },
+  firebreather: { id: "firebreather", sprite: "crache-feu", portrait: "firebreather" },
   "school-kid": { id: "school-kid", sprite: "ecolier", portrait: "school-kid" },
-  pokefan: { id: "pokefan", sprite: "montagnard", portrait: "pokefan" },
+  pokefan: { id: "pokefan", sprite: "pokefan", portrait: "pokefan" },
   twins: { id: "twins", sprite: "jumelle", portrait: "twins", partnerSprite: "jumelle" },
-  boarder: { id: "boarder", sprite: "gamin", portrait: "boarder" },
-  skier: { id: "skier", sprite: "fillette", portrait: "skier" },
-  policeman: { id: "policeman", sprite: "montagnard", portrait: "policeman" },
-  // Hoenn (plan 326) : mêmes emprunts.
+  boarder: { id: "boarder", sprite: "surfeur", portrait: "boarder" },
+  skier: { id: "skier", sprite: "skieuse", portrait: "skier" },
+  policeman: { id: "policeman", sprite: "policier", portrait: "policeman" },
+  // Hoenn (plan 326) : certains sprites empruntés à un personnage proche, en attendant les leurs.
   may: { id: "may", sprite: "flora", portrait: "may" },
   wally: { id: "wally", sprite: "timmy", portrait: "wally" },
   roxanne: { id: "roxanne", sprite: "roxanne", portrait: "roxanne" },
