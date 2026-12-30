@@ -28,6 +28,7 @@ import {
   carriedAbilityId,
   changeBattleForm,
   consumeHeldItem,
+  cureMajorStatus,
   EntryHazardKind,
   effectiveAbilityId,
   effectiveCombatStats,
@@ -79,6 +80,8 @@ import {
   Weather,
   withStatOrigin,
 } from "@pokemon-tactic/core";
+
+const MAJOR_STATUSES: readonly StatusTypeAlias[] = Object.values(StatusType).filter(isMajorStatus);
 
 const SYNC_STATUSES: ReadonlySet<StatusTypeAlias> = new Set<StatusTypeAlias>([
   StatusType.Burned,
@@ -815,39 +818,29 @@ const ironFist: AbilityHandler = {
   },
 };
 
-const MAJOR_STATUSES_FOR_CURE: ReadonlySet<StatusTypeAlias> = new Set<StatusTypeAlias>([
-  StatusType.Burned,
-  StatusType.Frozen,
-  StatusType.Paralyzed,
-  StatusType.Poisoned,
-  StatusType.BadlyPoisoned,
-  StatusType.Asleep,
-]);
+function cureByAbility(
+  target: PokemonInstance,
+  holderId: string,
+  abilityId: string,
+): BattleEvent[] {
+  const cured = cureMajorStatus(target);
+  if (cured.length === 0) {
+    return [];
+  }
+  return [
+    ...cured,
+    {
+      type: BattleEventType.AbilityActivated,
+      pokemonId: holderId,
+      abilityId,
+      targetIds: [target.id],
+    },
+  ];
+}
 
 const naturalCure: AbilityHandler = {
   id: "natural-cure",
-  onEndTurn: (context) => {
-    const cured = context.self.statusEffects.filter((s) => MAJOR_STATUSES_FOR_CURE.has(s.type));
-    if (cured.length === 0) {
-      return [];
-    }
-    context.self.statusEffects = context.self.statusEffects.filter(
-      (s) => !MAJOR_STATUSES_FOR_CURE.has(s.type),
-    );
-    return [
-      ...cured.map((s) => ({
-        type: BattleEventType.StatusRemoved as typeof BattleEventType.StatusRemoved,
-        targetId: context.self.id,
-        status: s.type,
-      })),
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "natural-cure",
-        targetIds: [context.self.id],
-      },
-    ];
-  },
+  onEndTurn: ({ self }) => cureByAbility(self, self.id, "natural-cure"),
 };
 
 const battleArmor: AbilityHandler = {
@@ -1344,26 +1337,10 @@ const rattled: AbilityHandler = {
 const shedSkin: AbilityHandler = {
   id: "shed-skin",
   onEndTurn: (context) => {
-    const cured = context.self.statusEffects.filter((s) => MAJOR_STATUSES_FOR_CURE.has(s.type));
-    if (cured.length === 0 || context.random() >= 1 / 3) {
+    if (!hasMajorStatus(context.self) || context.random() >= 1 / 3) {
       return [];
     }
-    context.self.statusEffects = context.self.statusEffects.filter(
-      (s) => !MAJOR_STATUSES_FOR_CURE.has(s.type),
-    );
-    return [
-      ...cured.map((s) => ({
-        type: BattleEventType.StatusRemoved as typeof BattleEventType.StatusRemoved,
-        targetId: context.self.id,
-        status: s.type,
-      })),
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "shed-skin",
-        targetIds: [context.self.id],
-      },
-    ];
+    return cureByAbility(context.self, context.self.id, "shed-skin");
   },
 };
 
@@ -1374,26 +1351,7 @@ const hydration: AbilityHandler = {
     if (context.feltWeather !== Weather.Rain) {
       return [];
     }
-    const cured = context.self.statusEffects.filter((s) => MAJOR_STATUSES_FOR_CURE.has(s.type));
-    if (cured.length === 0) {
-      return [];
-    }
-    context.self.statusEffects = context.self.statusEffects.filter(
-      (s) => !MAJOR_STATUSES_FOR_CURE.has(s.type),
-    );
-    return [
-      ...cured.map((s) => ({
-        type: BattleEventType.StatusRemoved as typeof BattleEventType.StatusRemoved,
-        targetId: context.self.id,
-        status: s.type,
-      })),
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "hydration",
-        targetIds: [context.self.id],
-      },
-    ];
+    return cureByAbility(context.self, context.self.id, "hydration");
   },
 };
 
@@ -1576,7 +1534,7 @@ const drySkin: AbilityHandler = {
 const leafGuard: AbilityHandler = {
   id: "leaf-guard",
   onStatusBlocked: (context) => {
-    if (context.weather !== Weather.Sun || !MAJOR_STATUSES_FOR_CURE.has(context.status)) {
+    if (context.weather !== Weather.Sun || !isMajorStatus(context.status)) {
       return { blocked: false, events: [] };
     }
     return {
@@ -1890,24 +1848,10 @@ const healer: AbilityHandler = {
       ) {
         continue;
       }
-      const cured = ally.statusEffects.filter((s) => MAJOR_STATUSES_FOR_CURE.has(s.type));
-      if (cured.length === 0 || context.random() >= HEALER_CURE_CHANCE) {
+      if (!hasMajorStatus(ally) || context.random() >= HEALER_CURE_CHANCE) {
         continue;
       }
-      ally.statusEffects = ally.statusEffects.filter((s) => !MAJOR_STATUSES_FOR_CURE.has(s.type));
-      for (const status of cured) {
-        events.push({
-          type: BattleEventType.StatusRemoved,
-          targetId: ally.id,
-          status: status.type,
-        });
-      }
-      events.push({
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "healer",
-        targetIds: [ally.id],
-      });
+      events.push(...cureByAbility(ally, context.self.id, "healer"));
     }
     return events;
   },
@@ -3024,13 +2968,13 @@ const innardsOut: AbilityHandler = {
 // Hypersommeil (comatose): the holder is always drowsing, so no major status can land on it.
 const comatose: AbilityHandler = {
   id: "comatose",
-  onStatusBlocked: blocksStatuses("comatose", [...MAJOR_STATUSES_FOR_CURE]),
+  onStatusBlocked: blocksStatuses("comatose", MAJOR_STATUSES),
 };
 
 // Bouclier-Carcan (shields-down): Meteor Form above half HP, whose shell blocks every major status; Core
 // Form otherwise.
 const METEOR_FORM = "minior-meteor";
-const shieldsDownImmunity = blocksStatuses("shields-down", [...MAJOR_STATUSES_FOR_CURE]);
+const shieldsDownImmunity = blocksStatuses("shields-down", MAJOR_STATUSES);
 const shieldsDownForm = (self: PokemonInstance): string | undefined =>
   formOf(self, "shields-down", self.currentHp <= self.maxHp / 2);
 const shieldsDown: AbilityHandler = {
@@ -3586,7 +3530,7 @@ const toxicChain: AbilityHandler = {
 // Sel Purificateur (purifying-salt): no major status, Ghost damage taken ×0.5.
 const purifyingSalt: AbilityHandler = {
   id: "purifying-salt",
-  onStatusBlocked: blocksStatuses("purifying-salt", [...MAJOR_STATUSES_FOR_CURE]),
+  onStatusBlocked: blocksStatuses("purifying-salt", MAJOR_STATUSES),
   onDamageModify: (context) =>
     !context.isAttacker && context.move.type === PokemonType.Ghost ? 0.5 : 1,
 };
@@ -3931,12 +3875,10 @@ const pastelVeil: AbilityHandler = {
       if (poison === undefined) {
         continue;
       }
-      mon.statusEffects = mon.statusEffects.filter((status) => status !== poison);
-      events.push(abilityEvent(self, "pastel-veil", [mon.id]), {
-        type: BattleEventType.StatusRemoved,
-        targetId: mon.id,
-        status: poison.type,
-      });
+      events.push(
+        abilityEvent(self, "pastel-veil", [mon.id]),
+        ...cureMajorStatus(mon, poison.type),
+      );
     }
     return events;
   },
@@ -3996,6 +3938,9 @@ function shedsStatuses(
       }
       self.statusEffects = self.statusEffects.filter(({ type }) => !statuses.includes(type));
       self.volatileStatuses = self.volatileStatuses.filter(({ type }) => !statuses.includes(type));
+      if (statuses.includes(StatusType.BadlyPoisoned)) {
+        self.toxicCounter = 0;
+      }
       return [
         abilityEvent(self, handler.id, [self.id]),
         ...carried.map(({ type }) => ({

@@ -215,6 +215,17 @@ describe("Voile Pastel (pastel-veil)", () => {
     expect(state.pokemon.get("foe")?.statusEffects).toHaveLength(1);
   });
 
+  it("cures bad poison for good: the next one starts over", () => {
+    const { state } = setupMove("splash", {
+      caster: { abilityId: "pastel-veil" },
+      ally: {
+        statusEffects: [{ type: StatusType.BadlyPoisoned, remainingTurns: null }],
+        toxicCounter: 4,
+      },
+    });
+    expect(state.pokemon.get("ally")).toMatchObject({ statusEffects: [], toxicCounter: 0 });
+  });
+
   it("leaves other statuses alone", () => {
     const { foe } = playMove("thunder-wave", { foe: { abilityId: "pastel-veil" } });
     expect(foe.statusEffects[0]?.type).toBe(StatusType.Paralyzed);

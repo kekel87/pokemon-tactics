@@ -199,6 +199,14 @@ describe("a talent that forbids a status cures it", () => {
     expect(isAfflicted(state.pokemon.get("foe"), type)).toBe(false);
   });
 
+  it("Vaccin cures bad poison for good: the next one starts over", () => {
+    const statusEffects = [{ type: StatusType.BadlyPoisoned, remainingTurns: null }];
+
+    const { state } = build({}, { abilityId: "immunity", statusEffects, toxicCounter: 4 });
+
+    expect(state.pokemon.get("foe")).toMatchObject({ statusEffects: [], toxicCounter: 0 });
+  });
+
   it("Vaccin poisoned through Brise Moule is cured right away", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     const { engine, state } = build(

@@ -1680,6 +1680,61 @@ describe("ability system integration", () => {
     ).toBe(true);
   });
 
+  it.each(["natural-cure", "shed-skin", "hydration"])(
+    "%s cures bad poison for good: poisoned again, it starts over at 1/16",
+    (abilityId) => {
+      const holder = MockPokemon.fresh(MockPokemon.base, {
+        id: "holder",
+        playerId: PlayerId.Player1,
+        position: { x: 0, y: 0 },
+        abilityId,
+        maxHp: 1600,
+        currentHp: 1600,
+        statusEffects: [{ type: StatusType.BadlyPoisoned, remainingTurns: null }],
+        toxicCounter: 4,
+        derivedStats: { movement: 3, jump: 1 },
+      });
+      const foe = MockPokemon.fresh(MockPokemon.base, {
+        id: "foe",
+        playerId: PlayerId.Player2,
+        position: { x: 1, y: 0 },
+        moveIds: ["toxic"],
+        derivedStats: { movement: 3, jump: 1 },
+      });
+      const { engine, state } = buildMoveTestEngine([holder, foe], { random: () => 0 });
+      state.weather = Weather.Rain;
+      state.weatherTurnsRemaining = 9;
+      const endTurn = (mon: typeof holder) =>
+        engine.submitAction(mon.playerId, {
+          kind: ActionKind.EndTurn,
+          pokemonId: mon.id,
+          direction: mon.orientation,
+        });
+
+      endTurn(holder);
+      expect(state.pokemon.get("holder")?.statusEffects).toEqual([]);
+      while (engine.getLegalActions(PlayerId.Player2).length === 0) {
+        endTurn(holder);
+      }
+      const poisoning = engine.submitAction(PlayerId.Player2, {
+        kind: ActionKind.UseMove,
+        pokemonId: "foe",
+        moveId: "toxic",
+        targetPosition: { x: 0, y: 0 },
+      });
+      expect(poisoning).toMatchObject({ success: true });
+      const events = [...endTurn(foe).events, ...endTurn(holder).events];
+
+      expect(events).toContainEqual(
+        expect.objectContaining({
+          type: BattleEventType.DamageDealt,
+          targetId: "holder",
+          amount: 100,
+        }),
+      );
+    },
+  );
+
   it("battle-armor prevents critical hits", () => {
     // Given Kabutops with battle-armor
     const kabutops = MockPokemon.fresh(MockPokemon.base, {

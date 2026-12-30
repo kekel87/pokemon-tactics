@@ -53,6 +53,7 @@ export {
   ctTempoOfCost,
   moveOwnCost,
 } from "./battle/ct-costs";
+export { cureMajorStatus } from "./battle/cure-major-status";
 export {
   type CasterMoveContext,
   resolveCasterMoveContext,
