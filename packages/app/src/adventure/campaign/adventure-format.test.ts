@@ -167,14 +167,14 @@ describe("adventureFormat, on the real battle maps", () => {
       "assets/maps/archipel-pontons.json",
       "assets/maps/arene-eau.json",
       "assets/maps/arene-electrik.json",
+      "assets/maps/arene-officielle.json",
       "assets/maps/arene-roche.json",
-      "assets/maps/building.tmj",
       "assets/maps/foret-dense.json",
+      "assets/maps/grand-hall.json",
       "assets/maps/grotte-exigue.json",
-      "assets/maps/gym.tmj",
+      "assets/maps/place-de-ville.json",
       "assets/maps/repaire-rocket.json",
-      "assets/maps/route.tmj",
-      "assets/maps/town.tmj",
+      "assets/maps/route-de-campagne.json",
     ]);
   });
 
