@@ -248,5 +248,100 @@
     "skip": {
       "marche-chute/north": [6]
     }
+  },
+  "silver": {
+    "pixellab": "cb676371-aced-4fa6-ba0b-1722ca4f565f",
+    "skip": {
+      "throw-command/south": [6],
+      "throw-command/south-east": [11],
+      "throw-command/east": [6]
+    }
+  },
+  "albert": {
+    "pixellab": "9d46e579-8074-46e2-9e6b-5c11d185068e"
+  },
+  "hector": {
+    "pixellab": "098575c7-44b5-4bc9-8f13-c109da7e3226"
+  },
+  "blanche": {
+    "pixellab": "0ea8ca1e-0feb-4fbd-91b5-c2274f4026a3"
+  },
+  "mortimer": {
+    "pixellab": "2c6d28d5-a505-460c-9098-cbb06c5cd7cf"
+  },
+  "chuck": {
+    "pixellab": "23087276-563b-424a-a45a-46f5c95ba4d1"
+  },
+  "jasmine": {
+    "pixellab": "df5ba7ff-e4fb-431f-b180-6f42179c9edb"
+  },
+  "fredo": {
+    "pixellab": "b1258c26-b475-4f62-b164-90779d496c40"
+  },
+  "sandra": {
+    "pixellab": "07805f50-7d2c-4827-b3c3-78bfe84706d9"
+  },
+  "clement": {
+    "pixellab": "ca0102a3-0858-4147-8f75-1dd5841eb356"
+  },
+  "marion": {
+    "pixellab": "83e563f3-8f45-48ab-a698-a1a09fcc1736",
+    "skip": {
+      "throw-command/south": [5]
+    }
+  },
+  "lance-r": {
+    "pixellab": "a63a4e98-6581-448a-bc5e-2b01990c6421",
+    "skip": {
+      "throw-command/north-east": [5]
+    }
+  },
+  "lambda": {
+    "pixellab": "fbb66825-2af7-43fd-a5b4-6e37583f9946"
+  },
+  "ariane": {
+    "pixellab": "60f053ae-12d2-4da7-aac3-92d2e2570ce6"
+  },
+  "amos": {
+    "pixellab": "fe23781c-98cc-4197-99c3-2ff1e133f497"
+  },
+  "policier": {
+    "pixellab": "f245dd71-5967-4b5c-a28a-b7a11ff6fec4",
+    "skip": {
+      "throw-command/east": [6]
+    }
+  },
+  "pokefan": {
+    "pixellab": "fdf0f0c7-8040-40ed-8e97-299f21836f01"
+  },
+  "crache-feu": {
+    "pixellab": "ab16ca0c-12bd-4c3e-bce5-0ed9334de9a4",
+    "skip": {
+      "throw-command/south-east": [7]
+    }
+  },
+  "ecolier": {
+    "pixellab": "0ad2ca4f-fd41-4e39-87e8-14519dffc4f5",
+    "skip": {
+      "marche-chute/south": [1]
+    }
+  },
+  "sage": {
+    "pixellab": "51f99451-33ce-4cf9-a22b-b09087303691",
+    "skip": {
+      "throw-command/north-east": [9]
+    }
+  },
+  "skieuse": {
+    "pixellab": "588ae228-e33f-4ff7-b0bb-8bc5b6a0ab5b"
+  },
+  "surfeur": {
+    "pixellab": "b8216ef6-15f9-4cff-a578-2b8328a66fdd",
+    "skip": {
+      "throw-command/north": [8, 9, 10]
+    }
+  },
+  "kimono": {
+    "pixellab": "84f6b062-2f4e-4d33-8709-565cdb3aef10"
   }
 }

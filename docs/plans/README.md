@@ -75,5 +75,5 @@ Un plan terminé est de l'**histoire** : ce qu'on a décidé et trouvé. Le syst
 | 253 | [Plan 253 : carte du monde de Kanto dans le jeu](./253-carte-du-monde-kanto.md) | done |
 | 254 | [Plan 254 : grottes et Forêt de Jade découpées en étapes](./254-grottes-en-etapes.md) | done |
 | 268 | [Plan 268 : le reste-à-faire dans un tableau Backlog.md](./268-tableau-backlog.md) | done |
-| 346 | [Plan 346 : les dresseurs refaits avec PixelLab](./346-dresseurs-pixellab.md) | ready |
+| 346 | [Plan 346 : les dresseurs refaits avec PixelLab](./346-dresseurs-pixellab.md) | in-progress |
 | 347 | [Plan 347 : récompenses par région finie et atelier d'équipe](./347-recompenses-atelier-equipe.md) | draft |

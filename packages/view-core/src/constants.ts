@@ -343,4 +343,12 @@ export const CROWD_SPRITE_IDS: readonly string[] = [
   "ornithologue",
   "kinesiste",
   "marin",
+  "policier",
+  "pokefan",
+  "crache-feu",
+  "ecolier",
+  "sage",
+  "skieuse",
+  "surfeur",
+  "kimono",
 ].map((id) => `${TRAINER_SPRITE_ID_PREFIX}${id}`);
