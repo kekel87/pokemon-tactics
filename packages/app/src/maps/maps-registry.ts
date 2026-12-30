@@ -159,14 +159,14 @@ export const ALL_MAPS: readonly MapEntry[] = [
   ...MAPS_REGISTRY,
   {
     id: "route",
-    url: "assets/maps/route.tmj",
+    url: "assets/maps/route-de-campagne.json",
     displayName: { fr: "Route", en: "Route", es: "Ruta" },
     description: {
       fr: "Un chemin de terre entre les hautes herbes, une mare et un rebord à sauter.",
       en: "A dirt path between tall grass, a pond and a ledge to jump down.",
       es: "Un camino de tierra entre hierba alta, una charca y un desnivel para saltar.",
     },
-    size: "14×14",
+    size: "15×16",
     tags: [
       { fr: "herbe haute", en: "tall grass", es: "hierba alta" },
       { fr: "dénivelé", en: "elevation", es: "desnivel" },
@@ -174,22 +174,23 @@ export const ALL_MAPS: readonly MapEntry[] = [
   },
   {
     id: "gym",
-    url: "assets/maps/gym.tmj",
+    url: "assets/maps/arene-officielle.json",
     displayName: { fr: "Arène de champion", en: "Pokémon Gym", es: "Gimnasio Pokémon" },
     description: {
-      fr: "Un terrain officiel tracé au sol, entre deux rangées de gradins.",
-      en: "An official court marked on the floor, between two rows of stands.",
-      es: "Una pista oficial marcada en el suelo, entre dos filas de gradas.",
+      fr: "Un terrain officiel tracé au sol, entre deux estrades et deux gradins pleins.",
+      en: "An official court marked on the floor, between two platforms and two full stands.",
+      es: "Una pista oficial marcada en el suelo, entre dos tarimas y dos gradas llenas.",
     },
-    size: "13×15",
+    size: "14×16",
     tags: [
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
       { fr: "symétrique", en: "symmetrical", es: "simétrico" },
       { fr: "gradins", en: "stands", es: "gradas" },
     ],
   },
   {
     id: "building",
-    url: "assets/maps/building.tmj",
+    url: "assets/maps/grand-hall.json",
     displayName: {
       fr: "Intérieur de bâtiment",
       en: "Building Interior",
@@ -208,14 +209,14 @@ export const ALL_MAPS: readonly MapEntry[] = [
   },
   {
     id: "town",
-    url: "assets/maps/town.tmj",
+    url: "assets/maps/place-de-ville.json",
     displayName: { fr: "Place de ville", en: "Town Square", es: "Plaza de la ciudad" },
     description: {
-      fr: "Une place pavée autour d'une fontaine, des parterres et une terrasse.",
-      en: "A paved square around a fountain, with flower beds and a terrace.",
-      es: "Una plaza empedrada alrededor de una fuente, con parterres y una terraza.",
+      fr: "Une place pavée autour d'une fontaine, une terrasse et un jardin fleuri.",
+      en: "A paved square around a fountain, with a terrace and a flower garden.",
+      es: "Una plaza empedrada alrededor de una fuente, con una terraza y un jardín florido.",
     },
-    size: "14×14",
+    size: "16×14",
     tags: [
       { fr: "fontaine", en: "fountain", es: "fuente" },
       { fr: "dénivelé", en: "elevation", es: "desnivel" },
