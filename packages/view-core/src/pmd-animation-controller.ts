@@ -107,7 +107,7 @@ export interface PmdAnimationConfig {
   confusionWobblePeriodMs: number;
   confusionWobbleAngle: number;
   semiInvulnerableLift: number;
-  /** Default px the sprite foot sits above the tile top (until offsets.json loads). */
+  /** Default px the sprite foot sits above the tile top (until its sprite bundle loads). */
   spriteGroundOffsetPx: number;
   hudAnchorMarginPx: number;
   /** KO tint as 0xRRGGBB; applied as a dark multiplier when fainted. */

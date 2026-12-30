@@ -944,7 +944,7 @@ Source canonique : `packages/render-babylon/src/babylon-constants.ts`.
 | Constante | Rôle |
 |-----------|------|
 | `BABYLON_SPRITE_PIXELS_PER_UNIT` | Densité sprite en px/unité Babylon (= densité tile = 24 px/u, parité 1:1). Décision #455. |
-| `BABYLON_SPRITE_GROUND_OFFSET_PX` | Offset Y pieds → centre du frame (fallback = 5 si `offsets.json` absent). Décision #462. |
+| `BABYLON_SPRITE_GROUND_OFFSET_PX` | Offset Y pieds → centre du frame (5 px tant que le paquet de sprites n'est pas lu). Décision #462. |
 | `BABYLON_HUD_ANCHOR_MARGIN_PX` | Marge verticale en px écran entre la tête du sprite et la barre de PV (= 20). Décision #463. |
 
 #### Occlusion & silhouette (Jalon 3a)
