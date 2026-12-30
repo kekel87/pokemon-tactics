@@ -219,7 +219,8 @@
   }
 
   .adv-dialogue-choice,
-  .adv-panel button {
+  :where(.adv-panel button) {
+    min-block-size: var(--target-min);
     padding: var(--spacing-xs) var(--spacing-md);
     font: inherit;
     color: var(--color-text-primary);
@@ -253,7 +254,15 @@
     align-items: center;
   }
 
+  .adv-hud .adv-money {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+  }
+
   .adv-hud button {
+    min-inline-size: max(var(--target-min), 36px);
     min-block-size: var(--target-min);
     padding: var(--spacing-xxs) var(--spacing-sm);
     font: inherit;
@@ -407,10 +416,6 @@
     margin: var(--spacing-xs) 0 0;
     font-size: var(--font-size-md);
     color: var(--color-text-secondary);
-  }
-
-  .adv-panel button {
-    min-block-size: var(--target-min);
   }
 
   /* Une longue liste défile sous « Fermer », qui reste à portée du pouce. */
@@ -680,21 +685,6 @@
     min-inline-size: 4ch;
   }
 
-  .adv-pokedex-head {
-    display: flex;
-    gap: var(--spacing-sm);
-    align-items: center;
-
-    & .adv-grow {
-      flex: 1;
-      min-inline-size: 0;
-    }
-
-    & small {
-      color: var(--color-text-secondary);
-    }
-  }
-
   .adv-pokedex {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -744,12 +734,6 @@
     font-weight: bold;
   }
 
-  .adv-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-xs);
-  }
-
   .adv-badge {
     display: grid;
     place-items: center;
@@ -770,4 +754,397 @@
     }
   }
 
+  /* Les écrans pleins (plan 348) : Équipe, PC, Sac, Pokédex, sur la coquille du constructeur d'équipe. */
+  .adv-panel.adv-full {
+    inset: 0;
+    translate: none;
+    gap: 0;
+    inline-size: auto;
+    max-block-size: none;
+    padding: 0;
+    overflow: hidden;
+    background: var(--color-bg-base);
+    border: 0;
+    border-radius: 0;
+
+    & h3 {
+      color: var(--color-accent);
+    }
+  }
+
+  /* L'écran plein a son propre « ← Carte » : l'en-tête de la carte ferait doublon. */
+  .wm-screen:has(.adv-full:not([hidden])) > .scr-header {
+    display: none;
+  }
+
+  .adv-full-header {
+    gap: var(--spacing-sm);
+
+    & > button:first-child {
+      margin-inline-end: var(--spacing-sm);
+    }
+  }
+
+  .adv-money {
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  .adv-full-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    min-block-size: 0;
+    padding: var(--spacing-md) var(--spacing-lg);
+    overflow: auto;
+    overscroll-behavior: contain;
+    /* Un contrôle atteint aux flèches garde un peu d'air au bord. */
+    scroll-padding-block: var(--spacing-lg);
+  }
+
+  .adv-slots {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--spacing-sm);
+  }
+
+  .adv-slot {
+    /* Le doigt glisse un Pokémon de l'équipe ; la liste du PC, elle, défile (`.adv-box`). */
+    touch-action: none;
+    user-select: none;
+    min-block-size: 0;
+    padding: var(--spacing-sm);
+
+    & .adv-hp {
+      flex: none;
+      inline-size: 100%;
+    }
+
+    & .tb-slot-card-portrait {
+      flex: none;
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &[data-fainted="true"] > :not(.adv-hp) {
+      opacity: 0.55;
+    }
+
+    &[data-held="true"] {
+      border: 2px dashed var(--color-accent);
+    }
+
+    &[data-dragging] {
+      opacity: 0.4;
+    }
+
+    &[data-drop] {
+      background: var(--color-bg-elevated-hover);
+      outline: 2px solid var(--color-accent);
+    }
+  }
+
+  .adv-slot-text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--spacing-sm);
+    justify-content: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .adv-hint {
+    flex: none;
+    color: var(--color-text-muted);
+
+    &[data-kind="held"] {
+      color: var(--color-accent);
+    }
+
+    &[data-kind="refused"] {
+      color: var(--color-feedback-warn-text);
+    }
+  }
+
+  /* Sous le pointeur, au-dessus de tout, sans gêner la place visée. */
+  .adv-drag-ghost {
+    position: fixed;
+    inset-block-start: -32px;
+    inset-inline-start: -32px;
+    z-index: var(--z-encounter);
+    inline-size: 64px;
+    block-size: 64px;
+    background-repeat: no-repeat;
+    background-size: contain;
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+
+  .adv-sheet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-xl);
+  }
+
+  .adv-sheet-column {
+    min-inline-size: 0;
+  }
+
+  .adv-sheet-column .tb-stat-bar-fill {
+    display: block;
+  }
+
+  .adv-sheet-column .adv-xp {
+    flex: none;
+  }
+
+  .adv-sheet-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-sm);
+    margin-block-end: var(--spacing-md);
+  }
+
+  .adv-nature {
+    display: flex;
+    gap: var(--spacing-md);
+  }
+
+  .adv-known-moves {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  .adv-known-move {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding: var(--spacing-xs) var(--spacing-md);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+
+    & > img {
+      block-size: 1.2em;
+    }
+  }
+
+  /* Le PC : la grille défile, l'équipe et la fiche restent en vue. */
+  .adv-box-body,
+  .adv-bag,
+  .adv-dex {
+    display: grid;
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--spacing-lg);
+    min-block-size: 0;
+  }
+
+  .adv-box-body {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .adv-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: var(--spacing-sm);
+    grid-auto-rows: max-content;
+    align-content: start;
+    min-block-size: 0;
+    padding: var(--spacing-xxs);
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    & .adv-slot {
+      block-size: auto;
+      min-block-size: var(--target-min);
+      touch-action: pan-y;
+    }
+
+    & .adv-slot-text {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+
+  .adv-box-side {
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .adv-bag {
+    grid-template-columns: minmax(max-content, 160px) minmax(0, 1fr);
+  }
+
+  .adv-bag-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-block-size: 0;
+    overflow: auto;
+
+    & button {
+      flex: none;
+      text-align: start;
+      background: var(--color-bg-elevated);
+
+      &[aria-pressed="true"] {
+        background: var(--color-btn-bg);
+        border-color: var(--color-btn-border);
+      }
+    }
+  }
+
+  .adv-bag-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--spacing-xs) var(--spacing-lg);
+    align-content: start;
+    min-block-size: 0;
+    padding: var(--spacing-xxs);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .adv-dex {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 28%);
+  }
+
+  .adv-dex-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    align-items: center;
+    min-block-size: 0;
+    padding: var(--spacing-md);
+    overflow: auto;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+  }
+
+  .adv-dex-portrait {
+    inline-size: 96px;
+    block-size: 96px;
+    flex: none;
+    image-rendering: pixelated;
+  }
+
+  .adv-dex-places {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-secondary);
+    text-align: center;
+    list-style: none;
+  }
+
+  /* L'équipe, posée en bas de la carte. */
+  .adv-bar {
+    position: absolute;
+    inset-block-end: var(--spacing-md);
+    inset-inline: var(--spacing-md);
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--spacing-sm);
+    block-size: var(--team-bar-size);
+  }
+
+  .adv-bar-cell {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+    min-inline-size: 0;
+    padding: var(--spacing-xs);
+    font: inherit;
+    color: var(--color-text-primary);
+    text-align: start;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+
+    &[data-state="empty"] {
+      justify-content: center;
+      color: var(--color-text-dim);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    &[data-fainted="true"] > img {
+      filter: grayscale(1);
+    }
+
+    & > img {
+      flex: none;
+      block-size: 100%;
+      aspect-ratio: 1;
+      image-rendering: pixelated;
+    }
+  }
+
+  button.adv-bar-cell {
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--color-accent);
+    }
+  }
+
+  .adv-bar-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    font-size: var(--font-size-sm);
+
+    & strong {
+      overflow: hidden;
+      font-weight: normal;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & .adv-hp {
+      flex: none;
+    }
+  }
+
+  @media (height < 500px) {
+    .adv-slot {
+      --tb-portrait-sm: 32px;
+      gap: 0;
+      font-size: var(--font-size-xs);
+    }
+
+    .adv-slot-text {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .adv-box {
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    }
+
+    .adv-bag-list {
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+
+    .adv-dex-portrait {
+      inline-size: 48px;
+      block-size: 48px;
+    }
+
+    .adv-panel.adv-full {
+      --tb-portrait-lg: 48px;
+    }
+  }
 }

@@ -2,7 +2,7 @@ import { BICYCLE, badgesOf } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { frames } from "../../../public/assets/sprites/adventure-items.json" with { type: "json" };
 import { isMegaStone } from "../campaign/mega-stones";
-import { keyItemIcon } from "./adventure-panels";
+import { keyItemIcon } from "./item-rows";
 import { ALL_REGIONS } from "./regions";
 import { KeyItem } from "./storyline";
 

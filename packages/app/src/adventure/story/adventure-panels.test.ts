@@ -18,7 +18,11 @@ function openPanels(edit: (save: ReturnType<typeof buildTestSave>) => void = () 
   edit(save);
   startAdventure(save);
   const host = new ElementStub("div", { activeElement: null });
-  const panels = new AdventurePanels(host as unknown as HTMLElement);
+  const panels = new AdventurePanels(host as unknown as HTMLElement, {
+    exportSave: () => undefined,
+    evolve: () => undefined,
+    placeName: (nodeId) => nodeId,
+  });
   const root = panels.element as unknown as ElementStub;
   const click = (testId: string): void => {
     const button = root.byTestId(testId)[0];
@@ -27,8 +31,13 @@ function openPanels(edit: (save: ReturnType<typeof buildTestSave>) => void = () 
     }
     button.click();
   };
-  panels.main({ exportSave: () => undefined, evolve: () => undefined });
-  return { panels, root, click };
+  panels.main();
+  const openPocket = (category: string): void =>
+    root
+      .byTestId("adv-bag-tab")
+      .find(({ dataset }) => dataset.category === category)
+      ?.click();
+  return { panels, root, click, openPocket };
 }
 
 const givePokedex = (save: ReturnType<typeof buildTestSave>): void => {
@@ -66,6 +75,7 @@ describe("adventure panels and the Pokédex", () => {
       travelToRegion(save, AdventureRegionId.Paldea);
     });
     click("adv-menu-team");
+    root.byTestId("adv-team-slot")[1]?.click();
 
     expect(root.textContent).toContain("il te faut 1 badge(s) de la région");
   });
@@ -78,11 +88,13 @@ describe("adventure panels and the Pokédex", () => {
       save.team.push(createOwnedPokemon(save, "pidgey", 24));
     });
     click("adv-menu-team");
-    root.byTestId(entry)[1]?.click();
+    root.byTestId("adv-team-slot")[1]?.click();
+    click(entry);
     expect(root.byTestId(back)).toHaveLength(1);
     panels.cancel();
 
-    expect(document.activeElement).toBe(root.byTestId(entry)[1]);
+    expect(document.activeElement).toBe(root.byTestId(entry)[0]);
+    expect(root.byTestId("adv-team-slot")[1]?.dataset.state).toBe("active");
     panels.cancel();
     expect(panels.isOpen).toBe(false);
   });
@@ -132,13 +144,13 @@ describe("adventure panels and the Pokédex", () => {
     expect(rows().length).toBeGreaterThan(forTeam);
   });
 
-  it("keeps the Pokédex out of the bag, count line and item row alike", () => {
-    const { root, click } = openPanels(givePokedex);
+  it("keeps the Pokédex out of the key items", () => {
+    const { root, click, openPocket } = openPanels(givePokedex);
 
     click("adv-menu-bag");
+    openPocket("keyItems");
 
-    expect(root.textContent).not.toContain(itemName(KeyItem.Pokedex));
-    expect(root.textContent).not.toContain(story("panel.keyItems"));
+    expect(root.byTestId("adventure-bag")[0]?.textContent).toBe(` ${story("panel.empty")}`.trim());
   });
 
   it("shows number only, name and portrait, or name, portrait and caught mark", () => {
@@ -184,6 +196,11 @@ describe("adventure panels and the Pokédex", () => {
     );
     click("adv-menu-pokedex");
     const close = root.byTestId("adv-panel-close")[0] as ElementStub;
+    for (const tab of root
+      .descendants()
+      .filter(({ dataset }) => dataset.testid?.startsWith("adv-tab-"))) {
+      tab.box = { left: 900, right: 950, top: 80, bottom: 110 };
+    }
     close.box = { left: 500, right: 550, top: 80, bottom: 110 };
     const tiles = root.byTestId("adv-pokedex-entry");
     const first = tiles[0] as ElementStub;
@@ -221,7 +238,7 @@ describe("adventure panels and the Pokédex", () => {
   });
 
   it("shows each Mega Stone once, in its own part of the bag, and lets Charizard switch", () => {
-    const { root, click, panels } = openPanels((save) => {
+    const { root, click, panels, openPocket } = openPanels((save) => {
       const [first] = save.team;
       if (first !== undefined) {
         first.species = "charizard";
@@ -229,10 +246,10 @@ describe("adventure panels and the Pokédex", () => {
       save.keyItems.push(MEGA_RING, "charizardite-x", "charizardite-y");
     });
     click("adv-menu-bag");
-    expect(root.textContent).toContain(story("panel.megaStones"));
+    openPocket("megaStones");
     expect(root.textContent.split(itemName("charizardite-x"))).toHaveLength(2);
 
-    panels.main({ exportSave: () => undefined, evolve: () => undefined });
+    panels.main();
     click("adv-menu-team");
     const carried = () => root.byTestId("adv-mega-stone")[0]?.textContent.trim();
     expect(carried()).toMatch(new RegExp(`^${itemName("charizardite-x")}`));
@@ -249,6 +266,76 @@ describe("adventure panels and the Pokédex", () => {
     click("adv-menu-bag");
 
     expect(root.textContent).toContain("70\u00a0000");
+  });
+});
+
+describe("moving a Pokémon in the team and the PC", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+    vi.stubGlobal("document", createDocumentStub());
+    vi.stubGlobal("HTMLElement", ElementStub);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const openWith = (box: readonly string[]) => {
+    const opened = openPanels((save) => {
+      save.team = ["pikachu", "pidgey"].map((species) => createOwnedPokemon(save, species, 20));
+      save.box = box.map((species) => createOwnedPokemon(save, species, 20));
+    });
+    const species = (list: "team" | "box") =>
+      requireAdventure()[list].map((pokemon) => pokemon.species);
+    return { ...opened, species };
+  };
+
+  it("holds one with « Déplacer », then puts it where the next place is chosen", () => {
+    const { root, click, species } = openWith(["geodude"]);
+    click("adv-menu-box");
+    root.byTestId("adv-team-slot")[0]?.click();
+    click("adv-team-hold");
+    expect(root.textContent).toContain(story("team.placeHint"));
+    root.byTestId("adv-box-slot")[0]?.click();
+
+    expect(species("team")).toEqual(["geodude", "pidgey"]);
+    expect(species("box")).toEqual(["pikachu"]);
+  });
+
+  it("puts the held one back with cancel, and keeps the screen open", () => {
+    const { panels, click, root, species } = openWith([]);
+    click("adv-menu-team");
+    click("adv-team-hold");
+    panels.cancel();
+    root.byTestId("adv-team-slot")[1]?.click();
+
+    expect(panels.isOpen).toBe(true);
+    expect(species("team")).toEqual(["pikachu", "pidgey"]);
+  });
+
+  it("does not send the last standing Pokémon to the PC", () => {
+    const { root, click } = openWith([]);
+    updateAdventure((save) => {
+      for (const pokemon of save.team.slice(1)) {
+        pokemon.currentHp = 0;
+      }
+    });
+    click("adv-menu-team");
+
+    expect(root.byTestId("adv-team-send")[0]?.disabled).toBe(true);
+    root.byTestId("adv-team-slot")[1]?.click();
+    expect(root.byTestId("adv-team-send")[0]?.disabled).toBe(false);
+  });
+
+  it("goes round the full screens with the tab buttons, never from a window", () => {
+    const { panels, root, click } = openPanels(givePokedex);
+    panels.cycleTab(1);
+    expect(root.byTestId("adv-menu-team")).toHaveLength(1);
+    click("adv-menu-team");
+    panels.cycleTab(-1);
+    expect(root.byTestId("adventure-pokedex")).toHaveLength(1);
+    panels.cycleTab(1);
+    expect(root.byTestId("adv-team-slot")).toHaveLength(6);
   });
 });
 

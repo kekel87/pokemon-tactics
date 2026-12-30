@@ -24,12 +24,15 @@ import {
 import { story } from "../../../adventure/story/story-text";
 import {
   departureEvent,
+  hasKeyItem,
+  KeyItem,
   lockBetween,
   lockedNodes,
   nextQuestNodes,
   rivalGuards,
   sleepingSnorlaxes,
 } from "../../../adventure/story/storyline";
+import { teamBarCells } from "../../../adventure/story/team-bar";
 import { wildSightings } from "../../../adventure/story/wild-sightings";
 import { playEncounterIntro, playTrainerAlert } from "../../../adventure/world-map/encounter-intro";
 import { playEvolution } from "../../../adventure/world-map/evolution-scene";
@@ -138,7 +141,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const dialogue = new DialogueBox(ui);
       cleanups.push(() => dialogue.close());
       const hud = el("div", "adv-hud", "adventure-hud");
-      const panels = new AdventurePanels(ui);
+      const panels = new AdventurePanels(ui, {
+        exportSave: () => exportAdventureSave(requireAdventure()),
+        evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
+        placeName: (nodeId) => siteLabel(current.graph.node(nodeId)),
+      });
       const director = new AdventureDirector({
         dialogue,
         evolve: (from, to) => playEvolution(ui, from, to),
@@ -184,11 +191,23 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         });
         return button;
       };
-      const openMainMenu = (): void =>
-        panels.main({
-          exportSave: () => exportAdventureSave(requireAdventure()),
-          evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
-        });
+      const openMainMenu = (): void => panels.main();
+      const teamBar = el("div", "adv-bar", "adventure-team-bar");
+      const money = el("span", "adv-money", "adventure-money");
+      const pokedexButton = hudButton(story("menu.pokedex"), () => panels.pokedex());
+      const refreshHud = (save = requireAdventure()): void => {
+        money.textContent = story("settings.price", { price: save.money });
+        pokedexButton.hidden = !hasKeyItem(save, KeyItem.Pokedex);
+        teamBar.replaceChildren(
+          ...teamBarCells(save, (uid) => {
+            if (!overlayOpen()) {
+              panels.team(uid);
+            }
+          }),
+        );
+      };
+      refreshHud();
+      cleanups.push(onAdventureChanged(refreshHud));
       const rideButton = hudButton("", () => {
         toggleRide(requireAdventure());
         // Sinon Espace, sans curseur sur la carte, ferait redescendre Red aussitôt.
@@ -203,7 +222,14 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       };
       refreshRide();
       cleanups.push(onAdventureChanged(refreshRide));
-      hud.append(rideButton, hudButton(story("menu.main"), openMainMenu), zoomBadge);
+      hud.append(
+        money,
+        hudButton(story("menu.bag"), () => panels.bag()),
+        pokedexButton,
+        rideButton,
+        hudButton(story("menu.main"), openMainMenu),
+        zoomBadge,
+      );
       if (params !== undefined && "loadFailure" in params) {
         director.resumeAfterLoadFailure(t(LOAD_FAILURE_KEYS[params.loadFailure]), goBack);
       } else if (params !== undefined) {
@@ -324,7 +350,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         }
         return false;
       };
-      ui.append(place, legend, hud, menu.element, panels.element, dialogue.element);
+      ui.append(place, legend, hud, teamBar, menu.element, panels.element, dialogue.element);
       stage.append(ui);
 
       const actionsFor = (node: WorldMapNode): WorldMapActionItem[] => {
@@ -463,7 +489,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
               },
               cycleTarget: commands.cycleTarget,
               openCombatMenu: commands.openCombatMenu,
-              rotateCamera: () => undefined,
+              // La carte ne tourne pas : ces boutons font défiler les onglets d'un écran plein.
+              rotateCamera: (step) => panels.cycleTab(step),
               panCamera: (dx, dy) => current.panBy(dx, dy),
               zoomCamera: (step) => {
                 current.zoomBy(step);

@@ -174,8 +174,10 @@ test.describe("§6.2 Aventure sur un petit téléphone", () => {
     await adventureMap.openSave("kanto-fini");
     await connectPad(page);
     await adventureMap.openMenuPanel("Équipe");
-    const third = adventureMap.panel.getByRole("button", { name: "Réglages" }).nth(2);
+    const third = adventureMap.teamSlots.nth(2);
     await third.click();
+    const settings = adventureMap.panel.getByRole("button", { name: "Réglages" });
+    await settings.click();
 
     await adventureMap.panel.getByRole("button", { name: "Points de stats" }).focus();
     for (const stat of ["PV", "Def", "SpD"]) {
@@ -184,7 +186,8 @@ test.describe("§6.2 Aventure sur un petit téléphone", () => {
     }
 
     await tapPadButton(page, PadButton.B);
-    await expect(third).toBeFocused();
+    await expect(settings).toBeFocused();
+    await expect(third).toHaveAttribute("data-state", "active");
     await tapPadButton(page, PadButton.B);
     await expect(adventureMap.panel).toBeHidden();
   });
