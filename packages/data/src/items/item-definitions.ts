@@ -6,6 +6,7 @@ import {
   Category,
   canSufferStatus,
   consumeHeldItem,
+  cureMajorStatus,
   effectiveAbilityId,
   FieldTerrain,
   getNatureEffect,
@@ -523,36 +524,25 @@ function cureBerry(
   statuses: StatusType[],
   curesConfusion: boolean,
 ): HeldItemHandler {
-  const cureSet = new Set<StatusType>(statuses);
-  const cureStatuses = (pokemon: PokemonInstance): StatusType[] => {
-    const removed: StatusType[] = [];
-    for (let i = pokemon.statusEffects.length - 1; i >= 0; i--) {
-      const status = pokemon.statusEffects[i];
-      if (status && cureSet.has(status.type)) {
-        removed.push(status.type);
-        pokemon.statusEffects.splice(i, 1);
-      }
+  const cureStatuses = (pokemon: PokemonInstance): BattleEvent[] => {
+    const events = statuses.flatMap((status) => cureMajorStatus(pokemon, status));
+    const confusion = pokemon.volatileStatuses.findIndex(
+      ({ type }) => type === StatusType.Confused,
+    );
+    if (curesConfusion && confusion !== -1) {
+      pokemon.volatileStatuses.splice(confusion, 1);
+      events.push({
+        type: BattleEventType.StatusRemoved,
+        targetId: pokemon.id,
+        status: StatusType.Confused,
+      });
     }
-    if (curesConfusion) {
-      const confusionIndex = pokemon.volatileStatuses.findIndex(
-        (v) => v.type === StatusType.Confused,
-      );
-      if (confusionIndex !== -1) {
-        pokemon.volatileStatuses.splice(confusionIndex, 1);
-        removed.push(StatusType.Confused);
-      }
-    }
-    return removed;
+    return events;
   };
   return {
     id,
     isBerry: true,
-    onEaten: (eater) =>
-      cureStatuses(eater).map((status) => ({
-        type: BattleEventType.StatusRemoved,
-        targetId: eater.id,
-        status,
-      })),
+    onEaten: cureStatuses,
     onEndTurn: ({ pokemon }) => {
       if (pokemon.currentHp <= 0) {
         return [];
@@ -562,16 +552,11 @@ function cureBerry(
         return [];
       }
       consumeHeldItem(pokemon, { isBerry: true });
-      const events: BattleEvent[] = [emitItemActivated(pokemon, id)];
-      for (const status of removed) {
-        events.push({ type: BattleEventType.StatusRemoved, targetId: pokemon.id, status });
-      }
-      events.push({
-        type: BattleEventType.HeldItemConsumed,
-        pokemonId: pokemon.id,
-        itemId: id,
-      });
-      return events;
+      return [
+        emitItemActivated(pokemon, id),
+        ...removed,
+        { type: BattleEventType.HeldItemConsumed, pokemonId: pokemon.id, itemId: id },
+      ];
     },
   };
 }

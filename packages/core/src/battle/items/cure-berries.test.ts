@@ -47,6 +47,25 @@ describe("Cure berries — major status", () => {
 });
 
 describe("Cure berries — confusion and Lum", () => {
+  it.each([HeldItemId.PechaBerry, HeldItemId.LumBerry])(
+    "Given %s, When it cures bad poison, eaten at the end of the turn or on demand, Then the next poison starts over",
+    (item) => {
+      const handler = itemHandlers.find((h) => h.id === item);
+      const poisoned = () =>
+        holder(item, {
+          statusEffects: [{ type: StatusType.BadlyPoisoned, remainingTurns: null }],
+          toxicCounter: 4,
+        });
+      const atTurnEnd = poisoned();
+      handler?.onEndTurn?.(endTurnContext(atTurnEnd));
+      const onDemand = poisoned();
+      handler?.onEaten?.(onDemand, false);
+
+      expect(atTurnEnd).toMatchObject({ statusEffects: [], toxicCounter: 0 });
+      expect(onDemand).toMatchObject({ statusEffects: [], toxicCounter: 0 });
+    },
+  );
+
   it("Given Persim Berry, When the turn ends while confused, Then confusion is cured", () => {
     const handler = itemHandlers.find((h) => h.id === HeldItemId.PersimBerry);
     const pokemon = holder(HeldItemId.PersimBerry, {
