@@ -27,7 +27,7 @@ step() {
       test:coverage) echo "  fix: \`pnpm test:coverage\` localement. Si des tests passent mais que le SEUIL tombe, la couverture du core a recule : couvrir le code ajoute, jamais baisser le seuil de \`vitest.config.ts\`";;
       test:integration) echo "  fix: \`pnpm test:integration\` localement";;
       test:scenario) echo "  fix: \`pnpm test:scenario\` localement ; alias @pokemon-tactic/* resolus via tsconfigPaths — l'include du tsconfig racine doit couvrir scenarios/";;
-      e2e)      echo "  fix: \`pnpm test:e2e\` localement ; harness Playwright (DOM + scène Babylon). Pas en CI (WebGL headless instable)";;
+      e2e)      echo "  fix: \`pnpm test:e2e:affected --since-main\` localement ; harness Playwright (DOM + scène Babylon)";;
     esac
     echo ""
     echo "CI VERDICT: fail — $name ($MODE)"
@@ -123,8 +123,7 @@ case "$MODE" in
     step "test:coverage"   pnpm test:coverage
     step "test:integration" pnpm test:integration
     step "test:scenario"   pnpm test:scenario
-    # `--since-main` cadre sur le lot, pas sur le dernier commit. Ne pas le retirer : pourquoi,
-    # dans SKILL.md § « Pourquoi `full` passe --since-main ».
+    # `--since-main` cadre sur le lot, pas sur le dernier commit : ne pas le retirer, le commit WIP viderait le diff.
     step "e2e"             pnpm test:e2e:affected --since-main
     ;;
   slow)

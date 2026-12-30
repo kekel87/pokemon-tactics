@@ -24,7 +24,7 @@ explicitement le menu.
      la chaîne touche au code — origine plan 166).
    - Les vérifications **EN PARALLÈLE** (aucune dépendance, toutes en lecture seule) :
      `pnpm audit:core` si le diff matche `packages/core/` (une seconde, le gate le rejoue) ;
-     `/relire-code <sha du WIP>`, toujours : la revue unique (conventions et bugs de correction), qui
+     `/relire-code <sha du WIP>`, toujours sauf bug fix d'une ligne : la revue unique (conventions et bugs de correction), qui
      nomme le commit relu ; elle ne lance ni lint, ni typecheck, ni tests.
    Corriger les bloquants avant de continuer.
 3. Présente **un seul** `AskUserQuestion`, **une seule question multiSelect**, 3 options :
@@ -62,22 +62,14 @@ ajouté que des tests → droit au gate et au commit.
 🔴 Le jugement revient à l'humain, pas à Claude : c'est sur une auto-évaluation de Claude que le
 plan 166 a dérapé.
 
-## Vocabulaire des rapports
-
-Jamais « ✅ tout est bon ». Dire **« aucune anomalie détectée par les règles connues, non
-exhaustif »** — contre-mesure au tampon automatique.
-
 ## Règles
 
 - Ce skill est la **source de vérité** de l'arrêt 2. L'arrêt 1 et ce qui précède vivent dans `/next`.
 - `/commit` : commit + push **directement**, sans proposer le message ni attendre validation.
 - Changes purement config/doc sans code TS : pas d'arrêt recette, menu réduit (commit direct).
-- Bug fix d'une ligne sans test : arrêt recette normal, `/relire-code` sauté.
+- Bug fix d'une ligne sans test : arrêt recette normal.
 - Deux agents en parallèle seulement si leurs ensembles d'écriture sont disjoints ; chaque prompt dit ce que
   l'agent ne doit PAS traiter. Table : `docs/methodology.md`, « Parallélisme des agents ».
-- La suite e2e complète tourne sur GitHub après le push et ne bloque jamais : ne jamais l'attendre ni la
-  sonder (décision #925). Verdict lu par `/next` via `/e2e-status`.
-- Aucune carte ni brouillon au tableau sans accord explicite de l'humain. Après le commit + push, la carte du lot
-  garde « À valider » (seul l'humain la passe « Validé ») et reçoit `--check-ac` pour chaque critère prouvé puis son
-  `--final-summary` : commit, ce qui a été vérifié, ce qui reste (guide `scripts/backlog instructions
-  task-finalization`).
+- Après le commit + push, la carte du lot garde « À valider » et reçoit `--check-ac` pour chaque critère prouvé
+  puis son `--final-summary` : commit, ce qui a été vérifié, ce qui reste (guide
+  `scripts/backlog instructions task-finalization`).

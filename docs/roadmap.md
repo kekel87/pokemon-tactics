@@ -1,21 +1,22 @@
 # Roadmap — Pokemon Tactics
 
-> Ce que le jeu peut encore devenir. Roster : 151 premiers Pokemon (Gen 1) — décision #92.
+> Ce que le jeu peut encore devenir. Roster : générations 1 à 9, liste dans `packages/data`.
 >
 > **Le raisonnement vit dans le graphe, pas ici.** Ce document liste *quoi*, avec juste assez de
 > contexte pour décider ; le *pourquoi* s'ouvre avec `node scripts/memory/query.mjs --open <entité>`.
 
 ## Où on en est
 
-**Dernière release : `v2026.12.1` (2026-12-09)** — 2e génération (Johto, 98 espèces) et 3e génération (Hoenn,
-135 espèces) en mode Combat, avec leurs capacités, talents et objets, et `sprites.bin` allégé (60,4 → 40,7 Mo).
-Avant elle, `v2026.11.2` (codes de replay durables après mise à jour, replay refusé qui ramène au menu, Zone
+**Dernière release : `v2026.12.2` (2026-12-28)** : générations 4 à 9 en mode Combat (1 076 Pokémon et formes),
+Méga-Évolution, nouvelles capacités, talents et objets, neuf cartes redessinées, IA plus forte. Détail :
+→ graphe : `release-v2026.12.2`.
+Avant elle, `v2026.12.1` (générations 2 et 3), `v2026.11.2` (codes de replay durables après mise à jour, replay refusé qui ramène au menu, Zone
 Magique qui neutralise aussi Lumargile, Champ'Duit et Ballon), `v2026.11.1` (replay de combat partageable, correctifs de Garde Large et de Roche
 Chaude), `v2026.10.4` (sons et musiques, effets visuels des attaques par famille, vitesse
 des combats, thème musical des menus), `v2026.10.3` (équipes aléatoires équitables), `v2026.10.2` (infobulles
 des talents, objets et effets ; équipe modifiable sans quitter l'écran de sélection), `v2026.10.1`
 (espagnol, langue changeable en combat) et la série `v2026.9.x` (multijoueur P2P 2 à 12 joueurs sans
-compte, niveaux de l'IA, relais NAT). Détail dans « Ce qui est fait » ; → graphe : `release-v2026.12.1`.
+compte, niveaux de l'IA, relais NAT). Détail dans « Ce qui est fait ».
 
 🔴 **Le jeu réellement joué est un jeu solo.** Ce qui sert le solo sert presque toutes les sessions ; ce qui est adjacent au réseau en sert
 une poignée.
@@ -184,7 +185,7 @@ d'apparition n'indique une priorité.
 
 - [ ] **Mode headless + outils d'équilibrage** — **prérequis** : déplacer les `.tmj` dans
       `packages/data/src/maps/tiled/` + `loadMapDefinition(id)` Node-compatible. Aujourd'hui les maps
-      sont dans `packages/renderer/public/`, chargées par `fetch()` HTTP — inutilisable sans
+      sont dans `packages/app/public/`, chargées par `fetch()` HTTP — inutilisable sans
       navigateur.
 - [ ] **IA vs IA + reporting** — ⚠️ la partie « niveaux de difficulté » est passée dans **Le solo**
       (2026-09-16) : fonctionnalité joueur, pas outil de mesure.

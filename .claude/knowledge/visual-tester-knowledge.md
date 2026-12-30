@@ -77,28 +77,24 @@ La grille est en projection isometrique. Le centre de la grille est ~(640, 360).
 
 ## Gotchas et pièges connus
 
-1. **Canvas WebGL = pas de selecteurs DOM** : tout clic doit etre par coordonnees (x, y)
-2. **browser_snapshot est quasi inutile** : il ne voit que `<canvas>`
-3. **Ne pas faire browser_snapshot entre chaque action** : screenshot direct
-4. **Les animations bloquent les clics** : attendre ~500ms apres une action
-5. **Le hover d'une tile du board (canvas Babylon) ne fonctionne pas avec browser_hover** : utiliser `browser_run_code_unsafe` avec `page.mouse.move(x, y)`. Pour le DOM (menus/HUD), `browser_hover` sur le sélecteur marche normalement
-6. **favicon.ico 404** : erreur reseau normale, ignorer
-7. **Les overlays de grille sont semi-transparents** : couleurs plus ternes sur screenshot
-8. **Le menu d'action disparait apres une action** : normal, reapparait au tour suivant
-9. **VIEWPORT CRITIQUE** : Sans `browser_resize(1280, 720)`, coordonnees decalees. Toujours resize en premier.
-10. **Dev server port variable** : peut etre 5173, 5174, 5175... Verifier avec curl avant de naviguer.
-11. **Sélection d'équipe entièrement DOM** : ne plus utiliser coordonnées pour les boutons Joueur/Auto/Valider. Tout passe par DOM selectors (boutons texte, refs snapshot).
-12. **Carte sélectionnée avant team selection** : le flow est maintenant Menu->Combat->Mode->Carte->Teams->Battle (pas Teams avant Carte).
-13. **page.screenshot({path:...}) dans browser_run_code_unsafe** : fonctionne UNIQUEMENT si le path est relatif au CWD du MCP server (ex: `screenshots/gifframes/frame-000.png`). Les paths absolus vers /home/... ne fonctionnent pas (fichier non créé silencieusement).
-14. **ls /tmp** peut sembler vide même si des fichiers existent** : utiliser `find /tmp/ptgif -type f` pour vérifier. C'est un bug de shell dans le contexte sandboxé.
-15. **Rejouer** après fin de combat : dialog DOM avec bouton `button "Rejouer"` relance immédiatement le même combat.
+1. **Les animations bloquent les clics** : attendre ~500ms apres une action
+2. **Le hover d'une tile du board (canvas Babylon) ne fonctionne pas avec browser_hover** : utiliser `browser_run_code_unsafe` avec `page.mouse.move(x, y)`. Pour le DOM (menus/HUD), `browser_hover` sur le sélecteur marche normalement
+3. **favicon.ico 404** : erreur reseau normale, ignorer
+4. **Les overlays de grille sont semi-transparents** : couleurs plus ternes sur screenshot
+5. **Le menu d'action disparait apres une action** : normal, reapparait au tour suivant
+6. **VIEWPORT CRITIQUE** : Sans `browser_resize(1280, 720)`, coordonnees decalees. Toujours resize en premier.
+7. **Dev server port variable** : peut etre 5173, 5174, 5175... Verifier avec curl avant de naviguer.
+8. **Sélection d'équipe entièrement DOM** : ne plus utiliser coordonnées pour les boutons Joueur/Auto/Valider. Tout passe par DOM selectors (boutons texte, refs snapshot).
+9. **Carte sélectionnée avant team selection** : le flow est maintenant Menu->Combat->Mode->Carte->Teams->Battle (pas Teams avant Carte).
+10. **page.screenshot({path:...}) dans browser_run_code_unsafe** : fonctionne UNIQUEMENT si le path est relatif au CWD du MCP server (ex: `screenshots/gifframes/frame-000.png`). Les paths absolus vers /home/... ne fonctionnent pas (fichier non créé silencieusement).
+11. **ls /tmp** peut sembler vide même si des fichiers existent** : utiliser `find /tmp/ptgif -type f` pour vérifier. C'est un bug de shell dans le contexte sandboxé.
+12. **Rejouer** après fin de combat : dialog DOM avec bouton `button "Rejouer"` relance immédiatement le même combat.
 
 ## Stratégie d'optimisation
 
 ### Faire MOINS de tool calls
 
 - **TOUJOURS resize a 1280x720 en premier** pour eviter les recalculs de coordonnees
-- **Ne pas faire de snapshot** : aller direct au screenshot
 - **Combiner les verifications** : screenshot + console en parallele quand possible
 
 ### Workflow minimal pour un test visuel

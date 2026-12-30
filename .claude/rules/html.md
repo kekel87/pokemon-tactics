@@ -1,5 +1,6 @@
 ---
-paths: packages/app/src/ui/**
+paths:
+  - "packages/app/src/ui/**"
 ---
 
 # Règles HTML vanilla (2026)
@@ -58,8 +59,7 @@ Cible : evergreen browsers, DOM construit en TypeScript, zéro framework. Compag
 - **Ne pas détruire le focus au re-rendu** *(requis — clavier/manette)* — un handler qui reconstruit tout son
   sous-arbre (`root.remove()` puis `render()`) éjecte le focus vers `<body>` : au clavier ou à la manette, la
   navigation repart de zéro à chaque interaction. Muter l'élément existant, ou re-focaliser explicitement après
-  le rendu. *Cas connu à corriger au Lot 2* : `packages/app/src/ui/dom/screens/settings-screen.ts` (les 3 lignes
-  Langue / Prévisualisation dégâts / Plein écran).
+  le rendu.
 
 - **`inert` pour désactiver un sous-arbre** — plus fiable qu'`aria-hidden` quand on veut bloquer focus +
   interactions.

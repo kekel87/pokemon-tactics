@@ -50,7 +50,8 @@ plus et ne se recréent jamais.
 | `docs/ai-system.md` · `docs/abilities-system.md` | Avant de toucher l'IA · un talent |
 | `docs/design-system.md` | Avant couleurs, depths, constantes visuelles |
 | `docs/isometric-height-rendering.md` · `docs/babylon/` | Avant rendu iso, picking, multi-niveaux · avant le renderer Babylon |
-| `docs/tileset-mapping.md` · `docs/references.md` | Tileset ICON · comment c'est résolu ailleurs |
+| `docs/tileset-mapping.md` · `docs/references.md` | Tileset des cartes `.tmj` restantes · comment c'est résolu ailleurs |
+| `scripts/maps/METHODE.md` | Avant de dessiner une carte |
 | `docs/multiplayer.md` | Avant tout code réseau : P2P, protocole, `NETWORK_VERSION`, déterminisme |
 
 Lire le fichier pertinent au moment pertinent, jamais tout.
@@ -73,15 +74,16 @@ Lire le fichier pertinent au moment pertinent, jamais tout.
   proposer le message, mais seulement au menu de finalisation.
 - Plans : `docs/plans/xxx-name.md`, numérotés, statut en en-tête.
 
-## Interdits (gardés par hook)
+## Interdits (hook, `deny` ou `.gitignore`)
 
-- Git destructeur (checkout, reset, restore, clean, rm, branch -d, tag -d, merge). Autorisés : `git rebase`
+- Git destructeur (checkout, reset, restore, clean, rm, mv, branch -d, tag -d, stash drop, merge). Autorisés : `git rebase`
   (intégration worktree → main), `git merge --ff-only`.
 - Install global, config nvm/npm.
 - Commiter les sources d'assets non libres : seul le paquet empaqueté est commité (`sprites-*.bin`,
   `item-icons.png`, `move-effects.png`).
 - Carte ou brouillon au tableau sans accord explicite de l'humain (préfixe `PT_ACCORD=1`), sauf question
-  (`-s "Question pour toi"`) ou retour qu'il relaie (`-l retour`). Claude ne passe jamais une carte en « Validé ».
+  (`-s "Question pour toi"`) ou retour qu'il relaie (`-l retour`). Claude ne passe jamais une carte en « Validé » (aucun garde-fou :
+  à tenir soi-même).
 
 Avant de toucher tsconfig, module resolution, structure ou dépendances : consulter l'humain. Recherches,
 décisions et contexte vont dans le dépôt (graphe, docs), jamais dans la mémoire de Claude.
@@ -107,6 +109,6 @@ demander à l'humain ni lui faire taper une commande. Une seule skill par décle
 
 ## Gate et e2e
 
-`/ci-gate fast` pour itérer ; `/ci-gate full` bloquant avant commit. La suite e2e complète tourne sur GitHub
-après le push et ne bloque jamais : ne jamais l'attendre ; verdict par `/e2e-status`. Pas de `/publish` sur un
-rouge.
+`/ci-gate fast` pour itérer ; `/ci-gate full` bloquant avant commit si le lot touche du code (règle de
+`/commit`). La suite e2e complète tourne sur GitHub après le push et ne bloque jamais : ne jamais l'attendre ;
+verdict par `/e2e-status`. Pas de `/publish` sur un rouge.

@@ -1,6 +1,6 @@
 # Spawns et parti pris tactique
 
-À lire par `level-designer` pour une carte neuve, ou dès qu'on touche aux spawns ou à la taille de la carte.
+Cartes `.tmj` seulement. À lire par `level-designer` dès qu'on touche aux spawns ou à la taille de la carte.
 
 ## Spawns — 5 objectgroups séparés (v4, décision #276)
 

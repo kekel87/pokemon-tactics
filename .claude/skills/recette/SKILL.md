@@ -5,16 +5,10 @@ description: Mode interactif de recette humaine (human-testing) : passe multi-en
 
 Je ne dump pas tout, je déroule **un scénario à la fois**, je lance, tu regardes, tu valides.
 
-0. **Passe multi-entrée, MESURÉE, avant de te déranger** — quand le diff touche un contrôle
-   d'interface (`packages/app/src/ui/**`, `packages/app/src/styles/**`, `packages/ui-dom/**`). Le jeu
-   se joue souris, clavier, manette et doigt, du téléphone à la 4K : je vérifie **moi-même**, au
-   chrome-devtools sur Chromium, avant de te faire tester. Quatre axes : **clavier** (atteint aux
-   flèches, par de vraies pressions depuis un contrôle voisin — jamais `.focus()` sur la cible),
-   **manette**, **tactile** (hit-area ≥ 30 px sous `pointer: coarse`), **responsive** (568×320,
-   667×375, 1024×768, 1920×1080, 2560×1440 — débordement, chevauchement, hit-areas). 🔴 **Mesurer,
-   jamais supposer** : origine plan 198, une media query ajoutée « au cas où » que la mesure a montrée
-   inutile. Détail et recette : `.claude/rules/multi-input.md`. Ce que je trouve, je le corrige ou je
-   te le remonte **avant** les scénarios — pas la peine de te faire tester un écran cassé au pad.
+0. **Passe multi-entrée, MESURÉE, avant de te déranger**, quand le diff touche un contrôle d'interface
+   (`packages/app/src/ui/**`, `packages/app/src/styles/**`, `packages/ui-dom/**`) : suivre
+   `.claude/rules/multi-input.md` (quatre axes, viewports, recette de mesure). Je la fais moi-même ; ce que je
+   trouve, je le corrige ou je te le remonte **avant** les scénarios.
 1. Analyse `git diff HEAD` → scénarios observables (noms FR) : ceux annoncés à l'arrêt 1. `Rapide` : le
    seul scénario nommé à l'arrêt 1 ; un bug ou un comportement imprévu fait passer aux autres scénarios
    (approfondie), et le bug trouvé devient un test (core tout de suite, le reste au menu via `test-writer`).

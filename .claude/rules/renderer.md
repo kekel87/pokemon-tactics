@@ -1,9 +1,16 @@
 ---
-paths: packages/app/**
+paths:
+  - "packages/app/**"
+  - "packages/render-babylon/**"
 ---
 
-- Toutes les couleurs doivent etre dans `constants.ts` -- pas de hex inline dans les composants
-- Toutes les profondeurs (depth) doivent etre dans `constants.ts` avec le prefixe DEPTH_
-- Les nouvelles constantes visuelles doivent etre documentees dans `docs/design-system.md`
-- Le renderer importe le core via `@pokemon-tactic/core` -- jamais de chemin relatif vers packages/core
-- Lire `docs/design-system.md` avant d'ajouter des couleurs ou modifier l'UI
+# Règles de rendu et couleurs
+
+- Couleurs du rendu moteur : en constantes (`packages/view-core/src/constants.ts`,
+  `packages/render-babylon/src/constants.ts` et `babylon-constants.ts`), pas de hex inline
+- Couleurs DOM : `packages/app/src/styles/tokens.css` (`css.md`)
+- Profondeurs (depth) : en constantes, préfixe `DEPTH_`
+- Nouvelles constantes visuelles : à documenter dans `docs/design-system.md`, à lire avant d'ajouter des couleurs
+  ou de modifier l'UI
+- Importer le core via `@pokemon-tactic/core`, jamais par chemin relatif vers `packages/core`
+- Renderer passif : il observe l'état du core, il ne le mute pas

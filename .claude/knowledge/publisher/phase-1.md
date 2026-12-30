@@ -85,7 +85,9 @@ demande d'expliquer un mécanisme, c'est que la ligne n'en est pas une.
 Origine : feedback humain du 2026-09-16, « c'est trop de détail pour les joueurs », « ça aussi il
 s'en foute ». Deux fois de suite sur la même release.
 
-Format final (Markdown) — grouper :
+Le changelog et le devlog sont **en anglais** (audience internationale), jamais traduits en français.
+
+Format final (Markdown), grouper :
 
 ```markdown
 ## What's New
@@ -105,7 +107,7 @@ Format final (Markdown) — grouper :
 de release : c'est de la logistique interne, pas du contenu joueur. Ça ne va NI dans le changelog
 GitHub, NI dans le devlog itch. Règle rappelée plusieurs fois par l'humain.
 
-## 2. Vérifier le build
+## 2. Vérifier le build et la suite e2e
 
 ```bash
 bash .claude/skills/ci-gate/run.sh full
@@ -113,12 +115,15 @@ bash .claude/skills/ci-gate/run.sh full
 
 Si fail → signaler à l'humain, **ne pas publier**.
 
+Puis `pnpm e2e:status` : rouge → signaler, ne pas proposer de publication.
+
 ## 3. Proposer la publication — FIN DE PHASE 1
 
 Rapport final de phase 1 :
 - Tag proposé (auto-bump)
 - Changelog formaté complet
 - Résultat CI gate
+- Verdict e2e
 - Chemin du fichier de notes (le changelog, écrit dans le scratchpad de la session)
 
 **Stop ici.** L'orchestrateur valide avec l'humain, publie lui-même la release, puis te relance pour la phase 2 avec son URL.

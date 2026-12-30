@@ -28,7 +28,7 @@ Suivre la procédure du skill `.claude/skills/itch-devlog/SKILL.md` :
 
 Afficher bloc prêt-à-coller pour dashboard itch (https://itch.io/dashboard/game/4605116/new-devlog).
 
-- **Langue = anglais** (même langue que le changelog GitHub — audience internationale). Jamais de traduction FR de l'artefact.
+- **Langue** : celle du changelog (`phase-1.md`).
 - Dans ta synthèse de phase 2, inclus le devlog **verbatim dans un bloc de code** (titre + type + date + visibility + body markdown complet) pour que l'orchestrateur puisse le coller tel quel en chat. Ne le résume pas.
 
 **Note** : itch n'a pas d'API publique POST devlog. Humain copie/colle manuellement (~1 min). Skill optionnel auto-fill via Playwright MCP si session active.
@@ -41,13 +41,13 @@ Tu ne peux pas lancer d'agent — l'orchestrateur (`/publish`) met le wiki à jo
 - Mettre à jour `Home.md` + `Accueil.md` si liens distribution changent
 - Mettre à jour `Roadmap.md` + `Feuille-de-route.md` depuis `docs/roadmap.md` (« où on en est » à la version publiée) — **à chaque release**, sans sujet interne ni chiffre de télémétrie
 
-Le wiki étant un repo séparé, signaler à humain les fichiers modifiés + commit msg suggéré `wiki: vYYYY.MM.XX content sync — <highlights>`.
+Le wiki est un dépôt séparé, mis à jour après accord. Titre de commit suggéré : `wiki: vYYYY.MM.XX content sync`.
 
 ## 8. Mettre à jour les références projet
 
 - **Graphe** : `--add historique release-vYYYY.MM.XX "Date : …" "Release publiée : …"` — le fil des releases
 - `docs/roadmap.md` : cocher items terminés si applicable
-- **Graphe** : les bugs corrigés par la release passent du type `backlog` au type `backlog-résolu`, avec la référence de version en observation (commit). Rien n'est supprimé : le type change, l'entité reste.
+- **Tableau** : note de release sur les cartes livrées (`scripts/backlog task edit <id> --append-notes "…"`).
 
 ## 9. Synthèse finale
 
@@ -56,7 +56,7 @@ Reporter à humain :
 - ✅/❌ itch-deploy workflow (run URL)
 - ✅ Brief du wiki (l'orchestrateur le traite ensuite)
 - ✅ Devlog itch markdown (paste dashboard URL)
-- ✅ Refs projet maj (commit msg `docs: post-release vYYYY.MM.XX cleanup` prêt)
+- ✅ Refs projet maj (titre de commit proposé `docs: post-release vYYYY.MM.XX cleanup`, la session principale commite)
 
 ## Recovery — itch.io page reset
 

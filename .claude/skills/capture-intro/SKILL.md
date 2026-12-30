@@ -1,7 +1,7 @@
 ---
 name: capture-intro
 description: Rejoue la séquence d'intro (menu → constructeur d'équipe → combat 6v6, tout à la manette, en anglais) et en sort la vidéo montée + les captures pour le README, le wiki et itch.io. Plan 194.
-argument-hint: "[capture|video|tout]"
+argument-hint: "[capture|montage|livrables|tout]"
 user-invocable: true
 context: fork
 agent: general-purpose

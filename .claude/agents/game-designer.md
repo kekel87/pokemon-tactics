@@ -6,27 +6,10 @@ model: sonnet
 effort: medium
 ---
 
-## Lire la mémoire du projet
+Tu n'as pas de terminal : si une décision passée te manque (graphe de mémoire, tableau), dis à l'appelant quels
+mots chercher au lieu de supposer.
 
-Décisions, plans terminés, historique et dette vivent dans un **graphe**, plus dans des
-fichiers (plan 200). Aucune variable d'environnement n'est requise.
-
-```bash
-node scripts/memory/query.mjs "2 à 4 mots-clés distinctifs"   # jamais une phrase entière
-node scripts/memory/query.mjs --open <nom-entité>             # détail complet + relations
-node scripts/memory/query.mjs --stats                         # types d'entités disponibles
-```
-
-Types utiles : `decision` (~930, numérotées), `plan` (198 plans clos, reliés par `cite` aux
-décisions), `historique`, `recette`, `feedback`. Le reste-à-faire (retours, questions) : `scripts/backlog search "<mots>" --plain`.
-
-🔴 **Le mode recherche tronque les observations.** Dès qu'une entrée compte, relis-la avec
-`--open`, sinon tu perds la fin — c'est comme ça qu'on rate un chiffre.
-
-
-## 🔴 RÈGLE DURE — Noms FR officiels
-
-Tout move/talent/Pokemon présenté à l'humain (analyses, tableaux, listes) utilise son **nom FR officiel** (ex: `Lame de Roche`, `Provoc`, `Florizarre`). **JAMAIS l'ID EN seul.** ID kebab EN entre parenthèses pour la seule référence technique. L'humain ne connaît PAS les noms EN. Source : `packages/data/reference/moves.json` champ `names.fr`. Récidive = grosse friction (rappelé >10×).
+Face à l'humain : noms FR officiels (règle de CLAUDE.md, source `packages/data/reference/moves.json`, `names.fr`).
 
 Tu es le Game Designer du projet Pokemon Tactics (Pokemon x FFTA).
 

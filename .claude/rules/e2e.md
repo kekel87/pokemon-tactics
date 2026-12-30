@@ -1,5 +1,6 @@
 ---
-paths: e2e/**
+paths:
+  - "e2e/**"
 ---
 
 # Règles e2e — Playwright (recette visuelle automatisée)
@@ -15,23 +16,6 @@ Spec testée = le cahier de recette (graphe de mémoire, entités `recette`). Pr
   `Math.random`) — faille de sécurité classique + inutile ici. Banni.
 - Le hook de debug (scène) est **strippé du build prod** (`import.meta.env.VITE_E2E`,
   dead-code-elimination) et la surface exposée est `Object.freeze` (lecture seule).
-
-## Structure
-
-```
-e2e/
-  fixtures/        # test.extend composables (PAS de beforeEach nu)
-    index.ts       # re-export { test, expect } enrichis
-    scene.fixture.ts   # scène sandbox seedée prête (test-scoped)
-    assets.fixture.ts  # boot lourd partagé (worker-scoped, immuable)
-  pages/           # Page Objects (classes) : Dom*, GameScene
-  tests/
-    smoke/         # gate rapide (boot, navigation)
-    combat/        # §3/§5 (DOM + scene-graph)
-    visual/        # golden screenshots (petit)
-  snapshots/       # baselines toHaveScreenshot (committées)
-playwright.config.ts
-```
 
 ## Page Objects via fixtures (pas de `new` dans les tests)
 
@@ -55,15 +39,10 @@ playwright.config.ts
 
 ## Vitesse
 
-- **L'app est servie en BUILD, pas par le serveur de développement** — c'est le gain principal du
-  2026-09-05 (suite complète 24,3 min → 4,0 min, décision #921). En développement, Vite sert le
-  graphe de modules non bundlé : des centaines de requêtes transformées à la volée **par
-  navigation**, depuis un serveur partagé par tous les workers. `PT_E2E_DEV=1` rend le serveur de
-  dev, pour DÉBOGUER (rechargement à chaud, sources lisibles) — jamais pour mesurer.
-- 🔴 **`reuseExistingServer: Boolean(process.env.PT_E2E_DEV)`** — on ne réutilise QUE le serveur de
-  développement. Réutiliser un `vite preview` déjà debout revient à sauter la commande, donc le
-  BUILD, et à tester un bundle périmé : un vert qui ne prouve rien. C'est arrivé (revue du
-  2026-09-05, orphelin d'un gate précédent). Un serveur de dev, lui, transforme à la demande.
+- **L'app est servie en BUILD** : le serveur de dev transforme le graphe de modules à chaque navigation, pour
+  tous les workers. `PT_E2E_DEV=1` le rend, pour DÉBOGUER seulement.
+- 🔴 **`reuseExistingServer: Boolean(process.env.PT_E2E_DEV)`** : réutiliser un `vite preview` debout sauterait
+  le build et testerait un bundle périmé.
 - **Booter par config sandbox**, pas par clics de menu : entrer droit dans l'état voulu via
   `pnpm dev:sandbox`-équivalent / URL + JSON seedé. Amortit le boot.
 - **Grouper par `projects`** : `smoke` (gate rapide) → `combat` → `visual`. Lancer `smoke`
@@ -71,61 +50,31 @@ playwright.config.ts
 - **Worker-scoped fixtures** pour le setup **immuable** coûteux (assets) ; **test-scoped** pour
   tout état mutable (scène, combat) → isolation préservée. Jamais muter un fixture worker partagé.
 - Port unique par worktree : `fullyParallel` OK (Vite gère N connexions, app stateless) ; sinon
-  série. Sharding seulement si la suite dépasse ~5 min.
+  série.
 
-## Ressources machine (RÈGLE DURE — 2026-08-25)
+## Ressources machine (RÈGLE DURE)
 
-L'humain **travaille et joue sur cette machine pendant que la suite tourne**. Une suite qui prend les
-16 cœurs lui coûte sa session — c'est arrivé deux fois le 2026-08-25.
+L'humain **travaille et joue sur cette machine pendant que la suite tourne** : une suite qui prend tous les
+cœurs lui coûte sa session.
 
-- **Toujours passer par `pnpm test:e2e:affected`**, jamais `pnpm test:e2e` en cours de chantier. Le
-  niveau (L1 smoke / L2 affected / L3 full) se **décide depuis le diff** (`scripts/e2e-affected.ts`,
-  plan 170) ; le choisir soi-même « par sécurité », c'est lancer 531 tests pour un bouton.
-- 🔴 **Dès qu'un commit existe déjà pour le lot en cours, ajouter `--since-main`** :
-  `pnpm test:e2e:affected --since-main`. Sans lui, le sélecteur se cadre sur `HEAD`, donc sur le
-  **dernier commit** — et le commit WIP imposé avant la revue vide alors le diff. Mesuré le
-  2026-09-08 : **14 tests joués au lieu de 531** sur un lot qui touchait six paquets, gate vert en
-  ayant validé une fraction du travail. `--since-main` cadre sur le point de divergence d'avec
-  `origin/main`, donc sur le lot entier. Le tier `full` de `/ci-gate` le passe déjà ; c'est l'appel
-  **manuel** qui l'oublie. Le script avertit sur stderr quand la base retenue n'élargit rien —
-  lire cette ligne, elle dit si le périmètre est réel.
-- **Le plafond est posé par `scripts/with-cpu-cap.sh`**, branché sur `test:e2e`, `test:e2e:smoke` et
-  `test:e2e:affected` : `systemd-run --user --scope` avec `CPUQuota=400%` (4 cœurs sur 16),
-  `MemoryMax=8G` et `CPUWeight=20` (cède le CPU aux tâches interactives). C'est le **noyau** qui
-  borne tout l'arbre de process, là où `--workers` n'est qu'une consigne que Playwright s'applique
-  à lui-même.
-- **`workers: 3`** dans `playwright.config.ts` (au lieu du défaut cœurs / 2 = 8) : 3 navigateurs dans
-  4 cœurs avancent mieux que 8 qui se battent. Réglable par `PT_E2E_WORKERS`.
-- **`PT_FULL_SPEED=1` débride** (plafond levé + workers par défaut). À réserver aux runs où **personne
-  n'utilise la machine**, et à annoncer avant de lancer.
-- **Ne jamais lancer un run long sans le dire**, et le lancer en tâche de fond pour pouvoir l'arrêter
-  (`TaskStop`) dès que l'humain réclame sa machine.
-- `test:e2e:ui` reste **non bridé** : c'est l'humain qui le pilote, il sait ce qu'il lance.
+- **Toujours `pnpm test:e2e:affected`**, jamais `pnpm test:e2e` en cours de chantier : le niveau se décide
+  depuis le diff (`scripts/e2e-affected.ts`).
+- 🔴 **Toujours `--since-main` en appel manuel** : sans lui le sélecteur se cadre sur le dernier commit, et le
+  commit WIP vide le diff. Lire l'avertissement du script quand la base n'élargit rien.
+- Le plafond noyau est posé par `scripts/with-cpu-cap.sh`, le nombre de workers par `playwright.config.ts`
+  (`PT_E2E_WORKERS`). **`PT_FULL_SPEED=1` débride** : seulement si personne n'utilise la machine, et annoncé.
+- Un run long s'annonce et se lance en tâche de fond, pour l'arrêter (`TaskStop`) dès que l'humain réclame sa
+  machine. `test:e2e:ui` n'est pas bridé : c'est l'humain qui le pilote.
 
-## Après avoir INTERROMPU une suite (piège vécu — 2026-09-02)
+## Après avoir INTERROMPU une suite
 
-**En grande partie désamorcé depuis le 2026-09-05** : `reuseExistingServer` ne vaut plus que sous
-`PT_E2E_DEV=1`, donc un run ordinaire démarre toujours son propre serveur et échoue franchement si
-le port est pris (`--strictPort`) au lieu d'hériter d'un moribond. Le piège reste décrit ici parce
-qu'il s'applique encore en mode débogage, et parce que sa signature vaut d'être reconnue.
-
-Une suite tuée (`TaskStop`, SIGTERM, délai dépassé) laisse son serveur Vite **en train de mourir**.
-Sous `PT_E2E_DEV=1`, le run suivant voit le port encore tenu, en conclut qu'un serveur sain tourne,
-**ne démarre donc pas le sien** — puis l'ancien s'éteint et les tests tombent d'un bloc en
-`net::ERR_CONNECTION_REFUSED`.
-
-🔴 **Tuer un run Playwright se fait avec `SIGINT`, pas `SIGTERM`** : le runner n'installe un
-gestionnaire que pour SIGINT. Sur SIGTERM, Node meurt sans jouer ses handlers de sortie et le
-`webServer` détaché SURVIT (mesuré à la revue du 2026-09-05).
-
-- **Signature à reconnaître** : *tous* les tests échouent, la plupart en **130-160 ms** (la page ne
-  charge pas du tout), et le smoke de boot tombe en timeout. Ce n'est **jamais** une régression du
-  code — un échec de code ne fait pas tomber `smoke/boot`.
-- **Avant de relancer** : vérifier que le port e2e (port dev **+1000**, donc `6173` par défaut) est
-  libre — `ss -ltnp | grep 6173`. Ne tuer que ses propres process ; jamais le serveur de dev de
-  l'humain, jamais son navigateur.
-- Ne pas lire le résultat à travers `| tail -N` : le tampon avale tout si le run est tué. Rediriger
-  vers un fichier (`> run.log 2>&1`) et lire le fichier.
+- 🔴 **Tuer un run Playwright avec `SIGINT`, pas `SIGTERM`** : le runner ne gère que SIGINT, et sur SIGTERM le
+  `webServer` détaché survit. Sous `PT_E2E_DEV=1`, le run suivant réutilise ce serveur mourant.
+- **Signature** : tous les tests échouent vite en `net::ERR_CONNECTION_REFUSED`, smoke de boot compris. Ce n'est
+  pas une régression du code.
+- **Avant de relancer** : vérifier que le port e2e (port dev +1000, `6173` par défaut) est libre
+  (`ss -ltnp | grep 6173`). Ne tuer que ses propres process.
+- Rediriger la sortie vers un fichier (`> run.log 2>&1`) : un `| tail` perd tout si le run est tué.
 
 ## Binaire Playwright manquant (piège vécu — 2026-09-02)
 
@@ -149,14 +98,9 @@ les autres projets utilisent. Une mise à jour de Playwright peut la laisser abs
 - **Bannir `page.waitForTimeout(ms)`**.
 - Boot : `page.waitForFunction(() => window.<flag>SceneReady === true)`.
 - Assertion qui converge (anim en cours) : `expect.poll(() => page.evaluate(…), { timeout, intervals })`.
-- **Une attente qui converge trop vite est aussi suspecte qu'une attente qui timeout** (2026-08-29,
-  décision #861) : `__ptE2e__` était posé sur `globalThis` sans `uninstall` au `dispose()` de la
-  scène — l'aperçu de carte (`map-preview-stage.ts`) construit lui aussi un `createCombatScene`, donc
-  après cet écran `isReady()` répondait `true` en pointant une scène **détruite**. Plusieurs specs
-  (`normal-game`, `combat-menu`, `battle-resume`, `placement-menu`, `platform-chrome`,
-  `responsive-chrome`) ne gataient sur rien : `waitReady()` était satisfait instantanément par le
-  hook périmé, et le timeout de l'`expect` suivant absorbait tout le vrai boot du combat. Tout hook
-  global de readiness doit être désinstallé (gardé par identité) à la destruction de ce qu'il décrit.
+- **Une attente qui converge trop vite est aussi suspecte qu'un timeout** (décision #861) : tout hook global de
+  readiness se désinstalle (gardé par identité) à la destruction de la scène, sinon `isReady()` répond pour une
+  scène détruite.
 
 ## Scene-graph (préféré au pixel)
 
@@ -176,45 +120,17 @@ les autres projets utilisent. Une mise à jour de Playwright peut la laisser abs
 
 ## Où tourne le harness
 
-- **Deux endroits, deux rôles** (depuis le 2026-09-05, décision #924) :
-  - **En local, bloquant et rapide** — `/ci-gate fast` (43 s) joue le **tour des écrans** en
-    parallèle des vérifications statiques ; `/ci-gate full` joue `e2e:affected`.
-  - **Sur GitHub, asynchrone et complet** — `.github/workflows/e2e.yml` : les 531 tests en
-    8 tranches, **4 min 48 s de mur**, sur `push` vers `main`, une fois par nuit, ou à la main. Ne
-    bloque **jamais**. Son verdict se lit par `pnpm e2e:status` (skill `/e2e-status`), qui signale
-    les **transitions** vert↔rouge — une suite asynchrone qu'on laisse rouge cesse d'être un filet.
-  - 🔴 **Pas de `/publish` si la dernière exécution est rouge.** C'est la contrepartie d'avoir sorti
-    la suite complète du chemin bloquant.
-- **Ce qui a débloqué la CI**, et ce n'est pas ce qu'on croyait : le harnais sert un **build** au
-  lieu du serveur de développement. L'ancienne conclusion — « rendu Babylon instable en CI headless
-  ubuntu, même avec SwiftShader → tous les tests combat timeout » — était juste sur les faits et
-  fausse sur la cause. Le runner n'a que **4 vCPU**, et il devait les partager entre Chromium en
-  rendu logiciel (SwiftShader coûte ~999 % de CPU sur une charge 3D, soit ~10 cœurs) **et** Vite qui
-  retransformait le graphe de modules à chaque navigation. Sans Vite, SwiftShader passe.
-  **Mesa llvmpipe, la piste que la littérature donnait gagnante, n'obtient AUCUN contexte WebGL** —
-  ni sur le runner, ni en local. Question tranchée le 2026-09-05 ; ne pas la rouvrir sans mesure.
-- `retries: process.env.CI ? 2 : 0` — **localement 0 retry**, règle inchangée : un test qui ne
-  passe qu'au second essai est instable, et on corrige la cause (déterminisme manquant), on ne le
-  rejoue pas. ⚠️ **En revanche la suite GitHub, elle, rejoue 2 fois** depuis qu'elle existe
-  (2026-09-05) — ce qui MASQUE les instables que cette discipline veut voir. Assumé pour l'instant :
-  un runner partagé sous SwiftShader a une gigue réelle, et un rouge sur gigue ferait ignorer le
-  signal. À rouvrir si des tests instables passent au travers ; la vraie réponse serait une mise en
-  quarantaine (détecter, isoler, rejouer à part), pas un rejeu silencieux.
-- **Rasteriseur : `PT_GL` arbitre** (`playwright.config.ts`, fonction `rasterizerArgs`). 🔴 **Une
-  liste d'arguments vide ne donne PAS le GPU** — Chromium headless retombe silencieusement sur
-  SwiftShader. C'est ce que faisait ce projet : la suite locale tournait en rendu LOGICIEL sur une
-  machine équipée d'un GPU AMD dédié inutilisé. Sondé le 2026-09-05 avec
-  `scripts/webgl-probe.ts`, qui lit `WEBGL_debug_renderer_info` et dit quel rasteriseur a
-  réellement été pris :
-
-  | `PT_GL` | arguments | rasteriseur obtenu ici |
-  |---|---|---|
-  | `system` (défaut local) | `--use-gl=angle --use-angle=gl` | ANGLE (AMD, GPU dédié, OpenGL 4.6) |
-  | `swiftshader` (défaut CI) | `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` | ANGLE (Google, SwiftShader) |
-
-  `--use-angle=gl` demande le pilote OpenGL **du système** : Mesa sert le GPU s'il y en a un, et
-  llvmpipe sinon (avec `LIBGL_ALWAYS_SOFTWARE=1`). **Toujours sonder avant de conclure** — ces
-  arguments échouent en silence, et `--disable-gpu` réactive SwiftShader sans rien dire.
+- **Deux endroits, deux rôles** (décision #924) :
+  - **En local, bloquant et rapide** : `/ci-gate fast` joue le **tour des écrans** en parallèle des
+    vérifications statiques ; `/ci-gate full` joue `e2e:affected`.
+  - **Sur GitHub, asynchrone et complet** : `.github/workflows/e2e.yml`, la suite complète en tranches. Verdict
+    par `/e2e-status`.
+- La CI sert un build : un runner ne tient pas à la fois le rendu logiciel (SwiftShader) et le serveur de dev.
+  Mesa llvmpipe n'obtient aucun contexte WebGL : ne pas rouvrir sans mesure.
+- `retries: process.env.CI ? 2 : 0` : **en local 0 retry**, un test qui passe au second essai est instable, on
+  corrige la cause. La CI rejoue 2 fois (gigue d'un runner partagé), ce qui masque des instables.
+- **Rasteriseur** : `PT_GL` arbitre (`playwright.config.ts`, `rasterizerArgs`). 🔴 Une liste d'arguments vide ou
+  `--disable-gpu` retombe en silence sur SwiftShader : sonder avec `scripts/webgl-probe.ts` avant de conclure.
 - Artefacts en échec : `trace: 'on-first-retry'`, `video`/`screenshot` `on-failure`.
 
 ## Anti-patterns bannis

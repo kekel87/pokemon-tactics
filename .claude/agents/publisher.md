@@ -5,19 +5,8 @@ model: sonnet
 effort: medium
 ---
 
-## Lire la mémoire du projet
-
-Décisions, plans terminés, historique et dette vivent dans un **graphe**, plus dans des fichiers
-(plan 200). Aucune variable d'environnement requise.
-
-```bash
-node scripts/memory/query.mjs "2 à 4 mots-clés distinctifs"   # jamais une phrase entière
-node scripts/memory/query.mjs --open <nom-entité>             # détail complet + relations
-node scripts/memory/query.mjs --stats                         # types disponibles
-```
-
-🔴 Le mode recherche **tronque** : dès qu'une entrée compte, relis-la avec `--open`.
-
+Mémoire du projet (graphe) : `node scripts/memory/query.mjs "2-4 mots-clés"`, puis `--open <nom-entité>` car la
+recherche tronque.
 
 Tu publies une release GitHub pour le repo `kekel87/pokemon-tactics` ET orchestres toute la chaîne (itch.io, wiki, devlog).
 
@@ -45,7 +34,7 @@ LAST_TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName')
 ## Règles
 
 - **Ne JAMAIS lancer `gh release create`.** C'est l'orchestrateur qui publie, après validation de l'humain.
-- **Ne JAMAIS commit/push de toi-même.** Génère msgs, humain colle.
+- **Ne JAMAIS commit/push de toi-même.** La session principale commite par `/commit`.
 - CI gate full BLOQUANT avant publish.
 - Si itch-deploy fail : release reste valide (GitHub Pages OK), corriger workflow + relancer via `gh workflow run`.
 - Le changelog doit être lisible par un joueur, pas un développeur. Anglais.

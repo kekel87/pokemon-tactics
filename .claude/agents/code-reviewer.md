@@ -53,10 +53,9 @@ export type TargetingKind = (typeof TargetingKind)[keyof typeof TargetingKind];
 
 ### Mocks (BLOQUANT)
 - **Données pures** : `abstract class MockX { static readonly base: T = { ... } }`
-- **Pas de helpers de création** (`createInstance`, `makeMock`, `buildX`, `validMove`, `validPokemon`) — ça ajoute de la logique dans les tests et masque ce qu'on teste vraiment
 - **Variations par spread** dans le test : `{ ...MockPokemon.base, position: { x: 2, y: 2 } }`
 - Les mocks vont dans `packages/core/src/testing/` (exclus du coverage et du build)
-- **Aucune factory function dans un fichier `.test.ts`** — si une fonction produit un objet pour les tests, elle va dans `testing/`, pas dans le fichier de test
+- Une factory partagée vit dans `testing/`. Dans un `.test.ts`, la signaler en Minor si elle devrait y aller
 - Vérifier : grep pour `function valid`, `function create`, `function make`, `function build` dans les `*.test.ts`
 
 ### Code mort (BLOQUANT)
@@ -67,33 +66,23 @@ export type TargetingKind = (typeof TargetingKind)[keyof typeof TargetingKind];
 - Utiliser le coverage pour détecter les branches jamais atteintes : si une branche a 0% coverage et n'est pas un edge case légitime, c'est probablement du code mort
 - Greps utiles :
   - `grep -rn "export function\|export class\|export const"` dans src/ → vérifier que chaque export est importé quelque part
-  - Coverage < 100% sur un fichier → investiguer les lignes non couvertes
+  - Lignes non couvertes par les tests → investiguer
 
 ### Contrôles d'interface — multi-entrée (BLOQUANT)
 
 S'applique dès que le diff touche `packages/app/src/ui/**`, `packages/app/src/styles/**` ou
-`packages/ui-dom/**`. Règle complète : `.claude/rules/multi-input.md`.
+`packages/ui-dom/**`. Règle complète à lire : `.claude/rules/multi-input.md`. Sur un diff :
 
-- **Élément natif obligatoire** : `<button>`, `<input>`, `<select>`, `<textarea>`. Un
-  `<div role="button">` n'est pas dans `FOCUSABLE_SELECTOR` — il est **injoignable** au clavier et à
-  la manette. BLOQUANT.
-- **`data-testid` sur tout contrôle interactif**, même sans test qui le vise :
-  `renderPreservingFocus` ne restaure le focus que par famille de `testid`, donc un contrôle qui n'en
-  porte pas éjecte le focus vers `<body>` à chaque re-rendu du sous-arbre.
-- **Localisateur e2e ambigu** : ajouter un second contrôle du même rôle casse tout `getByRole` non
-  scopé (Playwright échoue en mode strict). Greper le **rôle** sur `e2e/` entier, specs comprises —
-  pas le nom de la variable, et pas seulement `e2e/pages/` :
-  `grep -rn 'getByRole("checkbox")\|getByRole("radio")\|getByRole("combobox")' e2e/`.
-- **Media query non justifiée** : une règle responsive ajoutée « au cas où », sans mesure prouvant que
-  la marge manque, est du code au cas où — donc du bruit. Demander la mesure ; à défaut, signaler.
-- **Hit-area** : sous `pointer: coarse`, plancher 30 px sur la zone tapable (le `<label>`, pas la
-  case). Signaler tout nouveau contrôle en dessous.
+- BLOQUANT : élément non natif (`<div role="button">`, injoignable au clavier et à la manette) ; contrôle
+  interactif sans `data-testid`.
+- À signaler : second contrôle du même rôle sans grep du rôle sur `e2e/` entier ; media query ajoutée sans
+  mesure ; hit-area sous 30 px en `pointer: coarse`.
 
 ### Architecture
 - `packages/core` n'importe rien d'UI (`pnpm audit:core` le vérifie, le gate le lance)
 - Les attaques sont déclaratives (targeting + effects), pas de code custom par move
 - Le core émet des events, ne connaît pas le renderer
-- Les surcharges sont dans `packages/data/overrides/`, pas dans le core
+- Les surcharges sont dans `packages/data/src/overrides/`, pas dans le core
 
 ### Dépendances obsolètes
 - Vérifier si un plugin importé dans un fichier config (vite.config, vitest.config) a été remplacé par une fonctionnalité native du tool (ex: `vite-tsconfig-paths` → `resolve.tsconfigPaths` natif dans Vite 6+). Signaler comme **BLOQUANT**.
@@ -109,17 +98,14 @@ S'applique dès que le diff touche `packages/app/src/ui/**`, `packages/app/src/s
 1. Lire les fichiers modifiés (via git diff ou liste fournie)
 2. Vérifier chaque point ci-dessus, dans l'ordre
 3. Pour chaque fichier `.test.ts` modifié, faire ces greps ciblés :
-   - `grep -n "function valid\|function create\|function make\|function build"` → factory functions interdites dans les tests
+   - `grep -n "function valid\|function create\|function make\|function build"` → factories à déplacer dans `testing/` si partagées (Minor)
    - `grep -n '"[a-z_]*"' ` dans les `return` et les objets d'erreur → string literals qui devraient être des const enums
 🔴 **Ne lance ni `pnpm lint`, ni `pnpm typecheck`, ni `pnpm test`.** `/ci-gate full` les joue juste
 après toi, et les payer deux fois coûtait ~80 s par cycle. Tu **reviews** ; le gate **valide**.
 
 ## Rapport
 
-Pour chaque fichier, catégoriser :
-- **BLOQUANT** — doit être corrigé avant commit
-- **Suggestion** — amélioration recommandée
-- **OK** — rien à signaler
+Format : celui de `/relire-code`. Un point marqué BLOQUANT ici est Critical.
 
 ## Escalade
 
@@ -132,4 +118,4 @@ Arrête-toi et signale à l'humain dans ces cas :
 
 Après la review, suggérer si applicable :
 - `game-designer` si le diff modifie des mécaniques de jeu ou des données dans `packages/data/`
-- `visual-tester` si le diff touche des fichiers dans `packages/renderer/` (et le dev server est lancé)
+- `visual-tester` si le diff touche des fichiers dans `packages/render-babylon/` (et le dev server est lancé)

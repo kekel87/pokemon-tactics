@@ -2,7 +2,7 @@
 
 > Palette de couleurs, conventions visuelles et guide de brand.
 > Source de vérité des valeurs : `packages/view-core/src/constants.ts` (partagées), `packages/render-babylon/src/babylon-constants.ts`
-> (rendu 3D), `packages/ui-dom/src/styles/tokens.css` (interface).
+> (rendu 3D), `packages/app/src/styles/tokens.css` (interface).
 
 ---
 

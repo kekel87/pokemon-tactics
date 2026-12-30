@@ -28,6 +28,4 @@ task-execution`) ; graphe : `scripts/memory/README.md` et `query.mjs --help`.
 
 ## Garde-fous
 
-- Aucune carte nouvelle hors question et retour sans accord explicite de l'humain.
-- Jamais une carte en « Validé » : c'est l'humain qui valide.
 - Ne documenter que ce qui est fait, chaque note datée.

@@ -21,7 +21,7 @@ Lance le dev server **seulement si l'appelant ne dit pas qu'il tourne déjà** :
 ```bash
 curl -s -o /dev/null -w "%{http_code}" http://localhost:5173
 # Si 000 → le lancer :
-pnpm --filter @pokemon-tactic/renderer dev > /tmp/claude/devserver.log 2>&1 &
+pnpm dev > /tmp/claude/devserver.log 2>&1 &
 sleep 3
 ```
 
@@ -30,10 +30,10 @@ sleep 3
 - URL par défaut : `http://localhost:5173`
 - Utilise `browser_navigate` pour ouvrir la page
 
-### 3. NE PAS faire de snapshot d'accessibilité
+### 3. Choisir le signal
 
-- Le jeu est un canvas WebGL — `browser_snapshot` ne retourne rien d'utile (juste `<canvas>`)
-- Passe **directement** au screenshot pour comprendre l'état de l'écran
+- Menus et HUD : vrai DOM (`browser_snapshot`, sélecteurs role/text/testid).
+- Plateau 3D (canvas WebGL) : captures.
 
 ### 4. Prendre des screenshots
 
@@ -52,7 +52,6 @@ sleep 3
 
 - Interagis quand c'est nécessaire pour atteindre l'écran à tester (navigation menu → combat)
 - Utilise les coordonnées documentées dans `visual-tester-knowledge.md` plutôt que de les deviner
-- **Ne PAS faire de `browser_snapshot`** entre les interactions — ça ralentit sans rien apporter sur un canvas WebGL
 - Prends un screenshot **seulement aux étapes clés** (pas entre chaque clic de navigation)
 - Pour le hover d'une tile sur le board (canvas Babylon WebGL), utilise `browser_run_code_unsafe` avec `page.mouse.move(x, y)` (browser_hover ne fonctionne pas sur canvas). Les menus/HUD sont du vrai DOM → sélecteurs role/text/testid (voir `.claude/rules/e2e.md`)
 
@@ -75,16 +74,9 @@ sleep 3
 
 ### Multi-entrée et responsive (si le diff touche un contrôle d'interface)
 
-Règle complète : `.claude/rules/multi-input.md`. **Mesurer, pas juger à l'œil** — un screenshot ne
-dit ni si un contrôle est atteignable au clavier, ni si une hit-area fait 30 px.
-
-- **Clavier** : partir d'un contrôle voisin, presser de vraies flèches (`browser_press_key`), relire
-  `document.activeElement.dataset.testid` après chaque appui. `.focus()` sur la cible ne prouve rien.
-- **Géométrie** : par viewport, relever `scrollWidth > clientWidth` sur le conteneur, la marge
-  restante, et la taille des hit-areas (`getBoundingClientRect` via `browser_evaluate`).
-- **Viewports** : 568×320, 667×375, 1024×768, 1920×1080, 2560×1440.
-- **Media query suspecte** : la neutraliser en ligne et re-mesurer. Si rien ne change, elle est
-  inutile — le signaler.
+Suivre `.claude/rules/multi-input.md` (**mesurer, pas juger à l'œil**) : vraies flèches par
+`browser_press_key` en relisant `document.activeElement.dataset.testid`, géométrie et hit-areas par
+`browser_evaluate`, à chacun de ses viewports.
 
 ### Erreurs
 - Pas d'erreurs JavaScript dans la console
@@ -131,7 +123,7 @@ La vérification est complète quand :
 - Lance le dev server toi-même s'il ne tourne pas (voir étape 1)
 - Prends toujours au moins 1 screenshot comme preuve
 - Sois factuel : décris ce que tu vois, pas ce que tu penses qu'il devrait y avoir
-- Le jeu est un canvas WebGL — `browser_snapshot` est inutile, appuie-toi exclusivement sur les screenshots
+- Menus et HUD : DOM (`browser_snapshot`, sélecteurs). Plateau 3D : captures
 - Mets à jour `.claude/knowledge/visual-tester-knowledge.md` si tu découvres de nouvelles positions, gotchas ou workflows
 
 ## Escalade
@@ -158,4 +150,4 @@ Si tu sens que tu vas dépasser :
 
 ## Shortcut — sandbox JSON direct
 
-Pour tester un état de combat précis (post-attaque, avec terrain spécifique, etc.), utilise `pnpm dev:sandbox '<JSON>'` au lieu de naviguer dans les menus. Voir `SandboxConfig` dans `packages/view-core/src/sandbox/` (déplacé au refactor des paquets, plans 125-126) et `.claude/skills/recette/config-sandbox.md` pour fabriquer le JSON (`pnpm sandbox:check` le vérifie).
+Pour tester un état de combat précis (post-attaque, avec terrain spécifique, etc.), utilise `pnpm dev:sandbox '<JSON>'` au lieu de naviguer dans les menus. Voir `SandboxConfig` dans `packages/view-core/src/sandbox-config.ts` et `.claude/skills/recette/config-sandbox.md` pour fabriquer le JSON (`pnpm sandbox:check` le vérifie).

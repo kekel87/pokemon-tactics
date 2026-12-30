@@ -43,11 +43,6 @@
 - Le champ `target` indique le ciblage 2v2 (utile pour move-pattern-designer)
 - `basePower: 0` = move de statut (pas de degats)
 
-## Pokemon deja dans packages/data/
-
-Limite du roster : 151 premiers Pokemon (Gen 1) — decision #92.
-150 Pokemon jouables (Gen 1 complète) actuellement. Voir `packages/data` (source de vérité des Pokemon, movesets et talents) pour la liste.
-
 ## Smogon competitive sets (pkmn.github.io)
 
 - Smogon dex SPA pages are JS-rendered — WebFetch only gets "Loading..." → use pkmn.github.io instead

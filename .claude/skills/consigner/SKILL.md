@@ -21,7 +21,7 @@ Outils du graphe : `scripts/memory/README.md` et `query.mjs --help`.
    Le fichier du plan reste dans `docs/plans/`, statut `done` et tableau d'écarts en tête.
 4. Retours de joueurs soldés : leur carte `retour` passe « À valider » avec une note qui dit ce que le lot a
    changé (`scripts/backlog task edit <id> -s "À valider" -a @michael --append-notes "…"`) ; l'humain la passe
-   « Validé ». Un défaut trouvé en route : demander à l'humain, aucune carte sans son accord.
+   « Validé ». Un défaut trouvé en route : demander à l'humain.
 5. Documents, selon la table ci-dessous ; un document décrit le jeu tel qu'il est, son historique va au
    graphe. Critère : `pnpm audit:flow` vert (plafond 150 Ko par document, alerte à 110 Ko).
 6. Métriques de calibrage, en silence, dans `plan-<n>-implementation` : à l'arrêt 1, profondeur suggérée,

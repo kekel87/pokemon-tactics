@@ -10,7 +10,7 @@
  *
  * Biais conservateur : tout doute → L3. Un faux positif coûte du temps ; un faux négatif cache une
  * régression → interdit. **Le filet exhaustif est la suite GitHub** (`.github/workflows/e2e.yml`,
- * les 531 à chaque poussée vers `main` et chaque nuit), et `/publish` refuse de publier sur son
+ * la suite complète à chaque poussée vers `main` et chaque nuit), et `/publish` refuse de publier sur son
  * rouge — ce n'est plus `/ci-gate slow`, qui reste le recours hors ligne.
  *
  * ⚠️ **Ce que la version d'avant le 2026-09-05 faisait vraiment** : elle n'avait qu'un cran
@@ -647,9 +647,9 @@ export function decide(baseRef: string | undefined, injected: DecideInputs = {})
    * écrans, les specs `dom`, le combat hors mécaniques, et le visuel.
    *
    * Pourquoi plus « tout » (2026-09-05, décision #926) : cette escalade datait d'un monde où le
-   * filet exhaustif n'existait qu'en local. Depuis, les 531 tournent sur GitHub à chaque poussée
-   * vers `main` et chaque nuit (`.github/workflows/e2e.yml`, ~5 min, sans bloquer personne).
-   * Rejouer les 531 EN LOCAL « au cas où » refait à la main ce qu'une machine gratuite fait déjà —
+   * filet exhaustif n'existait qu'en local. Depuis, la suite complète tourne sur GitHub à chaque poussée
+   * vers `main` et chaque nuit (`.github/workflows/e2e.yml`, sans bloquer personne).
+   * La rejouer EN LOCAL « au cas où » refait à la main ce qu'une machine gratuite fait déjà —
    * et c'est exactement ce qui a rendu ce sélecteur inutile pendant des mois : un simple ajout de
    * script npm dans `package.json` déclenchait 6,4 minutes de e2e.
    *

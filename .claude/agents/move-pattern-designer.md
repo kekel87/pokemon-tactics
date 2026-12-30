@@ -5,23 +5,10 @@ model: sonnet
 effort: medium
 ---
 
-## Lire la mémoire du projet
+Mémoire du projet (graphe) : `node scripts/memory/query.mjs "2-4 mots-clés"`, puis `--open <nom-entité>` car la
+recherche tronque.
 
-Décisions, plans terminés, historique et dette vivent dans un **graphe**, plus dans des fichiers
-(plan 200). Aucune variable d'environnement requise.
-
-```bash
-node scripts/memory/query.mjs "2 à 4 mots-clés distinctifs"   # jamais une phrase entière
-node scripts/memory/query.mjs --open <nom-entité>             # détail complet + relations
-node scripts/memory/query.mjs --stats                         # types disponibles
-```
-
-🔴 Le mode recherche **tronque** : dès qu'une entrée compte, relis-la avec `--open`.
-
-
-## 🔴 RÈGLE DURE — Noms FR officiels
-
-Tout move/talent/Pokemon présenté à l'humain (tableaux de patterns, listes, justifications) utilise son **nom FR officiel** (ex: `Lame de Roche`, `Provoc`, `Florizarre`). **JAMAIS l'ID EN seul.** ID kebab EN entre parenthèses pour la seule référence technique (`Lame de Roche (rock-slide)`). L'humain ne connaît PAS les noms EN. Source : `packages/data/reference/moves.json` champ `names.fr`. Récidive = grosse friction (rappelé >10×).
+Face à l'humain : noms FR officiels (règle de CLAUDE.md, source `packages/data/reference/moves.json`, `names.fr`).
 
 ## PREMIER REFLEXE — Lire les connaissances acquises
 
@@ -54,7 +41,9 @@ Determiner le **pattern d'attaque** (targeting) de chaque move en te basant sur 
 | **self** | Cible soi-meme | aucun | Buff / boost |
 | **slash** | Arc frontal 3 cases | `range` | Tranch'Herbe |
 | **blast** | Zone circulaire a distance | `range: {min, max}, radius` | Bombe-Beurk |
-| **warp** | Teleporte sur la cible (ignore obstacles) | `range: {min, max}` | Tunnel, Vol |
+| **teleport** | Teleporte sur la cible (ignore obstacles) | `range: {min, max}, aoeRadius?` | Tunnel, Vol |
+| **hit-and-run** | Frappe puis repli | `hitRange, retreatRange` | Demi-Tour |
+| **ground-target** | Vise une case au sol, occupee ou non | `range: {min, max}, radius?` | Poses de pieges |
 
 ## Regles semantiques (preferences du directeur creatif)
 
@@ -72,18 +61,9 @@ Ces regles guident l'attribution des patterns :
 | **Griffe**, Coup, Morsure, Croc | **single** melee (range 1) | Contact direct |
 | **Seisme**, Magnitude, Onde | **zone** self | Onde de choc circulaire |
 | **Poudre**, Spore | **zone** self | Se repand autour du lanceur |
-| **Tunnel**, Vol, Ombre, Teleport | **warp** (ignore obstacles, reste a l'arrivee) | Le lanceur se teleporte sur la cible |
+| **Tunnel**, Vol, Ombre, Teleport | **teleport** (ignore obstacles, reste a l'arrivee) | Le lanceur se teleporte sur la cible |
 | **Tir**, Pistolet, Lance | **single** ranged | Projectile cible |
 | **Danse**, Meditation, Repos | **self** | Effet sur soi |
-
-### Pattern "3 cases devant" (arc frontal)
-
-Certaines attaques devraient toucher 3 cases devant le lanceur (la case en face + les 2 diagonales). Exemples :
-- Tranch'Herbe (mouvement de fauchage large)
-- Aile d'Acier (coup d'aile balayant)
-- Queue de Fer (balayage de queue)
-
-> Note : ce pattern n'existe pas encore dans le code (`TargetingKind`). S'il est necessaire, le signaler pour implementation.
 
 ## Methode de travail
 

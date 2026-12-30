@@ -57,7 +57,7 @@ Tu es un expert en debugging. On t'appelle quand un bug est complexe et résiste
 Utilise chrome-devtools **quand le bug a une composante navigateur** (bug visible à l'écran, erreur console, requête réseau, état runtime). Pour tous les bugs purement core, reste sur Vitest.
 
 - `list_console_messages` — erreurs JS avec stack traces **source-mapped** (contrairement à la console brute de Playwright, celle-ci résout les sources TypeScript)
-- `evaluate_script` — lire l'état runtime du jeu (`window.game.scene.keys.BattleScene.battleEngine.getState()` ou équivalent) sans passer par l'UI
+- `evaluate_script` : lire la scène par le hook `__ptE2e__` (sous `VITE_E2E`, voir `.claude/rules/e2e.md`)
 - `list_network_requests` + `get_network_request` — si un asset manquant ou une requête foireuse cause le bug
 - `take_snapshot` — DOM + accessibilité à un instant T (plus riche qu'un screenshot pour comprendre la structure)
 

@@ -1,16 +1,22 @@
-# Règles qualité — lint et conventions
+---
+paths:
+  - "packages/**"
+  - "scripts/**"
+  - "e2e/**"
+---
+
+# Règles qualité : lint et conventions
 
 ## Règles Biome
 
-- **Jamais désactiver règle Biome sans accord humain.** Présenter options (désactiver vs corriger) avant d'agir.
 - Règle `nursery` = API instable, pas mauvaise. Évaluer utilité avant d'écarter.
 - Gate CI: `biome ci packages/` — warnings = erreurs. Zéro warning autorisé.
 - Toute règle activée/désactivée → consigner une décision dans le graphe de mémoire.
 
 ## Conventions de nommage
 
-- Maps, layers Tiled, identifiants terrain : **kebab-case** (ex: `spawns-1v1`, `tall-grass`, `deep-water`).
-- Clés TypeScript correspondant à identifiants externes (Tiled, terrain) : kebab-case (guillemets : `"tall-grass"`, `"spawns-1v1"`).
+- Noms de fichiers et ids de cartes : **kebab-case**.
+- Layers Tiled et valeurs de `TerrainType` : **snake_case** (`spawns_1v1`, `tall_grass`, `deep_water`).
 - Constantes TypeScript : `CONSTANT_CASE`.
 - Types et classes : `PascalCase`.
 

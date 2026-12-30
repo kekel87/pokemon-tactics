@@ -34,7 +34,7 @@ Ils décrivent l'état courant. On les lit en entier, on les corrige quand la r�
 | `docs/references.md` | Projets d'inspiration et ressources |
 | `docs/glossary.md` | Vocabulaire du projet |
 | `docs/methodology.md` | Ce document — comment on travaille |
-| `docs/plans/` | **Uniquement les plans en cours.** Un plan terminé part au graphe et son fichier est supprimé (cf. `docs/plans/README.md`) |
+| `docs/plans/` | Les plans, terminés compris (statut en en-tête) ; résumé au graphe (cf. `docs/plans/README.md`) |
 | `CLAUDE.md` (racine) | Instructions permanentes pour Claude Code |
 | `README.md`, `CREDITS.md` (racine) | Présentation du projet et sources, pour un nouveau venu |
 | `.claude/rules/`, `.claude/agents/`, `.claude/skills/` | Règles par package, contrats d'agents, commandes |
@@ -60,7 +60,7 @@ Conventions d'écriture : une décision = une entité `decision-<n>` avec ses ob
 `Question :`, `Décision :`, `Contexte :` — **le contexte porte le POURQUOI**, c'est ce qui a de la
 valeur. Une décision qui en révise une autre s'y **relie**, elle ne la réécrit pas. On ne supprime rien.
 
-🔴 Aucune carte n'est créée au tableau sans accord explicite de l'humain (hook `block-backlog-write.py`).
+Création de cartes : voir `CLAUDE.md`, « Interdits ».
 
 🔴 `STATUS.md`, `docs/decisions.md`, `docs/next.md`, `docs/backlog.md`, `docs/backlog-archive.md`,
 `docs/implementations.md`, `docs/test-plan.md` et 198 plans **n'existent plus** — leur contenu est
@@ -135,7 +135,7 @@ de bout en bout, les sous-agents sont des délégations jetables (recherche, rev
 
 | Niveau | Fichier | Commande | Coverage |
 |--------|---------|----------|----------|
-| **Unit** | `packages/*/src/**/*.test.ts` | `pnpm test` | 100% threshold (bloquant) |
+| **Unit** | `packages/*/src/**/*.test.ts` | `pnpm test` | Seuils de `vitest.config.ts` (non-recul) |
 | **Intégration** | `packages/*/src/**/*.integration.test.ts` | `pnpm test:integration` | Mesuré, pas de threshold |
 | **Scénario** | `scenarios/**/*.scenario.test.ts` | `pnpm test:scenario` | Non |
 | **E2E visuel** | Playwright (séparé) | — | Non |
@@ -158,7 +158,7 @@ Garde-fou : `move-test-coverage.test.ts` énumère `loadData().moves` et **écho
 - **Mocks centralisés** dans `testing/` : `abstract class MockX { static readonly ... }`
 - **Données pures, pas de logique** : pas de helper `createInstance()` avec `Partial<T>`
 - **Variations par spread** dans le test : `{ ...MockPokemon.base, position: { x: 2, y: 2 } }`
-- **Coverage 100%** sur `packages/core` (threshold bloquant, unit seulement)
+- **Couverture** de `packages/core` : pas de recul sous les seuils de `vitest.config.ts` (unit seulement)
 - Les types/enums/barrels/mocks sont exclus du coverage
 
 ## 5. Conventions Git
@@ -198,18 +198,9 @@ L'humain peut aussi simplement ouvrir `localhost` après `pnpm dev`.
 
 ### Un contrôle d'interface se valide sur 4 axes, mesurés
 
-Depuis la Phase 6.5, le jeu se joue à la **souris**, au **clavier**, à la **manette** et au **doigt**,
-du téléphone à la 4K. Un screenshot ne dit ni si un contrôle est atteignable au clavier, ni si une
-zone tapable fait 30 px : ces vérifications se **mesurent**.
-
-Dès que le diff touche `packages/app/src/ui/**`, `packages/app/src/styles/**` ou `packages/ui-dom/**`,
-cette passe est l'**étape 0 de `human-testing`** : Claude mesure seul, au chrome-devtools, *avant* de
-dérouler les scénarios — pour ne pas faire tester un écran cassé à la manette. Les quatre axes, la
-recette de mesure et les viewports de référence sont dans **`.claude/rules/multi-input.md`**.
-
-🔴 **Mesurer, jamais supposer.** Origine : plan 198, une media query responsive ajoutée « au cas où »
-que la mesure a montrée inutile — 240 px de marge restaient au viewport le plus étroit. Pour prouver
-qu'une règle responsive sert, la neutraliser et re-mesurer.
+Dès que le diff touche `packages/app/src/ui/**`, `packages/app/src/styles/**` ou `packages/ui-dom/**`, Claude
+mesure seul à l'étape 0 de `/recette` : axes, recette de mesure et viewports dans
+**`.claude/rules/multi-input.md`**.
 
 ---
 

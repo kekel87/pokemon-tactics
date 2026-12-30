@@ -2,8 +2,9 @@
 
 ## Où sont les plans
 
-**Un plan terminé n'est pas un fichier.** Les 198 plans clos vivent dans le **graphe de mémoire** —
-une entité `plan-<numéro>` par plan, reliée par `cite` aux décisions qu'elle mentionne :
+**Un plan reste un fichier dans ce dossier, terminé compris** (statut en en-tête). Au moment de le clore,
+`/consigner` en verse le résumé au **graphe de mémoire** (entité `plan-<numéro>`, reliée par `cite` aux décisions).
+Les 198 plans clos avant le plan 200 n'existent qu'au graphe.
 
 ```bash
 node scripts/memory/query.mjs "mots-clés du sujet"    # quel plan a traité X ?
@@ -11,24 +12,17 @@ node scripts/memory/query.mjs --open plan-199         # un plan et ses décision
 node scripts/memory/query.mjs --open index-plans-1    # l'index, par tranches de 40
 ```
 
-Un plan terminé est de l'**histoire** : ce qu'on a décidé, et ce qu'on a trouvé en le faisant. Il ne
-décrit pas le système tel qu'il est — c'est le rôle de `docs/architecture.md` et consorts. Le fichier
-d'origine reste dans l'historique git si le détail littéral est nécessaire.
-
-🔴 **Le critère de migration est « travaille-t-on encore dessus ? », pas le statut écrit en en-tête.**
-Huit plans portaient `draft` ou `in-progress` avec un dernier commit en avril-juin : un en-tête périmé
-n'est pas une raison de garder un fichier.
+Un plan terminé est de l'**histoire** : ce qu'on a décidé et trouvé. Le système tel qu'il est se lit dans
+`docs/architecture.md` et consorts.
 
 ## Statuts
 
 - **draft** — en cours de rédaction / discussion
 - **ready** — validé, prêt à exécuter
 - **in-progress** — en cours d'exécution
-- **done** / **abandoned** — part au graphe, le fichier est supprimé
+- **done** / **abandoned** : consigné au graphe, le fichier reste
 
-## Plans encore sous forme de fichier
-
-Les seuls sur lesquels on travaille.
+## Index
 
 | # | Plan | Statut |
 |---|------|--------|

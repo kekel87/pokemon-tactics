@@ -3,9 +3,8 @@ name: next
 description: Reconstitue l'état du projet depuis le tableau Backlog.md, propose 2-3 candidats et une recommandation.
 ---
 
-**D'abord** : `pnpm e2e:status` — la suite e2e complète tourne en asynchrone sur GitHub et ne
-bloque plus rien, donc personne ne voit son verdict si on ne le lit pas. Rouge → tu le dis en
-premier, avant le tableau. Détail dans le skill `/e2e-status`.
+**D'abord** : `pnpm e2e:status`, le verdict de la suite e2e de GitHub. Rouge → tu le dis en premier, avant le
+tableau. Détail dans le skill `/e2e-status`.
 
 **Ensuite** : `git fetch origin`, puis compare `main`, `origin/main` et les branches locales.
 Origine de cette règle : une session est repartie sur un `main` en retard de 2 commits, a relu des
@@ -82,5 +81,4 @@ Entre un choix et la recette, Claude ne s'arrête jamais : un arrêt de plus (fi
 
 Trouvailles en route : besoin d'une décision de l'humain (design, arbitrage, priorité) → en discuter tout de
 suite ; sinon (bug évident, nettoyage dans le périmètre) → avancer. Aucun reste à faire ajouté de sa propre
-initiative : ni TODO, ni « suites possibles », ni carte au tableau sans accord explicite (hook
-`block-backlog-write.py`, préfixe `PT_ACCORD=1` une fois l'accord donné).
+initiative : ni TODO, ni « suites possibles ».

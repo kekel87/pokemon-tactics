@@ -38,7 +38,7 @@ trait, arrêt 1, `/recette`, arrêt 2) ; le plan de la génération garde l'éta
    `test-writer` écrit un test d'intégration par capacité. D : comme B. E : espèces sous le seuil et formes, une
    décision par cas avec l'humain. F : `items/item-definitions.ts`. Critère : la ligne du lot tombe à 0 dans
    l'inventaire relancé et rien n'est marqué « non implémenté » dans le catalogue.
-7. **Clore un lot.** Compléter « Fait » dans le plan (commit WIP `wip: <n>G lot X`), mettre à jour la ligne du
+7. **Clore un lot.** Compléter « Fait » dans le plan, mettre à jour la ligne du
    roster de `.claude/rules/data.md`, puis arrêt 1 et `/recette`. Critère : l'humain a validé la recette.
 
 ## Pièges vus sur la 2G

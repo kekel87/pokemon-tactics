@@ -1,6 +1,6 @@
 # Relief : hauteurs, pentes, chutes
 
-À lire par `level-designer` dès que la carte a une case de hauteur > 0 ou une pente.
+Cartes `.tmj` seulement. À lire par `level-designer` dès que la carte a une case de hauteur > 0 ou une pente.
 
 ## Hauteur — formule et règle de stacking
 

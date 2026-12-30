@@ -35,10 +35,6 @@ Voir le graphe de mémoire (entités `decision`) decisions #108-112 pour les pat
 
 (A remplir au fil des sessions)
 
-## Roster actuel et mix de patterns
-
-150 Pokemon jouables (Gen 1 complète) + 1 Dummy, 72 moves. Voir `packages/data` (source de vérité des Pokemon, movesets et talents) pour la liste complete.
-
 ## Écarts entre réflexions et code (constatés plan 257)
 
 - Les « Ball » (Ball'Ombre, Ball'Météo, Boule Énergie) sont codées `single` 1-4, pas `blast` 2-4 comme le dit la réflexion 3.1 : suivre le code pour rester cohérent, signaler si on veut basculer toute la famille.

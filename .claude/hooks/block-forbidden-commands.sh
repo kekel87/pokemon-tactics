@@ -23,7 +23,7 @@ if [[ -z "$COMMAND" ]]; then
 fi
 
 # --- Git versioning ---
-# commit/add/push/amend autorises (apres validation du message en chat).
+# commit/add/push/amend autorises.
 # rebase autorise (l'humain prefere rebase aux merges, surtout en worktree).
 # Les autres operations destructrices (reset, checkout, restore, clean, etc.)
 # restent bloquees via la deny-list de .claude/settings.json.

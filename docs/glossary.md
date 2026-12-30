@@ -97,7 +97,7 @@ Interface qui permet à une IA externe (LLM) de jouer au jeu via l'API du core. 
 Données de test fictives mais réalistes, utilisées pour isoler ce qu'on teste. Dans ce projet, les mocks sont des `abstract class` avec des `static readonly` — pas de helpers de création, juste des données pures. Exemple : `MockPokemon.bulbasaur`.
 
 **Monorepo**
-Un seul dépôt Git contenant plusieurs packages indépendants. Ici : `packages/core`, `packages/data`, `packages/renderer`. Géré par pnpm workspaces. Permet de partager du code entre packages sans publier sur npm.
+Un seul dépôt Git contenant plusieurs packages indépendants. Ici : `packages/core`, `packages/data`, `packages/app`. Géré par pnpm workspaces. Permet de partager du code entre packages sans publier sur npm.
 
 **App** (anciennement `renderer`)
 Le package `@pokemon-tactic/app` — composition root / app-shell Vite. Câble les dépendances au boot (DI), contient les écrans FSM, l'i18n, les settings et le team UI. Peut être remplacé sans toucher au core.

@@ -17,11 +17,9 @@ Elles sont **mesurées**, jamais supposées : l'origine de cette règle est une 
 cas où » au plan 198, que la mesure a montrée totalement inutile (240 px de marge restaient au
 viewport le plus étroit).
 
-**Où ça s'exécute** : ce n'est **pas** une étape de menu à part, c'est l'**étape 0 de
-`human-testing`** — la passe que Claude fait seul, au chrome-devtools sur Chromium, *avant* de
-dérouler les scénarios à l'humain. Ce qu'elle trouve se corrige ou se remonte avant, pour ne pas
-faire tester un écran injoignable au pad. Voir le skill `/next` (arrêt 1) et
-`.claude/skills/menu/SKILL.md`.
+**Où ça s'exécute** : à l'**étape 0 de `/recette`**, la passe que Claude fait seul, au chrome-devtools sur
+Chromium, *avant* de dérouler les scénarios à l'humain. Ce qu'elle trouve se corrige ou se remonte avant, pour
+ne pas faire tester un écran injoignable au pad. Voir aussi le skill `/next` (arrêt 1).
 
 ## 1. Clavier
 
@@ -124,10 +122,8 @@ comprises, pas seulement `e2e/pages/`) :
 grep -rn 'getByRole("checkbox")\|getByRole("radio")\|getByRole("combobox")\|getByRole("slider")\|getByRole("textbox")' e2e/
 ```
 
-⚠️ Chercher par **nom de variable** ne suffit pas : au plan 198, greper `autoPlacement` avait trouvé
-l'objet de page et un appel, mais raté `responsive-chrome.spec.ts` qui écrivait
-`page.getByRole("checkbox").uncheck()` en dur dans le test. La suite est tombée dessus 488 tests plus
-loin. C'est le **rôle** qu'on grep, pas le nom.
+⚠️ Grep du **rôle**, pas du nom de variable : un test peut écrire `page.getByRole("checkbox")` en dur, hors des
+objets de page.
 
 ## Ce qui se couvre en e2e, ce qui reste à l'œil
 
