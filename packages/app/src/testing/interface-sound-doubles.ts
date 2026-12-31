@@ -3,18 +3,20 @@
  * `document`, sans `Element` et sans `MutationObserver`. Juste ce que les trois observateurs lisent —
  * le contrôle focalisé, la cible d'un clic, l'attribut `open` d'un dialogue.
  *
- * `FakeElement.closest` ne connaît que les deux sélecteurs que l'écouteur de clic demande, et lève
+ * `FakeElement.closest` ne connaît que les sélecteurs que l'écouteur de clic demande, et lève
  * sur tout autre : un sélecteur qui change dans le code doit casser le test, pas passer en silence.
  */
 
 const KNOWN_SELECTORS: Readonly<Record<string, (element: FakeElement) => boolean>> = {
   "button:not(:disabled)": (element) => element.tagName === "BUTTON" && !element.disabled,
   "a[href]": (element) => element.tagName === "A" && element.href !== null,
+  "[data-own-sound]": (element) => element.hasOwnSound,
 };
 
 export class FakeElement {
   disabled = false;
   href: string | null = null;
+  hasOwnSound = false;
 
   constructor(
     readonly tagName: string,

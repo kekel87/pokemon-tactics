@@ -98,8 +98,9 @@ export function withInterfaceSounds(router: InputRouter): InputRouter {
         }
         return consumed;
       }
+      const isSilent = isOwnSound(document.activeElement);
       const consumed = router.handle(action);
-      if (consumed && action === LogicalAction.Confirm) {
+      if (consumed && action === LogicalAction.Confirm && !isSilent) {
         propose(PressSound.Confirmation);
       } else if (consumed && action === LogicalAction.Cancel) {
         propose(PressSound.Back);
@@ -107,6 +108,11 @@ export function withInterfaceSounds(router: InputRouter): InputRouter {
       return consumed;
     },
   };
+}
+
+/** `data-own-sound`: the press plays its own sound (a cry), which a confirmation would cover. */
+function isOwnSound(element: Element | null): boolean {
+  return element?.closest("[data-own-sound]") != null;
 }
 
 /** Hear the clicks on controls and the dialogs. Once, at boot. */
@@ -117,7 +123,10 @@ export function installInterfaceSounds(): void {
     "click",
     (event) => {
       const target = event.target;
-      if (target instanceof Element && target.closest("button:not(:disabled), a[href]") !== null) {
+      if (!(target instanceof Element) || isOwnSound(target)) {
+        return;
+      }
+      if (target.closest("button:not(:disabled), a[href]") !== null) {
         propose(PressSound.Confirmation);
       }
     },

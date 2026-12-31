@@ -72,6 +72,14 @@ describe("interface sounds", () => {
       expect(played()).toEqual([CURSOR]);
     });
 
+    it("leaves a control with its own sound alone, on Confirm", () => {
+      firstControl.hasOwnSound = true;
+      sounds.withInterfaceSounds({ handle: () => true }).handle(LogicalAction.Confirm);
+      endTask();
+
+      expect(played()).toEqual([]);
+    });
+
     it("stays silent when a direction ran against an edge", () => {
       const router = sounds.withInterfaceSounds({ handle: () => true });
 
