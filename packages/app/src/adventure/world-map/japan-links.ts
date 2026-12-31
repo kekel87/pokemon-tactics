@@ -3,7 +3,7 @@ import { AdventureRegionId } from "@pokemon-tactic/data";
 import type { NeighbourNode } from "./japan-map";
 
 /** Une ligne d'une région à l'autre, en pixels de la carte du Japon. */
-export interface JapanLink {
+interface JapanLink {
   readonly from: NeighbourNode;
   readonly to: NeighbourNode;
   readonly kind: WorldMapEdgeKind;

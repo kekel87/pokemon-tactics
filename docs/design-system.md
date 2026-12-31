@@ -10,7 +10,7 @@
 
 ### Vision
 
-Le jeu fusionne l'univers Pokemon avec le gameplay de Final Fantasy Tactics Advance. L'objectif visuel est un rendu **pixel art lisible sur fond sombre**, inspiré des tactical RPGs GBA/DS, pas du style HD-2D (cet objectif reste futur). L'interface est minimaliste, fonctionnelle, pensée pour laisser la grille de combat au centre de l'attention.
+Le jeu fusionne l'univers Pokemon avec le gameplay de Final Fantasy Tactics Advance. L'objectif visuel est un rendu **2D-HD** : sprites pixel art lisibles dans un décor en blocs, avec ombres, lumières, reflets et météo. L'interface est minimaliste, fonctionnelle, pensée pour laisser la grille de combat au centre de l'attention.
 
 ### Ambiance générale
 
@@ -634,6 +634,8 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
 - **Par région** (`region-map-look.ts`, plan 322) : atlas, noms des lieux traversés, décor posé ; le reste est commun.
 - **Terrain du Japon** (prototype P17) : reliefs des jeux et vraie terre fondus dans la hauteur, sans brume ; mer par
   distance réelle à la côte ; forêts entre les régions dans `japan-forests.ts` ; Wailmer, Lokhlass et Wailord au large.
+- **Terrain des cinq autres régions** : mêmes règles, dans `scripts/terrain-painter.ts` (`pnpm build-<région>-terrain`,
+  puis `build-world-map` et `pack-world-map`) ; un bois ne pousse ni sur un chemin ni contre une ville.
 - **Jour / soir / nuit** : 60 s par phase, le dernier quart fondu dans la suivante ; teintes multipliées
   `(255,255,255)`, `(255,196,150)`, `(92,104,176)` ; la nuit, halo chaud sur chaque ville, rayon selon sa taille
   (20 à 36 pixels de sprite), et fenêtres allumées : le masque `town-<id>-lights` posé sur l'icône à 0,95
@@ -1218,7 +1220,7 @@ La police `PokemonEmeraldPro` est déclarée sur `body` (CSS global), de sorte q
 
 Source canonique : `packages/render-babylon/src/babylon-constants.ts`.
 
-Le picker est rendu en moteur Babylon via un **modèle voxel** `arrow.gltf` (Goxel), un clone par direction voisine, posé à plat à hauteur de tête. Chargé via `@babylonjs/loaders` + `loadAssetContainerAsync`. Échelle 1 voxel = 1 px sprite (`1/BABYLON_SPRITE_PIXELS_PER_UNIT`). Rendering group 3 (toujours visible, hors silhouette). **Détection de direction par position souris** relative au Pokémon (zone généreuse reprojetée, suit la rotation caméra), pas par picking de mesh. Suit caméra/zoom/resize gratuitement (meshes de scène). Décisions #487, #490.
+Le picker est rendu en moteur Babylon via un **modèle voxel** `arrow.glb` (Goxel), un clone par direction voisine, posé à plat à hauteur de tête. Chargé via `@babylonjs/loaders` + `loadAssetContainerAsync`. Échelle 1 voxel = 1 px sprite (`1/BABYLON_SPRITE_PIXELS_PER_UNIT`). Rendering group 3 (toujours visible, hors silhouette). **Détection de direction par position souris** relative au Pokémon (zone généreuse reprojetée, suit la rotation caméra), pas par picking de mesh. Suit caméra/zoom/resize gratuitement (meshes de scène). Décisions #487, #490.
 
 | Constante | Valeur | Rôle |
 |-----------|--------|------|
@@ -1227,7 +1229,7 @@ Le picker est rendu en moteur Babylon via un **modèle voxel** `arrow.gltf` (Gox
 | `BABYLON_DIRECTION_ARROW_ACTIVE_EMISSIVE` | `{r,g,b}` | Couleur émissive (glow) de la flèche sélectionnée ; les autres restent sans émissive (le matériau voxel n'a pas d'alpha à atténuer). |
 | `BABYLON_SPRITE_HEAD_LIFT_FALLBACK` | `1` | Hauteur tête (unités monde) utilisée pour les flèches **et** le curseur avant que l'atlas du sprite ne résolve son vrai `spriteTopOffsetY`. |
 
-Asset : `packages/app/public/assets/ui/arrow.gltf`. Constantes **supprimées** (plan 120, flèche 2D texture retirée) : `BABYLON_DIRECTION_ARROW_SIZE`, `BABYLON_DIRECTION_ARROW_Z_OFFSET`, `BABYLON_DIRECTION_ARROW_INACTIVE_ALPHA`.
+Asset : `packages/app/public/assets/ui/arrow.glb`.
 
 #### Animations sprites PMD — durée par frame (plan 120)
 
