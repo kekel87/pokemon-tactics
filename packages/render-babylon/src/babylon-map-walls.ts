@@ -81,7 +81,9 @@ export function createMapWalls(
     mesh.rotationQuaternion = null;
     mesh.rotation.y = Math.atan2(-x, -z);
     const top = mesh.getBoundingInfo().boundingBox.maximum.y;
-    const drop = Math.max(0, top - keep / BABYLON_SPRITE_PIXELS_PER_UNIT);
+    // A row with nothing to keep goes one voxel further: the tip of a weathervane would stay on the ground.
+    const kept = keep > 0 ? keep : -1;
+    const drop = Math.max(0, top - kept / BABYLON_SPRITE_PIXELS_PER_UNIT);
     // What has gone under the ground is not drawn: the map has no thickness to hide it.
     material.clipPlane = new Plane(0, -1, 0, ground);
     const wall = { mesh, edge, drop, ink: new SceneryInkPlugin(material, "own-light") };
