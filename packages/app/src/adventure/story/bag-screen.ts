@@ -5,6 +5,7 @@ import {
   isAdventureItemId,
 } from "@pokemon-tactic/core";
 import { BICYCLE, badgesOf, itemEvolutionOf } from "@pokemon-tactic/data";
+import { getLanguage } from "../../i18n";
 import { getItemIconUrl } from "../../team/item-icon-sheet";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { el } from "../../ui/dom/screens/elements";
@@ -211,11 +212,35 @@ function entrySheet(entry: BagEntry | undefined, { team }: AdventureSave): HTMLE
   return sheet;
 }
 
+/** Le rang d'un objet dans sa poche : du plus faible au plus fort, les remèdes après les Potions. */
+function strengthOf(itemId: AdventureItemId): number {
+  const { effect } = ADVENTURE_ITEMS[itemId];
+  switch (effect.kind) {
+    case AdventureItemEffectKind.Heal:
+      return effect.hp;
+    case AdventureItemEffectKind.Ball:
+      return effect.ballBonus;
+    case AdventureItemEffectKind.Cure:
+      return Number.MAX_SAFE_INTEGER;
+    case AdventureItemEffectKind.Evolve:
+      return 0;
+  }
+}
+
+/** Toujours dans le même ordre, quel que soit celui où le joueur les a trouvés. */
+const ITEM_ORDER: readonly AdventureItemId[] = Object.keys(ADVENTURE_ITEMS)
+  .filter(isAdventureItemId)
+  .sort((a, b) => strengthOf(a) - strengthOf(b));
+
+function byLabel(a: BagEntry, b: BagEntry): number {
+  return a.label.localeCompare(b.label, getLanguage());
+}
+
 function pocketsOf(save: AdventureSave): readonly Pocket[] {
-  const owned = Object.entries(save.bag).filter(
-    (entry): entry is [AdventureItemId, number] =>
-      isAdventureItemId(entry[0]) && (entry[1] ?? 0) > 0,
-  );
+  const owned = ITEM_ORDER.flatMap((itemId): [AdventureItemId, number][] => {
+    const count = save.bag[itemId] ?? 0;
+    return count > 0 ? [[itemId, count]] : [];
+  });
   const items = (...kinds: AdventureItemEffectKind[]): BagEntry[] =>
     owned
       .filter(([itemId]) => kinds.includes(ADVENTURE_ITEMS[itemId].effect.kind))
@@ -257,7 +282,9 @@ function pocketsOf(save: AdventureSave): readonly Pocket[] {
       id: "machines",
       label: story("bag.machines"),
       icon: adventureItemIcons.url("hm"),
-      entries: ownedMachines(save).map((moveId) => machineEntry(save, moveId)),
+      entries: ownedMachines(save)
+        .map((moveId) => machineEntry(save, moveId))
+        .sort(byLabel),
       isSecret: true,
     },
     {
@@ -275,12 +302,14 @@ function pocketsOf(save: AdventureSave): readonly Pocket[] {
       id: "megaStones",
       label: story("panel.megaStones"),
       icon: megaStones[0] === undefined ? null : getItemIconUrl(megaStones[0]),
-      entries: megaStones.map((stone) => ({
-        id: stone,
-        label: itemName(stone),
-        icon: getItemIconUrl(stone),
-        details: [],
-      })),
+      entries: megaStones
+        .map((stone) => ({
+          id: stone,
+          label: itemName(stone),
+          icon: getItemIconUrl(stone),
+          details: [],
+        }))
+        .sort(byLabel),
       isSecret: true,
     },
     {
