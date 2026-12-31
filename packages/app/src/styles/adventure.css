@@ -696,18 +696,7 @@
     contain-intrinsic-size: auto 80px;
 
     &[data-status="seen"] > img {
-      filter: grayscale(1) brightness(0.55);
-    }
-
-    &[data-status="caught"]::after {
-      position: absolute;
-      inset-block-start: var(--spacing-xs);
-      inset-inline-end: var(--spacing-xs);
-      inline-size: 9px;
-      block-size: 9px;
-      content: "";
-      background: var(--color-hp-high);
-      border-radius: 50%;
+      filter: grayscale(1) brightness(0.7);
     }
 
     &[data-open] {
@@ -801,6 +790,23 @@
       flex: none;
     }
 
+    /* La main ouverte et la poignée disent qu'une carte se déplace. */
+    &[data-uid] {
+      position: relative;
+      cursor: grab;
+
+      &::after {
+        position: absolute;
+        inset-block-start: 5px;
+        inset-inline-end: 5px;
+        inline-size: 6px;
+        block-size: 10px;
+        content: "";
+        background: radial-gradient(circle, var(--color-text-dim) 1px, transparent 1.5px) 0 0 / 3px
+          3.3px;
+      }
+    }
+
     &:disabled {
       cursor: default;
     }
@@ -833,17 +839,46 @@
     overflow-wrap: anywhere;
   }
 
-  .adv-hint {
+  .adv-refusal {
     flex: none;
-    color: var(--color-text-muted);
+    color: var(--color-feedback-warn-text);
+  }
 
-    &[data-kind="held"] {
+  /* Un Pokémon est saisi : les places où le poser s'éclairent. */
+  [data-holding="true"] .adv-slot:not([data-held="true"]) {
+    border-color: var(--color-accent);
+    animation: adv-slot-call 0.9s ease-in-out infinite alternate;
+  }
+
+  @keyframes adv-slot-call {
+    to {
+      background: var(--color-bg-elevated-hover);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-holding="true"] .adv-slot {
+      animation: none;
+    }
+  }
+
+  .adv-favorite {
+    margin-inline-start: auto;
+    min-inline-size: var(--target-min);
+    padding-inline: var(--spacing-sm);
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
       color: var(--color-accent);
     }
+  }
 
-    &[data-kind="refused"] {
-      color: var(--color-feedback-warn-text);
-    }
+  .adv-release-ask {
+    grid-column: 1 / -1;
+    text-align: center;
   }
 
   /* Sous le pointeur, au-dessus de tout, sans gêner la place visée. */
@@ -966,51 +1001,61 @@
     min-block-size: 0;
   }
 
-  .adv-box-pages {
+  .adv-box-search {
     display: flex;
     flex: none;
     gap: var(--spacing-sm);
     align-items: center;
 
-    & strong {
+    & > .tb-picker-search {
       flex: 1;
-      font-weight: normal;
-      text-align: center;
+      min-inline-size: 0;
+      margin: 0;
     }
   }
 
-  .adv-box-sorts {
+  .adv-box-sort {
+    min-block-size: var(--target-min);
+    padding-inline: var(--spacing-sm);
+    font: inherit;
+    color: var(--color-text-primary);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+  }
+
+  .adv-box-count {
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+
+  .adv-box-filters {
     display: flex;
     flex: none;
     flex-wrap: wrap;
     gap: var(--spacing-xs);
-    align-items: center;
 
-    & button {
-      background: var(--color-bg-elevated);
-
-      &[aria-pressed="true"] {
-        background: var(--color-btn-bg);
-        border-color: var(--color-btn-border);
-      }
+    & .tb-filter-chip {
+      flex: none;
+      justify-content: center;
+      min-inline-size: var(--target-min);
+      padding-inline: var(--spacing-sm);
     }
 
-    & > small {
-      color: var(--color-text-secondary);
-    }
-
-    & > .adv-box-count {
-      margin-inline-start: auto;
+    /* L'icône suffit, son nom reste lu à voix haute. */
+    & img + span {
+      display: none;
     }
   }
 
-  /* Une boîte de trente, entière à l'écran. */
+  /* Le PC : une ligne par Pokémon, en colonnes quand la place le permet. */
   .adv-box {
     display: grid;
     flex: 1;
-    grid-template-rows: repeat(5, minmax(var(--target-min), 1fr));
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+    grid-auto-rows: max-content;
     gap: var(--spacing-xs);
+    align-content: start;
     min-block-size: 0;
     padding: var(--spacing-sm);
     overflow: auto;
@@ -1019,19 +1064,56 @@
     border: 1px solid var(--color-border-surface);
     border-radius: var(--radius-md);
 
-    & .adv-slot {
-      gap: 0;
-      justify-content: center;
-      block-size: auto;
-      min-inline-size: 0;
-      padding: var(--spacing-xxs);
-      overflow: hidden;
-      touch-action: pan-y;
+    &[data-drop] {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -2px;
     }
 
-    /* Le nom et les PV se lisent sur la fiche. */
-    & :is(.tb-slot-card-name, .tb-slot-card-label, .adv-hp) {
+    & .adv-slot {
+      --tb-portrait-sm: 32px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--spacing-sm);
+      align-items: center;
+      block-size: auto;
+      min-block-size: var(--target-min);
+      padding: var(--spacing-xxs) var(--spacing-md) var(--spacing-xxs) var(--spacing-xs);
+      touch-action: pan-y;
+      /* Des centaines de lignes : celles hors de vue ne se dessinent pas. */
+      content-visibility: auto;
+      contain-intrinsic-size: auto 38px;
+    }
+
+    & .adv-slot-text {
+      flex-flow: row nowrap;
+      justify-content: space-between;
+    }
+
+    & .tb-slot-card-name {
+      overflow: hidden;
+      text-align: start;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* La poignée tomberait sur les types. */
+    & .adv-slot::after {
       display: none;
+    }
+
+    /* Les PV se lisent sur la fiche. */
+    & .adv-hp {
+      display: none;
+    }
+  }
+
+  .adv-slot-types {
+    display: flex;
+    gap: var(--spacing-xxs);
+
+    & img {
+      inline-size: 18px;
+      block-size: 18px;
     }
   }
 
@@ -1345,6 +1427,20 @@
     list-style: none;
   }
 
+  .adv-dex-look {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  .adv-dex-ways {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-secondary);
+    list-style: none;
+  }
+
   .adv-dex-places > li {
     padding: var(--spacing-xxs) var(--spacing-sm);
     background: var(--color-adventure-card);
@@ -1484,28 +1580,21 @@
 
     .adv-box {
       padding: var(--spacing-xs);
-
-      & .adv-slot-text {
-        display: none;
-      }
     }
 
     .adv-box-sheet {
       padding: var(--spacing-sm);
     }
 
-    /* Sur une seule ligne, sinon la boîte perd une rangée. */
-    .adv-box-sorts {
+    /* Sur une seule ligne qui défile, sinon la liste perd deux rangées. */
+    .adv-box-filters {
       flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
 
-      & > small {
-        display: none;
-      }
-
-      & button {
-        flex: auto;
-        padding-inline: var(--spacing-xs);
-      }
+    .adv-box-count {
+      display: none;
     }
 
     .adv-bag {

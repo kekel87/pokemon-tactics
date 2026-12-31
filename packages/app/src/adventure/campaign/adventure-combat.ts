@@ -27,6 +27,7 @@ import {
   type AdventureTrainer,
   type AdventureTrainerMember,
   adventureSpecies,
+  getSpeciesId,
   getTrainerPeople,
   itemEvolutionOf,
   levelEvolutionOf,
@@ -741,6 +742,8 @@ export function applyAdventureOutcome(
     owned.moveIds = [...captured.moveIds];
     owned.nature = captured.nature;
     owned.gender = captured.gender;
+    const species = getSpeciesId(captured.species);
+    save.catches = { ...save.catches, [species]: (save.catches?.[species] ?? 0) + 1 };
     lines.push({ kind: "captured", species: captured.species, toBox: receivePokemon(save, owned) });
   }
 

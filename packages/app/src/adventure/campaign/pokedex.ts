@@ -17,8 +17,7 @@ export interface PokedexEntry {
 
 export const PokedexFilter = {
   All: "all",
-  ToCatch: "toCatch",
-  SeenOnly: "seenOnly",
+  Missing: "missing",
   Caught: "caught",
 } as const;
 export type PokedexFilter = (typeof PokedexFilter)[keyof typeof PokedexFilter];
@@ -68,11 +67,20 @@ export function matchesFilter({ status }: PokedexEntry, filter: PokedexFilter): 
   switch (filter) {
     case PokedexFilter.All:
       return true;
-    case PokedexFilter.ToCatch:
+    case PokedexFilter.Missing:
       return status !== PokedexStatus.Caught;
-    case PokedexFilter.SeenOnly:
-      return status === PokedexStatus.Seen;
     case PokedexFilter.Caught:
       return status === PokedexStatus.Caught;
   }
+}
+
+/** Combien de fois le joueur en a capturé un, et combien l'accompagnent ou attendent au PC. */
+export function catchRecord(
+  { catches = {}, team, box }: AdventureSave,
+  species: string,
+): { readonly caught: number; readonly owned: number } {
+  return {
+    caught: catches[species] ?? 0,
+    owned: [...team, ...box].filter((pokemon) => getSpeciesId(pokemon.species) === species).length,
+  };
 }

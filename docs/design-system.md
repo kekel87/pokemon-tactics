@@ -646,6 +646,9 @@ Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.
   `scr-header` (retour, onglets, argent) et reprennent les classes `tb-*` du constructeur d'équipe. Les boutiques et
   les choix de cible restent des fenêtres (`adv-panel` seul). `.adv-panel button` est écrit sous `:where()` pour
   laisser gagner les `tb-*`.
+- **Déplacer un Pokémon** : aucune phrase ne l'explique. Une poignée de six points et la main ouverte (`cursor: grab`)
+  disent qu'une carte se saisit ; une fois saisi, il est en pointillés et les places possibles s'éclairent
+  (`data-holding`).
 - **Équipe sur la carte** : hauteur `--team-bar-size` (64 px, 34 px sous 500 px de haut), que la légende contourne ; sous
   500 px de haut, portrait, niveau et jauge seulement, sans les places libres.
 - **Carte sous 500 px de haut** : plus d'en-tête, le bouton Retour (`--back-size`, 72 px) est posé au coin de la carte ;

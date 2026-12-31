@@ -199,14 +199,15 @@ describe("adventure panels and the Pokédex", () => {
         ?.click();
     const listed = () => root.byTestId("adv-pokedex-entry").map(({ ariaLabel }) => ariaLabel);
 
-    press("adv-dex-filter", "filter", "seenOnly");
-    expect(listed()).toEqual([
+    press("adv-dex-filter", "filter", "missing");
+    expect(listed()).toHaveLength(150);
+    expect(listed()).toContain(
       `016 ${getPokemonName("pidgey", getLanguage())}, ${story("pokedex.seen")}`,
-    ]);
+    );
     press("adv-dex-generation", "generation", "2");
-    expect(listed()).toEqual([
+    expect(listed()[0]).toBe(
       `152 ${getPokemonName("chikorita", getLanguage())}, ${story("pokedex.seen")}`,
-    ]);
+    );
     press("adv-dex-filter", "filter", "caught");
     expect(listed()).toEqual([]);
     expect(root.byTestId("adventure-pokedex")[0]?.textContent).toContain(story("panel.empty"));
@@ -345,37 +346,45 @@ describe("moving a Pokémon in the team and the PC", () => {
     click("adv-menu-box");
     root.byTestId("adv-team-slot")[0]?.click();
     click("adv-team-hold");
-    expect(root.textContent).toContain(story("team.placeHint"));
+    expect(root.byTestId("adv-team-slot")[0]?.dataset.held).toBe("true");
     root.byTestId("adv-box-slot")[0]?.click();
 
     expect(species("team")).toEqual(["geodude", "pidgey"]);
     expect(species("box")).toEqual(["pikachu"]);
   });
 
-  it("shows the PC by boxes of thirty, and sorting it does not change who is moved", () => {
-    const { root, click, species } = openWith([
-      ...Array.from({ length: 31 }, () => "geodude"),
-      "bulbasaur",
-    ]);
-    const slots = () => root.byTestId("adv-box-slot");
-    const stored = () => slots().filter(({ dataset }) => dataset.uid !== undefined);
+  it("filters the PC by type, and moves the one that is shown", () => {
+    const { root, click, species } = openWith(["geodude", "squirtle", "bulbasaur"]);
     click("adv-menu-box");
-    expect(slots()).toHaveLength(30);
-    expect(stored()).toHaveLength(30);
-    root.byTestId("adv-box-page")[1]?.click();
-    expect(root.textContent).toContain(story("box.page", { page: 2, count: 2 }));
-    expect(stored()).toHaveLength(2);
-
+    expect(root.byTestId("adv-box-slot")).toHaveLength(3);
     root
-      .byTestId("adv-box-sort")
-      .find(({ dataset }) => dataset.sort === "number")
+      .byTestId("adv-box-type")
+      .find(({ dataset }) => dataset.type === "water")
       ?.click();
-    expect(stored()).toHaveLength(30);
-    slots()[0]?.click();
+    expect(root.byTestId("adv-box-slot")).toHaveLength(1);
+    root.byTestId("adv-box-slot")[0]?.click();
     click("adv-team-send");
 
-    expect(species("team")).toEqual(["pikachu", "pidgey", "bulbasaur"]);
-    expect(species("box")).not.toContain("bulbasaur");
+    expect(species("team")).toEqual(["pikachu", "pidgey", "squirtle"]);
+    expect(species("box")).toEqual(["geodude", "bulbasaur"]);
+  });
+
+  it("releases one from the PC once confirmed, never a favorite nor one of the team", () => {
+    const { root, click, species } = openWith(["geodude", "squirtle"]);
+    click("adv-menu-box");
+    root.byTestId("adv-team-slot")[0]?.click();
+    expect(root.byTestId("adv-release")).toHaveLength(0);
+
+    root.byTestId("adv-box-slot")[0]?.click();
+    click("adv-favorite");
+    expect(root.byTestId("adv-release")[0]?.disabled).toBe(true);
+    click("adv-favorite");
+    click("adv-release");
+    expect(document.activeElement).toBe(root.byTestId("adv-release-cancel")[0]);
+    expect(species("box")).toEqual(["geodude", "squirtle"]);
+    click("adv-release-confirm");
+
+    expect(species("box")).toEqual(["geodude"]);
   });
 
   it("puts the held one back with cancel, and keeps the screen open", () => {

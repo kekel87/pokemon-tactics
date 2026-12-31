@@ -55,6 +55,8 @@ export interface OwnedPokemon {
   origin: AdventureRegionId;
   /** Pour les seules espèces à deux branches (Chenipotte, Coquiperl) : laquelle il suivra. */
   personality?: number;
+  /** Le joueur y tient : il ne peut pas être relâché. */
+  isFavorite?: boolean;
   /** La Méga-Gemme choisie parmi celles du Sac, pour une espèce qui en a deux (`mega-stones.ts`). */
   megaStone?: HeldItemId;
 }
@@ -112,6 +114,8 @@ export interface AdventureSave extends RegionPlace {
   /** Pokédex (plan 259) : espèces croisées en combat, espèces possédées un jour. */
   seen: string[];
   caught: string[];
+  /** Captures par espèce ; absent d'une partie d'avant ce compte, qui part alors de zéro. */
+  catches?: Record<string, number>;
   /** Écrites avec le résultat du combat, retirées une à une à la réponse (plan 311). */
   pendingMoves: PendingMove[];
   /** Les régions déjà commencées et quittées ; absent d'une partie qui n'a jamais voyagé. */
@@ -444,6 +448,9 @@ function assertSaveShape(save: AdventureSave): void {
       throw new Error(`unknown region ${region}`);
     }
     assertPlaceShape(place);
+  }
+  if (typeof (save.catches ?? {}) !== "object") {
+    throw new Error("save catches are malformed");
   }
   if (typeof save.money !== "number" || typeof save.bag !== "object" || save.bag === null) {
     throw new Error("save money or bag is malformed");

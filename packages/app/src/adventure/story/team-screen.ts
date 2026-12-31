@@ -1,18 +1,27 @@
 import { computeCombatStats } from "@pokemon-tactic/core";
-import { loadData } from "@pokemon-tactic/data";
-import { t } from "../../i18n";
+import { getTypeName, loadData } from "@pokemon-tactic/data";
+import { getLanguage, t } from "../../i18n";
+import { InputSource } from "../../input/input-source";
+import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { getAbilityInfo } from "../../team/team-builder-data";
 import { el } from "../../ui/dom/screens/elements";
 import { STAT_ROWS } from "../../ui/team/EditRightPanel";
 import { appendNatureLabel } from "../../ui/team/NaturePickerModal";
 import { NATURE_I18N } from "../../ui/team/natures";
+import { createTypeFilterChip } from "../../ui/team/type-filter-chip";
 import {
   ADVENTURE_TEAM_SIZE,
   type AdventureSave,
   type OwnedPokemon,
 } from "../campaign/adventure-save";
-import { BOX_SIZE, BoxSort, sortedBox } from "../campaign/box-order";
+import {
+  type BoxSearch,
+  BoxSort,
+  type StoredPokemon,
+  searchBox,
+  storedPokemon,
+} from "../campaign/box-order";
 import { carriedMegaStones, otherMegaStone } from "../campaign/mega-stones";
 import { type PokemonPlace, placeOf, placesAfterMove } from "../campaign/pokemon-places";
 import { currentAbilityOf } from "../campaign/team-settings";
@@ -40,20 +49,27 @@ export interface TeamView {
   held: string | null;
   /** Le dernier déplacement a été refusé. */
   isRefused: boolean;
-  sort: BoxSort;
-  /** La boîte ouverte ; `null`, celle du Pokémon choisi. */
-  page: number | null;
+  /** Celui que le joueur demande à relâcher, en attente de sa confirmation. */
+  releasing: string | null;
+  readonly search: BoxSearch;
+  /** La liste du PC à l'écran : elle garde son défilement au re-rendu. */
+  list: HTMLElement | null;
 }
 
 interface TeamScreen {
   readonly save: AdventureSave;
   readonly view: TeamView;
   readonly button: PanelButton;
-  readonly changeBox: (change: Partial<Pick<TeamView, "sort" | "page">>) => void;
+  /** Redessine la liste du PC, depuis le haut. */
+  readonly searchAgain: () => void;
   readonly select: (uid: string) => void;
   readonly hold: (uid: string) => void;
   readonly drop: () => void;
   readonly move: (from: PokemonPlace, to: PokemonPlace) => void;
+  readonly toggleFavorite: (uid: string) => void;
+  /** Demande à relâcher ce Pokémon ; `null` y renonce. */
+  readonly askRelease: (uid: string | null) => void;
+  readonly release: (uid: string) => void;
   readonly swapStone: (uid: string) => void;
   readonly openMoves: (uid: string) => void;
   readonly openSettings: (uid: string) => void;
@@ -67,36 +83,49 @@ export function teamScreen(screen: TeamScreen): HTMLElement[] {
   if (pokemon !== undefined) {
     body.append(identity(screen, pokemon), figures(screen, pokemon));
   }
-  return [teamRow(screen, pokemon), hint(view), body];
+  return [teamRow(screen, pokemon), ...refusal(view), body];
 }
 
-/** Le PC : l'équipe à gauche, une boîte de trente au milieu, la fiche du Pokémon choisi à droite. */
+/** Le PC : l'équipe à gauche, la liste au milieu avec sa recherche, la fiche du Pokémon choisi à droite. */
 export function boxScreen(screen: TeamScreen): HTMLElement[] {
   const { save, view } = screen;
-  const stored = sortedBox(save.box, view.sort);
+  const stored = storedPokemon(save.box);
   const pokemon =
     [...save.box, ...save.team].find(({ uid }) => uid === view.selected) ??
-    stored[0]?.pokemon ??
+    searchBox(stored, view.search)[0]?.pokemon ??
     save.team[0];
-  // Une place libre au moins, pour y poser un Pokémon.
-  const pageCount = Math.floor(stored.length / BOX_SIZE) + 1;
-  const pageOfSelected = Math.floor(
-    Math.max(
-      0,
-      stored.findIndex((entry) => entry.pokemon === pokemon),
-    ) / BOX_SIZE,
-  );
-  view.page = Math.min(view.page ?? pageOfSelected, pageCount - 1);
 
-  const grid = el("div", "adv-box", "adventure-box");
-  grid.dataset.navGrid = "";
-  for (let rank = view.page * BOX_SIZE; rank < (view.page + 1) * BOX_SIZE; rank++) {
-    const entry = stored[rank];
-    const place: PokemonPlace = { list: "box", index: entry?.index ?? rank };
-    grid.append(slot(screen, place, entry?.pokemon, entry?.pokemon === pokemon));
-  }
+  const list = el("div", "adv-box", "adventure-box");
+  list.dataset.navGrid = "";
+  // Lâcher un Pokémon de l'équipe à côté des autres le range au PC.
+  list.dataset.place = `box:${save.box.length}`;
+  // Un Pokémon du PC ne se pose que dans l'équipe.
+  list.dataset.holding = String(placeOf(save, view.held)?.list === "team");
+  view.list = list;
+  const count = note("");
+  count.className = "adv-box-count";
+  const refresh = (): void => {
+    const found = searchBox(stored, view.search);
+    count.textContent =
+      found.length === stored.length
+        ? story("box.count", { count: stored.length })
+        : `${found.length} / ${stored.length}`;
+    list.replaceChildren(
+      ...found.map((entry) => {
+        const place: PokemonPlace = { list: "box", index: entry.index };
+        const row = slot(screen, place, entry.pokemon, entry.pokemon === pokemon);
+        row.append(typeIcons(entry.types));
+        return row;
+      }),
+    );
+    if (found.length === 0) {
+      list.append(note(story(stored.length === 0 ? "box.empty" : "box.notFound")));
+    }
+  };
+  refresh();
+
   const middle = el("div", "adv-box-middle");
-  middle.append(pageRow(screen, view.page, pageCount), sortRow(screen), grid);
+  middle.append(searchRow(screen, count, refresh), ...filterRow(screen, stored), list);
 
   const team = teamRow(screen, pokemon);
   team.className = "adv-box-team";
@@ -109,57 +138,102 @@ export function boxScreen(screen: TeamScreen): HTMLElement[] {
     side.append(sheet, actions(screen, pokemon));
     body.append(side);
   }
-  return [hint(view), body];
-}
-
-/** ◀ Boîte 1 / 3 ▶, en boucle. */
-function pageRow({ button, changeBox }: TeamScreen, page: number, count: number): HTMLElement {
-  const row = el("div", "adv-box-pages");
-  const turn = (label: string, name: string, step: number) => {
-    const control = button(
-      label,
-      () => changeBox({ page: (page + step + count) % count }),
-      "adv-box-page",
-    );
-    control.ariaLabel = name;
-    control.disabled = count === 1;
-    return control;
-  };
-  const title = el("strong");
-  title.textContent = story("box.page", { page: page + 1, count });
-  row.append(turn("◀", story("box.previous"), -1), title, turn("▶", story("box.next"), 1));
-  return row;
+  return [...refusal(view), body];
 }
 
 const SORT_LABELS: Readonly<Record<BoxSort, StoryKey>> = {
-  [BoxSort.Own]: "box.own",
+  [BoxSort.Recent]: "box.recent",
   [BoxSort.Number]: "box.number",
   [BoxSort.Level]: "box.level",
-  [BoxSort.Type]: "box.type",
+  [BoxSort.Name]: "box.name",
 };
 
-function sortRow({ save, view, button, changeBox }: TeamScreen): HTMLElement {
-  const row = el("div", "adv-box-sorts");
-  row.append(note(story("box.sort")));
+/** Le champ de recherche garde son texte et son curseur : seule la liste se redessine à la frappe. */
+function searchRow(
+  { view: { search }, searchAgain }: TeamScreen,
+  count: HTMLElement,
+  refresh: () => void,
+): HTMLElement {
+  const row = el("div", "adv-box-search");
+  const field = el("input", "tb-picker-search", "adv-box-query");
+  field.type = "text";
+  field.placeholder = story("box.search");
+  field.ariaLabel = story("box.search");
+  field.value = search.query;
+  // Une manette n'écrit pas : elle passe aux filtres.
+  field.dataset.navSkip = InputSource.Gamepad;
+  field.addEventListener("input", () => {
+    search.query = field.value;
+    refresh();
+  });
+  const sorts = el("select", "adv-box-sort", "adv-box-sort");
+  sorts.ariaLabel = story("box.sort");
   for (const sort of Object.values(BoxSort)) {
-    const choice = button(
-      story(SORT_LABELS[sort]),
-      () => changeBox({ sort, page: 0 }),
-      "adv-box-sort",
-    );
-    choice.dataset.sort = sort;
-    choice.ariaPressed = String(sort === view.sort);
-    row.append(choice);
+    const option = el("option");
+    option.value = sort;
+    option.textContent = story(SORT_LABELS[sort]);
+    option.selected = sort === search.sort;
+    sorts.append(option);
   }
-  const count = note(story("box.count", { count: save.box.length }));
-  count.className = "adv-box-count";
-  row.append(count);
+  sorts.addEventListener("change", () => {
+    search.sort = Object.values(BoxSort).find((sort) => sort === sorts.value) ?? BoxSort.Recent;
+    searchAgain();
+  });
+  row.append(field, sorts, count);
   return row;
+}
+
+/** Une puce par génération et par type présents au PC ; rien quand il n'y a rien à trier. */
+function filterRow(
+  { view: { search }, button, searchAgain }: TeamScreen,
+  stored: readonly StoredPokemon[],
+): HTMLElement[] {
+  const generations = [...new Set(stored.map(({ generation }) => generation))].sort(
+    (a, b) => a - b,
+  );
+  const types = [...new Set(stored.flatMap((entry) => entry.types))].sort();
+  if (types.length < 2) {
+    return [];
+  }
+  const row = el("div", "adv-box-filters");
+  if (generations.length > 1) {
+    for (const generation of generations) {
+      const chip = button(
+        `Gen ${generation}`,
+        () => {
+          search.generation = search.generation === generation ? null : generation;
+          searchAgain();
+        },
+        "adv-box-generation",
+      );
+      chip.className = "tb-filter-chip";
+      chip.dataset.state = search.generation === generation ? "active" : "idle";
+      row.append(chip);
+    }
+  }
+  for (const type of types) {
+    const chip = createTypeFilterChip(type, search.types, "adv-box-type", searchAgain);
+    chip.title = getTypeName(type, getLanguage());
+    row.append(chip);
+  }
+  return [row];
+}
+
+function typeIcons(types: readonly string[]): HTMLElement {
+  const icons = el("span", "adv-slot-types");
+  for (const type of types) {
+    const icon = el("img");
+    icon.src = getTypeIconUrl(type);
+    icon.alt = getTypeName(type, getLanguage());
+    icons.append(icon);
+  }
+  return icons;
 }
 
 function teamRow(screen: TeamScreen, selected: OwnedPokemon | undefined): HTMLElement {
   const row = el("div", "adv-slots");
   row.dataset.navGrid = "";
+  row.dataset.holding = String(screen.view.held !== null);
   for (let index = 0; index < ADVENTURE_TEAM_SIZE; index++) {
     const pokemon = screen.save.team[index];
     row.append(
@@ -210,22 +284,22 @@ function slot(
   portrait.style.backgroundImage = `url(${getPortraitUrl(pokemon.species)})`;
   const text = el("div", "adv-slot-text");
   const name = el("span", "tb-slot-card-name");
-  name.textContent = pokemonName(pokemon);
+  name.textContent = `${pokemonName(pokemon)}${pokemon.isFavorite === true ? " ★" : ""}`;
   text.append(name, levelText(pokemon));
   card.ariaLabel = `${name.textContent}, ${story("panel.level", { level: pokemon.level })}`;
   card.append(portrait, text, hpGauge(pokemon));
   return card;
 }
 
-/** Ce qu'on peut faire de ce qu'on tient ; la ligne garde sa place quand elle est vide. */
-function hint({ held, isRefused }: TeamView): HTMLElement {
-  const line = el("small", "adv-hint", "adv-team-hint");
-  line.ariaLive = "polite";
-  line.textContent = isRefused
-    ? story("team.needsStanding")
-    : story(held === null ? "team.dragHint" : "team.placeHint");
-  line.dataset.kind = isRefused ? "refused" : held === null ? "help" : "held";
-  return line;
+/** Pourquoi le dernier déplacement n'a rien changé. */
+function refusal({ isRefused }: TeamView): HTMLElement[] {
+  if (!isRefused) {
+    return [];
+  }
+  const line = el("small", "adv-refusal", "adv-team-refusal");
+  line.role = "alert";
+  line.textContent = story("team.needsStanding");
+  return [line];
 }
 
 function actions(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
@@ -242,6 +316,14 @@ function actions(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
     row.append(control);
     return control;
   };
+  if (view.releasing === uid) {
+    const question = note(story("box.releaseAsk", { name: pokemonName(pokemon) }));
+    question.className = "adv-release-ask";
+    row.append(question);
+    action(story("box.keep"), () => screen.askRelease(null), "adv-release-cancel");
+    action(story("box.release"), () => screen.release(uid), "adv-release-confirm", "danger");
+    return row;
+  }
   action(story("moves.moves"), () => screen.openMoves(uid), "adv-team-moves");
   action(story("settings.settings"), () => screen.openSettings(uid), "adv-team-settings");
   if (view.held === uid) {
@@ -261,12 +343,24 @@ function actions(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
       "ghost",
     );
     send.disabled = placesAfterMove(save, place, target) === null;
+    if (!isInTeam) {
+      const release = action(
+        story("box.release"),
+        () => screen.askRelease(uid),
+        "adv-release",
+        "ghost",
+      );
+      release.disabled = pokemon.isFavorite === true;
+    }
   }
   return row;
 }
 
 /** Qui il est : nom, types, PV, talent, nature, Méga-Gemme, attaques. */
-function identity({ save, button, swapStone }: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
+function identity(
+  { save, button, swapStone, toggleFavorite }: TeamScreen,
+  pokemon: OwnedPokemon,
+): HTMLElement {
   const column = el("div", "adv-sheet-column");
   const head = el("div", "tb-edit-pokemon-header");
   const portrait = el("div", "tb-edit-portrait");
@@ -275,7 +369,13 @@ function identity({ save, button, swapStone }: TeamScreen, pokemon: OwnedPokemon
   const nameRow = el("div", "tb-edit-name-row");
   const name = el("h2", "tb-edit-name");
   name.textContent = pokemonName(pokemon);
-  nameRow.append(name, ...genderMark(pokemon), levelText(pokemon));
+  const isFavorite = pokemon.isFavorite === true;
+  const star = button(isFavorite ? "★" : "☆", () => toggleFavorite(pokemon.uid), "adv-favorite");
+  star.className = "adv-favorite";
+  star.ariaLabel = story("team.favorite");
+  star.title = story("team.favorite");
+  star.ariaPressed = String(isFavorite);
+  nameRow.append(name, ...genderMark(pokemon), levelText(pokemon), star);
   info.append(nameRow, typeChips(pokemon.species), hpMeter(pokemon), experienceGauge(pokemon));
   const next = experienceToNext(pokemon);
   if (next !== null) {

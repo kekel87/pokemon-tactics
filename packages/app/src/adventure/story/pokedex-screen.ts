@@ -1,15 +1,23 @@
+import { PokemonGender } from "@pokemon-tactic/core";
 import {
   evolutionFamily,
   getPokemonName,
   getSpeciesId,
+  ITEM_EVOLUTIONS,
+  type ItemEvolution,
+  LEVEL_EVOLUTIONS,
+  type LevelEvolution,
   pokedexFacts,
   type WildEncounterSlot,
 } from "@pokemon-tactic/data";
+import { GENDER_SYMBOL } from "@pokemon-tactic/ui-dom";
+import { playMenuCry } from "../../audio/audio-player";
 import { getLanguage } from "../../i18n";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { el } from "../../ui/dom/screens/elements";
 import type { AdventureSave } from "../campaign/adventure-save";
 import {
+  catchRecord,
   matchesFilter,
   nationalPokedex,
   type PokedexEntry,
@@ -20,7 +28,7 @@ import {
 import { pokedexText } from "./pokedex-texts";
 import { type PanelButton, typeChips } from "./pokemon-parts";
 import { ALL_REGIONS, regionOf } from "./regions";
-import { type StoryKey, story } from "./story-text";
+import { itemName, type StoryKey, story } from "./story-text";
 
 /** Ce que le joueur regarde : `generation` absente, toutes ; `species`, la fiche ouverte. */
 export interface PokedexView {
@@ -38,21 +46,23 @@ interface PokedexScreen {
   readonly placeName: (nodeId: string) => string;
 }
 
-interface PokedexNodes {
+export interface PokedexNodes {
   readonly nodes: readonly HTMLElement[];
   /** La case dont la fiche est ouverte. */
   readonly chosen: HTMLElement | undefined;
   readonly openGeneration: HTMLElement | undefined;
   /** Les cases, dans l'ordre des numéros : les flèches en suivent les rangées. */
   readonly grid: HTMLElement;
+  readonly sheet: HTMLElement;
+  /** La case dont la fiche est ouverte à cet instant. */
+  readonly opened: () => HTMLElement | undefined;
   /** Réécrit la fiche ouverte : les descriptions arrivent après l'ouverture. */
   readonly refreshSheet: () => void;
 }
 
 const FILTER_LABELS: Readonly<Record<PokedexFilter, StoryKey>> = {
   [PokedexFilter.All]: "pokedex.all",
-  [PokedexFilter.ToCatch]: "pokedex.toCatch",
-  [PokedexFilter.SeenOnly]: "pokedex.seenOnly",
+  [PokedexFilter.Missing]: "pokedex.missing",
   [PokedexFilter.Caught]: "pokedex.caughtOnly",
 };
 
@@ -123,9 +133,19 @@ export function pokedexScreen(screen: PokedexScreen): PokedexNodes {
     grid.append(line("small", story("panel.empty")));
   }
   refreshSheet();
+  const opened = (): HTMLElement | undefined =>
+    tiles[open === undefined ? 0 : entries.indexOf(open)];
   const body = el("div", "adv-dex");
   body.append(grid, sheet);
-  return { nodes: [generations, filters, body], openGeneration, grid, chosen, refreshSheet };
+  return {
+    nodes: [generations, filters, body],
+    openGeneration,
+    grid,
+    sheet,
+    chosen,
+    opened,
+    refreshSheet,
+  };
 }
 
 function generationButton(
@@ -197,7 +217,7 @@ function portraitImage(species: string, className: string): HTMLImageElement {
 function entrySheet(
   { dexNumber, species, status }: PokedexEntry,
   all: readonly PokedexEntry[],
-  { save, placeName }: PokedexScreen,
+  { save, button, placeName }: PokedexScreen,
 ): HTMLElement[] {
   const number = `N° ${paddedNumber(dexNumber)}`;
   if (status === PokedexStatus.Unknown) {
@@ -212,11 +232,20 @@ function entrySheet(
     typeChips(species),
   );
   const head = el("div", "adv-dex-head");
-  head.append(portraitImage(species, "adv-dex-portrait"), facts);
+  const look = el("div", "adv-dex-look");
+  look.append(
+    portraitImage(species, "adv-dex-portrait"),
+    button(story("pokedex.cry"), () => playMenuCry(species), "adv-dex-cry"),
+  );
+  head.append(look, facts);
   return [
     head,
     ...(status === PokedexStatus.Caught
-      ? [line("p", text?.text ?? ""), line("small", measurements(species))]
+      ? [
+          line("p", text?.text ?? ""),
+          line("small", measurements(species)),
+          line("small", catchCount(save, species)),
+        ]
       : [line("small", story("pokedex.catchToRead"))]),
     ...habitatSection(save, species, placeName),
     ...familySection(species, all),
@@ -227,6 +256,12 @@ function measurements(species: string): string {
   const { height, weight } = pokedexFacts(species);
   const language = getLanguage();
   return `${height.toLocaleString(language)} m · ${weight.toLocaleString(language)} kg`;
+}
+
+function catchCount(save: AdventureSave, species: string): string {
+  const { caught, owned } = catchRecord(save, species);
+  const own = story("pokedex.owned", { count: owned });
+  return caught === 0 ? own : `${story("pokedex.catches", { count: caught })} · ${own}`;
 }
 
 /** Les lieux de la région en cours, puis les autres régions où il se rencontre. */
@@ -295,7 +330,37 @@ function familySection(species: string, all: readonly PokedexEntry[]): HTMLEleme
       }
     }
   }
-  return [line("h3", story("pokedex.family")), family];
+  const ways = el("ul", "adv-dex-ways");
+  for (const way of [...LEVEL_EVOLUTIONS, ...ITEM_EVOLUTIONS]) {
+    if (way.from === species || way.to === species) {
+      ways.append(line("li", evolutionText(way, inGame)));
+    }
+  }
+  return [line("h3", story("pokedex.family")), family, ways];
+}
+
+/** « Salamèche → Reptincel : niveau 16 » ; un stade jamais vu reste « ??? ». */
+function evolutionText(
+  way: LevelEvolution | ItemEvolution,
+  inGame: ReadonlyMap<string, PokedexEntry>,
+): string {
+  const nameOf = (species: string): string =>
+    inGame.get(species)?.status === PokedexStatus.Unknown
+      ? "???"
+      : getPokemonName(species, getLanguage());
+  const conditions =
+    "item" in way
+      ? [itemName(way.item)]
+      : [
+          story("pokedex.atLevel", { level: way.level }),
+          ...(way.gender === undefined || way.gender === PokemonGender.Genderless
+            ? []
+            : [GENDER_SYMBOL[way.gender]]),
+        ];
+  if (way.half !== undefined) {
+    conditions.push(story("pokedex.oneInTwo"));
+  }
+  return `${nameOf(way.from)} → ${nameOf(way.to)} : ${conditions.join(", ")}`;
 }
 
 function line(tag: "small" | "p" | "h2" | "h3" | "span" | "li", text: string): HTMLElement {

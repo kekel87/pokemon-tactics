@@ -47,8 +47,7 @@ describe("nationalPokedex", () => {
     ]);
     expect(pokedexProgress(kanto)).toEqual({ seen: 2, caught: 1, total: 151 });
     expect(read(PokedexFilter.All)).toHaveLength(151);
-    expect(read(PokedexFilter.ToCatch)).toHaveLength(150);
-    expect(read(PokedexFilter.SeenOnly)).toEqual(["pidgey"]);
+    expect(read(PokedexFilter.Missing)).toHaveLength(150);
     expect(read(PokedexFilter.Caught)).toEqual(["bulbasaur"]);
   });
 });

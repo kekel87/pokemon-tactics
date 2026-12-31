@@ -105,14 +105,19 @@ cran de Défense, de Défense Spéciale et de Vitesse. Le mettre K.O. paie une f
 **Équipe, PC, Sac, Pokédex** (plan 348) : quatre écrans pleins à onglets, aux couleurs du constructeur d'équipe, ouverts
 depuis la carte.
 - **Équipe** : l'ordre se change en glissant un Pokémon, au doigt ou à la souris, ou par « Déplacer » à la manette.
-- **PC** : des boîtes de trente ; « Mon ordre » se range à la main, les tris (numéro, niveau, type) n'y touchent pas.
-- **Sac** : une poche par onglet. Choisir un objet montre en vert, dans l'équipe, ceux à qui il sert ; les toucher le
+- **PC** : une liste, avec recherche par nom ou type, filtres par type et génération, et quatre tris. Un Pokémon du PC se
+  relâche après confirmation ; un favori (l'étoile de sa fiche), jamais.
+- **Sac** : une poche par onglet, toujours rangée dans le même ordre, du plus faible au plus fort. Choisir un objet montre en vert, dans l'équipe, ceux à qui il sert ; les toucher le
   donne. Les Potions soignent ainsi entre deux combats, sans ranimer. Les statuts ne survivent pas au combat : leurs
   remèdes ne servent qu'en combat.
 - **Pokédex** : offert par le Prof. Chen ; toutes les espèces du jeu, avec la progression de chaque génération et les
-  filtres « À capturer », « Vus seulement », « Capturés ». Il s'ouvre sur la génération de la région. Description,
+  filtres « Manquants » et « Capturés » : gris une fois vu, en couleur une fois capturé. La fiche donne aussi le cri, les
+  lieux, la condition d'évolution et le nombre de captures. Il s'ouvre sur la génération de la région. Description,
   taille et poids se lisent une fois le Pokémon capturé (textes : `scripts/build-pokedex-texts.ts`). Une espèce est vue
   quand un combat contre elle se termine : ni l'apercevoir sur la carte, ni quitter pendant le placement ne compte.
+
+**Équipe trop forte pour la route** : au-delà de cinq niveaux d'écart, seuls des Pokémon jamais capturés se montrent sur la
+carte (`decision-1380`).
 
 **Combats de nuit** : un combat prend la lumière de l'heure de la carte du monde (`journey.ts`).
 

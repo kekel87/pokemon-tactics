@@ -4,6 +4,7 @@ import {
   type AdventureItemId,
   type HeldItemId,
 } from "@pokemon-tactic/core";
+import { stopMenuCry } from "../../audio/audio-player";
 import { focusableWithin, focusInDirection } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
 import { getInputSystem } from "../../input/input-system";
@@ -16,7 +17,7 @@ import { BoxSort } from "../campaign/box-order";
 import { healWithItem } from "../campaign/heal-item";
 import { giveMegaStone, MEGA_STONE_PRICE, otherMegaStone } from "../campaign/mega-stones";
 import { PokedexFilter } from "../campaign/pokedex";
-import { movePokemon, type PokemonPlace } from "../campaign/pokemon-places";
+import { movePokemon, type PokemonPlace, releasePokemon } from "../campaign/pokemon-places";
 import { teachMove } from "../campaign/team-moves";
 import { buyAbility, buyNature, buySpecialMove, buyStatSpread } from "../campaign/team-settings";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
@@ -24,7 +25,7 @@ import { type BagNodes, type BagView, bagScreen } from "./bag-screen";
 import { iconRow, itemRow } from "./item-rows";
 import { machinesPanel } from "./machines-panel";
 import { type MovesView, movesPanel } from "./moves-panel";
-import { generationOf, type PokedexView, pokedexScreen } from "./pokedex-screen";
+import { generationOf, type PokedexNodes, type PokedexView, pokedexScreen } from "./pokedex-screen";
 import { loadPokedexTexts } from "./pokedex-texts";
 import { attachPokemonDrag } from "./pokemon-drag";
 import type { PanelButton } from "./pokemon-parts";
@@ -71,7 +72,7 @@ export class AdventurePanels {
   /** Le « Retour » du panneau ouvert, quand il en a un. */
   private back: (() => void) | null = null;
   private screen: FullScreen | null = null;
-  private pokedexGrid: HTMLElement | null = null;
+  private pokedexNodes: PokedexNodes | null = null;
   private bagNodes: BagNodes | null = null;
   private readonly pokedexView: PokedexView = {
     generation: null,
@@ -82,8 +83,9 @@ export class AdventurePanels {
     selected: null,
     held: null,
     isRefused: false,
-    sort: BoxSort.Own,
-    page: null,
+    releasing: null,
+    search: { sort: BoxSort.Recent, query: "", types: new Set(), generation: null },
+    list: null,
   };
   private readonly bagView: BagView = { category: "healing", entry: null };
 
@@ -109,6 +111,7 @@ export class AdventurePanels {
     this.back = null;
     this.screen = null;
     this.release();
+    stopMenuCry();
   }
 
   /** Échap ou B : le « Retour » du panneau s'il en a un, sinon « Fermer ». */
@@ -121,12 +124,18 @@ export class AdventurePanels {
   }
 
   focusMove(direction: ScreenDirection): void {
-    // ← → suivent la rangée du Pokédex : au bout, rien, plutôt qu'un saut sur « Fermer » ou la rangée du dessus.
+    // ← → suivent la rangée du Pokédex, et → au bout mène à la fiche, d'où ← revient à la case.
     const sideways = direction === ScreenDirection.Left || direction === ScreenDirection.Right;
     if (this.screen === "bag" && this.focusInBag(direction)) {
       return;
     }
-    const tiles = [...(this.pokedexGrid?.children ?? [])];
+    if (sideways && this.pokedexNodes?.sheet.contains(document.activeElement) === true) {
+      if (direction === ScreenDirection.Left) {
+        this.pokedexNodes.opened()?.focus();
+      }
+      return;
+    }
+    const tiles = [...(this.pokedexNodes?.grid.children ?? [])];
     const index = document.activeElement === null ? -1 : tiles.indexOf(document.activeElement);
     const tile = tiles[index];
     if (!sideways || tile === undefined) {
@@ -139,6 +148,8 @@ export class AdventurePanels {
       beside.getBoundingClientRect().top === tile.getBoundingClientRect().top
     ) {
       beside.focus();
+    } else if (direction === ScreenDirection.Right) {
+      focusFirst(this.pokedexNodes?.sheet);
     }
   }
 
@@ -258,7 +269,7 @@ export class AdventurePanels {
         },
         placeName: (nodeId) => this.actions.placeName(nodeId),
       });
-      this.pokedexGrid = screen.grid;
+      this.pokedexNodes = screen;
       return [...screen.nodes];
     }, "pokedex");
     revealGeneration();
@@ -293,8 +304,8 @@ export class AdventurePanels {
         save: requireAdventure(),
         view: teamView,
         button: this.panelButton,
-        changeBox: (change) => {
-          Object.assign(teamView, change);
+        searchAgain: () => {
+          teamView.list = null;
           this.redraw?.();
         },
         select: (uid) => {
@@ -305,11 +316,30 @@ export class AdventurePanels {
           }
           teamView.selected = uid;
           teamView.isRefused = false;
+          teamView.releasing = null;
           this.redraw?.();
         },
         hold: (uid) => this.hold(uid),
         drop: () => this.release(true),
         move: (from, to) => this.movePokemon(from, to),
+        toggleFavorite: (uid) =>
+          this.change((draft) => {
+            const pokemon = findOwned(draft, uid);
+            if (pokemon !== undefined) {
+              pokemon.isFavorite = pokemon.isFavorite !== true;
+            }
+          }),
+        askRelease: (uid) => {
+          teamView.releasing = uid;
+          this.redraw?.();
+          this.focusControl(uid === null ? "adv-release" : "adv-release-cancel");
+        },
+        release: (uid) => {
+          teamView.releasing = null;
+          teamView.selected = null;
+          this.change((draft) => releasePokemon(draft, uid));
+          this.focusControl("adv-box-slot");
+        },
         swapStone: (uid) =>
           this.change((draft) => {
             const pokemon = draft.team.find((owned) => owned.uid === uid);
@@ -332,7 +362,9 @@ export class AdventurePanels {
 
   private movePokemon(from: PokemonPlace, to: PokemonPlace): void {
     const moved = requireAdventure()[from.list][from.index];
-    if (moved === undefined) {
+    // Le PC se range par son tri : y déplacer un Pokémon ne voudrait rien dire.
+    if (moved === undefined || (from.list === "box" && to.list === "box")) {
+      this.release(true);
       return;
     }
     let isMoved = false;
@@ -342,13 +374,6 @@ export class AdventurePanels {
     });
     this.teamView.isRefused = !isMoved;
     this.teamView.selected = moved.uid;
-    if (to.list === "box") {
-      this.teamView.page = null;
-      // Ranger le PC à la main, c'est quitter le tri : sinon rien ne semblerait bouger.
-      if (from.list === "box") {
-        this.teamView.sort = BoxSort.Own;
-      }
-    }
     this.redraw?.();
     this.focusPokemon();
   }
@@ -357,6 +382,7 @@ export class AdventurePanels {
   private release(redraws = false): void {
     this.teamView.held = null;
     this.teamView.isRefused = false;
+    this.teamView.releasing = null;
     if (redraws) {
       this.redraw?.();
       this.focusPokemon();
@@ -376,6 +402,10 @@ export class AdventurePanels {
   /** L'écran d'où venait le joueur, sur le bouton par lequel il en était parti. */
   private backToPokemon(screen: "team" | "box", testid: string): void {
     this.open(screen);
+    this.focusControl(testid);
+  }
+
+  private focusControl(testid: string): void {
     focusableWithin(this.element)
       .find((control) => control.dataset.testid === testid)
       ?.focus();
@@ -512,10 +542,12 @@ export class AdventurePanels {
   /** `screen` : un écran plein, sous ses onglets ; sans lui, une fenêtre qui finit par « Fermer ». */
   private show(render: () => HTMLElement[], screen: FullScreen | null = null): void {
     this.back = null;
-    this.pokedexGrid = null;
+    this.pokedexNodes = null;
+    this.teamView.list = null;
     this.screen = screen;
     this.element.className = screen === null ? "adv-panel" : "adv-panel adv-full";
     this.redraw = () => {
+      const scrollTop = this.teamView.list?.scrollTop ?? 0;
       renderPreservingFocus(this.element, () => {
         if (screen === null) {
           const close = this.closeButton(story("panel.close"));
@@ -527,6 +559,9 @@ export class AdventurePanels {
           this.element.replaceChildren(this.header(screen), body);
         }
         this.element.hidden = false;
+        if (this.teamView.list !== null) {
+          this.teamView.list.scrollTop = scrollTop;
+        }
       });
       // Un panneau qui s'ouvre (ou un contrôle disparu) : le focus va à son contenu, sinon en haut.
       if (!this.element.contains(document.activeElement)) {

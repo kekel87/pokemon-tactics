@@ -60,3 +60,17 @@ export function placeOf(save: PokemonLists, uid: string | null): PokemonPlace | 
   }
   return null;
 }
+
+/** Relâche un Pokémon du PC, pour toujours ; faux, et rien ne change, s'il est favori ou dans l'équipe. */
+export function releasePokemon(
+  save: Pick<AdventureSave, "box" | "pendingMoves">,
+  uid: string,
+): boolean {
+  const released = save.box.find((pokemon) => pokemon.uid === uid);
+  if (released === undefined || released.isFavorite === true) {
+    return false;
+  }
+  save.box = save.box.filter((pokemon) => pokemon !== released);
+  save.pendingMoves = save.pendingMoves.filter((pending) => pending.uid !== uid);
+  return true;
+}
