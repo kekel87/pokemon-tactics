@@ -168,15 +168,45 @@ export class CombatScene {
    * le diagnostic, et le clone disparaît.
    */
   private async castMove(move: Locator, x: number, y: number): Promise<void> {
+    await this.pickMove(move);
+    if (!(await this.skippedTargeting())) {
+      await this.clickTile(x, y);
+    }
+    await this.clickTile(x, y);
+  }
+
+  private async pickMove(move: Locator): Promise<void> {
     const attack = this.page.getByRole("button", { name: "Attaque", exact: true });
     await expect(attack).toBeEnabled();
     await attack.click();
     await expect(move).toHaveAttribute("data-enabled", "true");
     await move.click();
-    if (!(await this.skippedTargeting())) {
+  }
+
+  /**
+   * Lance un move sur la première case que le jeu accepte. `terrainTiles` lit le sol dessiné, sans
+   * les obstacles posés dessus : une case refusée laisse la visée en place, et on passe à la suivante.
+   */
+  async castMoveOnFirstAccepted(
+    name: string,
+    tiles: readonly { x: number; y: number }[],
+  ): Promise<void> {
+    await this.pickMove(this.page.getByTestId("move-item").filter({ hasText: name }));
+    for (const { x, y } of tiles) {
       await this.clickTile(x, y);
+      const isAccepted = await expect
+        .poll(() => this.skippedTargeting(), { timeout: 1_000 })
+        .toBe(true)
+        .then(
+          () => true,
+          () => false,
+        );
+      if (isAccepted) {
+        await this.clickTile(x, y);
+        return;
+      }
     }
-    await this.clickTile(x, y);
+    throw new Error(`${name} : aucune des ${tiles.length} cases proposées n'est acceptée`);
   }
 
   /**

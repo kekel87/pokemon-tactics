@@ -185,9 +185,11 @@ export class OnlineDuel {
         await this.session.actAndPropagate(actor, () => this.cast(actor, SHADOW_BALL, foe));
         acted = true;
       } else {
-        const landing = await this.bestLanding(actor, mine, foe);
-        if (landing !== null) {
-          await this.session.actAndPropagate(actor, () => this.cast(actor, TELEPORT, landing));
+        const landings = await this.landings(actor, mine, foe);
+        if (landings.length > 0) {
+          await this.session.actAndPropagate(actor, () =>
+            actor.scene.castMoveOnFirstAccepted(TELEPORT, landings),
+          );
           acted = true;
         }
       }
@@ -288,34 +290,32 @@ export class OnlineDuel {
   }
 
   /**
-   * La case libre, à portée de Téléport, qui rapproche le plus de l'ennemi — ou `null` si aucune ne
-   * rapproche.
+   * Les cases à portée de Téléport qui rapprochent de l'ennemi, la plus proche de lui d'abord. Une
+   * jardinière peut occuper l'une d'elles : c'est le jeu qui refuse, à la visée.
    *
    * L'étendue de la grille est LUE sur la scène (`terrainTiles`) au lieu d'être supposée : le
    * scénario ne choisit pas sa carte, donc coder 12×20 en dur le rendrait faux le jour où la carte
    * par défaut change.
    */
-  private async bestLanding(peer: OnlinePeer, from: Tile, foe: Tile): Promise<Tile | null> {
+  private async landings(peer: OnlinePeer, from: Tile, foe: Tile): Promise<Tile[]> {
     const [tiles, sprites] = await Promise.all([
       peer.scene.terrainTiles(),
       peer.scene.spriteStates(),
     ]);
     const occupied = new Set(sprites.map((sprite) => `${sprite.tile.x},${sprite.tile.y}`));
-    let best: Tile | null = null;
-    let bestDistance = manhattan(from, foe);
-    for (const { x, y } of tiles) {
-      const candidate: Tile = { x, y };
-      const reach = manhattan(from, candidate);
-      if (reach < 1 || reach > TELEPORT_RANGE || occupied.has(`${candidate.x},${candidate.y}`)) {
-        continue;
-      }
-      const distance = manhattan(candidate, foe);
-      if (distance < bestDistance) {
-        best = candidate;
-        bestDistance = distance;
-      }
-    }
-    return best;
+    const current = manhattan(from, foe);
+    return tiles
+      .map(({ x, y }): Tile => ({ x, y }))
+      .filter((tile) => {
+        const reach = manhattan(from, tile);
+        return (
+          reach >= 1 &&
+          reach <= TELEPORT_RANGE &&
+          !occupied.has(`${tile.x},${tile.y}`) &&
+          manhattan(tile, foe) < current
+        );
+      })
+      .sort((left, right) => manhattan(left, foe) - manhattan(right, foe));
   }
 
   /** Les cases des deux combattants, reconnus à leur ESPÈCE — deux espèces distinctes par contrat. */
