@@ -2449,6 +2449,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       mapUrl,
       pokemon: demo,
       timelineFirstCell: () => probe.firstCell(),
+      attendance: battleSetup?.attendance,
     });
     activeCombat.setDaylightLook(MOMENT_LOOKS[battleSetup?.moment ?? "day"]);
     combat = activeCombat;

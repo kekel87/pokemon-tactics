@@ -1,7 +1,10 @@
 import { type WorldMapGraph, WorldMapUnlock } from "@pokemon-tactic/core";
+import { badgesOf } from "@pokemon-tactic/data";
 import type { CombatSetup } from "../../app/screens";
 import { type AdventureEncounter, buildAdventureCombat } from "../campaign/adventure-combat";
+import type { AdventureSave } from "../campaign/adventure-save";
 import { updateAdventure } from "../campaign/adventure-store";
+import { regionBadgeCount, regionOf } from "./regions";
 import type { StoryEvent } from "./storyline";
 import { recordCrossing, travelEvent } from "./wild-sightings";
 
@@ -34,6 +37,15 @@ export function arriveAt(
 /** À partir de cette part de nuit sur la carte, le combat se joue de nuit. */
 const NIGHT_BATTLES_FROM = 0.5;
 
+/** À la première Arène, presque personne ne connaît encore le joueur. */
+const FIRST_ATTENDANCE = 0.15;
+
+/** La part des tribunes remplie : elle suit les badges de la région, jusqu'à la foule de la Ligue. */
+export function attendanceOf(save: AdventureSave): number {
+  const share = regionBadgeCount(save) / badgesOf(regionOf(save).story).length;
+  return FIRST_ATTENDANCE + (1 - FIRST_ATTENDANCE) * share;
+}
+
 /** Red entre en combat là où la rencontre l'attend, à l'heure qu'il est sur la carte. */
 export function enterCombat(
   encounter: AdventureEncounter,
@@ -44,5 +56,12 @@ export function enterCombat(
     draft.position = encounter.nodeId;
   });
   const { mapUrl, setup } = buildAdventureCombat(save, encounter, graph.node(encounter.nodeId));
-  return { mapUrl, setup: { ...setup, moment: night >= NIGHT_BATTLES_FROM ? "night" : "day" } };
+  return {
+    mapUrl,
+    setup: {
+      ...setup,
+      moment: night >= NIGHT_BATTLES_FROM ? "night" : "day",
+      attendance: attendanceOf(save),
+    },
+  };
 }

@@ -160,6 +160,8 @@ export interface CombatSceneOptions {
   timelineFirstCell?: () => TimelineFirstCell | null;
   /** Factors from the furthest zoom notch to the closest (default: those of a battle). */
   zoomLevels?: readonly number[];
+  /** Share of the seats of the stands that are taken (default: all of them). */
+  attendance?: number;
 }
 
 const ALL_DIRECTIONS = [Direction.North, Direction.South, Direction.East, Direction.West] as const;
@@ -290,6 +292,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     showHoverCursor = true,
     timelineFirstCell = () => null,
     zoomLevels = BABYLON_ZOOM_LEVELS,
+    attendance,
   } = options;
 
   const engine = new Engine(canvas, false, {
@@ -584,7 +587,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
 
   let terrain: ExtrudedTerrain | null = null;
   let decorations: Decorations | null = null;
-  const crowd = createCrowd(scene);
+  const crowd = createCrowd(scene, attendance);
   let walls: MapWalls | null = null;
   let grid: LinesMesh | null = null;
   let isGridShown = false;

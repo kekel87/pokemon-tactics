@@ -91,6 +91,16 @@ afterEach(() => {
 });
 
 describe("createCrowd", () => {
+  it("leaves the seats beyond the attendance empty", async () => {
+    crowd.dispose();
+    crowd = createCrowd(scene, 0.5);
+    vi.spyOn(Math, "random").mockReturnValueOnce(0.2).mockReturnValueOnce(0.7).mockReturnValue(0.9);
+    crowd.fill(stand(), BENCH);
+    await crowd.whenSeated();
+    crowd.update(16, 0);
+    expect(drawn()).toHaveLength(1);
+  });
+
   it("seats one trainer per seat, never the same face twice in a row", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.4);
     crowd.fill(stand(), BENCH);

@@ -81,6 +81,8 @@ export interface CombatSetup {
   musicChoiceId?: string;
   /** Absent (en ligne, anciennes sauvegardes) : le jour. */
   moment?: BattleMoment;
+  /** La part des places prises dans les tribunes ; absente : toutes. */
+  attendance?: number;
   /**
    * Provenance des équipes pour `battle_started` (plan 196). Portée ici parce que `TeamSelection`
    * (core) ne connaît pas la notion d'équipe éphémère : c'est un concept de l'écran de sélection,

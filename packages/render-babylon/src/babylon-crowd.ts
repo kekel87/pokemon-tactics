@@ -92,8 +92,11 @@ export interface Crowd {
   dispose(): void;
 }
 
-/** The spectators of a map: the trainers of the game, one draw for all those who share a sheet. */
-export function createCrowd(scene: Scene): Crowd {
+/**
+ * The spectators of a map: the trainers of the game, one draw for all those who share a sheet.
+ * `attendance`: the share of the seats that are taken.
+ */
+export function createCrowd(scene: Scene, attendance = 1): Crowd {
   let sheets: Promise<CrowdSheet[]> | null = null;
   let seated: Promise<void> = Promise.resolve();
   let spectators: Spectator[] = [];
@@ -227,8 +230,9 @@ export function createCrowd(scene: Scene): Crowd {
 
   return {
     fill(host, seats, floor = Number.NEGATIVE_INFINITY) {
-      if (seats.length > 0) {
-        seated = Promise.all([seated, seat(host, seats, floor)]).then(() => undefined);
+      const taken = attendance < 1 ? seats.filter(() => Math.random() < attendance) : seats;
+      if (taken.length > 0) {
+        seated = Promise.all([seated, seat(host, taken, floor)]).then(() => undefined);
       }
     },
     roar() {

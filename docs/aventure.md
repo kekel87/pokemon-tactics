@@ -125,6 +125,9 @@ depuis la carte.
 **Équipe trop forte pour la route** : au-delà de cinq niveaux d'écart, seuls des Pokémon jamais capturés se montrent sur la
 carte (`decision-1380`).
 
+**Affluence** (`decision-1392`) : les tribunes se remplissent avec les badges de la région, de quelques curieux à la première
+Arène jusqu'à la foule de la Ligue (`attendanceOf`, `journey.ts`).
+
 **Combats de nuit** : un combat prend la lumière de l'heure de la carte du monde (`journey.ts`).
 
 **Surnoms** (`decision-1391`) : facultatifs et discrets. Un clic sur le nom, dans la fiche de l'Équipe ou du PC, le change ;
@@ -154,10 +157,8 @@ jusqu'à Heatran. Changer de région :
 
 ## Idées (rien de décidé)
 
-- **Le public raconte la progression** (humain, 2026-12-29) : presque personne dans les tribunes au premier badge, de plus
-  en plus de monde ensuite, et des personnages importants (champions, Maître) assis dans le public des grands matchs ou à
-  haut niveau. Tout sprite de dresseur a déjà ses poses assises ; un visage de plus coûte 2,5 à 4,5 Mo de mémoire
-  graphique et un dessin par image.
+- **Des personnages importants dans le public** (humain, 2026-12-29) : champions et Maître assis aux grands matchs. Un
+  visage de plus coûte 2,5 à 4,5 Mo de mémoire graphique et un dessin par image.
 - **Un sprite à soi pour les champions et dresseurs de toutes les régions** : à faire de toute façon, les classes les plus
   croisées d'abord ; en attendant, ils empruntent l'un des sprites existants (`trainer-characters.ts`).
 - **Une seule carte du monde**, sans travailler région par région ; entre deux régions, un trait avec des rencontres
