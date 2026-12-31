@@ -295,6 +295,8 @@ Ivalice Chronicles. Le soleil ne tourne pas avec la caméra ; la brume ne touche
   sans perspective, un reflet ne dépend que du côté regardé : le décor est dessiné une fois par côté, les Pokémon et les
   dresseurs à chaque image. Le reflet s'efface pendant que la caméra tourne. Un seul niveau d'eau par carte se reflète,
   le plus étendu. Coupé en lumière plate et sans carte graphique ; ondulation figée en mouvement réduit.
+- **Sans carte graphique** (`isSoftwareRenderer`) : ni trait du décor, ni reflets, ni ombres portées, qui divisaient la
+  fluidité par quatre ; les couleurs du jour et de la nuit, les lampes et la brume restent.
 - Bac à sable : lumière plate par défaut (captures de référence), `moment` dans le lien pour l'une des deux.
 
 ## Battle Log
