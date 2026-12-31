@@ -1,5 +1,5 @@
 import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
-import { GALAR_FRAME, P15_GALAR_DIR } from "./world-map-frame.js";
+import { GALAR_FRAME, P18_GALAR_DIR } from "./world-map-frame.js";
 import {
   access,
   chain,
@@ -20,7 +20,7 @@ const route = routeSteps("galar");
  */
 export const GALAR_MAP: RegionMap = {
   name: "Galar",
-  sources: P15_GALAR_DIR,
+  sources: P18_GALAR_DIR,
   start: "postwick",
   module: "galar-map.ts",
   constant: "galarMap",

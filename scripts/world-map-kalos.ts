@@ -1,5 +1,5 @@
 import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
-import { KALOS_FRAME, P13_KALOS_DIR } from "./world-map-frame.js";
+import { KALOS_FRAME, P18_KALOS_DIR } from "./world-map-frame.js";
 import {
   access,
   chain,
@@ -20,7 +20,7 @@ const route = routeSteps("kalos");
  */
 export const KALOS_MAP: RegionMap = {
   name: "Kalos",
-  sources: P13_KALOS_DIR,
+  sources: P18_KALOS_DIR,
   start: "vaniville-town",
   module: "kalos-map.ts",
   constant: "kalosMap",

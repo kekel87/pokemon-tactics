@@ -428,9 +428,9 @@ export class WorldMapScenery {
         const x = Math.floor(cellX + random() * step);
         const y = Math.floor(cellY + random() * step);
         const name = names[Math.floor(random() * names.length)];
-        const isOpenSea = [-reach, 0, reach].every((dx) =>
-          [-reach, 0, reach].every((dy) => water(x + dx, y + dy)),
-        );
+        // Maille plus fine qu'un îlot : il ne passe pas entre deux points.
+        const around = Array.from({ length: 11 }, (_, index) => (index / 5 - 1) * reach);
+        const isOpenSea = around.every((dx) => around.every((dy) => water(x + dx, y + dy)));
         if (name !== undefined && isOpenSea) {
           this.swimmers.push({ x, y, sprite: atlas.rect(name), phase: random() * Math.PI * 2 });
         }

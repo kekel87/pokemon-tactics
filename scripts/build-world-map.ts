@@ -381,6 +381,14 @@ const touchesPath = (
     }),
   );
 
+/** Un arbre qui gênerait une ville ou un lieu : il monte au-dessus de son pied, d'où plus de place au sud. */
+function crowdsNode(nodes: readonly MapNode[], x: number, y: number): boolean {
+  return nodes.some((node) => {
+    const [side, up, down] = node.kind === "town" ? [88, 56, 88] : [36, 36, 60];
+    return Math.abs(x - node.x) < side && y > node.y - up && y < node.y + down;
+  });
+}
+
 /** Des arbres de plus dans une forêt qu'on traverse, sur la terre, hors des tracés et des étapes (pixels de carte). */
 function forestTrees(
   forest: Crossing,
@@ -646,11 +654,14 @@ async function main(): Promise<void> {
       .filter(
         ([x, y, species]) =>
           MAP.sources === undefined ||
-          !touchesPath(
-            crossed.edges,
-            inFrameX(x),
-            inFrameY(y),
-            TREE_FOOTPRINT[source.sprites_arbres[species] ?? ""] ?? [18, 41],
+          !(
+            crowdsNode(crossed.nodes, inFrameX(x), inFrameY(y)) ||
+            touchesPath(
+              crossed.edges,
+              inFrameX(x),
+              inFrameY(y),
+              TREE_FOOTPRINT[source.sprites_arbres[species] ?? ""] ?? [18, 41],
+            )
           ),
       )
       .map(([x, y, species, scale]): [number, number, number, number] => [

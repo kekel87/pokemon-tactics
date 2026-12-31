@@ -1,5 +1,5 @@
 import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
-import { P16_PALDEA_DIR, PALDEA_FRAME } from "./world-map-frame.js";
+import { P18_PALDEA_DIR, PALDEA_FRAME } from "./world-map-frame.js";
 import {
   access,
   areaSteps,
@@ -62,7 +62,7 @@ const steps = (name: keyof typeof PALDEA_AREAS, first: number, last: number): st
  */
 export const PALDEA_MAP: RegionMap = {
   name: "Paldea",
-  sources: P16_PALDEA_DIR,
+  sources: P18_PALDEA_DIR,
   start: "cabo-poco",
   module: "paldea-map.ts",
   constant: "paldeaMap",

@@ -5,7 +5,8 @@
  * Sources :
  *   - la côte, celle de l'esquisse P07c (hors git), posée sur son pays réel par `anchor` ;
  *   - l'altitude, le modèle de terrain Terrarium (AWS Open Data, le même que le P10), exagérée ×`exaggeration` ;
- *   - les forêts, l'occupation du sol MODIS (classes IGBP, NASA GIBS) : un arbre ne pousse que là où il y en a ;
+ *   - les forêts, l'occupation du sol MODIS (classes IGBP, NASA GIBS), et des bois tirés au bruit là où le pays réel
+ *     n'est que champs ;
  *   - `islands`, pour un archipel : chaque île posée sur la sienne, puis rapprochée des autres ;
  *   - `desert` et `peaks`, ce que le jeu a et que le pays réel n'a pas, à leur place du jeu.
  */
@@ -14,7 +15,8 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
 import { createPrng } from "../packages/core/src/utils/prng.js";
-import { paintTerrain, type ReliefLayer } from "./world-map-relief.js";
+import { paintTerrain } from "./terrain-painter.js";
+import { type ReliefLayer, valueNoise } from "./world-map-relief.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -70,12 +72,12 @@ interface TerrainLook {
   readonly desert?: Ellipse;
   /** Les montagnes que le pays réel n'a pas. */
   readonly peaks: readonly (Ellipse & { readonly altitude: number })[];
-  /** Creuse ces montagnes de vallées et de crêtes ; sans lui, chacune est un cône lisse. */
-  readonly ruggedPeaks?: true;
   /** Les îlots que l'esquisse n'a pas ou à peine. */
   readonly islets: readonly Ellipse[];
   /** Les terres d'une autre région, laissées à la mer. */
   readonly drowned?: readonly Ellipse[];
+  /** Des palmiers près de la mer. */
+  readonly tropical?: true;
 }
 
 /** `region` : le nom des commandes ; `seed` : celle du tirage des côtes et des arbres. */
@@ -259,24 +261,14 @@ export async function buildSketchTerrain({
   const altitude = (x: number, y: number): number => {
     const [r, g, b] = terrarium(x, y);
     const real = Math.max(0, r * 256 + g + b / 256 - 32768) * (pieceAt(x, y)?.exaggeration ?? 1);
-    const rugged = SKETCH.ruggedPeaks === true;
-    const ridges = rugged ? ridge(x, y) : 1;
-    const foot = rugged ? 0.6 + 0.8 * noise(x / 2.5, y / 2.5) : 1;
+    const ridges = ridge(x, y);
+    const foot = 0.6 + 0.8 * noise(x / 2.5, y / 2.5);
     const raised = SKETCH.peaks.map((peak) => {
       const slope = Math.max(0, 1 - inEllipse(x, y, peak) * foot);
       return real * 0.7 + peak.altitude * slope ** 0.8 * ridges;
     });
     return Math.max(real, ...raised);
   };
-
-  const layers = paintTerrain({ width, height, land, altitude, desert: isDesert });
-  mkdirSync(resolve(OUT, "layers"), { recursive: true });
-  const save = (file: string, { data }: ReliefLayer): Promise<unknown> =>
-    sharp(data, { raw: { width, height, channels: 4 } })
-      .png()
-      .toFile(resolve(OUT, "layers", file));
-  await save("01-eau.png", layers.water);
-  await save("02-terre.png", layers.land);
 
   /** Les classes IGBP boisées, par leur teinte dans la légende de GIBS → l'essence. */
   const FORESTS: Readonly<Record<string, string>> = {
@@ -287,27 +279,63 @@ export async function buildSketchTerrain({
     "141,186,141": "sapin",
   };
   const SPECIES = ["sapin-enneige", "sapin", "feuillu", "feuillu-rond", "palmier"];
-  const TREE_SPACING = 12;
-  /** Des bosquets, comme au P10 : la part d'une forêt où des arbres sont dessinés. */
-  const inGrove = (x: number, y: number): boolean => noise(x / 7, y / 7) > SKETCH.groves;
-  /** Au-dessus, la roche (limite des arbres du P10). */
-  const TREE_LINE = 1900;
+  /** Au-dessus, la roche. */
+  const TREE_LINE = 1350;
+  const SNOW_LINE = 2300;
+  /** Un sapin est enneigé si la neige est à côté. */
+  const nearSnow = (x: number, y: number): boolean =>
+    [-20, 20].some(
+      (shift) => altitude(x + shift, y) > SNOW_LINE || altitude(x, y + shift) > SNOW_LINE,
+    );
+  const isForest = (x: number, y: number): boolean => {
+    const high = altitude(x, y);
+    if (high > TREE_LINE || isDesert(x, y)) {
+      return false;
+    }
+    const wood = valueNoise(x, y, 70, 91) + valueNoise(x, y, 24, 92) * 0.55 - 0.775;
+    const covered = FORESTS[landCover(x, y).join(",")] !== undefined;
+    return (covered && noise(x / 7, y / 7) > SKETCH.groves) || wood > 0.17 + high / 9000;
+  };
+  const inland = (x: number, y: number, margin: number): boolean =>
+    [-margin, margin].every((shift) => land(x + shift, y) && land(x, y + shift));
+  const speciesAt = (x: number, y: number): string => {
+    if (SKETCH.tropical === true && !inland(x, y, 24)) {
+      return "palmier";
+    }
+    if (nearSnow(x, y)) {
+      return "sapin-enneige";
+    }
+    const cover = FORESTS[landCover(x, y).join(",")];
+    return cover ?? (altitude(x, y) > 600 || valueNoise(x, y, 48, 93) < 0.5 ? "sapin" : "feuillu");
+  };
+
+  const layers = paintTerrain({
+    width,
+    height,
+    land,
+    altitude,
+    desert: isDesert,
+    forest: isForest,
+  });
+  mkdirSync(resolve(OUT, "layers"), { recursive: true });
+  const save = (file: string, { data }: ReliefLayer): Promise<unknown> =>
+    sharp(data, { raw: { width, height, channels: 4 } })
+      .png()
+      .toFile(resolve(OUT, "layers", file));
+  await save("01-eau.png", layers.water);
+  await save("02-terre.png", layers.land);
+
+  const TREE_COLUMN = 11;
+  const TREE_ROW = 8;
   const TREE_SCALE = 1;
   const trees: [number, number, number, number][] = [];
-  for (let y = TREE_SPACING; y < height; y += TREE_SPACING) {
-    for (let x = TREE_SPACING; x < width; x += TREE_SPACING) {
-      const px = Math.round(x + (random() - 0.5) * TREE_SPACING * 0.8);
-      const py = Math.round(y + (random() - 0.5) * TREE_SPACING * 0.8);
-      const species = FORESTS[landCover(px, py).join(",")];
-      const inland = [-4, 4].every((shift) => land(px + shift, py) && land(px, py + shift));
-      if (
-        species !== undefined &&
-        inland &&
-        inGrove(px, py) &&
-        !isDesert(px, py) &&
-        altitude(px, py) < TREE_LINE
-      ) {
-        trees.push([px, py, SPECIES.indexOf(species), TREE_SCALE]);
+  for (let row = 1; row * TREE_ROW < height - TREE_ROW; row++) {
+    for (let x = 8 + (row % 2) * 5; x < width - 8; x += TREE_COLUMN) {
+      const px = Math.round(x + (random() - 0.5) * 6);
+      const py = Math.round(row * TREE_ROW + (random() - 0.5) * 4);
+      const gap = random() < 0.12;
+      if (!gap && inland(px, py, 8) && isForest(px, py)) {
+        trees.push([px, py, SPECIES.indexOf(speciesAt(px, py)), TREE_SCALE]);
       }
     }
   }

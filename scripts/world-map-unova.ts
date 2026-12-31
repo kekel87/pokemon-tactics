@@ -1,5 +1,5 @@
 import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
-import { P12_UNOVA_DIR, UNOVA_FRAME } from "./world-map-frame.js";
+import { P18_UNOVA_DIR, UNOVA_FRAME } from "./world-map-frame.js";
 import {
   access,
   chain,
@@ -21,7 +21,7 @@ const route = routeSteps("unova");
  */
 export const UNOVA_MAP: RegionMap = {
   name: "Unys",
-  sources: P12_UNOVA_DIR,
+  sources: P18_UNOVA_DIR,
   start: "nuvema-town",
   module: "unova-map.ts",
   constant: "unovaMap",

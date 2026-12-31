@@ -1,79 +1,79 @@
 {
-  "imageHash": "34ae8e10",
+  "imageHash": "dc481a15",
   "sprites": {
     "bird-butterfree": {
-      "x": 844,
+      "x": 1194,
       "y": 3936,
       "w": 78,
       "h": 26,
       "frames": 3
     },
     "bird-pidgeotto": {
-      "x": 729,
+      "x": 1079,
       "y": 3936,
       "w": 48,
       "h": 27,
       "frames": 2
     },
     "bird-zubat": {
-      "x": 991,
+      "x": 1430,
       "y": 3936,
       "w": 80,
       "h": 25,
       "frames": 4
     },
     "cloud-cloud-1": {
-      "x": 1565,
+      "x": 2004,
       "y": 3936,
       "w": 63,
       "h": 13,
       "frames": 1
     },
     "cloud-cloud-2": {
-      "x": 468,
+      "x": 725,
       "y": 3842,
       "w": 81,
       "h": 42,
       "frames": 1
     },
     "cloud-cloud-3": {
-      "x": 1629,
+      "x": 2068,
       "y": 3936,
       "w": 22,
       "h": 11,
       "frames": 1
     },
     "cloud-cloud-4": {
-      "x": 1325,
+      "x": 1764,
       "y": 3936,
       "w": 46,
       "h": 22,
       "frames": 1
     },
     "cloud-cloud-5": {
-      "x": 1072,
+      "x": 1511,
       "y": 3936,
       "w": 62,
       "h": 24,
       "frames": 1
     },
     "cloud-cloud-6": {
-      "x": 1652,
+      "x": 2091,
       "y": 3936,
       "w": 30,
       "h": 9,
       "frames": 1
     },
     "critter-diglett": {
-      "x": 1197,
+      "x": 1636,
       "y": 3936,
       "w": 110,
       "h": 23,
       "frames": 5
     },
     "critter-magikarp": {
-      "x": 2113,
-      "y": 3842,
+      "x": 0,
+      "y": 3936,
       "w": 216,
       "h": 34,
       "frames": 8
@@ -86,175 +86,196 @@
       "frames": 1
     },
     "place-cave": {
-      "x": 1372,
+      "x": 1811,
       "y": 3936,
       "w": 28,
       "h": 22,
       "frames": 1
     },
     "place-forest": {
-      "x": 923,
+      "x": 1362,
       "y": 3936,
       "w": 30,
       "h": 26,
       "frames": 1
     },
     "place-lake": {
-      "x": 954,
+      "x": 1393,
       "y": 3936,
       "w": 36,
       "h": 26,
       "frames": 1
     },
     "place-plant": {
-      "x": 1135,
+      "x": 1574,
       "y": 3936,
       "w": 30,
       "h": 24,
       "frames": 1
     },
     "place-ruins": {
-      "x": 1166,
+      "x": 1605,
       "y": 3936,
       "w": 30,
       "h": 24,
       "frames": 1
     },
     "place-tower": {
-      "x": 2444,
-      "y": 3842,
+      "x": 331,
+      "y": 3936,
       "w": 18,
       "h": 34,
       "frames": 1
     },
     "red": {
-      "x": 0,
+      "x": 350,
       "y": 3936,
       "w": 144,
       "h": 32,
       "frames": 9
     },
     "red-bike": {
-      "x": 145,
+      "x": 495,
       "y": 3936,
       "w": 288,
       "h": 32,
       "frames": 9
     },
     "seagull": {
-      "x": 1468,
+      "x": 1907,
       "y": 3936,
       "w": 96,
       "h": 16,
       "frames": 6
     },
     "sleeper-snorlax": {
-      "x": 1401,
+      "x": 1840,
       "y": 3936,
       "w": 66,
       "h": 19,
       "frames": 2
     },
     "surf": {
-      "x": 434,
+      "x": 784,
       "y": 3936,
       "w": 192,
       "h": 32,
       "frames": 6
     },
+    "swimmer-lapras": {
+      "x": 937,
+      "y": 3842,
+      "w": 136,
+      "h": 40,
+      "frames": 4
+    },
+    "swimmer-wailmer": {
+      "x": 1273,
+      "y": 3936,
+      "w": 88,
+      "h": 26,
+      "frames": 4
+    },
+    "swimmer-wailord": {
+      "x": 468,
+      "y": 3842,
+      "w": 256,
+      "h": 42,
+      "frames": 4
+    },
     "town-ambrette-town": {
-      "x": 940,
+      "x": 1334,
       "y": 3842,
       "w": 56,
       "h": 38,
       "frames": 1
     },
     "town-ambrette-town-lights": {
-      "x": 997,
+      "x": 1391,
       "y": 3842,
       "w": 56,
       "h": 38,
       "frames": 1
     },
     "town-anistar-city": {
-      "x": 550,
+      "x": 807,
       "y": 3842,
       "w": 64,
       "h": 42,
       "frames": 1
     },
     "town-anistar-city-lights": {
-      "x": 615,
+      "x": 872,
       "y": 3842,
       "w": 64,
       "h": 42,
       "frames": 1
     },
     "town-aquacorde-town": {
-      "x": 1298,
+      "x": 1692,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-aquacorde-town-lights": {
-      "x": 1355,
+      "x": 1749,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-camphrier-town": {
-      "x": 1412,
+      "x": 1806,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-camphrier-town-lights": {
-      "x": 1469,
+      "x": 1863,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-coumarine-city": {
-      "x": 1054,
+      "x": 1448,
       "y": 3842,
       "w": 64,
       "h": 38,
       "frames": 1
     },
     "town-coumarine-city-lights": {
-      "x": 1119,
+      "x": 1513,
       "y": 3842,
       "w": 64,
       "h": 38,
       "frames": 1
     },
     "town-couriway-town": {
-      "x": 1526,
+      "x": 1920,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-couriway-town-lights": {
-      "x": 1583,
+      "x": 1977,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-cyllage-city": {
-      "x": 680,
+      "x": 1074,
       "y": 3842,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-cyllage-city-lights": {
-      "x": 745,
+      "x": 1139,
       "y": 3842,
       "w": 64,
       "h": 40,
@@ -275,42 +296,42 @@
       "frames": 1
     },
     "town-geosenge-town": {
-      "x": 1640,
+      "x": 2034,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-geosenge-town-lights": {
-      "x": 1697,
+      "x": 2091,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-kiloude-city": {
-      "x": 810,
+      "x": 1204,
       "y": 3842,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-kiloude-city-lights": {
-      "x": 875,
+      "x": 1269,
       "y": 3842,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-laverre-city": {
-      "x": 1754,
+      "x": 2148,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-laverre-city-lights": {
-      "x": 1811,
+      "x": 2205,
       "y": 3842,
       "w": 56,
       "h": 36,
@@ -331,105 +352,105 @@
       "frames": 1
     },
     "town-pokemon-league": {
-      "x": 627,
+      "x": 977,
       "y": 3936,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-pokemon-league-lights": {
-      "x": 678,
+      "x": 1028,
       "y": 3936,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-santalune-city": {
-      "x": 1868,
+      "x": 2262,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-santalune-city-lights": {
-      "x": 1925,
+      "x": 2319,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-shalour-city": {
-      "x": 1982,
+      "x": 2376,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-shalour-city-lights": {
-      "x": 2039,
+      "x": 2433,
       "y": 3842,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-snowbelle-city": {
-      "x": 1184,
+      "x": 1578,
       "y": 3842,
       "w": 56,
       "h": 38,
       "frames": 1
     },
     "town-snowbelle-city-lights": {
-      "x": 1241,
+      "x": 1635,
       "y": 3842,
       "w": 56,
       "h": 38,
       "frames": 1
     },
     "town-vaniville-town": {
-      "x": 2330,
-      "y": 3842,
+      "x": 217,
+      "y": 3936,
       "w": 56,
       "h": 34,
       "frames": 1
     },
     "town-vaniville-town-lights": {
-      "x": 2387,
-      "y": 3842,
+      "x": 274,
+      "y": 3936,
       "w": 56,
       "h": 34,
       "frames": 1
     },
     "tree-broadleaf": {
-      "x": 2096,
+      "x": 2490,
       "y": 3842,
       "w": 16,
       "h": 35,
       "frames": 1
     },
     "tree-palm": {
-      "x": 778,
+      "x": 1128,
       "y": 3936,
       "w": 15,
       "h": 27,
       "frames": 1
     },
     "tree-pine": {
-      "x": 794,
+      "x": 1144,
       "y": 3936,
       "w": 24,
       "h": 27,
       "frames": 1
     },
     "tree-round-broadleaf": {
-      "x": 1308,
+      "x": 1747,
       "y": 3936,
       "w": 16,
       "h": 22,
       "frames": 1
     },
     "tree-snowy-pine": {
-      "x": 819,
+      "x": 1169,
       "y": 3936,
       "w": 24,
       "h": 27,

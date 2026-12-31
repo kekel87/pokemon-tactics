@@ -135,6 +135,7 @@ export const ALOLA_SKETCH = {
     },
   ],
   elevationZoom: 10,
+  tropical: true,
   groves: 0.45,
   /** Le Désert Haina. */
   desert: { x: 1060, y: 928, radiusX: 54, radiusY: 34 },
@@ -169,7 +170,6 @@ export const GALAR_SKETCH = {
     { x: 814, y: 318, radiusX: 58, radiusY: 38, altitude: 3700 },
     { x: 882, y: 338, radiusX: 54, radiusY: 32, altitude: 2900 },
   ],
-  ruggedPeaks: true,
   islets: [],
   /** La côte de Kalos. */
   drowned: [{ x: 1150, y: 1330, radiusX: 420, radiusY: 270 }],
@@ -235,19 +235,24 @@ export const P10_DIR = "assets-src/references/aventure/poc-carte/iterations/p10-
 export const P17_JAPAN_DIR = "assets-src/references/aventure/poc-carte/iterations/p17-japon";
 
 /** Dossier hors git du terrain d'Unys, écrit par `build-unova-terrain` aux formats du P10. */
-export const P12_UNOVA_DIR = "assets-src/references/aventure/poc-carte/iterations/p12-unys";
+export const P18_UNOVA_DIR =
+  "assets-src/references/aventure/poc-carte/iterations/p18-regions/unova";
 
 /** Dossier hors git du terrain de Kalos, écrit par `build-kalos-terrain` aux formats du P10. */
-export const P13_KALOS_DIR = "assets-src/references/aventure/poc-carte/iterations/p13-kalos";
+export const P18_KALOS_DIR =
+  "assets-src/references/aventure/poc-carte/iterations/p18-regions/kalos";
 
 /** Dossier hors git du terrain d'Alola, écrit par `build-alola-terrain` aux formats du P10. */
-export const P14_ALOLA_DIR = "assets-src/references/aventure/poc-carte/iterations/p14-alola";
+export const P18_ALOLA_DIR =
+  "assets-src/references/aventure/poc-carte/iterations/p18-regions/alola";
 
 /** Dossier hors git du terrain de Galar, écrit par `build-galar-terrain` aux formats du P10. */
-export const P15_GALAR_DIR = "assets-src/references/aventure/poc-carte/iterations/p15-galar";
+export const P18_GALAR_DIR =
+  "assets-src/references/aventure/poc-carte/iterations/p18-regions/galar";
 
 /** Dossier hors git du terrain de Paldea, écrit par `build-paldea-terrain` aux formats du P10. */
-export const P16_PALDEA_DIR = "assets-src/references/aventure/poc-carte/iterations/p16-paldea";
+export const P18_PALDEA_DIR =
+  "assets-src/references/aventure/poc-carte/iterations/p18-regions/paldea";
 
 /** Dossier hors git des sprites refaits pour le jeu (arbres, nuages, villes, lieux). */
 export const P11_SPRITES_DIR =

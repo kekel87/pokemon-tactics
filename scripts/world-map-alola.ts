@@ -1,5 +1,5 @@
 import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
-import { ALOLA_FRAME, P14_ALOLA_DIR } from "./world-map-frame.js";
+import { ALOLA_FRAME, P18_ALOLA_DIR } from "./world-map-frame.js";
 import {
   access,
   chain,
@@ -23,7 +23,7 @@ const [CHANNEL, NORTH_SEA, SOUTH_SEA, EAST_SEA] = [1570, 1220, 2240, 2400];
  */
 export const ALOLA_MAP: RegionMap = {
   name: "Alola",
-  sources: P14_ALOLA_DIR,
+  sources: P18_ALOLA_DIR,
   start: "iki-town",
   module: "alola-map.ts",
   constant: "alolaMap",

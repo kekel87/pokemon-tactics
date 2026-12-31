@@ -92,7 +92,7 @@ function hash(x: number, y: number, seed: number): number {
 }
 
 /** Bruit de valeur lissé dans [0, 1], maille `cell` en pixels. */
-function valueNoise(x: number, y: number, cell: number, seed: number): number {
+export function valueNoise(x: number, y: number, cell: number, seed: number): number {
   const gx = x / cell;
   const gy = y / cell;
   const ix = Math.floor(gx);
@@ -157,7 +157,7 @@ function distanceTo(box: Box, mask: (x: number, y: number) => boolean, steps: nu
 }
 
 /** Flou quasi gaussien du P10 : trois flous en boîte séparables, bords étendus. */
-function blur(field: Float32Array, w: number, h: number, radius: number): Float32Array {
+export function blur(field: Float32Array, w: number, h: number, radius: number): Float32Array {
   const r = Math.max(1, Math.round(radius));
   let out = Float32Array.from(field);
   for (let pass = 0; pass < 3; pass++) {
@@ -342,78 +342,6 @@ function terrainColors(
     }
     return PALETTE[shown]?.[tone] ?? SAND;
   };
-}
-
-/** Un terrain entier à peindre, à la résolution des calques : altitude en mètres, et la mer là où `land` est faux. */
-export interface Terrain {
-  readonly width: number;
-  readonly height: number;
-  readonly land: (x: number, y: number) => boolean;
-  readonly altitude: (x: number, y: number) => number;
-  /** Le sable d'un désert, à la place de la teinte d'altitude. */
-  readonly desert: (x: number, y: number) => boolean;
-}
-
-/** Lissage de l'altitude, pour les grandes formes du P10 plutôt que chaque ravin. */
-const TERRAIN_SMOOTHING = 3;
-/** Une vaguelette, et l'écart moyen de l'une à l'autre. */
-const WAVE_SHAPE = [
-  [0, 0],
-  [1, -1],
-  [2, 0],
-  [3, 0],
-  [4, -1],
-] as const;
-const WAVE_SPACING = 17;
-
-/** Portée de la mer peinte par sa distance à la terre : au-delà, les abysses. */
-const SEA_REACH = 90;
-
-/** Peint un terrain que le prototype P10 n'a pas (Unys, plan 329), avec les mêmes règles. */
-export function paintTerrain(terrain: Terrain): { water: ReliefLayer; land: ReliefLayer } {
-  const { width, height } = terrain;
-  const blank = (): ReliefLayer => ({ data: Buffer.alloc(width * height * 4), width, height });
-  const water = blank();
-  const land = blank();
-  const relief = new Relief(water, land, { x: 0, y: 0 });
-  const box: Box = { x0: 0, y0: 0, w: width, h: height };
-  const coast = distanceTo(box, (x, y) => !terrain.land(x, y), 4);
-  const toLand = distanceTo(box, terrain.land, SEA_REACH);
-  const raw = new Float32Array(width * height).map((_, index) =>
-    terrain.altitude(index % width, Math.floor(index / width)),
-  );
-  const altitudes = blur(raw, width, height, TERRAIN_SMOOTHING).map((value, index) => {
-    const distance = coast[index] ?? 0;
-    const slope = distance === 0 ? 0 : distance <= 3 ? 0.55 + 0.15 * distance : 1;
-    return Math.max(LOWLAND, value) * slope;
-  });
-  const colorAt = terrainColors(relief, box, altitudes, coast);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const distance = toLand[y * width + x] ?? 0;
-      if (distance > 0) {
-        relief.setWater(x, y, seaColor(relief, x, y, distance).color);
-        continue;
-      }
-      const color = colorAt(x, y);
-      const dune = relief.noise(x, y, 7, 61) > 0.62;
-      relief.setLand(x, y, terrain.desert(x, y) ? (dune ? SAND_DARK : SAND) : color);
-    }
-  }
-  for (let row = 1; row * WAVE_SPACING < height; row++) {
-    for (let column = 0; column * WAVE_SPACING < width; column++) {
-      const x = Math.round((column + hash(column, row, 34)) * WAVE_SPACING);
-      const y = Math.round((row + hash(column, row, 35) * 0.8) * WAVE_SPACING);
-      const open = (toLand[y * width + x] ?? 0) > SEA_LIMITS[3] + 6 && x + 5 < width && y < height;
-      const color = open ? WAVES[relief.seaBand(x, y)] : undefined;
-      if (color !== undefined && hash(column, row, 36) > 0.35) {
-        for (const [dx, dy] of WAVE_SHAPE) {
-          relief.setWater(x + dx, y + dy, color);
-        }
-      }
-    }
-  }
-  return { water, land };
 }
 
 /** Le volcan : un cône à cratère, en pixels de calque. */
