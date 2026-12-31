@@ -287,11 +287,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
     // La carte retenue devient le défaut de la prochaine partie (plan 208). On enregistre le CHOIX
     // et non la carte tirée : un joueur qui a demandé « Aléatoire » veut « Aléatoire » la fois
     // d'après, pas le terrain que le sort lui a donné une fois.
-    updateSettings({
-      lastMapId: mapChoiceId,
-      lastMusicId: musicChoiceId,
-      lastBattleAtNight: isAtNight,
-    });
+    updateSettings({ lastMapId: mapChoiceId, lastMusicId: musicChoiceId });
     drawNextTeams();
     navigate("combat", {
       mapUrl,
@@ -1086,7 +1082,6 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
         code: joined?.room.code ?? null,
         mapName: mapDisplayName(),
         musicName: musicDisplayName(effectiveMusicId()),
-        isAtNight: joined === null ? isAtNight : null,
         teamCount: joined?.view.options.teamCount ?? currentFormat().teamCount,
         autoPlacement: joined?.view.options.autoPlacement ?? autoPlacement,
         damagePreview: joined?.view.options.damagePreview ?? damagePreview,
@@ -1106,10 +1101,6 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
         onCopyCode: (code) => void navigator.clipboard?.writeText(code),
         onChangeMap: changeMap,
         onChangeMusic: changeMusic,
-        onToggleMoment: () => {
-          isAtNight = !isAtNight;
-          render();
-        },
         onGoOnline: switchToOnline,
       },
     );
@@ -1258,6 +1249,8 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
 
   const buildFooter = (): HTMLElement => {
     const footer = el("footer", "ts-footer");
+    // ← → restent dans la rangée : sur un petit écran, une ligne de joueur est plus proche.
+    footer.dataset.navGrid = "";
 
     /*
      * Les deux paramètres de partie (plan 198). Chaque bascule persiste immédiatement : le magasin
@@ -1316,6 +1309,16 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
       },
     );
 
+    // En ligne, tout le monde joue de jour : le salon ne transporte pas le moment.
+    const nightToggles = isOnline()
+      ? []
+      : [
+          toggle("team-select-night", t("teamSelect.night.label"), isAtNight, (value) => {
+            isAtNight = value;
+            updateSettings({ lastBattleAtNight: value });
+          }),
+        ];
+
     const spacer = el("div", "ts-footer-spacer");
 
     /*
@@ -1334,7 +1337,13 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
       }
     }
 
-    footer.append(autoPlacementToggle, damagePreviewToggle, spacer, ...buildActions());
+    footer.append(
+      autoPlacementToggle,
+      damagePreviewToggle,
+      ...nightToggles,
+      spacer,
+      ...buildActions(),
+    );
     if (networkError !== null) {
       const error = el("p", "ts-footer-error", "room-error");
       error.role = "alert";
