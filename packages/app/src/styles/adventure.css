@@ -888,36 +888,138 @@
   }
 
   .adv-box-body {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(150px, 1fr) minmax(0, 2.3fr) minmax(200px, 1.4fr);
   }
 
-  .adv-box {
+  .adv-box-team {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    grid-auto-rows: minmax(var(--target-min), 76px);
     gap: var(--spacing-sm);
-    grid-auto-rows: max-content;
     align-content: start;
     min-block-size: 0;
     padding: var(--spacing-xxs);
     overflow: auto;
-    overscroll-behavior: contain;
 
-    & .adv-slot {
-      block-size: auto;
-      min-block-size: var(--target-min);
-      touch-action: pan-y;
+    /* Le portrait à gauche, le nom et les PV à droite. */
+    & .adv-slot:not([data-state="empty"]) {
+      display: grid;
+      grid-template-rows: auto auto;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0 var(--spacing-sm);
+      align-content: center;
+      align-items: center;
+      padding: var(--spacing-xs) var(--spacing-sm);
+
+      & .tb-slot-card-portrait {
+        grid-row: 1 / 3;
+      }
     }
 
     & .adv-slot-text {
-      flex-direction: column;
-      align-items: center;
+      flex-wrap: nowrap;
+      justify-content: space-between;
     }
   }
 
+  .adv-box-middle,
   .adv-box-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
     min-block-size: 0;
+  }
+
+  .adv-box-pages {
+    display: flex;
+    flex: none;
+    gap: var(--spacing-sm);
+    align-items: center;
+
+    & strong {
+      flex: 1;
+      font-weight: normal;
+      text-align: center;
+    }
+  }
+
+  .adv-box-sorts {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    align-items: center;
+
+    & button {
+      background: var(--color-bg-elevated);
+
+      &[aria-pressed="true"] {
+        background: var(--color-btn-bg);
+        border-color: var(--color-btn-border);
+      }
+    }
+
+    & > small {
+      color: var(--color-text-secondary);
+    }
+
+    & > .adv-box-count {
+      margin-inline-start: auto;
+    }
+  }
+
+  /* Une boîte de trente, entière à l'écran. */
+  .adv-box {
+    display: grid;
+    flex: 1;
+    grid-template-rows: repeat(5, minmax(var(--target-min), 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--spacing-xs);
+    min-block-size: 0;
+    padding: var(--spacing-sm);
     overflow: auto;
     overscroll-behavior: contain;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+
+    & .adv-slot {
+      gap: 0;
+      justify-content: center;
+      block-size: auto;
+      min-inline-size: 0;
+      padding: var(--spacing-xxs);
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    /* Le nom et les PV se lisent sur la fiche. */
+    & :is(.tb-slot-card-name, .tb-slot-card-label, .adv-hp) {
+      display: none;
+    }
+  }
+
+  .adv-box-sheet {
+    flex: 1;
+    min-block-size: 0;
+    padding: var(--spacing-md);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+
+    & .tb-stat-bar-fill {
+      display: block;
+    }
+
+    & .adv-xp {
+      flex: none;
+    }
+  }
+
+  .adv-box-side > .adv-sheet-actions {
+    flex: none;
+    margin: 0;
   }
 
   /* Le Sac : à qui donner, quoi, et ce que ça fait. */
@@ -1294,8 +1396,44 @@
       align-items: center;
     }
 
+    .adv-full-body:has(.adv-box-body) {
+      gap: var(--spacing-xs);
+      padding-block: var(--spacing-xs);
+    }
+
+    .adv-box-body {
+      gap: var(--spacing-sm);
+    }
+
+    .adv-box-middle,
+    .adv-box-side {
+      gap: var(--spacing-xs);
+    }
+
     .adv-box {
-      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      padding: var(--spacing-xs);
+
+      & .adv-slot-text {
+        display: none;
+      }
+    }
+
+    .adv-box-sheet {
+      padding: var(--spacing-sm);
+    }
+
+    /* Sur une seule ligne, sinon la boîte perd une rangée. */
+    .adv-box-sorts {
+      flex-wrap: nowrap;
+
+      & > small {
+        display: none;
+      }
+
+      & button {
+        flex: auto;
+        padding-inline: var(--spacing-xs);
+      }
     }
 
     .adv-bag {

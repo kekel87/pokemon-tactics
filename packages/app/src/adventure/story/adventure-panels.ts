@@ -12,6 +12,7 @@ import { focusFromScript, renderPreservingFocus } from "../../ui/dom/preserve-fo
 import { el } from "../../ui/dom/screens/elements";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
+import { BoxSort } from "../campaign/box-order";
 import { healWithItem } from "../campaign/heal-item";
 import { giveMegaStone, MEGA_STONE_PRICE, otherMegaStone } from "../campaign/mega-stones";
 import { PokedexFilter } from "../campaign/pokedex";
@@ -77,7 +78,13 @@ export class AdventurePanels {
     filter: PokedexFilter.All,
     species: null,
   };
-  private readonly teamView: TeamView = { selected: null, held: null, isRefused: false };
+  private readonly teamView: TeamView = {
+    selected: null,
+    held: null,
+    isRefused: false,
+    sort: BoxSort.Own,
+    page: null,
+  };
   private readonly bagView: BagView = { category: "healing", entry: null };
 
   constructor(
@@ -287,6 +294,10 @@ export class AdventurePanels {
         save: requireAdventure(),
         view: teamView,
         button: this.panelButton,
+        changeBox: (change) => {
+          Object.assign(teamView, change);
+          this.redraw?.();
+        },
         select: (uid) => {
           // Au clavier et à la manette, valider deux fois sur un Pokémon le saisit, comme dans les jeux.
           if (uid === teamView.selected && getInputSystem()?.tracker.isFocusDriven() === true) {
@@ -332,6 +343,13 @@ export class AdventurePanels {
     });
     this.teamView.isRefused = !isMoved;
     this.teamView.selected = moved.uid;
+    if (to.list === "box") {
+      this.teamView.page = null;
+      // Ranger le PC à la main, c'est quitter le tri : sinon rien ne semblerait bouger.
+      if (from.list === "box") {
+        this.teamView.sort = BoxSort.Own;
+      }
+    }
     this.redraw?.();
     this.focusPokemon();
   }

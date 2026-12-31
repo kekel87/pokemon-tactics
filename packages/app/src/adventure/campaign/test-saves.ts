@@ -3,6 +3,7 @@ import {
   AdventureRegionId,
   adventureSpecies,
   badgesOf,
+  getSpeciesId,
   LEVEL_EVOLUTIONS,
   legendFlag,
   loadData,
@@ -50,6 +51,7 @@ export const TEST_SAVE_NAMES = [
   "apres-ligue",
   "troisieme-ligue",
   "kanto-fini",
+  "pc-rempli",
   "johto-depart",
   "johto-albert",
   "johto-blanche",
@@ -1507,12 +1509,26 @@ const STORY_CHECKPOINTS = {
   },
 } satisfies Record<string, Checkpoint>;
 
+/** Une espèce de Kanto sur deux ou presque, à des niveaux variés ; l'équipe est pleine, elles vont au PC. */
+const STORED_POKEMON: Checkpoint["team"] = loadData()
+  .pokemon.flatMap(({ id, dexNumber }) =>
+    dexNumber !== undefined && dexNumber <= 144 && getSpeciesId(id) === id && dexNumber % 13 < 7
+      ? [{ species: id, level: 5 + ((dexNumber * 7) % 50) }]
+      : [],
+  )
+  .slice(0, 78);
+
 /**
  * Les points d'étape, et des sauvegardes posées devant le dernier dresseur d'un lieu, pour tester sa
  * fin sans tout rejouer.
  */
 const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   ...STORY_CHECKPOINTS,
+  // Kanto fini, avec 78 Pokémon au PC : pour juger les boîtes, les tris et le Pokédex.
+  "pc-rempli": {
+    ...STORY_CHECKPOINTS["kanto-fini"],
+    team: [...STORY_CHECKPOINTS["kanto-fini"].team, ...STORED_POKEMON],
+  },
   // Devant Giovanni, à la Sylphe SARL.
   sylphe: {
     ...STORY_CHECKPOINTS.parmanie,

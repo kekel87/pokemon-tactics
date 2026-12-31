@@ -352,6 +352,32 @@ describe("moving a Pokémon in the team and the PC", () => {
     expect(species("box")).toEqual(["pikachu"]);
   });
 
+  it("shows the PC by boxes of thirty, and sorting it does not change who is moved", () => {
+    const { root, click, species } = openWith([
+      ...Array.from({ length: 31 }, () => "geodude"),
+      "bulbasaur",
+    ]);
+    const slots = () => root.byTestId("adv-box-slot");
+    const stored = () => slots().filter(({ dataset }) => dataset.uid !== undefined);
+    click("adv-menu-box");
+    expect(slots()).toHaveLength(30);
+    expect(stored()).toHaveLength(30);
+    root.byTestId("adv-box-page")[1]?.click();
+    expect(root.textContent).toContain(story("box.page", { page: 2, count: 2 }));
+    expect(stored()).toHaveLength(2);
+
+    root
+      .byTestId("adv-box-sort")
+      .find(({ dataset }) => dataset.sort === "number")
+      ?.click();
+    expect(stored()).toHaveLength(30);
+    slots()[0]?.click();
+    click("adv-team-send");
+
+    expect(species("team")).toEqual(["pikachu", "pidgey", "bulbasaur"]);
+    expect(species("box")).not.toContain("bulbasaur");
+  });
+
   it("puts the held one back with cancel, and keeps the screen open", () => {
     const { panels, click, root, species } = openWith([]);
     click("adv-menu-team");
