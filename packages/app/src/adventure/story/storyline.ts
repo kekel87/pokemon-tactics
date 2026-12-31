@@ -528,8 +528,8 @@ export function rollWildFoes(
   save: AdventureSave,
   nodeId: string,
   random: () => number = Math.random,
+  table: readonly WildEncounterSlot[] | undefined = wildTableAt(save, nodeId),
 ): WildFoe[] {
-  const table = wildTableAt(save, nodeId);
   if (table === undefined || table.length === 0) {
     return [];
   }

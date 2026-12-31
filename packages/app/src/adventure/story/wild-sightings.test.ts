@@ -63,6 +63,26 @@ describe("wild Pokémon in sight on the map", () => {
     expect(seen / 200 / steps).toBeLessThan(0.06);
   });
 
+  it("shows a team far above the route only what it has never caught", () => {
+    const save = buildTestSave("azuria");
+    const [leader] = save.team;
+    if (leader === undefined) {
+      throw new Error("the test save has a team");
+    }
+    leader.level = 70;
+    save.caught = ["pidgey", "rattata"];
+    let seen = 0;
+    for (let game = 0; game < 300; game++) {
+      save.createdAt = `game-${game}`;
+      expect(wildSightingAt(save, "route-1-1")).toBeNull();
+      const foes = wildSightingAt(save, "route-2-1") ?? [];
+      seen += foes.length;
+      expect(foes.map(({ species }) => species)).not.toContain("pidgey");
+    }
+
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it("leaves the steps held by a trainer or a sleeping Snorlax", () => {
     const save = buildTestSave("carmin");
     const sleepers = sleepingSnorlaxes(save).map((sleeper) => sleeper.node);

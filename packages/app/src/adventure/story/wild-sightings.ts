@@ -1,4 +1,5 @@
 import { createPrng } from "@pokemon-tactic/core";
+import { getSpeciesId, type WildEncounterSlot } from "@pokemon-tactic/data";
 import type { AdventureBattleOutcome, WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { regionOf } from "./regions";
@@ -22,7 +23,7 @@ import {
 const SIGHTING_CHANCE = 0.05;
 /** Chance d'être surpris en traversant une étape sans sauvage visible ; à elles deux, une sur dix. */
 const AMBUSH_CHANCE = 0.05;
-/** Plus de surprise quand l'équipe dépasse de plus de cinq niveaux le maximum de la route. */
+/** L'équipe domine la route au-delà de cinq niveaux d'écart avec son maximum : elle n'a plus rien à y gagner. */
 const OVERLEVEL_MARGIN = 5;
 /** Une étape se renouvelle toutes les cinq victoires, chacune à son tour. */
 const WINS_PER_RENEWAL = 5;
@@ -66,6 +67,22 @@ function isHeld(save: AdventureSave, nodeId: string): boolean {
   );
 }
 
+function dominates(save: AdventureSave, table: readonly WildEncounterSlot[]): boolean {
+  const highestRoute = Math.max(...table.map((slot) => slot.maxLevel));
+  const highestTeam = Math.max(0, ...save.team.map((pokemon) => pokemon.level));
+  return highestTeam > highestRoute + OVERLEVEL_MARGIN;
+}
+
+/** Ce qui vaut le détour : tout, puis seulement ce qui manque au Pokédex quand l'équipe domine la route. */
+function worthwhileTableAt(save: AdventureSave, nodeId: string): readonly WildEncounterSlot[] {
+  const table = wildTableAt(save, nodeId) ?? [];
+  if (!dominates(save, table)) {
+    return table;
+  }
+  const caught = new Set(save.caught.map(getSpeciesId));
+  return table.filter((slot) => !caught.has(getSpeciesId(slot.species)));
+}
+
 /** Les sauvages visibles sur cette étape, ou `null`. */
 export function wildSightingAt(save: AdventureSave, nodeId: string): WildFoe[] | null {
   if (!sightingNodes(save).includes(nodeId)) {
@@ -79,7 +96,8 @@ export function wildSightingAt(save: AdventureSave, nodeId: string): WildFoe[] |
   if (random() >= SIGHTING_CHANCE || isHeld(save, nodeId)) {
     return null;
   }
-  return rollWildFoes(save, nodeId, random);
+  const table = worthwhileTableAt(save, nodeId);
+  return table.length === 0 ? null : rollWildFoes(save, nodeId, random, table);
 }
 
 /** Red traverse une étape de plus : le prochain tirage en chemin ne sera pas le même. */
@@ -107,9 +125,7 @@ export function ambushAt(save: AdventureSave, nodeId: string): WildFoe[] | null 
   ) {
     return null;
   }
-  const highestRoute = Math.max(...table.map((slot) => slot.maxLevel));
-  const highestTeam = Math.max(0, ...save.team.map((pokemon) => pokemon.level));
-  return highestTeam > highestRoute + OVERLEVEL_MARGIN ? null : rollWildFoes(save, nodeId, random);
+  return dominates(save, table) ? null : rollWildFoes(save, nodeId, random);
 }
 
 export function wildSightings(save: AdventureSave): WildSighting[] {
