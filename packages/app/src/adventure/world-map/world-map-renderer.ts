@@ -40,6 +40,7 @@ import {
   DEPTH_WORLD_MAP_TOWN_LIGHTS,
   DEPTH_WORLD_MAP_TREES,
   DEPTH_WORLD_MAP_WATER,
+  WORLD_MAP_ABYSS_CLEAR_COLOR,
   WORLD_MAP_ABYSS_COLOR,
   WORLD_MAP_ACCESS_COLOR,
   WORLD_MAP_BIRD_SHADOW_COLOR,
@@ -57,6 +58,7 @@ import {
   WORLD_MAP_COMPACT_HEIGHT,
   WORLD_MAP_CURSOR_COLOR,
   WORLD_MAP_DIGLETT_TIMES,
+  WORLD_MAP_EDGE_FADE,
   WORLD_MAP_FLAG_COLOR,
   WORLD_MAP_FOAM_COLOR,
   WORLD_MAP_GLINT_COLOR,
@@ -102,7 +104,7 @@ import {
   WORLD_MAP_WALK_FPS,
 } from "./constants";
 import { clearOfSteps, hidesStep, labelHitBox, leastCovering } from "./label-choice";
-import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
+import { type LoadedWorldMapAtlas, scaleOf, spriteCanvas } from "./load-world-map-atlas";
 import { QUEST_BUBBLE_HEIGHT, QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
 import type { RegionMapLook } from "./region-map-look";
 import { restingSprite } from "./resting-sprite";
@@ -338,6 +340,8 @@ function labelBox(x: number, y: number, width: number, height: number): Box {
 
 interface RenderPass {
   readonly depth: number;
+  /** Un détail qu'on ne voit que de près. */
+  readonly near?: boolean;
   readonly draw: (frame: WorldMapFrame) => void;
 }
 
@@ -396,6 +400,8 @@ export class WorldMapRenderer {
   private devicePixelRatio = 1;
   /** Pixels de canvas par pixel de sprite. */
   private spriteScale = 1;
+  /** `WorldMapCamera.isOverview` de l'image en cours. */
+  private isOverview = false;
 
   constructor(
     private readonly context: CanvasRenderingContext2D,
@@ -435,10 +441,11 @@ export class WorldMapRenderer {
       if (node.kind !== WorldMapNodeKind.Town) {
         continue;
       }
-      const mask = `town-${node.id}-lights`;
+      const icon = siteIconKey(node);
+      const mask = `${icon}-lights`;
       townLights.push({
         node,
-        icon: atlas.rect(`town-${node.id}`),
+        icon: atlas.rect(icon ?? ""),
         radius: CITY_GLOW_RADIUS[node.size],
         buildings: atlas.has(mask) ? litBuildings(spriteCanvas(atlas, mask)) : [],
       });
@@ -446,25 +453,38 @@ export class WorldMapRenderer {
     this.townLights = townLights;
     const passes: RenderPass[] = [
       { depth: DEPTH_WORLD_MAP_WATER, draw: () => this.drawLayer("water") },
-      { depth: DEPTH_WORLD_MAP_SPARKLES, draw: (frame) => this.drawSparkles(frame.time) },
+      {
+        depth: DEPTH_WORLD_MAP_SPARKLES,
+        near: true,
+        draw: (frame) => this.drawSparkles(frame.time),
+      },
       { depth: DEPTH_WORLD_MAP_LAND, draw: () => this.drawLayer("land") },
-      { depth: DEPTH_WORLD_MAP_FOAM, draw: (frame) => this.drawFoam(frame.time) },
-      { depth: DEPTH_WORLD_MAP_DECOR, draw: (frame) => this.drawDecor(frame.time) },
-      { depth: DEPTH_WORLD_MAP_SITES, draw: (frame) => this.drawSites(frame) },
+      { depth: DEPTH_WORLD_MAP_LAND, draw: () => this.drawEdgeFade() },
+      { depth: DEPTH_WORLD_MAP_FOAM, near: true, draw: (frame) => this.drawFoam(frame.time) },
+      { depth: DEPTH_WORLD_MAP_DECOR, near: true, draw: (frame) => this.drawDecor(frame.time) },
+      { depth: DEPTH_WORLD_MAP_SITES, near: true, draw: (frame) => this.drawSites(frame) },
       { depth: DEPTH_WORLD_MAP_EDGES, draw: () => this.drawEdges() },
       { depth: DEPTH_WORLD_MAP_NODES, draw: (frame) => this.drawNodes(frame) },
-      { depth: DEPTH_WORLD_MAP_CRITTERS, draw: (frame) => this.drawCritters(frame.time) },
-      { depth: DEPTH_WORLD_MAP_CRITTERS, draw: (frame) => this.drawSleepers(frame) },
-      { depth: DEPTH_WORLD_MAP_TREES, draw: (frame) => this.drawTrees(frame.time) },
+      {
+        depth: DEPTH_WORLD_MAP_CRITTERS,
+        near: true,
+        draw: (frame) => this.drawCritters(frame.time),
+      },
+      { depth: DEPTH_WORLD_MAP_CRITTERS, near: true, draw: (frame) => this.drawSleepers(frame) },
+      { depth: DEPTH_WORLD_MAP_TREES, near: true, draw: (frame) => this.drawTrees(frame.time) },
       { depth: DEPTH_WORLD_MAP_RED, draw: (frame) => this.drawRed(frame) },
       { depth: DEPTH_WORLD_MAP_MARKERS, draw: (frame) => this.drawMarkers(frame) },
-      { depth: DEPTH_WORLD_MAP_MARKERS, draw: (frame) => this.drawSightings(frame) },
+      { depth: DEPTH_WORLD_MAP_MARKERS, near: true, draw: (frame) => this.drawSightings(frame) },
       { depth: DEPTH_WORLD_MAP_GROUND_SHADOWS, draw: () => this.drawGroundShadows() },
       { depth: DEPTH_WORLD_MAP_SEAM_MIST, draw: (frame) => this.drawSeamMist(frame.time) },
       { depth: DEPTH_WORLD_MAP_DAYLIGHT, draw: (frame) => this.drawDaylight(frame.time) },
-      { depth: DEPTH_WORLD_MAP_TOWN_LIGHTS, draw: (frame) => this.drawTownLights(frame.time) },
+      {
+        depth: DEPTH_WORLD_MAP_TOWN_LIGHTS,
+        near: true,
+        draw: (frame) => this.drawTownLights(frame.time),
+      },
       { depth: DEPTH_WORLD_MAP_CLOUDS, draw: () => this.drawClouds() },
-      { depth: DEPTH_WORLD_MAP_BIRDS, draw: () => this.drawBirds() },
+      { depth: DEPTH_WORLD_MAP_BIRDS, near: true, draw: () => this.drawBirds() },
       { depth: DEPTH_WORLD_MAP_LABELS, draw: (frame) => this.drawLabels(frame) },
       { depth: DEPTH_WORLD_MAP_BUBBLES, draw: (frame) => this.drawBubbles(frame) },
     ];
@@ -486,8 +506,14 @@ export class WorldMapRenderer {
     context.fillStyle = WORLD_MAP_ABYSS_COLOR;
     context.fillRect(0, 0, context.canvas.width, context.canvas.height);
     this.drawnBoxes = [];
+    this.isOverview = camera.isOverview;
+    if (this.isOverview) {
+      this.sightingHits = [];
+    }
     for (const pass of this.passes) {
-      pass.draw(frame);
+      if (!(this.isOverview && pass.near)) {
+        pass.draw(frame);
+      }
     }
     this.siteHits = this.drawnBoxes;
   }
@@ -692,15 +718,19 @@ export class WorldMapRenderer {
 
   private drawLayer(name: string): void {
     const rect = this.atlas.rect(name);
+    const layerScale = scaleOf(rect);
     const view = this.view;
-    const left = Math.max(0, Math.floor(view.left) - 1);
-    const top = Math.max(0, Math.floor(view.top) - 1);
-    const right = Math.min(rect.w, Math.ceil(view.right) + 1);
-    const bottom = Math.min(rect.h, Math.ceil(view.bottom) + 1);
+    const left = Math.max(0, Math.floor(view.left / layerScale) - 1);
+    const top = Math.max(0, Math.floor(view.top / layerScale) - 1);
+    const right = Math.min(rect.w, Math.ceil(view.right / layerScale) + 1);
+    const bottom = Math.min(rect.h, Math.ceil(view.bottom / layerScale) + 1);
     if (right <= left || bottom <= top) {
       return;
     }
-    const [screenX, screenY] = this.screen(left, top);
+    const [screenX, screenY] = this.screen(left * layerScale, top * layerScale);
+    const scale = this.origin.scale * layerScale;
+    // Réduit, un calque pixelisé scintillerait : il est lissé.
+    this.context.imageSmoothingEnabled = scale < 1;
     this.context.drawImage(
       this.atlas.image,
       rect.x + left,
@@ -709,9 +739,38 @@ export class WorldMapRenderer {
       bottom - top,
       Math.round(screenX),
       Math.round(screenY),
-      (right - left) * this.origin.scale,
-      (bottom - top) * this.origin.scale,
+      (right - left) * scale,
+      (bottom - top) * scale,
     );
+    this.context.imageSmoothingEnabled = false;
+  }
+
+  /** Vu de loin, le Japon laisse voir son cadre : ses bords se fondent dans la mer. */
+  private drawEdgeFade(): void {
+    const { width, height } = this.map.frame;
+    const { left, top, right, bottom } = this.view;
+    const [frameLeft, frameTop] = this.screen(0, 0);
+    const [frameRight, frameBottom] = this.screen(width, height);
+    const depth = WORLD_MAP_EDGE_FADE * this.origin.scale;
+    const fade = (fromX: number, fromY: number, toX: number, toY: number): void => {
+      const gradient = this.context.createLinearGradient(fromX, fromY, toX, toY);
+      gradient.addColorStop(0, WORLD_MAP_ABYSS_COLOR);
+      gradient.addColorStop(1, WORLD_MAP_ABYSS_CLEAR_COLOR);
+      this.context.fillStyle = gradient;
+      this.context.fillRect(frameLeft, frameTop, frameRight - frameLeft, frameBottom - frameTop);
+    };
+    if (left < 0) {
+      fade(frameLeft, 0, frameLeft + depth, 0);
+    }
+    if (right > width) {
+      fade(frameRight, 0, frameRight - depth / 4, 0);
+    }
+    if (top < 0) {
+      fade(0, frameTop, 0, frameTop + depth / 4);
+    }
+    if (bottom > height) {
+      fade(0, frameBottom, 0, frameBottom - depth / 4);
+    }
   }
 
   // ---------------------------------------------------------------- eau
@@ -909,11 +968,10 @@ export class WorldMapRenderer {
    * (peint dans le relief) sur son cratère. Sous la teinte du jour, il s'assombrit la nuit comme le terrain.
    */
   private drawDecor(time: number): void {
-    const { ship, volcano } = this.look;
-    if (ship !== undefined) {
+    for (const ship of this.look.ships) {
       this.drawShip(ship.x, ship.y, time);
     }
-    if (volcano !== undefined) {
+    for (const volcano of this.look.volcanoes) {
       this.drawSmoke(volcano.x, volcano.y, time);
     }
   }
@@ -973,14 +1031,18 @@ export class WorldMapRenderer {
   /** Étapes (ronds blancs) et villes (ronds orange, par-dessus leur icône). */
   private drawNodes(frame: WorldMapFrame): void {
     const context = this.context;
-    const unit = this.spriteScale / 2;
+    const unit = this.isOverview ? 1 : this.spriteScale / 2;
     for (const node of this.map.nodes) {
       if (!this.inView(node.x, node.y, 20)) {
         continue;
       }
       const [screenX, screenY] = this.screen(node.x, node.y);
       this.dimIfLocked(frame, node.id, () => {
-        if (node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id)) {
+        if (
+          node.kind === WorldMapNodeKind.Step &&
+          !this.siteRects.has(node.id) &&
+          !this.isOverview
+        ) {
           const color = this.stepDot(node);
           const dot = this.drawingLocked
             ? this.gray(color, color.width, color.height, (context) =>
@@ -1648,6 +1710,9 @@ export class WorldMapRenderer {
 
   /** Les boîtes à l'écran des icônes de villes et de lieux visibles. */
   private siteBoxes(): { readonly node: WorldMapNode; readonly box: Box }[] {
+    if (this.isOverview) {
+      return [];
+    }
     const scale = this.iconScale;
     const boxes: { node: WorldMapNode; box: Box }[] = [];
     for (const { node, rect } of this.sites) {
@@ -1662,7 +1727,7 @@ export class WorldMapRenderer {
 
   /** Haut et bas, en pixels de canvas sous le nœud, de ce qui se dessine autour de lui (icône, rond). */
   private nodeExtent(node: WorldMapNode): { above: number; below: number } {
-    const rect = this.siteRects.get(node.id);
+    const rect = this.isOverview ? undefined : this.siteRects.get(node.id);
     if (!rect) {
       return { above: 6 * this.spriteScale, below: 6 * this.spriteScale };
     }
@@ -1754,7 +1819,10 @@ export class WorldMapRenderer {
       icons.every((icon) => icon.node === node || !overlaps(box, icon.box));
     // Les étapes sans icône : `free` écarte déjà les autres.
     const steps = this.map.nodes
-      .filter((node) => node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id))
+      .filter(
+        (node) =>
+          !this.isOverview && node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id),
+      )
       .map((node) => this.screen(node.x, node.y));
     const gap = WORLD_MAP_LABEL_GAP * this.spriteScale;
     const stopped = frame.traveller.moving ? null : frame.traveller.node;
@@ -1808,7 +1876,7 @@ export class WorldMapRenderer {
           chosen,
           size,
           baseline,
-          node.kind !== WorldMapNodeKind.Town,
+          node.kind !== WorldMapNodeKind.Town || frame.locked.has(node.id),
           highlight,
         ),
       );
@@ -1827,7 +1895,8 @@ export class WorldMapRenderer {
       (node) => node.kind !== WorldMapNodeKind.Town && shown(node),
     );
     for (const node of [...towns, ...places]) {
-      place(node, node.kind === WorldMapNodeKind.Town);
+      // De loin, un nom sans place libre s'efface : il en couvrirait d'autres.
+      place(node, node.kind === WorldMapNodeKind.Town && !this.isOverview);
     }
     if (frame.highlighted !== null) {
       const node = this.graph.node(frame.highlighted);

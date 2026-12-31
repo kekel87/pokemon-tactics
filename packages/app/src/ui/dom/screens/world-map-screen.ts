@@ -36,6 +36,7 @@ import {
 } from "../../../adventure/story/storyline";
 import { teamBarCells } from "../../../adventure/story/team-bar";
 import { wildSightings } from "../../../adventure/story/wild-sightings";
+import { WORLD_MAP_NEAR_ZOOM_INDEX } from "../../../adventure/world-map/constants";
 import { playEncounterIntro, playTrainerAlert } from "../../../adventure/world-map/encounter-intro";
 import { playEvolution } from "../../../adventure/world-map/evolution-scene";
 import {
@@ -44,6 +45,7 @@ import {
 } from "../../../adventure/world-map/load-world-map-atlas";
 import { pixelIcon } from "../../../adventure/world-map/pixel-icon";
 import { REGION_MAP_LOOKS } from "../../../adventure/world-map/region-map-look";
+import { loadShownMap, type ShownMap } from "../../../adventure/world-map/shown-map";
 import {
   type WorldMapActionItem,
   WorldMapActionMenu,
@@ -94,7 +96,6 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       }
       onAdventureUnsaved(showUnsavedNotice);
       const region = regionOf(save);
-      const look = REGION_MAP_LOOKS[region.id];
       const screenRoot = el("div", "scr-root wm-screen", "world-map-screen");
       root = screenRoot;
       const stage = el("div", "wm-stage");
@@ -107,10 +108,12 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       // L'atlas et la carte se chargent ensemble à l'ouverture, jamais au démarrage du jeu.
       let atlas: LoadedWorldMapAtlas;
       let map: WorldMap;
+      let shown: ShownMap;
       try {
-        [atlas, map] = await Promise.all([
-          loadWorldMapAtlas(look.atlas),
+        [atlas, map, shown] = await Promise.all([
+          loadWorldMapAtlas(REGION_MAP_LOOKS[region.id].atlas),
           region.loadWorldMap(),
+          loadShownMap(region.id),
           trainerPortraits.load(),
         ]);
       } catch (error) {
@@ -272,9 +275,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
 
       const current = new WorldMapScene(
         stage,
-        map,
+        shown.map,
         atlas,
-        look,
+        shown.look,
         TRAVEL_UNLOCKS,
         refreshPlace,
         requireAdventure().position,
@@ -292,7 +295,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         const stamp = [save.flags.length, save.badges.length, save.keyItems.length].join("|");
         if (stamp !== lockStamp || current.locked.has(save.position)) {
           lockStamp = stamp;
-          current.locked = lockedNodes(save, map.edges);
+          current.locked = new Set([...lockedNodes(save, map.edges), ...shown.neighbours.keys()]);
         }
         current.questNodes = nextQuestNodes(save);
         current.sleepers = sleepingSnorlaxes(save);
@@ -312,6 +315,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       current.isPassageOpen = (from, to) => lockBetween(requireAdventure(), from, to) === null;
       current.lockedGuard = (target) => {
         const save = requireAdventure();
+        const neighbour = shown.neighbours.get(target);
+        if (neighbour !== undefined) {
+          director.tellRegion(neighbour.region);
+          return;
+        }
         const path = current.pathTo(target) ?? [];
         const start = current.traveller.origin;
         let from = start;
@@ -524,7 +532,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
                 current.zoomBy(step);
               },
               setZoomLevel: (index) => {
-                current.setZoomIndex(index);
+                current.setZoomIndex(WORLD_MAP_NEAR_ZOOM_INDEX + index);
               },
               scrollLog: () => undefined,
               toggleLog: () => undefined,

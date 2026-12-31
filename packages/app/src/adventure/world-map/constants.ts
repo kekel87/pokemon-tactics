@@ -9,10 +9,15 @@ export const WORLD_MAP_ATLAS_DIR = "assets/world-map";
 /**
  * Zooms en pixels CSS par pixel de carte. Les calques sont agrandis ×2 à l'empaquetage : à ×0,5 un pixel de
  * calque reste un pixel d'écran net. Le plus petit zoom permis dépend de l'écran (la caméra ne montre jamais
- * le bord du cadre). ×1 montre la même part de Kanto que l'ancien ×2.
+ * le bord du cadre). ×1 montre la même part de Kanto que l'ancien ×2. Les crans sous ×0,5 n'existent que pour
+ * le Japon entier : la carte s'y simplifie, et sa côte coupée se fond dans la mer.
  */
-export const WORLD_MAP_ZOOMS: readonly number[] = [0.5, 1, 2, 3, 4];
-export const WORLD_MAP_DEFAULT_ZOOM_INDEX = 1;
+export const WORLD_MAP_ZOOMS: readonly number[] = [0.125, 0.25, 0.5, 1, 2, 3, 4];
+/** Le premier cran de près, où la carte montre tout ; c'est aussi celui de la première touche de zoom. */
+export const WORLD_MAP_NEAR_ZOOM_INDEX = 2;
+export const WORLD_MAP_DEFAULT_ZOOM_INDEX = 3;
+/** Largeur du fondu au bord du Japon, en pixels de carte. */
+export const WORLD_MAP_EDGE_FADE = 700;
 
 /** Ordre de dessin du canvas : chaque passe porte sa profondeur, la plus basse d'abord. */
 export const DEPTH_WORLD_MAP_WATER = 0;
@@ -46,6 +51,7 @@ export const DEPTH_WORLD_MAP_LABELS = 18;
 export const DEPTH_WORLD_MAP_BUBBLES = 19;
 
 export const WORLD_MAP_ABYSS_COLOR = "#2050a8";
+export const WORLD_MAP_ABYSS_CLEAR_COLOR = "#2050a800";
 export const WORLD_MAP_ROAD_EDGE_COLOR = "#986838";
 export const WORLD_MAP_ROAD_COLOR = "#e0b870";
 export const WORLD_MAP_ACCESS_COLOR = "#ead098";

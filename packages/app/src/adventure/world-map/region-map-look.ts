@@ -23,18 +23,23 @@ export interface RegionMapLook {
   /** Où se nomme un lieu traversé, par clé de nom ; absent, sous son entrée du haut. */
   readonly siteLabels: Readonly<Record<string, SiteLabelPlacement>>;
   readonly mistSeams: readonly MistSeam[];
-  /** Pied d'un bateau à quai, qui tangue. */
-  readonly ship?: MapPoint;
-  /** Cratère d'un volcan, pied de son panache ; le relief le peint là (`scripts/world-map-relief.ts`). */
-  readonly volcano?: MapPoint;
+  /** La carte se voit aussi de loin, en entier : celle du Japon. */
+  readonly hasOverview: boolean;
+  /** Pied des bateaux à quai, qui tanguent. */
+  readonly ships: readonly MapPoint[];
+  /** Cratère des volcans, pied de leur panache ; le relief le peint là (`scripts/world-map-relief.ts`). */
+  readonly volcanoes: readonly MapPoint[];
 }
 
 /** Cratère du volcan de Cramois'Île, au nord de la ville posée à son pied. */
 export const CINNABAR_CRATER = { x: 803, y: 1255 } as const satisfies MapPoint;
 
+/** Kanto, Johto, Hoenn et Sinnoh tiennent sur une seule carte (`japan-map.ts`). */
+export const JAPAN_ATLAS = "world-map-japan";
+
 export const REGION_MAP_LOOKS: Readonly<Record<AdventureRegionId, RegionMapLook>> = {
   [AdventureRegionId.Kanto]: {
-    atlas: "world-map",
+    atlas: JAPAN_ATLAS,
     siteLabels: {
       "mt-moon": SiteLabelPlacement.Below,
       "seafoam-islands": SiteLabelPlacement.Between,
@@ -66,12 +71,16 @@ export const REGION_MAP_LOOKS: Readonly<Record<AdventureRegionId, RegionMapLook>
       },
     ],
     // L'Océane, à l'ouest de Carmin sur Mer (recette du 2026-12-01).
-    ship: { x: 1314, y: 1019 },
-    volcano: CINNABAR_CRATER,
+    ships: [{ x: 1314, y: 1019 }],
+    hasOverview: false,
+    volcanoes: [CINNABAR_CRATER],
   },
   [AdventureRegionId.Johto]: {
-    atlas: "world-map-johto",
+    atlas: JAPAN_ATLAS,
     siteLabels: {},
+    ships: [],
+    hasOverview: false,
+    volcanoes: [],
     mistSeams: [
       // Ouest : la Johto du prototype contre la vraie terre, de la montagne enneigée à la baie.
       {
@@ -92,7 +101,7 @@ export const REGION_MAP_LOOKS: Readonly<Record<AdventureRegionId, RegionMapLook>
     ],
   },
   [AdventureRegionId.Hoenn]: {
-    atlas: "world-map-hoenn",
+    atlas: JAPAN_ATLAS,
     siteLabels: {},
     mistSeams: [
       // En haut à droite : la Johto du prototype contre la vraie terre.
@@ -105,12 +114,56 @@ export const REGION_MAP_LOOKS: Readonly<Record<AdventureRegionId, RegionMapLook>
       },
     ],
     // Le cratère du Mont Chimnée, déjà peint par le prototype.
-    volcano: { x: 1237, y: 588 },
+    ships: [],
+    hasOverview: false,
+    volcanoes: [{ x: 1237, y: 588 }],
   },
-  [AdventureRegionId.Sinnoh]: { atlas: "world-map-sinnoh", siteLabels: {}, mistSeams: [] },
-  [AdventureRegionId.Unova]: { atlas: "world-map-unova", siteLabels: {}, mistSeams: [] },
-  [AdventureRegionId.Kalos]: { atlas: "world-map-kalos", siteLabels: {}, mistSeams: [] },
-  [AdventureRegionId.Alola]: { atlas: "world-map-alola", siteLabels: {}, mistSeams: [] },
-  [AdventureRegionId.Paldea]: { atlas: "world-map-paldea", siteLabels: {}, mistSeams: [] },
-  [AdventureRegionId.Galar]: { atlas: "world-map-galar", siteLabels: {}, mistSeams: [] },
+  [AdventureRegionId.Sinnoh]: {
+    atlas: JAPAN_ATLAS,
+    siteLabels: {},
+    mistSeams: [],
+    ships: [],
+    hasOverview: false,
+    volcanoes: [],
+  },
+  [AdventureRegionId.Unova]: {
+    atlas: "world-map-unova",
+    siteLabels: {},
+    mistSeams: [],
+    ships: [],
+    hasOverview: false,
+    volcanoes: [],
+  },
+  [AdventureRegionId.Kalos]: {
+    atlas: "world-map-kalos",
+    siteLabels: {},
+    mistSeams: [],
+    ships: [],
+    hasOverview: false,
+    volcanoes: [],
+  },
+  [AdventureRegionId.Alola]: {
+    atlas: "world-map-alola",
+    siteLabels: {},
+    mistSeams: [],
+    ships: [],
+    hasOverview: false,
+    volcanoes: [],
+  },
+  [AdventureRegionId.Paldea]: {
+    atlas: "world-map-paldea",
+    siteLabels: {},
+    mistSeams: [],
+    ships: [],
+    hasOverview: false,
+    volcanoes: [],
+  },
+  [AdventureRegionId.Galar]: {
+    atlas: "world-map-galar",
+    siteLabels: {},
+    mistSeams: [],
+    ships: [],
+    hasOverview: false,
+    volcanoes: [],
+  },
 };

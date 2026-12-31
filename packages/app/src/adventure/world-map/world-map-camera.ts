@@ -1,4 +1,9 @@
-import { WORLD_MAP_CAMERA_DECAY, WORLD_MAP_DEFAULT_ZOOM_INDEX, WORLD_MAP_ZOOMS } from "./constants";
+import {
+  WORLD_MAP_CAMERA_DECAY,
+  WORLD_MAP_DEFAULT_ZOOM_INDEX,
+  WORLD_MAP_NEAR_ZOOM_INDEX,
+  WORLD_MAP_ZOOMS,
+} from "./constants";
 
 /** Le rectangle de carte visible, en pixels de carte. */
 export interface WorldMapView {
@@ -22,7 +27,7 @@ export interface WorldMapOrigin {
 /**
  * Caméra de la carte du monde : un centre en pixels de carte, un cran de `WORLD_MAP_ZOOMS`. Elle suit une
  * cible (Red, ou le curseur clavier) tant que `follow` vaut vrai ; un glissé la libère. Elle ne montre
- * jamais le bord du cadre : les crans trop petits pour l'écran sont sautés.
+ * jamais le bord du cadre (les crans trop petits pour l'écran sont sautés), sauf celui du Japon vu de loin.
  */
 export class WorldMapCamera {
   x = 0;
@@ -37,7 +42,14 @@ export class WorldMapCamera {
   constructor(
     private readonly frameWidth: number,
     private readonly frameHeight: number,
+    /** Le Japon entier se voit de loin, bords compris. */
+    private readonly hasOverview: boolean,
   ) {}
+
+  /** Vue de loin : villes en points, sans icônes ni décor. */
+  get isOverview(): boolean {
+    return this.zoomIndex < WORLD_MAP_NEAR_ZOOM_INDEX;
+  }
 
   get zoom(): number {
     return WORLD_MAP_ZOOMS[this.zoomIndex] ?? 1;
@@ -68,10 +80,20 @@ export class WorldMapCamera {
     };
   }
 
-  /** Le plus petit cran dont la vue tient dans le cadre, à la taille actuelle de l'écran. */
+  /**
+   * Le plus petit cran dont la vue tient dans le cadre, à la taille actuelle de l'écran ; pour une carte qui se
+   * voit de loin, le plus grand qui la montre entière.
+   */
   minZoomIndex(): number {
+    if (this.hasOverview) {
+      const whole = WORLD_MAP_ZOOMS.filter(
+        (zoom) => this.frameHeight * zoom * this.devicePixelRatio <= this.height,
+      ).length;
+      return Math.min(WORLD_MAP_NEAR_ZOOM_INDEX, Math.max(0, whole - 1));
+    }
     const index = WORLD_MAP_ZOOMS.findIndex(
-      (zoom) =>
+      (zoom, zoomIndex) =>
+        zoomIndex >= WORLD_MAP_NEAR_ZOOM_INDEX &&
         this.frameWidth * zoom * this.devicePixelRatio >= this.width &&
         this.frameHeight * zoom * this.devicePixelRatio >= this.height,
     );

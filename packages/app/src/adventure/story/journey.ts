@@ -8,7 +8,10 @@ import { recordCrossing, travelEvent } from "./wild-sightings";
 /** Ce que la carte décide pendant un voyage, sans rien dessiner. */
 
 /** Les trajets ignorent les verrous : ceux de la trame arrêtent Red en route (`arriveAt`). */
-export const TRAVEL_UNLOCKS: ReadonlySet<WorldMapUnlock> = new Set(Object.values(WorldMapUnlock));
+export const TRAVEL_UNLOCKS: ReadonlySet<WorldMapUnlock> = new Set([
+  WorldMapUnlock.Start,
+  WorldMapUnlock.Surf,
+]);
 
 /** Red atteint `node` : sa position s'écrit, puis ce qui l'y arrête, ou `null` s'il continue. */
 export function arriveAt(

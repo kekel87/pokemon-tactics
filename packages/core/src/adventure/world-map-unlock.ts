@@ -2,6 +2,8 @@
 export const WorldMapUnlock = {
   Start: "start",
   Surf: "surf",
+  /** Route d'une région voisine, dessinée sur la carte commune : rien ne l'ouvre depuis celle-ci. */
+  Elsewhere: "elsewhere",
 } as const;
 
 export type WorldMapUnlock = (typeof WorldMapUnlock)[keyof typeof WorldMapUnlock];

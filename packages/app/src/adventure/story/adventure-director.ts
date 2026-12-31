@@ -629,6 +629,14 @@ export class AdventureDirector {
     return items;
   }
 
+  /** Un clic sur une région voisine de la carte : d'où l'on part pour elle. */
+  tellRegion(region: AdventureRegionId): void {
+    const key = hasLeft(requireAdventure(), region) ? "travel.elsewhereBack" : "travel.elsewhere";
+    void this.scene(() =>
+      this.host.dialogue.say(narrationLine(key, { region: story(REGIONS[region].name) })),
+    );
+  }
+
   /** Partir pour une autre région, ou y revenir. */
   private travel(region: AdventureRegionId): void {
     void this.scene(async () => {

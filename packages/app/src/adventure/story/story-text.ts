@@ -30,6 +30,10 @@ const FR = {
   "menu.travel": "Partir pour {region}",
   "travel.first":
     "Partir pour {region} ? Tes Pokémon, ton sac, ton argent et tes badges te suivent, et un nouveau starter t'attend là-bas. Sans les badges de là-bas, tes Pokémon de haut niveau n'obéiront pas toujours. Tu pourras revenir.",
+  "travel.elsewhere":
+    "C'est {region}, une autre région. Tu pourras y partir depuis la Ligue Pokémon, une fois la Ligue gagnée.",
+  "travel.elsewhereBack":
+    "C'est {region}. Pour y retourner, pars de ta ville de départ ou, une fois la Ligue gagnée, de la Ligue Pokémon.",
   "travel.back": "Partir pour {region} ? Tu y reprendras ton aventure là où tu l'as laissée.",
   "travel.go": "Partir",
   "travel.stay": "Rester",
@@ -466,6 +470,10 @@ const EN: Partial<Record<StoryKey, string>> = {
   "menu.travel": "Leave for {region}",
   "travel.first":
     "Leave for {region}? Your Pokémon, bag, money and Badges come with you, and a new starter awaits you there. Without that region's Badges, your high-level Pokémon won't always obey. You can come back.",
+  "travel.elsewhere":
+    "That's {region}, another region. You can leave for it from the Pokémon League, once you have won the League.",
+  "travel.elsewhereBack":
+    "That's {region}. To go back, leave from your hometown or, once you have won the League, from the Pokémon League.",
   "travel.back": "Leave for {region}? You will pick up your adventure where you left it.",
   "travel.go": "Leave",
   "travel.stay": "Stay",
@@ -878,6 +886,10 @@ const ES: Record<StoryKey, string> = {
   "menu.travel": "Partir hacia {region}",
   "travel.first":
     "¿Partir hacia {region}? Tus Pokémon, tu mochila, tu dinero y tus medallas te acompañan, y allí te espera un nuevo inicial. Sin las medallas de allí, tus Pokémon de nivel alto no siempre obedecerán. Podrás volver.",
+  "travel.elsewhere":
+    "Eso es {region}, otra región. Podrás partir hacia allí desde la Liga Pokémon, cuando la hayas ganado.",
+  "travel.elsewhereBack":
+    "Eso es {region}. Para volver, parte desde tu pueblo natal o, si ya ganaste la Liga, desde la Liga Pokémon.",
   "travel.back": "¿Partir hacia {region}? Retomarás tu aventura donde la dejaste.",
   "travel.go": "Partir",
   "travel.stay": "Quedarse",

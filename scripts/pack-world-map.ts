@@ -14,14 +14,20 @@
  * sprites gardent leur taille.
  *
  * Usage : pnpm pack-world-map          (toutes les régions)
- *         pnpm pack-world-map johto
+ *         pnpm pack-world-map unova    (une seule ; johto refait la carte commune du Japon)
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import sharp from "sharp";
 import {
+  isInJapan,
+  JAPAN_REGIONS,
+  JAPAN_ZONE,
+} from "../packages/app/src/adventure/world-map/japan-map.js";
+import {
   CINNABAR_CRATER,
+  JAPAN_ATLAS,
   REGION_MAP_LOOKS,
 } from "../packages/app/src/adventure/world-map/region-map-look.js";
 import type {
@@ -82,6 +88,7 @@ interface Piece {
   w: number;
   h: number;
   frames: number;
+  scale?: number;
 }
 
 async function piece(name: string, input: Buffer | string, frames = 1): Promise<Piece> {
@@ -265,12 +272,16 @@ interface FolderOptions {
   readonly frames?: Readonly<Record<string, number>>;
 }
 
-/** Les villes et les styles de lieu de la carte : les seules icônes de son atlas. */
-function siteIcons(map: WorldMap): { towns: ReadonlySet<string>; styles: ReadonlySet<string> } {
-  const towns = map.nodes.filter((node) => node.kind === WorldMapNodeKind.Town);
+/** Les villes et les styles de lieu des cartes : les seules icônes de son atlas. */
+function siteIcons(maps: readonly WorldMap[]): {
+  towns: ReadonlySet<string>;
+  styles: ReadonlySet<string>;
+} {
+  const nodes = maps.flatMap((map) => map.nodes);
+  const towns = nodes.filter((node) => node.kind === WorldMapNodeKind.Town);
   return {
     towns: new Set(towns.map(({ id }) => id)),
-    styles: new Set(map.nodes.flatMap((node) => ("style" in node ? (node.style ?? []) : []))),
+    styles: new Set(nodes.flatMap((node) => ("style" in node ? (node.style ?? []) : []))),
   };
 }
 
@@ -470,21 +481,104 @@ function shelfPack(
       y += shelf + PADDING;
       shelf = 0;
     }
-    placed.set(p.name, { x, y, w: p.w, h: p.h, frames: p.frames });
+    placed.set(p.name, {
+      x,
+      y,
+      w: p.w,
+      h: p.h,
+      frames: p.frames,
+      ...(p.scale === undefined ? {} : { scale: p.scale }),
+    });
     x += p.w + PADDING;
     shelf = Math.max(shelf, p.h);
   }
   return { placed, height: y + shelf };
 }
 
-async function packRegion(id: AdventureRegionId): Promise<void> {
+/** Un atlas à écrire : ses calques de terrain, et les cartes dont il porte les icônes. */
+interface AtlasSource {
+  readonly name: string;
+  readonly width: number;
+  readonly terrain: () => Promise<Piece[]>;
+  readonly loadMaps: readonly (() => Promise<WorldMap>)[];
+  readonly decor: readonly string[];
+}
+
+function regionSource(id: AdventureRegionId): AtlasSource {
   const region = REGION_ATLASES[id];
-  const { towns, styles } = siteIcons(await region.loadMap());
+  return {
+    name: REGION_MAP_LOOKS[id].atlas,
+    width: region.frame.width * WORLD_MAP_SCALE,
+    terrain: () => terrainLayers(region),
+    loadMaps: [region.loadMap],
+    decor: region.decor,
+  };
+}
+
+/** Le terrain des quatre régions d'un seul tenant, retouches comprises ; le jeu l'agrandit, l'atlas serait trop grand. */
+async function japanLayers(): Promise<Piece[]> {
+  const zone = { x: 0, y: 0, ...JAPAN_ZONE };
+  const water = await frameLayer("01-eau.png", zone);
+  const land = await frameLayer("02-terre.png", zone);
+  for (const { frame, retouch } of JAPAN_REGIONS.map((id) => REGION_ATLASES[id])) {
+    if (retouch) {
+      const parts = [water, land].map((whole) => ({ whole, part: cutLayer(whole, frame) }));
+      const [cutWater, cutLand] = parts.map(({ part }) => part);
+      if (cutWater && cutLand) {
+        retouch(cutWater, cutLand);
+      }
+      for (const { whole, part } of parts) {
+        pasteLayer(whole, part, frame);
+      }
+    }
+  }
+  return Promise.all(
+    Object.entries({ water, land }).map(async ([name, { data, width, height }]) => ({
+      ...(await piece(
+        name,
+        await sharp(data, { raw: { width, height, channels: 4 } })
+          .png()
+          .toBuffer(),
+      )),
+      scale: WORLD_MAP_SCALE,
+    })),
+  );
+}
+
+function cutLayer({ data, width }: ReliefLayer, frame: Frame): ReliefLayer {
+  const part = Buffer.alloc(frame.width * frame.height * 4);
+  for (let row = 0; row < frame.height; row++) {
+    const start = ((frame.y + row) * width + frame.x) * 4;
+    part.set(data.subarray(start, start + frame.width * 4), row * frame.width * 4);
+  }
+  return { data: part, width: frame.width, height: frame.height };
+}
+
+function pasteLayer({ data, width }: ReliefLayer, part: ReliefLayer, frame: Frame): void {
+  for (let row = 0; row < frame.height; row++) {
+    const start = row * frame.width * 4;
+    data.set(
+      part.data.subarray(start, start + frame.width * 4),
+      ((frame.y + row) * width + frame.x) * 4,
+    );
+  }
+}
+
+const JAPAN_SOURCE: AtlasSource = {
+  name: JAPAN_ATLAS,
+  width: JAPAN_ZONE.width,
+  terrain: japanLayers,
+  loadMaps: JAPAN_REGIONS.map((id) => REGION_ATLASES[id].loadMap),
+  decor: [...new Set(JAPAN_REGIONS.flatMap((id) => REGION_ATLASES[id].decor))],
+};
+
+async function packAtlas({ name, width, terrain, loadMaps, decor }: AtlasSource): Promise<void> {
+  const { towns, styles } = siteIcons(await Promise.all(loadMaps.map((loadMap) => loadMap())));
   const sprites = resolve(ROOT, P10_DIR, "sprites");
   const pmd = readPmdSprites();
   const groups = await Promise.all([
     Promise.all([
-      ...(await terrainLayers(region)),
+      ...(await terrain()),
       piece("red", requireFile(join(sprites, "red.png")), 9),
       piece("red-bike", requireFile(join(sprites, "red-bike.png")), 9),
       piece("surf", requireFile(join(sprites, "surf.png")), 6),
@@ -496,12 +590,11 @@ async function packRegion(id: AdventureRegionId): Promise<void> {
     folder("town", "towns", { keep: (name) => towns.has(name.replace(/-lights$/, "")) }),
     folder("place", "places", { keep: (name) => styles.has(name) }),
     folder("decor", "decor", {
-      keep: (name) => region.decor.includes(name),
+      keep: (file) => decor.includes(file),
       frames: DECOR_FRAMES,
     }),
   ]);
   const pieces = groups.flat();
-  const width = region.frame.width * WORLD_MAP_SCALE;
   const { placed, height } = shelfPack(pieces, width);
   const atlas = await sharp({
     create: { width, height, channels: 4, background: "#0000" },
@@ -518,7 +611,6 @@ async function packRegion(id: AdventureRegionId): Promise<void> {
     .png({ compressionLevel: 9, palette: false })
     .toBuffer();
   mkdirSync(OUT_DIR, { recursive: true });
-  const { atlas: name } = REGION_MAP_LOOKS[id];
   writeFileSync(join(OUT_DIR, `${name}.png`), atlas);
   const manifest: WorldMapAtlas = {
     imageHash: contentHash(atlas),
@@ -526,7 +618,7 @@ async function packRegion(id: AdventureRegionId): Promise<void> {
   };
   writeFileSync(join(OUT_DIR, `${name}.json`), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(
-    `${id} : ${pieces.length} pièces, atlas ${width} × ${height}, ${(atlas.length / 1024).toFixed(0)} Ko → ${OUT_DIR}`,
+    `${name} : ${pieces.length} pièces, atlas ${width} × ${height}, ${(atlas.length / 1024).toFixed(0)} Ko → ${OUT_DIR}`,
   );
 }
 
@@ -537,6 +629,7 @@ const regions = Object.values(AdventureRegionId).filter(
 if (regions.length === 0) {
   throw new Error(`région inconnue : ${asked.join(", ")}`);
 }
-for (const id of regions) {
-  await packRegion(id);
+const outside = regions.filter((id) => !isInJapan(id)).map(regionSource);
+for (const source of regions.some(isInJapan) ? [JAPAN_SOURCE, ...outside] : outside) {
+  await packAtlas(source);
 }

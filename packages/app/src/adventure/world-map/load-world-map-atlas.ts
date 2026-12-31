@@ -45,6 +45,9 @@ export async function loadWorldMapAtlas(name: string): Promise<LoadedWorldMapAtl
   };
 }
 
+/** Pixels de carte par pixel de ce sprite. */
+export const scaleOf = (rect: WorldMapAtlasRect): number => rect.scale ?? 1;
+
 /**
  * Copie un sprite de l'atlas sur son propre canvas (calques à analyser, silhouettes). `settings` fixe
  * le contexte à sa création (`willReadFrequently` pour lire les pixels) : il est ignoré ensuite.

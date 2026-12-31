@@ -3,6 +3,7 @@ import {
   findWorldMapPath,
   type WorldMap,
   WorldMapGraph,
+  WorldMapNodeKind,
   type WorldMapStep,
   type WorldMapUnlock,
 } from "@pokemon-tactic/core";
@@ -88,7 +89,7 @@ export class WorldMapScene {
   ) {
     this.graph = new WorldMapGraph(map);
     this.traveller = new WorldMapTraveller(this.graph, start);
-    this.camera = new WorldMapCamera(map.frame.width, map.frame.height);
+    this.camera = new WorldMapCamera(map.frame.width, map.frame.height, look.hasOverview);
     this.camera.x = this.traveller.x;
     this.camera.y = this.traveller.y - RED_CAMERA_LIFT;
     this.canvas = document.createElement("canvas");
@@ -217,7 +218,9 @@ export class WorldMapScene {
     const devicePixelRatio = this.camera.devicePixelRatio;
     const [mapX, mapY] = this.camera.toMap(x, y);
     return pickNode({
-      nodes: this.graph.map.nodes,
+      nodes: this.camera.isOverview
+        ? this.graph.map.nodes.filter((node) => node.kind === WorldMapNodeKind.Town)
+        : this.graph.map.nodes,
       canvas: { x: x * devicePixelRatio, y: y * devicePixelRatio },
       map: { x: mapX, y: mapY },
       zoom: this.camera.zoom,

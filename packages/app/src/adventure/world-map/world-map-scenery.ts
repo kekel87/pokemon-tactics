@@ -20,7 +20,7 @@ import {
   WORLD_MAP_SITE_FOOT_DROP,
   WORLD_MAP_SITE_ICON_SCALE,
 } from "./constants";
-import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
+import { type LoadedWorldMapAtlas, scaleOf, spriteCanvas } from "./load-world-map-atlas";
 import type { MistSeam, RegionMapLook } from "./region-map-look";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapView } from "./world-map-camera";
@@ -377,15 +377,21 @@ export class WorldMapScenery {
     if (!context) {
       return () => false;
     }
-    const layerWidth = layer.width;
-    const layerHeight = layer.height;
-    const alpha = context.getImageData(0, 0, layerWidth, layerHeight).data;
+    const layerScale = scaleOf(atlas.rect("water"));
+    const layerWidth = layer.width * layerScale;
+    const layerHeight = layer.height * layerScale;
+    const pixels = context.getImageData(0, 0, layer.width, layer.height).data;
+    // Un octet par pixel : le test reste en mémoire avec la carte, pas les couleurs.
+    const alpha = new Uint8Array(layer.width * layer.height);
+    for (let index = 0; index < alpha.length; index++) {
+      alpha[index] = pixels[index * 4 + 3] ?? 0;
+    }
     const water = (x: number, y: number): boolean =>
       x >= 0 &&
       y >= 0 &&
       x < layerWidth &&
       y < layerHeight &&
-      (alpha[(y * layerWidth + x) * 4 + 3] ?? 0) > 200;
+      (alpha[Math.floor(y / layerScale) * layer.width + Math.floor(x / layerScale)] ?? 0) > 200;
     const random = createPrng(7);
     for (let cellY = 8; cellY < layerHeight; cellY += 22) {
       for (let cellX = 8; cellX < layerWidth; cellX += 34) {

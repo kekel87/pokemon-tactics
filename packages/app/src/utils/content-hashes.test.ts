@@ -11,20 +11,13 @@ import spriteManifest from "../../public/assets/sprites/sprites-manifest.json" w
 import trainerPortraits from "../../public/assets/sprites/trainer-portraits.json" with {
   type: "json",
 };
-import worldMapManifest from "../../public/assets/world-map/world-map.json" with { type: "json" };
 import alolaMapManifest from "../../public/assets/world-map/world-map-alola.json" with {
   type: "json",
 };
-import hoennMapManifest from "../../public/assets/world-map/world-map-hoenn.json" with {
-  type: "json",
-};
-import johtoMapManifest from "../../public/assets/world-map/world-map-johto.json" with {
+import worldMapManifest from "../../public/assets/world-map/world-map-japan.json" with {
   type: "json",
 };
 import kalosMapManifest from "../../public/assets/world-map/world-map-kalos.json" with {
-  type: "json",
-};
-import sinnohMapManifest from "../../public/assets/world-map/world-map-sinnoh.json" with {
   type: "json",
 };
 import unovaMapManifest from "../../public/assets/world-map/world-map-unova.json" with {
@@ -46,10 +39,7 @@ const HASHED_FILES: readonly (readonly [path: string, hash: string])[] = [
   ),
   ["assets/sprites/trainer-portraits.png", trainerPortraits.imageHash],
   ["assets/sprites/adventure-items.png", adventureItems.imageHash],
-  ["assets/world-map/world-map.png", worldMapManifest.imageHash],
-  ["assets/world-map/world-map-hoenn.png", hoennMapManifest.imageHash],
-  ["assets/world-map/world-map-johto.png", johtoMapManifest.imageHash],
-  ["assets/world-map/world-map-sinnoh.png", sinnohMapManifest.imageHash],
+  ["assets/world-map/world-map-japan.png", worldMapManifest.imageHash],
   ["assets/world-map/world-map-kalos.png", kalosMapManifest.imageHash],
   ["assets/world-map/world-map-alola.png", alolaMapManifest.imageHash],
   ["assets/world-map/world-map-unova.png", unovaMapManifest.imageHash],
