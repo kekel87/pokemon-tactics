@@ -7,10 +7,9 @@
 
 ## Où on en est
 
-**Dernière release : `v2026.12.2` (2026-12-28)** : générations 4 à 9 en mode Combat (1 076 Pokémon et formes),
-Méga-Évolution, nouvelles capacités, talents et objets, neuf cartes redessinées, IA plus forte. Détail :
-→ graphe : `release-v2026.12.2`.
-Avant elle, `v2026.12.1` (générations 2 et 3), `v2026.11.2` (codes de replay durables après mise à jour, replay refusé qui ramène au menu, Zone
+**Dernière release : `v2026.12.3` (2026-12-31)** : nouveau rendu (lumière, ombres, reflets), combats de nuit, météo sur
+la carte, 46 effets de capacités de plus, règles alignées sur les jeux. Détail → graphe : `release-v2026.12.3`.
+Avant elle, `v2026.12.2` (générations 4 à 9, Méga-Évolution, neuf cartes redessinées, IA plus forte), `v2026.12.1` (générations 2 et 3), `v2026.11.2` (codes de replay durables après mise à jour, replay refusé qui ramène au menu, Zone
 Magique qui neutralise aussi Lumargile, Champ'Duit et Ballon), `v2026.11.1` (replay de combat partageable, correctifs de Garde Large et de Roche
 Chaude), `v2026.10.4` (sons et musiques, effets visuels des attaques par famille, vitesse
 des combats, thème musical des menus), `v2026.10.3` (équipes aléatoires équitables), `v2026.10.2` (infobulles
