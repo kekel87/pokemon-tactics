@@ -170,7 +170,8 @@ jusqu'à Heatran. Changer de région :
 - **Voyager en bateau, en avion, en train** entre les lieux.
 - **Se déplacer plus vite sur la carte** : la course du plan 253 (Maj, clavier seul) a été retirée en recette
   (2026-12-01). La **bicyclette est à l'essai, pas validée** (plan 336, branche `bicyclette`) : reçue là où chaque jeu
-  la donne, elle double la vitesse sur les chemins déjà parcourus, et on en descend d'un bouton. Le vol d'une ville à
+  la donne, elle double la vitesse sur les chemins déjà parcourus, et on en descend d'un bouton. Red se
+  dessine à vélo là où il roule ; la monture d'Alola et de Paldea n'a pas encore de dessin. Le vol d'une ville à
   l'autre reste une idée : il remettrait en question le « on ne se téléporte pas » du 2026-09-16.
 - **Routes bloquées** que le joueur débloque au fur et à mesure, pour sentir la progression.
 - **Niveau des ennemis selon le nombre total de badges**, toutes régions confondues (« sur les 80 badges et quelques »).
@@ -192,7 +193,8 @@ jusqu'à Heatran. Changer de région :
   (`idee-tutoriel-replay-commente`).
 - **Avatar du joueur** : un seul personnage androgyne, que le jeu ne genre jamais (dialogues en tournures épicènes) ;
   choix du nom, personnalisation par les couleurs et quelques accessoires ; ses sprites se feront par `/dresseur`
-  (`idee-avatar-joueur-genre-neutre-et-personnalisation`).
+  (`idee-avatar-joueur-genre-neutre-et-personnalisation`). À faire avant de sortir l'Aventure : Red n'est que provisoire.
+- **Héros des jeux en rivaux ou en boss** (Red, Flora…), à rediscuter (`idee-heros-canon-rivaux-ou-boss`).
 - **Sprites des dresseurs d'abord** (joueur, dresseurs, champions), dans la perspective de Mystery Dungeon : les
   sprites GBA sont écartés (autre perspective, jambes cachées). Références de perspective : planches de FFTA et
   Tactics Ogre (Pokémon Conquest écarté) ; environ 75 à 100 images cohérentes par personnage

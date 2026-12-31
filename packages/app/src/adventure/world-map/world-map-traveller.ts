@@ -56,6 +56,8 @@ export class WorldMapTraveller {
   arrivalGuard: ((node: string, next: string | null) => boolean) | null = null;
   /** Red roule-t-il de cette étape à la suivante ? */
   rides: (from: string, to: string) => boolean = () => false;
+  /** Red a-t-il sorti sa Bicyclette ? */
+  hasBicycleOut: () => boolean = () => false;
 
   constructor(
     private readonly graph: WorldMapGraph,
@@ -101,6 +103,11 @@ export class WorldMapTraveller {
     return this.segment === null
       ? 1
       : travelSpeedFactor(this.segment.edge.kind, this.rides(this.node, this.segment.to));
+  }
+
+  /** Red se dessine à vélo : à l'arrêt, et là où il roule vraiment. */
+  get cycling(): boolean {
+    return this.hasBicycleOut() && (this.segment === null || this.speedFactor > 1);
   }
 
   /** Le nœud où le trajet en cours s'arrête, `null` à l'arrêt. */

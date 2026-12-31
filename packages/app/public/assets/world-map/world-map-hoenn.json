@@ -1,29 +1,29 @@
 {
-  "imageHash": "68f6c38f",
+  "imageHash": "dc507b49",
   "sprites": {
     "bird-butterfree": {
-      "x": 50,
+      "x": 504,
       "y": 4539,
       "w": 78,
       "h": 26,
       "frames": 3
     },
     "bird-pidgeotto": {
-      "x": 2533,
-      "y": 4482,
+      "x": 389,
+      "y": 4539,
       "w": 48,
       "h": 27,
       "frames": 2
     },
     "bird-zubat": {
-      "x": 160,
+      "x": 614,
       "y": 4539,
       "w": 80,
       "h": 25,
       "frames": 4
     },
     "cloud-cloud-1": {
-      "x": 775,
+      "x": 1229,
       "y": 4539,
       "w": 63,
       "h": 13,
@@ -37,35 +37,35 @@
       "frames": 1
     },
     "cloud-cloud-3": {
-      "x": 839,
+      "x": 1293,
       "y": 4539,
       "w": 22,
       "h": 11,
       "frames": 1
     },
     "cloud-cloud-4": {
-      "x": 494,
+      "x": 948,
       "y": 4539,
       "w": 46,
       "h": 22,
       "frames": 1
     },
     "cloud-cloud-5": {
-      "x": 241,
+      "x": 695,
       "y": 4539,
       "w": 62,
       "h": 24,
       "frames": 1
     },
     "cloud-cloud-6": {
-      "x": 862,
+      "x": 1316,
       "y": 4539,
       "w": 30,
       "h": 9,
       "frames": 1
     },
     "critter-diglett": {
-      "x": 366,
+      "x": 820,
       "y": 4539,
       "w": 110,
       "h": 23,
@@ -79,7 +79,7 @@
       "frames": 8
     },
     "decor-smoke": {
-      "x": 734,
+      "x": 1188,
       "y": 4539,
       "w": 40,
       "h": 16,
@@ -93,28 +93,28 @@
       "frames": 1
     },
     "place-cave": {
-      "x": 541,
+      "x": 995,
       "y": 4539,
       "w": 28,
       "h": 22,
       "frames": 1
     },
     "place-forest": {
-      "x": 129,
+      "x": 583,
       "y": 4539,
       "w": 30,
       "h": 26,
       "frames": 1
     },
     "place-plant": {
-      "x": 304,
+      "x": 758,
       "y": 4539,
       "w": 30,
       "h": 24,
       "frames": 1
     },
     "place-ruins": {
-      "x": 335,
+      "x": 789,
       "y": 4539,
       "w": 30,
       "h": 24,
@@ -134,23 +134,30 @@
       "h": 32,
       "frames": 9
     },
+    "red-bike": {
+      "x": 2144,
+      "y": 4482,
+      "w": 288,
+      "h": 32,
+      "frames": 9
+    },
     "seagull": {
-      "x": 637,
+      "x": 1091,
       "y": 4539,
       "w": 96,
       "h": 16,
       "frames": 6
     },
     "sleeper-snorlax": {
-      "x": 570,
+      "x": 1024,
       "y": 4539,
       "w": 66,
       "h": 19,
       "frames": 2
     },
     "surf": {
-      "x": 2144,
-      "y": 4482,
+      "x": 0,
+      "y": 4539,
       "w": 192,
       "h": 32,
       "frames": 6
@@ -170,15 +177,15 @@
       "frames": 1
     },
     "town-ever-grande-city": {
-      "x": 2431,
-      "y": 4482,
+      "x": 287,
+      "y": 4539,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-ever-grande-city-lights": {
-      "x": 2482,
-      "y": 4482,
+      "x": 338,
+      "y": 4539,
       "w": 50,
       "h": 28,
       "frames": 1
@@ -240,15 +247,15 @@
       "frames": 1
     },
     "town-littleroot-town": {
-      "x": 2337,
-      "y": 4482,
+      "x": 193,
+      "y": 4539,
       "w": 46,
       "h": 32,
       "frames": 1
     },
     "town-littleroot-town-lights": {
-      "x": 2384,
-      "y": 4482,
+      "x": 240,
+      "y": 4539,
       "w": 46,
       "h": 32,
       "frames": 1
@@ -387,28 +394,28 @@
       "frames": 1
     },
     "tree-palm": {
-      "x": 2582,
-      "y": 4482,
+      "x": 438,
+      "y": 4539,
       "w": 15,
       "h": 27,
       "frames": 1
     },
     "tree-pine": {
-      "x": 0,
+      "x": 454,
       "y": 4539,
       "w": 24,
       "h": 27,
       "frames": 1
     },
     "tree-round-broadleaf": {
-      "x": 477,
+      "x": 931,
       "y": 4539,
       "w": 16,
       "h": 22,
       "frames": 1
     },
     "tree-snowy-pine": {
-      "x": 25,
+      "x": 479,
       "y": 4539,
       "w": 24,
       "h": 27,

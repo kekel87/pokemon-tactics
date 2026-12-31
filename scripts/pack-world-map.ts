@@ -5,7 +5,7 @@
  * Sources :
  *   - calques du prototype P10 recadrés sur la région (`P10_DIR/layers`), ceux de Kanto retouchés par `world-map-relief.ts`
  *     (volcan de Cramois'Île, lac de la Caverne Azurée) ;
- *   - Red, Surf et Goélise du P10 (`P10_DIR/sprites`) ;
+ *   - Red à pied et à vélo, Surf et Goélise du P10 (`P10_DIR/sprites`) ;
  *   - arbres, nuages, icônes de villes et de lieux, décor refaits pour le jeu (`P11_SPRITES_DIR`,
  *     `scripts/world-map-sprites/`) ;
  *   - Pokémon du décor tirés des sprites PMD déjà empaquetés (`sprites-<fichier>.bin`, `PMD_STRIPS`).
@@ -486,6 +486,7 @@ async function packRegion(id: AdventureRegionId): Promise<void> {
     Promise.all([
       ...(await terrainLayers(region)),
       piece("red", requireFile(join(sprites, "red.png")), 9),
+      piece("red-bike", requireFile(join(sprites, "red-bike.png")), 9),
       piece("surf", requireFile(join(sprites, "surf.png")), 6),
       piece("seagull", requireFile(join(sprites, "goelise.png")), 6),
       ...PMD_STRIPS.map((strip) => pmdStrip(pmd, strip.name, strip.species, strip.frames)),

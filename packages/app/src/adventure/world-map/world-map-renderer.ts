@@ -138,7 +138,7 @@ interface WorldMapFrame {
   readonly sightings: readonly WildSighting[];
 }
 
-/** Images de la bande `red` (9 images 16 × 32) : marche puis arrêt, par direction (la droite est la gauche retournée). */
+/** Images des bandes `red` (9 images 16 × 32) et `red-bike` (9 images 32 × 32) : marche puis arrêt, par direction (la droite est la gauche retournée). */
 const RED_WALK: Readonly<Record<ScreenDirection, readonly number[]>> = {
   [ScreenDirection.Down]: [3, 0, 4, 0],
   [ScreenDirection.Up]: [5, 1, 6, 1],
@@ -1310,7 +1310,8 @@ export class WorldMapRenderer {
     const image = traveller.moving
       ? (walk[Math.floor(traveller.walkTime * WORLD_MAP_WALK_FPS) % walk.length] ?? 0)
       : RED_STAND[traveller.direction];
-    this.drawSprite(this.atlas.rect("red"), image, screenX, screenY, scale, flip, 1, shade);
+    const strip = this.atlas.rect(traveller.cycling ? "red-bike" : "red");
+    this.drawSprite(strip, image, screenX, screenY, scale, flip, 1, shade);
   }
 
   /** La boîte de Red à l'écran, pour que les étiquettes ne le couvrent pas. */

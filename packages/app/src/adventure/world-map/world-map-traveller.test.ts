@@ -55,4 +55,17 @@ describe("Red on his bike", () => {
     expect(secondsTo("pallet-town", "viridian-city", () => true) / onLand).toBeCloseTo(0.5, 1);
     expect(secondsTo("route-20-1", "route-20-2", () => true)).toBe(atSea);
   });
+
+  it("draws him on it at a stop, and only on the way he can ride", () => {
+    const { traveller } = setOut("pallet-town", "viridian-city");
+    traveller.hasBicycleOut = () => true;
+    expect(traveller.cycling).toBe(false);
+    traveller.rides = () => true;
+    expect(traveller.cycling).toBe(true);
+
+    const stopped = new WorldMapTraveller(graph, "pallet-town");
+    expect(stopped.cycling).toBe(false);
+    stopped.hasBicycleOut = () => true;
+    expect(stopped.cycling).toBe(true);
+  });
 });

@@ -659,8 +659,9 @@ Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.
   500 px de haut, portrait, niveau et jauge seulement, sans les places libres.
 - **Carte sous 500 px de haut** : la légende du doigt ne garde que l'appui long.
 - **Dessins en pixels** (`world-map/pixel-icon.ts`, `adv-pixel-icon`) : faits maison, couleur du texte, seulement après
-  avoir regardé les deux feuilles Kenney (`assets/ui/cursors`, `assets/ui/input-prompts`). Le bouton de
-  déplacement montre comment Red avance (chaussure, vélo, patte pour la monture), son nom dit ce que l'appui fera.
+  avoir regardé les deux feuilles Kenney (`assets/ui/cursors`, `assets/ui/input-prompts`). Un dessin de la feuille de
+  curseurs s'affiche par `sheetIcon` (`ui/dom/sheet-icon.ts`). Le bouton de
+  déplacement montre comment Red avance (botte, vélo, patte pour la monture), son nom dit ce que l'appui fera.
 - **Fiche modifiable** (`story/pokemon-editor.ts`) : les panneaux du constructeur d'équipe, dans la fiche, bornés par
   `ui/team/edit-limits.ts` (prix, origine ou verrou de chaque réglage, en `.tb-limit-note`) ; sans bornes, ils restent
   ceux du constructeur. Annuler, le total et Appliquer remplacent les actions de la fiche.

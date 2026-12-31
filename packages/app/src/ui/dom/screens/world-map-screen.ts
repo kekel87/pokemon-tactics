@@ -70,6 +70,7 @@ import {
 } from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
 import { getInputSystem } from "../../../input/input-system";
+import { sheetIcon } from "../sheet-icon";
 import { cancelToModalOrBack, el } from "./elements";
 
 /**
@@ -229,7 +230,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         if (label !== null) {
           rideButton.title = story(label);
           rideButton.ariaLabel = story(label);
-          rideButton.replaceChildren(pixelIcon(movesBy(save)));
+          const by = movesBy(save);
+          rideButton.replaceChildren(by === "foot" ? sheetIcon("boot") : pixelIcon(by));
         }
         legend.toggleAttribute("data-ride", label !== null);
       };
@@ -305,6 +307,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const saved = createSavedNotice();
       cleanups.push(saved.stop);
       current.traveller.rides = (from, to) => ridesBetween(requireAdventure(), from, to);
+      current.traveller.hasBicycleOut = () => movesBy(requireAdventure()) === "bicycle";
       cleanups.push(onAdventureChanged(refreshLocks));
       current.isPassageOpen = (from, to) => lockBetween(requireAdventure(), from, to) === null;
       current.lockedGuard = (target) => {

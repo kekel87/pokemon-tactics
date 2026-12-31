@@ -1,0 +1,28 @@
+/* Dessins de la feuille de curseurs Kenney (320 × 176 pixels), rognés à leur contenu : --x et --y en sont le coin. */
+@layer components {
+  .sheet-icon {
+    --dot: calc(2 * var(--ui-px));
+    display: block;
+    inline-size: calc(var(--columns) * var(--dot));
+    block-size: calc(var(--rows) * var(--dot));
+    margin-inline: auto;
+    background: currentcolor;
+    mask-position: calc(-1 * var(--x) * var(--dot)) calc(-1 * var(--y) * var(--dot));
+    mask-size: calc(320 * var(--dot)) calc(176 * var(--dot));
+    image-rendering: pixelated;
+
+    &[data-icon="reset"] {
+      --x: 162;
+      --y: 163;
+      --columns: 11;
+      --rows: 9;
+    }
+
+    &[data-icon="boot"] {
+      --x: 290;
+      --y: 67;
+      --columns: 12;
+      --rows: 10;
+    }
+  }
+}

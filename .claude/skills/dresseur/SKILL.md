@@ -15,7 +15,8 @@ Dossier de travail, hors git : `B = ~/.cache/pokemon-tactics-brouillons/pixellab
 2. **Caractère.** Prendre taille, tempérament et geste propre dans `scripts/pixellab/caracteres.txt` ; un personnage
    absent s'y ajoute. Critère : une ligne par personnage.
 3. **Dessiner**, puis regarder les 8 directions à côté du portrait avant tout geste : taille du corps, tenue, yeux,
-   pieds au sol. Un défaut du dessin se recopie dans chaque animation. Critère : aucun défaut visible, ou refait.
+   pieds au sol. Poser aussitôt ses étiquettes (`update_character_tags`, gratuit) : `gen <n>`, région, rôle (`champion`,
+   `Ligue`, `maître`, `rival`, `dresseur`, `duo`, `Team …`), `assis` pour l'état assis. Un défaut du dessin se recopie dans chaque animation. Critère : aucun défaut visible, ou refait.
 4. **État assis** (dresseurs de route seulement : eux seuls forment le public), puis **animer** les clips du plan, par
    vagues de dix travaux. Critère : 17 images dans chacune des 5 directions, pour chaque clip.
 5. **Monter.** Déclarer le personnage dans `scripts/pixellab/dresseurs.json`, télécharger dans `B/brut/<id>`, puis

@@ -11,7 +11,7 @@ export interface WorldMapAtlasRect {
 
 /**
  * Manifeste JSON de l'atlas d'une région, écrit par `scripts/pack-world-map.ts` (plan 253).
- * Calques : `water`, `land` (à la taille de la carte) ; sprites : `red`, `surf`, `seagull`, `bird-<espèce>`,
+ * Calques : `water`, `land` (à la taille de la carte) ; sprites : `red`, `red-bike`, `surf`, `seagull`, `bird-<espèce>`,
  * `critter-<espèce>`, `tree-<essence>`, `cloud-<n>`, `town-<id>`, `place-<style>`.
  */
 export interface WorldMapAtlas {
