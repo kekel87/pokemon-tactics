@@ -307,10 +307,10 @@ test("séquence d'intro", async ({ page }) => {
   await recorder.capture("build-stats", "Spend your stat points");
 
   /*
-   * En deux temps : « bas » descend jusqu'à la RANGÉE de builds (elle est atteignable, contrairement à
-   * ce qu'un ancien constat affirmait), puis « droite » la parcourt — la rangée est horizontale, donc
-   * insister vers le bas n'y déplace plus rien.
+   * En trois temps : « droite » passe de la colonne des attaques à celle des statistiques, « bas » y
+   * descend jusqu'à la RANGÉE de builds, puis « droite » la parcourt.
    */
+  await padMove(page, "right");
   await padMoveUntil(
     page,
     "down",

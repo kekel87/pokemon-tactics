@@ -54,6 +54,8 @@ export default defineConfig({
     video: { mode: "on", size: CAPTURE_VIEWPORT },
     // Le curseur de la souris n'apparaît pas dans une vidéo Playwright, donc les clics sont invisibles
     // à l'image : c'est ce qu'on veut pour une bande-annonce (on montre le jeu, pas le pilote).
+    // La carte graphique : sans elle, le jeu coupe les ombres, les reflets et le trait du décor.
+    launchOptions: { args: ["--use-gl=angle", "--use-angle=gl"] },
     trace: "off",
     screenshot: "off",
   },
