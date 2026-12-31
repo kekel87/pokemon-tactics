@@ -47,6 +47,43 @@
     transform: translateX(-50%);
   }
 
+  /* Un dessin en pixels de `pixel-icon.ts`, à la hauteur du texte. */
+  .adv-pixel-icon {
+    display: block;
+    block-size: 1.1em;
+    inline-size: auto;
+    margin-inline: auto;
+  }
+
+  /* « Enregistré » : sous le nom du lieu, ou dans la barre d'un écran plein à gauche de l'argent, le temps d'un coup d'œil. */
+  .adv-saved-notice {
+    position: absolute;
+    inset-block-start: calc(var(--spacing-md) + 44px);
+    inset-inline-start: var(--spacing-md);
+    z-index: 16;
+    display: flex;
+    gap: var(--spacing-xs);
+    align-items: center;
+    padding: var(--spacing-xxs) var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    pointer-events: none;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+    opacity: 0;
+    transition: opacity 200ms;
+
+    &[data-shown="true"] {
+      opacity: 0.92;
+    }
+  }
+
+  .adv-full:not([hidden]) ~ .adv-saved-notice {
+    inset-block-start: var(--spacing-md);
+    inset-inline: auto 120px;
+  }
+
   /* L'après-combat (plan 311) : la boîte de dialogue sur l'écran de combat, à l'échelle de l'interface
      comme sur la carte. Le calque voile le combat et arrête clics et doigts. */
   .adv-after-battle {
@@ -1385,6 +1422,41 @@
   }
 
   @media (height < 500px) {
+    /* La carte d'abord : portrait, niveau et jauge, sans les places libres ; le nom reste lu à voix haute. */
+    .adv-bar {
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 84px));
+
+      & .adv-bar-cell {
+        padding: 1px;
+        padding-inline-end: var(--spacing-xs);
+
+        &[data-state="empty"] {
+          display: none;
+        }
+      }
+
+      /* Sans hauteur propre, l'image rouvrirait la rangée à sa taille d'origine. */
+      & .adv-bar-cell,
+      & .adv-bar-cell > img {
+        min-block-size: 0;
+      }
+
+      & .adv-bar-text {
+        position: relative;
+        font-size: var(--font-size-xs);
+
+        & strong {
+          position: absolute;
+          clip-path: inset(50%);
+        }
+      }
+    }
+
+    .adv-saved-notice {
+      inset-block-start: calc(var(--target-min) + 2 * var(--spacing-md));
+    }
+
     .adv-slot {
       --tb-portrait-sm: 32px;
       gap: 0;
@@ -1420,41 +1492,6 @@
 
     .adv-box-sheet {
       padding: var(--spacing-sm);
-    }
-
-    /* La carte d'abord : portrait, niveau et jauge, sans les places libres ; le nom reste lu à voix haute. */
-    .adv-bar {
-      grid-template-rows: minmax(0, 1fr);
-      grid-template-columns: repeat(6, minmax(0, 84px));
-
-      & .adv-bar-cell {
-        padding: 1px;
-        padding-inline-end: var(--spacing-xs);
-
-        &[data-state="empty"] {
-          display: none;
-        }
-      }
-
-      /* Sans hauteur propre, l'image rouvrirait la rangée à sa taille d'origine. */
-      & .adv-bar-cell,
-      & .adv-bar-cell > img {
-        min-block-size: 0;
-      }
-
-      & .adv-bar-text {
-        position: relative;
-        font-size: var(--font-size-xs);
-
-        & strong {
-          position: absolute;
-          clip-path: inset(50%);
-        }
-      }
-    }
-
-    .adv-saved-notice {
-      inset-block-start: calc(var(--target-min) + 2 * var(--spacing-md));
     }
 
     /* Sur une seule ligne, sinon la boîte perd une rangée. */

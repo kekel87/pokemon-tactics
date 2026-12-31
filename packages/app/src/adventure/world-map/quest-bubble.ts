@@ -1,18 +1,16 @@
 import { WORLD_MAP_INK_COLOR, WORLD_MAP_QUEST_BUBBLE_COLOR } from "./constants";
-
-/** Un rectangle de la bulle, en pixels du signe : colonne, ligne, largeur, hauteur. */
-type BubbleCell = readonly [number, number, number, number];
+import { type PixelCell, pixelSvg } from "./pixel-icon";
 
 interface BubbleLayer {
   readonly color: string;
-  readonly cells: readonly BubbleCell[];
+  readonly cells: readonly PixelCell[];
 }
 
 export const QUEST_BUBBLE_WIDTH = 14;
 export const QUEST_BUBBLE_HEIGHT = 17;
 
 /** Le signe « ! » seul : une barre et un point, 2 × 9 pixels. */
-const QUEST_SIGN_CELLS: readonly BubbleCell[] = [
+const QUEST_SIGN_CELLS: readonly PixelCell[] = [
   [0, 0, 2, 6],
   [0, 7, 2, 2],
 ];
@@ -57,23 +55,7 @@ export const QUEST_BUBBLE_LAYERS: readonly BubbleLayer[] = [
   },
 ];
 
-const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
-
 /** Le « ! » seul en SVG, pixels jaunes sans fond, pour le menu des lieux ; sa taille vient du CSS. */
 export function questMarkSvg(className: string): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NAMESPACE, "svg");
-  svg.setAttribute("class", className);
-  svg.setAttribute("viewBox", `0 0 ${QUEST_SIGN_WIDTH} ${QUEST_SIGN_HEIGHT}`);
-  svg.setAttribute("shape-rendering", "crispEdges");
-  svg.setAttribute("aria-hidden", "true");
-  for (const [x, y, width, height] of QUEST_SIGN_CELLS) {
-    const rect = document.createElementNS(SVG_NAMESPACE, "rect");
-    rect.setAttribute("x", String(x));
-    rect.setAttribute("y", String(y));
-    rect.setAttribute("width", String(width));
-    rect.setAttribute("height", String(height));
-    rect.setAttribute("fill", "currentColor");
-    svg.append(rect);
-  }
-  return svg;
+  return pixelSvg(className, QUEST_SIGN_WIDTH, QUEST_SIGN_HEIGHT, QUEST_SIGN_CELLS);
 }

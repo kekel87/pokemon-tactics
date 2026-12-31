@@ -6,7 +6,7 @@ import { requireAdventure, setFlag, startAdventure } from "../campaign/adventure
 import { travelToRegion } from "../campaign/region-travel";
 import { buildTestSave } from "../campaign/test-saves";
 import { arriveAt } from "./journey";
-import { rideActionLabel, rideOf, ridesBetween, settleVisited, toggleRide } from "./ride";
+import { movesBy, rideActionLabel, rideOf, ridesBetween, settleVisited, toggleRide } from "./ride";
 import { receiveGain } from "./story-gain";
 import { visitsAt } from "./storyline";
 
@@ -67,6 +67,18 @@ describe("getting the bicycle", () => {
 
     setFlag(save, PaldeaFlag.TreasureHunt);
     expect(rideActionLabel(save)).toBe("ride.mount.on");
+  });
+});
+
+describe("how Red moves", () => {
+  it("shows the feet, then the bicycle or the mount he is on", () => {
+    const bicycle = { ...newAdventureSave("Red"), keyItems: [BICYCLE] };
+    const paldea = newAdventureSave("Red", AdventureRegionId.Paldea);
+    setFlag(paldea, PaldeaFlag.TreasureHunt);
+
+    expect(movesBy(bicycle)).toBe("foot");
+    expect(movesBy({ ...bicycle, riding: true })).toBe("bicycle");
+    expect(movesBy({ ...paldea, riding: true })).toBe("mount");
   });
 });
 

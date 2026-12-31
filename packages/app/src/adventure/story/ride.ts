@@ -28,6 +28,11 @@ export function rideActionLabel(save: AdventureSave): StoryKey | null {
   return save.riding === true ? `ride.${ride}.off` : `ride.${ride}.on`;
 }
 
+/** Comment Red se déplace en ce moment : le dessin du bouton de la carte. */
+export function movesBy(save: AdventureSave): Ride | "foot" {
+  return (save.riding === true ? rideOf(save) : null) ?? "foot";
+}
+
 /** Monte ou descend, même en chemin ; faux si Red n'a rien pour rouler. */
 export function toggleRide(save: AdventureSave): boolean {
   if (rideOf(save) === null) {

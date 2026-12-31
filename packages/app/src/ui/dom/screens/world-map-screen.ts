@@ -17,6 +17,7 @@ import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../../adventure/story/
 import { regionOf } from "../../../adventure/story/regions";
 import {
   rideActionLabel,
+  movesBy,
   ridesBetween,
   settleVisited,
   toggleRide,
@@ -41,6 +42,7 @@ import {
   loadWorldMapAtlas,
 } from "../../../adventure/world-map/load-world-map-atlas";
 import { REGION_MAP_LOOKS } from "../../../adventure/world-map/region-map-look";
+import { pixelIcon } from "../../../adventure/world-map/pixel-icon";
 import {
   type WorldMapActionItem,
   WorldMapActionMenu,
@@ -217,7 +219,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const refreshRide = (save = requireAdventure()): void => {
         const label = rideActionLabel(save);
         rideButton.hidden = label === null;
-        rideButton.textContent = label === null ? "" : story(label);
+        if (label !== null) {
+          rideButton.title = story(label);
+          rideButton.ariaLabel = story(label);
+          rideButton.replaceChildren(pixelIcon(movesBy(save)));
+        }
         legend.toggleAttribute("data-ride", label !== null);
       };
       refreshRide();
