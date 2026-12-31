@@ -120,7 +120,18 @@ export class EditLeftPanel {
       return;
     }
 
-    // Header
+    if (limits === undefined) {
+      this.element.appendChild(this.renderHeader(pokemon, slot));
+    }
+    this.element.appendChild(this.renderAbilitySection(pokemon, slot, limits));
+    if (limits === undefined) {
+      this.element.appendChild(this.renderItemSection(slot));
+    }
+    this.element.appendChild(this.renderNatureSection(slot, limits));
+    this.element.appendChild(this.renderMovesSection(slot, lostMoves, limits));
+  }
+
+  private renderHeader(pokemon: PlayablePokemon, slot: TeamSlot): HTMLElement {
     const header = document.createElement("div");
     header.className = "tb-edit-pokemon-header";
     const portrait = document.createElement("div");
@@ -136,7 +147,7 @@ export class EditLeftPanel {
     name.dataset.testid = "pokemon-edit-name";
     name.textContent = pokemon.name;
     nameRow.appendChild(name);
-    const genderToggle = limits === undefined ? this.renderGenderToggle(pokemon, slot) : null;
+    const genderToggle = this.renderGenderToggle(pokemon, slot);
     if (genderToggle !== null) {
       nameRow.appendChild(genderToggle);
     }
@@ -153,25 +164,16 @@ export class EditLeftPanel {
     info.appendChild(sub);
     const lvl = document.createElement("div");
     lvl.className = "tb-edit-sub";
-    lvl.textContent = t("infoPanel.level", { level: limits?.level ?? DEFAULT_BATTLE_LEVEL });
+    lvl.textContent = t("infoPanel.level", { level: DEFAULT_BATTLE_LEVEL });
     info.appendChild(lvl);
     header.appendChild(info);
 
     // Set OP button (top-right)
-    if (limits === undefined) {
-      const setOpWrapper = document.createElement("div");
-      setOpWrapper.style.marginLeft = "auto";
-      setOpWrapper.appendChild(this.renderSetOpButton(slot.pokemonId));
-      header.appendChild(setOpWrapper);
-    }
-    this.element.appendChild(header);
-
-    this.element.appendChild(this.renderAbilitySection(pokemon, slot, limits));
-    if (limits === undefined) {
-      this.element.appendChild(this.renderItemSection(slot));
-    }
-    this.element.appendChild(this.renderNatureSection(slot, limits));
-    this.element.appendChild(this.renderMovesSection(slot, lostMoves, limits));
+    const setOpWrapper = document.createElement("div");
+    setOpWrapper.style.marginLeft = "auto";
+    setOpWrapper.appendChild(this.renderSetOpButton(slot.pokemonId));
+    header.appendChild(setOpWrapper);
+    return header;
   }
 
   private renderGenderToggle(pokemon: PlayablePokemon, slot: TeamSlot): HTMLElement | null {

@@ -789,8 +789,11 @@
 
   .adv-favorite {
     margin-inline-start: auto;
-    min-inline-size: var(--target-min);
-    padding-inline: var(--spacing-sm);
+    min-inline-size: calc(1.5 * var(--target-min));
+    min-block-size: calc(1.5 * var(--target-min));
+    padding: 0;
+    font-size: calc(2 * var(--font-size-md));
+    line-height: 1;
     color: var(--color-text-muted);
     background: none;
     border: 0;
@@ -798,6 +801,10 @@
 
     &[aria-pressed="true"] {
       color: var(--color-accent);
+    }
+
+    .adv-pixel-icon {
+      block-size: calc(26 * var(--ui-px));
     }
   }
 
@@ -854,6 +861,8 @@
   }
 
   .adv-editor-price {
+    align-self: center;
+    text-align: center;
     color: var(--color-text-primary);
 
     &[data-missing="true"] {
@@ -861,15 +870,9 @@
     }
   }
 
-  .adv-full-header button[aria-disabled="true"] {
+  .adv-sheet-actions button[aria-disabled="true"] {
     opacity: 0.6;
     cursor: default;
-  }
-
-  .adv-known-moves {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
   }
 
   .adv-known-move {

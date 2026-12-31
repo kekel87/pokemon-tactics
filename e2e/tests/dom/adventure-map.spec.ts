@@ -176,7 +176,7 @@ test.describe("§6.2 Aventure sur un petit téléphone", () => {
     await adventureMap.openMenuPanel("Équipe");
     const third = adventureMap.teamSlots.nth(2);
     await third.click();
-    const edit = adventureMap.panel.getByRole("button", { name: "Modifier" });
+    const edit = adventureMap.panel.getByRole("button", { name: "Entraîner" });
     await edit.click();
 
     await adventureMap.statSlider("hp").focus();

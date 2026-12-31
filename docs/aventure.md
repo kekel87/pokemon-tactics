@@ -105,9 +105,11 @@ cran de Défense, de Défense Spéciale et de Vitesse. Le mettre K.O. paie une f
 **Équipe, PC, Sac, Pokédex** (plan 348) : quatre écrans pleins à onglets, aux couleurs du constructeur d'équipe, ouverts
 depuis la carte.
 - **Équipe** : l'ordre se change en glissant un Pokémon, au doigt ou à la souris, ou par « Déplacer » à la manette.
-  « Modifier », ici comme au PC, ouvre le constructeur d'équipe sur ce Pokémon : attaques, talent, nature, points de
-  stats. On essaie ce qu'on veut, le total s'affiche, rien ne change avant « Appliquer » (`decision-1384`). Seules les
-  attaques à sa portée sont proposées, avec leur niveau, « CT » ou leur prix.
+  Sa fiche se règle sur place, ici comme au PC, avec les contrôles du constructeur d'équipe (`decision-1386`) : toucher
+  une attaque la change à tout moment ; « Entraîner », dès une région finie, ouvre talent, nature et points de stats,
+  chacun à son tour (`campaign/finished-regions.ts`). On essaie ce qu'on veut, le total s'affiche, rien ne change avant
+  « Appliquer ». Les attaques se filtrent par origine : niveau, CT, œuf et maître (nos données ne séparent pas les deux
+  derniers), avec leur niveau ou leur prix.
   Échap ou B sur la carte ouvre l'Équipe, d'où l'on sauvegarde, exporte ou quitte ; la carte n'a ni bandeau ni Retour.
 - **PC** : une liste, avec recherche par nom ou type, filtres par type et génération, et quatre tris. Un Pokémon du PC se
   relâche après confirmation ; un favori (l'étoile de sa fiche), jamais.

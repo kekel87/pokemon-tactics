@@ -56,6 +56,13 @@ export function openMovePickerModal(options: MovePickerOptions): void {
   search.dataset.navSkip = InputSource.Gamepad;
   body.appendChild(search);
 
+  const sources = [...new Set(options.offered?.map(({ source }) => source))];
+  const sourceRow = document.createElement("div");
+  sourceRow.className = "tb-picker-filter-row";
+  if (sources.length > 1) {
+    body.appendChild(sourceRow);
+  }
+
   const categoryRow = document.createElement("div");
   categoryRow.className = "tb-picker-filter-row";
   body.appendChild(categoryRow);
@@ -69,6 +76,7 @@ export function openMovePickerModal(options: MovePickerOptions): void {
   body.appendChild(list);
 
   let category: CategoryFilter = "all";
+  let source: string | null = null;
   const activeTypes = new Set<string>();
   let query = "";
 
@@ -118,7 +126,28 @@ export function openMovePickerModal(options: MovePickerOptions): void {
     }
   }
 
+  const renderSources = (): void => {
+    sourceRow.replaceChildren(
+      ...[null, ...sources].map((entry) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "tb-filter-chip";
+        chip.dataset.testid = "move-source-filter";
+        // A phrase, unlike the type ids that the chip capitalizes.
+        chip.style.textTransform = "none";
+        chip.dataset.state = entry === source ? "active" : "idle";
+        chip.textContent = entry ?? t("teamBuilder.picker.allCategories");
+        chip.addEventListener("click", () => {
+          source = entry;
+          render();
+        });
+        return chip;
+      }),
+    );
+  };
+
   const renderFilters = (): void => {
+    renderSources();
     categoryRow.innerHTML = "";
     const items: { key: CategoryFilter; label: string; iconKey: string | null }[] = [
       { key: "all", label: t("teamBuilder.picker.allCategories"), iconKey: null },
@@ -162,6 +191,7 @@ export function openMovePickerModal(options: MovePickerOptions): void {
     reset.addEventListener("click", () => {
       activeTypes.clear();
       category = "all";
+      source = null;
       query = "";
       search.value = "";
       render();
@@ -181,6 +211,9 @@ export function openMovePickerModal(options: MovePickerOptions): void {
         return false;
       }
       if (!matchesSearch(e.searchText, query)) {
+        return false;
+      }
+      if (source !== null && e.offer?.source !== source) {
         return false;
       }
       if (e.info === null) {

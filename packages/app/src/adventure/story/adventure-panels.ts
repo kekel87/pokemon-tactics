@@ -190,7 +190,7 @@ export class AdventurePanels {
     return true;
   }
 
-  /** L'onglet voisin d'un écran plein, en boucle ; rien dans une fenêtre, ni dans l'éditeur, qui y perdrait ses essais. */
+  /** L'onglet voisin d'un écran plein, en boucle ; rien dans une fenêtre, ni pendant des réglages, qui s'y perdraient. */
   cycleTab(step: 1 | -1): void {
     if (this.screen === null || this.editor !== null) {
       return;
@@ -291,9 +291,10 @@ export class AdventurePanels {
   }
 
   private showTeamScreen(screen: "team" | "box", render: typeof teamScreen): void {
+    this.replaceEditor(null);
     this.show(() => {
       const { teamView } = this;
-      this.back = teamView.held === null ? null : () => this.release(true);
+      this.back = this.goBack();
       return render({
         save: requireAdventure(),
         view: teamView,
@@ -314,6 +315,7 @@ export class AdventurePanels {
           teamView.selected = uid;
           teamView.isRefused = false;
           teamView.releasing = null;
+          this.replaceEditor(null);
           this.redraw?.();
         },
         hold: (uid) => this.hold(uid),
@@ -345,12 +347,22 @@ export class AdventurePanels {
               giveMegaStone(draft, uid, stone);
             }
           }),
-        edit: (uid) => this.edit(uid),
+        train: (uid, moveIndex) => this.train(uid, moveIndex),
+        editor: this.editor,
       });
     }, screen);
   }
 
+  /** Le « Retour » de l'Équipe et du PC : reposer le Pokémon saisi, ou renoncer aux réglages à l'essai. */
+  private goBack(): (() => void) | null {
+    if (this.editor !== null) {
+      return () => this.stopTraining();
+    }
+    return this.teamView.held === null ? null : () => this.release(true);
+  }
+
   private hold(uid: string): void {
+    this.replaceEditor(null);
     Object.assign(this.teamView, { selected: uid, held: uid, isRefused: false });
     this.redraw?.();
     this.focusPokemon();
@@ -364,6 +376,7 @@ export class AdventurePanels {
       return;
     }
     let isMoved = false;
+    this.replaceEditor(null);
     this.teamView.held = null;
     updateAdventure((draft) => {
       isMoved = movePokemon(draft, from, to);
@@ -406,33 +419,39 @@ export class AdventurePanels {
       ?.focus();
   }
 
-  /** Le constructeur d'équipe sur un seul Pokémon, d'où l'on revient par Annuler ou Appliquer. */
-  private edit(uid: string): void {
+  /** La fiche devient modifiable sur place, jusqu'à Annuler ou Appliquer. */
+  private train(uid: string, moveIndex?: number): void {
     const save = requireAdventure();
     const pokemon = findOwned(save, uid);
     if (pokemon === undefined) {
       return;
     }
-    const from = this.screen === "box" ? "box" : "team";
     this.release();
     this.teamView.selected = uid;
-    const back = () => {
-      this.open(from);
-      this.focusControl("adv-team-edit");
-    };
     const editor = new PokemonEditor({
       save,
       pokemon,
       button: this.panelButton,
-      cancel: back,
+      cancel: () => this.stopTraining(),
       apply: (change) => {
         updateAdventure((draft) => buySettings(draft, uid, change));
-        back();
+        this.stopTraining();
       },
     });
-    this.show(() => [editor.element], from, editor);
-    this.back = back;
-    focusFirst(editor.element);
+    this.replaceEditor(editor);
+    this.redraw?.();
+    if (moveIndex === undefined) {
+      focusFirst(editor.settings);
+    } else {
+      editor.openMove(moveIndex);
+    }
+  }
+
+  private stopTraining(): void {
+    this.replaceEditor(null);
+    this.redraw?.();
+    this.focusPokemon();
+    this.focusControl("adv-team-train");
   }
 
   shop(
@@ -502,13 +521,9 @@ export class AdventurePanels {
   }
 
   /** `screen` : un écran plein, sous ses onglets ; sans lui, une fenêtre qui finit par « Fermer ». */
-  private show(
-    render: () => HTMLElement[],
-    screen: FullScreen | null = null,
-    editor: PokemonEditor | null = null,
-  ): void {
+  private show(render: () => HTMLElement[], screen: FullScreen | null = null): void {
     this.back = null;
-    this.replaceEditor(editor);
+    this.replaceEditor(null);
     this.pokedexNodes = null;
     this.teamView.list = null;
     this.teamView.sheet = null;
@@ -568,15 +583,11 @@ export class AdventurePanels {
     return button;
   }
 
-  /** La barre des écrans pleins : retour à la carte, onglets, argent ; dans l'éditeur, la sienne. */
+  /** La barre des écrans pleins : retour à la carte, onglets, argent. */
   private header(screen: FullScreen): HTMLElement {
     const header = el("div", "scr-header adv-full-header");
     const money = el("span", "adv-money");
     money.textContent = story("settings.price", { price: requireAdventure().money });
-    if (this.editor !== null) {
-      header.append(...this.editor.bar, money);
-      return header;
-    }
     const back = this.closeButton(story("panel.toMap"));
     back.className = "tb-btn";
     back.dataset.variant = "ghost";

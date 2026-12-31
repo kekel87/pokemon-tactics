@@ -660,9 +660,9 @@ Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.
 - **Carte sous 500 px de haut** : la légende du doigt ne garde que l'appui long.
 - **Dessins en pixels** (`world-map/pixel-icon.ts`, `adv-pixel-icon`) : faits maison, couleur du texte. Le bouton de
   déplacement montre comment Red avance (chaussure, vélo, patte pour la monture), son nom dit ce que l'appui fera.
-- **Éditeur d'un Pokémon** (`story/pokemon-editor.ts`) : les panneaux du constructeur d'équipe, bornés par
+- **Fiche modifiable** (`story/pokemon-editor.ts`) : les panneaux du constructeur d'équipe, dans la fiche, bornés par
   `ui/team/edit-limits.ts` (prix, origine ou verrou de chaque réglage, en `.tb-limit-note`) ; sans bornes, ils restent
-  ceux du constructeur. Annuler, le total et Appliquer remplacent les onglets.
+  ceux du constructeur. Annuler, le total et Appliquer remplacent les actions de la fiche.
 - **Contrôle à son propre son** (`data-own-sound`, le cri du Pokédex) : le bip de validation se tait.
 - **« Enregistré »** (`adv-saved-notice`) : 1,5 s à chaque écriture réussie, sous le nom du lieu, ou sous la barre
   d'un écran plein ; jamais si le stockage refuse (`adv-unsaved-notice` prend le relais).

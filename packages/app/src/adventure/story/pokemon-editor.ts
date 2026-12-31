@@ -26,13 +26,16 @@ interface PokemonEditorOptions {
 }
 
 /**
- * Les panneaux du constructeur d'équipe sur un Pokémon de l'Aventure (decision-1384) : on essaie tout, le prix total
- * suit, et rien ne change avant « Appliquer ».
+ * Rend la fiche d'un Pokémon modifiable sur place, avec les contrôles du constructeur d'équipe (decision-1386) : on
+ * essaie tout, le prix total suit, et rien ne change avant « Appliquer ».
  */
 export class PokemonEditor {
-  readonly element = el("div", "tb-edit-grid adv-editor", "adv-editor");
-  /** Annuler, le prix et Appliquer : ils prennent la place des onglets. */
-  readonly bar: readonly HTMLElement[];
+  /** Talent, nature et attaques : à leur place sur la fiche. */
+  readonly settings: HTMLElement;
+  /** Les stats et leurs points, de même. */
+  readonly stats: HTMLElement;
+  /** Annuler, Appliquer et le prix : à la place des actions de la fiche. */
+  readonly bar = el("div", "adv-sheet-actions", "adv-editor");
   private readonly price = el("span", "adv-editor-price", "adv-editor-price");
   private readonly applyButton: HTMLButtonElement;
   private readonly limits: EditLimits;
@@ -64,7 +67,8 @@ export class PokemonEditor {
     });
     const spread = (statSpread: TeamSlot["statSpread"]) => this.edit({ statSpread });
     this.right = new EditRightPanel({ onSpChange: spread, onPresetApply: spread });
-    this.element.append(this.left.element, this.right.element);
+    this.settings = this.left.element;
+    this.stats = this.right.element;
 
     const cancel = button(story("settings.cancel"), options.cancel, "adv-settings-cancel");
     cancel.className = "tb-btn";
@@ -72,8 +76,17 @@ export class PokemonEditor {
     this.applyButton = button(story("settings.apply"), () => this.apply(), "adv-settings-apply");
     this.applyButton.className = "tb-btn";
     this.price.role = "status";
-    this.bar = [cancel, el("span", "scr-header-spacer"), this.price, this.applyButton];
+    this.bar.append(cancel, this.price, this.applyButton);
     this.render();
+  }
+
+  get uid(): string {
+    return this.options.pokemon.uid;
+  }
+
+  /** Ouvre le choix de l'attaque de cette place. */
+  openMove(index: number): void {
+    this.left.moveRow(index)?.click();
   }
 
   destroy(): void {
@@ -90,7 +103,7 @@ export class PokemonEditor {
 
   private edit(change: Partial<TeamSlot>): void {
     this.slot = { ...this.slot, ...change };
-    renderPreservingFocus(this.element, () => this.render());
+    renderPreservingFocus(this.settings, () => this.render());
   }
 
   private apply(): void {
@@ -126,7 +139,8 @@ function limitsOf(save: AdventureSave, pokemon: OwnedPokemon): EditLimits {
   const known = new Set(pokemon.moveIds);
   const free = freeMovesOf(save, pokemon);
   const offered = new Set(free.map(({ moveId }) => moveId));
-  const special = specialMovesOf(save, pokemon).filter(({ moveId }) => !known.has(moveId));
+  const special = specialMovesOf(save, pokemon);
+  const isSpecial = (id: string) => special.some(({ moveId }) => moveId === id);
   return {
     level: pokemon.level,
     ability: (abilityId) => {
@@ -144,10 +158,18 @@ function limitsOf(save: AdventureSave, pokemon: OwnedPokemon): EditLimits {
       // Une attaque de maître déjà connue, retirée à l'essai, se remet sans la repayer.
       ...pokemon.moveIds
         .filter((moveId) => !offered.has(moveId))
-        .map((moveId): OfferedMove => ({ moveId, isOpen: true, note: story("moves.known") })),
+        .map(
+          (moveId): OfferedMove => ({
+            moveId,
+            source: story(isSpecial(moveId) ? "moves.fromTutor" : "moves.fromLevel"),
+            isOpen: true,
+            note: story("moves.known"),
+          }),
+        ),
       ...free.map(
         ({ moveId, level }): OfferedMove => ({
           moveId,
+          source: story(level === undefined ? "moves.machine" : "moves.fromLevel"),
           isOpen: true,
           note:
             level === undefined
@@ -157,12 +179,15 @@ function limitsOf(save: AdventureSave, pokemon: OwnedPokemon): EditLimits {
                 : story("panel.level", { level }),
         }),
       ),
-      ...special.map(
-        ({ moveId }): OfferedMove => ({
-          moveId,
-          ...priced("specialMoves", price(SETTING_PRICES.specialMove)),
-        }),
-      ),
+      ...special
+        .filter(({ moveId }) => !known.has(moveId))
+        .map(
+          ({ moveId }): OfferedMove => ({
+            moveId,
+            source: story("moves.fromTutor"),
+            ...priced("specialMoves", price(SETTING_PRICES.specialMove)),
+          }),
+        ),
     ],
   };
 }

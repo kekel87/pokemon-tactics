@@ -15,6 +15,8 @@ export interface CreateMovesListOptions {
   /** Moves of the list the Pokémon no longer learns: their row says so. */
   lostMoves?: ReadonlySet<string>;
   onChange: (slotIndex: number, moveId: string) => void;
+  /** Called instead of opening the picker. */
+  onOpen?: (slotIndex: number) => void;
   signal?: AbortSignal;
 }
 
@@ -130,7 +132,9 @@ export function createMovesList(options: CreateMovesListOptions): MovesList {
     row.type = "button";
     row.className = "tb-move-row";
     row.dataset.testid = "pokemon-edit-move-row";
-    row.addEventListener("click", () => openPicker(i), { signal: options.signal });
+    row.addEventListener("click", () => (options.onOpen ?? openPicker)(i), {
+      signal: options.signal,
+    });
     rows.push(row);
     list.appendChild(row);
   }

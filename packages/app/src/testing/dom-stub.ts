@@ -10,6 +10,8 @@ const ELEMENT_SELECTORS: Readonly<Record<string, (node: ElementStub) => boolean>
   "button:not(:disabled)": isEnabledButton,
   "button:not(:disabled), input:not(:disabled):not([type='hidden']), select:not(:disabled), textarea:not(:disabled), [tabindex='0']":
     (node) => isEnabledButton(node) || node.tabIndex === 0,
+  '[data-testid="pokemon-edit-move-row"]': (node) =>
+    node.dataset.testid === "pokemon-edit-move-row",
   "[data-nav-grid]": (node) => node.dataset.navGrid !== undefined,
 };
 

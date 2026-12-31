@@ -6,10 +6,12 @@ export interface OfferedSetting {
 
 export interface OfferedMove extends OfferedSetting {
   readonly moveId: string;
+  /** Where it comes from (level, TM…): the picker filters on it. */
+  readonly source: string;
 }
 
 /**
- * What the Adventure restrains in the editor panels: no item, no gender, no ready-made set, and only what the player
+ * What the Adventure restrains in the editor panels: no item, no header (its sheet has one), no gender, no ready-made set, and only what the player
  * has opened. Without limits the panels are those of the team builder.
  */
 export interface EditLimits {

@@ -5,6 +5,7 @@ import { InputSource } from "../../input/input-source";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { getAbilityInfo } from "../../team/team-builder-data";
+import { createMovesList } from "../../ui/dom/MovesList";
 import { el } from "../../ui/dom/screens/elements";
 import { fullStatBar, STAT_ROWS } from "../../ui/team/EditRightPanel";
 import { appendNatureLabel } from "../../ui/team/NaturePickerModal";
@@ -22,10 +23,12 @@ import {
   searchBox,
   storedPokemon,
 } from "../campaign/box-order";
+import { isOpen } from "../campaign/finished-regions";
 import { carriedMegaStones, otherMegaStone } from "../campaign/mega-stones";
 import { type PokemonPlace, placeOf, placesAfterMove } from "../campaign/pokemon-places";
 import { currentAbilityOf } from "../campaign/team-settings";
-import { moveSummary } from "./move-summary";
+import { pixelIcon } from "../world-map/pixel-icon";
+import type { PokemonEditor } from "./pokemon-editor";
 import {
   disobedienceNote,
   experienceGauge,
@@ -73,8 +76,10 @@ interface TeamScreen {
   readonly askRelease: (uid: string | null) => void;
   readonly release: (uid: string) => void;
   readonly swapStone: (uid: string) => void;
-  /** Ouvre le constructeur d'équipe sur ce Pokémon. */
-  readonly edit: (uid: string) => void;
+  /** Rend sa fiche modifiable ; `moveIndex` ouvre aussitôt le choix de cette attaque. */
+  readonly train: (uid: string, moveIndex?: number) => void;
+  /** Les réglages à l'essai sur la fiche affichée. */
+  readonly editor: PokemonEditor | null;
 }
 
 /** L'Équipe : ses six places, puis la fiche du Pokémon choisi. */
@@ -136,7 +141,7 @@ export function boxScreen(screen: TeamScreen): HTMLElement[] {
   if (pokemon !== undefined) {
     const sheet = el("div", "adv-box-sheet");
     view.sheet = sheet;
-    sheet.append(identity(screen, pokemon), stats(pokemon));
+    sheet.append(identity(screen, pokemon), stats(screen, pokemon));
     const side = el("div", "adv-box-side");
     side.append(sheet, actions(screen, pokemon));
     body.append(side);
@@ -308,6 +313,9 @@ function refusal({ isRefused }: TeamView): HTMLElement[] {
 function actions(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
   const { save, view, button } = screen;
   const { uid } = pokemon;
+  if (screen.editor?.uid === uid) {
+    return screen.editor.bar;
+  }
   const place = placeOf(save, uid);
   const row = el("div", "adv-sheet-actions");
   const action = (label: string, run: () => void, testid: string, variant?: string) => {
@@ -327,7 +335,9 @@ function actions(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
     action(story("box.release"), () => screen.release(uid), "adv-release-confirm", "danger");
     return row;
   }
-  action(story("team.edit"), () => screen.edit(uid), "adv-team-edit");
+  if (isOpen(save, "statPoints")) {
+    action(story("team.train"), () => screen.train(uid), "adv-team-train");
+  }
   if (view.held === uid) {
     action(story("team.cancelMove"), screen.drop, "adv-team-hold", "ghost");
   } else {
@@ -370,7 +380,8 @@ function identity(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
   const name = el("h2", "tb-edit-name");
   name.textContent = pokemonName(pokemon);
   const isFavorite = pokemon.isFavorite === true;
-  const star = button(isFavorite ? "★" : "☆", () => toggleFavorite(pokemon.uid), "adv-favorite");
+  const star = button("", () => toggleFavorite(pokemon.uid), "adv-favorite");
+  star.append(pixelIcon(isFavorite ? "star" : "starOutline"));
   star.className = "adv-favorite";
   star.ariaLabel = story("team.favorite");
   star.title = story("team.favorite");
@@ -384,7 +395,21 @@ function identity(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
   head.append(portrait, info);
   column.append(head, ...disobedienceNote(pokemon));
 
-  column.append(abilitySection(pokemon), natureSection(pokemon));
+  if (screen.editor?.uid === pokemon.uid) {
+    column.append(screen.editor.settings);
+  } else {
+    const { element } = createMovesList({
+      pokemonId: pokemon.species,
+      moves: pokemon.moveIds,
+      onChange: () => undefined,
+      onOpen: (index) => screen.train(pokemon.uid, index),
+    });
+    column.append(
+      abilitySection(pokemon),
+      natureSection(pokemon),
+      section(t("teamBuilder.section.moves"), element),
+    );
+  }
 
   const stone = carriedMegaStones(save).get(pokemon.uid);
   if (stone !== undefined) {
@@ -402,20 +427,13 @@ function identity(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
     column.append(section(story("panel.megaStones"), stoneRow(stone, swaps)));
   }
 
-  const moves = el("div", "adv-known-moves");
-  for (const moveId of pokemon.moveIds) {
-    const move = el("div", "adv-known-move");
-    move.append(...moveSummary(pokemon.species, moveId));
-    moves.append(move);
-  }
-  column.append(section(story("moves.moves"), moves));
   return column;
 }
 
 /** Ce qu'on en fait, et ses stats. */
 function figures(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
   const column = el("div", "adv-sheet-column");
-  column.append(actions(screen, pokemon), stats(pokemon));
+  column.append(actions(screen, pokemon), stats(screen, pokemon));
   return column;
 }
 
@@ -433,7 +451,11 @@ function natureSection({ nature }: OwnedPokemon): HTMLElement {
   return section(story("settings.nature"), label);
 }
 
-function stats({ species, level, nature, statSpread }: OwnedPokemon): HTMLElement {
+function stats({ editor }: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
+  if (editor?.uid === pokemon.uid) {
+    return editor.stats;
+  }
+  const { species, level, nature, statSpread } = pokemon;
   const list = el("div");
   const baseStats = loadData().pokemon.find(({ id }) => id === species)?.baseStats;
   if (baseStats !== undefined) {
@@ -450,7 +472,7 @@ function stats({ species, level, nature, statSpread }: OwnedPokemon): HTMLElemen
       list.append(row);
     }
   }
-  return section(story("team.stats"), list);
+  return section(t("teamBuilder.section.stats", { level }), list);
 }
 
 function section(title: string, ...content: HTMLElement[]): HTMLElement {

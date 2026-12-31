@@ -4,6 +4,7 @@ import { getLanguage, setLanguage } from "../../i18n";
 import { ScreenDirection } from "../../input/input-router";
 import { createDocumentStub, ElementStub } from "../../testing/dom-stub";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
+import { openMovePickerModal } from "../../ui/team/MovePickerModal";
 import { createOwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, startAdventure, updateAdventure } from "../campaign/adventure-store";
 import { travelToRegion } from "../campaign/region-travel";
@@ -12,6 +13,8 @@ import { AdventurePanels } from "./adventure-panels";
 import { REGIONS } from "./regions";
 import { itemName, story } from "./story-text";
 import { KeyItem } from "./storyline";
+
+vi.mock("../../ui/team/MovePickerModal", () => ({ openMovePickerModal: vi.fn() }));
 
 function openPanels(edit: (save: ReturnType<typeof buildTestSave>) => void = () => undefined) {
   const save = buildTestSave("apres-labo");
@@ -81,10 +84,11 @@ describe("adventure panels and the Pokédex", () => {
     expect(root.textContent).toContain("il te faut 1 badge(s) de la région");
   });
 
-  it.each([["adv-team-edit", "adv-settings-cancel"]])(
+  it.each([["adv-team-train", "adv-settings-cancel"]])(
     "goes back from %s to the same Pokémon in the team, then closes",
     (entry, back) => {
       const { panels, root, click } = openPanels((save) => {
+        save.flags.push(REGIONS.kanto.story.championFlag);
         save.team.push(createOwnedPokemon(save, "pidgey", 24));
       });
       click("adv-tab-team");
@@ -451,18 +455,43 @@ describe("the team builder on a Pokémon of the Adventure", () => {
   };
   const total = (root: ElementStub) => root.byTestId("adv-editor-price")[0]?.textContent;
 
-  it("says what opens the stat points, and offers none before", () => {
-    const { root, click } = openPanels();
-    click("adv-team-edit");
+  it("offers to train only once a region is finished, but always opens the moves", () => {
+    const { root, click } = openPanels((save) => {
+      save.team = [createOwnedPokemon(save, "pikachu", 20)];
+    });
+    expect(root.byTestId("adv-team-train")).toHaveLength(0);
 
+    click("pokemon-edit-move-row");
+    const offered = vi.mocked(openMovePickerModal).mock.lastCall?.[0].offered;
+    expect(
+      offered?.some(({ isOpen, source }) => isOpen && source === story("moves.fromLevel")),
+    ).toBe(true);
+    const taught = offered?.filter(
+      ({ source, note }) => source === story("moves.fromTutor") && note !== story("moves.known"),
+    );
+    expect(taught?.length).toBeGreaterThan(0);
+    expect(taught?.some(({ isOpen }) => isOpen)).toBe(false);
+    expect(root.byTestId("adv-editor")).toHaveLength(1);
     expect(root.textContent).toContain(story("settings.lockedOne"));
     expect(root.byTestId("pokemon-edit-sp-slider")).toHaveLength(0);
-    expect(root.byTestId("adv-tab-team")).toHaveLength(0);
+  });
+
+  it("changes in place: the team and the tabs stay, another Pokémon gives up", () => {
+    const { root, click } = openPanels((save) => {
+      withStatPoints(save);
+      save.team.push(createOwnedPokemon(save, "pidgey", 24));
+    });
+    click("adv-team-train");
+    expect(root.byTestId("adv-tab-team")).toHaveLength(1);
+    expect(root.byTestId("adv-team-slot").length).toBeGreaterThan(1);
+    root.byTestId("adv-team-slot")[1]?.click();
+
+    expect(root.byTestId("adv-editor")).toHaveLength(0);
   });
 
   it("follows the price, and pays only once applied", () => {
     const { root, click } = openPanels(withStatPoints);
-    click("adv-team-edit");
+    click("adv-team-train");
     expect(total(root)).toBe(story("settings.total", { price: 0 }));
     spread(root, 8);
     expect(total(root)).toBe(story("settings.total", { price: 1600 }));
@@ -476,7 +505,7 @@ describe("the team builder on a Pokémon of the Adventure", () => {
 
   it("says how much is missing, and applies nothing", () => {
     const { root, click } = openPanels(withStatPoints);
-    click("adv-team-edit");
+    click("adv-team-train");
     spread(root, 32);
     expect(total(root)).toBe(story("settings.missing", { price: 6400, missing: 1400 }));
     click("adv-settings-apply");
@@ -487,7 +516,7 @@ describe("the team builder on a Pokémon of the Adventure", () => {
 
   it("gives everything up on Escape, before closing", () => {
     const { panels, root, click } = openPanels(withStatPoints);
-    click("adv-team-edit");
+    click("adv-team-train");
     spread(root, 8);
     panels.cancel();
 
