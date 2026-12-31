@@ -17,18 +17,104 @@ import {
 import { type BoardLight, BoardLights } from "./shaders/board-light-plugin.js";
 import { tileTopCenter } from "./terrain-extruder.js";
 
-const LAMP = { color: new Color3(1, 0.74, 0.36), reach: 4.2, strength: 1.5, rise: 43 };
+interface Glow {
+  readonly color: Color3;
+  /** In tiles. */
+  readonly reach: number;
+  readonly strength: number;
+  /** Sprite pixels above the ground. */
+  readonly rise: number;
+  /** Tiles across the soft round of light drawn around it: the glass of a lamp does not look lit alone. */
+  readonly halo: number;
+}
+
+/** What gives light on a map once its lamps are lit, by the kind of the object. */
+const GLOWING_OBJECTS: Readonly<Record<string, Glow>> = {
+  "prop:lampadaire": {
+    color: new Color3(1, 0.74, 0.36),
+    reach: 4.2,
+    strength: 1.5,
+    rise: 43,
+    halo: 2.2,
+  },
+  "prop:tourbiere-lanterne": {
+    color: new Color3(1, 0.74, 0.36),
+    reach: 4,
+    strength: 1.5,
+    rise: 26,
+    halo: 2,
+  },
+  "prop:champignons-lueur": {
+    color: new Color3(0.2, 0.95, 0.85),
+    reach: 2.8,
+    strength: 1.3,
+    rise: 8,
+    halo: 1.3,
+  },
+  "prop:cristaux": {
+    color: new Color3(0.66, 0.42, 1),
+    reach: 3.2,
+    strength: 1.4,
+    rise: 16,
+    halo: 1.6,
+  },
+  "prop:arene-feu": {
+    color: new Color3(1, 0.5, 0.14),
+    reach: 4.6,
+    strength: 1.8,
+    rise: 28,
+    halo: 2.2,
+  },
+  "prop:arene-electrik-bobine": {
+    color: new Color3(1, 0.86, 0.3),
+    reach: 3.6,
+    strength: 1.3,
+    rise: 34,
+    halo: 1.8,
+  },
+  "prop:projecteur": {
+    color: new Color3(1, 0.95, 0.82),
+    reach: 8,
+    strength: 1.5,
+    rise: 80,
+    halo: 2.4,
+  },
+};
 const LAVA = { color: new Color3(1, 0.46, 0.04), reach: 5, strength: 1.9, rise: 22 };
 /** The lava is lit by patches of that many tiles a side. */
 const LAVA_PATCH = 4;
+/** The lights hung under the ceiling of a room, out of sight, one every so many tiles. */
+const CEILING = {
+  color: new Color3(1, 0.76, 0.44),
+  reach: 6.2,
+  strength: 0.95,
+  rise: 84,
+  spacing: 5.5,
+};
 const MOST_STANDING = 12;
-const HALO_SIZE = 2.2;
 
 /** The materials the lights fall on, by the start of their names. */
 const RELIEF = ["top_", "side_", "decoration_"];
 const FLAT = ["pokemon_mat", "water_"];
 
-function standingLights(loaded: LoadedTiledMap): { lamps: BoardLight[]; lava: BoardLight[] } {
+type HaloedLight = BoardLight & { readonly halo: number };
+
+interface StandingLights {
+  readonly lamps: readonly HaloedLight[];
+  readonly ceiling: readonly BoardLight[];
+  readonly lava: readonly BoardLight[];
+}
+
+/** Under the ceiling of a room, the lamps stand in rows, as far from the walls as from one another. */
+function ceilingPlaces({ width, height }: LoadedTiledMap["map"]): { x: number; y: number }[] {
+  const spread = (length: number): number[] => {
+    const count = Math.max(1, Math.round(length / CEILING.spacing));
+    return Array.from({ length: count }, (_, index) => ((index + 0.5) * length) / count - 0.5);
+  };
+  return spread(height).flatMap((y) => spread(width).map((x) => ({ x, y })));
+}
+
+function standingLights(loaded: LoadedTiledMap, isRoom: boolean): StandingLights {
   const { width, height } = loaded.map;
   const above = (x: number, y: number, rise: number): Vector3 => {
     const level = loaded.visualTiles[Math.round(y)]?.[Math.round(x)]?.height ?? 0;
@@ -36,8 +122,17 @@ function standingLights(loaded: LoadedTiledMap): { lamps: BoardLight[]; lava: Bo
     return new Vector3(top.x, top.y + rise / BABYLON_SPRITE_PIXELS_PER_UNIT, top.z);
   };
   const lamps = loaded.decorationObjects
-    .filter((each) => each.kind === "prop:lampadaire")
-    .map((each) => ({ ...LAMP, position: above(each.anchorX, each.anchorY, LAMP.rise) }));
+    .flatMap(({ kind, anchorX, anchorY }) => {
+      const glow = GLOWING_OBJECTS[kind];
+      return glow ? [{ ...glow, position: above(anchorX, anchorY, glow.rise) }] : [];
+    })
+    .slice(0, MOST_STANDING);
+  const ceiling = isRoom
+    ? ceilingPlaces(loaded.map).map(({ x, y }) => ({
+        ...CEILING,
+        position: above(x, y, CEILING.rise),
+      }))
+    : [];
 
   const patches = new Map<string, { x: number; y: number }[]>();
   for (const [y, row] of loaded.visualTiles.entries()) {
@@ -55,11 +150,15 @@ function standingLights(loaded: LoadedTiledMap): { lamps: BoardLight[]; lava: Bo
       const y = tiles.reduce((sum, tile) => sum + tile.y, 0) / tiles.length;
       return { ...LAVA, position: above(x, y, LAVA.rise) };
     });
-  return { lamps, lava: lava.slice(0, Math.max(0, MOST_STANDING - lamps.length)) };
+  return {
+    lamps,
+    ceiling: ceiling.slice(0, MOST_STANDING - lamps.length),
+    lava: lava.slice(0, MOST_STANDING - lamps.length),
+  };
 }
 
-/** A soft round of light around each lamp: its glass alone does not look lit. */
-function createHalos(scene: Scene, lamps: readonly BoardLight[]): { dispose(): void } {
+/** A soft round of light around each lamp. */
+function createHalos(scene: Scene, lamps: readonly HaloedLight[]): { dispose(): void } {
   const side = 32;
   const pixels = new Uint8Array(side * side * 4);
   for (let at = 0; at < side * side; at++) {
@@ -70,17 +169,26 @@ function createHalos(scene: Scene, lamps: readonly BoardLight[]): { dispose(): v
   }
   const texture = RawTexture.CreateRGBATexture(pixels, side, side, scene, false, false);
   texture.hasAlpha = true;
-  const material = new StandardMaterial("lamp_halo", scene);
-  material.disableLighting = true;
-  material.emissiveColor = LAMP.color;
-  material.opacityTexture = texture;
-  material.alphaMode = Constants.ALPHA_ADD;
-  material.disableDepthWrite = true;
-  const halos = lamps.map(({ position }) => {
-    const halo = CreatePlane("lamp_halo", { size: HALO_SIZE }, scene);
+  const materials = new Map<Color3, StandardMaterial>();
+  const materialOf = (color: Color3): StandardMaterial => {
+    const known = materials.get(color);
+    if (known) {
+      return known;
+    }
+    const material = new StandardMaterial("lamp_halo", scene);
+    material.disableLighting = true;
+    material.emissiveColor = color;
+    material.opacityTexture = texture;
+    material.alphaMode = Constants.ALPHA_ADD;
+    material.disableDepthWrite = true;
+    materials.set(color, material);
+    return material;
+  };
+  const halos = lamps.map(({ position, color, halo: size }) => {
+    const halo = CreatePlane("lamp_halo", { size }, scene);
     halo.position.copyFrom(position);
     halo.billboardMode = Mesh.BILLBOARDMODE_ALL;
-    halo.material = material;
+    halo.material = materialOf(color);
     halo.renderingGroupId = BABYLON_SPRITE_RENDERING_GROUP;
     halo.alphaIndex = BABYLON_TILE_PREVIEW_ALPHA_INDEX;
     halo.isPickable = false;
@@ -91,7 +199,9 @@ function createHalos(scene: Scene, lamps: readonly BoardLight[]): { dispose(): v
       for (const halo of halos) {
         halo.dispose();
       }
-      material.dispose();
+      for (const material of materials.values()) {
+        material.dispose();
+      }
       texture.dispose();
     },
   };
@@ -99,7 +209,8 @@ function createHalos(scene: Scene, lamps: readonly BoardLight[]): { dispose(): v
 
 export interface BoardLighting {
   setLook(look: BoardGlow | null): void;
-  setMap(loaded: LoadedTiledMap): void;
+  /** `isRoom`: closed, under a ceiling that has its own lamps. */
+  setMap(loaded: LoadedTiledMap, isRoom: boolean): void;
   /** The attacks first, then what stands on the map. */
   update(moving: readonly BoardLight[]): void;
   dispose(): void;
@@ -108,7 +219,7 @@ export interface BoardLighting {
 /** Lamps, lava and attacks that light the ground, the scenery and the Pokémon around them. */
 export function createBoardLighting(scene: Scene): BoardLighting {
   const lights = new BoardLights();
-  let standing: ReturnType<typeof standingLights> = { lamps: [], lava: [] };
+  let standing: StandingLights = { lamps: [], ceiling: [], lava: [] };
   let areLampsLit = false;
   let halos: { dispose(): void } | null = null;
   const showHalos = (): void => {
@@ -137,13 +248,17 @@ export function createBoardLighting(scene: Scene): BoardLighting {
       areLampsLit = look?.areLampsLit === true;
       showHalos();
     },
-    setMap(loaded) {
-      standing = standingLights(loaded);
+    setMap(loaded, isRoom) {
+      standing = standingLights(loaded, isRoom);
       showHalos();
     },
     update(moving) {
       if (lights.ambient !== null) {
-        lights.show([...moving, ...(areLampsLit ? standing.lamps : []), ...standing.lava]);
+        lights.show([
+          ...moving,
+          ...(areLampsLit ? [...standing.lamps, ...standing.ceiling] : []),
+          ...standing.lava,
+        ]);
       }
     },
     dispose() {

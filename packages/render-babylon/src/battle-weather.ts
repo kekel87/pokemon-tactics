@@ -304,12 +304,12 @@ interface WeatherPart {
 }
 
 /** An even spread that is the same in every battle. */
-function scatter(index: number, salt: number): number {
+export function scatter(index: number, salt: number): number {
   const wave = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
   return wave - Math.floor(wave);
 }
 
-function weatherMaterial(
+export function weatherMaterial(
   scene: Scene,
   shader: string,
   attributes: string[],
@@ -325,7 +325,7 @@ function weatherMaterial(
   return material;
 }
 
-function dress(mesh: Mesh, material: ShaderMaterial): void {
+export function dress(mesh: Mesh, material: ShaderMaterial): void {
   mesh.material = material;
   mesh.alwaysSelectAsActiveMesh = true;
   mesh.isPickable = false;
@@ -371,6 +371,14 @@ function createVeil(scene: Scene, veil: Veil, low: Vector3, size: Vector3): Weat
     },
     dispose: () => sheet.dispose(false, true),
   };
+}
+
+/** The size of the view, in sprite pixels. */
+export function viewInPixels(camera: Camera, into: Vector2): Vector2 {
+  return into.set(
+    ((camera.orthoRight ?? 1) - (camera.orthoLeft ?? 0)) * BABYLON_SPRITE_PIXELS_PER_UNIT,
+    ((camera.orthoTop ?? 1) - (camera.orthoBottom ?? 0)) * BABYLON_SPRITE_PIXELS_PER_UNIT,
+  );
 }
 
 function createFall(
@@ -447,11 +455,7 @@ function createFall(
       }
       material.setVector3("drift", drift);
       material.setFloat("time", time);
-      pixels.set(
-        ((camera.orthoRight ?? 1) - (camera.orthoLeft ?? 0)) * BABYLON_SPRITE_PIXELS_PER_UNIT,
-        ((camera.orthoTop ?? 1) - (camera.orthoBottom ?? 0)) * BABYLON_SPRITE_PIXELS_PER_UNIT,
-      );
-      material.setVector2("pixels", pixels);
+      material.setVector2("pixels", viewInPixels(camera, pixels));
     },
     dispose: () => cloud.dispose(false, true),
   };

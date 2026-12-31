@@ -32,6 +32,7 @@ import {
   isInstantCombat,
   isLiquidGroup,
   isPlayable,
+  type LoadedTiledMap,
   loadSprites,
   loadTiledMap,
   MAX_ACTION_PAUSE_MS,
@@ -104,6 +105,7 @@ import {
   type TileLiquidLookup,
 } from "./babylon-tile-highlights.js";
 import { createBattleWeather } from "./battle-weather.js";
+import { createBoardAmbience } from "./board-ambience.js";
 import { createBoardDaylight } from "./board-daylight.js";
 import { createBoardLighting } from "./board-lighting.js";
 import {
@@ -263,6 +265,10 @@ function floatAway(
 /** Tiles of scenery around the board from which there is a distance to look at. */
 const LEAST_DISTANCE = 3;
 
+function isCave({ visualTiles }: LoadedTiledMap): boolean {
+  return visualTiles.some((row) => row.some(({ group }) => group?.startsWith("cave-rock")));
+}
+
 /**
  * Production combat-scene renderer (Jalon 3a): a Tiled map extruded to 3D with
  * stacked elevation layers, PMD directional billboards placed on it, and a
@@ -342,6 +348,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   sceneryInk.setLook(sceneryLook);
   const battleWeather = createBattleWeather(scene, camera);
   const boardLighting = createBoardLighting(scene);
+  const boardAmbience = createBoardAmbience(scene, camera);
   const boardDaylight = createBoardDaylight(
     scene,
     () => [decorations, walls].filter((each) => each !== null),
@@ -620,7 +627,8 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       hasDistance = loaded.margin >= LEAST_DISTANCE;
       mapId = loaded.map.id;
       showDaylight();
-      boardLighting.setMap(loaded);
+      boardLighting.setMap(loaded, !hasDistance && !isCave(loaded));
+      boardAmbience.setMap(loaded);
       boardDaylight.setMap(loaded);
       terrain = extrudeTerrain(scene, loaded);
       terrain.setLook(sceneryLook?.ground ?? null);
@@ -913,6 +921,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     moveEffects?.update(combatClock.deltaMs);
     boardLighting.update(moveEffects?.lights() ?? []);
     boardDaylight.setClouds(battleWeather.clouds());
+    boardAmbience.update(deltaMs, battleWeather.clouds());
     spriteHud.update();
     if (render) {
       scene.render();
@@ -1315,6 +1324,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       daylightLook = look;
       showDaylight();
       boardLighting.setLook(look?.glow ?? null);
+      boardAmbience.setMoment(look && (look.glow.areLampsLit ? "night" : "day"));
       battleWeather.setSun(look?.sun ?? null);
       for (const { billboard } of billboards) {
         billboard.setSun(look?.sun ?? null);
@@ -1753,6 +1763,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       battleWeather.dispose();
       lensLook?.dispose();
       boardLighting.dispose();
+      boardAmbience.dispose();
       boardDaylight.dispose();
       sceneryInk.dispose();
       scene.dispose();
