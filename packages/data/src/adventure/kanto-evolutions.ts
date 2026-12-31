@@ -121,6 +121,8 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   // Par échange dans le jeu, avec ou sans objet tenu.
   { from: "kadabra", to: "alakazam", item: "linking-cord" },
   { from: "machoke", to: "machamp", item: "linking-cord" },
+  // Avec 400 bonbons de Pokémon GO.
+  { from: "meltan", to: "melmetal", item: "linking-cord" },
   { from: "graveler", to: "golem", item: "linking-cord" },
   { from: "haunter", to: "gengar", item: "linking-cord" },
   { from: "poliwhirl", to: "politoed", item: "linking-cord" },

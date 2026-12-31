@@ -73,6 +73,7 @@ export {
   type OtherRival,
   onRoute,
   openQuestSteps,
+  PokedexGoal,
   type QuestGoal,
   type QuestStep,
   type RegionRival,

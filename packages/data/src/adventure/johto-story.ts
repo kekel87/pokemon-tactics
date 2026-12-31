@@ -7,6 +7,7 @@ import {
   leagueSite,
   legendFlag,
   POKEDEX,
+  PokedexGoal,
   pokedexLines,
   type RegionStory,
   type StoryPerson,
@@ -103,6 +104,7 @@ export const JOHTO_STORY = {
     "route-30-3": { flag: JohtoFlag.EggDelivered },
   },
   starters: ["chikorita", "cyndaquil", "totodile"],
+  professor: { by: ELM, nodeId: "new-bark-town" },
   rivalStarters: {
     chikorita: ["cyndaquil", "quilava", "typhlosion"],
     cyndaquil: ["totodile", "croconaw", "feraligatr"],
@@ -366,6 +368,13 @@ export const JOHTO_STORY = {
     { species: "raikou", level: 50, nodeId: "route-38-2", needs: { flag: JohtoFlag.HallOfFame } },
     { species: "entei", level: 50, nodeId: "route-44-1", needs: { flag: JohtoFlag.HallOfFame } },
     { species: "suicune", level: 50, nodeId: "route-42-1", needs: { flag: JohtoFlag.HallOfFame } },
+    // Les fabuleux de la génération, quand son Pokédex est complet (decision-1383).
+    {
+      species: "celebi",
+      level: 30,
+      nodeId: "ilex-forest-2",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
   ],
   gifts: [
     {

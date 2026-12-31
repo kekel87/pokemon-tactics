@@ -26,32 +26,8 @@ const REGIONS = [
   PALDEA_REGION,
 ];
 
-/** Ils récompenseront une génération complète (decision-1383). */
-const MYTHICAL_REWARDS = [
-  "arceus",
-  "celebi",
-  "darkrai",
-  "deoxys",
-  "diancie",
-  "genesect",
-  "hoopa",
-  "jirachi",
-  "keldeo",
-  "magearna",
-  "manaphy",
-  "marshadow",
-  "melmetal",
-  "meloetta",
-  "meltan",
-  "pecharunt",
-  "phione",
-  "shaymin",
-  "volcanion",
-  "zeraora",
-];
-
 describe("the Pokédex of the Adventure", () => {
-  it("can be completed, but for the mythical rewards", () => {
+  it("can be completed", () => {
     const found = new Set(
       REGIONS.flatMap(({ encounters, story }) => [
         ...Object.values(encounters).flatMap((table) => table.map(({ species }) => species)),
@@ -73,6 +49,6 @@ describe("the Pokédex of the Adventure", () => {
       .map(({ id }) => id)
       .filter((id) => !species.has(id));
 
-    expect(missing.sort()).toEqual(MYTHICAL_REWARDS);
+    expect(missing).toEqual([]);
   });
 });

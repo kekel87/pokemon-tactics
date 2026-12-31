@@ -7,8 +7,13 @@ import { TRAINER_CHARACTERS } from "./trainer-characters";
  * est le même pour toutes. `Text` : la clé des textes affichés (`StoryKey` côté app).
  */
 
+/** Où en est le Pokédex de la génération de la région, sans compter les fabuleux qu'il fait venir. */
+export const PokedexGoal = { Half: "half", Complete: "complete" } as const;
+export type PokedexGoal = (typeof PokedexGoal)[keyof typeof PokedexGoal];
+
 /** Ce qu'il faut avoir : tout ce qui est écrit doit être rempli. */
 export interface StoryCondition {
+  readonly pokedex?: PokedexGoal;
   readonly badge?: string;
   /** Nombre de badges de la région. */
   readonly badgeCount?: number;
@@ -97,6 +102,8 @@ export interface Gift<Text extends string> {
   readonly id: string;
   readonly nodeId: string;
   readonly label: Text;
+  /** Qui parle ; sans lui, une narration. */
+  readonly by?: StoryPerson<Text>;
   readonly text: Text;
   readonly choices: readonly string[];
   readonly level: number;
@@ -257,6 +264,8 @@ export interface RegionStory<Text extends string> {
    */
   readonly tutorialTrainer: string;
   readonly starters: readonly string[];
+  /** Qui donne les starters qu'on n'a pas choisis, et où, quand le Pokédex avance (decision-1387). */
+  readonly professor: { readonly by: StoryPerson<Text>; readonly nodeId: string };
   /** Le starter du joueur → celui du rival, avec ses évolutions. */
   readonly rivalStarters: Readonly<Record<string, readonly string[]>>;
   /** Les champions dans l'ordre du jeu, avec leur badge ; ceux d'une même Arène donnent le même (`leaderAgainst`). */

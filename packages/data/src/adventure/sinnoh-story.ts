@@ -6,6 +6,7 @@ import {
   leagueSite,
   legendFlag,
   POKEDEX,
+  PokedexGoal,
   pokedexLines,
   type RegionStory,
   rivalStep,
@@ -131,6 +132,7 @@ export const SINNOH_STORY = {
   },
   tutorialTrainer: ROUTE_201_RIVAL,
   starters: ["turtwig", "chimchar", "piplup"],
+  professor: { by: ROWAN, nodeId: "sandgem-town" },
   rivalStarters: {
     turtwig: ["chimchar", "monferno", "infernape"],
     chimchar: ["piplup", "prinplup", "empoleon"],
@@ -460,6 +462,37 @@ export const SINNOH_STORY = {
     { species: "regigigas", level: 1, nodeId: "route-217-5", needs: CHAMPION },
     // De Hisui, la Sinnoh d'autrefois.
     { species: "enamorus", level: 70, nodeId: "route-224-2", needs: CHAMPION },
+    // Les fabuleux de la génération, quand son Pokédex est complet (decision-1383).
+    {
+      species: "phione",
+      level: 36,
+      nodeId: "route-220-1",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "manaphy",
+      level: 50,
+      nodeId: "route-223-1",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "darkrai",
+      level: 50,
+      nodeId: "route-218-1",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "shaymin",
+      level: 30,
+      nodeId: "route-224-1",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "arceus",
+      level: 80,
+      nodeId: "spear-pillar",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
   ],
   gifts: [
     {

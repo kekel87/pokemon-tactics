@@ -7,6 +7,7 @@ import {
   leagueSite,
   legendFlag,
   POKEDEX,
+  PokedexGoal,
   pokedexLines,
   type RegionStory,
   rivalStep,
@@ -156,6 +157,7 @@ export const UNOVA_STORY = {
   },
   tutorialTrainer: BIANCA_NUVEMA,
   starters: ["snivy", "tepig", "oshawott"],
+  professor: { by: JUNIPER, nodeId: "nuvema-town" },
   // Tcheren a le starter qui bat celui du joueur, Bianca celui qui perd.
   rivalStarters: {
     snivy: ["tepig", "pignite", "emboar"],
@@ -540,6 +542,25 @@ export const UNOVA_STORY = {
       needs: { badge: "legend-badge" },
     },
     { species: "zekrom", level: 50, nodeId: "dragonspiral-tower", needs: CHAMPION },
+    // Les fabuleux de la génération, quand son Pokédex est complet (decision-1383).
+    {
+      species: "keldeo",
+      level: 50,
+      nodeId: "moor-of-icirrus",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "meloetta",
+      level: 50,
+      nodeId: "abundant-shrine",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "genesect",
+      level: 50,
+      nodeId: "p2-laboratory",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
   ],
   gifts: [
     monkey("snivy", "panpour"),

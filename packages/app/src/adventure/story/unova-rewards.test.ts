@@ -37,7 +37,10 @@ describe("Unova, one-time Pokemon and gifts (plan 329)", () => {
 
       expect(legends).toEqual(LEGENDS_AFTER);
       expect(Object.keys(legends).sort()).toEqual(
-        UNOVA_REGION.story.legends.map(({ species }) => species).sort(),
+        UNOVA_REGION.story.legends
+          .filter(({ needs }) => needs?.pokedex === undefined)
+          .map(({ species }) => species)
+          .sort(),
       );
       expect(gifts).toEqual({
         [monkey]: ["unova-accumula-speech", 10],

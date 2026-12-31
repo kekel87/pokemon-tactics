@@ -7,6 +7,7 @@ import {
   leagueSite,
   legendFlag,
   POKEDEX,
+  PokedexGoal,
   pokedexLines,
   type RegionStory,
   rivalStep,
@@ -156,6 +157,7 @@ export const HOENN_STORY = {
   },
   wildsWaitFor: { ...BOAT_STEPS, ...ROUTE_115 },
   starters: ["treecko", "torchic", "mudkip"],
+  professor: { by: BIRCH, nodeId: "littleroot-town" },
   rivalStarters: {
     treecko: ["torchic", "combusken", "blaziken"],
     torchic: ["mudkip", "marshtomp", "swampert"],
@@ -617,6 +619,19 @@ export const HOENN_STORY = {
     // De l'Île du Sud, au large de ces routes.
     { species: "latias", level: 50, nodeId: "route-129-1", needs: { flag: HoennFlag.HallOfFame } },
     { species: "latios", level: 50, nodeId: "route-131-1", needs: { flag: HoennFlag.HallOfFame } },
+    // Les fabuleux de la génération, quand son Pokédex est complet (decision-1383).
+    {
+      species: "jirachi",
+      level: 30,
+      nodeId: "meteor-falls-2",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "deoxys",
+      level: 80,
+      nodeId: "sky-pillar",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
   ],
   gifts: [
     {

@@ -9,6 +9,7 @@ import {
   leagueSite,
   MEGA_RING,
   POKEDEX,
+  PokedexGoal,
   pokedexLines,
   type RegionStory,
   rivalStep,
@@ -128,6 +129,7 @@ export const KALOS_STORY = {
   },
   tutorialTrainer: SHAUNA_VANIVILLE,
   starters: ["chespin", "fennekin", "froakie"],
+  professor: { by: SYCAMORE, nodeId: "lumiose-city" },
   // Serena a le starter qui bat celui du joueur, Sannah celui qui perd.
   rivalStarters: {
     chespin: ["fennekin", "braixen", "delphox"],
@@ -453,6 +455,25 @@ export const KALOS_STORY = {
     bird("froakie", "moltres"),
     // Celui de l'autre version.
     { species: "yveltal", level: 50, nodeId: "geosenge-town", needs: CHAMPION },
+    // Les fabuleux de la génération, quand son Pokédex est complet (decision-1383).
+    {
+      species: "diancie",
+      level: 50,
+      nodeId: "reflection-cave-2",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "hoopa",
+      level: 50,
+      nodeId: "parfum-palace",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "volcanion",
+      level: 70,
+      nodeId: "kalos-power-plant",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
   ],
   gifts: [
     {

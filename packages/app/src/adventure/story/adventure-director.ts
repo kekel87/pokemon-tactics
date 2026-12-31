@@ -804,7 +804,7 @@ export class AdventureDirector {
   private gift(gift: Gift<StoryKey>): void {
     void this.scene(async () => {
       const first = gift.choices[0] ?? "";
-      const line = narrationLine(gift.text, { pokemon: pokemonName(first) });
+      const line = spokenLine(gift, { pokemon: pokemonName(first) });
       let species = first;
       if (gift.choices.length > 1) {
         const index = await this.host.dialogue.chooseCard(line, gift.choices.map(starterCard));

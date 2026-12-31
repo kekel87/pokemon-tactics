@@ -21,6 +21,7 @@ import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
 import { isOpen } from "../campaign/finished-regions";
 import { isMegaStone, isStoneAwake } from "../campaign/mega-stones";
+import { reachesPokedexGoal, secondChances } from "./pokedex-goals";
 import { badgeOfLeader, findTrainer, REGIONS, regionBadgeCount, regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
 import { trainerGroups } from "./trainer-groups";
@@ -51,6 +52,7 @@ export function meets(save: AdventureSave, condition: StoryCondition | undefined
     rivalFought,
     seen,
     caught,
+    pokedex,
   } = condition ?? {};
   return (
     (badge === undefined || save.badges.includes(badge)) &&
@@ -62,7 +64,8 @@ export function meets(save: AdventureSave, condition: StoryCondition | undefined
     (until === undefined || !hasFlag(save, until)) &&
     (rivalFought === undefined || hasFoughtRival(save, rivalFought)) &&
     (seen === undefined || seen.some((species) => save.seen.includes(species))) &&
-    (caught === undefined || caught.some((species) => save.caught.includes(species)))
+    (caught === undefined || caught.some((species) => save.caught.includes(species))) &&
+    (pokedex === undefined || reachesPokedexGoal(save, pokedex))
   );
 }
 
@@ -256,9 +259,14 @@ export const giftFlag = (gift: Gift<StoryKey>): string => `gift-${gift.id}`;
 
 /** Les dons encore à prendre à ce nœud. */
 export function giftsAt(save: AdventureSave, nodeId: string): Gift<StoryKey>[] {
-  return regionOf(save).story.gifts.filter(
-    (gift) => gift.nodeId === nodeId && meets(save, gift.needs) && !hasFlag(save, giftFlag(gift)),
-  );
+  const isHere = (gift: Gift<StoryKey>) => gift.nodeId === nodeId;
+  const isTaken = (gift: Gift<StoryKey>) => hasFlag(save, giftFlag(gift));
+  return [
+    ...regionOf(save).story.gifts.filter(
+      (gift) => isHere(gift) && meets(save, gift.needs) && !isTaken(gift),
+    ),
+    ...secondChances(save, isTaken).filter(isHere),
+  ];
 }
 
 /** Les passages que ferme un Pokémon encore endormi. */

@@ -4,6 +4,7 @@ import {
   flagStep,
   leagueSite,
   POKEDEX,
+  PokedexGoal,
   pokedexLines,
   type RegionStory,
   rivalStep,
@@ -151,6 +152,7 @@ export const ALOLA_STORY = {
   },
   tutorialTrainer: HAU_FIRST,
   starters: ["rowlet", "litten", "popplio"],
+  professor: { by: KUKUI, nodeId: "iki-town" },
   // Tili prend le starter que bat celui du joueur.
   rivalStarters: {
     rowlet: ["popplio", "brionne", "primarina"],
@@ -517,6 +519,31 @@ export const ALOLA_STORY = {
     hunted("stakataka", 60, "poni-grove"),
     hunted("blacephalon", 60, "poni-gauntlet"),
     hunted("poipole", 40, "lake-of-the-sunne"),
+    // Les fabuleux de la génération, quand son Pokédex est complet (decision-1383).
+    {
+      species: "magearna",
+      level: 50,
+      nodeId: "ten-carat-hill",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "marshadow",
+      level: 50,
+      nodeId: "memorial-hill",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "zeraora",
+      level: 50,
+      nodeId: "blush-mountain",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
+    {
+      species: "meltan",
+      level: 50,
+      nodeId: "mount-hokulani",
+      needs: { pokedex: PokedexGoal.Complete },
+    },
   ],
   gifts: [
     {

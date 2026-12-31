@@ -127,6 +127,12 @@ carte (`decision-1380`).
 
 **Combats de nuit** : un combat prend la lumière de l'heure de la carte du monde (`journey.ts`).
 
+**Compléter le Pokédex** (`decision-1387`, `decision-1389`, `decision-1390`) : toutes les espèces du jeu se trouvent, et un
+test le garde (`obtainable-species.test.ts`). Ce que les tables des jeux ne donnent pas (pêche, autre version, œufs) est
+dans `added-encounters.ts`, aux mêmes étapes. À la moitié de la génération, le professeur de la région donne un autre
+starter et les dons « un seul au choix » (fossiles, Dojo) se rouvrent ; le dernier starter attend la Ligue. La génération
+complète, ses fabuleux se montrent dans leur région ; l'écran du Pokédex dit combien il en reste et où aller.
+
 **Robot de test** (plan 315) : `pnpm adventure:robot` joue Kanto du starter à Mewtwo sans écran, avec les vraies règles
 et la vraie sauvegarde, et rend un rapport : blocages, défaites, niveaux par étape, récompenses jamais données.
 Johto (plan 322) : `--region johto --until <badge>`, `--sweep` pour ramasser aussi le facultatif. Hoenn

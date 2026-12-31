@@ -6,6 +6,7 @@ import {
   leagueSite,
   onRoute,
   POKEDEX,
+  PokedexGoal,
   pokedexLines,
   type RegionStory,
   rivalStep,
@@ -153,6 +154,7 @@ export const PALDEA_STORY = {
   },
   tutorialTrainer: NEMONA_CABO_POCO,
   starters: ["sprigatito", "fuecoco", "quaxly"],
+  professor: { by: JACQ, nodeId: "mesagoza" },
   // Menzi prend le starter qui perd contre celui du joueur.
   rivalStarters: {
     sprigatito: ["quaxly", "quaxwell", "quaquaval"],
@@ -582,6 +584,13 @@ export const PALDEA_STORY = {
       level: 70,
       nodeId: "tagtree-thicket-2",
       needs: { flag: PaldeaFlag.HallOfFame },
+    },
+    // Les fabuleux de la génération, quand son Pokédex est complet (decision-1383).
+    {
+      species: "pecharunt",
+      level: 88,
+      nodeId: "tagtree-thicket-north",
+      needs: { pokedex: PokedexGoal.Complete },
     },
   ],
   gifts: [

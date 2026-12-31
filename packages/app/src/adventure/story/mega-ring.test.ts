@@ -80,10 +80,9 @@ const stoneVisits = (region: AdventureRegionId) =>
   REGIONS[region].story.visits.filter(({ gives }) => gives.keyItems?.some(isMegaStone));
 
 /** Leur Pokémon ne se rencontre dans aucune région, ou seulement à Kalos, dont la liste ne change pas. */
-const NOWHERE =
-  "chesnaughtite darkranite delphoxite diancite dragalgite floettite greninjite magearnite zeraorite zygardite".split(
-    " ",
-  );
+const NOWHERE = "chesnaughtite delphoxite diancite dragalgite floettite greninjite zygardite".split(
+  " ",
+);
 
 const OUTSIDE_KALOS = ALL_REGIONS.filter(({ id }) => id !== AdventureRegionId.Kalos);
 

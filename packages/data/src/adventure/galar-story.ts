@@ -115,6 +115,7 @@ export const GALAR_STORY = {
   },
   tutorialTrainer: HOP_POSTWICK,
   starters: ["grookey", "scorbunny", "sobble"],
+  professor: { by: SONIA, nodeId: "wedgehurst" },
   // Nabil prend le starter qui perd contre celui du joueur, Tarak garde celui qui le bat.
   rivalStarters: {
     grookey: ["sobble", "drizzile", "inteleon"],

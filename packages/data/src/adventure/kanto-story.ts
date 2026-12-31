@@ -9,6 +9,7 @@ import {
   leagueSite,
   legendFlag,
   POKEDEX,
+  PokedexGoal,
   type RegionStory,
   type StoryPerson,
 } from "./region-story";
@@ -104,6 +105,7 @@ export const KANTO_STORY = {
   },
   tutorialTrainer: "rival-oaks-lab",
   starters: ["bulbasaur", "charmander", "squirtle"],
+  professor: { by: OAK, nodeId: "pallet-town" },
   rivalStarters: {
     bulbasaur: ["charmander", "charmeleon", "charizard"],
     charmander: ["squirtle", "wartortle", "blastoise"],
@@ -297,10 +299,11 @@ export const KANTO_STORY = {
       needs: { flag: KantoFlag.HallOfFame },
     },
     {
+      // Le fabuleux de la génération, quand son Pokédex est complet (decision-1383).
       species: "mew",
       level: 30,
       nodeId: "pokemon-mansion",
-      needs: { flag: KantoFlag.HallOfFame },
+      needs: { pokedex: PokedexGoal.Complete },
     },
   ],
   // Comme dans Rouge Feu ; les fossiles se raniment à Cramoisi'Île sans passer par l'objet.

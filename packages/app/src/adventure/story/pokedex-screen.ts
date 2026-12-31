@@ -7,6 +7,7 @@ import {
   type ItemEvolution,
   LEVEL_EVOLUTIONS,
   type LevelEvolution,
+  PokedexGoal,
   pokedexFacts,
   type WildEncounterSlot,
 } from "@pokemon-tactic/data";
@@ -25,6 +26,7 @@ import {
   PokedexStatus,
   pokedexProgress,
 } from "../campaign/pokedex";
+import { missingFor } from "./pokedex-goals";
 import { pokedexText } from "./pokedex-texts";
 import { type PanelButton, typeChips } from "./pokemon-parts";
 import { ALL_REGIONS, regionOf } from "./regions";
@@ -66,11 +68,6 @@ const FILTER_LABELS: Readonly<Record<PokedexFilter, StoryKey>> = {
   [PokedexFilter.Caught]: "pokedex.caughtOnly",
 };
 
-/** La génération des espèces d'une région : la première à Kanto, la deuxième à Johto… */
-export function generationOf(save: AdventureSave): number {
-  return ALL_REGIONS.indexOf(regionOf(save)) + 1;
-}
-
 /** Le Pokédex : la progression par génération, les cases, et la fiche de celle qui a le focus. */
 export function pokedexScreen(screen: PokedexScreen): PokedexNodes {
   const { save, view, button, changeView } = screen;
@@ -102,6 +99,12 @@ export function pokedexScreen(screen: PokedexScreen): PokedexNodes {
     filters.append(choice);
   }
   filters.append(line("small", story("panel.pokedex", { ...pokedexProgress(listed) })));
+  const goal = goalText(screen);
+  if (goal !== null) {
+    const next = line("small", goal);
+    next.dataset.testid = "adventure-pokedex-goal";
+    filters.append(next);
+  }
 
   const entries = listed.filter((entry) => matchesFilter(entry, view.filter));
   const chosenEntry =
@@ -146,6 +149,37 @@ export function pokedexScreen(screen: PokedexScreen): PokedexNodes {
     opened,
     refreshSheet,
   };
+}
+
+/** Ce que la suite de cette génération apporte : un starter à la moitié, un fabuleux au bout. */
+function goalText({ save, view: { generation }, placeName }: PokedexScreen): string | null {
+  const region = generation === null ? undefined : ALL_REGIONS[generation - 1];
+  if (generation === null || region === undefined) {
+    return null;
+  }
+  const beforeHalf = missingFor(save, PokedexGoal.Half, generation);
+  if (beforeHalf > 0) {
+    return story("pokedex.beforeGift", {
+      count: beforeHalf,
+      person: story(region.story.professor.by.name),
+    });
+  }
+  const mythicals = region.story.legends.filter(
+    ({ species, needs }) =>
+      needs?.pokedex === PokedexGoal.Complete && !save.caught.includes(species),
+  );
+  if (mythicals.length === 0) {
+    return null;
+  }
+  const beforeEnd = missingFor(save, PokedexGoal.Complete, generation);
+  if (beforeEnd > 0) {
+    return story("pokedex.beforeMythical", { count: beforeEnd });
+  }
+  return region === regionOf(save)
+    ? story("pokedex.mythical", {
+        places: mythicals.map(({ nodeId }) => placeName(nodeId)).join(", "),
+      })
+    : null;
 }
 
 function generationButton(
