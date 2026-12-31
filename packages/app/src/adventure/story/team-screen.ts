@@ -14,6 +14,7 @@ import { createTypeFilterChip } from "../../ui/team/type-filter-chip";
 import {
   ADVENTURE_TEAM_SIZE,
   type AdventureSave,
+  NICKNAME_MAX_LENGTH,
   type OwnedPokemon,
 } from "../campaign/adventure-save";
 import {
@@ -72,6 +73,8 @@ interface TeamScreen {
   readonly drop: () => void;
   readonly move: (from: PokemonPlace, to: PokemonPlace) => void;
   readonly toggleFavorite: (uid: string) => void;
+  /** Un nom vide rend celui de l'espèce. */
+  readonly rename: (uid: string, nickname: string) => void;
   /** Demande à relâcher ce Pokémon ; `null` y renonce. */
   readonly askRelease: (uid: string | null) => void;
   readonly release: (uid: string) => void;
@@ -377,8 +380,7 @@ function identity(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
   portrait.style.backgroundImage = `url(${getPortraitUrl(pokemon.species)})`;
   const info = el("div", "tb-edit-info adv-grow");
   const nameRow = el("div", "tb-edit-name-row");
-  const name = el("h2", "tb-edit-name");
-  name.textContent = pokemonName(pokemon);
+  const name = nameHeading(screen, pokemon);
   const isFavorite = pokemon.isFavorite === true;
   const star = button("", () => toggleFavorite(pokemon.uid), "adv-favorite");
   star.append(pixelIcon(isFavorite ? "star" : "starOutline"));
@@ -386,7 +388,9 @@ function identity(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
   star.ariaLabel = story("team.favorite");
   star.title = story("team.favorite");
   star.ariaPressed = String(isFavorite);
-  nameRow.append(name, ...genderMark(pokemon), levelText(pokemon), star);
+  const species =
+    pokemon.nickname === undefined ? [] : [note(pokemonName({ species: pokemon.species }))];
+  nameRow.append(name, ...genderMark(pokemon), levelText(pokemon), ...species, star);
   info.append(nameRow, typeChips(pokemon.species), hpMeter(pokemon), experienceGauge(pokemon));
   const next = experienceToNext(pokemon);
   if (next !== null) {
@@ -428,6 +432,48 @@ function identity(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
   }
 
   return column;
+}
+
+/** Son nom : un clic le change en champ de saisie, pour qui veut lui donner un surnom. */
+function nameHeading({ button, rename }: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
+  const heading = el("h2", "tb-edit-name");
+  const name = button(pokemonName(pokemon), () => open(), "adv-rename");
+  name.className = "adv-rename";
+  name.title = story("team.rename");
+  // Une manette n'écrit pas : elle passe à la suite.
+  name.dataset.navSkip = InputSource.Gamepad;
+
+  const open = (): void => {
+    const field = el("input", "adv-rename-field", "adv-rename-field");
+    field.type = "text";
+    field.maxLength = NICKNAME_MAX_LENGTH;
+    field.value = pokemon.nickname ?? "";
+    field.placeholder = pokemonName({ species: pokemon.species });
+    field.ariaLabel = story("team.rename");
+    const save = (): void => rename(pokemon.uid, field.value.trim());
+    field.addEventListener("blur", () => {
+      if (document.querySelector(":active") === null) {
+        save();
+      } else {
+        // L'écran se redessine : un clic ailleurs doit d'abord atteindre ce qu'il vise.
+        document.addEventListener("click", save, { once: true });
+      }
+    });
+    field.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+      if (event.key === "Escape") {
+        field.value = pokemon.nickname ?? "";
+      }
+      if (event.key === "Enter" || event.key === "Escape") {
+        event.preventDefault();
+        field.blur();
+      }
+    });
+    heading.replaceChildren(field);
+    field.focus();
+  };
+  heading.append(name);
+  return heading;
 }
 
 /** Ce qu'on en fait, et ses stats. */

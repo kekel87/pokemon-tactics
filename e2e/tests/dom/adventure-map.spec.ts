@@ -212,3 +212,28 @@ test.describe("§6.2 Aventure sur un petit téléphone", () => {
     }
   });
 });
+
+test("un surnom se donne depuis le nom du Pokémon, et s'efface en le vidant", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("japon-fini");
+  await adventureMap.openMenuPanel("Équipe");
+  const { shownName, nicknameField, favorite, teamSlots } = adventureMap;
+
+  await shownName.click();
+  await nicknameField.fill("Brasier");
+  await nicknameField.press("Enter");
+  await expect(shownName).toHaveText("Brasier");
+  await expect(teamSlots.first()).toContainText("Brasier");
+
+  await shownName.click();
+  await nicknameField.fill("Autre");
+  await nicknameField.press("Escape");
+  await expect(shownName).toHaveText("Brasier");
+
+  await shownName.click();
+  await nicknameField.fill("");
+  await favorite.click();
+  await expect(shownName).toHaveText("Dracaufeu");
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+});

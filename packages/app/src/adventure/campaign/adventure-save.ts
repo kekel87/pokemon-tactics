@@ -33,6 +33,9 @@ import { readStored, writeStoredOrHold } from "../../app/game-storage";
 import { unreadableCopies } from "../../app/unreadable-copies";
 import { REGIONS } from "../story/regions";
 
+/** Comme dans les jeux. */
+export const NICKNAME_MAX_LENGTH = 12;
+
 /** Un Pokémon du joueur, dans l'équipe ou au PC (plan 255). */
 export interface OwnedPokemon {
   /** Identifiant stable dans la sauvegarde (pas l'id d'instance du combat). */
@@ -57,6 +60,8 @@ export interface OwnedPokemon {
   personality?: number;
   /** Le joueur y tient : il ne peut pas être relâché. */
   isFavorite?: boolean;
+  /** Donné par le joueur s'il le veut : l'Équipe, le PC et le Sac le montrent, jamais le combat. */
+  nickname?: string;
   /** La Méga-Gemme choisie parmi celles du Sac, pour une espèce qui en a deux (`mega-stones.ts`). */
   megaStone?: HeldItemId;
 }

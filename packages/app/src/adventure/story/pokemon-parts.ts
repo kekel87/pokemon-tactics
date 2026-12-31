@@ -27,8 +27,12 @@ import { badgeName, itemName, story } from "./story-text";
 /** Un bouton d'un panneau ; `testid` : sa famille, par laquelle le focus survit au re-rendu. */
 export type PanelButton = (label: string, run: () => void, testid: string) => HTMLButtonElement;
 
-export function pokemonName({ species }: Pick<OwnedPokemon, "species">): string {
-  return getPokemonName(species, getLanguage());
+/** Son surnom s'il en a un, sinon le nom de son espèce. */
+export function pokemonName({
+  species,
+  nickname,
+}: Pick<OwnedPokemon, "species" | "nickname">): string {
+  return nickname ?? getPokemonName(species, getLanguage());
 }
 
 export function typeChips(species: string): HTMLElement {

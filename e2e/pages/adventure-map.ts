@@ -17,6 +17,10 @@ export class AdventureMap {
   readonly closePanel: Locator;
   /** Les places de l'équipe ; celle du Pokémon affiché porte `data-state="active"`. */
   readonly teamSlots: Locator;
+  /** Le nom du Pokémon affiché : un clic l'échange contre `nicknameField`. */
+  readonly shownName: Locator;
+  readonly nicknameField: Locator;
+  readonly favorite: Locator;
   /** Les cartes d'un choix entre Pokémon : starters, fossiles. */
   readonly choiceCards: Locator;
   /** Un combat monté : la file des tours n'existe que dans l'écran de combat. */
@@ -32,6 +36,9 @@ export class AdventureMap {
     this.focusedPurchase = page.locator('[data-testid="adv-shop-buy"]:focus');
     this.closePanel = page.getByTestId("adv-panel-close");
     this.teamSlots = page.getByTestId("adv-team-slot");
+    this.shownName = page.getByTestId("adv-rename");
+    this.nicknameField = page.getByTestId("adv-rename-field");
+    this.favorite = page.getByTestId("adv-favorite");
     this.choiceCards = page.locator(".adv-choice-card");
     this.combatTimeline = page.getByTestId("timeline");
   }

@@ -72,6 +72,7 @@ export function searchBox(
         matchesSearch(
           buildSearchText(
             nameOf(entry),
+            entry.pokemon.nickname ?? "",
             getPokemonName(entry.pokemon.species, "en"),
             ...entry.types.map((type) => getTypeName(type, language)),
           ),

@@ -127,6 +127,9 @@ carte (`decision-1380`).
 
 **Combats de nuit** : un combat prend la lumière de l'heure de la carte du monde (`journey.ts`).
 
+**Surnoms** (`decision-1391`) : facultatifs et discrets. Un clic sur le nom, dans la fiche de l'Équipe ou du PC, le change ;
+rien n'est proposé à la capture, et le combat garde le nom de l'espèce.
+
 **Compléter le Pokédex** (`decision-1387`, `decision-1389`, `decision-1390`) : toutes les espèces du jeu se trouvent, et un
 test le garde (`obtainable-species.test.ts`). Ce que les tables des jeux ne donnent pas (pêche, autre version, œufs) est
 dans `added-encounters.ts`, aux mêmes étapes. À la moitié de la génération, le professeur de la région donne un autre

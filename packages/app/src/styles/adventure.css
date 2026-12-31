@@ -808,6 +808,25 @@
     }
   }
 
+  .adv-rename,
+  .adv-rename-field {
+    min-inline-size: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+  }
+
+  .adv-rename {
+    cursor: text;
+  }
+
+  .adv-rename-field {
+    inline-size: 12ch;
+    border-block-end: 1px solid var(--color-accent);
+  }
+
   .adv-release-ask {
     grid-column: 1 / -1;
     text-align: center;

@@ -329,6 +329,13 @@ export class AdventurePanels {
               pokemon.isFavorite = pokemon.isFavorite !== true;
             }
           }),
+        rename: (uid, nickname) =>
+          this.change((draft) => {
+            const pokemon = findOwned(draft, uid);
+            if (pokemon !== undefined) {
+              pokemon.nickname = nickname === "" ? undefined : nickname;
+            }
+          }),
         askRelease: (uid) => {
           teamView.releasing = uid;
           this.redraw?.();
