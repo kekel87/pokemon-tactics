@@ -733,7 +733,7 @@ packages/app/public/assets/sprites/  ← commités/shippés
 - **Format d'un fichier (plan 267)** : les atlas WebP bout à bout, puis un seul bloc gzip qui contient le JSON élagué (`frame` et `meta`) de tous ses atlas. Le navigateur décode le WebP (Safari 14+) et décompresse le bloc par `DecompressionStream` (Chrome 80, Firefox 113, Safari 16.4) : aucune dépendance. Le rang d'un Pokémon vient de son numéro de Pokédex dans `sprite-config.json`.
 - **Cache du navigateur** : les fichiers gardent leur nom d'une version à l'autre, donc tout fichier lu par plage
   ou par position porte une empreinte de son contenu dans son URL (`?v=`, `scripts/content-hash.ts`, écrite par le
-  script qui le fabrique) : sprites, planches, sons, `world-map.png`, `move-effects.png` (empreinte dans le module
+  script qui le fabrique) : sprites, planches, sons, `world-map-japan.png`, `move-effects.png` (empreinte dans le module
   généré). Les manifestes portent la version du jeu (`packages/app/src/utils/manifest-url.ts`). Un nouveau
   fichier de ce genre suit la même règle ; `content-hashes.test.ts` compare empreintes et octets.
 - **Publication sous un onglet ouvert** : un paquet dont la taille ne suit pas le manifeste en mémoire fait relire

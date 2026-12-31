@@ -246,6 +246,8 @@ officielles Game Boy Advance d'abord, sprites Mystery Dungeon, sans se fermer au
 État, méthode et leçons en un seul endroit : `methode-carte-du-monde-lecons-des-iterations`. En bref :
 - **Structure en cours d'essai** : des grandes zones (Japon, Europe, Unys, Alola), chacune à son zoom ; Japon soudé
   au centre, Paldea sur toute la péninsule et soudée à Kalos, vraie terre sans contenu sous des nuages.
+- **Fait dans le jeu** : le Japon d'un seul tenant (Kanto, Johto, Hoenn, Sinnoh), ses routes, son train et ses bateaux. Un
+  clic sur un lieu ouvert d'une autre région y mène Red, sans vol (decision-1388).
 - **Ce qui marche** : Natural Earth pour les côtes réelles, relief réel des tuiles Terrarium d'AWS, une seule rampe
   de couleurs d'altitude pour les régions et la vraie terre, côtes recalculées depuis la hauteur, calques séparés.
 - **Ce qui a été rejeté** : tuiles collées sans détourage, montagnes et rochers en sprites semés au hasard, décor

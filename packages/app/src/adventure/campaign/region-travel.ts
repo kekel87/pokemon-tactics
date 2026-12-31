@@ -27,8 +27,11 @@ export function departuresAt(save: AdventureSave, nodeId: string): AdventureRegi
   );
 }
 
-/** Change de région : celle qu'on quitte attend dans l'état où on la laisse. L'équipe arrive soignée. */
-export function travelToRegion(save: AdventureSave, region: AdventureRegionId): void {
+/**
+ * Change de région : celle qu'on quitte attend dans l'état où on la laisse. L'équipe arrive soignée, sauf si Red
+ * passe la frontière par la carte, en `at`.
+ */
+export function travelToRegion(save: AdventureSave, region: AdventureRegionId, at?: string): void {
   const { home } = REGIONS[region].story;
   const {
     region: left,
@@ -39,11 +42,13 @@ export function travelToRegion(save: AdventureSave, region: AdventureRegionId): 
   } = save;
   save.leftRegions = { ...others, [left]: placeOf(save) };
   save.region = region;
-  save.position = there.position;
+  save.position = at ?? there.position;
   save.lastCenter = there.lastCenter;
   save.wilds = there.wilds ?? { wins: 0, gone: {} };
   save.visited = there.visited;
-  healTeam(save);
+  if (at === undefined) {
+    healTeam(save);
+  }
 }
 
 function placeOf({ position, lastCenter, wilds, visited }: RegionPlace): RegionPlace {

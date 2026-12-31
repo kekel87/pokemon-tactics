@@ -532,7 +532,7 @@ async function japanLayers(): Promise<Piece[]> {
       }
     }
   }
-  return Promise.all(
+  const layers = await Promise.all(
     Object.entries({ water, land }).map(async ([name, { data, width, height }]) => ({
       ...(await piece(
         name,
@@ -543,6 +543,9 @@ async function japanLayers(): Promise<Piece[]> {
       scale: WORLD_MAP_SCALE,
     })),
   );
+  // Le bateau des lignes entre régions.
+  const ship = requireFile(resolve(ROOT, P10_DIR, "sprites/aquaria.png"));
+  return [...layers, await piece("aquaria", ship)];
 }
 
 function cutLayer({ data, width }: ReliefLayer, frame: Frame): ReliefLayer {

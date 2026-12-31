@@ -577,7 +577,14 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
 - **Deux échelles** : la carte (calques agrandis ×2 au plus proche voisin à l'empaquetage, coordonnées, tracés,
   arbres, nuages ×2) et les sprites (Red, icônes, ronds, noms, Pokémon du décor), qui gardent leur taille en
   pixels : Red paraît deux fois plus petit par rapport à la carte qu'en P10.
-- **Zooms** : ×0,5, ×1, ×2, ×3, ×4 (`WORLD_MAP_ZOOMS`), départ ×1 (la même part de Kanto que l'ancien ×2),
+- **Japon d'un seul tenant** : Kanto, Johto, Hoenn et Sinnoh partagent un atlas (`world-map-japan`) et une carte
+  (`japan-map.ts`) ; une région voisine garde ses lieux fermés, en pâle, tant que Red n'y a pas joué. Les crans ×0,125
+  et ×0,25 sont la vue de loin : calques, tracés, villes et noms, sans décor. Au bord du cadre, la terre se fond dans
+  la mer sur `WORLD_MAP_EDGE_FADE` (700 px).
+- **Lignes entre régions** (`japan-links.ts`) : Train Magnétique Safrania ↔ Doublonville (traverses et rails,
+  `WORLD_MAP_RAIL_STROKES`), bateaux depuis Oliville vers Carmin sur Mer, Poivressel et Joliberges (tirets blancs plus
+  épais que ceux du Surf). Red y devient le train ou l'Aquaria, moitié moins grand vu de loin.
+- **Zooms** : ×0,5, ×1, ×2, ×3, ×4, et deux crans de loin pour le Japon (`WORLD_MAP_ZOOMS`), départ ×1 (la même part de Kanto que l'ancien ×2),
   `imageSmoothingEnabled = false`. Le plus petit cran permis dépend de l'écran : la caméra ne montre jamais le bord
   du cadre (1300 × 960 pixels de zone P10, Kanto au centre, mer et terre autour).
 - **Ordre de dessin** (`DEPTH_WORLD_MAP_*`) : eau, vaguelettes et reflets, terre, écume, tracés, ronds, Taupiqueur,

@@ -81,8 +81,8 @@ le relief, l'eau et les forêts : Johto sort donc de la même chaîne que Kanto.
    garde les mêmes données.
 2. `scripts/world-map-johto.ts` dit ce que le prototype ne sait pas : le numéro des routes (d'après les repères de
    Cristal), les salles, et le tracé des Routes 26 et 27.
-3. `pnpm pack-world-map johto` empaquette les calques P10 recadrés dans `world-map-johto.png`, chargé seulement à
-   Johto. Les dix icônes de villes et celle du lac sont dessinées par code (`scripts/world-map-sprites/`). L'atlas de
+3. `pnpm pack-world-map johto` empaquette les calques P10 recadrés dans l'atlas commun du Japon,
+   `world-map-japan.png`. Les dix icônes de villes et celle du lac sont dessinées par code (`scripts/world-map-sprites/`). L'atlas de
    Kanto régénéré par la même commande est identique à l'octet près.
 
 ## Sources

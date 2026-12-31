@@ -105,6 +105,14 @@ export class WorldMapTraveller {
       : travelSpeedFactor(this.segment.edge.kind, this.rides(this.node, this.segment.to));
   }
 
+  /** La vitesse de Red par rapport à la marche, bateau et train compris : la caméra la suit. */
+  get pace(): number {
+    return this.segment === null
+      ? 1
+      : (TRAVEL_SPEED[this.segment.edge.kind] * this.speedFactor) /
+          TRAVEL_SPEED[WorldMapEdgeKind.Road];
+  }
+
   /** Red se dessine à vélo : à l'arrêt, et là où il roule vraiment. */
   get cycling(): boolean {
     return this.hasBicycleOut() && (this.segment === null || this.speedFactor > 1);

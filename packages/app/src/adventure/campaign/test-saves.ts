@@ -53,6 +53,7 @@ export const TEST_SAVE_NAMES = [
   "troisieme-ligue",
   "kanto-fini",
   "pc-rempli",
+  "japon-fini",
   "johto-depart",
   "johto-albert",
   "johto-blanche",
@@ -183,6 +184,8 @@ interface Checkpoint {
   seen?: readonly string[];
   /** Pokémon relâchés, en plus de ceux qu'il a gardés. */
   released?: Readonly<Record<string, number>>;
+  /** Les régions déjà finies et quittées, par leur point d'étape. */
+  readonly finished?: readonly TestSaveName[];
 }
 
 const PARCEL_VISITS = ["parcel", "parcel-delivery"];
@@ -1550,6 +1553,14 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       REGIONS.hoenn.story.championFlag,
       REGIONS.sinnoh.story.championFlag,
     ],
+    keyItems: [...(STORY_CHECKPOINTS["kanto-fini"].keyItems ?? []), MEGA_RING],
+  },
+  // Kanto, Johto, Hoenn et Sinnoh finis, à Carmin sur Mer : tout le Japon se parcourt.
+  "japon-fini": {
+    ...STORY_CHECKPOINTS["kanto-fini"],
+    position: "vermilion-city",
+    lastCenter: "vermilion-city",
+    finished: ["johto-lugia", "hoenn-fini", "sinnoh-mont-abrupt"],
     keyItems: [...(STORY_CHECKPOINTS["kanto-fini"].keyItems ?? []), MEGA_RING],
   },
   // Devant Giovanni, à la Sylphe SARL.
@@ -3143,6 +3154,16 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
   save.keyItems = withLateKeyItems(save);
   for (const [species, count] of Object.entries(checkpoint.released ?? {})) {
     save.catches = { ...save.catches, [species]: catchRecord(save, species).owned + count };
+  }
+  for (const done of (checkpoint.finished ?? []).map((other) => buildTestSave(other))) {
+    save.leftRegions = {
+      ...save.leftRegions,
+      [done.region]: { position: done.position, lastCenter: done.lastCenter },
+    };
+    save.defeatedTrainers.push(...done.defeatedTrainers);
+    save.badges.push(...done.badges);
+    save.flags = [...new Set([...save.flags, ...done.flags])];
+    save.keyItems = [...new Set([...save.keyItems, ...done.keyItems])];
   }
   return save;
 }

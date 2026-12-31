@@ -78,6 +78,7 @@ import {
   WORLD_MAP_LOCKED_TOWN_DOT_COLOR,
   WORLD_MAP_MAGIKARP_JUMP_SECONDS,
   WORLD_MAP_MIST_DRIFT_PX,
+  WORLD_MAP_RAIL_STROKES,
   WORLD_MAP_REACH_COLOR,
   WORLD_MAP_RED_SHADOW_COLOR,
   WORLD_MAP_ROAD_COLOR,
@@ -109,6 +110,7 @@ import { QUEST_BUBBLE_HEIGHT, QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./
 import type { RegionMapLook } from "./region-map-look";
 import { restingSprite } from "./resting-sprite";
 import { SiteLabelPlacement } from "./site-label-placement";
+import { TRAIN_ICON_HEIGHT, TRAIN_ICON_PIXELS, TRAIN_ICON_WIDTH } from "./train-icon";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapCamera, WorldMapOrigin, WorldMapView } from "./world-map-camera";
 import { worldMapDaylight } from "./world-map-daylight";
@@ -870,17 +872,18 @@ export class WorldMapRenderer {
     }
     context.setLineDash([]);
     for (const edge of visible) {
-      if (edge.kind !== WorldMapEdgeKind.Surf) {
+      const isFerry = edge.kind === WorldMapEdgeKind.Ferry;
+      if (!(isFerry || edge.kind === WorldMapEdgeKind.Surf)) {
         continue;
       }
       this.polyline(edge.points);
       context.lineCap = "butt";
-      context.setLineDash([5 * unit, 6 * unit]);
+      context.setLineDash([(isFerry ? 9 : 5) * unit, 6 * unit]);
       context.strokeStyle = WORLD_MAP_SEA_ROUTE_SHADOW_COLOR;
-      context.lineWidth = 3.5 * unit;
+      context.lineWidth = (isFerry ? 5 : 3.5) * unit;
       context.stroke();
       context.strokeStyle = WORLD_MAP_SEA_ROUTE_COLOR;
-      context.lineWidth = 2 * unit;
+      context.lineWidth = (isFerry ? 3 : 2) * unit;
       context.stroke();
     }
     context.setLineDash([]);
@@ -901,6 +904,21 @@ export class WorldMapRenderer {
       context.stroke();
       context.setLineDash([]);
     }
+    // Traverses, puis les rails.
+    for (const edge of visible) {
+      if (edge.kind !== WorldMapEdgeKind.Train) {
+        continue;
+      }
+      this.polyline(edge.points);
+      context.lineCap = "butt";
+      for (const [color, width, dash] of WORLD_MAP_RAIL_STROKES) {
+        context.setLineDash(dash.map((length) => length * unit));
+        context.strokeStyle = color;
+        context.lineWidth = width * unit;
+        context.stroke();
+      }
+    }
+    context.setLineDash([]);
     // Sentier de forêt : tirets bruns bordés de vert, plus fins qu'une route.
     for (const top of [false, true]) {
       for (const edge of visible) {
@@ -1329,6 +1347,18 @@ export class WorldMapRenderer {
     }
   }
 
+  private drawTrain(screenX: number, screenY: number, facesRight: boolean): void {
+    const context = this.context;
+    const pixel = this.spriteScale + 1;
+    const left = Math.round(screenX - (TRAIN_ICON_WIDTH * pixel) / 2);
+    const top = Math.round(screenY - TRAIN_ICON_HEIGHT * pixel);
+    for (const [column, row, color] of TRAIN_ICON_PIXELS) {
+      const x = facesRight ? column : TRAIN_ICON_WIDTH - 1 - column;
+      context.fillStyle = color;
+      context.fillRect(left + x * pixel, top + row * pixel, pixel, pixel);
+    }
+  }
+
   /** Red : à pied, sur son Pokémon en Surf, assombri sous terre ; toujours au-dessus du décor. */
   private drawRed(frame: WorldMapFrame): void {
     const traveller = frame.traveller;
@@ -1347,6 +1377,18 @@ export class WorldMapRenderer {
       : tint.every((channel) => channel === 255)
         ? null
         : tint;
+    const kind = traveller.segment?.edge.kind;
+    if (kind === WorldMapEdgeKind.Ferry) {
+      const bob = Math.round(Math.sin(frame.time * 2.5)) * scale;
+      const ship = this.atlas.rect("aquaria");
+      const shipScale = this.isOverview ? this.iconScale / 2 : this.iconScale;
+      this.drawSprite(ship, 0, screenX, screenY + bob, shipScale, flip, ship.h * 0.38, shade);
+      return;
+    }
+    if (kind === WorldMapEdgeKind.Train) {
+      this.drawTrain(screenX, screenY, flip);
+      return;
+    }
     if (surfing) {
       const frames = SURF_FRAMES[traveller.direction];
       const image = frames[Math.floor(frame.time * 3) % 2] ?? frames[0];

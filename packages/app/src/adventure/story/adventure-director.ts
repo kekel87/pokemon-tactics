@@ -629,12 +629,12 @@ export class AdventureDirector {
     return items;
   }
 
-  /** Un clic sur une région voisine de la carte : d'où l'on part pour elle. */
+  /** Un clic sur une région voisine de la carte : d'où l'on part pour elle, ou qu'elle est encore fermée là. */
   tellRegion(region: AdventureRegionId): void {
-    const key = hasLeft(requireAdventure(), region) ? "travel.elsewhereBack" : "travel.elsewhere";
-    void this.scene(() =>
-      this.host.dialogue.say(narrationLine(key, { region: story(REGIONS[region].name) })),
-    );
+    const line = hasLeft(requireAdventure(), region)
+      ? narrationLine("lock.unreachable")
+      : narrationLine("travel.elsewhere", { region: story(REGIONS[region].name) });
+    void this.scene(() => this.host.dialogue.say(line));
   }
 
   /** Partir pour une autre région, ou y revenir. */

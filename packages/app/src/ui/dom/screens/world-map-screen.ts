@@ -7,7 +7,9 @@ import {
   onAdventureChanged,
   onAdventureUnsaved,
   requireAdventure,
+  updateAdventure,
 } from "../../../adventure/campaign/adventure-store";
+import { travelToRegion } from "../../../adventure/campaign/region-travel";
 import { createSavedNotice } from "../../../adventure/campaign/saved-notice";
 import { showUnsavedNotice } from "../../../adventure/campaign/unsaved-notice";
 import { DialogueBox } from "../../../adventure/dialogue/dialogue-box";
@@ -39,13 +41,18 @@ import { wildSightings } from "../../../adventure/story/wild-sightings";
 import { WORLD_MAP_NEAR_ZOOM_INDEX } from "../../../adventure/world-map/constants";
 import { playEncounterIntro, playTrainerAlert } from "../../../adventure/world-map/encounter-intro";
 import { playEvolution } from "../../../adventure/world-map/evolution-scene";
+import { japanId } from "../../../adventure/world-map/japan-map";
 import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
 } from "../../../adventure/world-map/load-world-map-atlas";
 import { pixelIcon } from "../../../adventure/world-map/pixel-icon";
 import { REGION_MAP_LOOKS } from "../../../adventure/world-map/region-map-look";
-import { loadShownMap, type ShownMap } from "../../../adventure/world-map/shown-map";
+import {
+  closedNeighbours,
+  loadShownMap,
+  type ShownMap,
+} from "../../../adventure/world-map/shown-map";
 import {
   type WorldMapActionItem,
   WorldMapActionMenu,
@@ -113,7 +120,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         [atlas, map, shown] = await Promise.all([
           loadWorldMapAtlas(REGION_MAP_LOOKS[region.id].atlas),
           region.loadWorldMap(),
-          loadShownMap(region.id),
+          loadShownMap(save),
           trainerPortraits.load(),
         ]);
       } catch (error) {
@@ -249,7 +256,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       );
       if (params !== undefined && "loadFailure" in params) {
         director.resumeAfterLoadFailure(t(LOAD_FAILURE_KEYS[params.loadFailure]), goBack);
-      } else if (params !== undefined) {
+      } else if (params !== undefined && !("heading" in params)) {
         director.playReturn(params);
       }
 
@@ -295,7 +302,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         const stamp = [save.flags.length, save.badges.length, save.keyItems.length].join("|");
         if (stamp !== lockStamp || current.locked.has(save.position)) {
           lockStamp = stamp;
-          current.locked = new Set([...lockedNodes(save, map.edges), ...shown.neighbours.keys()]);
+          const locked = lockedNodes(save, map.edges);
+          current.locked = new Set([...locked, ...closedNeighbours(shown, locked)]);
         }
         current.questNodes = nextQuestNodes(save);
         current.sleepers = sleepingSnorlaxes(save);
@@ -313,6 +321,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       current.traveller.hasBicycleOut = () => movesBy(requireAdventure()) === "bicycle";
       cleanups.push(onAdventureChanged(refreshLocks));
       current.isPassageOpen = (from, to) => lockBetween(requireAdventure(), from, to) === null;
+      current.isAbroad = (id) => shown.neighbours.has(id);
       current.lockedGuard = (target) => {
         const save = requireAdventure();
         const neighbour = shown.neighbours.get(target);
@@ -353,6 +362,17 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         current.travelTo(id);
       };
       current.traveller.arrivalGuard = (node, next) => {
+        const neighbour = shown.neighbours.get(node);
+        if (neighbour !== undefined) {
+          const destination = current.traveller.destination ?? node;
+          updateAdventure((draft) => travelToRegion(draft, neighbour.region, neighbour.id));
+          entering = true;
+          navigate("world-map", {
+            heading: shown.neighbours.get(destination) ?? { region: region.id, id: destination },
+            zoomIndex: current.camera.zoomIndex,
+          });
+          return true;
+        }
         const pending = arrivalAction;
         const event = arriveAt(node, next, pending?.node === node);
         if (event !== null) {
@@ -553,8 +573,19 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
 
       refreshPlace();
       current.start();
-      if (params === undefined) {
+      if (params === undefined || "heading" in params) {
         director.start();
+      }
+      if (params !== undefined && "heading" in params && !director.busy) {
+        current.camera.zoomIndex = params.zoomIndex;
+        const target = japanId(region.id, params.heading);
+        const { node } = current.traveller;
+        const event = arriveAt(node, current.pathTo(target)?.[0]?.to ?? null, false);
+        if (event === null) {
+          travel(target);
+        } else {
+          director.play(event, node);
+        }
       }
     },
     dispose() {

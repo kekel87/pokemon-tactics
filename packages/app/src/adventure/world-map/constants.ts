@@ -52,6 +52,19 @@ export const DEPTH_WORLD_MAP_BUBBLES = 19;
 
 export const WORLD_MAP_ABYSS_COLOR = "#2050a8";
 export const WORLD_MAP_ABYSS_CLEAR_COLOR = "#2050a800";
+export const WORLD_MAP_TRAIN_COLORS: Readonly<Record<string, string>> = {
+  k: "#383848",
+  K: "#201818",
+  c: "#b8c0d0",
+  b: "#68b0f0",
+  B: "#4890e0",
+};
+/** Le Train Magnétique : traverses, ballast et rails, en couleur, largeur et tirets (demi-pixels de sprite). */
+export const WORLD_MAP_RAIL_STROKES: readonly (readonly [string, number, readonly number[]])[] = [
+  ["#6a4830", 11, [2, 4]],
+  ["#404050", 6, []],
+  ["#b8b0a8", 3, []],
+];
 export const WORLD_MAP_ROAD_EDGE_COLOR = "#986838";
 export const WORLD_MAP_ROAD_COLOR = "#e0b870";
 export const WORLD_MAP_ACCESS_COLOR = "#ead098";

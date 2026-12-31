@@ -1,4 +1,5 @@
 import type { TeamSelection } from "@pokemon-tactic/core";
+import type { AdventureRegionId } from "@pokemon-tactic/data";
 import type { NetworkErrorCode, NetworkSeeds, RoomRole } from "@pokemon-tactic/network";
 import type {
   AdventureCombatContext,
@@ -144,13 +145,19 @@ export interface LoadFailureReturn {
   readonly loadFailure: LoadFailure;
 }
 
+/** Red a passé une frontière du Japon en marchant : il continue vers ce lieu. */
+export interface RegionCrossing {
+  readonly heading: { readonly region: AdventureRegionId; readonly id: string };
+  readonly zoomIndex: number;
+}
+
 /** Params passed to each screen's mount(). Extended as plan 120 steps land. */
 export interface ScreenParamsById {
   "main-menu": LoadFailureReturn | undefined;
   /** L'écran Aventure (plan 251), atteint seulement derrière le verrou `adventure-unlock.ts`. */
   adventure: undefined;
   /** La carte du monde (plan 253), ouverte par « Nouvelle aventure » ; pas de sauvegarde avant le lot 3. */
-  "world-map": AdventureReturn | LoadFailureReturn | undefined;
+  "world-map": AdventureReturn | LoadFailureReturn | RegionCrossing | undefined;
   /**
    * Une cause, quand on revient d'un replay qui n'a pas pu être lu (plan 246) : « Revoir un combat »
    * vit ici depuis le plan 251, le message s'affiche donc sous le bouton qui l'a lancé.

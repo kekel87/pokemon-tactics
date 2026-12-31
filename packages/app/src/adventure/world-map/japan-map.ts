@@ -6,6 +6,7 @@ import {
   WorldMapUnlock,
 } from "@pokemon-tactic/core";
 import { AdventureRegionId } from "@pokemon-tactic/data";
+import { JAPAN_LINKS } from "./japan-links";
 import { JAPAN_ATLAS, type RegionMapLook } from "./region-map-look";
 
 /** Pixels de carte par pixel du prototype, donc du fond du Japon. */
@@ -47,6 +48,12 @@ export interface JapanMap {
   readonly neighbours: ReadonlyMap<string, NeighbourNode>;
 }
 
+const lengthOf = (points: readonly WorldMapPoint[]): number =>
+  points.reduce((total, [x, y], index) => {
+    const [fromX, fromY] = points[index - 1] ?? [x, y];
+    return total + Math.hypot(x - fromX, y - fromY);
+  }, 0);
+
 type Shift = (point: WorldMapPoint) => WorldMapPoint;
 
 const shiftOf = (region: JapanRegionId): { x: number; y: number } => ({
@@ -70,6 +77,15 @@ function shiftEdge(edge: WorldMapEdge, shift: Shift, idOf: (id: string) => strin
 /** Deux régions dessinent le même lieu (le Plateau Indigo, vu de Kanto et de Johto) : écart toléré, en pixels de carte. */
 const TWIN_DISTANCE = 8;
 
+/** Les lieux que Red peut atteindre dans chaque région voisine déjà commencée, par leur id de région. */
+export type OpenPlaces = ReadonlyMap<JapanRegionId, ReadonlySet<string>>;
+
+/** L'id d'un lieu sur la carte du Japon vue d'une région. */
+export const japanId = (
+  here: AdventureRegionId,
+  { region, id }: { region: AdventureRegionId; id: string },
+): string => (region === here ? id : `${region}:${id}`);
+
 /**
  * Assemble les cartes. Un lieu que deux régions partagent n'est gardé qu'une fois ; un arbre n'est gardé que
  * par la première région dont le cadre le contient, sinon les bois des bords seraient deux fois plus denses.
@@ -77,6 +93,7 @@ const TWIN_DISTANCE = 8;
 export function joinJapan(
   here: JapanRegionId,
   maps: Readonly<Record<JapanRegionId, WorldMap>>,
+  openPlaces: OpenPlaces,
 ): JapanMap {
   const order = [here, ...JAPAN_REGIONS.filter((region) => region !== here)];
   const nodes: WorldMapNode[] = [];
@@ -103,7 +120,7 @@ export function joinJapan(
         twins.add(node.id);
         continue;
       }
-      const id = region === here ? node.id : `${region}:${node.id}`;
+      const id = japanId(here, { region, id: node.id });
       const moved = { ...node, id, x, y };
       ids.set(node.id, id);
       nodes.push(moved);
@@ -115,7 +132,10 @@ export function joinJapan(
     for (const edge of map.edges) {
       if (!(twins.has(edge.from) && twins.has(edge.to))) {
         const moved = shiftEdge(edge, shift, (id) => ids.get(id) ?? id);
-        edges.push(region === here ? moved : { ...moved, unlock: WorldMapUnlock.Elsewhere });
+        const isOpen =
+          region === here ||
+          [edge.from, edge.to].every((id) => twins.has(id) || openPlaces.get(region)?.has(id));
+        edges.push(isOpen ? moved : { ...moved, unlock: WorldMapUnlock.Elsewhere });
       }
     }
     for (const [x, y, species, scale] of map.trees) {
@@ -133,6 +153,19 @@ export function joinJapan(
       top: corner.y,
       right: corner.x + map.frame.width,
       bottom: corner.y + map.frame.height,
+    });
+  }
+  for (const { from, to, kind, points } of JAPAN_LINKS) {
+    const isOpen = [from, to].every(
+      ({ region, id }) => region === here || openPlaces.get(region)?.has(id),
+    );
+    edges.push({
+      from: japanId(here, from),
+      to: japanId(here, to),
+      kind,
+      unlock: isOpen ? WorldMapUnlock.Start : WorldMapUnlock.Elsewhere,
+      length: lengthOf(points),
+      points,
     });
   }
   return {

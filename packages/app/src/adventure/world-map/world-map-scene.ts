@@ -60,6 +60,8 @@ export class WorldMapScene {
   departureGuard: ((from: string, to: string) => boolean) | null = null;
   /** Faux : un verrou de la trame ferme ce passage, un trajet le contourne s'il peut. */
   isPassageOpen: (from: string, to: string) => boolean = () => true;
+  /** Vrai : ce lieu est d'une autre région, un trajet n'y passe que s'il le faut. */
+  isAbroad: (id: string) => boolean = () => false;
   /** Lieux encore fermés par la trame (Aventure) : assombris, et Red refuse d'y partir. */
   locked: ReadonlySet<string> = new Set();
   /** Le lieu de la prochaine étape de la trame : un « ! » au-dessus. */
@@ -169,7 +171,7 @@ export class WorldMapScene {
         this.camera.approach(
           this.traveller.x,
           this.traveller.y - RED_CAMERA_LIFT,
-          deltaSeconds * this.traveller.speedFactor,
+          deltaSeconds * this.traveller.pace,
         );
       }
     }
@@ -239,12 +241,15 @@ export class WorldMapScene {
   }
 
   /**
-   * Le plus court chemin ouvert depuis là où Red repartira. Sans aucun, celui qui bute sur un verrou, dont
+   * Le plus court chemin ouvert depuis là où Red repartira, dans sa région si elle y suffit. Sans aucun, celui qui bute sur un verrou, dont
    * l'écran dit la raison ; `null` si le nœud est injoignable.
    */
   pathTo(target: string): WorldMapStep[] | null {
     const { origin } = this.traveller;
+    const staysHome = (from: string, to: string): boolean =>
+      !this.isAbroad(to) && this.isPassageOpen(from, to);
     return (
+      findWorldMapPath(this.graph, origin, target, this.unlocked, staysHome) ??
       findWorldMapPath(this.graph, origin, target, this.unlocked, this.isPassageOpen) ??
       findWorldMapPath(this.graph, origin, target, this.unlocked)
     );
