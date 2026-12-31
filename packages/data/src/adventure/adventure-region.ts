@@ -1,4 +1,5 @@
 import type { WorldMap } from "@pokemon-tactic/core";
+import { ADDED_WILDS, withAddedWilds } from "./added-encounters";
 import type { AdventureTrainer } from "./adventure-trainer";
 import { ALOLA_ENCOUNTERS } from "./alola-encounters";
 import { ALOLA_STORY } from "./alola-story";
@@ -84,14 +85,24 @@ export interface AdventureRegion<Text extends string> {
   readonly loadWorldMap: () => Promise<WorldMap>;
 }
 
+const KANTO_WILDS = withAddedWilds(KANTO_ENCOUNTERS, ADDED_WILDS.kanto);
+const JOHTO_WILDS = withAddedWilds(JOHTO_ENCOUNTERS, ADDED_WILDS.johto);
+const HOENN_WILDS = withAddedWilds(HOENN_ENCOUNTERS, ADDED_WILDS.hoenn);
+const SINNOH_WILDS = withAddedWilds(SINNOH_ENCOUNTERS, ADDED_WILDS.sinnoh);
+const UNOVA_WILDS = withAddedWilds(UNOVA_ENCOUNTERS, ADDED_WILDS.unova);
+const KALOS_WILDS = withAddedWilds(KALOS_ENCOUNTERS, ADDED_WILDS.kalos);
+const ALOLA_WILDS = withAddedWilds(ALOLA_ENCOUNTERS, ADDED_WILDS.alola);
+const GALAR_WILDS = withAddedWilds(GALAR_ENCOUNTERS, ADDED_WILDS.galar);
+const PALDEA_WILDS = withAddedWilds(PALDEA_ENCOUNTERS, ADDED_WILDS.paldea);
+
 export const KANTO_REGION = {
   id: AdventureRegionId.Kanto,
   name: "region.kanto",
   music: { trainer: "hgss-kanto-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: KANTO_TRAINERS,
-  encounters: KANTO_ENCOUNTERS,
+  encounters: KANTO_WILDS,
   battleSceneries: KANTO_SCENERIES,
-  story: withHabitatStones(AdventureRegionId.Kanto, KANTO_STORY, KANTO_ENCOUNTERS),
+  story: withHabitatStones(AdventureRegionId.Kanto, KANTO_STORY, KANTO_WILDS),
   loadWorldMap: loadKantoWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -101,9 +112,9 @@ export const JOHTO_REGION = {
   // Aucun thème de champion de Johto dans le paquet : celui de Kanto en attendant.
   music: { trainer: "hgss-johto-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: JOHTO_TRAINERS,
-  encounters: JOHTO_ENCOUNTERS,
+  encounters: JOHTO_WILDS,
   battleSceneries: JOHTO_SCENERIES,
-  story: withHabitatStones(AdventureRegionId.Johto, JOHTO_STORY, JOHTO_ENCOUNTERS),
+  story: withHabitatStones(AdventureRegionId.Johto, JOHTO_STORY, JOHTO_WILDS),
   loadWorldMap: loadJohtoWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -113,9 +124,9 @@ export const HOENN_REGION = {
   // Aucun thème de champion de Hoenn dans le paquet : celui de Kanto en attendant.
   music: { trainer: "oras-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: HOENN_TRAINERS,
-  encounters: HOENN_ENCOUNTERS,
+  encounters: HOENN_WILDS,
   battleSceneries: HOENN_SCENERIES,
-  story: withHabitatStones(AdventureRegionId.Hoenn, HOENN_STORY, HOENN_ENCOUNTERS),
+  story: withHabitatStones(AdventureRegionId.Hoenn, HOENN_STORY, HOENN_WILDS),
   loadWorldMap: loadHoennWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -125,9 +136,9 @@ export const SINNOH_REGION = {
   // Aucun thème de champion de Sinnoh dans le paquet : celui de Kanto en attendant.
   music: { trainer: "dpp-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: SINNOH_TRAINERS,
-  encounters: SINNOH_ENCOUNTERS,
+  encounters: SINNOH_WILDS,
   battleSceneries: SINNOH_SCENERIES,
-  story: withHabitatStones(AdventureRegionId.Sinnoh, SINNOH_STORY, SINNOH_ENCOUNTERS),
+  story: withHabitatStones(AdventureRegionId.Sinnoh, SINNOH_STORY, SINNOH_WILDS),
   loadWorldMap: loadSinnohWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -137,9 +148,9 @@ export const UNOVA_REGION = {
   // Aucun thème de champion d'Unys dans le paquet : celui de Kanto en attendant.
   music: { trainer: "bw-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: UNOVA_TRAINERS,
-  encounters: UNOVA_ENCOUNTERS,
+  encounters: UNOVA_WILDS,
   battleSceneries: UNOVA_SCENERIES,
-  story: withHabitatStones(AdventureRegionId.Unova, UNOVA_STORY, UNOVA_ENCOUNTERS),
+  story: withHabitatStones(AdventureRegionId.Unova, UNOVA_STORY, UNOVA_WILDS),
   loadWorldMap: loadUnovaWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -148,7 +159,7 @@ export const KALOS_REGION = {
   name: "region.kalos",
   music: { trainer: "xy-trainer", leader: "xy-gym" },
   trainers: KALOS_TRAINERS,
-  encounters: KALOS_ENCOUNTERS,
+  encounters: KALOS_WILDS,
   battleSceneries: KALOS_SCENERIES,
   story: KALOS_STORY,
   loadWorldMap: loadKalosWorldMap,
@@ -159,9 +170,9 @@ export const ALOLA_REGION = {
   name: "region.alola",
   music: { trainer: "sm-trainer", leader: "sm-elite" },
   trainers: ALOLA_TRAINERS,
-  encounters: ALOLA_ENCOUNTERS,
+  encounters: ALOLA_WILDS,
   battleSceneries: ALOLA_SCENERIES,
-  story: withHabitatStones(AdventureRegionId.Alola, ALOLA_STORY, ALOLA_ENCOUNTERS),
+  story: withHabitatStones(AdventureRegionId.Alola, ALOLA_STORY, ALOLA_WILDS),
   loadWorldMap: loadAlolaWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -170,9 +181,9 @@ export const GALAR_REGION = {
   name: "region.galar",
   music: { trainer: "swsh-champion", leader: "swsh-champion" },
   trainers: GALAR_TRAINERS,
-  encounters: GALAR_ENCOUNTERS,
+  encounters: GALAR_WILDS,
   battleSceneries: GALAR_SCENERIES,
-  story: withHabitatStones(AdventureRegionId.Galar, GALAR_STORY, GALAR_ENCOUNTERS),
+  story: withHabitatStones(AdventureRegionId.Galar, GALAR_STORY, GALAR_WILDS),
   loadWorldMap: loadGalarWorldMap,
 } as const satisfies AdventureRegion<string>;
 
@@ -181,8 +192,8 @@ export const PALDEA_REGION = {
   name: "region.paldea",
   music: { trainer: "sv-gym", leader: "sv-gym" },
   trainers: PALDEA_TRAINERS,
-  encounters: PALDEA_ENCOUNTERS,
+  encounters: PALDEA_WILDS,
   battleSceneries: PALDEA_SCENERIES,
-  story: withHabitatStones(AdventureRegionId.Paldea, PALDEA_STORY, PALDEA_ENCOUNTERS),
+  story: withHabitatStones(AdventureRegionId.Paldea, PALDEA_STORY, PALDEA_WILDS),
   loadWorldMap: loadPaldeaWorldMap,
 } as const satisfies AdventureRegion<string>;

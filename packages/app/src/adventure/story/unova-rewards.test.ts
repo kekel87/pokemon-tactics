@@ -15,6 +15,8 @@ const LEGENDS_AFTER = {
   volcarona: ["unova-hall-of-fame", 70],
   kyurem: ["unova-hall-of-fame", 75],
   landorus: ["unova-hall-of-fame", 70],
+  thundurus: ["leader-drayden", 40],
+  zekrom: ["unova-hall-of-fame", 50],
 };
 
 const MONKEY_OF = { snivy: "panpour", tepig: "pansage", oshawott: "pansear" };

@@ -362,6 +362,10 @@ export const JOHTO_STORY = {
       nodeId: "whirl-islands",
       needs: { flag: JohtoFlag.HallOfFame },
     },
+    // Dans le jeu ils parcourent la région depuis la Tour Cendrée : ici chacun attend sur une route où on le croise.
+    { species: "raikou", level: 50, nodeId: "route-38-2", needs: { flag: JohtoFlag.HallOfFame } },
+    { species: "entei", level: 50, nodeId: "route-44-1", needs: { flag: JohtoFlag.HallOfFame } },
+    { species: "suicune", level: 50, nodeId: "route-42-1", needs: { flag: JohtoFlag.HallOfFame } },
   ],
   gifts: [
     {

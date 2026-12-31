@@ -81,7 +81,7 @@ const stoneVisits = (region: AdventureRegionId) =>
 
 /** Leur Pokémon ne se rencontre dans aucune région, ou seulement à Kalos, dont la liste ne change pas. */
 const NOWHERE =
-  "audinite baxcalibrite chandelurite chesnaughtite crabominite darkranite delphoxite diancite dragalgite drampanite floettite froslassite galladite greninjite latiasite latiosite magearnite sharpedonite starminite zeraorite zygardite".split(
+  "chesnaughtite darkranite delphoxite diancite dragalgite floettite greninjite magearnite zeraorite zygardite".split(
     " ",
   );
 

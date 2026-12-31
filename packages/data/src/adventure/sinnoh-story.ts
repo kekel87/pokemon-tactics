@@ -458,6 +458,8 @@ export const SINNOH_STORY = {
       needs: { flag: SinnohFlag.StarkMountain },
     },
     { species: "regigigas", level: 1, nodeId: "route-217-5", needs: CHAMPION },
+    // De Hisui, la Sinnoh d'autrefois.
+    { species: "enamorus", level: 70, nodeId: "route-224-2", needs: CHAMPION },
   ],
   gifts: [
     {

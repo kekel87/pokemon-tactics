@@ -614,6 +614,9 @@ export const HOENN_STORY = {
       nodeId: "route-127-1",
       needs: { flag: HoennFlag.WeatherReport },
     },
+    // De l'Île du Sud, au large de ces routes.
+    { species: "latias", level: 50, nodeId: "route-129-1", needs: { flag: HoennFlag.HallOfFame } },
+    { species: "latios", level: 50, nodeId: "route-131-1", needs: { flag: HoennFlag.HallOfFame } },
   ],
   gifts: [
     {

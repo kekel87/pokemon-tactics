@@ -451,6 +451,8 @@ export const KALOS_STORY = {
     bird("chespin", "articuno"),
     bird("fennekin", "zapdos"),
     bird("froakie", "moltres"),
+    // Celui de l'autre version.
+    { species: "yveltal", level: 50, nodeId: "geosenge-town", needs: CHAMPION },
   ],
   gifts: [
     {

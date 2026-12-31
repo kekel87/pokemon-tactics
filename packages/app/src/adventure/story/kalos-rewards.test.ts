@@ -14,6 +14,7 @@ const LEGENDS_AFTER = {
   xerneas: ["kalos-headquarters-cleared", 50],
   zygarde: ["kalos-hall-of-fame", 70],
   mewtwo: ["kalos-hall-of-fame", 70],
+  yveltal: ["kalos-hall-of-fame", 50],
 };
 
 /** L'oiseau de Kanto que chaque starter fait venir après la Ligue. */

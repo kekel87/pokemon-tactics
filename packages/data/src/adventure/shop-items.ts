@@ -29,5 +29,10 @@ export const EVOLUTION_ITEMS = [
   "water-stone",
   "leaf-stone",
   "moon-stone",
+  "sun-stone",
+  "shiny-stone",
+  "dusk-stone",
+  "dawn-stone",
+  "ice-stone",
   "linking-cord",
 ] as const satisfies readonly AdventureItemId[];

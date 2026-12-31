@@ -532,6 +532,14 @@ export const UNOVA_STORY = {
       nodeId: "abundant-shrine",
       needs: { flag: legendFlag("tornadus") },
     },
+    // Ceux de l'autre version, dans les mêmes conditions.
+    {
+      species: "thundurus",
+      level: 40,
+      nodeId: "unova-route-10-2",
+      needs: { badge: "legend-badge" },
+    },
+    { species: "zekrom", level: 50, nodeId: "dragonspiral-tower", needs: CHAMPION },
   ],
   gifts: [
     monkey("snivy", "panpour"),

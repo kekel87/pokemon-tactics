@@ -20,6 +20,13 @@ describe("Paldea, one-time Pokemon and gifts (plan 333)", () => {
       expect(legends).toEqual({
         "ting-lu": ["paldea-hall-of-fame", 60],
         "chi-yu": ["paldea-hall-of-fame", 60],
+        "walking-wake": ["paldea-way-home", 75],
+        "iron-leaves": ["paldea-way-home", 75],
+        "raging-bolt": ["paldea-way-home", 75],
+        "gouging-fire": ["paldea-way-home", 75],
+        munkidori: ["paldea-hall-of-fame", 70],
+        fezandipiti: ["paldea-hall-of-fame", 70],
+        ogerpon: ["paldea-hall-of-fame", 70],
       });
       expect(gifts).toEqual({ koraidon: ["paldea-way-home", 68] });
     },

@@ -1,6 +1,5 @@
 // Évolutions par niveau des Pokémon de Johto (PokeAPI, pokemon_evolution.csv), avec les règles de
-// `kanto-evolutions.ts` : le bonheur devient un niveau. Attendent un objet du sac qui n'existe pas encore :
-// Héliatronc et Joliflor (Pierre Soleil), Mentali et Noctali (bonheur de jour ou de nuit).
+// `kanto-evolutions.ts` : le bonheur devient un niveau.
 
 import type { PokemonGender } from "@pokemon-tactic/core";
 import type { PersonalityHalf } from "./evolution-personality";

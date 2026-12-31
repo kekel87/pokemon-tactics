@@ -2,7 +2,7 @@ import type { LevelEvolution } from "./johto-evolutions";
 
 // Évolutions par niveau des Pokémon de Paldea (PokeAPI, pokemon_evolution.csv), avec les règles de
 // `kanto-evolutions.ts`. Les pas faits hors de sa Ball et le niveau en multijoueur deviennent un niveau. Colossinge,
-// Girafarig, Insolourdo et Scalproie attendent : leur évolution toucherait aussi les autres régions.
+// Girafarig, Insolourdo et Scalproie, qui vivent aussi ailleurs, évoluent par un objet.
 export const PALDEA_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "sprigatito", to: "floragato", level: 16 },
   { from: "floragato", to: "meowscarada", level: 36 },
@@ -31,8 +31,10 @@ export const PALDEA_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "greavard", to: "houndstone", level: 30 },
   { from: "frigibax", to: "arctibax", level: 35 },
   { from: "wooper-paldea", to: "clodsire", level: 20 },
-  // Une armure et une Pierre Glace dans le jeu : le sac n'a ni l'une ni l'autre, un niveau les remplace.
-  { from: "charcadet", to: "armarouge", level: 30 },
-  { from: "cetoddle", to: "cetitan", level: 40 },
+  // Une armure ou l'autre dans le jeu : la personnalité décide.
+  { from: "charcadet", to: "armarouge", level: 30, half: "low" },
+  { from: "charcadet", to: "ceruledge", level: 30, half: "high" },
+  // Mille pièces dans le jeu.
+  { from: "gimmighoul-roaming", to: "gholdengo", level: 50 },
   { from: "arctibax", to: "baxcalibur", level: 54 },
 ];

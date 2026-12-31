@@ -347,14 +347,10 @@ function evolutionText(
       ? "???"
       : getPokemonName(species, getLanguage());
   const conditions =
-    "item" in way
-      ? [itemName(way.item)]
-      : [
-          story("pokedex.atLevel", { level: way.level }),
-          ...(way.gender === undefined || way.gender === PokemonGender.Genderless
-            ? []
-            : [GENDER_SYMBOL[way.gender]]),
-        ];
+    "item" in way ? [itemName(way.item)] : [story("pokedex.atLevel", { level: way.level })];
+  if (way.gender !== undefined && way.gender !== PokemonGender.Genderless) {
+    conditions.push(GENDER_SYMBOL[way.gender]);
+  }
   if (way.half !== undefined) {
     conditions.push(story("pokedex.oneInTwo"));
   }

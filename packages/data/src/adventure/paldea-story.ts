@@ -540,6 +540,49 @@ export const PALDEA_STORY = {
       nodeId: "north-two-3",
       needs: { flag: PaldeaFlag.ShrinesTold },
     },
+    // Les Paradoxe qu'on ne croise qu'une fois, une fois la Zone Zéro finie, et ceux de Septentria.
+    {
+      species: "walking-wake",
+      level: 75,
+      nodeId: "area-zero-1",
+      needs: { flag: PaldeaFlag.WayHome },
+    },
+    {
+      species: "iron-leaves",
+      level: 75,
+      nodeId: "area-zero-2",
+      needs: { flag: PaldeaFlag.WayHome },
+    },
+    {
+      species: "raging-bolt",
+      level: 75,
+      nodeId: "area-zero-3",
+      needs: { flag: PaldeaFlag.WayHome },
+    },
+    {
+      species: "gouging-fire",
+      level: 75,
+      nodeId: "area-zero-3",
+      needs: { flag: PaldeaFlag.WayHome },
+    },
+    {
+      species: "munkidori",
+      level: 70,
+      nodeId: "north-three-2",
+      needs: { flag: PaldeaFlag.HallOfFame },
+    },
+    {
+      species: "fezandipiti",
+      level: 70,
+      nodeId: "south-six-2",
+      needs: { flag: PaldeaFlag.HallOfFame },
+    },
+    {
+      species: "ogerpon",
+      level: 70,
+      nodeId: "tagtree-thicket-2",
+      needs: { flag: PaldeaFlag.HallOfFame },
+    },
   ],
   gifts: [
     {

@@ -1,8 +1,7 @@
 import type { LevelEvolution } from "./johto-evolutions";
 
 // Évolutions par niveau des Pokémon d'Unys (PokeAPI, pokemon_evolution.csv), avec les règles de
-// `kanto-evolutions.ts`. Attendent un objet du sac qui n'existe pas encore : Farfaduvet et Fragilady (Pierre
-// Soleil), Pashmilla (Pierre Éclat), Lugulabre (Pierre Nuit).
+// `kanto-evolutions.ts`.
 export const UNOVA_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "snivy", to: "servine", level: 17 },
   { from: "servine", to: "serperior", level: 36 },

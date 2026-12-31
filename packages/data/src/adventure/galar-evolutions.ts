@@ -1,9 +1,9 @@
+import { PokemonGender } from "@pokemon-tactic/core";
 import type { LevelEvolution } from "./johto-evolutions";
 
 // Évolutions par niveau des Pokémon de Galar (PokeAPI, pokemon_evolution.csv), formes de Galar comprises, avec les
 // règles de `kanto-evolutions.ts` ; l'heure et l'attaque connue tombent. Les conditions étranges du jeu (coups
-// critiques, dégâts subis, bonheur) deviennent un niveau. Attendent un objet du sac qui n'existe pas encore :
-// Darumacho de Galar (Pierre Glace), Ramoloss de Galar. M. Glaquette et Monthracite ne sont pas dans le jeu.
+// critiques, dégâts subis, bonheur) deviennent un niveau. Ramoloss de Galar attend. M. Glaquette et Monthracite ne sont pas dans le jeu.
 export const GALAR_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "grookey", to: "thwackey", level: 16 },
   { from: "thwackey", to: "rillaboom", level: 35 },
@@ -42,4 +42,10 @@ export const GALAR_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "farfetch-d-galar", to: "sirfetch-d", level: 35 },
   { from: "corsola-galar", to: "cursola", level: 38 },
   { from: "yamask-galar", to: "runerigus", level: 34 },
+  // Une tour ou l'autre dans le jeu : la personnalité décide.
+  { from: "kubfu", to: "urshifu", level: 50, half: "low" },
+  { from: "kubfu", to: "urshifu-rapid-strike", level: 50, half: "high" },
+  // Les dégâts de recul encaissés, dans le jeu.
+  { from: "basculin-white-striped", to: "basculegion", level: 40, gender: PokemonGender.Male },
+  { from: "basculin-white-striped", to: "basculegion-f", level: 40, gender: PokemonGender.Female },
 ];

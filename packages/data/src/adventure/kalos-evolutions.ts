@@ -3,8 +3,7 @@ import type { LevelEvolution } from "./johto-evolutions";
 
 // Évolutions par niveau des Pokémon de Kalos (PokeAPI, pokemon_evolution.csv), avec les règles de
 // `kanto-evolutions.ts` ; les conditions en plus (pluie, heure, type Ténèbres dans l'équipe, console retournée) tombent.
-// Attendent un objet du sac qui n'existe pas encore : Florges (Pierre Éclat), Exagide (Pierre Nuit), Iguolta (Pierre
-// Soleil). Némélios n'est pas encore dans le jeu.
+// Némélios n'est pas encore dans le jeu.
 export const KALOS_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "chespin", to: "quilladin", level: 16 },
   { from: "quilladin", to: "chesnaught", level: 36 },

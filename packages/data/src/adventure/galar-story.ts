@@ -472,6 +472,19 @@ export const GALAR_STORY = {
       nodeId: "slumbering-weald",
       needs: { flag: GalarFlag.BrothersBeaten },
     },
+    {
+      species: "zamazenta",
+      level: 70,
+      nodeId: "slumbering-weald",
+      needs: { flag: GalarFlag.BrothersBeaten },
+    },
+    // D'Isolarmure et de Couronneige, que l'Aventure ne visite pas.
+    { species: "kubfu", level: 40, nodeId: "stony-wilderness", needs: CHAMPION },
+    { species: "regieleki", level: 70, nodeId: "bridge-field", needs: CHAMPION },
+    { species: "regidrago", level: 70, nodeId: "hammerlocke-hills", needs: CHAMPION },
+    { species: "glastrier", level: 75, nodeId: "galar-route-8-4", needs: CHAMPION },
+    { species: "spectrier", level: 75, nodeId: "glimwood-tangle-2", needs: CHAMPION },
+    { species: "calyrex", level: 80, nodeId: "galar-route-10-6", needs: CHAMPION },
   ],
   gifts: [
     {

@@ -2,8 +2,7 @@ import { PokemonGender } from "@pokemon-tactic/core";
 import type { LevelEvolution } from "./johto-evolutions";
 
 // Évolutions par niveau des Pokémon d'Alola (PokeAPI, pokemon_evolution.csv), formes d'Alola comprises, avec les règles
-// de `kanto-evolutions.ts` ; l'heure, la version et les attaques connues tombent. Attendent un objet du sac qui n'existe
-// pas encore (Pierre Glace) : Crabominable, Sablaireau et Feunard d'Alola. Piclairon et Argouste ne sont pas dans le jeu :
+// de `kanto-evolutions.ts` ; l'heure, la version et les attaques connues tombent. Piclairon et Argouste ne sont pas dans le jeu :
 // Picassaut passe tout droit à Bazoucan.
 export const ALOLA_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "rowlet", to: "dartrix", level: 17 },
@@ -32,7 +31,11 @@ export const ALOLA_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "jangmo-o", to: "hakamo-o", level: 35 },
   { from: "hakamo-o", to: "kommo-o", level: 45 },
   { from: "cosmog", to: "cosmoem", level: 43 },
-  { from: "cosmoem", to: "solgaleo", level: 53 },
+  // Selon la version dans le jeu : la personnalité décide.
+  { from: "cosmoem", to: "solgaleo", level: 53, half: "low" },
+  { from: "cosmoem", to: "lunala", level: 53, half: "high" },
+  // Quand il connaît Dracochoc dans le jeu.
+  { from: "poipole", to: "naganadel", level: 60 },
   { from: "rattata-alola", to: "raticate-alola", level: 20 },
   { from: "diglett-alola", to: "dugtrio-alola", level: 26 },
   { from: "meowth-alola", to: "persian-alola", level: 28 },

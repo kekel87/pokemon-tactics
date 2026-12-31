@@ -20,6 +20,13 @@ describe("Galar, one-time Pokemon and gifts (plan 332)", () => {
       expect(legends).toEqual({
         eternatus: ["galar-rose-stopped", 60],
         zacian: ["galar-hall-of-fame", 70],
+        zamazenta: ["galar-hall-of-fame", 70],
+        kubfu: ["galar-hall-of-fame", 40],
+        regieleki: ["galar-hall-of-fame", 70],
+        regidrago: ["galar-hall-of-fame", 70],
+        glastrier: ["galar-hall-of-fame", 75],
+        spectrier: ["galar-hall-of-fame", 75],
+        calyrex: ["galar-hall-of-fame", 80],
       });
       expect(gifts).toEqual({
         toxel: ["leader-milo", 5],

@@ -22,6 +22,11 @@ export const AdventureItemId = {
   WaterStone: "water-stone",
   LeafStone: "leaf-stone",
   MoonStone: "moon-stone",
+  SunStone: "sun-stone",
+  ShinyStone: "shiny-stone",
+  DuskStone: "dusk-stone",
+  DawnStone: "dawn-stone",
+  IceStone: "ice-stone",
   /** Remplace l'échange (décision de l'humain du 2026-12-08) : il fait évoluer qui évolue par échange. */
   LinkingCord: "linking-cord",
 } as const;
@@ -133,6 +138,11 @@ export const ADVENTURE_ITEMS: Readonly<Record<AdventureItemId, AdventureItemDefi
   [AdventureItemId.WaterStone]: evolutionItem(AdventureItemId.WaterStone),
   [AdventureItemId.LeafStone]: evolutionItem(AdventureItemId.LeafStone),
   [AdventureItemId.MoonStone]: evolutionItem(AdventureItemId.MoonStone),
+  [AdventureItemId.SunStone]: evolutionItem(AdventureItemId.SunStone),
+  [AdventureItemId.ShinyStone]: evolutionItem(AdventureItemId.ShinyStone),
+  [AdventureItemId.DuskStone]: evolutionItem(AdventureItemId.DuskStone),
+  [AdventureItemId.DawnStone]: evolutionItem(AdventureItemId.DawnStone),
+  [AdventureItemId.IceStone]: evolutionItem(AdventureItemId.IceStone),
   [AdventureItemId.LinkingCord]: evolutionItem(AdventureItemId.LinkingCord),
 };
 

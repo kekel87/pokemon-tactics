@@ -31,6 +31,11 @@ describe("Alola, one-time Pokemon and gifts (plan 331)", () => {
         kartana: [LEAGUE, 60],
         guzzlord: [LEAGUE, 70],
         necrozma: [LEAGUE, 75],
+        pheromosa: [LEAGUE, 60],
+        celesteela: [LEAGUE, 65],
+        stakataka: [LEAGUE, 60],
+        blacephalon: [LEAGUE, 60],
+        poipole: [LEAGUE, 40],
       });
       expect(gifts).toEqual({
         eevee: ["leader-hala", 1],

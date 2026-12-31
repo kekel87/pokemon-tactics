@@ -2,7 +2,7 @@
 // l'Aventure (décision de l'humain du 2026-12-08) : pas d'évolution « bizarre ». L'échange passe par
 // le Fil de Liaison, le bonheur devient un niveau. Cibles limitées aux générations 1 et 2.
 
-import type { PokemonGender } from "@pokemon-tactic/core";
+import { PokemonGender } from "@pokemon-tactic/core";
 import { ALOLA_LEVEL_EVOLUTIONS } from "./alola-evolutions";
 import { type PersonalityHalf, suitsPersonality } from "./evolution-personality";
 import { GALAR_LEVEL_EVOLUTIONS } from "./galar-evolutions";
@@ -92,6 +92,8 @@ export interface ItemEvolution {
   /** Id d'un objet du sac de l'Aventure (`AdventureItemId`). */
   readonly item: string;
   readonly half?: PersonalityHalf;
+  /** Réservée à ce sexe. */
+  readonly gender?: PokemonGender;
 }
 
 export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
@@ -151,14 +153,74 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "applin", to: "appletun", item: "leaf-stone", half: "high" },
   { from: "sinistea", to: "polteageist", item: "moon-stone" },
   { from: "milcery", to: "alcremie", item: "moon-stone" },
+  // Des pierres d'après Rouge Feu. Mentali et Noctali demandent le jour et la nuit : le soleil et la lune ici.
+  { from: "gloom", to: "bellossom", item: "sun-stone" },
+  { from: "cottonee", to: "whimsicott", item: "sun-stone" },
+  { from: "petilil", to: "lilligant", item: "sun-stone" },
+  { from: "helioptile", to: "heliolisk", item: "sun-stone" },
+  { from: "eevee", to: "espeon", item: "sun-stone" },
+  { from: "eevee", to: "umbreon", item: "moon-stone" },
+  { from: "eevee", to: "leafeon", item: "leaf-stone" },
+  { from: "eevee", to: "glaceon", item: "ice-stone" },
+  { from: "eevee", to: "sylveon", item: "shiny-stone" },
+  { from: "roselia", to: "roserade", item: "shiny-stone" },
+  { from: "togetic", to: "togekiss", item: "shiny-stone" },
+  { from: "minccino", to: "cinccino", item: "shiny-stone" },
+  { from: "floette", to: "florges", item: "shiny-stone" },
+  { from: "murkrow", to: "honchkrow", item: "dusk-stone" },
+  { from: "misdreavus", to: "mismagius", item: "dusk-stone" },
+  { from: "lampent", to: "chandelure", item: "dusk-stone" },
+  { from: "doublade", to: "aegislash", item: "dusk-stone" },
+  { from: "kirlia", to: "gallade", item: "dawn-stone", gender: PokemonGender.Male },
+  { from: "snorunt", to: "froslass", item: "dawn-stone", gender: PokemonGender.Female },
+  { from: "sandshrew-alola", to: "sandslash-alola", item: "ice-stone" },
+  { from: "vulpix-alola", to: "ninetales-alola", item: "ice-stone" },
+  { from: "darumaka-galar", to: "darmanitan-galar", item: "ice-stone" },
+  { from: "crabrawler", to: "crabominable", item: "ice-stone" },
+  { from: "cetoddle", to: "cetitan", item: "ice-stone" },
+  // Par lieu magnétique dans le jeu, par cette pierre depuis Épée et Bouclier.
+  { from: "magneton", to: "magnezone", item: "thunder-stone" },
+  { from: "nosepass", to: "probopass", item: "thunder-stone" },
+  // Une attaque connue ou un objet dans le jeu. Un niveau ferait évoluer malgré soi des Pokémon des premières régions
+  // vers une espèce venue plus tard : le Fil de Liaison laisse le choix.
+  { from: "lickitung", to: "lickilicky", item: "linking-cord" },
+  { from: "rhydon", to: "rhyperior", item: "linking-cord" },
+  { from: "tangela", to: "tangrowth", item: "linking-cord" },
+  { from: "electabuzz", to: "electivire", item: "linking-cord" },
+  { from: "magmar", to: "magmortar", item: "linking-cord" },
+  { from: "yanma", to: "yanmega", item: "linking-cord" },
+  { from: "aipom", to: "ambipom", item: "linking-cord" },
+  { from: "gligar", to: "gliscor", item: "linking-cord" },
+  { from: "sneasel", to: "weavile", item: "linking-cord" },
+  { from: "sneasel-hisui", to: "sneasler", item: "linking-cord" },
+  { from: "qwilfish-hisui", to: "overqwil", item: "linking-cord" },
+  { from: "piloswine", to: "mamoswine", item: "linking-cord" },
+  { from: "porygon2", to: "porygon-z", item: "linking-cord" },
+  { from: "dusclops", to: "dusknoir", item: "linking-cord" },
+  { from: "stantler", to: "wyrdeer", item: "linking-cord" },
+  { from: "primeape", to: "annihilape", item: "linking-cord" },
+  { from: "girafarig", to: "farigiraf", item: "linking-cord" },
+  { from: "dunsparce", to: "dudunsparce", item: "linking-cord" },
+  { from: "bisharp", to: "kingambit", item: "linking-cord" },
+  { from: "duraludon", to: "archaludon", item: "linking-cord" },
+  { from: "dipplin", to: "hydrapple", item: "linking-cord" },
+  // La mue laissée par Ningale dans le jeu.
+  { from: "nincada", to: "shedinja", item: "linking-cord" },
+  // L'Augurite Noire et le Bloc de Tourbe : la pierre la plus proche.
+  { from: "scyther", to: "kleavor", item: "dusk-stone" },
+  { from: "ursaring", to: "ursaluna", item: "moon-stone" },
+  // Une troisième pomme, et la théière de Septentria.
+  { from: "applin", to: "dipplin", item: "sun-stone" },
+  { from: "poltchageist", to: "sinistcha", item: "moon-stone" },
 ];
 
 /** L'évolution qu'un objet déclenche sur ce Pokémon, s'il en déclenche une. */
 export function itemEvolutionOf(pokemon: EvolvingPokemon, item: string): ItemEvolution | undefined {
   return ITEM_EVOLUTIONS.find(
-    ({ from, item: needed, half }) =>
+    ({ from, item: needed, half, gender }) =>
       from === pokemon.species &&
       needed === item &&
+      (gender === undefined || gender === pokemon.gender) &&
       suitsPersonality(half, pokemon.personality ?? 0),
   );
 }

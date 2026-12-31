@@ -511,6 +511,12 @@ export const ALOLA_STORY = {
     hunted("kartana", 60, "alola-route-17-2"),
     hunted("guzzlord", 70, "resolution-cave"),
     hunted("necrozma", 75, "ten-carat-hill"),
+    // Celles des autres versions.
+    hunted("pheromosa", 60, "verdant-cavern"),
+    hunted("celesteela", 65, "malie-garden"),
+    hunted("stakataka", 60, "poni-grove"),
+    hunted("blacephalon", 60, "poni-gauntlet"),
+    hunted("poipole", 40, "lake-of-the-sunne"),
   ],
   gifts: [
     {
