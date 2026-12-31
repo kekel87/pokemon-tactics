@@ -133,11 +133,12 @@ Arène jusqu'à la foule de la Ligue (`attendanceOf`, `journey.ts`).
 **Surnoms** (`decision-1391`) : facultatifs et discrets. Un clic sur le nom, dans la fiche de l'Équipe ou du PC, le change ;
 rien n'est proposé à la capture, et le combat garde le nom de l'espèce.
 
-**Compléter le Pokédex** (`decision-1387`, `decision-1389`, `decision-1390`) : toutes les espèces du jeu se trouvent, et un
+**Compléter le Pokédex** (`decision-1387`, `decision-1389`, `decision-1390`, `decision-1394`) : toutes les espèces du jeu se trouvent, et un
 test le garde (`obtainable-species.test.ts`). Ce que les tables des jeux ne donnent pas (pêche, autre version, œufs) est
 dans `added-encounters.ts`, aux mêmes étapes. À la moitié de la génération, le professeur de la région donne un autre
 starter et les dons « un seul au choix » (fossiles, Dojo) se rouvrent ; le dernier starter attend la Ligue. La génération
 complète, ses fabuleux se montrent dans leur région ; l'écran du Pokédex dit combien il en reste et où aller.
+Un starter, un don ou un légendaire relâché revient tant qu'une de ses évolutions manque au Pokédex.
 
 **Robot de test** (plan 315) : `pnpm adventure:robot` joue Kanto du starter à Mewtwo sans écran, avec les vraies règles
 et la vraie sauvegarde, et rend un rapport : blocages, défaites, niveaux par étape, récompenses jamais données.
