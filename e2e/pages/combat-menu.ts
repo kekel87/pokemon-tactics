@@ -78,11 +78,14 @@ export class CombatMenuOverlay {
     await expect(this.dialog).toHaveCount(0);
   }
 
-  /** « Confirmer » n'accepte pas un appui dans l'instant où il s'affiche : on le rejoue jusqu'à la fermeture. */
+  /**
+   * « Confirmer » n'accepte pas un appui dans l'instant où il s'affiche : on le rejoue jusqu'à la fermeture.
+   * `force` : sinon Playwright attend deux images de suite, plus de 500 ms à trois joueurs sans carte graphique.
+   */
   async confirmChoice(): Promise<void> {
     await expect(async () => {
       if ((await this.confirm.count()) > 0) {
-        await this.confirm.click({ timeout: 500 });
+        await this.confirm.click({ timeout: 500, force: true });
       }
       await expect(this.dialog).toHaveCount(0, { timeout: 200 });
     }).toPass({ timeout: 10_000 });
