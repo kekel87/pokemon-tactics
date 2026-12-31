@@ -108,3 +108,26 @@ describe("onAdventureUnsaved", () => {
     expect(tell).toHaveBeenCalledOnce();
   });
 });
+
+describe("onAdventureChanged", () => {
+  const { storage } = createLocalStorageStub();
+
+  beforeEach(() => vi.resetModules());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("says whether the storage took the game", async () => {
+    const { onAdventureChanged, startAdventure } = await import("./adventure-store");
+    const written: boolean[] = [];
+    onAdventureChanged((_save, isWritten) => written.push(isWritten));
+
+    vi.stubGlobal("localStorage", storage);
+    startAdventure(newAdventureSave("Red"));
+    const refuse = () => {
+      throw new DOMException("full", "QuotaExceededError");
+    };
+    vi.stubGlobal("localStorage", { ...storage, setItem: refuse });
+    startAdventure(newAdventureSave("Red"));
+
+    expect(written).toEqual([true, false]);
+  });
+});

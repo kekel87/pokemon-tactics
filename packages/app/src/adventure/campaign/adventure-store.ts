@@ -10,10 +10,12 @@ import {
  * (sauvegarde automatique, plan 255). Un seul point d'écriture : `updateAdventure`.
  */
 let current: AdventureSave | null = null;
-const listeners = new Set<(save: AdventureSave) => void>();
+/** `isWritten` : le stockage a accepté la partie. */
+type AdventureListener = (save: AdventureSave, isWritten: boolean) => void;
+const listeners = new Set<AdventureListener>();
 
-/** Prévenu à chaque écriture de la partie ; rend de quoi se désabonner. */
-export function onAdventureChanged(listener: (save: AdventureSave) => void): () => void {
+/** Prévenu à chaque changement de la partie ; rend de quoi se désabonner. */
+export function onAdventureChanged(listener: AdventureListener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
@@ -36,12 +38,13 @@ export function onAdventureUnsaved(tell: () => void): void {
 
 function changed(save: AdventureSave): void {
   syncPokedex(save);
-  if (!writeAdventureSave(save)) {
+  const isWritten = writeAdventureSave(save);
+  if (!isWritten) {
     unsaved.hasFailed = true;
     noticeUnsaved();
   }
   for (const listener of listeners) {
-    listener(save);
+    listener(save, isWritten);
   }
 }
 

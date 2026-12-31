@@ -8,6 +8,7 @@ import {
   onAdventureUnsaved,
   requireAdventure,
 } from "../../../adventure/campaign/adventure-store";
+import { createSavedNotice } from "../../../adventure/campaign/saved-notice";
 import { showUnsavedNotice } from "../../../adventure/campaign/unsaved-notice";
 import { DialogueBox } from "../../../adventure/dialogue/dialogue-box";
 import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
@@ -16,8 +17,8 @@ import { AdventurePanels } from "../../../adventure/story/adventure-panels";
 import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../../adventure/story/journey";
 import { regionOf } from "../../../adventure/story/regions";
 import {
-  rideActionLabel,
   movesBy,
+  rideActionLabel,
   ridesBetween,
   settleVisited,
   toggleRide,
@@ -41,8 +42,8 @@ import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
 } from "../../../adventure/world-map/load-world-map-atlas";
-import { REGION_MAP_LOOKS } from "../../../adventure/world-map/region-map-look";
 import { pixelIcon } from "../../../adventure/world-map/pixel-icon";
+import { REGION_MAP_LOOKS } from "../../../adventure/world-map/region-map-look";
 import {
   type WorldMapActionItem,
   WorldMapActionMenu,
@@ -298,6 +299,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         map.nodes.map(({ id }) => id),
         current.locked,
       );
+      // Après `settleVisited`, qui écrit la partie à chaque ouverture de la carte.
+      const saved = createSavedNotice();
+      cleanups.push(saved.stop);
       current.traveller.rides = (from, to) => ridesBetween(requireAdventure(), from, to);
       cleanups.push(onAdventureChanged(refreshLocks));
       current.isPassageOpen = (from, to) => lockBetween(requireAdventure(), from, to) === null;
@@ -356,7 +360,16 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         }
         return false;
       };
-      ui.append(place, legend, hud, teamBar, menu.element, panels.element, dialogue.element);
+      ui.append(
+        place,
+        legend,
+        hud,
+        teamBar,
+        menu.element,
+        panels.element,
+        dialogue.element,
+        saved.element,
+      );
       stage.append(ui);
 
       const actionsFor = (node: WorldMapNode): WorldMapActionItem[] => {

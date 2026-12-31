@@ -192,7 +192,6 @@ export class AdventurePanels {
         this.button(SCREEN_LABELS[screen](), () => this.open(screen), `adv-menu-${screen}`),
       ),
       this.button(story("menu.export"), () => this.actions.exportSave(), "adv-menu-export"),
-      this.note(story("panel.autosave")),
     ]);
   }
 
