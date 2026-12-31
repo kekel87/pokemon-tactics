@@ -112,7 +112,7 @@ for (const language of LANGUAGES) {
   ]);
   writeFileSync(
     resolve(OUT, `${language}.json`),
-    `${JSON.stringify(Object.fromEntries(entries), null, 1)}\n`,
+    `${JSON.stringify(Object.fromEntries(entries), null, 2)}\n`,
   );
 }
 process.stdout.write(`${numbers.length} Pokémon, ${LANGUAGES.length} langues\n`);
