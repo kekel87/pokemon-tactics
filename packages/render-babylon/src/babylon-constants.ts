@@ -150,19 +150,20 @@ export const BABYLON_LIQUID_SURFACE_PIXELS_PER_UNIT = 24;
 /**
  * What stands by the water shows in it (2D-HD light only). `day` / `night`: share of the reflection in
  * the colour of the water. `shareByGroup`: how much of it each liquid takes; a group left out reflects
- * nothing. The glints are what the sun or the moon adds to a pixel of water.
+ * nothing. `reach`: only what rises less than this above the water shows, in world units, and only who
+ * stands in it or just over it: higher up, a reflection lands far from what casts it, a stain on its own.
  */
 export const BABYLON_WATER_REFLECTION: {
   readonly day: number;
   readonly night: number;
-  readonly sunGlint: readonly [number, number, number];
-  readonly moonGlint: readonly [number, number, number];
+  readonly reach: number;
+  readonly standing: number;
   readonly shareByGroup: Readonly<Record<string, number>>;
 } = {
   day: 0.4,
-  night: 0.5,
-  sunGlint: [0.4, 0.38, 0.3],
-  moonGlint: [0.2, 0.24, 0.34],
+  night: 0.4,
+  reach: 0.7,
+  standing: 0.1,
   shareByGroup: { water: 1, deep_water: 1, swamp: 0.6 },
 };
 

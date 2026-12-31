@@ -289,12 +289,12 @@ Ivalice Chronicles. Le soleil ne tourne pas avec la caméra ; la brume ne touche
 - **Fenêtres** : `litGlass` (boutique, Centre, toujours allumée) ou `homeGlass` (maison, quelques-unes éteintes) dans
   `scripts/voxel-parts.ts` ; la couleur du verre reste celle du jour, le rendu l'allume.
 - **Cheminées** : `VoxelModel.chimney()` pose la fumée, de jour comme de nuit ; elle s'efface avec la maison.
-- **Reflets sur l'eau** (`BABYLON_WATER_REFLECTION`, `board-reflections.ts`) : 40 % le jour, 50 % la nuit, en lignes de
-  pixels qui ondulent ; rien dans la boue ni la lave. La caméra étant sans perspective, un reflet ne dépend que du côté
-  regardé : le décor est dessiné une fois par côté, les Pokémon et les dresseurs à chaque image. Le reflet s'efface
-  pendant que la caméra tourne. Éclats du soleil ou de la lune, plus nombreux face à lui, aucun en salle. Un seul
-  niveau d'eau par carte se reflète, le plus étendu. Coupé en lumière plate et sans carte graphique ; ondulation figée
-  en mouvement réduit.
+- **Reflets sur l'eau** (`BABYLON_WATER_REFLECTION`, `board-reflections.ts`) : 40 %, en lignes de pixels qui ondulent ;
+  rien dans la boue ni la lave. Seul se reflète ce qui touche l'eau (`reach` pour le décor, `standing` pour les Pokémon
+  et les dresseurs) : plus haut, le reflet tomberait loin de son modèle et se lirait comme une tache. La caméra étant
+  sans perspective, un reflet ne dépend que du côté regardé : le décor est dessiné une fois par côté, les Pokémon et les
+  dresseurs à chaque image. Le reflet s'efface pendant que la caméra tourne. Un seul niveau d'eau par carte se reflète,
+  le plus étendu. Coupé en lumière plate et sans carte graphique ; ondulation figée en mouvement réduit.
 - Bac à sable : lumière plate par défaut (captures de référence), `moment` dans le lien pour l'une des deux.
 
 ## Battle Log

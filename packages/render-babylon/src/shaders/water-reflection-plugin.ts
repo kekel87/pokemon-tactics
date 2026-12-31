@@ -5,9 +5,6 @@ import type { UniformBuffer } from "@babylonjs/core/Materials/uniformBuffer";
 import type { Matrix } from "@babylonjs/core/Maths/math.vector";
 import type { SubMesh } from "@babylonjs/core/Meshes/subMesh";
 import type { Scene } from "@babylonjs/core/scene";
-import { BABYLON_LIQUID_SURFACE_PIXELS_PER_UNIT } from "../babylon-constants.js";
-
-type Tint = readonly [number, number, number];
 
 /** What the water sees above it, drawn by a camera under its surface. */
 export interface ReflectedView {
@@ -26,7 +23,6 @@ export interface WaterReflection {
   readonly moving: ReflectedView;
   /** Share of the reflection in the colour of the water. */
   readonly strength: number;
-  readonly glint: Tint;
 }
 
 /** The reflections of one board, shared by all its waters. */
@@ -39,8 +35,6 @@ export class WaterReflectionSource {
   stillShare = 0;
   /** 0 while the camera turns. */
   movingShare = 0;
-  /** How many glints the sun or the moon throws, seen from this side. */
-  glints = 0;
 
   get reflection(): WaterReflection | null {
     return this.current;
@@ -98,24 +92,22 @@ class WaterReflectionPlugin extends MaterialPluginBase {
         { name: "reflectedMovingMatrix", size: 16, type: "mat4" },
         { name: "reflectedSizes", size: 4, type: "vec4" },
         { name: "reflectedLook", size: 4, type: "vec4" },
-        { name: "reflectedGlint", size: 4, type: "vec4" },
       ],
       fragment: `#ifdef WATER_REFLECTION
         uniform mat4 reflectedStillMatrix;
         uniform mat4 reflectedMovingMatrix;
         uniform vec4 reflectedSizes; // (still width, still height, moving width, moving height)
         uniform vec4 reflectedLook;  // (level, share of the scenery, share of the Pokémon, time)
-        uniform vec4 reflectedGlint; // (colour, how many)
       #endif`,
     };
   }
 
   override bindForSubMesh(uniformBuffer: UniformBuffer): void {
-    const { reflection, stillShare, movingShare, time, glints } = this.source;
+    const { reflection, stillShare, movingShare, time } = this.source;
     if (reflection === null) {
       return;
     }
-    const { still, moving, level, strength, glint } = reflection;
+    const { still, moving, level, strength } = reflection;
     const share = strength * this.share;
     uniformBuffer.updateMatrix("reflectedStillMatrix", still.worldToClip);
     uniformBuffer.updateMatrix("reflectedMovingMatrix", moving.worldToClip);
@@ -133,7 +125,6 @@ class WaterReflectionPlugin extends MaterialPluginBase {
       share * movingShare,
       time,
     );
-    uniformBuffer.updateFloat4("reflectedGlint", ...glint, glints * this.share);
   }
 
   override hardBindForSubMesh(
@@ -180,17 +171,11 @@ class WaterReflectionPlugin extends MaterialPluginBase {
       #endif`,
       CUSTOM_FRAGMENT_MAIN_END: `#ifdef WATER_REFLECTION
         if (abs(vReflectingPlace.y - reflectedLook.x) < 0.02) {
-          vec2 reflectedPixel = floor(vReflectingPlace.xz * ${BABYLON_LIQUID_SURFACE_PIXELS_PER_UNIT}.0);
           vec3 reflectedPlace = vec3(vReflectingPlace.x, reflectedLook.x, vReflectingPlace.z);
           vec4 reflectedFar = reflectedAt(reflectedStill, reflectedStillMatrix, reflectedSizes.xy, reflectedPlace);
           vec4 reflectedNear = reflectedAt(reflectedMoving, reflectedMovingMatrix, reflectedSizes.zw, reflectedPlace);
-          // The objects leave a small number in the alpha channel; the soft lights only leave a colour.
-          float isFar = step(0.05, reflectedFar.a);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, reflectedFar.rgb, reflectedLook.y * isFar)
-            + reflectedFar.rgb * reflectedLook.y * (1.0 - isFar);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, reflectedFar.rgb, reflectedLook.y * step(0.05, reflectedFar.a));
           gl_FragColor.rgb = mix(gl_FragColor.rgb, reflectedNear.rgb, reflectedLook.z * step(0.05, reflectedNear.a));
-          float reflectedDraw = fract(sin(dot(reflectedPixel + floor(reflectedLook.w * 2.5) * 7.0, vec2(12.9898, 78.233))) * 43758.5453);
-          gl_FragColor.rgb += reflectedGlint.rgb * step(1.0 - 0.012 * reflectedGlint.a, reflectedDraw) * (1.0 - isFar);
         }
       #endif`,
     };

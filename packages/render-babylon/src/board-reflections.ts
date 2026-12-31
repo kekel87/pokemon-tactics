@@ -8,6 +8,8 @@ import { Frustum } from "@babylonjs/core/Maths/math.frustum";
 import { Plane } from "@babylonjs/core/Maths/math.plane";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
 import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
+import type { Node } from "@babylonjs/core/node";
 import type { Scene } from "@babylonjs/core/scene";
 import type { DaylightLook } from "@pokemon-tactic/render-ports";
 import { type LoadedTiledMap, planTerrainFaces, TOP_FACE } from "@pokemon-tactic/view-core";
@@ -28,7 +30,7 @@ const LARGEST_SIDE = 2048;
 const SETTLE_MS = 320;
 const FADE_MS = 220;
 
-const STILL = ["top_", "side_", "decoration_", "crowd_", "lamp_halo"];
+const STILL = ["top_", "side_", "decoration_"];
 const MOVING = "pokemon_mat";
 
 /** Corners on the ground, in the world. */
@@ -63,12 +65,23 @@ function isStanding(mesh: AbstractMesh): boolean {
   );
 }
 
-function isMoving(mesh: AbstractMesh): boolean {
+/** The picture leaves empty pixels under the feet: the height is the one of the node that carries it. */
+function feetOf(mesh: AbstractMesh): number {
+  let node: Node = mesh;
+  while (node.parent) {
+    node = node.parent;
+  }
+  return node instanceof TransformNode ? node.getAbsolutePosition().y : 0;
+}
+
+/** Who stands in the water, or just over it. */
+function isInWater(mesh: AbstractMesh, level: number): boolean {
   return (
     mesh.isEnabled() &&
     mesh.isVisible &&
     mesh.layerMask !== SHADOW_ONLY_LAYER &&
-    mesh.material?.name === MOVING
+    mesh.material?.name === MOVING &&
+    feetOf(mesh) < level + BABYLON_WATER_REFLECTION.standing
   );
 }
 
@@ -159,7 +172,7 @@ export function createBoardReflections(
   }
 
   /** Just what the pool can reflect: from any of the four sides, it is as wide and as high. */
-  function viewOf(name: string, pool: Pool, level: number): View {
+  function viewOf(name: string, pool: Pool, level: number, highest: number): View {
     const halfWidth = (pool.maxX - pool.minX + pool.maxZ - pool.minZ) * Math.SQRT1_2 * 0.5;
     const halfHeight = halfWidth * Math.sin(BABYLON_DIMETRIC_ELEVATION);
     const camera = new TargetCamera(name, Vector3.Zero(), scene, false);
@@ -182,13 +195,16 @@ export function createBoardReflections(
     target.setRenderingAutoClearDepthStencil(BABYLON_SPRITE_RENDERING_GROUP, false);
     // Neither the bed nor the feet of who stands in the water.
     const surface = new Plane(0, -1, 0, level);
-    let clipPlane = scene.clipPlane;
+    const ceiling = new Plane(0, 1, 0, -(level + highest));
+    let { clipPlane, clipPlane2 } = scene;
     target.onBeforeRenderObservable.add(() => {
-      clipPlane = scene.clipPlane;
+      ({ clipPlane, clipPlane2 } = scene);
       scene.clipPlane = surface;
+      scene.clipPlane2 = ceiling;
     });
     target.onAfterRenderObservable.add(() => {
       scene.clipPlane = clipPlane;
+      scene.clipPlane2 = clipPlane2;
     });
     scene.customRenderTargets.push(target);
     const middle = new Vector3((pool.minX + pool.maxX) / 2, level, (pool.minZ + pool.maxZ) / 2);
@@ -221,7 +237,7 @@ export function createBoardReflections(
     of: DaylightLook,
     { level, whole, onBoard }: Waters,
   ): { still: View; moving: View } {
-    const still = viewOf("reflected-still", whole, level);
+    const still = viewOf("reflected-still", whole, level, BABYLON_WATER_REFLECTION.reach);
     still.target.renderList = [];
     // The scenery at rest keeps only the faces the camera sees, not those above the water.
     const showWhole = (isWhole: boolean): void => {
@@ -231,25 +247,18 @@ export function createBoardReflections(
     };
     still.target.onBeforeRenderObservable.add(() => showWhole(true));
     still.target.onAfterRenderObservable.add(() => showWhole(false));
-    const moving = viewOf("reflected-moving", onBoard, level);
+    const moving = viewOf("reflected-moving", onBoard, level, REACH);
     // Babylon sorts out what is out of view for the scene, not for a texture with its own list.
     moving.target.renderListPredicate = (mesh) =>
-      isMoving(mesh) && mesh.isInFrustum(moving.frustum);
+      isInWater(mesh, level) && mesh.isInFrustum(moving.frustum);
     const isNight = of.glow.areLampsLit;
     source.set({
       level,
       still,
       moving,
       strength: isNight ? BABYLON_WATER_REFLECTION.night : BABYLON_WATER_REFLECTION.day,
-      glint: isNight ? BABYLON_WATER_REFLECTION.moonGlint : BABYLON_WATER_REFLECTION.sunGlint,
     });
     return { still, moving };
-  }
-
-  /** More of them when the sun or the moon stands before the camera. A room has no sky. */
-  function glintsFrom(azimuth: number, { sun: [x, , z], haze }: DaylightLook): number {
-    const facing = -(x * Math.cos(azimuth) + z * Math.sin(azimuth)) / Math.hypot(x, z);
-    return haze === undefined ? 0 : 0.35 + 0.65 * Math.max(0, facing);
   }
 
   function drawScenery(clouds: number): void {
@@ -310,7 +319,6 @@ export function createBoardReflections(
         seenFrom = azimuth;
         aim(views.still, azimuth);
         aim(views.moving, azimuth);
-        source.glints = glintsFrom(azimuth, look);
         source.stillShare = 0;
         source.movingShare = 0;
         drawnState = null;
