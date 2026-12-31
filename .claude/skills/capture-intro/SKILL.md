@@ -33,6 +33,7 @@ annonce ce qu'il a sacrifié.
   animations comprises). Lance-le en **tâche de fond** pour qu'il reste arrêtable, et annonce-le.
 - La séquence démarre son propre serveur Vite sur le **port du checkout + 2000**. Ne tue **aucun**
   serveur existant, ne touche pas au navigateur de l'humain.
+- **Cadrage** : reculer la caméra d'un cran avant le combat filmé (demande de l'humain, 2026-12-31).
 - **N'ajoute jamais de clic** dans `e2e/capture/` : le premier clic remet `data-input-source` sur la
   souris et le liseré de focus disparaît de l'image. Idem `clickTile()`.
 
