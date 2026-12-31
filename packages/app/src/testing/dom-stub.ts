@@ -47,6 +47,7 @@ export class ElementStub {
   readonly offsetParent = null;
   className = "";
   type = "";
+  value = "";
   src = "";
   alt = "";
   tabIndex = -1;
@@ -78,6 +79,21 @@ export class ElementStub {
     for (const node of nodes) {
       node.parent = this;
     }
+  }
+
+  readonly classList = {
+    add: (name: string): void => {
+      this.className = `${this.className} ${name}`.trim();
+    },
+  };
+
+  appendChild(node: ElementStub): void {
+    this.append(node);
+  }
+
+  /** Kept as text: no markup is read. */
+  set innerHTML(value: string) {
+    this.textContent = value;
   }
 
   replaceChildren(...nodes: ElementStub[]): void {

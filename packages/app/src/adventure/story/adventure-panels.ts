@@ -18,17 +18,16 @@ import { healWithItem } from "../campaign/heal-item";
 import { giveMegaStone, MEGA_STONE_PRICE, otherMegaStone } from "../campaign/mega-stones";
 import { PokedexFilter } from "../campaign/pokedex";
 import { movePokemon, type PokemonPlace, releasePokemon } from "../campaign/pokemon-places";
-import { teachMove } from "../campaign/team-moves";
-import { buySettings, buySpecialMove } from "../campaign/team-settings";
+import { buySettings } from "../campaign/team-settings";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
-import { pixelIcon } from "../world-map/pixel-icon";
+import { type PixelIcon, pixelIcon } from "../world-map/pixel-icon";
 import { type BagNodes, type BagView, bagScreen } from "./bag-screen";
 import { iconRow, itemRow } from "./item-rows";
 import { machinesPanel } from "./machines-panel";
-import { type MovesView, movesPanel } from "./moves-panel";
 import { generationOf, type PokedexNodes, type PokedexView, pokedexScreen } from "./pokedex-screen";
 import { loadPokedexTexts } from "./pokedex-texts";
 import { attachPokemonDrag } from "./pokemon-drag";
+import { PokemonEditor } from "./pokemon-editor";
 import type { PanelButton } from "./pokemon-parts";
 import { itemName, story } from "./story-text";
 import { hasKeyItem, KeyItem } from "./storyline";
@@ -47,6 +46,8 @@ interface MachineClerk {
 /** Ce que les panneaux demandent à la carte. */
 export interface PanelActions {
   exportSave(): void;
+  /** Quitte l'Aventure pour le menu principal ; la partie est déjà enregistrée. */
+  quit(): void;
   evolve(uid: string, itemId: AdventureItemId): void;
   /** Le nom du lieu d'un nœud de la carte, pour les habitats du Pokédex. */
   placeName(nodeId: string): string;
@@ -75,6 +76,7 @@ export class AdventurePanels {
   private body: HTMLElement | null = null;
   private pokedexNodes: PokedexNodes | null = null;
   private bagNodes: BagNodes | null = null;
+  private editor: PokemonEditor | null = null;
   private readonly pokedexView: PokedexView = {
     generation: null,
     filter: PokedexFilter.All,
@@ -85,7 +87,6 @@ export class AdventurePanels {
     held: null,
     isRefused: false,
     releasing: null,
-    draft: null,
     search: { sort: BoxSort.Recent, query: "", types: new Set(), generation: null },
     list: null,
     sheet: null,
@@ -108,6 +109,7 @@ export class AdventurePanels {
   }
 
   close(): void {
+    this.replaceEditor(null);
     this.element.hidden = true;
     this.element.replaceChildren();
     this.redraw = null;
@@ -188,9 +190,9 @@ export class AdventurePanels {
     return true;
   }
 
-  /** L'onglet voisin d'un écran plein, en boucle ; rien dans une fenêtre. */
+  /** L'onglet voisin d'un écran plein, en boucle ; rien dans une fenêtre, ni dans l'éditeur, qui y perdrait ses essais. */
   cycleTab(step: 1 | -1): void {
-    if (this.screen === null) {
+    if (this.screen === null || this.editor !== null) {
       return;
     }
     const screens = this.screens();
@@ -291,8 +293,7 @@ export class AdventurePanels {
   private showTeamScreen(screen: "team" | "box", render: typeof teamScreen): void {
     this.show(() => {
       const { teamView } = this;
-      const isChanging = teamView.draft !== null && teamView.draft.uid === teamView.selected;
-      this.back = teamView.held === null && !isChanging ? null : () => this.release(true);
+      this.back = teamView.held === null ? null : () => this.release(true);
       return render({
         save: requireAdventure(),
         view: teamView,
@@ -344,21 +345,7 @@ export class AdventurePanels {
               giveMegaStone(draft, uid, stone);
             }
           }),
-        openMoves: (uid) => this.moves(uid),
-        edit: (uid, change) => {
-          const { draft } = teamView;
-          teamView.selected = uid;
-          teamView.draft = { uid, change: { ...(draft?.uid === uid && draft.change), ...change } };
-          this.redraw?.();
-        },
-        confirmEdit: () => {
-          const { draft } = teamView;
-          teamView.draft = null;
-          if (draft !== null) {
-            this.change((save) => buySettings(save, draft.uid, draft.change));
-            this.focusPokemon();
-          }
-        },
+        edit: (uid) => this.edit(uid),
       });
     }, screen);
   }
@@ -387,12 +374,16 @@ export class AdventurePanels {
     this.focusPokemon();
   }
 
+  private replaceEditor(editor: PokemonEditor | null): void {
+    this.editor?.destroy();
+    this.editor = editor;
+  }
+
   /** Repose le Pokémon saisi là où il était. */
   private release(redraws = false): void {
     this.teamView.held = null;
     this.teamView.isRefused = false;
     this.teamView.releasing = null;
-    this.teamView.draft = null;
     if (redraws) {
       this.redraw?.();
       this.focusPokemon();
@@ -409,52 +400,39 @@ export class AdventurePanels {
     }
   }
 
-  /** L'écran d'où venait le joueur, sur le bouton par lequel il en était parti. */
-  private backToPokemon(screen: "team" | "box", testid: string): void {
-    this.open(screen);
-    this.focusControl(testid);
-  }
-
   private focusControl(testid: string): void {
     focusableWithin(this.element)
       .find((control) => control.dataset.testid === testid)
       ?.focus();
   }
 
-  /** Ouvre un écran sur un seul Pokémon de l'équipe ou du PC (plan 347). */
-  private showPokemon(
-    uid: string,
-    testid: string,
-    render: (save: AdventureSave, back: () => void) => HTMLElement[],
-  ): void {
+  /** Le constructeur d'équipe sur un seul Pokémon, d'où l'on revient par Annuler ou Appliquer. */
+  private edit(uid: string): void {
+    const save = requireAdventure();
+    const pokemon = findOwned(save, uid);
+    if (pokemon === undefined) {
+      return;
+    }
     const from = this.screen === "box" ? "box" : "team";
-    this.teamView.selected = uid;
     this.release();
-    const back = () => this.backToPokemon(from, testid);
-    this.show(() => render(requireAdventure(), back), from);
-    this.back = back;
-  }
-
-  private moves(uid: string): void {
-    const view: MovesView = { tab: "level", slot: 0 };
-    this.showPokemon(uid, "adv-team-moves", (save, back) => {
-      const pokemon = findOwned(save, uid);
-      return pokemon === undefined
-        ? []
-        : movesPanel({
-            save,
-            pokemon,
-            view,
-            button: this.panelButton,
-            changeView: (change) => {
-              Object.assign(view, change);
-              this.redraw?.();
-            },
-            teach: (moveId) => this.change((draft) => teachMove(draft, uid, view.slot, moveId)),
-            buy: (moveId) => this.change((draft) => buySpecialMove(draft, uid, view.slot, moveId)),
-            back,
-          });
+    this.teamView.selected = uid;
+    const back = () => {
+      this.open(from);
+      this.focusControl("adv-team-edit");
+    };
+    const editor = new PokemonEditor({
+      save,
+      pokemon,
+      button: this.panelButton,
+      cancel: back,
+      apply: (change) => {
+        updateAdventure((draft) => buySettings(draft, uid, change));
+        back();
+      },
     });
+    this.show(() => [editor.element], from, editor);
+    this.back = back;
+    focusFirst(editor.element);
   }
 
   shop(
@@ -524,8 +502,13 @@ export class AdventurePanels {
   }
 
   /** `screen` : un écran plein, sous ses onglets ; sans lui, une fenêtre qui finit par « Fermer ». */
-  private show(render: () => HTMLElement[], screen: FullScreen | null = null): void {
+  private show(
+    render: () => HTMLElement[],
+    screen: FullScreen | null = null,
+    editor: PokemonEditor | null = null,
+  ): void {
     this.back = null;
+    this.replaceEditor(editor);
     this.pokedexNodes = null;
     this.teamView.list = null;
     this.teamView.sheet = null;
@@ -572,9 +555,28 @@ export class AdventurePanels {
     return [this.teamView.list, this.teamView.sheet, this.body];
   }
 
-  /** La barre des écrans pleins : retour à la carte, onglets, argent. */
+  /** Une action sur la partie elle-même ; sur téléphone, son icône seule. */
+  private fileButton(icon: PixelIcon, label: string, run: () => void): HTMLButtonElement {
+    const button = this.button("", run, `adv-${icon}`);
+    button.className = "tb-btn adv-file";
+    button.dataset.variant = "ghost";
+    button.title = label;
+    button.ariaLabel = label;
+    const text = el("span");
+    text.textContent = label;
+    button.append(pixelIcon(icon), text);
+    return button;
+  }
+
+  /** La barre des écrans pleins : retour à la carte, onglets, argent ; dans l'éditeur, la sienne. */
   private header(screen: FullScreen): HTMLElement {
     const header = el("div", "scr-header adv-full-header");
+    const money = el("span", "adv-money");
+    money.textContent = story("settings.price", { price: requireAdventure().money });
+    if (this.editor !== null) {
+      header.append(...this.editor.bar, money);
+      return header;
+    }
     const back = this.closeButton(story("panel.toMap"));
     back.className = "tb-btn";
     back.dataset.variant = "ghost";
@@ -588,17 +590,14 @@ export class AdventurePanels {
       }
       header.append(tab);
     }
-    const money = el("span", "adv-money");
-    money.textContent = story("settings.price", { price: requireAdventure().money });
-    const exportLabel = el("span");
-    exportLabel.textContent = story("menu.export");
-    const exporter = this.button("", () => this.actions.exportSave(), "adv-export");
-    exporter.className = "tb-btn adv-export";
-    exporter.dataset.variant = "ghost";
-    exporter.title = story("menu.export");
-    exporter.ariaLabel = story("menu.export");
-    exporter.append(pixelIcon("export"), exportLabel);
-    header.append(el("span", "scr-header-spacer"), money, ...(screen === "team" ? [exporter] : []));
+    header.append(el("span", "scr-header-spacer"), money);
+    if (screen === "team") {
+      header.append(
+        this.fileButton("save", story("menu.save"), () => updateAdventure(() => undefined)),
+        this.fileButton("export", story("menu.export"), () => this.actions.exportSave()),
+        this.fileButton("quit", story("menu.quit"), () => this.actions.quit()),
+      );
+    }
     return header;
   }
 

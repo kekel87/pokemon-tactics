@@ -134,10 +134,7 @@ export function createWorldMapLegend(): HTMLElement {
       ),
       ride,
       row(
-        {
-          keyboard: keyboardOf(LogicalAction.OpenCombatMenu),
-          gamepad: gamepadOf(LogicalAction.OpenCombatMenu),
-        },
+        { keyboard: keyboardOf(LogicalAction.Cancel), gamepad: gamepadOf(LogicalAction.Cancel) },
         "worldMap.legend.team",
       ),
       row({ keyboard: panKeys(), gamepad: t("controls.padStick") }, "worldMap.legend.camera"),
@@ -147,10 +144,6 @@ export function createWorldMapLegend(): HTMLElement {
           gamepad: joined([LogicalAction.ZoomIn, LogicalAction.ZoomOut], gamepadOf),
         },
         "worldMap.legend.zoom",
-      ),
-      row(
-        { keyboard: keyboardOf(LogicalAction.Cancel), gamepad: gamepadOf(LogicalAction.Cancel) },
-        "worldMap.legend.back",
       ),
     ]),
   );

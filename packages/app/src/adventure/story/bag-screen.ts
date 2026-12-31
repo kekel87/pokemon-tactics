@@ -15,7 +15,7 @@ import { isMegaStone } from "../campaign/mega-stones";
 import { ownedMachines } from "../campaign/team-moves";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
 import { effectText, itemIcon, keyItemIcon } from "./item-rows";
-import { moveSummary } from "./moves-panel";
+import { moveSummary } from "./move-summary";
 import { hpMeter, levelText, type PanelButton, pokemonName } from "./pokemon-parts";
 import { regionalStory } from "./regional-text";
 import { regionOf } from "./regions";
@@ -331,7 +331,7 @@ function pocketsOf(save: AdventureSave): readonly Pocket[] {
 }
 
 function machineEntry({ team }: AdventureSave, moveId: string): BagEntry {
-  const [name, ...facts] = moveSummary({ species: team[0]?.species ?? "" }, { moveId });
+  const [name, ...facts] = moveSummary(team[0]?.species ?? "", moveId);
   const summary = el("div", "adv-known-move");
   summary.append(...facts);
   return {

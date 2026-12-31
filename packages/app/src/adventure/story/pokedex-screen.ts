@@ -259,8 +259,7 @@ function measurements(species: string): string {
 
 function catchCount(save: AdventureSave, species: string): string {
   const { caught, owned } = catchRecord(save, species);
-  const own = story("pokedex.owned", { count: owned });
-  return caught === 0 ? own : `${story("pokedex.catches", { count: caught })} · ${own}`;
+  return `${story("pokedex.catches", { count: caught })} · ${story("pokedex.owned", { count: owned })}`;
 }
 
 /** Les lieux de la région en cours, puis les autres régions où il se rencontre. */

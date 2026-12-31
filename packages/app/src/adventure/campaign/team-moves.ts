@@ -1,4 +1,4 @@
-import { MAX_KNOWN_MOVES, MAX_LEVEL } from "@pokemon-tactic/core";
+import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   getLegalMoves,
   getSpecialMoves,
@@ -50,6 +50,16 @@ export function machineMovesOf(
     .map((moveId) => ({ moveId }));
 }
 
+/** Tout ce qu'il peut prendre sans payer : les attaques de son niveau, puis celles des CT, chacune une fois. */
+export function freeMovesOf(
+  save: MachineOwner,
+  pokemon: Pick<OwnedPokemon, "species" | "level">,
+): readonly TeachableMove[] {
+  const byLevel = levelMovesOf(pokemon);
+  const learnt = new Set(byLevel.map(({ moveId }) => moveId));
+  return [...byLevel, ...machineMovesOf(save, pokemon).filter(({ moveId }) => !learnt.has(moveId))];
+}
+
 const ALL_MACHINES: ReadonlySet<string> = new Set([
   ...Object.values(MACHINE_OF_BADGE),
   ...Object.values(SHOP_MACHINES).flat(),
@@ -84,18 +94,4 @@ export function specialMovesOf(
   return [...new Set([...getSpecialMoves(species), ...neverSold])]
     .filter((moveId) => isPlayableMove(moveId) && !elsewhere.has(moveId))
     .map((moveId) => ({ moveId }));
-}
-
-/** Met `moveId` à la place `slot` ; une attaque déjà connue ne se prend pas deux fois. */
-export function teachMove(
-  save: Pick<AdventureSave, "team" | "box">,
-  uid: string,
-  slot: number,
-  moveId: string,
-): void {
-  const pokemon = [...save.team, ...save.box].find((owned) => owned.uid === uid);
-  if (pokemon === undefined || pokemon.moveIds.includes(moveId)) {
-    return;
-  }
-  pokemon.moveIds[Math.min(slot, pokemon.moveIds.length, MAX_KNOWN_MOVES - 1)] = moveId;
 }

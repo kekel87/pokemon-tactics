@@ -4,7 +4,7 @@ import { getMoveInfo } from "../../team/team-builder-data";
 import { el } from "../../ui/dom/screens/elements";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { machinePrice, machinesForSale, ownedMachines } from "../campaign/team-moves";
-import { moveSummary } from "./moves-panel";
+import { moveSummary } from "./move-summary";
 import { story } from "./story-text";
 
 interface MachinesPanel {
@@ -72,7 +72,7 @@ export function machinesPanel(panel: MachinesPanel): HTMLElement[] {
       face.alt = "";
       faces.append(face);
     }
-    const [name, ...details] = moveSummary({ species }, { moveId });
+    const [name, ...details] = moveSummary(species, moveId);
     const cost = el("small", "adv-machine-price");
     cost.textContent = isOwned ? story("machines.owned") : story("settings.price", { price });
     choice.append(...(name === undefined ? [] : [name]), faces, ...details, cost);

@@ -1,6 +1,7 @@
 import {
   type BaseStats,
   computeCombatStats,
+  DEFAULT_BATTLE_LEVEL,
   SP_PER_STAT_MAX,
   SP_TOTAL_MAX,
   type StatSpread,
@@ -8,6 +9,7 @@ import {
 } from "@pokemon-tactic/core";
 import { type TranslationKey, t } from "../../i18n";
 import { getPlayablePokemonById } from "../../team/team-builder-data";
+import { type EditLimits, limitNote } from "./edit-limits";
 
 type StatKey = keyof BaseStats;
 
@@ -26,6 +28,11 @@ export const STAT_ROWS: StatRowConfig[] = [
 ];
 
 const STAT_MAX_DISPLAY = 200;
+
+/** The stat that fills the bar follows the level: at the battle one, a young Pokémon would show empty bars. */
+export function fullStatBar(level: number): number {
+  return 4 * level + 20;
+}
 
 export interface Preset {
   id: string;
@@ -75,6 +82,7 @@ interface SpRowRefs {
 export class EditRightPanel {
   readonly element: HTMLDivElement;
   private currentSlot: TeamSlot | null = null;
+  private limits: EditLimits | undefined;
   private statRefs: Partial<Record<StatKey, StatRowRefs>> = {};
   private spRefs: Partial<Record<StatKey, SpRowRefs>> = {};
   private spCounter: HTMLDivElement | null = null;
@@ -84,8 +92,13 @@ export class EditRightPanel {
     this.element = document.createElement("div");
   }
 
-  render(slot: TeamSlot): void {
+  private get level(): number {
+    return this.limits?.level ?? DEFAULT_BATTLE_LEVEL;
+  }
+
+  render(slot: TeamSlot, limits?: EditLimits): void {
     this.currentSlot = slot;
+    this.limits = limits;
     if (this.lastPokemonId === slot.pokemonId) {
       this.refreshValues(slot);
       return;
@@ -108,7 +121,7 @@ export class EditRightPanel {
     statsSection.className = "tb-edit-section";
     const statsTitle = document.createElement("div");
     statsTitle.className = "tb-edit-section-title";
-    statsTitle.textContent = t("teamBuilder.section.stats");
+    statsTitle.textContent = t("teamBuilder.section.stats", { level: this.level });
     statsSection.appendChild(statsTitle);
 
     for (const cfg of STAT_ROWS) {
@@ -140,6 +153,14 @@ export class EditRightPanel {
     spTitle.className = "tb-edit-section-title";
     spTitle.textContent = t("teamBuilder.section.statPoints");
     spSection.appendChild(spTitle);
+    if (this.limits !== undefined) {
+      spSection.append(...limitNote(this.limits.statPoints));
+      if (!this.limits.statPoints.isOpen) {
+        this.element.appendChild(spSection);
+        this.refreshValues(slot);
+        return;
+      }
+    }
 
     const counter = document.createElement("div");
     counter.className = "tb-sp-counter";
@@ -215,19 +236,21 @@ export class EditRightPanel {
     if (pokemon === null) {
       return;
     }
+    const { level } = this;
     const stats = computeCombatStats(
       pokemon.definition.baseStats,
-      50,
+      level,
       slot.nature,
       slot.statSpread,
     );
+    const full = this.limits === undefined ? STAT_MAX_DISPLAY : fullStatBar(level);
     for (const cfg of STAT_ROWS) {
       const refs = this.statRefs[cfg.key];
       if (refs === undefined) {
         continue;
       }
       const value = stats[cfg.key];
-      const widthPercent = Math.min(100, (value / STAT_MAX_DISPLAY) * 100);
+      const widthPercent = Math.min(100, (value / full) * 100);
       refs.fill.style.width = `${widthPercent}%`;
       refs.value.textContent = String(value);
     }

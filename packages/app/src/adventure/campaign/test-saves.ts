@@ -28,6 +28,7 @@ import {
   receivePokemon,
   withLateKeyItems,
 } from "./adventure-save";
+import { catchRecord } from "./pokedex";
 
 /**
  * Sauvegardes de test (retour de recette du 2026-12-08) : des points d'étape de la trame, construits
@@ -180,6 +181,8 @@ interface Checkpoint {
   keyItems?: readonly string[];
   /** Espèces croisées sans être capturées. */
   seen?: readonly string[];
+  /** Pokémon relâchés, en plus de ceux qu'il a gardés. */
+  released?: Readonly<Record<string, number>>;
 }
 
 const PARCEL_VISITS = ["parcel", "parcel-delivery"];
@@ -1538,6 +1541,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     ...STORY_CHECKPOINTS["kanto-fini"],
     team: [...STORY_CHECKPOINTS["kanto-fini"].team, ...STORED_POKEMON],
     seen: SEEN_ONLY,
+    released: { charizard: 2, bulbasaur: 4 },
     money: 200_000,
     // Quatre régions finies : tous les réglages d'un Pokémon sont ouverts, et l'anneau est déjà remis.
     flags: [
@@ -3137,5 +3141,8 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
   // Sans étapes notées, comme une partie d'avant le vélo : la carte compte la zone ouverte comme parcourue.
   save.visited = undefined;
   save.keyItems = withLateKeyItems(save);
+  for (const [species, count] of Object.entries(checkpoint.released ?? {})) {
+    save.catches = { ...save.catches, [species]: catchRecord(save, species).owned + count };
+  }
   return save;
 }

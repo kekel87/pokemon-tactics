@@ -70,11 +70,11 @@ import {
 } from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
 import { getInputSystem } from "../../../input/input-system";
-import { cancelToModalOrBack, el, screenHeader, screenHeaderTitle } from "./elements";
+import { cancelToModalOrBack, el } from "./elements";
 
 /**
- * La carte du monde de la région en cours (plans 253 et 322), cœur du mode Aventure (plan 255). Un canvas 2D plein écran
- * sous un en-tête ; cartouche du lieu, menu d'actions, légende, boîte de dialogue et panneaux en DOM
+ * La carte du monde de la région en cours (plans 253 et 322), cœur du mode Aventure (plan 255). Un canvas 2D plein écran,
+ * sans en-tête ; cartouche du lieu, menu d'actions, légende, boîte de dialogue et panneaux en DOM
  * par-dessus. Red part de la position de la sauvegarde ; le directeur joue la trame à ses arrivées.
  */
 export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
@@ -96,13 +96,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const look = REGION_MAP_LOOKS[region.id];
       const screenRoot = el("div", "scr-root wm-screen", "world-map-screen");
       root = screenRoot;
-      const header = screenHeader(goBack);
-      header.append(screenHeaderTitle(t("worldMap.title")));
       const stage = el("div", "wm-stage");
       const status = el("p", "wm-status", "world-map-status");
       status.textContent = t("worldMap.loading");
       stage.append(status);
-      root.append(header, stage);
+      root.append(stage);
       host.append(root);
 
       // L'atlas et la carte se chargent ensemble à l'ouverture, jamais au démarrage du jeu.
@@ -120,7 +118,12 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           navigate("main-menu", params);
           return;
         }
+        const leave = el("button", "tb-btn", "world-map-leave");
+        leave.type = "button";
+        leave.textContent = t("screen.back");
+        leave.addEventListener("click", goBack);
         status.textContent = t("worldMap.loadError");
+        stage.append(leave);
         // biome-ignore lint/suspicious/noConsole: un atlas manquant doit laisser une trace, l'écran ne dit que « pas pu se charger »
         console.error(error);
         return;
@@ -149,6 +152,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const hud = el("div", "adv-hud", "adventure-hud");
       const panels = new AdventurePanels(ui, {
         exportSave: () => exportAdventureSave(requireAdventure()),
+        quit: () => navigate("main-menu", undefined),
         evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
         placeName: (nodeId) => siteLabel(current.graph.node(nodeId)),
       });
@@ -233,6 +237,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       cleanups.push(onAdventureChanged(refreshRide));
       hud.append(
         money,
+        hudButton(story("menu.team"), () => panels.team()),
         hudButton(story("menu.bag"), () => panels.bag()),
         pokedexButton,
         rideButton,
@@ -498,8 +503,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
                 travel(target);
                 return true;
               },
+              // La partie se quitte depuis l'Équipe (decision-1384) : la carte n'a pas d'autre sortie.
               cancel: () => {
-                goBack();
+                commands.openCombatMenu();
                 return true;
               },
               cycleTarget: commands.cycleTarget,

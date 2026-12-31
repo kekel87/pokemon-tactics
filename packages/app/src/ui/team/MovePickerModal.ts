@@ -12,6 +12,7 @@ import {
   getMoveInfo,
 } from "../../team/team-builder-data";
 import { renderPreservingFocus } from "../dom/preserve-focus";
+import { limitNote, type OfferedMove } from "./edit-limits";
 import { focusPickerEntry } from "./picker-focus";
 import { createTypeFilterChip } from "./type-filter-chip";
 
@@ -21,6 +22,8 @@ export interface MovePickerOptions {
   excludeMoveIds?: readonly string[];
   /** Offer every implemented move instead of the pokemon's learnset (sandbox dummy). */
   allMoves?: boolean;
+  /** Offer these alone, in this order, each with its note (Adventure). */
+  offered?: readonly OfferedMove[];
   onSelect: (move: AvailableMove) => void;
 }
 
@@ -30,6 +33,7 @@ interface MoveEntry {
   id: string;
   info: AvailableMove | null;
   implemented: boolean;
+  offer?: OfferedMove;
   /** Normalized FR+EN+id haystack; unimplemented moves fall back to i18n names + id. */
   searchText: string;
 }
@@ -69,6 +73,9 @@ export function openMovePickerModal(options: MovePickerOptions): void {
   let query = "";
 
   const excluded = new Set(options.excludeMoveIds ?? []);
+  const offers = new Map(options.offered?.map((offer) => [offer.moveId, offer]));
+  const learnset =
+    options.offered?.map(({ moveId }) => moveId) ?? getLearnsetForPokemon(options.pokemonId);
   const entries: MoveEntry[] = options.allMoves
     ? getAllMoveInfos().map((info) => ({
         id: info.id,
@@ -76,12 +83,13 @@ export function openMovePickerModal(options: MovePickerOptions): void {
         implemented: true,
         searchText: info.searchText,
       }))
-    : getLearnsetForPokemon(options.pokemonId).map((id) => {
+    : learnset.map((id) => {
         const info = getMoveInfo(id, options.pokemonId);
         return {
           id,
           info,
           implemented: info !== null,
+          offer: offers.get(id),
           searchText:
             info?.searchText ??
             buildSearchText(
@@ -91,6 +99,9 @@ export function openMovePickerModal(options: MovePickerOptions): void {
         };
       });
   entries.sort((a, b) => {
+    if (options.offered !== undefined) {
+      return 0;
+    }
     if (a.implemented !== b.implemented) {
       return a.implemented ? -1 : 1;
     }
@@ -189,7 +200,7 @@ export function openMovePickerModal(options: MovePickerOptions): void {
       row.className = "tb-list-row tb-move-list-row";
       // `disabled` réel plutôt qu'un `data-state` : c'est ce que `focusableControls()` lit pour ne
       // pas proposer une capacité non implémentée au clavier / à la manette (plan 188, trou A).
-      row.disabled = !entry.implemented;
+      row.disabled = !entry.implemented || entry.offer?.isOpen === false;
       if (entry.info !== null) {
         row.title = entry.info.shortDescription;
       }
@@ -217,6 +228,9 @@ export function openMovePickerModal(options: MovePickerOptions): void {
       const name = document.createElement("span");
       name.className = "name";
       name.textContent = getMoveName(entry.id, getLanguage());
+      if (entry.offer !== undefined) {
+        name.append(...limitNote(entry.offer));
+      }
       row.appendChild(name);
 
       const power = document.createElement("span");

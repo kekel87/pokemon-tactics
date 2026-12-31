@@ -29,6 +29,7 @@ import {
 import { createMovesList } from "../dom/MovesList";
 import { focusFromScript } from "../dom/preserve-focus";
 import { registerMenuInput } from "../dom/screens/elements";
+import { type EditLimits, limitNote } from "./edit-limits";
 import { openItemPickerModal } from "./ItemPickerModal";
 import { appendNatureLabel, openNaturePickerModal } from "./NaturePickerModal";
 import { NATURE_I18N, NATURE_ORDER } from "./natures";
@@ -112,7 +113,7 @@ export class EditLeftPanel {
     this.element.innerHTML = "";
   }
 
-  render(slot: TeamSlot, lostMoves: ReadonlySet<string> | undefined): void {
+  render(slot: TeamSlot, lostMoves: ReadonlySet<string> | undefined, limits?: EditLimits): void {
     this.clear();
     const pokemon = getPlayablePokemonById(slot.pokemonId);
     if (pokemon === null) {
@@ -135,7 +136,7 @@ export class EditLeftPanel {
     name.dataset.testid = "pokemon-edit-name";
     name.textContent = pokemon.name;
     nameRow.appendChild(name);
-    const genderToggle = this.renderGenderToggle(pokemon, slot);
+    const genderToggle = limits === undefined ? this.renderGenderToggle(pokemon, slot) : null;
     if (genderToggle !== null) {
       nameRow.appendChild(genderToggle);
     }
@@ -152,21 +153,25 @@ export class EditLeftPanel {
     info.appendChild(sub);
     const lvl = document.createElement("div");
     lvl.className = "tb-edit-sub";
-    lvl.textContent = t("infoPanel.level", { level: DEFAULT_BATTLE_LEVEL });
+    lvl.textContent = t("infoPanel.level", { level: limits?.level ?? DEFAULT_BATTLE_LEVEL });
     info.appendChild(lvl);
     header.appendChild(info);
 
     // Set OP button (top-right)
-    const setOpWrapper = document.createElement("div");
-    setOpWrapper.style.marginLeft = "auto";
-    setOpWrapper.appendChild(this.renderSetOpButton(slot.pokemonId));
-    header.appendChild(setOpWrapper);
+    if (limits === undefined) {
+      const setOpWrapper = document.createElement("div");
+      setOpWrapper.style.marginLeft = "auto";
+      setOpWrapper.appendChild(this.renderSetOpButton(slot.pokemonId));
+      header.appendChild(setOpWrapper);
+    }
     this.element.appendChild(header);
 
-    this.element.appendChild(this.renderAbilitySection(pokemon, slot));
-    this.element.appendChild(this.renderItemSection(slot));
-    this.element.appendChild(this.renderNatureSection(slot));
-    this.element.appendChild(this.renderMovesSection(slot, lostMoves));
+    this.element.appendChild(this.renderAbilitySection(pokemon, slot, limits));
+    if (limits === undefined) {
+      this.element.appendChild(this.renderItemSection(slot));
+    }
+    this.element.appendChild(this.renderNatureSection(slot, limits));
+    this.element.appendChild(this.renderMovesSection(slot, lostMoves, limits));
   }
 
   private renderGenderToggle(pokemon: PlayablePokemon, slot: TeamSlot): HTMLElement | null {
@@ -265,7 +270,11 @@ export class EditLeftPanel {
   }
 
   /** The abilities of the form the held item imposes, as in battle: the slot keeps the team's choice. */
-  private renderAbilitySection(pokemon: PlayablePokemon, slot: TeamSlot): HTMLElement {
+  private renderAbilitySection(
+    pokemon: PlayablePokemon,
+    slot: TeamSlot,
+    limits: EditLimits | undefined,
+  ): HTMLElement {
     const abilityIds = getPokemonAbilities(resolveHeldItemForm(pokemon.id, slot.heldItemId)).all;
     const battleAbility = getBattleAbility(pokemon.id, slot.heldItemId, slot.ability);
     const section = document.createElement("div");
@@ -302,6 +311,14 @@ export class EditLeftPanel {
       const span = document.createElement("span");
       span.textContent = info?.name ?? abilityId;
       option.appendChild(span);
+      if (limits !== undefined) {
+        const offer = limits.ability(abilityId);
+        option.append(...limitNote(offer));
+        if (!offer.isOpen) {
+          input.disabled = true;
+          option.dataset.state = "disabled";
+        }
+      }
       group.appendChild(option);
     }
     if (abilityIds.length === 0) {
@@ -362,7 +379,7 @@ export class EditLeftPanel {
     return section;
   }
 
-  private renderNatureSection(slot: TeamSlot): HTMLElement {
+  private renderNatureSection(slot: TeamSlot, limits: EditLimits | undefined): HTMLElement {
     const section = document.createElement("div");
     section.className = "tb-edit-section";
     const title = document.createElement("div");
@@ -379,6 +396,10 @@ export class EditLeftPanel {
     trigger.dataset.testid = "pokemon-edit-nature-value";
     trigger.classList.add("tb-nature-trigger");
     appendNatureLabel(trigger, slot.nature, NATURE_I18N[slot.nature]);
+    if (limits !== undefined) {
+      trigger.append(...limitNote(limits.nature));
+      trigger.disabled = !limits.nature.isOpen;
+    }
     trigger.addEventListener("click", () => {
       openNaturePickerModal({
         natures: NATURE_ORDER,
@@ -400,6 +421,7 @@ export class EditLeftPanel {
   private renderMovesSection(
     slot: TeamSlot,
     lostMoves: ReadonlySet<string> | undefined,
+    limits: EditLimits | undefined,
   ): HTMLElement {
     const section = document.createElement("div");
     section.className = "tb-edit-section";
@@ -411,6 +433,7 @@ export class EditLeftPanel {
       pokemonId: slot.pokemonId,
       moves: [...slot.moveIds],
       lostMoves,
+      offered: limits?.moves,
       onChange: (slotIndex, moveId) => this.callbacks.onMoveChange(slotIndex, moveId),
     });
     section.appendChild(movesList.element);

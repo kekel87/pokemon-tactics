@@ -20,6 +20,7 @@ function openPanels(edit: (save: ReturnType<typeof buildTestSave>) => void = () 
   const host = new ElementStub("div", { activeElement: null });
   const panels = new AdventurePanels(host as unknown as HTMLElement, {
     exportSave: () => undefined,
+    quit: () => undefined,
     evolve: () => undefined,
     placeName: (nodeId) => nodeId,
   });
@@ -80,7 +81,7 @@ describe("adventure panels and the Pokédex", () => {
     expect(root.textContent).toContain("il te faut 1 badge(s) de la région");
   });
 
-  it.each([["adv-team-moves", "adv-moves-back"]])(
+  it.each([["adv-team-edit", "adv-settings-cancel"]])(
     "goes back from %s to the same Pokémon in the team, then closes",
     (entry, back) => {
       const { panels, root, click } = openPanels((save) => {
@@ -425,7 +426,7 @@ describe("moving a Pokémon in the team and the PC", () => {
   });
 });
 
-describe("the moves of a Pokémon, from the team", () => {
+describe("the team builder on a Pokémon of the Adventure", () => {
   beforeEach(() => {
     vi.stubGlobal("localStorage", createLocalStorageStub().storage);
     vi.stubGlobal("document", createDocumentStub());
@@ -436,79 +437,61 @@ describe("the moves of a Pokémon, from the team", () => {
     vi.unstubAllGlobals();
   });
 
-  it("puts a TM won from a Gym Leader in the chosen place, and keeps the TM", () => {
-    const { root, click } = openPanels((save) => {
-      save.badges.push("earth-badge");
-      const charizard = createOwnedPokemon(save, "charizard", 65);
-      charizard.moveIds = ["flare-blitz", "inferno", "heat-wave", "flamethrower"];
-      save.team = [charizard];
-    });
-    click("adv-tab-team");
-    click("adv-team-moves");
-    root.byTestId("adv-move-slot")[1]?.click();
-    click("adv-moves-tab-machine");
-    click("adv-move-choice");
-
-    expect(requireAdventure().team[0]?.moveIds).toEqual([
-      "flare-blitz",
-      "earthquake",
-      "heat-wave",
-      "flamethrower",
-    ]);
-    expect(root.byTestId("adv-move-choice")).toHaveLength(1);
-  });
-});
-
-describe("the paid settings of a Pokémon, from the team", () => {
-  beforeEach(() => {
-    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
-    vi.stubGlobal("document", createDocumentStub());
-    vi.stubGlobal("HTMLElement", ElementStub);
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+  const withStatPoints = (save: ReturnType<typeof buildTestSave>): void => {
+    save.flags.push(REGIONS.kanto.story.championFlag);
+    save.money = 5000;
+  };
+  const spread = (root: ElementStub, points: number): void => {
+    const slider = root.byTestId("pokemon-edit-sp-slider")[0];
+    if (slider === undefined) {
+      throw new Error("no slider");
+    }
+    slider.value = String(points);
+    slider.dispatch("input");
+  };
+  const total = (root: ElementStub) => root.byTestId("adv-editor-price")[0]?.textContent;
 
   it("says what opens the stat points, and offers none before", () => {
     const { root, click } = openPanels();
-    click("adv-tab-team");
+    click("adv-team-edit");
 
     expect(root.textContent).toContain(story("settings.lockedOne"));
-    expect(root.byTestId("adv-stat-more")).toHaveLength(0);
+    expect(root.byTestId("pokemon-edit-sp-slider")).toHaveLength(0);
+    expect(root.byTestId("adv-tab-team")).toHaveLength(0);
   });
 
-  it("changes the sheet at once, and pays only when confirmed", () => {
-    const { root, click } = openPanels((save) => {
-      save.flags.push(REGIONS.kanto.story.championFlag);
-      save.money = 5000;
-    });
-    click("adv-tab-team");
-    expect(root.byTestId("adv-pending")).toHaveLength(0);
-    click("adv-stat-more");
-    click("adv-stat-more");
+  it("follows the price, and pays only once applied", () => {
+    const { root, click } = openPanels(withStatPoints);
+    click("adv-team-edit");
+    expect(total(root)).toBe(story("settings.total", { price: 0 }));
+    spread(root, 8);
+    expect(total(root)).toBe(story("settings.total", { price: 1600 }));
     expect(requireAdventure().money).toBe(5000);
-    expect(root.byTestId("adv-settings-confirm")[0]?.textContent).toBe(
-      story("settings.confirm", { price: 1600 }),
-    );
-    click("adv-settings-confirm");
+    click("adv-settings-apply");
 
     expect(requireAdventure().team[0]?.statSpread).toEqual({ hp: 8 });
     expect(requireAdventure().money).toBe(3400);
-    expect(root.byTestId("adv-pending")).toHaveLength(0);
+    expect(root.byTestId("adv-editor")).toHaveLength(0);
   });
 
-  it("gives the changes up on Escape, before closing", () => {
-    const { panels, root, click } = openPanels((save) => {
-      save.flags.push(REGIONS.kanto.story.championFlag);
-      save.money = 5000;
-    });
-    click("adv-tab-team");
-    click("adv-stat-more");
+  it("says how much is missing, and applies nothing", () => {
+    const { root, click } = openPanels(withStatPoints);
+    click("adv-team-edit");
+    spread(root, 32);
+    expect(total(root)).toBe(story("settings.missing", { price: 6400, missing: 1400 }));
+    click("adv-settings-apply");
+
+    expect(requireAdventure().money).toBe(5000);
+    expect(root.byTestId("adv-editor")).toHaveLength(1);
+  });
+
+  it("gives everything up on Escape, before closing", () => {
+    const { panels, root, click } = openPanels(withStatPoints);
+    click("adv-team-edit");
+    spread(root, 8);
     panels.cancel();
 
-    expect(panels.isOpen).toBe(true);
-    expect(root.byTestId("adv-pending")).toHaveLength(0);
+    expect(root.byTestId("adv-editor")).toHaveLength(0);
     expect(requireAdventure().team[0]?.statSpread ?? {}).toEqual({});
     panels.cancel();
     expect(panels.isOpen).toBe(false);

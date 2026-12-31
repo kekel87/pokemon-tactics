@@ -166,7 +166,7 @@ test.describe("§6.2 Aventure sur un petit téléphone", () => {
     }
   });
 
-  test("à la manette, bas traverse les stats et B revient à l'Équipe sur le même Pokémon", async ({
+  test("à la manette, bas traverse les réglettes et B revient à l'Équipe sur le même Pokémon", async ({
     page,
     adventureMap,
   }) => {
@@ -176,17 +176,17 @@ test.describe("§6.2 Aventure sur un petit téléphone", () => {
     await adventureMap.openMenuPanel("Équipe");
     const third = adventureMap.teamSlots.nth(2);
     await third.click();
-    const settings = adventureMap.panel.getByRole("button", { name: "Réglages" });
-    await settings.click();
+    const edit = adventureMap.panel.getByRole("button", { name: "Modifier" });
+    await edit.click();
 
-    await adventureMap.panel.getByRole("button", { name: "Points de stats" }).focus();
-    for (const stat of ["PV", "Def", "SpD"]) {
+    await adventureMap.statSlider("hp").focus();
+    for (const stat of ["attack", "defense", "spAttack"]) {
       await tapPadButton(page, PadButton.DpadDown);
-      await expect(adventureMap.panel.getByRole("button", { name: `${stat} −` })).toBeFocused();
+      await expect(adventureMap.statSlider(stat)).toBeFocused();
     }
 
     await tapPadButton(page, PadButton.B);
-    await expect(settings).toBeFocused();
+    await expect(edit).toBeFocused();
     await expect(third).toHaveAttribute("data-state", "active");
     await tapPadButton(page, PadButton.B);
     await expect(adventureMap.panel).toBeHidden();

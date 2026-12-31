@@ -93,6 +93,18 @@
     line-height: var(--line-height-base);
   }
 
+  /* Aventure : le prix d'un réglage, son origine ou ce qui l'ouvre. */
+  .tb-limit-note {
+    margin-inline-start: auto;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: normal;
+
+    .name > & {
+      margin-inline-start: var(--spacing-md);
+    }
+  }
+
   .tb-radio-group {
     display: flex;
     flex-direction: column;

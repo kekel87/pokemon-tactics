@@ -375,7 +375,6 @@ export interface Translations {
   "adventure.tutorial.attack": string;
   "adventure.tutorial.trainer": string;
   "adventure.new": string;
-  "worldMap.title": string;
   "worldMap.loading": string;
   "worldMap.loadError": string;
   "worldMap.onTheWay": string;
@@ -400,7 +399,6 @@ export interface Translations {
   "worldMap.legend.team": string;
   "worldMap.legend.camera": string;
   "worldMap.legend.zoom": string;
-  "worldMap.legend.back": string;
   "menu.battle": string;
   "battle.replaySection": string;
   "battle.copyReplay": string;

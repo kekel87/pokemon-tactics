@@ -16,9 +16,9 @@ import { getLanguage } from "../../i18n";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getItemIconUrl } from "../../team/item-icon-sheet";
 import { el } from "../../ui/dom/screens/elements";
-import { type AdventureSave, maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
+import { maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure } from "../campaign/adventure-store";
-import { type Feature, isOpen, OPENS_AFTER } from "../campaign/finished-regions";
+import { type Feature, OPENS_AFTER } from "../campaign/finished-regions";
 import { missingObedience } from "../campaign/obedience";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { regionalStory } from "./regional-text";
@@ -141,14 +141,8 @@ function disobedienceWarning(missing: ObedienceStep): string {
     : story("panel.disobeysLeague");
 }
 
-/** Ce qui manque pour ouvrir ce réglage ; rien s'il est ouvert. */
-export function lockNote(save: AdventureSave, feature: Feature): HTMLElement[] {
-  if (isOpen(save, feature)) {
-    return [];
-  }
+/** Ce qui manque pour ouvrir ce réglage. */
+export function lockText(feature: Feature): string {
   const count = OPENS_AFTER[feature];
-  const node = el("small", "adv-lock");
-  node.textContent =
-    count === 1 ? story("settings.lockedOne") : story("settings.locked", { count });
-  return [node];
+  return count === 1 ? story("settings.lockedOne") : story("settings.locked", { count });
 }

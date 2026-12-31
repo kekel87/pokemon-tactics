@@ -76,11 +76,13 @@ export function matchesFilter({ status }: PokedexEntry, filter: PokedexFilter): 
 
 /** Combien de fois le joueur en a capturé un, et combien l'accompagnent ou attendent au PC. */
 export function catchRecord(
-  { catches = {}, team, box }: AdventureSave,
+  { catches = {}, caught, team, box }: AdventureSave,
   species: string,
 ): { readonly caught: number; readonly owned: number } {
-  return {
-    caught: catches[species] ?? 0,
-    owned: [...team, ...box].filter((pokemon) => getSpeciesId(pokemon.species) === species).length,
-  };
+  const owned = [...team, ...box].filter(
+    (pokemon) => getSpeciesId(pokemon.species) === species,
+  ).length;
+  // Les anciennes parties ne comptaient pas, et une évolution ou un cadeau n'est pas une prise : au moins ceux qu'il a.
+  const least = Math.max(owned, caught.includes(species) ? 1 : 0);
+  return { caught: Math.max(catches[species] ?? 0, least), owned };
 }

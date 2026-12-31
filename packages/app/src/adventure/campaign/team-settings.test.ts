@@ -7,17 +7,15 @@ import {
   maxHpOf,
   type OwnedPokemon,
 } from "./adventure-save";
-import { specialMovesOf } from "./team-moves";
+import { levelMovesOf, specialMovesOf } from "./team-moves";
 import {
   abilityChoicesOf,
   buySettings,
-  buySpecialMove,
   chosenAbilityOf,
   currentAbilityOf,
   SETTING_PRICES,
   settingsPrice,
   statSpreadPrice,
-  withPoints,
 } from "./team-settings";
 import { buildTestSave } from "./test-saves";
 
@@ -36,21 +34,6 @@ describe("the paid settings of a Pokémon (plan 347)", () => {
     save.money = RICH;
     pokemon = createOwnedPokemon(save, "arcanine", 50, () => 0);
     save.box.push(pokemon);
-  });
-
-  it("keeps the points within a stat and within the total", () => {
-    expect(withPoints({}, "attack", 40)).toEqual({ attack: 32 });
-    expect(withPoints({ attack: 32, speed: 32 }, "hp", 4)).toEqual({
-      attack: 32,
-      speed: 32,
-      hp: 2,
-    });
-    expect(withPoints({ attack: 32, speed: 32, hp: 2 }, "defense", 4)).toEqual({
-      attack: 32,
-      speed: 32,
-      hp: 2,
-    });
-    expect(withPoints({ attack: 2 }, "attack", -4)).toEqual({});
   });
 
   it("asks for the added points only", () => {
@@ -113,22 +96,43 @@ describe("the paid settings of a Pokémon (plan 347)", () => {
     }
     pokemon.moveIds = ["bite", "roar"];
     finishRegions(1);
-    expect(buySpecialMove(save, pokemon.uid, 0, special.moveId)).toBe(false);
+    const moveIds = [special.moveId, "roar"];
+    expect(buySettings(save, pokemon.uid, { moveIds })).toBe(false);
 
     finishRegions(2);
-    expect(buySpecialMove(save, pokemon.uid, 0, special.moveId)).toBe(true);
-    expect(pokemon.moveIds).toEqual([special.moveId, "roar"]);
+    expect(buySettings(save, pokemon.uid, { moveIds })).toBe(true);
+    expect(pokemon.moveIds).toEqual(moveIds);
     expect(save.money).toBe(RICH - SETTING_PRICES.specialMove);
-    buySpecialMove(save, pokemon.uid, 1, special.moveId);
+    // Déjà connue, la déplacer ne coûte rien.
+    expect(buySettings(save, pokemon.uid, { moveIds: ["roar", special.moveId] })).toBe(true);
     expect(save.money).toBe(RICH - SETTING_PRICES.specialMove);
+  });
+
+  it("changes the moves of its level for free, and refuses those out of reach or taken twice", () => {
+    pokemon.moveIds = ["roar"];
+    const [learnt] = levelMovesOf(pokemon).filter(({ moveId }) => moveId !== "roar");
+    if (learnt === undefined) {
+      throw new Error("no level move");
+    }
+    const moveIds = ["roar", learnt.moveId];
+    expect(settingsPrice(save, pokemon, { moveIds })).toBe(0);
+    expect(buySettings(save, pokemon.uid, { moveIds })).toBe(true);
+    expect(pokemon.moveIds).toEqual(moveIds);
+    expect(save.money).toBe(RICH);
+
+    finishRegions(4);
+    for (const refused of [[], ["roar", "roar"], ["surf"]]) {
+      expect(buySettings(save, pokemon.uid, { moveIds: refused })).toBe(false);
+    }
+    expect(pokemon.moveIds).toEqual(moveIds);
   });
 
   it("asks one price for several changes, and applies all of them or none", () => {
     pokemon.nature = Nature.Bold;
     const change = { statSpread: { speed: 8 }, nature: Nature.Jolly } as const;
     const price = 8 * SETTING_PRICES.statPoint + SETTING_PRICES.nature;
-    expect(settingsPrice(pokemon, change)).toBe(price);
-    expect(settingsPrice(pokemon, { statSpread: {}, nature: Nature.Bold })).toBeNull();
+    expect(settingsPrice(save, pokemon, change)).toBe(price);
+    expect(settingsPrice(save, pokemon, { statSpread: {}, nature: Nature.Bold })).toBeNull();
 
     finishRegions(1);
     expect(buySettings(save, pokemon.uid, change)).toBe(false);

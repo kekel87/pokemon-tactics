@@ -1,6 +1,7 @@
 import { t } from "../../i18n";
 import { getCategoryIconUrl, getTypeIconUrl } from "../../team/asset-paths";
 import { getMoveInfo } from "../../team/team-builder-data";
+import type { OfferedMove } from "../team/edit-limits";
 import { openMovePickerModal } from "../team/MovePickerModal";
 
 export interface CreateMovesListOptions {
@@ -9,6 +10,8 @@ export interface CreateMovesListOptions {
   slotsCount?: number;
   /** Let the picker offer every implemented move, not just the pokemon's learnset (sandbox dummy). */
   allMoves?: boolean;
+  /** Let the picker offer these alone (Adventure). */
+  offered?: readonly OfferedMove[];
   /** Moves of the list the Pokémon no longer learns: their row says so. */
   lostMoves?: ReadonlySet<string>;
   onChange: (slotIndex: number, moveId: string) => void;
@@ -110,6 +113,7 @@ export function createMovesList(options: CreateMovesListOptions): MovesList {
       slotIndex,
       excludeMoveIds,
       allMoves: options.allMoves,
+      offered: options.offered,
       onSelect: (move) => {
         currentMoves[slotIndex] = move.id;
         renderRow(slotIndex);

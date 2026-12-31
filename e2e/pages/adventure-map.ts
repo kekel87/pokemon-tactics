@@ -122,10 +122,13 @@ export class AdventureMap {
     }).toPass({ timeout: 20_000 });
   }
 
-  /** Panneau Menu → bouton `name` (Équipe, Sac…). */
+  /** La réglette d'une stat, dans l'éditeur d'un Pokémon. */
+  statSlider(stat: string): Locator {
+    return this.panel.locator(`[data-testid="pokemon-edit-sp-slider"][data-stat="${stat}"]`);
+  }
+
+  /** Écran `name` (Équipe, Sac…) par son bouton sur la carte. */
   async openMenuPanel(name: string): Promise<void> {
-    await this.page.getByRole("button", { name: "Menu", exact: true }).click();
-    // Le Sac et le Pokédex ont aussi leur bouton sur la carte.
-    await this.panel.getByRole("button", { name, exact: true }).click();
+    await this.worldMap.getByRole("button", { name, exact: true }).click();
   }
 }

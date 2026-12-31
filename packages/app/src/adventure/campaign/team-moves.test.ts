@@ -7,13 +7,13 @@ import {
 } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ALL_REGIONS } from "../story/regions";
-import { createOwnedPokemon, isPlayableMove, newAdventureSave } from "./adventure-save";
+import { isPlayableMove } from "./adventure-save";
 import {
+  freeMovesOf,
   levelMovesOf,
   machineMovesOf,
   ownedMachines,
   specialMovesOf,
-  teachMove,
 } from "./team-moves";
 
 describe("the moves a Pokémon can be taught from the team", () => {
@@ -91,17 +91,12 @@ describe("the moves a Pokémon can be taught from the team", () => {
     }
   });
 
-  it("replaces the chosen move, fills the first free place, and never teaches one twice", () => {
-    const save = newAdventureSave("Red");
-    const pokemon = createOwnedPokemon(save, "charmander", 5);
-    save.box.push(pokemon);
-    pokemon.moveIds = ["scratch", "growl"];
+  it("offers once a move known both by level and by TM", () => {
+    const free = freeMovesOf(
+      { badges: [], machines: ["flamethrower"] },
+      { species: "charizard", level: 100 },
+    );
 
-    teachMove(save, pokemon.uid, 3, "ember");
-    expect(pokemon.moveIds).toEqual(["scratch", "growl", "ember"]);
-    teachMove(save, pokemon.uid, 0, "smokescreen");
-    expect(pokemon.moveIds).toEqual(["smokescreen", "growl", "ember"]);
-    teachMove(save, pokemon.uid, 1, "ember");
-    expect(pokemon.moveIds).toEqual(["smokescreen", "growl", "ember"]);
+    expect(free.filter(({ moveId }) => moveId === "flamethrower")).toHaveLength(1);
   });
 });
