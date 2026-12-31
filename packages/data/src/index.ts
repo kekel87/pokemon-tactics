@@ -57,6 +57,8 @@ export { loadKantoWorldMap } from "./adventure/kanto-world-map";
 export { MACHINE_OF_BADGE } from "./adventure/leader-machines";
 export { PaldeaFlag } from "./adventure/paldea-story";
 export { loadPaldeaWorldMap } from "./adventure/paldea-world-map";
+export type { PokedexFacts } from "./adventure/pokedex-facts";
+export { evolutionFamily, pokedexFacts } from "./adventure/pokedex-facts";
 export {
   BICYCLE,
   badgesOf,

@@ -1,5 +1,4 @@
-import { getSpeciesId, loadData } from "@pokemon-tactic/data";
-import { regionOf } from "../story/regions";
+import { getSpeciesId, loadData, pokedexFacts } from "@pokemon-tactic/data";
 import type { AdventureSave } from "./adventure-save";
 
 export const PokedexStatus = {
@@ -12,12 +11,20 @@ export type PokedexStatus = (typeof PokedexStatus)[keyof typeof PokedexStatus];
 export interface PokedexEntry {
   dexNumber: number;
   species: string;
+  generation: number;
   status: PokedexStatus;
 }
 
-/** Le Pokédex de la région en cours, dans l'ordre des numéros (plans 309 et 322) ; une forme compte pour son espèce. */
-export function regionPokedex(save: AdventureSave): PokedexEntry[] {
-  const { lastDexNumber } = regionOf(save);
+export const PokedexFilter = {
+  All: "all",
+  ToCatch: "toCatch",
+  SeenOnly: "seenOnly",
+  Caught: "caught",
+} as const;
+export type PokedexFilter = (typeof PokedexFilter)[keyof typeof PokedexFilter];
+
+/** Toutes les espèces du jeu, dans l'ordre des numéros ; une forme compte pour son espèce. */
+export function nationalPokedex(save: AdventureSave): PokedexEntry[] {
   const seen = new Set(save.seen.map(getSpeciesId));
   const caught = new Set(save.caught.map(getSpeciesId));
   const statusOf = (species: string): PokedexStatus => {
@@ -28,9 +35,44 @@ export function regionPokedex(save: AdventureSave): PokedexEntry[] {
   };
   return loadData()
     .pokemon.flatMap(({ id, dexNumber }) =>
-      dexNumber !== undefined && dexNumber <= lastDexNumber && getSpeciesId(id) === id
-        ? [{ dexNumber, species: id, status: statusOf(id) }]
+      dexNumber !== undefined && getSpeciesId(id) === id
+        ? [
+            {
+              dexNumber,
+              species: id,
+              generation: pokedexFacts(id).generation,
+              status: statusOf(id),
+            },
+          ]
         : [],
     )
     .sort((a, b) => a.dexNumber - b.dexNumber);
+}
+
+export interface PokedexProgress {
+  /** Vus, capturés compris. */
+  readonly seen: number;
+  readonly caught: number;
+  readonly total: number;
+}
+
+export function pokedexProgress(entries: readonly PokedexEntry[]): PokedexProgress {
+  return {
+    seen: entries.filter(({ status }) => status !== PokedexStatus.Unknown).length,
+    caught: entries.filter(({ status }) => status === PokedexStatus.Caught).length,
+    total: entries.length,
+  };
+}
+
+export function matchesFilter({ status }: PokedexEntry, filter: PokedexFilter): boolean {
+  switch (filter) {
+    case PokedexFilter.All:
+      return true;
+    case PokedexFilter.ToCatch:
+      return status !== PokedexStatus.Caught;
+    case PokedexFilter.SeenOnly:
+      return status === PokedexStatus.Seen;
+    case PokedexFilter.Caught:
+      return status === PokedexStatus.Caught;
+  }
 }

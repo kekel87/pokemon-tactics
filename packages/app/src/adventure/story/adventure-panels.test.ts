@@ -153,7 +153,7 @@ describe("adventure panels and the Pokédex", () => {
     expect(root.byTestId("adventure-bag")[0]?.textContent).toBe(` ${story("panel.empty")}`.trim());
   });
 
-  it("shows number only, name and portrait, or name, portrait and caught mark", () => {
+  it("opens the Pokédex on the region's generation, and tells what is known of each Pokémon", () => {
     const { root, click } = openPanels((save) => {
       givePokedex(save);
       save.seen = ["bulbasaur", "pidgey"];
@@ -167,21 +167,69 @@ describe("adventure panels and the Pokédex", () => {
     const read = (dexNumber: number) => {
       const tile = tiles[dexNumber - 1];
       return {
-        text: tile?.textContent,
+        label: tile?.ariaLabel,
         portrait: tile?.children.some((child) => child.tagName === "img"),
       };
     };
     expect(tiles).toHaveLength(151);
     expect(read(1)).toEqual({
-      text: `001  ${getPokemonName("bulbasaur", getLanguage())} ✓ ${story("panel.caught")}`,
+      label: `001 ${getPokemonName("bulbasaur", getLanguage())}, ${story("panel.caught")}`,
       portrait: true,
     });
     expect(read(16)).toEqual({
-      text: `016  ${getPokemonName("pidgey", getLanguage())}`,
+      label: `016 ${getPokemonName("pidgey", getLanguage())}, ${story("pokedex.seen")}`,
       portrait: true,
     });
-    expect(read(151)).toEqual({ text: "151  ???", portrait: false });
+    expect(read(151)).toEqual({ label: `151 ???, ${story("pokedex.notMet")}`, portrait: false });
     expect(root.textContent).toContain(story("panel.pokedex", { seen: 2, caught: 1, total: 151 }));
+  });
+
+  it("filters the Pokédex by generation and by what is left to catch", () => {
+    const { root, click } = openPanels((save) => {
+      givePokedex(save);
+      save.seen = ["bulbasaur", "pidgey", "chikorita"];
+      save.caught = ["bulbasaur"];
+      save.team = [];
+    });
+    click("adv-menu-pokedex");
+    const press = (family: string, key: string, value: string): void =>
+      root
+        .byTestId(family)
+        .find(({ dataset }) => dataset[key] === value)
+        ?.click();
+    const listed = () => root.byTestId("adv-pokedex-entry").map(({ ariaLabel }) => ariaLabel);
+
+    press("adv-dex-filter", "filter", "seenOnly");
+    expect(listed()).toEqual([
+      `016 ${getPokemonName("pidgey", getLanguage())}, ${story("pokedex.seen")}`,
+    ]);
+    press("adv-dex-generation", "generation", "2");
+    expect(listed()).toEqual([
+      `152 ${getPokemonName("chikorita", getLanguage())}, ${story("pokedex.seen")}`,
+    ]);
+    press("adv-dex-filter", "filter", "caught");
+    expect(listed()).toEqual([]);
+    expect(root.byTestId("adventure-pokedex")[0]?.textContent).toContain(story("panel.empty"));
+  });
+
+  it("uses a Potion from the bag on the Pokémon that needs it, and only on that one", () => {
+    const { root, click } = openPanels((save) => {
+      const [first] = save.team;
+      if (first === undefined) {
+        throw new Error("the test save has a team");
+      }
+      save.team.push({ ...first, uid: "hurt", currentHp: 1 });
+      save.bag = { potion: 2 };
+    });
+    click("adv-menu-bag");
+    const team = () => root.byTestId("adv-bag-pokemon");
+    expect(team().map(({ dataset }) => dataset.state)).toEqual(["useless", "helped"]);
+
+    team()[1]?.click();
+
+    const { bag, team: owned } = requireAdventure();
+    expect(bag.potion).toBe(1);
+    expect(owned[1]?.currentHp).toBeGreaterThan(1);
   });
 
   it("keeps the arrows inside the open panel", () => {
@@ -198,7 +246,7 @@ describe("adventure panels and the Pokédex", () => {
     const close = root.byTestId("adv-panel-close")[0] as ElementStub;
     for (const tab of root
       .descendants()
-      .filter(({ dataset }) => dataset.testid?.startsWith("adv-tab-"))) {
+      .filter(({ dataset }) => /^adv-(tab|dex)-/.test(dataset.testid ?? ""))) {
       tab.box = { left: 900, right: 950, top: 80, bottom: 110 };
     }
     close.box = { left: 500, right: 550, top: 80, bottom: 110 };
@@ -247,7 +295,9 @@ describe("adventure panels and the Pokédex", () => {
     });
     click("adv-menu-bag");
     openPocket("megaStones");
-    expect(root.textContent.split(itemName("charizardite-x"))).toHaveLength(2);
+    expect(
+      root.byTestId("adventure-bag")[0]?.textContent.split(itemName("charizardite-x")),
+    ).toHaveLength(2);
 
     panels.main();
     click("adv-menu-team");

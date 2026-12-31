@@ -6,7 +6,6 @@ import {
 } from "@pokemon-tactic/core";
 import {
   adventureSpecies,
-  getMoveName,
   getPokemonName,
   getTypeName,
   loadData,
@@ -16,7 +15,6 @@ import { createTypeChip, GENDER_SYMBOL } from "@pokemon-tactic/ui-dom";
 import { getLanguage } from "../../i18n";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getItemIconUrl } from "../../team/item-icon-sheet";
-import { getPortraitUrl } from "../../team/portrait-sheet";
 import { el } from "../../ui/dom/screens/elements";
 import { maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure } from "../campaign/adventure-store";
@@ -113,37 +111,6 @@ export function stoneRow(stone: HeldItemId, swaps: readonly HTMLButtonElement[])
   return row;
 }
 
-/** Une ligne d'équipe avec ses boutons : le choix de qui reçoit un objet. */
-export function pokemonCard(
-  pokemon: OwnedPokemon,
-  actions: readonly HTMLButtonElement[],
-): HTMLElement {
-  const card = el("div", "adv-card");
-  card.dataset.fainted = String(pokemon.currentHp <= 0);
-  const portrait = document.createElement("img");
-  portrait.src = getPortraitUrl(pokemon.species);
-  portrait.alt = "";
-  const head = el("div", "adv-card-head");
-  const name = el("strong");
-  name.textContent = pokemonName(pokemon);
-  head.append(name, ...genderMark(pokemon), levelText(pokemon), typeChips(pokemon.species));
-
-  const moves = el("div", "adv-moves");
-  for (const moveId of pokemon.moveIds) {
-    const type = loadData().moves.find((move) => move.id === moveId)?.type;
-    const label = getMoveName(moveId, getLanguage());
-    moves.append(type === undefined ? textChip(label) : createTypeChip(type, label));
-  }
-
-  const body = el("div", "adv-grow");
-  body.append(head, hpMeter(pokemon), experienceGauge(pokemon), moves);
-  const side = el("div", "adv-card-actions");
-  side.append(...actions);
-  card.append(portrait, body, side);
-  stopWithoutAction(card, actions);
-  return card;
-}
-
 /**
  * Sans bouton actif, la ligne elle-même devient un arrêt du focus : sinon les flèches et la manette ne
  * feraient jamais défiler une liste plus haute que l'écran.
@@ -161,12 +128,6 @@ export function gauge(className: string, fraction: number, fillClass = ""): HTML
   fill.style.width = `${Math.round(100 * Math.min(1, Math.max(0, fraction)))}%`;
   bar.append(fill);
   return bar;
-}
-
-function textChip(label: string): HTMLElement {
-  const chip = el("span", "type-chip");
-  chip.textContent = label;
-  return chip;
 }
 
 /** Ce qui manque pour que ce Pokémon obéisse. */

@@ -73,8 +73,6 @@ export type AdventureRegionId = (typeof AdventureRegionId)[keyof typeof Adventur
 export interface AdventureRegion<Text extends string> {
   readonly id: AdventureRegionId;
   readonly name: Text;
-  /** Le Pokédex va du n° 1 à celui-ci : une région compte aussi les espèces des précédentes. */
-  readonly lastDexNumber: number;
   /** Pistes de combat (`music-track-table.ts`) ; les sauvages et le rival ont les mêmes partout. */
   readonly music: { readonly trainer: string; readonly leader: string };
   readonly trainers: readonly AdventureTrainer[];
@@ -89,7 +87,6 @@ export interface AdventureRegion<Text extends string> {
 export const KANTO_REGION = {
   id: AdventureRegionId.Kanto,
   name: "region.kanto",
-  lastDexNumber: 151,
   music: { trainer: "hgss-kanto-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: KANTO_TRAINERS,
   encounters: KANTO_ENCOUNTERS,
@@ -101,7 +98,6 @@ export const KANTO_REGION = {
 export const JOHTO_REGION = {
   id: AdventureRegionId.Johto,
   name: "region.johto",
-  lastDexNumber: 251,
   // Aucun thème de champion de Johto dans le paquet : celui de Kanto en attendant.
   music: { trainer: "hgss-johto-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: JOHTO_TRAINERS,
@@ -114,7 +110,6 @@ export const JOHTO_REGION = {
 export const HOENN_REGION = {
   id: AdventureRegionId.Hoenn,
   name: "region.hoenn",
-  lastDexNumber: 386,
   // Aucun thème de champion de Hoenn dans le paquet : celui de Kanto en attendant.
   music: { trainer: "oras-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: HOENN_TRAINERS,
@@ -127,7 +122,6 @@ export const HOENN_REGION = {
 export const SINNOH_REGION = {
   id: AdventureRegionId.Sinnoh,
   name: "region.sinnoh",
-  lastDexNumber: 493,
   // Aucun thème de champion de Sinnoh dans le paquet : celui de Kanto en attendant.
   music: { trainer: "dpp-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: SINNOH_TRAINERS,
@@ -140,7 +134,6 @@ export const SINNOH_REGION = {
 export const UNOVA_REGION = {
   id: AdventureRegionId.Unova,
   name: "region.unova",
-  lastDexNumber: 649,
   // Aucun thème de champion d'Unys dans le paquet : celui de Kanto en attendant.
   music: { trainer: "bw-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: UNOVA_TRAINERS,
@@ -153,7 +146,6 @@ export const UNOVA_REGION = {
 export const KALOS_REGION = {
   id: AdventureRegionId.Kalos,
   name: "region.kalos",
-  lastDexNumber: 721,
   music: { trainer: "xy-trainer", leader: "xy-gym" },
   trainers: KALOS_TRAINERS,
   encounters: KALOS_ENCOUNTERS,
@@ -165,7 +157,6 @@ export const KALOS_REGION = {
 export const ALOLA_REGION = {
   id: AdventureRegionId.Alola,
   name: "region.alola",
-  lastDexNumber: 802,
   music: { trainer: "sm-trainer", leader: "sm-elite" },
   trainers: ALOLA_TRAINERS,
   encounters: ALOLA_ENCOUNTERS,
@@ -177,7 +168,6 @@ export const ALOLA_REGION = {
 export const GALAR_REGION = {
   id: AdventureRegionId.Galar,
   name: "region.galar",
-  lastDexNumber: 890,
   music: { trainer: "swsh-champion", leader: "swsh-champion" },
   trainers: GALAR_TRAINERS,
   encounters: GALAR_ENCOUNTERS,
@@ -189,7 +179,6 @@ export const GALAR_REGION = {
 export const PALDEA_REGION = {
   id: AdventureRegionId.Paldea,
   name: "region.paldea",
-  lastDexNumber: 1010,
   music: { trainer: "sv-gym", leader: "sv-gym" },
   trainers: PALDEA_TRAINERS,
   encounters: PALDEA_ENCOUNTERS,

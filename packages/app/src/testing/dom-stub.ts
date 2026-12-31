@@ -57,6 +57,8 @@ export class ElementStub {
   private text = "";
   private readonly listeners: { type: string; run: (event: EventStub) => void }[] = [];
 
+  ariaLabel: string | null = null;
+
   constructor(
     readonly tagName: string,
     private readonly focusState: { activeElement: ElementStub | null },
@@ -104,6 +106,10 @@ export class ElementStub {
 
   focus(): void {
     this.focusState.activeElement = this;
+  }
+
+  scrollIntoView(): void {
+    // Nothing scrolls without a layout.
   }
 
   getBoundingClientRect() {

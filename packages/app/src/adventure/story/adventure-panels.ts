@@ -1,6 +1,9 @@
-import { ADVENTURE_ITEMS, type AdventureItemId, type HeldItemId } from "@pokemon-tactic/core";
-import { getPokemonName, itemEvolutionOf } from "@pokemon-tactic/data";
-import { getLanguage } from "../../i18n";
+import {
+  ADVENTURE_ITEMS,
+  AdventureItemEffectKind,
+  type AdventureItemId,
+  type HeldItemId,
+} from "@pokemon-tactic/core";
 import { focusableWithin, focusInDirection } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
 import { getInputSystem } from "../../input/input-system";
@@ -9,18 +12,21 @@ import { focusFromScript, renderPreservingFocus } from "../../ui/dom/preserve-fo
 import { el } from "../../ui/dom/screens/elements";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
+import { healWithItem } from "../campaign/heal-item";
 import { giveMegaStone, MEGA_STONE_PRICE, otherMegaStone } from "../campaign/mega-stones";
+import { PokedexFilter } from "../campaign/pokedex";
 import { movePokemon, type PokemonPlace } from "../campaign/pokemon-places";
 import { teachMove } from "../campaign/team-moves";
 import { buyAbility, buyNature, buySpecialMove, buyStatSpread } from "../campaign/team-settings";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
-import { type BagCategory, bagScreen } from "./bag-screen";
+import { type BagNodes, type BagView, bagScreen } from "./bag-screen";
 import { iconRow, itemRow } from "./item-rows";
 import { machinesPanel } from "./machines-panel";
 import { type MovesView, movesPanel } from "./moves-panel";
-import { pokedexScreen } from "./pokedex-screen";
+import { generationOf, type PokedexView, pokedexScreen } from "./pokedex-screen";
+import { loadPokedexTexts } from "./pokedex-texts";
 import { attachPokemonDrag } from "./pokemon-drag";
-import { type PanelButton, pokemonCard } from "./pokemon-parts";
+import type { PanelButton } from "./pokemon-parts";
 import { type SettingsView, settingsPanel } from "./settings-panel";
 import { itemName, story } from "./story-text";
 import { hasKeyItem, KeyItem } from "./storyline";
@@ -65,8 +71,14 @@ export class AdventurePanels {
   private back: (() => void) | null = null;
   private screen: FullScreen | null = null;
   private pokedexGrid: HTMLElement | null = null;
+  private bagNodes: BagNodes | null = null;
+  private readonly pokedexView: PokedexView = {
+    generation: null,
+    filter: PokedexFilter.All,
+    species: null,
+  };
   private readonly teamView: TeamView = { selected: null, held: null, isRefused: false };
-  private bagCategory: BagCategory = "healing";
+  private readonly bagView: BagView = { category: "healing", entry: null };
 
   constructor(
     host: HTMLElement,
@@ -124,27 +136,35 @@ export class AdventurePanels {
   }
 
   /**
-   * Les poches et leur liste sont deux colonnes : ← → passent de l'une à l'autre, ↑ seul en sort, vers les
-   * onglets du haut. Au plus proche, → sautait sur ces onglets et ↓ quittait la liste. Faux : rien n'a bougé.
+   * Trois blocs : l'équipe, les poches et la liste. ← → passent de l'équipe à la liste, ↑ ↓ de la liste aux
+   * poches, puis aux onglets du haut. Au plus proche, les onglets du haut prenaient le focus au passage.
    */
   private focusInBag(direction: ScreenDirection): boolean {
-    const active = document.activeElement;
-    const pockets = this.element.querySelector<HTMLElement>(".adv-bag-tabs");
-    const list = this.element.querySelector<HTMLElement>(".adv-bag-list");
-    const column = [pockets, list].find((candidate) => candidate?.contains(active));
-    if (column === undefined || column === null) {
+    if (this.bagNodes === null) {
       return false;
     }
-    focusInDirection(direction, column);
+    const active = document.activeElement;
+    const { team, pockets, list } = this.bagNodes;
+    const inside = [team, pockets, list].find((block) => block.contains(active));
+    if (inside === undefined) {
+      return false;
+    }
+    focusInDirection(direction, inside);
     if (document.activeElement !== active) {
       return true;
     }
-    if (column === pockets && direction === ScreenDirection.Right && list !== null) {
-      focusableWithin(list)[0]?.focus();
-    } else if (column === list && direction === ScreenDirection.Left) {
-      pockets?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+    const isIn = (block: HTMLElement, way: ScreenDirection) =>
+      inside === block && direction === way;
+    if (isIn(list, ScreenDirection.Left) || isIn(pockets, ScreenDirection.Left)) {
+      focusFirst(team);
+    } else if (isIn(team, ScreenDirection.Right) || isIn(pockets, ScreenDirection.Down)) {
+      focusChosen(list);
+    } else if (isIn(list, ScreenDirection.Up)) {
+      focusChosen(pockets);
+    } else {
+      return direction !== ScreenDirection.Up;
     }
-    return direction !== ScreenDirection.Up;
+    return true;
   }
 
   /** L'onglet voisin d'un écran plein, en boucle ; rien dans une fenêtre. */
@@ -181,35 +201,72 @@ export class AdventurePanels {
   }
 
   bag(): void {
-    this.show(
-      () =>
-        bagScreen({
-          save: requireAdventure(),
-          category: this.bagCategory,
-          button: this.panelButton,
-          choose: (category) => {
-            this.bagCategory = category;
+    this.show(() => {
+      this.bagNodes = bagScreen({
+        save: requireAdventure(),
+        view: this.bagView,
+        button: this.panelButton,
+        changeView: (change) => {
+          const isSame = change.entry === this.bagView.entry && change.category === undefined;
+          Object.assign(this.bagView, change);
+          // Valider l'objet déjà choisi mène à l'équipe, sur le premier qui en a besoin.
+          if (isSame && getInputSystem()?.tracker.isFocusDriven() === true) {
+            focusFirst(this.bagNodes?.team);
+          } else {
             this.redraw?.();
-          },
-          give: (itemId) => this.chooseTarget(itemId),
-        }),
-      "bag",
-    );
+          }
+        },
+        give: (itemId, uid) => {
+          if (ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Evolve) {
+            this.close();
+            this.actions.evolve(uid, itemId);
+          } else {
+            this.change((draft) => healWithItem(draft, uid, itemId));
+            // Le dernier soigné ne se choisit plus : le focus revient à l'objet, pas aux onglets.
+            if (this.bagNodes?.team.contains(document.activeElement) === false) {
+              focusChosen(this.bagNodes.list);
+            }
+          }
+        },
+      });
+      return [this.bagNodes.body];
+    }, "bag");
   }
 
   pokedex(): void {
-    let firstTile: HTMLElement | undefined;
+    this.pokedexView.generation = generationOf(requireAdventure());
+    this.pokedexView.filter = PokedexFilter.All;
+    let screen: ReturnType<typeof pokedexScreen> | undefined;
+    // Sur téléphone, la rangée des générations défile : celle qui est ouverte reste en vue.
+    const revealGeneration = (): void =>
+      screen?.openGeneration?.scrollIntoView({ block: "nearest", inline: "center" });
     this.show(() => {
-      const { nodes, grid, first } = pokedexScreen(requireAdventure(), (nodeId) =>
-        this.actions.placeName(nodeId),
-      );
-      this.pokedexGrid = grid;
-      firstTile = first;
-      return [...nodes];
+      screen = pokedexScreen({
+        save: requireAdventure(),
+        view: this.pokedexView,
+        button: this.panelButton,
+        changeView: (change) => {
+          Object.assign(this.pokedexView, change);
+          this.redraw?.();
+          revealGeneration();
+        },
+        placeName: (nodeId) => this.actions.placeName(nodeId),
+      });
+      this.pokedexGrid = screen.grid;
+      return [...screen.nodes];
     }, "pokedex");
-    if (firstTile !== undefined) {
-      focusFromScript(firstTile);
+    revealGeneration();
+    if (screen?.chosen !== undefined) {
+      focusFromScript(screen.chosen);
     }
+    // La fiche s'affiche sans attendre ses textes : hors ligne, il n'en manque que la description.
+    void loadPokedexTexts()
+      .then((isNew) => {
+        if (isNew) {
+          screen?.refreshSheet();
+        }
+      })
+      .catch(() => undefined);
   }
 
   private open(screen: FullScreen): void {
@@ -367,34 +424,6 @@ export class AdventurePanels {
             back,
           });
     });
-  }
-
-  /** Sur quel Pokémon de l'équipe donner l'objet d'évolution. */
-  private chooseTarget(itemId: AdventureItemId): void {
-    const back = () => this.bag();
-    this.show(() => {
-      const save = requireAdventure();
-      const nodes: HTMLElement[] = [this.title(story("panel.useOn", { item: itemName(itemId) }))];
-      const grid = el("div", "adv-team");
-      for (const pokemon of save.team) {
-        const evolution = itemEvolutionOf(pokemon, itemId);
-        const pick = this.button(
-          evolution === undefined
-            ? story("panel.noEffect")
-            : getPokemonName(evolution.to, getLanguage()),
-          () => {
-            this.close();
-            this.actions.evolve(pokemon.uid, itemId);
-          },
-          "adv-evolve-target",
-        );
-        pick.disabled = evolution === undefined;
-        grid.append(pokemonCard(pokemon, [pick]));
-      }
-      nodes.push(grid, this.button(story("panel.back"), back, "adv-panel-back"));
-      return nodes;
-    });
-    this.back = back;
   }
 
   shop(
@@ -565,6 +594,18 @@ const SCREEN_LABELS: Readonly<Record<FullScreen, () => string>> = {
   bag: () => story("menu.bag"),
   pokedex: () => story("menu.pokedex"),
 };
+
+function focusFirst(block: HTMLElement | undefined): void {
+  if (block !== undefined) {
+    focusableWithin(block)[0]?.focus();
+  }
+}
+
+/** Le contrôle choisi d'un bloc, sinon le premier. */
+function focusChosen(block: HTMLElement): void {
+  const controls = focusableWithin(block);
+  (controls.find(({ ariaPressed }) => ariaPressed === "true") ?? controls[0])?.focus();
+}
 
 function findOwned({ team, box }: AdventureSave, uid: string) {
   return [...team, ...box].find((owned) => owned.uid === uid);

@@ -10,7 +10,7 @@ import { adventureItemIcons } from "../dialogue/sprite-sheet";
 import { stopWithoutAction } from "./pokemon-parts";
 import { itemName, story } from "./story-text";
 
-function effectText(itemId: AdventureItemId, effect: AdventureItemEffect): string {
+export function effectText(itemId: AdventureItemId, effect: AdventureItemEffect): string {
   switch (effect.kind) {
     case AdventureItemEffectKind.Heal:
       return story("panel.heals", { hp: effect.hp });
@@ -44,6 +44,18 @@ export function keyItemIcon(key: string): string {
   return key.startsWith("hm-") ? "hm" : key;
 }
 
+/** Sans image, la place reste réservée : les libellés restent alignés. */
+export function itemIcon(url: string | null): HTMLImageElement {
+  const icon = document.createElement("img");
+  icon.alt = "";
+  if (url === null) {
+    icon.dataset.missing = "";
+  } else {
+    icon.src = url;
+  }
+  return icon;
+}
+
 export function iconRow(
   url: string | null,
   label: string,
@@ -52,14 +64,7 @@ export function iconRow(
   description?: string,
 ): HTMLElement {
   const row = el("div", "adv-row");
-  const icon = document.createElement("img");
-  icon.alt = "";
-  if (url === null) {
-    // La place de l'icône reste réservée : les libellés restent alignés.
-    icon.dataset.missing = "";
-  } else {
-    icon.src = url;
-  }
+  const icon = itemIcon(url);
   const body = el("div", "adv-grow");
   body.textContent = label;
   if (description !== undefined) {

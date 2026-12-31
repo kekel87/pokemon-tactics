@@ -431,47 +431,6 @@
     --type-chip-px: 0.65px;
   }
 
-  .adv-team {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: var(--spacing-xs);
-  }
-
-  .adv-card {
-    display: flex;
-    gap: var(--spacing-sm);
-    align-items: flex-start;
-    padding: var(--spacing-xs);
-    border: 1px solid var(--color-border-surface);
-    border-radius: var(--radius-md);
-    background: var(--color-adventure-card);
-
-    &[data-fainted="true"] {
-      opacity: 0.6;
-    }
-
-    & > img {
-      inline-size: 48px;
-      block-size: 48px;
-      image-rendering: pixelated;
-    }
-
-    & small {
-      color: var(--color-text-secondary);
-    }
-
-    & .adv-warning {
-      color: var(--color-accent);
-    }
-  }
-
-  .adv-card-head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-xxs) var(--spacing-xs);
-    align-items: center;
-  }
-
   .adv-gender {
     font-weight: bold;
 
@@ -494,16 +453,6 @@
   .adv-types {
     display: inline-flex;
     gap: var(--spacing-xxs);
-  }
-
-  .adv-card-actions {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xxs);
-
-    & button {
-      white-space: nowrap;
-    }
   }
 
   .adv-meter {
@@ -547,13 +496,6 @@
     & > span {
       background: var(--color-xp-fill);
     }
-  }
-
-  .adv-moves {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-xxs);
-    margin-block-start: var(--spacing-xxs);
   }
 
   /* Les attaques d'un Pokémon : ses quatre places, puis ce qu'il peut y mettre. */
@@ -687,8 +629,10 @@
 
   .adv-pokedex {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: var(--spacing-xs);
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+    gap: var(--spacing-sm);
+    grid-auto-rows: max-content;
+    align-content: start;
     min-block-size: 0;
     overflow: auto;
     overscroll-behavior: contain;
@@ -698,25 +642,39 @@
   }
 
   .adv-pokedex-tile {
+    --dex-portrait: 56px;
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xxs);
     align-items: center;
     min-inline-size: 0;
     padding: var(--spacing-xs) var(--spacing-xxs);
-    text-align: center;
-    overflow-wrap: anywhere;
     background: var(--color-adventure-card);
     border: 1px solid var(--color-border-surface);
     border-radius: var(--radius-md);
+    cursor: pointer;
+    /* Mille cases : celles hors de vue ne se dessinent pas. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 80px;
 
-    &[data-status="unknown"] {
-      color: var(--color-text-secondary);
+    &[data-status="seen"] > img {
+      filter: grayscale(1) brightness(0.55);
     }
 
-    &[data-status="caught"] {
-      border-width: 2px;
-      border-color: var(--color-text-primary);
+    &[data-status="caught"]::after {
+      position: absolute;
+      inset-block-start: var(--spacing-xs);
+      inset-inline-end: var(--spacing-xs);
+      inline-size: 9px;
+      block-size: 9px;
+      content: "";
+      background: var(--color-hp-high);
+      border-radius: 50%;
+    }
+
+    &[data-open] {
+      border-color: var(--color-accent);
     }
 
     & small {
@@ -725,33 +683,13 @@
   }
 
   .adv-pokedex-portrait {
-    inline-size: 40px;
-    block-size: 40px;
-    image-rendering: pixelated;
-  }
-
-  .adv-pokedex-mark {
-    font-weight: bold;
-  }
-
-  .adv-badge {
     display: grid;
     place-items: center;
-    inline-size: 38px;
-    block-size: 38px;
-    border: 1px dashed var(--color-border-surface);
-    border-radius: 50%;
-
-    &[data-owned="true"] {
-      border-style: solid;
-      background: var(--color-adventure-badge-owned);
-    }
-
-    & img {
-      inline-size: 28px;
-      block-size: 28px;
-      image-rendering: pixelated;
-    }
+    inline-size: var(--dex-portrait, 48px);
+    block-size: var(--dex-portrait, 48px);
+    font-size: var(--font-size-lg);
+    color: var(--color-text-dim);
+    image-rendering: pixelated;
   }
 
   /* Les écrans pleins (plan 348) : Équipe, PC, Sac, Pokédex, sur la coquille du constructeur d'équipe. */
@@ -982,20 +920,197 @@
     overscroll-behavior: contain;
   }
 
+  /* Le Sac : à qui donner, quoi, et ce que ça fait. */
   .adv-bag {
-    grid-template-columns: minmax(max-content, 160px) minmax(0, 1fr);
+    grid-template-columns: minmax(150px, 1fr) minmax(0, 2.3fr) minmax(170px, 1.2fr);
+  }
+
+  .adv-bag-team {
+    display: grid;
+    grid-auto-rows: minmax(var(--target-min), 76px);
+    gap: var(--spacing-sm);
+    align-content: start;
+    min-block-size: 0;
+    padding: var(--spacing-xxs);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .adv-panel .adv-bag-team > button {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    text-align: start;
+    background: var(--color-adventure-card);
+    border: 1px solid var(--color-border-surface);
+
+    &[data-state="idle"] {
+      opacity: 1;
+    }
+
+    &[data-state="helped"] {
+      border-color: var(--color-hp-high);
+    }
+
+    &[data-state="useless"] {
+      opacity: 0.4;
+    }
+
+    & > img {
+      flex: none;
+      block-size: 100%;
+      max-block-size: 48px;
+      aspect-ratio: 1;
+      image-rendering: pixelated;
+    }
+  }
+
+  /* La jauge partage sa ligne avec les chiffres : elle prend la place qui reste. */
+  .adv-bag-team .adv-bar-text .adv-hp {
+    flex: 1;
+  }
+
+  .adv-bag-head {
+    display: flex;
+    gap: var(--spacing-sm);
+    justify-content: space-between;
+    min-inline-size: 0;
+  }
+
+  .adv-bag-pocket {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    min-block-size: 0;
   }
 
   .adv-bag-tabs {
     display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+
+    & button {
+      display: flex;
+      gap: var(--spacing-xs);
+      align-items: center;
+      background: var(--color-bg-elevated);
+
+      &[aria-pressed="true"] {
+        background: var(--color-btn-bg);
+        border-color: var(--color-btn-border);
+      }
+    }
+
+    & img {
+      inline-size: 24px;
+      block-size: 24px;
+      image-rendering: pixelated;
+    }
+  }
+
+  .adv-bag-list {
+    display: flex;
+    flex: 1;
     flex-direction: column;
     gap: var(--spacing-xs);
     min-block-size: 0;
+    padding: var(--spacing-xs);
     overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
 
     & button {
+      display: flex;
       flex: none;
+      gap: var(--spacing-md);
+      align-items: center;
       text-align: start;
+      background: var(--color-adventure-card);
+      border: 1px solid var(--color-border-surface);
+
+      &[aria-pressed="true"] {
+        border-color: var(--color-accent);
+      }
+
+      &[data-missing="true"] {
+        color: var(--color-text-dim);
+      }
+    }
+
+    & img {
+      inline-size: 32px;
+      block-size: 32px;
+      image-rendering: pixelated;
+    }
+
+    & img[data-missing] {
+      border: 1px dashed var(--color-border-surface);
+      border-radius: 50%;
+    }
+
+    & .adv-grow {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
+  .adv-bag-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    align-items: flex-start;
+    min-block-size: 0;
+    padding: var(--spacing-md);
+    overflow: auto;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+
+    & > img {
+      flex: none;
+      inline-size: 64px;
+      block-size: 64px;
+      image-rendering: pixelated;
+
+      &[data-missing] {
+        display: none;
+      }
+    }
+
+    & > p {
+      margin: 0;
+    }
+
+    & > small {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .adv-dex {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 30%);
+  }
+
+  .adv-dex-generations {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(10, minmax(76px, 1fr));
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xxs);
+    overflow-x: auto;
+    overscroll-behavior: contain;
+
+    & button {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-xxs);
+      align-items: center;
+      padding: var(--spacing-xs);
       background: var(--color-bg-elevated);
 
       &[aria-pressed="true"] {
@@ -1005,32 +1120,72 @@
     }
   }
 
-  .adv-bag-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: var(--spacing-xs) var(--spacing-lg);
-    align-content: start;
-    min-block-size: 0;
-    padding: var(--spacing-xxs);
-    overflow: auto;
-    overscroll-behavior: contain;
+  .adv-dex-gauge {
+    inline-size: 100%;
+    block-size: 6px;
+    overflow: hidden;
+    background: var(--color-adventure-meter-track);
+    border-radius: 3px;
+
+    & > span {
+      display: block;
+      block-size: 100%;
+      background: var(--color-hp-high);
+    }
   }
 
-  .adv-dex {
-    grid-template-columns: minmax(0, 1fr) minmax(180px, 28%);
+  .adv-dex-filters {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    align-items: center;
+
+    & button {
+      background: var(--color-bg-elevated);
+
+      &[aria-pressed="true"] {
+        background: var(--color-btn-bg);
+        border-color: var(--color-btn-border);
+      }
+    }
+
+    & > small {
+      margin-inline-start: auto;
+      color: var(--color-text-secondary);
+    }
   }
 
   .adv-dex-sheet {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
-    align-items: center;
+    gap: var(--spacing-sm);
     min-block-size: 0;
     padding: var(--spacing-md);
     overflow: auto;
     background: var(--color-bg-surface);
     border: 1px solid var(--color-border-surface);
     border-radius: var(--radius-md);
+
+    & p {
+      margin: 0;
+    }
+
+    & small {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .adv-dex-head {
+    display: flex;
+    gap: var(--spacing-md);
+  }
+
+  .adv-dex-facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-inline-size: 0;
   }
 
   .adv-dex-portrait {
@@ -1040,12 +1195,21 @@
     image-rendering: pixelated;
   }
 
-  .adv-dex-places {
+  .adv-dex-places,
+  .adv-dex-family {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    align-items: center;
     margin: 0;
     padding: 0;
-    color: var(--color-text-secondary);
-    text-align: center;
     list-style: none;
+  }
+
+  .adv-dex-places > li {
+    padding: var(--spacing-xxs) var(--spacing-sm);
+    background: var(--color-adventure-card);
+    border-radius: var(--radius-md);
   }
 
   /* L'équipe, posée en bas de la carte. */
@@ -1134,8 +1298,52 @@
       grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
     }
 
-    .adv-bag-list {
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    .adv-bag {
+      gap: var(--spacing-sm);
+    }
+
+    .adv-bag-tabs button:not([aria-pressed="true"]) > span {
+      display: none;
+    }
+
+    .adv-bag-list img {
+      inline-size: 24px;
+      block-size: 24px;
+    }
+
+    .adv-bag-sheet > img {
+      inline-size: 40px;
+      block-size: 40px;
+    }
+
+    .adv-full-body:has(.adv-dex) {
+      gap: var(--spacing-xs);
+      padding-block: var(--spacing-xs);
+    }
+
+    .adv-dex {
+      gap: var(--spacing-sm);
+    }
+
+    .adv-dex-generations button {
+      gap: 0;
+      padding: 0 var(--spacing-xs) var(--spacing-xxs);
+    }
+
+    .adv-pokedex {
+      grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      gap: var(--spacing-xs);
+    }
+
+    .adv-pokedex-tile {
+      --dex-portrait: 36px;
+      gap: 0;
+      padding: var(--spacing-xxs);
+      contain-intrinsic-size: auto 52px;
+    }
+
+    .adv-dex-sheet {
+      padding: var(--spacing-sm);
     }
 
     .adv-dex-portrait {
