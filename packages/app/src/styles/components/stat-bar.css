@@ -47,7 +47,17 @@
          geste couvre le plancher. */
       min-block-size: var(--target-min);
     }
-    .adv-pixel-icon { block-size: calc(16 * var(--ui-px)); }
+    /* Flèche circulaire de la feuille de curseurs Kenney (colonne 10, ligne 10), rognée à ses 11 × 9 pixels. */
+    .tb-sp-reset-icon {
+      --dot: calc(2 * var(--ui-px));
+      display: block;
+      inline-size: calc(11 * var(--dot));
+      block-size: calc(9 * var(--dot));
+      background: currentcolor;
+      mask-position: calc(-162 * var(--dot)) calc(-163 * var(--dot));
+      mask-size: calc(320 * var(--dot)) calc(176 * var(--dot));
+      image-rendering: pixelated;
+    }
     .tb-sp-value { color: var(--color-text-primary); text-align: right; }
   }
 

@@ -27,7 +27,7 @@ export function pixelSvg(
   return svg;
 }
 
-/** Dessins maison, une chaîne par ligne de pixels. */
+/** Dessins maison, une chaîne par ligne de pixels : seulement ce que les deux feuilles Kenney n'ont pas. */
 const PIXEL_ICONS = {
   star: [
     "......#......",
@@ -122,16 +122,6 @@ const PIXEL_ICONS = {
     "##.....#....",
     "##..........",
     "######......",
-  ],
-  reset: [
-    "#...###..",
-    "##.#...#.",
-    "###.....#",
-    "####....#",
-    "........#",
-    "#.......#",
-    ".#.....#.",
-    "..#####..",
   ],
   save: [
     "##########.",

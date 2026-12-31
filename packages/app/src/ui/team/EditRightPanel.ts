@@ -7,8 +7,8 @@ import {
   type StatSpread,
   type TeamSlot,
 } from "@pokemon-tactic/core";
-import { pixelIcon } from "../../adventure/world-map/pixel-icon";
 import { type TranslationKey, t } from "../../i18n";
+import { getCursorSheetUrl } from "../../team/asset-paths";
 import { getPlayablePokemonById } from "../../team/team-builder-data";
 import { type EditLimits, limitNote } from "./edit-limits";
 
@@ -197,7 +197,10 @@ export class EditRightPanel {
       reset.dataset.variant = "ghost";
       reset.type = "button";
       reset.dataset.testid = "pokemon-edit-sp-reset";
-      reset.append(pixelIcon("reset"));
+      const arrow = document.createElement("span");
+      arrow.className = "tb-sp-reset-icon";
+      arrow.style.maskImage = `url("${getCursorSheetUrl()}")`;
+      reset.appendChild(arrow);
       reset.title = t("teamBuilder.spReset");
       reset.ariaLabel = `${t("teamBuilder.spReset")} (${t(cfg.labelKey)})`;
       reset.addEventListener("click", () => this.handleSliderInput(cfg.key, 0));
