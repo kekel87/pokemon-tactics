@@ -102,12 +102,19 @@ cran de Défense, de Défense Spéciale et de Vitesse. Le mettre K.O. paie une f
 (Léviator rouge, Ho-Oh, Éthernatos) et les Pokémon ordinaires qui attendent seuls gardent leur niveau.
 « Chercher des Pokémon » reste un combat sûr.
 
-**Pokédex** (plan 309, codé, recette à faire) : écran du Menu de la carte, offert une fois le Pokédex reçu du
-Prof. Chen ; 151 espèces de Kanto, vues et capturées. Il n'est plus rangé au Sac. Une espèce est vue quand un combat
-contre elle se termine : ni l'apercevoir sur la carte, ni quitter pendant le placement ne compte.
+**Équipe, PC, Sac, Pokédex** (plan 348) : quatre écrans pleins à onglets, aux couleurs du constructeur d'équipe, ouverts
+depuis la carte.
+- **Équipe** : l'ordre se change en glissant un Pokémon, au doigt ou à la souris, ou par « Déplacer » à la manette.
+- **PC** : des boîtes de trente ; « Mon ordre » se range à la main, les tris (numéro, niveau, type) n'y touchent pas.
+- **Sac** : une poche par onglet. Choisir un objet montre en vert, dans l'équipe, ceux à qui il sert ; les toucher le
+  donne. Les Potions soignent ainsi entre deux combats, sans ranimer. Les statuts ne survivent pas au combat : leurs
+  remèdes ne servent qu'en combat.
+- **Pokédex** : offert par le Prof. Chen ; toutes les espèces du jeu, avec la progression de chaque génération et les
+  filtres « À capturer », « Vus seulement », « Capturés ». Il s'ouvre sur la génération de la région. Description,
+  taille et poids se lisent une fois le Pokémon capturé (textes : `scripts/build-pokedex-texts.ts`). Une espèce est vue
+  quand un combat contre elle se termine : ni l'apercevoir sur la carte, ni quitter pendant le placement ne compte.
 
-Ces deux lots, le placement à la main (plan 308) et l'après-combat (plan 311) sont réunis sur la branche
-`aventure-lots`, à passer en recette ensemble.
+**Combats de nuit** : un combat prend la lumière de l'heure de la carte du monde (`journey.ts`).
 
 **Robot de test** (plan 315) : `pnpm adventure:robot` joue Kanto du starter à Mewtwo sans écran, avec les vraies règles
 et la vraie sauvegarde, et rend un rapport : blocages, défaites, niveaux par étape, récompenses jamais données.
