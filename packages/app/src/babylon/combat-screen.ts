@@ -36,6 +36,7 @@ import {
   HAZY_DAY_LOOK,
   HAZY_NIGHT_LOOK,
   LENS_LOOKS,
+  MOMENT_LOOKS,
   NIGHT_LOOK,
 } from "@pokemon-tactic/render-ports";
 import type {
@@ -2472,7 +2473,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       pokemon: demo,
       timelineFirstCell: () => probe.firstCell(),
     });
-    activeCombat.setDaylightLook(battleSetup?.moment === "night" ? HAZY_NIGHT_LOOK : HAZY_DAY_LOOK);
+    activeCombat.setDaylightLook(MOMENT_LOOKS[battleSetup?.moment ?? "day"]);
     applyLensTrial(activeCombat);
     combat = activeCombat;
     // Mouse and touch gestures live in the app's input layer, next to the keyboard and the gamepad

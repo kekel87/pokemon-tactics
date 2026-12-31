@@ -362,7 +362,6 @@ const en: Translations = {
   "screen.back": "← Back",
   "teamSelect.autoPlacement.label": "Auto placement",
   "teamSelect.damagePreview.label": "Damage preview",
-  "teamSelect.night.label": "Night battle",
   "teamSelect.online.goOnline": "Switch to an online game",
   "teamSelect.online.switchTitle": "Switch to an online game",
   "teamSelect.online.switchConfirm": "Go online",
@@ -650,6 +649,8 @@ const en: Translations = {
   "lobby.back": "Back",
   "mapSelect.title": "Map Selection",
   "mapSelect.confirm": "Select this map",
+  "mapSelect.night": "Night battle",
+  "mapSelect.atNight": "{map} · Night",
   "mapSelect.random": "🎲 Random",
   "mapSelect.randomHint": "Drawn at launch",
   "mapSelect.randomDescription":

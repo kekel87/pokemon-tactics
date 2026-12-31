@@ -12,6 +12,8 @@ export const VoxelPart = {
   Shining: 192,
   /** Comes and goes on the water; the next two values are further from the object. */
   Foam: 176,
+  /** Glass of a window, lit from inside at night. */
+  Glass: 160,
 } as const;
 export type VoxelPart = (typeof VoxelPart)[keyof typeof VoxelPart];
 

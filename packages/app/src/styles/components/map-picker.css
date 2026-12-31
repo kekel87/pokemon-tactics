@@ -224,8 +224,23 @@
     color: var(--color-text-secondary);
   }
 
+  .ms-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-lg);
+  }
+
+  .ms-night {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    min-block-size: var(--target-min);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
   .ms-confirm {
-    align-self: center;
     /* Le plancher tactile du projet s'applique ici comme ailleurs (plan 206) : la modale se pilote
        aussi au doigt, et ce bouton est le seul geste qui valide. */
     min-block-size: var(--target-min);

@@ -1,4 +1,5 @@
 import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
+import { litGlass } from "../../../voxel-parts.js";
 import { blob, grain, limb, type Prop, type Ramp } from "../../../voxel-props/kit.js";
 import { WallSheet } from "../../../voxel-props/sheet.js";
 import { type Ground, kit, type MapSheet, rectangle } from "../../map-kit.js";
@@ -34,6 +35,8 @@ const KILN_STEPS = [
   [18, 0, 66],
 ] as const;
 
+const EMBERS = litGlass(["#ffe08a", "#f58b3c"] as const);
+
 /** The charcoal burner: a kiln of cut stone in steps, its red mouth and its chimney, a lean-to full of logs. */
 const kiln: DrawFront = (model, left, cells) => {
   const right = left + cells * 24 - 1;
@@ -66,6 +69,7 @@ const kiln: DrawFront = (model, left, cells) => {
   model.box([middle - 10, BACK - 9, 67], [middle + 9, BACK, 96], KILN_STONE[1]);
   model.box([middle - 10, BACK - 9, 80], [middle + 9, BACK, 81], KILN_STONE[0]);
   model.box([middle - 12, BACK - 11, 93], [middle + 11, BACK, 98], KILN_STONE[2]);
+  model.chimney([middle, BACK + 0.5, 99]);
   model.box([middle - 7, BACK - 6, 98], [middle + 6, BACK, 98], "#2b2230");
   const sheet = new WallSheet(model, FRONT - 3);
   // The mouth: straight jambs, a lintel cut at both corners, an iron grate before the fire.
@@ -82,7 +86,7 @@ const kiln: DrawFront = (model, left, cells) => {
         return null;
       }
       const flame = 9 + Math.abs(((a * 3) % 14) - 7) + grain(a >> 2, 2, 6) * 5;
-      return b < flame * 0.5 ? "#ffe08a" : b < flame ? "#f58b3c" : "#43292a";
+      return b < flame * 0.5 ? EMBERS[0] : b < flame ? EMBERS[1] : "#43292a";
     },
     3,
   );

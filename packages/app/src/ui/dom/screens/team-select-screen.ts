@@ -666,6 +666,18 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
     closeMapPicker = openMapPickerModal({
       currentMapId: effectiveMapId(),
       onPick: (mapId) => void applyMapChange(mapId),
+      ...(isOnline()
+        ? {}
+        : {
+            moment: {
+              current: isAtNight ? "night" : "day",
+              onPick: (moment) => {
+                isAtNight = moment === "night";
+                updateSettings({ lastBattleAtNight: isAtNight });
+                render();
+              },
+            },
+          }),
     });
   };
 
@@ -1080,7 +1092,10 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
     return createGamePanelElement(
       {
         code: joined?.room.code ?? null,
-        mapName: mapDisplayName(),
+        mapName:
+          joined === null && isAtNight
+            ? t("mapSelect.atNight", { map: mapDisplayName() })
+            : mapDisplayName(),
         musicName: musicDisplayName(effectiveMusicId()),
         teamCount: joined?.view.options.teamCount ?? currentFormat().teamCount,
         autoPlacement: joined?.view.options.autoPlacement ?? autoPlacement,
@@ -1249,8 +1264,6 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
 
   const buildFooter = (): HTMLElement => {
     const footer = el("footer", "ts-footer");
-    // ← → restent dans la rangée : sur un petit écran, une ligne de joueur est plus proche.
-    footer.dataset.navGrid = "";
 
     /*
      * Les deux paramètres de partie (plan 198). Chaque bascule persiste immédiatement : le magasin
@@ -1309,16 +1322,6 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
       },
     );
 
-    // En ligne, tout le monde joue de jour : le salon ne transporte pas le moment.
-    const nightToggles = isOnline()
-      ? []
-      : [
-          toggle("team-select-night", t("teamSelect.night.label"), isAtNight, (value) => {
-            isAtNight = value;
-            updateSettings({ lastBattleAtNight: value });
-          }),
-        ];
-
     const spacer = el("div", "ts-footer-spacer");
 
     /*
@@ -1337,13 +1340,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
       }
     }
 
-    footer.append(
-      autoPlacementToggle,
-      damagePreviewToggle,
-      ...nightToggles,
-      spacer,
-      ...buildActions(),
-    );
+    footer.append(autoPlacementToggle, damagePreviewToggle, spacer, ...buildActions());
     if (networkError !== null) {
       const error = el("p", "ts-footer-error", "room-error");
       error.role = "alert";

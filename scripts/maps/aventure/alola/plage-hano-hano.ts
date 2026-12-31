@@ -1,4 +1,5 @@
 import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
+import { litGlass } from "../../../voxel-parts.js";
 import { blob, grain, limb, type Prop, type Ramp, randomOf } from "../../../voxel-props/kit.js";
 import { type Ground, isScattered, kit, type MapSheet, rectangle } from "../../map-kit.js";
 import { layPiers } from "../../pier-kit.js";
@@ -8,6 +9,7 @@ const CORAL: Ramp = ["#a9523f", "#cf7152", "#e79a6f"];
 const ROOF: Ramp = ["#1f6a70", "#2f8f8c", "#5bb8a6"];
 const GLASS: Ramp = ["#2d4f6e", "#437a98", "#7fb6c4"];
 const LAMP: VoxelColor = "#f4c766";
+const [LIT_ROOM] = litGlass([LAMP]);
 const THATCH: Ramp = ["#8a6236", "#b58a4c", "#d9b46c"];
 const TRUNK: Ramp = ["#6f4c33", "#94683f", "#b88a55"];
 const FROND: Ramp = ["#22704a", "#3a9a48", "#86c850"];
@@ -49,8 +51,8 @@ function wing(
             ? model.box([from2, at, low], [to2, at, high], tone)
             : model.box([at, from2, low], [at, to2, high], tone);
         pane(a, a + 15, z + 2, z + 27, GLASS[0]);
-        pane(a + 1, a + 7, z + 3, z + 26, light ? LAMP : GLASS[1]);
-        pane(a + 9, a + 14, z + 3, z + 26, light ? LAMP : GLASS[2]);
+        pane(a + 1, a + 7, z + 3, z + 26, light ? LIT_ROOM : GLASS[1]);
+        pane(a + 9, a + 14, z + 3, z + 26, light ? LIT_ROOM : GLASS[2]);
         if (level === 0) {
           continue;
         }
@@ -99,7 +101,7 @@ function hotel(): VoxelModel {
   model.box([-3, 7, top], [2, 12, top + 22], WALL[2]);
   model.box([3, 9, top + 9], [20, 10, top + 21], CORAL[1]);
   // The hall: a porch on columns, its doors open on the light.
-  model.box([-20, -47, 0], [19, -47, 30], LAMP);
+  model.box([-20, -47, 0], [19, -47, 30], LIT_ROOM);
   model.box([-1, -48, 0], [0, -48, 30], CORAL[0]);
   model.box([-42, -71, 36], [41, -46, 40], CORAL[2]);
   model.box([-39, -68, 41], [38, -46, 43], ROOF[1]);

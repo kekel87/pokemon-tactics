@@ -8,7 +8,7 @@ import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import type { Scene } from "@babylonjs/core/scene";
 import type { BoardGlow } from "@pokemon-tactic/render-ports";
-import type { LoadedTiledMap } from "@pokemon-tactic/view-core";
+import { groundHeightAt, type LoadedTiledMap } from "@pokemon-tactic/view-core";
 import {
   BABYLON_SPRITE_PIXELS_PER_UNIT,
   BABYLON_SPRITE_RENDERING_GROUP,
@@ -74,10 +74,10 @@ const GLOWING_OBJECTS: Readonly<Record<string, Glow>> = {
   },
   "prop:projecteur": {
     color: new Color3(1, 0.95, 0.82),
-    reach: 8,
-    strength: 1.5,
-    rise: 80,
-    halo: 2.4,
+    reach: 7,
+    strength: 1.3,
+    rise: 19,
+    halo: 2,
   },
 };
 const LAVA = { color: new Color3(1, 0.46, 0.04), reach: 5, strength: 1.9, rise: 22 };
@@ -117,14 +117,27 @@ function ceilingPlaces({ width, height }: LoadedTiledMap["map"]): { x: number; y
 function standingLights(loaded: LoadedTiledMap, isRoom: boolean): StandingLights {
   const { width, height } = loaded.map;
   const above = (x: number, y: number, rise: number): Vector3 => {
-    const level = loaded.visualTiles[Math.round(y)]?.[Math.round(x)]?.height ?? 0;
+    const level = groundHeightAt(loaded, Math.round(x), Math.round(y));
     const top = tileTopCenter(x, y, level, width, height);
     return new Vector3(top.x, top.y + rise / BABYLON_SPRITE_PIXELS_PER_UNIT, top.z);
   };
-  const lamps = loaded.decorationObjects
-    .flatMap(({ kind, anchorX, anchorY }) => {
+  // Those of the board first: they are the ones that light the battle.
+  // Those around it fold away before the camera: no halo, which would stay behind.
+  const lamps = [
+    ...loaded.decorationObjects.map((lamp) => ({ ...lamp, isAround: false })),
+    ...loaded.scenery.map((lamp) => ({ ...lamp, isAround: true })),
+  ]
+    .flatMap(({ kind, anchorX, anchorY, isAround }) => {
       const glow = GLOWING_OBJECTS[kind];
-      return glow ? [{ ...glow, position: above(anchorX, anchorY, glow.rise) }] : [];
+      return glow
+        ? [
+            {
+              ...glow,
+              halo: isAround ? 0 : glow.halo,
+              position: above(anchorX, anchorY, glow.rise),
+            },
+          ]
+        : [];
     })
     .slice(0, MOST_STANDING);
   const ceiling = isRoom
@@ -184,16 +197,18 @@ function createHalos(scene: Scene, lamps: readonly HaloedLight[]): { dispose(): 
     materials.set(color, material);
     return material;
   };
-  const halos = lamps.map(({ position, color, halo: size }) => {
-    const halo = CreatePlane("lamp_halo", { size }, scene);
-    halo.position.copyFrom(position);
-    halo.billboardMode = Mesh.BILLBOARDMODE_ALL;
-    halo.material = materialOf(color);
-    halo.renderingGroupId = BABYLON_SPRITE_RENDERING_GROUP;
-    halo.alphaIndex = BABYLON_TILE_PREVIEW_ALPHA_INDEX;
-    halo.isPickable = false;
-    return halo;
-  });
+  const halos = lamps
+    .filter(({ halo }) => halo > 0)
+    .map(({ position, color, halo: size }) => {
+      const halo = CreatePlane("lamp_halo", { size }, scene);
+      halo.position.copyFrom(position);
+      halo.billboardMode = Mesh.BILLBOARDMODE_ALL;
+      halo.material = materialOf(color);
+      halo.renderingGroupId = BABYLON_SPRITE_RENDERING_GROUP;
+      halo.alphaIndex = BABYLON_TILE_PREVIEW_ALPHA_INDEX;
+      halo.isPickable = false;
+      return halo;
+    });
   return {
     dispose() {
       for (const halo of halos) {
@@ -246,6 +261,7 @@ export function createBoardLighting(scene: Scene): BoardLighting {
       lights.strength = look?.lights ?? 0;
       lights.setAmbient(look?.ambient ?? null);
       areLampsLit = look?.areLampsLit === true;
+      lights.areWindowsLit = areLampsLit;
       showHalos();
     },
     setMap(loaded, isRoom) {

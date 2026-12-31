@@ -3,6 +3,7 @@ import { Constants } from "@babylonjs/core/Engines/constants";
 import { ShaderStore } from "@babylonjs/core/Engines/shaderStore";
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Vector2, Vector3 } from "@babylonjs/core/Maths/math.vector";
+import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
 import type { Scene } from "@babylonjs/core/scene";
@@ -31,6 +32,8 @@ interface Floating {
   readonly height: readonly [number, number];
   readonly perPlace: number;
   readonly most: number;
+  /** Tiles across around its place; one when left out. */
+  readonly spread?: number;
 }
 
 const FIREFLIES: Floating = {
@@ -99,9 +102,34 @@ const MIST: Floating = {
   most: 70,
 };
 
+/** Out of a chimney: by day a pale thread, by night a grey one. */
+const HEARTH: Readonly<Record<BoardMoment, Floating>> = {
+  day: hearth([0.95, 0.95, 0.97, 0.85]),
+  night: hearth([0.52, 0.55, 0.68, 0.8]),
+};
+function hearth(paint: Floating["paint"]): Floating {
+  return {
+    paint,
+    isLight: false,
+    size: [10, 40],
+    grain: 0,
+    climb: 2,
+    wander: 0.12,
+    life: 6,
+    isBlinking: false,
+    height: [0, 0.05],
+    perPlace: 14,
+    most: 42,
+    spread: 0.08,
+  };
+}
+
 /** Where fireflies hide and pollen comes from: not the firs in the snow, nor the palm trees. */
 const GREENERY =
   /^prop:(herbes$|fougere|roseaux|buisson|arbre-|saule|tournesols|fleurs|bois-aux-chenes-(chene|jeune)|foret-dense-ancien)/;
+
+/** World units under its place, a house is on its way down. */
+const HOUSE_DOWN = 0.1;
 
 export type BoardMoment = "day" | "night";
 
@@ -159,7 +187,7 @@ function createCloud(
   floating: Floating,
   places: readonly Vector3[],
 ): Cloud {
-  const { paint, height, size, isLight, isBlinking } = floating;
+  const { paint, height, size, isLight, isBlinking, spread = 1 } = floating;
   const count = Math.min(floating.most, Math.round(places.length * floating.perPlace));
   const shape = new VertexData();
   const positions: number[] = [];
@@ -172,9 +200,9 @@ function createCloud(
       continue;
     }
     const place = [
-      home.x + scatter(index, 1) - 0.5,
+      home.x + (scatter(index, 1) - 0.5) * spread,
       home.y + height[0] + (height[1] - height[0]) * scatter(index, 2),
-      home.z + scatter(index, 3) - 0.5,
+      home.z + (scatter(index, 3) - 0.5) * spread,
     ];
     const seed = [scatter(index, 4), scatter(index, 5)];
     const first = positions.length / 3;
@@ -241,7 +269,11 @@ function greeneryOf({ map, visualTiles, decorationObjects, scenery }: LoadedTile
     });
 }
 
+/** The chimneys of a model that has just been put in its place, in the model. */
+export type SmokeFrom = (mesh: AbstractMesh, chimneys: readonly Vector3[]) => void;
+
 export interface BoardAmbience {
+  readonly smokeFrom: SmokeFrom;
   /** Null: the air stays empty. */
   setMoment(moment: BoardMoment | null): void;
   setMap(loaded: LoadedTiledMap): void;
@@ -254,6 +286,11 @@ export function createBoardAmbience(scene: Scene, camera: Camera): BoardAmbience
   let moment: BoardMoment | null = null;
   let map: LoadedTiledMap | null = null;
   let clouds: { readonly cloud: Cloud; readonly fearsWeather: boolean }[] = [];
+  /** The smoke of a house goes with it when it gets out of the way of the camera. */
+  const houses = new Map<
+    AbstractMesh,
+    { readonly places: readonly Vector3[]; readonly standing: number; smoke: Cloud | null }
+  >();
   let time = 0;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -262,10 +299,20 @@ export function createBoardAmbience(scene: Scene, camera: Camera): BoardAmbience
       cloud.dispose();
     }
     clouds = [];
+    for (const house of houses.values()) {
+      house.smoke?.dispose();
+      house.smoke = null;
+    }
   };
   const show = (): void => {
     clear();
-    if (map === null || moment === null) {
+    if (moment === null) {
+      return;
+    }
+    for (const house of houses.values()) {
+      house.smoke = createCloud(scene, camera, HEARTH[moment], house.places);
+    }
+    if (map === null) {
       return;
     }
     const lava = topsOf(map, "lava");
@@ -286,6 +333,19 @@ export function createBoardAmbience(scene: Scene, camera: Camera): BoardAmbience
   };
 
   return {
+    smokeFrom(mesh, chimneys) {
+      if (chimneys.length === 0) {
+        return;
+      }
+      const toWorld = mesh.computeWorldMatrix(true);
+      const places = chimneys.map((place) => Vector3.TransformCoordinates(place, toWorld));
+      const smoke = moment && createCloud(scene, camera, HEARTH[moment], places);
+      houses.set(mesh, { places, standing: mesh.position.y, smoke });
+      mesh.onDisposeObservable.addOnce(() => {
+        houses.get(mesh)?.smoke?.dispose();
+        houses.delete(mesh);
+      });
+    },
     setMoment(next) {
       moment = next;
       show();
@@ -299,6 +359,10 @@ export function createBoardAmbience(scene: Scene, camera: Camera): BoardAmbience
       time += reducedMotion.matches ? 0 : Math.min(100, deltaMs) / 1000;
       for (const { cloud, fearsWeather } of clouds) {
         cloud.update(time, fearsWeather ? 1 - cover : 1);
+      }
+      for (const [mesh, { smoke, standing }] of houses) {
+        const isUp = mesh.isEnabled() && standing - mesh.position.y < HOUSE_DOWN;
+        smoke?.update(time, isUp ? 1 : 0);
       }
     },
     dispose: clear,

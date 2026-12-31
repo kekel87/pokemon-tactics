@@ -1,4 +1,5 @@
 import { type VoxelColor, VoxelModel } from "../../../voxel-model.js";
+import { litGlass } from "../../../voxel-parts.js";
 import { blob, grain, type Prop } from "../../../voxel-props/kit.js";
 import { WallSheet } from "../../../voxel-props/sheet.js";
 import { type Ground, kit, type MapSheet, mirrored, rectangle } from "../../map-kit.js";
@@ -30,7 +31,7 @@ const ROSE = ["#f3d3c0", "#dfb29c"] as const;
 const SLATE: Tones = ["#3f4d6b", "#5a6c90", "#8c9dbd"];
 const CUT_STONE: Tones = ["#a39a8a", "#cfc6b2", "#ece4d0"];
 const GOLD = "#e3b04b";
-const GLASS = ["#7cc0e4", "#d3f0fc", "#5c9fc9"] as const;
+const GLASS = litGlass(["#7cc0e4", "#d3f0fc", "#5c9fc9"] as const);
 const PETALS: readonly VoxelColor[] = ["#e2504a", "#f7cf57", "#fff7e6", "#f29fb4"];
 
 /** Slates going up to a ridge from all four sides, over a box as deep as it is drawn. */

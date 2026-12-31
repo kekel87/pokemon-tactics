@@ -4,6 +4,7 @@ export {
   type DaylightLook,
   HAZY_DAY_LOOK,
   HAZY_NIGHT_LOOK,
+  MOMENT_LOOKS,
   NIGHT_LOOK,
 } from "./daylight-look.js";
 export * from "./highlight-kind.js";

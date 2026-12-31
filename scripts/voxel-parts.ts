@@ -8,6 +8,21 @@ export function partOf(color: VoxelColor, part: number): VoxelColor {
   return `${color.slice(0, 7)}${part.toString(16)}` as VoxelColor;
 }
 
+/** Glass lit from inside at night. */
+export function litGlass<Panes extends readonly VoxelColor[]>(panes: Panes): Panes {
+  return panes.map((pane) => partOf(pane, VoxelPart.Glass)) as unknown as Panes;
+}
+
+/** Most windows of a home are lit, a few sleep: `where` tells them apart. */
+export function homeGlass<Panes extends readonly VoxelColor[]>(
+  panes: Panes,
+  ...where: readonly [number, number, number]
+): Panes {
+  const [a, b, c] = where;
+  const chance = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
+  return chance - Math.floor(chance) < 0.72 ? litGlass(panes) : panes;
+}
+
 /** Marks the voxels of these colours, all of them without. */
 export function mark(model: VoxelModel, part: number, colors?: readonly VoxelColor[]): VoxelModel {
   model.paint((x, y, z) => {

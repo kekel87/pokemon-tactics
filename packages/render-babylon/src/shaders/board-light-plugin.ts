@@ -3,6 +3,8 @@ import { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase
 import type { UniformBuffer } from "@babylonjs/core/Materials/uniformBuffer";
 import type { Color3 } from "@babylonjs/core/Maths/math.color";
 import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { VoxelPart } from "@pokemon-tactic/view-core";
+import { isPart } from "./moving-parts-plugin.js";
 
 /** As many lights as one pixel adds up. */
 const CAPACITY = 16;
@@ -19,6 +21,8 @@ export class BoardLights {
   /** Null: the board keeps its own colours. */
   ambient: readonly [number, number, number] | null = null;
   strength = 1;
+  /** The windows are lit from inside. */
+  areWindowsLit = false;
   readonly places: number[] = new Array(CAPACITY * 4).fill(0);
   readonly colors: number[] = new Array(CAPACITY * 4).fill(0);
   private readonly plugins = new Set<BoardLightPlugin>();
@@ -83,11 +87,13 @@ class BoardLightPlugin extends MaterialPluginBase {
     return {
       ubo: [
         { name: "boardAmbient", size: 3, type: "vec3" },
+        { name: "boardWindows", size: 1, type: "float" },
         { name: "boardLightPlaces", size: 4, type: "vec4", arraySize: CAPACITY },
         { name: "boardLightColors", size: 4, type: "vec4", arraySize: CAPACITY },
       ],
       fragment: `#ifdef BOARD_LIGHT
         uniform vec3 boardAmbient;
+        uniform float boardWindows;
         uniform vec4 boardLightPlaces[${CAPACITY}];
         uniform vec4 boardLightColors[${CAPACITY}];
       #endif`,
@@ -100,6 +106,7 @@ class BoardLightPlugin extends MaterialPluginBase {
       return;
     }
     uniformBuffer.updateFloat3("boardAmbient", ...ambient);
+    uniformBuffer.updateFloat("boardWindows", this.lights.areWindowsLit ? 1 : 0);
     uniformBuffer.updateArray("boardLightPlaces", places);
     uniformBuffer.updateArray("boardLightColors", colors);
   }
@@ -133,6 +140,13 @@ class BoardLightPlugin extends MaterialPluginBase {
           boardLight = min(boardLight, vec3(1.3));
         #endif
         color.rgb *= boardLight;
+      #endif`,
+      // Last of all: neither the night nor the distance dims a lit window. `part`: `MovingPartsPlugin`.
+      CUSTOM_FRAGMENT_MAIN_END: `#if defined(BOARD_LIGHT) && defined(MOVING_PARTS)
+        if (${isPart(VoxelPart.Glass)}) {
+          float pane = dot(vColor.rgb, vec3(0.3, 0.59, 0.11));
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0, 0.8, 0.46) * (0.45 + 0.65 * pane), boardWindows);
+        }
       #endif`,
     };
   }
