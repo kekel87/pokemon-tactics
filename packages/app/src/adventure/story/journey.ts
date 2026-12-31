@@ -28,13 +28,18 @@ export function arriveAt(
   return travelEvent(save, node, next, actionChosen);
 }
 
-/** Red entre en combat là où la rencontre l'attend. */
+/** À partir de cette part de nuit sur la carte, le combat se joue de nuit. */
+const NIGHT_BATTLES_FROM = 0.5;
+
+/** Red entre en combat là où la rencontre l'attend, à l'heure qu'il est sur la carte. */
 export function enterCombat(
   encounter: AdventureEncounter,
   graph: WorldMapGraph,
+  night: number,
 ): { mapUrl: string; setup: CombatSetup } {
   const save = updateAdventure((draft) => {
     draft.position = encounter.nodeId;
   });
-  return buildAdventureCombat(save, encounter, graph.node(encounter.nodeId));
+  const { mapUrl, setup } = buildAdventureCombat(save, encounter, graph.node(encounter.nodeId));
+  return { mapUrl, setup: { ...setup, moment: night >= NIGHT_BATTLES_FROM ? "night" : "day" } };
 }

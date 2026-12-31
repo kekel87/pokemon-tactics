@@ -465,7 +465,7 @@ export class AdventureRobot {
     }
     this.report.battles++;
     const before = requireAdventure();
-    const { mapUrl, setup } = enterCombat(encounter, this.graph);
+    const { mapUrl, setup } = enterCombat(encounter, this.graph, 0);
     const unique = encounter.kind === "wild" && encounter.onceFlag !== undefined;
     const battle = await playRobotBattle({
       mapUrl,

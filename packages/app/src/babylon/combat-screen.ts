@@ -2472,6 +2472,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       pokemon: demo,
       timelineFirstCell: () => probe.firstCell(),
     });
+    activeCombat.setDaylightLook(battleSetup?.moment === "night" ? HAZY_NIGHT_LOOK : HAZY_DAY_LOOK);
     applyLensTrial(activeCombat);
     combat = activeCombat;
     // Mouse and touch gestures live in the app's input layer, next to the keyboard and the gamepad

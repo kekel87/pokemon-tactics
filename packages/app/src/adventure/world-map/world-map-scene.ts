@@ -39,6 +39,8 @@ const RED_CAMERA_LIFT = 20;
  * L'écran (`world-map-screen.ts`) lui passe les gestes et lit son état pour le cartouche du lieu.
  */
 export class WorldMapScene {
+  /** L'heure de la carte, gardée d'une scène à l'autre : un combat ne ramène pas le matin. */
+  private static time = 0;
   readonly canvas: HTMLCanvasElement;
   readonly graph: WorldMapGraph;
   readonly traveller: WorldMapTraveller;
@@ -52,7 +54,6 @@ export class WorldMapScene {
   private cameraOnCursor = false;
   private frameRequest = 0;
   private lastTime = 0;
-  private time = 0;
   /** Vrai : Red ne quitte pas `from` vers `to` (verrou de la trame de l'Aventure, plan 255). */
   departureGuard: ((from: string, to: string) => boolean) | null = null;
   /** Faux : un verrou de la trame ferme ce passage, un trajet le contourne s'il peut. */
@@ -118,7 +119,7 @@ export class WorldMapScene {
       this.lastTime = now;
       this.update(deltaSeconds);
       this.renderer.render({
-        time: this.time,
+        time: WorldMapScene.time,
         camera: this.camera,
         traveller: this.traveller,
         highlighted: this.highlighted,
@@ -140,23 +141,23 @@ export class WorldMapScene {
     this.canvas.remove();
   }
 
+  /** Part de nuit sur la carte : 0 le jour, 1 en pleine nuit. */
+  get night(): number {
+    return worldMapDaylight(WorldMapScene.time).night;
+  }
+
   /** Le nœud mis en avant : celui du curseur s'il est actif, sinon celui sous la souris. */
   get highlighted(): string | null {
     return this.cursor ?? this.hovered;
   }
 
   private update(deltaSeconds: number): void {
-    this.time += deltaSeconds;
+    WorldMapScene.time += deltaSeconds;
     if (this.traveller.update(deltaSeconds)) {
       this.refreshReachable();
       this.onTravellerChanged();
     }
-    this.scenery.update(
-      deltaSeconds,
-      this.traveller,
-      this.camera.view(),
-      worldMapDaylight(this.time).night,
-    );
+    this.scenery.update(deltaSeconds, this.traveller, this.camera.view(), this.night);
     if (this.camera.follow) {
       if (this.cameraOnCursor && this.cursor !== null) {
         const node = this.graph.node(this.cursor);

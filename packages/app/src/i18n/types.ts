@@ -551,6 +551,9 @@ export interface Translations {
   "room.copy": string;
   "room.map": string;
   "room.music": string;
+  "room.moment": string;
+  "room.moment.day": string;
+  "room.moment.night": string;
   "music.pickerTitle": string;
   "music.random": string;
   "music.medley": string;
