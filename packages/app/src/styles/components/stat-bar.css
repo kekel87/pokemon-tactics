@@ -47,6 +47,7 @@
          geste couvre le plancher. */
       min-block-size: var(--target-min);
     }
+    .adv-pixel-icon { block-size: calc(16 * var(--ui-px)); }
     .tb-sp-value { color: var(--color-text-primary); text-align: right; }
   }
 
