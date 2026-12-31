@@ -3,6 +3,7 @@
  * tall as a trainer. Three cells deep, plain behind: a row goes down before one could walk around it.
  */
 import { type VoxelColor, VoxelModel } from "../voxel-model.js";
+import { homeGlass, litGlass } from "../voxel-parts.js";
 import { foliage, grain, limb, type Prop, shade } from "../voxel-props/kit.js";
 import { WallSheet } from "../voxel-props/sheet.js";
 import type { MapDrawing, PlacedObject } from "./map-kit.js";
@@ -16,8 +17,11 @@ const EAVE = -12;
 
 export type Tones = readonly [dark: VoxelColor, base: VoxelColor, light: VoxelColor];
 const GLASS = ["#7cc0e4", "#d3f0fc", "#5c9fc9"] as const;
-const WARM_GLASS = ["#ffd88a", "#fff2c4", "#e8a94f"] as const;
+const WARM_GLASS = litGlass(["#ffd88a", "#fff2c4", "#e8a94f"] as const);
+/** Of the shops and of the Centre, always lit. */
+const SHOP_GLASS = litGlass(GLASS);
 const STONE = ["#7d828c", "#9399a2", "#b0b5ba"] as const;
+const [LANTERN] = litGlass(["#ffe08a"] as const);
 const WHITE = "#fff7e6";
 
 export const RED_TILES: Tones = ["#a8363a", "#d6504a", "#f07f63"];
@@ -55,12 +59,13 @@ type Glass = readonly [VoxelColor, VoxelColor, VoxelColor];
 /** Two windows on the end wall at `x`, set in the wall so that a neighbour can touch it. */
 function sideWindows(model: VoxelModel, x: number, sill: number, tall: number, glass: Glass): void {
   for (const middle of [BACK - 13, BACK + 14]) {
+    const panes = homeGlass(glass, x, middle, sill);
     for (let y = middle - 8; y < middle + 8; y++) {
       for (let z = sill; z < sill + tall; z++) {
         const [a, b] = [y - middle + 8, z - sill];
         const isFrame =
           a < 2 || a > 13 || b < 2 || b > tall - 3 || a === 7 || a === 8 || b === tall >> 1;
-        model.set(x, y, z, isFrame ? WHITE : glass[b > tall * 0.7 ? 1 : 0]);
+        model.set(x, y, z, isFrame ? WHITE : panes[b > tall * 0.7 ? 1 : 0]);
       }
     }
   }
@@ -159,19 +164,20 @@ export function cottage(model: VoxelModel, left: number, cells: number, look: Co
   const door = left + look.door;
   sheet.rect(door - 3, 0, 28, 38, beam, 2);
   sheet.rect(door, 0, 22, 35, (a) => (a % 6 === 0 ? "#5a3a2a" : look.doorColor), 2);
-  sheet.rect(door + 5, 21, 12, 9, glass[0], 2);
-  sheet.rect(door + 5, 26, 5, 4, glass[1], 2);
+  const doorGlass = litGlass(glass);
+  sheet.rect(door + 5, 21, 12, 9, doorGlass[0], 2);
+  sheet.rect(door + 5, 26, 5, 4, doorGlass[1], 2);
   sheet.rect(door + 18, 15, 2, 3, "#ffd75e", 4);
   model.box([door - 4, FRONT - 6, 0], [door + 25, FRONT - 1, 1], STONE[2]);
   // A lantern beside the door.
-  sheet.rect(door + 28, 27, 4, 6, "#ffe08a", 4);
+  sheet.rect(door + 28, 27, 4, 6, LANTERN, 4);
   sheet.rect(door + 28, 33, 4, 1, "#3b4252", 4);
 
   const levels = storeys === 1 ? [18] : [18, 51];
   for (const [level, z] of levels.entries()) {
     for (const at of look.windows) {
       const u = left + at;
-      sheet.window(u, z, 16, 15, WHITE, glass);
+      sheet.window(u, z, 16, 15, WHITE, homeGlass(glass, u, z, 5));
       if (look.shutters !== undefined) {
         sheet.rect(
           u - 8,
@@ -209,7 +215,7 @@ export function cottage(model: VoxelModel, left: number, cells: number, look: Co
     }
     // Upstairs, one more above the door.
     if (level === 1) {
-      sheet.window(door + 3, z, 16, 15, WHITE, glass);
+      sheet.window(door + 3, z, 16, 15, WHITE, homeGlass(glass, door, z, 6));
     }
   }
   if (look.dormer !== undefined) {
@@ -218,6 +224,7 @@ export function cottage(model: VoxelModel, left: number, cells: number, look: Co
   if (look.chimney !== undefined) {
     const u = left + look.chimney;
     const base = wallTop + rise - 12;
+    model.chimney([u + 5, BACK - 5, base + 24]);
     for (let z = base; z < base + 24; z++) {
       for (let x = u; x < u + 10; x++) {
         for (let y = BACK - 9; y < BACK - 1; y++) {
@@ -239,7 +246,7 @@ function dormer(
   glass: readonly [VoxelColor, VoxelColor, VoxelColor],
 ): void {
   model.box([u, -8, z], [u + 21, BACK - 4, z + 14], plaster);
-  new WallSheet(model, -8).window(u + 5, z + 3, 12, 10, WHITE, glass);
+  new WallSheet(model, -8).window(u + 5, z + 3, 12, 10, WHITE, homeGlass(glass, u, z, 7));
   for (let x = -4; x < 26; x++) {
     const top = z + 15 + Math.round(13 * (1 - Math.abs(x - 10.5) / 15));
     model.box([u + x, -11, top - 3], [u + x, BACK - 3, top], x % 6 === 0 ? roof[0] : roof[1]);
@@ -276,7 +283,7 @@ function careFront(model: VoxelModel, left: number, cells: number): void {
   }
   deepen(model, left, cells);
   for (const x of [from, to]) {
-    sideWindows(model, x, 16, 17, GLASS);
+    sideWindows(model, x, 16, 17, SHOP_GLASS);
   }
   const sheet = new WallSheet(model, FRONT);
   sheet.rect(middle - 23, 0, 46, 40, RED_TILES[1], 3);
@@ -287,12 +294,12 @@ function careFront(model: VoxelModel, left: number, cells: number): void {
     36,
     (a, b) => {
       const isRail = a < 2 || a > 35 || Math.abs(a - 18.5) < 1.5 || b > 33;
-      return isRail ? WHITE : ((a % 19) + 36 - b) % 21 > 14 ? GLASS[1] : GLASS[0];
+      return isRail ? WHITE : ((a % 19) + 36 - b) % 21 > 14 ? SHOP_GLASS[1] : SHOP_GLASS[0];
     },
     3,
   );
   for (const u of [from + 7, to - 27]) {
-    sheet.window(u, 16, 20, 17, "#d9d4c8", GLASS);
+    sheet.window(u, 16, 20, 17, "#d9d4c8", SHOP_GLASS);
   }
   // The sign stands before the roof.
   model.box([middle - 17, EAVE, 42], [middle + 16, 4, 45], RED_TILES[0]);
@@ -375,7 +382,7 @@ function shopFront(model: VoxelModel, left: number, cells: number, look: Shop): 
   }
   deepen(model, left, cells);
   for (const x of [from, to]) {
-    sideWindows(model, x, 14, 17, GLASS);
+    sideWindows(model, x, 14, 17, SHOP_GLASS);
   }
   const sheet = new WallSheet(model, FRONT);
   look.sign(sheet, middle);
@@ -387,7 +394,11 @@ function shopFront(model: VoxelModel, left: number, cells: number, look: Shop): 
     24,
     31,
     (a, b) =>
-      a < 2 || a > 21 || b < 3 || b > 28 ? WHITE : (a + 31 - b) % 19 > 12 ? GLASS[1] : GLASS[0],
+      a < 2 || a > 21 || b < 3 || b > 28
+        ? WHITE
+        : (a + 31 - b) % 19 > 12
+          ? SHOP_GLASS[1]
+          : SHOP_GLASS[0],
     1,
   );
   const shown = door - from - 18;
@@ -403,7 +414,7 @@ function shopFront(model: VoxelModel, left: number, cells: number, look: Shop): 
         ? "#8a5636"
         : isGood
           ? (look.goods[(Math.floor(a / 9) + Math.floor(b / 9)) % look.goods.length] ?? WHITE)
-          : GLASS[1];
+          : SHOP_GLASS[1];
     },
     1,
   );
@@ -471,7 +482,7 @@ function shed(model: VoxelModel, left: number, cells: number, paint: Tones): voi
         const isFrame = along < 11 || along > 23 || z < 27 || z > 39 || along === 17;
         const plank =
           (y - FRONT) % 7 === 0 ? 0 : grain(Math.floor((y - FRONT) / 7), z >> 4, 5) > 0.72 ? 2 : 1;
-        const pane = z > 35 ? GLASS[1] : GLASS[0];
+        const pane = z > 35 ? SHOP_GLASS[1] : SHOP_GLASS[0];
         model.set(x, y, z, isWindow ? (isFrame ? WHITE : pane) : paint[isPost ? 0 : plank]);
       }
     }
@@ -677,11 +688,7 @@ export function backHouse(mapId: string, name: string, look: Cottage): Prop {
     build: () => {
       const drawn = new VoxelModel();
       cottage(drawn, (-LONG * CELL) / 2, LONG, look);
-      const model = new VoxelModel();
-      for (const [x, y, z] of drawn.positions()) {
-        model.set(x, y - BACK - 1, z, drawn.colorAt(x, y, z) ?? WHITE);
-      }
-      return model;
+      return drawn.movedBy([0, -BACK - 1, 0]);
     },
   };
 }

@@ -61,3 +61,6 @@ export const NIGHT_LOOK: DaylightLook = {
 };
 
 export const HAZY_NIGHT_LOOK: DaylightLook = { ...NIGHT_LOOK, haze: [0.1, 0.13, 0.27] };
+
+/** What a battle looks like at each time of the day it can be fought. */
+export const MOMENT_LOOKS = { day: HAZY_DAY_LOOK, night: HAZY_NIGHT_LOOK } as const;

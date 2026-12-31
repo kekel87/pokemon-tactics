@@ -1,6 +1,8 @@
 import { createMapPreviewStage, type MapPreviewStage } from "@pokemon-tactic/render-babylon";
+import { MOMENT_LOOKS } from "@pokemon-tactic/render-ports";
 import { Modal } from "@pokemon-tactic/ui-dom";
 import { countAction, TelemetryAction } from "../../analytics/telemetry";
+import type { BattleMoment } from "../../app/screens";
 import { getLanguage, t } from "../../i18n";
 import { activateFocusedControl, focusInDirection } from "../../input/focus-navigation";
 import { InputSource } from "../../input/input-source";
@@ -26,6 +28,8 @@ export interface MapPickerOptions {
   currentMapId: string;
   /** Appelé seulement quand le joueur CONFIRME une carte différente de celle d'entrée. */
   onPick: (mapId: string) => void;
+  /** Le moment du combat, changé ici lui aussi ; absent en ligne, où tout le monde joue de jour. */
+  moment?: { readonly current: BattleMoment; readonly onPick: (moment: BattleMoment) => void };
 }
 
 /** Une entrée de la liste : les neuf cartes, plus « Aléatoire ». */
@@ -83,6 +87,7 @@ export function openMapPickerModal(options: MapPickerOptions): () => void {
   /** Vrai dès que le joueur confirme : c'est ce qui distingue un choix d'un abandon à la fermeture. */
   let picked = false;
   let preview: MapPreviewStage | null = null;
+  let moment: BattleMoment = options.moment?.current ?? "day";
   const listButtons: HTMLButtonElement[] = [];
 
   countAction(TelemetryAction.MapModalOpen);
@@ -162,7 +167,11 @@ export function openMapPickerModal(options: MapPickerOptions): () => void {
   confirm.textContent = t("mapSelect.confirm");
   confirm.addEventListener("click", () => confirmSelection());
 
-  main.append(previewContainer, details, confirm);
+  // Sur une rangée : ← → passent de la case au bouton, et l'aperçu garde sa hauteur.
+  const actions = el("div", "ms-actions");
+  actions.dataset.navGrid = "";
+  actions.append(...nightToggle(), confirm);
+  main.append(previewContainer, details, actions);
   root.append(aside, main);
   body.append(root);
 
@@ -173,9 +182,31 @@ export function openMapPickerModal(options: MapPickerOptions): () => void {
    * pas payer le montage d'un moteur Babylon pour un panneau qui n'affiche qu'un dé.
    */
   const ensurePreview = (): MapPreviewStage => {
-    preview ??= createMapPreviewStage(previewContainer);
+    if (preview === null) {
+      preview = createMapPreviewStage(previewContainer);
+      preview.setDaylightLook(MOMENT_LOOKS[moment]);
+    }
     return preview;
   };
+
+  /** La case « Combat de nuit » : l'aperçu change aussitôt, le choix se retient avec la carte. */
+  function nightToggle(): HTMLElement[] {
+    if (options.moment === undefined) {
+      return [];
+    }
+    const label = el("label", "ms-night");
+    const input = el("input", undefined, "map-night");
+    input.type = "checkbox";
+    input.checked = moment === "night";
+    input.addEventListener("change", () => {
+      moment = input.checked ? "night" : "day";
+      preview?.setDaylightLook(MOMENT_LOOKS[moment]);
+    });
+    const text = el("span");
+    text.textContent = t("mapSelect.night");
+    label.append(input, text);
+    return [label];
+  }
 
   function refreshSelection(): void {
     const entry = entries[selectedIndex];
@@ -227,6 +258,9 @@ export function openMapPickerModal(options: MapPickerOptions): () => void {
     }
     picked = true;
     modal.close();
+    if (moment !== options.moment?.current) {
+      options.moment?.onPick(moment);
+    }
     // Le changement seulement : re-confirmer la carte déjà retenue n'est pas un changement, et le
     // compter en ferait un — c'est exactement le faux signal que l'arbitrage de télémétrie du plan
     // 208 cherche à éviter.

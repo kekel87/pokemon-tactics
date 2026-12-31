@@ -8,7 +8,8 @@ import { BABYLON_SPRITE_PIXELS_PER_UNIT } from "../babylon-constants.js";
 /** Every speed below is a whole number of turns over this loop, so that it closes without a jump. */
 const LOOP_SECONDS = 60;
 const turns = (perLoop: number): string => ((2 * Math.PI * perLoop) / LOOP_SECONDS).toFixed(6);
-const isPart = (part: number, values = 1): string =>
+/** Whether the pixel or the vertex belongs to that part, in the shader of a model that has some. */
+export const isPart = (part: number, values = 1): string =>
   `(part > ${part - 1}.5 && part < ${part + values - 1}.5)`;
 
 /**

@@ -112,10 +112,16 @@ export class VoxelModel {
   private readonly voxels = new Map<number, { position: Vector; color: VoxelColor }>();
 
   private readonly seats: Vector[] = [];
+  private readonly chimneys: Vector[] = [];
 
   /** Somebody may sit there, looking towards -y: the middle of the seat, on the floor under it. */
   seat(position: Vector): void {
     this.seats.push(position);
+  }
+
+  /** Smoke comes out there. */
+  chimney(position: Vector): void {
+    this.chimneys.push(position);
   }
 
   set(x: number, y: number, z: number, color: VoxelColor): void {
@@ -132,6 +138,18 @@ export class VoxelModel {
 
   remove(x: number, y: number, z: number): void {
     this.voxels.delete(keyOf(x, y, z));
+  }
+
+  /** The same model elsewhere, with its seats and its chimneys. */
+  movedBy([dx, dy, dz]: Vector): VoxelModel {
+    const moved = new VoxelModel();
+    const at = ([x, y, z]: Vector): Vector => [x + dx, y + dy, z + dz];
+    for (const { position, color } of this.voxels.values()) {
+      moved.set(...at(position), color);
+    }
+    moved.seats.push(...this.seats.map(at));
+    moved.chimneys.push(...this.chimneys.map(at));
+    return moved;
   }
 
   positions(): Vector[] {
@@ -249,7 +267,7 @@ export class VoxelModel {
       }
     }
     quads.sort((a, b) => a.views - b.views);
-    return glbOf(quads, this.seats);
+    return glbOf(quads, { seats: this.seats, chimneys: this.chimneys });
   }
 
   /** Goxel's format, version 2: 16-voxel blocks stored as 64×64 pictures, then one layer. */
@@ -315,7 +333,10 @@ interface Quad {
 }
 
 /** Whole numbers all along: 16 bytes a corner instead of 28, and the same model once read. */
-function glbOf(quads: readonly Quad[], seats: readonly Vector[]): Buffer {
+function glbOf(
+  quads: readonly Quad[],
+  places: Readonly<Record<"seats" | "chimneys", readonly Vector[]>>,
+): Buffer {
   const all = quads.flatMap(({ corners }) => corners);
   const count = all.length;
   const isSmall = count <= 65_535;
@@ -357,7 +378,14 @@ function glbOf(quads: readonly Quad[], seats: readonly Vector[]): Buffer {
       {
         matrix: Z_UP_TO_Y_UP,
         mesh: 0,
-        extras: { views, ...(seats.length > 0 ? { seats: seats.flat() } : {}) },
+        extras: {
+          views,
+          ...Object.fromEntries(
+            Object.entries(places).flatMap(([name, at]) =>
+              at.length > 0 ? [[name, at.flat()]] : [],
+            ),
+          ),
+        },
       },
     ],
     meshes: [

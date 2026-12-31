@@ -11,6 +11,7 @@ import {
 } from "./babylon-constants.js";
 import type { Crowd } from "./babylon-crowd.js";
 import { loadDecorationMesh } from "./babylon-decorations.js";
+import type { SmokeFrom } from "./board-ambience.js";
 import { SCENERY_INK_LAYER, VISIBLE_LAYERS } from "./scenery-ink.js";
 import { SceneryInkPlugin } from "./shaders/scenery-ink-plugin.js";
 import { tileTopCenter } from "./terrain-extruder.js";
@@ -50,6 +51,7 @@ export function createMapWalls(
   { map, walls }: LoadedTiledMap,
   sun: DirectionalLight,
   crowd: Crowd,
+  smokeFrom: SmokeFrom,
 ): MapWalls {
   // They always face the camera: lit from where it stands, none is ever in the shade.
   const light = new DirectionalLight("walls", new Vector3(-1, -2, -1), scene);
@@ -70,7 +72,7 @@ export function createMapWalls(
     if (loaded === null) {
       return;
     }
-    const { mesh, material, seats } = loaded;
+    const { mesh, material, seats, chimneys } = loaded;
     mesh.isPickable = false;
     sun.excludedMeshes.push(mesh);
     light.includedOnlyMeshes.push(mesh);
@@ -86,6 +88,7 @@ export function createMapWalls(
     applyInk(wall);
     standing.push(wall);
     crowd.fill(mesh, seats, ground);
+    smokeFrom(mesh, chimneys);
   }
 
   const built = Promise.all(

@@ -39,6 +39,7 @@ import {
 } from "./babylon-constants.js";
 import type { Crowd, CrowdSeat } from "./babylon-crowd.js";
 import type { TileHeightLookup } from "./babylon-tile-highlights.js";
+import type { SmokeFrom } from "./board-ambience.js";
 import { SCENERY_INK_LAYER, VISIBLE_LAYERS } from "./scenery-ink.js";
 import { DecorationWindPlugin } from "./shaders/decoration-wind-plugin.js";
 import { MovingPartsPlugin } from "./shaders/moving-parts-plugin.js";
@@ -107,6 +108,7 @@ interface DecorationTemplate {
   readonly faces: ModelFaces;
   readonly isMarking: boolean;
   readonly seats: readonly CrowdSeat[];
+  readonly chimneys: readonly Vector3[];
   /** World-unit lift so the model's floor lands on the tile top (`-boundingBox.min.y`). */
   readonly lift: number;
   /**
@@ -152,6 +154,7 @@ export function createDecorations(
   loadedMap: LoadedTiledMap,
   heightAt: TileHeightLookup,
   crowd: Crowd,
+  smokeFrom?: SmokeFrom,
 ): Decorations {
   const root = new TransformNode("decorations", scene);
   let revision = 0;
@@ -263,7 +266,11 @@ export function createDecorations(
     const key = `${kind}_${worldX}_${y}_${worldZ}_${turns}`;
     const instance =
       previous.get(key) ?? next.get(key) ?? copyTemplate(template, key, turns, isGrass);
+    const isNew = !(previous.has(key) || next.has(key));
     instance.position.set(worldX, y, worldZ);
+    if (isNew) {
+      smokeFrom?.(instance, template.chimneys);
+    }
     previous.delete(key);
     next.set(key, instance);
 
@@ -296,6 +303,7 @@ export function createDecorations(
     const mesh = copyTemplate(template, key, turns, false);
     mesh.position.set(ground.x, ground.y + template.lift, ground.z);
     crowd.fill(mesh, template.seats);
+    smokeFrom?.(mesh, template.chimneys);
     next.set(key, mesh);
     const { extendSize } = mesh.getBoundingInfo().boundingBox;
     const top = up + template.blockHeight;
@@ -325,7 +333,7 @@ export function createDecorations(
     if (loaded === null) {
       return null;
     }
-    const { mesh: merged, material, faces, seats } = loaded;
+    const { mesh: merged, material, faces, seats, chimneys } = loaded;
     merged.isPickable = false;
     merged.setEnabled(false);
     merged.parent = root;
@@ -361,6 +369,7 @@ export function createDecorations(
       faces,
       isMarking,
       seats,
+      chimneys,
       lift: -bounds.minimum.y,
       blockHeight: (bounds.maximum.y - bounds.minimum.y) / BABYLON_TILE_HEIGHT_SCALE,
     };
@@ -560,6 +569,8 @@ export interface VoxelMesh {
   readonly faces: ModelFaces;
   /** Where spectators sit, in the model (`VoxelModel.seat`). */
   readonly seats: readonly CrowdSeat[];
+  /** Where smoke comes out, in the model (`VoxelModel.chimney`). */
+  readonly chimneys: readonly Vector3[];
 }
 
 /** glTF stands the model back to front: its first side is the third of the camera. */
@@ -579,7 +590,10 @@ function showSide({ mesh, faces, turns }: DecorationSource, quarter: number | nu
  * Numbers `VoxelModel.toGlb` leaves beside a model: how many indices each set of sides holds, where
  * people sit. Absent from a model drawn by hand.
  */
-function readNumbers(container: AssetContainer, name: "views" | "seats"): readonly number[] {
+function readNumbers(
+  container: AssetContainer,
+  name: "views" | "seats" | "chimneys",
+): readonly number[] {
   for (const node of [...container.meshes, ...container.transformNodes]) {
     const numbers: unknown = node.metadata?.gltf?.extras?.[name];
     if (Array.isArray(numbers) && numbers.every((value) => typeof value === "number")) {
@@ -589,13 +603,17 @@ function readNumbers(container: AssetContainer, name: "views" | "seats"): readon
   return [];
 }
 
+/** Three numbers a place, in voxels. */
+function placesIn(numbers: readonly number[], toWorld: Matrix): Vector3[] {
+  return Array.from({ length: Math.floor(numbers.length / 3) }, (_, place) =>
+    Vector3.TransformCoordinates(Vector3.FromArray(numbers, place * 3), toWorld),
+  );
+}
+
 /** Three numbers a seat, in voxels; whoever sits there looks towards the front of the model, -y. */
 function seatsIn(numbers: readonly number[], toWorld: Matrix): CrowdSeat[] {
   const facing = Vector3.TransformNormal(new Vector3(0, -1, 0), toWorld).normalize();
-  return Array.from({ length: Math.floor(numbers.length / 3) }, (_, seat) => ({
-    position: Vector3.TransformCoordinates(Vector3.FromArray(numbers, seat * 3), toWorld),
-    facing,
-  }));
+  return placesIn(numbers, toWorld).map((position) => ({ position, facing }));
 }
 
 /** Lines up after the faces of the model those of each side, for a side to be a single run. */
@@ -658,6 +676,7 @@ export async function loadVoxelMesh(
   }
   const views = readNumbers(container, "views");
   const seatNumbers = readNumbers(container, "seats");
+  const chimneyNumbers = readNumbers(container, "chimneys");
   container.addAllToScene();
   const geometryMeshes = container.meshes.filter(
     (mesh): mesh is Mesh => mesh instanceof Mesh && mesh.getTotalVertices() > 0,
@@ -668,7 +687,9 @@ export async function loadVoxelMesh(
     return null;
   }
   mesh.name = `decoration_template_${kind}`;
-  const seats = seatsIn(seatNumbers, normalizeMesh(mesh));
+  const toWorld = normalizeMesh(mesh);
+  const seats = seatsIn(seatNumbers, toWorld);
+  const chimneys = placesIn(chimneyNumbers, toWorld);
   const faces = sortFaces(mesh, views);
   const material = replaceWithStandardMaterial(mesh, scene, kind);
   // VEC4 vertex colours auto-enable transparency + show back faces; the props are opaque.
@@ -682,7 +703,7 @@ export async function loadVoxelMesh(
       node.dispose();
     }
   }
-  return { mesh, material, faces, seats };
+  return { mesh, material, faces, seats, chimneys };
 }
 
 /**

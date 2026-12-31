@@ -661,9 +661,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         isInside: (x, y) => isPlayable(loaded, x, y),
         isSlopeAt: (x, y) => loaded.slopeData[y * width + x] != null,
       };
-      decorations = createDecorations(scene, loaded, heightAt, crowd);
+      decorations = createDecorations(scene, loaded, heightAt, crowd, boardAmbience.smokeFrom);
       decorations.setInked(sceneryLook !== null);
-      walls = createMapWalls(scene, loaded, directional, crowd);
+      walls = createMapWalls(scene, loaded, directional, crowd, boardAmbience.smokeFrom);
       walls.setInked(sceneryLook !== null);
       showGrid = () => {
         if (grid === null && isGridShown) {

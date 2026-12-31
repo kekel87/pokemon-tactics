@@ -362,7 +362,6 @@ const fr: Translations = {
   "screen.back": "← Retour",
   "teamSelect.autoPlacement.label": "Placement auto",
   "teamSelect.damagePreview.label": "Prévisualisation dégâts",
-  "teamSelect.night.label": "Combat de nuit",
   "teamSelect.online.goOnline": "Passer en partie en ligne",
   "teamSelect.online.switchTitle": "Passer en partie en ligne",
   "teamSelect.online.switchConfirm": "Passer en ligne",
@@ -657,6 +656,8 @@ const fr: Translations = {
   "lobby.back": "Retour",
   "mapSelect.title": "Choix de la carte",
   "mapSelect.confirm": "Choisir cette carte",
+  "mapSelect.night": "Combat de nuit",
+  "mapSelect.atNight": "{map} · Nuit",
   "mapSelect.random": "🎲 Aléatoire",
   "mapSelect.randomHint": "Terrain tiré au lancement",
   "mapSelect.randomDescription":

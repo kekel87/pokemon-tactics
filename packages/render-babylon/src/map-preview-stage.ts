@@ -1,8 +1,11 @@
+import type { DaylightLook } from "@pokemon-tactic/render-ports";
 import { type CombatScene, createCombatScene } from "./combat-scene.js";
 
 export interface MapPreviewStage {
   /** Swap the previewed map (disposes the previous Babylon scene). */
   setMap(mapUrl: string): void;
+  /** The light the map is shown in, kept from one map to the next. */
+  setDaylightLook(look: DaylightLook): void;
   dispose(): void;
 }
 
@@ -38,6 +41,7 @@ export function createMapPreviewStage(container: HTMLElement): MapPreviewStage {
   container.append(loader);
 
   let scene: CombatScene | null = null;
+  let look: DaylightLook | null = null;
   /* Jeton anti-course : un survol rapide de la liste enchaîne les `setMap`, et seule la dernière
    * carte demandée doit avoir le droit de retirer le voile. */
   let pending = 0;
@@ -60,6 +64,7 @@ export function createMapPreviewStage(container: HTMLElement): MapPreviewStage {
         showHoverCursor: false,
       });
       const created = scene;
+      created.setDaylightLook(look);
       const clearVeil = (): void => {
         if (token === pending) {
           loader.dataset.state = "idle";
@@ -69,6 +74,10 @@ export function createMapPreviewStage(container: HTMLElement): MapPreviewStage {
        * sans branche de rejet on aurait un rejet non géré ET un voile qui tourne indéfiniment.
        * Échouer visiblement (aperçu vide) vaut mieux qu'un chargement sans fin. */
       void created.ready.then(clearVeil, clearVeil);
+    },
+    setDaylightLook(next) {
+      look = next;
+      scene?.setDaylightLook(look);
     },
     dispose() {
       scene?.dispose();

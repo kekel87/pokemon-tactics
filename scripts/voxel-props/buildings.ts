@@ -1,4 +1,5 @@
 import { type VoxelColor, VoxelModel } from "../voxel-model.js";
+import { homeGlass } from "../voxel-parts.js";
 import { blob, boulder, grain, limb, type Prop } from "./kit.js";
 
 type Tones = readonly [VoxelColor, VoxelColor, VoxelColor];
@@ -39,6 +40,7 @@ function windowOn(
   frame: VoxelColor,
   glass: readonly [VoxelColor, VoxelColor],
 ): void {
+  const panes = homeGlass(glass, at[0], at[1], side.length);
   onWall(model, side, half, (put) => {
     for (let u = -1; u <= size[0]; u++) {
       for (let z = -1; z <= size[1]; z++) {
@@ -52,7 +54,7 @@ function windowOn(
             across,
             up,
             0,
-            isBar ? frame : u + (size[1] - z) < size[1] * 0.9 ? glass[1] : glass[0],
+            isBar ? frame : u + (size[1] - z) < size[1] * 0.9 ? panes[1] : panes[0],
           );
         }
       }
@@ -170,6 +172,7 @@ function house(
   arched(model, half, -10);
   model.box([-19, -d - 5, 0], [-2, -d - 1, 1], stoneLight);
   // The chimney.
+  model.chimney([17, 10, wallTop + 40]);
   model.box([13, 6, wallTop + 14], [20, 13, wallTop + 38], "#b5654a");
   model.paint((x, y, z) =>
     model.colorAt(x, y, z) === "#b5654a" && (z % 4 === 0 || (x + y + (z >> 2) * 2) % 5 === 0)
