@@ -2,6 +2,7 @@ import {
   WORLD_MAP_CAMERA_DECAY,
   WORLD_MAP_DEFAULT_ZOOM_INDEX,
   WORLD_MAP_NEAR_ZOOM_INDEX,
+  WORLD_MAP_OVERVIEW_MIN_SHARE,
   WORLD_MAP_ZOOMS,
 } from "./constants";
 
@@ -82,14 +83,14 @@ export class WorldMapCamera {
 
   /**
    * Le plus petit cran dont la vue tient dans le cadre, à la taille actuelle de l'écran ; pour une carte qui se
-   * voit de loin, le plus grand qui la montre entière.
+   * voit de loin, le premier, sauf sur un écran si large qu'elle s'y perdrait dans la mer.
    */
   minZoomIndex(): number {
     if (this.hasOverview) {
-      const whole = WORLD_MAP_ZOOMS.filter(
-        (zoom) => this.frameHeight * zoom * this.devicePixelRatio <= this.height,
-      ).length;
-      return Math.min(WORLD_MAP_NEAR_ZOOM_INDEX, Math.max(0, whole - 1));
+      const drawnWidth = this.frameWidth * (WORLD_MAP_ZOOMS[0] ?? 1) * this.devicePixelRatio;
+      return drawnWidth >= this.width * WORLD_MAP_OVERVIEW_MIN_SHARE
+        ? 0
+        : WORLD_MAP_NEAR_ZOOM_INDEX;
     }
     const index = WORLD_MAP_ZOOMS.findIndex(
       (zoom, zoomIndex) =>

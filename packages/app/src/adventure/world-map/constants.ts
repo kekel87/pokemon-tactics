@@ -15,6 +15,8 @@ export const WORLD_MAP_ATLAS_DIR = "assets/world-map";
 export const WORLD_MAP_ZOOMS: readonly number[] = [0.25, 0.5, 1, 2, 3, 4];
 /** Le premier cran de près, où la carte montre tout ; c'est aussi celui de la première touche de zoom. */
 export const WORLD_MAP_NEAR_ZOOM_INDEX = 1;
+/** Part de la largeur de l'écran que la carte vue de loin doit remplir. */
+export const WORLD_MAP_OVERVIEW_MIN_SHARE = 0.66;
 export const WORLD_MAP_DEFAULT_ZOOM_INDEX = 2;
 /** Largeur du fondu au bord du Japon, en pixels de carte. */
 export const WORLD_MAP_EDGE_FADE = 700;
@@ -37,8 +39,6 @@ export const DEPTH_WORLD_MAP_SITES = 9;
 /** Repères au sol, puis les sauvages visibles sur leur étape, par-dessus les arbres et les icônes. */
 export const DEPTH_WORLD_MAP_MARKERS = 10;
 export const DEPTH_WORLD_MAP_GROUND_SHADOWS = 11;
-/** Brume des coutures : sous la teinte du jour, pour qu'elle s'assombrisse la nuit. */
-export const DEPTH_WORLD_MAP_SEAM_MIST = 12;
 export const DEPTH_WORLD_MAP_DAYLIGHT = 13;
 /** Halo et fenêtres allumées des villes, la nuit, par-dessus la teinte. */
 export const DEPTH_WORLD_MAP_TOWN_LIGHTS = 14;
@@ -120,13 +120,6 @@ export const WORLD_MAP_GLINT_COLOR = "#ffffff";
 export const WORLD_MAP_FOAM_COLOR = "#f4fcff";
 export const WORLD_MAP_SILHOUETTE_COLOR = "#102040";
 export const WORLD_MAP_BIRD_SHADOW_COLOR = "rgba(16, 24, 48, 0.22)";
-/** Brume des coutures du calque de terre (`region-map-look.ts`). */
-export const WORLD_MAP_MIST_RGB = "236, 242, 248";
-export const WORLD_MAP_MIST_ALPHA = 0.4;
-/** Écart entre deux nuages de brume le long d'une couture, en pixels de carte. */
-export const WORLD_MAP_MIST_PUFF_SPACING = 40;
-/** Amplitude du balancement des nuages de la brume, en pixels de carte. */
-export const WORLD_MAP_MIST_DRIFT_PX = 6;
 
 /** Teintes multipliées du jour, du soir et de la nuit. */
 export const WORLD_MAP_DAY_TINTS: readonly (readonly [number, number, number])[] = [
@@ -210,3 +203,11 @@ export const WORLD_MAP_PICK_HEART_PX = 6;
  * sauvages visibles : une étape se vise large sans jamais passer devant eux.
  */
 export const WORLD_MAP_PICK_RADIUS_PX = { town: 16, place: 14, step: 16 } as const;
+
+/** Les Pokémon qui nagent au large : écart entre deux, distance libre autour, longueur et durée d'un aller-retour. */
+export const WORLD_MAP_SWIMMER_SPACING = 820;
+export const WORLD_MAP_SWIMMER_CLEARANCE = 130;
+export const WORLD_MAP_SWIMMER_SWAY = 90;
+export const WORLD_MAP_SWIMMER_SECONDS = 48;
+/** Part du sprite sous l'eau. */
+export const WORLD_MAP_SWIMMER_DRAFT = 0.28;

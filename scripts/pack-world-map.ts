@@ -3,7 +3,7 @@
  * commités (les sources restent hors git, `decision-1222`).
  *
  * Sources :
- *   - calques du prototype P10 recadrés sur la région (`P10_DIR/layers`), ceux de Kanto retouchés par `world-map-relief.ts`
+ *   - calques du prototype P17 pour le Japon (`P17_JAPAN_DIR/layers`), ceux de Kanto retouchés par `world-map-relief.ts`
  *     (volcan de Cramois'Île, lac de la Caverne Azurée) ;
  *   - Red à pied et à vélo, Surf et Goélise du P10 (`P10_DIR/sprites`) ;
  *   - arbres, nuages, icônes de villes et de lieux, décor refaits pour le jeu (`P11_SPRITES_DIR`,
@@ -63,6 +63,7 @@ import {
   P14_ALOLA_DIR,
   P15_GALAR_DIR,
   P16_PALDEA_DIR,
+  P17_JAPAN_DIR,
   PALDEA_FRAME,
   SINNOH_FRAME,
   UNOVA_FRAME,
@@ -383,6 +384,11 @@ const PMD_STRIPS: readonly { name: string; species: string; frames: readonly Pmd
     species: "magikarp",
     frames: [1, 2, 3, 4, 5, 6, 7, 8].map((index) => ["Hop", "East", index] as const),
   },
+  ...["wailmer", "lapras", "wailord"].map((species) => ({
+    name: `swimmer-${species}`,
+    species,
+    frames: [0, 1, 2, 3].map((index) => ["Walk", "East", index] as const),
+  })),
 ];
 
 /**
@@ -518,8 +524,8 @@ function regionSource(id: AdventureRegionId): AtlasSource {
 /** Le terrain des quatre régions d'un seul tenant, retouches comprises ; le jeu l'agrandit, l'atlas serait trop grand. */
 async function japanLayers(): Promise<Piece[]> {
   const zone = { x: 0, y: 0, ...JAPAN_ZONE };
-  const water = await frameLayer("01-eau.png", zone);
-  const land = await frameLayer("02-terre.png", zone);
+  const water = await frameLayer("01-eau.png", zone, P17_JAPAN_DIR);
+  const land = await frameLayer("02-terre.png", zone, P17_JAPAN_DIR);
   for (const { frame, retouch } of JAPAN_REGIONS.map((id) => REGION_ATLASES[id])) {
     if (retouch) {
       const parts = [water, land].map((whole) => ({ whole, part: cutLayer(whole, frame) }));

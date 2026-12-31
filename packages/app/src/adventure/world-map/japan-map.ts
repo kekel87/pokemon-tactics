@@ -6,6 +6,7 @@ import {
   WorldMapUnlock,
 } from "@pokemon-tactic/core";
 import { AdventureRegionId } from "@pokemon-tactic/data";
+import { JAPAN_FORESTS } from "./japan-forests";
 import { JAPAN_LINKS } from "./japan-links";
 import { JAPAN_ATLAS, type RegionMapLook } from "./region-map-look";
 
@@ -88,6 +89,9 @@ export const japanId = (
   { region, id }: { region: AdventureRegionId; id: string },
 ): string => (region === here ? id : `${region}:${id}`);
 
+/** La taille des arbres des régions. */
+const FOREST_TREE_SCALE = 1.366;
+
 /**
  * Assemble les cartes. Un lieu que deux régions partagent n'est gardé qu'une fois ; un arbre n'est gardé que
  * par la première région dont le cadre le contient, sinon les bois des bords seraient deux fois plus denses.
@@ -159,6 +163,10 @@ export function joinJapan(
       bottom: corner.y + map.frame.height,
     });
   }
+  for (let index = 0; index < JAPAN_FORESTS.length; index += 3) {
+    const [x = 0, y = 0, species = 0] = JAPAN_FORESTS.slice(index, index + 3);
+    trees.push([x, y, species, FOREST_TREE_SCALE]);
+  }
   for (const { from, to, kind, points } of JAPAN_LINKS) {
     const isOpen = [from, to].every(
       ({ region, id }) => region === here || openPlaces.get(region)?.has(id),
@@ -197,12 +205,8 @@ export function joinJapan(
 export function japanLook(looks: Readonly<Record<JapanRegionId, RegionMapLook>>): RegionMapLook {
   const moved = JAPAN_REGIONS.map((region) => {
     const { x, y } = shiftOf(region);
-    const { mistSeams, ships, volcanoes } = looks[region];
+    const { ships, volcanoes } = looks[region];
     return {
-      mistSeams: mistSeams.map((seam) => ({
-        ...seam,
-        points: seam.points.map(([pointX, pointY]) => [pointX + x, pointY + y] as const),
-      })),
       ships: ships.map((point) => ({ x: point.x + x, y: point.y + y })),
       volcanoes: volcanoes.map((point) => ({ x: point.x + x, y: point.y + y })),
     };
@@ -211,7 +215,6 @@ export function japanLook(looks: Readonly<Record<JapanRegionId, RegionMapLook>>)
     atlas: JAPAN_ATLAS,
     siteLabels: Object.assign({}, ...JAPAN_REGIONS.map((region) => looks[region].siteLabels)),
     hasOverview: true,
-    mistSeams: moved.flatMap(({ mistSeams }) => mistSeams),
     ships: moved.flatMap(({ ships }) => ships),
     volcanoes: moved.flatMap(({ volcanoes }) => volcanoes),
   };

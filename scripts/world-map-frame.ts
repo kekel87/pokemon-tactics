@@ -231,6 +231,8 @@ export const WORLD_MAP_SCALE = 2;
 
 /** Dossier hors git du prototype P10 (calques, sprites, `japon.json`). */
 export const P10_DIR = "assets-src/references/aventure/poc-carte/iterations/p10-kanto";
+/** Le terrain du Japon d'un seul tenant : reliefs fondus et mer repeinte (`outils/peindre.py`). */
+export const P17_JAPAN_DIR = "assets-src/references/aventure/poc-carte/iterations/p17-japon";
 
 /** Dossier hors git du terrain d'Unys, écrit par `build-unova-terrain` aux formats du P10. */
 export const P12_UNOVA_DIR = "assets-src/references/aventure/poc-carte/iterations/p12-unys";

@@ -1,5 +1,5 @@
 {
-  "imageHash": "fb399175",
+  "imageHash": "3c947112",
   "sprites": {
     "aquaria": {
       "x": 0,
@@ -9,92 +9,92 @@
       "frames": 1
     },
     "bird-butterfree": {
-      "x": 2241,
-      "y": 6496,
+      "x": 2637,
+      "y": 6497,
       "w": 78,
       "h": 26,
       "frames": 3
     },
     "bird-pidgeotto": {
-      "x": 2126,
-      "y": 6496,
+      "x": 2522,
+      "y": 6497,
       "w": 48,
       "h": 27,
       "frames": 2
     },
     "bird-zubat": {
-      "x": 2388,
-      "y": 6496,
+      "x": 37,
+      "y": 6534,
       "w": 80,
       "h": 25,
       "frames": 4
     },
     "cloud-cloud-1": {
-      "x": 205,
-      "y": 6532,
+      "x": 701,
+      "y": 6534,
       "w": 63,
       "h": 13,
       "frames": 1
     },
     "cloud-cloud-2": {
-      "x": 1159,
+      "x": 1416,
       "y": 6392,
       "w": 81,
       "h": 42,
       "frames": 1
     },
     "cloud-cloud-3": {
-      "x": 269,
-      "y": 6532,
+      "x": 765,
+      "y": 6534,
       "w": 22,
       "h": 11,
       "frames": 1
     },
     "cloud-cloud-4": {
-      "x": 2771,
-      "y": 6496,
+      "x": 420,
+      "y": 6534,
       "w": 46,
       "h": 22,
       "frames": 1
     },
     "cloud-cloud-5": {
-      "x": 2469,
-      "y": 6496,
+      "x": 118,
+      "y": 6534,
       "w": 62,
       "h": 24,
       "frames": 1
     },
     "cloud-cloud-6": {
-      "x": 292,
-      "y": 6532,
+      "x": 788,
+      "y": 6534,
       "w": 30,
       "h": 9,
       "frames": 1
     },
     "critter-diglett": {
-      "x": 2643,
-      "y": 6496,
+      "x": 292,
+      "y": 6534,
       "w": 110,
       "h": 23,
       "frames": 5
     },
     "critter-magikarp": {
-      "x": 456,
-      "y": 6496,
+      "x": 852,
+      "y": 6497,
       "w": 216,
       "h": 34,
       "frames": 8
     },
     "decor-ship": {
-      "x": 2594,
-      "y": 6496,
+      "x": 243,
+      "y": 6534,
       "w": 48,
       "h": 24,
       "frames": 1
     },
     "decor-smoke": {
-      "x": 164,
-      "y": 6532,
+      "x": 660,
+      "y": 6534,
       "w": 40,
       "h": 16,
       "frames": 4
@@ -108,126 +108,147 @@
       "scale": 2
     },
     "magnet-train": {
-      "x": 1715,
-      "y": 6496,
+      "x": 2111,
+      "y": 6497,
       "w": 104,
       "h": 29,
       "frames": 1
     },
     "place-cave": {
-      "x": 2818,
-      "y": 6496,
+      "x": 467,
+      "y": 6534,
       "w": 28,
       "h": 22,
       "frames": 1
     },
     "place-forest": {
-      "x": 2320,
-      "y": 6496,
+      "x": 2805,
+      "y": 6497,
       "w": 30,
       "h": 26,
       "frames": 1
     },
     "place-lake": {
-      "x": 2351,
-      "y": 6496,
+      "x": 0,
+      "y": 6534,
       "w": 36,
       "h": 26,
       "frames": 1
     },
     "place-plant": {
-      "x": 2532,
-      "y": 6496,
+      "x": 181,
+      "y": 6534,
       "w": 30,
       "h": 24,
       "frames": 1
     },
     "place-ruins": {
-      "x": 2563,
-      "y": 6496,
+      "x": 212,
+      "y": 6534,
       "w": 30,
       "h": 24,
       "frames": 1
     },
     "place-tower": {
-      "x": 673,
-      "y": 6496,
+      "x": 1069,
+      "y": 6497,
       "w": 18,
       "h": 34,
       "frames": 1
     },
     "red": {
-      "x": 806,
-      "y": 6496,
+      "x": 1202,
+      "y": 6497,
       "w": 144,
       "h": 32,
       "frames": 9
     },
     "red-bike": {
-      "x": 951,
-      "y": 6496,
+      "x": 1347,
+      "y": 6497,
       "w": 288,
       "h": 32,
       "frames": 9
     },
     "seagull": {
-      "x": 67,
-      "y": 6532,
+      "x": 563,
+      "y": 6534,
       "w": 96,
       "h": 16,
       "frames": 6
     },
     "sleeper-snorlax": {
-      "x": 0,
-      "y": 6532,
+      "x": 496,
+      "y": 6534,
       "w": 66,
       "h": 19,
       "frames": 2
     },
     "surf": {
-      "x": 1240,
-      "y": 6496,
+      "x": 1636,
+      "y": 6497,
       "w": 192,
       "h": 32,
       "frames": 6
     },
+    "swimmer-lapras": {
+      "x": 1628,
+      "y": 6392,
+      "w": 136,
+      "h": 40,
+      "frames": 4
+    },
+    "swimmer-wailmer": {
+      "x": 2716,
+      "y": 6497,
+      "w": 88,
+      "h": 26,
+      "frames": 4
+    },
+    "swimmer-wailord": {
+      "x": 1159,
+      "y": 6392,
+      "w": 256,
+      "h": 42,
+      "frames": 4
+    },
     "town-azalea-town": {
-      "x": 521,
+      "x": 960,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-azalea-town-lights": {
-      "x": 578,
+      "x": 1017,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-blackthorn-city": {
-      "x": 2525,
-      "y": 6392,
+      "x": 130,
+      "y": 6457,
       "w": 56,
       "h": 38,
       "frames": 1
     },
     "town-blackthorn-city-lights": {
-      "x": 2582,
-      "y": 6392,
+      "x": 187,
+      "y": 6457,
       "w": 56,
       "h": 38,
       "frames": 1
     },
     "town-canalave-city": {
-      "x": 2151,
+      "x": 2545,
       "y": 6392,
       "w": 64,
       "h": 39,
       "frames": 1
     },
     "town-canalave-city-lights": {
-      "x": 2216,
+      "x": 2610,
       "y": 6392,
       "w": 64,
       "h": 39,
@@ -248,196 +269,196 @@
       "frames": 1
     },
     "town-celestic-town": {
-      "x": 635,
+      "x": 1074,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-celestic-town-lights": {
-      "x": 692,
+      "x": 1131,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-cerulean-city": {
-      "x": 1371,
+      "x": 1765,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-cerulean-city-lights": {
-      "x": 1436,
+      "x": 1830,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-cherrygrove-city": {
-      "x": 692,
-      "y": 6496,
+      "x": 1088,
+      "y": 6497,
       "w": 56,
       "h": 33,
       "frames": 1
     },
     "town-cherrygrove-city-lights": {
-      "x": 749,
-      "y": 6496,
+      "x": 1145,
+      "y": 6497,
       "w": 56,
       "h": 33,
       "frames": 1
     },
     "town-cianwood-city": {
-      "x": 293,
+      "x": 732,
       "y": 6457,
       "w": 56,
       "h": 37,
       "frames": 1
     },
     "town-cianwood-city-lights": {
-      "x": 350,
+      "x": 789,
       "y": 6457,
       "w": 56,
       "h": 37,
       "frames": 1
     },
     "town-cinnabar-island": {
-      "x": 749,
+      "x": 1188,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-cinnabar-island-lights": {
-      "x": 806,
+      "x": 1245,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-dewford-town": {
-      "x": 2704,
-      "y": 6457,
+      "x": 302,
+      "y": 6497,
       "w": 46,
       "h": 35,
       "frames": 1
     },
     "town-dewford-town-lights": {
-      "x": 2751,
-      "y": 6457,
+      "x": 349,
+      "y": 6497,
       "w": 46,
       "h": 35,
       "frames": 1
     },
     "town-ecruteak-city": {
-      "x": 2639,
-      "y": 6392,
+      "x": 244,
+      "y": 6457,
       "w": 64,
       "h": 38,
       "frames": 1
     },
     "town-ecruteak-city-lights": {
-      "x": 2704,
-      "y": 6392,
+      "x": 309,
+      "y": 6457,
       "w": 64,
       "h": 38,
       "frames": 1
     },
     "town-eterna-city": {
-      "x": 863,
+      "x": 1302,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-eterna-city-lights": {
-      "x": 920,
+      "x": 1359,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-ever-grande-city": {
-      "x": 1820,
-      "y": 6496,
+      "x": 2216,
+      "y": 6497,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-ever-grande-city-lights": {
-      "x": 1871,
-      "y": 6496,
+      "x": 2267,
+      "y": 6497,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-fallarbor-town": {
-      "x": 977,
+      "x": 1416,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-fallarbor-town-lights": {
-      "x": 1034,
+      "x": 1473,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-fight-area": {
-      "x": 407,
+      "x": 846,
       "y": 6457,
       "w": 56,
       "h": 37,
       "frames": 1
     },
     "town-fight-area-lights": {
-      "x": 464,
+      "x": 903,
       "y": 6457,
       "w": 56,
       "h": 37,
       "frames": 1
     },
     "town-floaroma-town": {
-      "x": 0,
-      "y": 6496,
+      "x": 396,
+      "y": 6497,
       "w": 56,
       "h": 35,
       "frames": 1
     },
     "town-floaroma-town-lights": {
-      "x": 57,
-      "y": 6496,
+      "x": 453,
+      "y": 6497,
       "w": 56,
       "h": 35,
       "frames": 1
     },
     "town-fortree-city": {
-      "x": 1091,
+      "x": 1530,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-fortree-city-lights": {
-      "x": 1148,
+      "x": 1587,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-fuchsia-city": {
-      "x": 1205,
+      "x": 1644,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-fuchsia-city-lights": {
-      "x": 1262,
+      "x": 1701,
       "y": 6457,
       "w": 56,
       "h": 36,
@@ -458,29 +479,29 @@
       "frames": 1
     },
     "town-hearthome-city": {
-      "x": 2769,
-      "y": 6392,
+      "x": 374,
+      "y": 6457,
       "w": 64,
       "h": 38,
       "frames": 1
     },
     "town-hearthome-city-lights": {
-      "x": 0,
+      "x": 439,
       "y": 6457,
       "w": 64,
       "h": 38,
       "frames": 1
     },
     "town-indigo-plateau": {
-      "x": 1922,
-      "y": 6496,
+      "x": 2318,
+      "y": 6497,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-indigo-plateau-lights": {
-      "x": 1973,
-      "y": 6496,
+      "x": 2369,
+      "y": 6497,
       "w": 50,
       "h": 28,
       "frames": 1
@@ -500,29 +521,29 @@
       "frames": 1
     },
     "town-lavaridge-town": {
-      "x": 1319,
+      "x": 1758,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-lavaridge-town-lights": {
-      "x": 1376,
+      "x": 1815,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-lavender-town": {
-      "x": 114,
-      "y": 6496,
+      "x": 510,
+      "y": 6497,
       "w": 56,
       "h": 35,
       "frames": 1
     },
     "town-lavender-town-lights": {
-      "x": 171,
-      "y": 6496,
+      "x": 567,
+      "y": 6497,
       "w": 56,
       "h": 35,
       "frames": 1
@@ -542,210 +563,210 @@
       "frames": 1
     },
     "town-littleroot-town": {
-      "x": 1433,
-      "y": 6496,
+      "x": 1829,
+      "y": 6497,
       "w": 46,
       "h": 32,
       "frames": 1
     },
     "town-littleroot-town-lights": {
-      "x": 1480,
-      "y": 6496,
+      "x": 1876,
+      "y": 6497,
       "w": 46,
       "h": 32,
       "frames": 1
     },
     "town-mahogany-town": {
-      "x": 1433,
+      "x": 1872,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-mahogany-town-lights": {
-      "x": 1490,
+      "x": 1929,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-mauville-city": {
-      "x": 1501,
+      "x": 1895,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-mauville-city-lights": {
-      "x": 1566,
+      "x": 1960,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-mossdeep-city": {
-      "x": 2281,
+      "x": 2675,
       "y": 6392,
       "w": 56,
       "h": 39,
       "frames": 1
     },
     "town-mossdeep-city-lights": {
-      "x": 2338,
+      "x": 2732,
       "y": 6392,
       "w": 56,
       "h": 39,
       "frames": 1
     },
     "town-new-bark-town": {
-      "x": 228,
-      "y": 6496,
+      "x": 624,
+      "y": 6497,
       "w": 56,
       "h": 35,
       "frames": 1
     },
     "town-new-bark-town-lights": {
-      "x": 285,
-      "y": 6496,
+      "x": 681,
+      "y": 6497,
       "w": 56,
       "h": 35,
       "frames": 1
     },
     "town-oldale-town": {
-      "x": 1547,
+      "x": 1986,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-oldale-town-lights": {
-      "x": 1604,
+      "x": 2043,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-olivine-city": {
-      "x": 2395,
-      "y": 6392,
+      "x": 0,
+      "y": 6457,
       "w": 64,
       "h": 39,
       "frames": 1
     },
     "town-olivine-city-lights": {
-      "x": 2460,
-      "y": 6392,
+      "x": 65,
+      "y": 6457,
       "w": 64,
       "h": 39,
       "frames": 1
     },
     "town-oreburgh-city": {
-      "x": 1661,
+      "x": 2100,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-oreburgh-city-lights": {
-      "x": 1718,
+      "x": 2157,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-pacifidlog-town": {
-      "x": 342,
-      "y": 6496,
+      "x": 738,
+      "y": 6497,
       "w": 56,
       "h": 35,
       "frames": 1
     },
     "town-pacifidlog-town-lights": {
-      "x": 399,
-      "y": 6496,
+      "x": 795,
+      "y": 6497,
       "w": 56,
       "h": 35,
       "frames": 1
     },
     "town-pallet-town": {
-      "x": 1527,
-      "y": 6496,
+      "x": 1923,
+      "y": 6497,
       "w": 46,
       "h": 32,
       "frames": 1
     },
     "town-pallet-town-lights": {
-      "x": 1574,
-      "y": 6496,
+      "x": 1970,
+      "y": 6497,
       "w": 46,
       "h": 32,
       "frames": 1
     },
     "town-pastoria-city": {
-      "x": 1631,
+      "x": 2025,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-pastoria-city-lights": {
-      "x": 1696,
+      "x": 2090,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-petalburg-city": {
-      "x": 1775,
+      "x": 2214,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-petalburg-city-lights": {
-      "x": 1832,
+      "x": 2271,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-pewter-city": {
-      "x": 1889,
+      "x": 2328,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-pewter-city-lights": {
-      "x": 1946,
+      "x": 2385,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-pokemon-league": {
-      "x": 2024,
-      "y": 6496,
+      "x": 2420,
+      "y": 6497,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-pokemon-league-lights": {
-      "x": 2075,
-      "y": 6496,
+      "x": 2471,
+      "y": 6497,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-resort-area": {
-      "x": 2003,
+      "x": 2442,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-resort-area-lights": {
-      "x": 2060,
+      "x": 2499,
       "y": 6457,
       "w": 56,
       "h": 36,
@@ -780,113 +801,113 @@
       "frames": 1
     },
     "town-sandgem-town": {
-      "x": 2117,
+      "x": 2556,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-sandgem-town-lights": {
-      "x": 2174,
+      "x": 2613,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-slateport-city": {
-      "x": 1241,
+      "x": 1498,
       "y": 6392,
       "w": 64,
       "h": 41,
       "frames": 1
     },
     "town-slateport-city-lights": {
-      "x": 1306,
+      "x": 1563,
       "y": 6392,
       "w": 64,
       "h": 41,
       "frames": 1
     },
     "town-snowpoint-city": {
-      "x": 65,
+      "x": 504,
       "y": 6457,
       "w": 56,
       "h": 38,
       "frames": 1
     },
     "town-snowpoint-city-lights": {
-      "x": 122,
+      "x": 561,
       "y": 6457,
       "w": 56,
       "h": 38,
       "frames": 1
     },
     "town-solaceon-town": {
-      "x": 2231,
+      "x": 2670,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-solaceon-town-lights": {
-      "x": 2288,
+      "x": 2727,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-sootopolis-city": {
-      "x": 179,
+      "x": 618,
       "y": 6457,
       "w": 56,
       "h": 38,
       "frames": 1
     },
     "town-sootopolis-city-lights": {
-      "x": 236,
+      "x": 675,
       "y": 6457,
       "w": 56,
       "h": 38,
       "frames": 1
     },
     "town-sunyshore-city": {
-      "x": 1761,
+      "x": 2155,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-sunyshore-city-lights": {
-      "x": 1826,
+      "x": 2220,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-survival-area": {
-      "x": 2345,
+      "x": 2784,
       "y": 6457,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-survival-area-lights": {
-      "x": 2402,
-      "y": 6457,
+      "x": 0,
+      "y": 6497,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-twinleaf-town": {
-      "x": 1621,
-      "y": 6496,
+      "x": 2017,
+      "y": 6497,
       "w": 46,
       "h": 32,
       "frames": 1
     },
     "town-twinleaf-town-lights": {
-      "x": 1668,
-      "y": 6496,
+      "x": 2064,
+      "y": 6497,
       "w": 46,
       "h": 32,
       "frames": 1
@@ -906,92 +927,92 @@
       "frames": 1
     },
     "town-verdanturf-town": {
-      "x": 2459,
-      "y": 6457,
+      "x": 57,
+      "y": 6497,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-verdanturf-town-lights": {
-      "x": 2516,
-      "y": 6457,
+      "x": 114,
+      "y": 6497,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-vermilion-city": {
-      "x": 1891,
+      "x": 2285,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-vermilion-city-lights": {
-      "x": 1956,
+      "x": 2350,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-violet-city": {
-      "x": 2021,
+      "x": 2415,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-violet-city-lights": {
-      "x": 2086,
+      "x": 2480,
       "y": 6392,
       "w": 64,
       "h": 40,
       "frames": 1
     },
     "town-viridian-city": {
-      "x": 2573,
-      "y": 6457,
+      "x": 171,
+      "y": 6497,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "town-viridian-city-lights": {
-      "x": 2630,
-      "y": 6457,
+      "x": 228,
+      "y": 6497,
       "w": 56,
       "h": 36,
       "frames": 1
     },
     "tree-broadleaf": {
-      "x": 2687,
-      "y": 6457,
+      "x": 285,
+      "y": 6497,
       "w": 16,
       "h": 35,
       "frames": 1
     },
     "tree-palm": {
-      "x": 2175,
-      "y": 6496,
+      "x": 2571,
+      "y": 6497,
       "w": 15,
       "h": 27,
       "frames": 1
     },
     "tree-pine": {
-      "x": 2191,
-      "y": 6496,
+      "x": 2587,
+      "y": 6497,
       "w": 24,
       "h": 27,
       "frames": 1
     },
     "tree-round-broadleaf": {
-      "x": 2754,
-      "y": 6496,
+      "x": 403,
+      "y": 6534,
       "w": 16,
       "h": 22,
       "frames": 1
     },
     "tree-snowy-pine": {
-      "x": 2216,
-      "y": 6496,
+      "x": 2612,
+      "y": 6497,
       "w": 24,
       "h": 27,
       "frames": 1

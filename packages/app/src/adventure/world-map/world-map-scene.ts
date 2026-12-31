@@ -105,7 +105,7 @@ export class WorldMapScene {
     if (!context) {
       throw new Error("2D canvas unavailable");
     }
-    this.scenery = new WorldMapScenery(map, atlas, look);
+    this.scenery = new WorldMapScenery(map, atlas);
     this.renderer = new WorldMapRenderer(context, map, this.graph, atlas, this.scenery, look);
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(host);

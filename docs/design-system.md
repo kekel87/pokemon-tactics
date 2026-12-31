@@ -631,11 +631,9 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   l'échelle de Red, visé dans un carré d'au moins 32 pixels CSS (`WORLD_MAP_SIGHTING_HIT_SIZE`), réduit au-delà de 36 pixels de haut
   (`WORLD_MAP_SIGHTING_MAX_HEIGHT`), même ombre que Red ; aucun nom ne le couvre, et il se vise après les icônes, les
   noms et les ronds.
-- **Par région** (`region-map-look.ts`, plan 322) : atlas, noms des lieux traversés, coutures, décor posé ; le reste
-  est commun. Johto (cadre de 1320 × 1000 pixels de zone P10) a deux coutures : à l'ouest, et au-dessus de la presqu'île du sud.
-- **Brume des coutures** (`mistSeams`) : taches floues `rgb(236, 242, 248)` à 0,4 et quelques nuages
-  qui s'y balancent, seulement sur la couture verticale et la côte droite à l'ouest et sur l'aplat sans relief à
-  l'est de Kanto ; plus de brume au pourtour.
+- **Par région** (`region-map-look.ts`, plan 322) : atlas, noms des lieux traversés, décor posé ; le reste est commun.
+- **Terrain du Japon** (prototype P17) : reliefs des jeux et vraie terre fondus dans la hauteur, sans brume ; mer par
+  distance réelle à la côte ; forêts entre les régions dans `japan-forests.ts` ; Wailmer, Lokhlass et Wailord au large.
 - **Jour / soir / nuit** : 60 s par phase, le dernier quart fondu dans la suivante ; teintes multipliées
   `(255,255,255)`, `(255,196,150)`, `(92,104,176)` ; la nuit, halo chaud sur chaque ville, rayon selon sa taille
   (20 à 36 pixels de sprite), et fenêtres allumées : le masque `town-<id>-lights` posé sur l'icône à 0,95

@@ -34,7 +34,6 @@ import {
   DEPTH_WORLD_MAP_MARKERS,
   DEPTH_WORLD_MAP_NODES,
   DEPTH_WORLD_MAP_RED,
-  DEPTH_WORLD_MAP_SEAM_MIST,
   DEPTH_WORLD_MAP_SITES,
   DEPTH_WORLD_MAP_SPARKLES,
   DEPTH_WORLD_MAP_TOWN_LIGHTS,
@@ -77,7 +76,6 @@ import {
   WORLD_MAP_LOCKED_FILTER,
   WORLD_MAP_LOCKED_TOWN_DOT_COLOR,
   WORLD_MAP_MAGIKARP_JUMP_SECONDS,
-  WORLD_MAP_MIST_DRIFT_PX,
   WORLD_MAP_RAIL_STROKES,
   WORLD_MAP_REACH_COLOR,
   WORLD_MAP_RED_SHADOW_COLOR,
@@ -97,6 +95,9 @@ import {
   WORLD_MAP_STEP_FOREST_FILL_COLOR,
   WORLD_MAP_STEP_LAND_COLOR,
   WORLD_MAP_STEP_WATER_COLOR,
+  WORLD_MAP_SWIMMER_DRAFT,
+  WORLD_MAP_SWIMMER_SECONDS,
+  WORLD_MAP_SWIMMER_SWAY,
   WORLD_MAP_TOWN_DOT_COLOR,
   WORLD_MAP_TRAIL_COLOR,
   WORLD_MAP_TRAIL_EDGE_COLOR,
@@ -472,12 +473,16 @@ export class WorldMapRenderer {
         draw: (frame) => this.drawCritters(frame.time),
       },
       { depth: DEPTH_WORLD_MAP_CRITTERS, near: true, draw: (frame) => this.drawSleepers(frame) },
+      {
+        depth: DEPTH_WORLD_MAP_CRITTERS,
+        near: true,
+        draw: (frame) => this.drawSwimmers(frame.time),
+      },
       { depth: DEPTH_WORLD_MAP_TREES, near: true, draw: (frame) => this.drawTrees(frame.time) },
       { depth: DEPTH_WORLD_MAP_RED, draw: (frame) => this.drawRed(frame) },
       { depth: DEPTH_WORLD_MAP_MARKERS, draw: (frame) => this.drawMarkers(frame) },
       { depth: DEPTH_WORLD_MAP_MARKERS, near: true, draw: (frame) => this.drawSightings(frame) },
       { depth: DEPTH_WORLD_MAP_GROUND_SHADOWS, draw: () => this.drawGroundShadows() },
-      { depth: DEPTH_WORLD_MAP_SEAM_MIST, draw: (frame) => this.drawSeamMist(frame.time) },
       { depth: DEPTH_WORLD_MAP_DAYLIGHT, draw: (frame) => this.drawDaylight(frame.time) },
       {
         depth: DEPTH_WORLD_MAP_TOWN_LIGHTS,
@@ -1261,6 +1266,31 @@ export class WorldMapRenderer {
   }
 
   /** Un saut : les images du bond, et une gerbe d'écume au départ et à l'arrivée. */
+  /** Un nageur du large : le bas du corps sous l'eau, un sillage au ras des flancs. */
+  private drawSwimmers(time: number): void {
+    const context = this.context;
+    const scale = this.pmdScale();
+    for (const { x, y, sprite, phase } of this.scenery.swimmers) {
+      if (!this.inView(x, y, WORLD_MAP_SWIMMER_SWAY + 60)) {
+        continue;
+      }
+      const turn = (time / WORLD_MAP_SWIMMER_SECONDS) * Math.PI * 2 + phase;
+      const [screenX, screenY] = this.screen(x + Math.sin(turn) * WORLD_MAP_SWIMMER_SWAY, y);
+      const bob = Math.round(Math.sin(time * 1.4 + phase)) * scale;
+      const body = { ...sprite, h: Math.round(sprite.h * (1 - WORLD_MAP_SWIMMER_DRAFT)) };
+      const image = Math.floor(time * 3 + phase) % sprite.frames;
+      this.drawSprite(body, image, screenX, screenY + bob, scale, Math.cos(turn) < 0);
+      const width = sprite.w / sprite.frames;
+      context.strokeStyle = WORLD_MAP_FOAM_COLOR;
+      context.lineWidth = scale;
+      context.globalAlpha = 0.7;
+      context.beginPath();
+      context.ellipse(screenX, screenY, width * 0.5 * scale, 2.5 * scale, 0, 0, Math.PI);
+      context.stroke();
+      context.globalAlpha = 1;
+    }
+  }
+
   private drawMagikarp(critter: Critter, screenX: number, screenY: number, scale: number): void {
     const context = this.context;
     const rect = this.atlas.rect("critter-magikarp");
@@ -1312,6 +1342,21 @@ export class WorldMapRenderer {
     const [screenX, screenY] = this.screen(tree.x, tree.y);
     const left = Math.round(screenX - (rect.w * scale) / 2);
     const top = Math.round(screenY - rect.h * scale);
+    // De loin, des milliers d'arbres à la fois et un vent d'un pixel : immobiles, d'une seule pièce.
+    if (this.origin.scale < 1) {
+      this.context.drawImage(
+        this.atlas.image,
+        rect.x,
+        rect.y,
+        rect.w,
+        rect.h,
+        left,
+        top,
+        rect.w * scale,
+        rect.h * scale,
+      );
+      return;
+    }
     const sway =
       Math.sin(time * 1.7 + tree.phase) * 0.8 + Math.sin(time * 0.6 + tree.phase * 0.5) * 0.6;
     // Des bandes voisines au même décalage partent en un seul `drawImage`.
@@ -1508,41 +1553,6 @@ export class WorldMapRenderer {
       context.ellipse(screenX, screenY, 7 * unit, 2.5 * unit, 0, 0, Math.PI * 2);
       context.fill();
     }
-  }
-
-  /** Brume des coutures du calque de terre : des taches floues, et des nuages qui s'y balancent doucement. */
-  private drawSeamMist(time: number): void {
-    const context = this.context;
-    const blob = this.scenery.mistBlob;
-    for (const { x, y, radius } of this.scenery.mistBlobs) {
-      if (!this.boxInView(x - radius, y - radius, 2 * radius, 2 * radius)) {
-        continue;
-      }
-      const [screenX, screenY] = this.screen(x - radius, y - radius);
-      const size = 2 * radius * this.origin.scale;
-      context.drawImage(
-        blob,
-        Math.round(screenX),
-        Math.round(screenY),
-        Math.round(size),
-        Math.round(size),
-      );
-    }
-    const drift = WORLD_MAP_MIST_DRIFT_PX;
-    const cloudScale = this.origin.scale * WORLD_MAP_CLOUD_SCALE;
-    for (const puff of this.scenery.mistPuffs) {
-      const width = puff.sprite.w * WORLD_MAP_CLOUD_SCALE;
-      const height = puff.sprite.h * WORLD_MAP_CLOUD_SCALE;
-      // La boîte de tout le balancement d'abord : les nuages hors de vue ne coûtent pas de trigonométrie.
-      if (!this.boxInView(puff.x - drift, puff.y - drift / 2, width + 2 * drift, height + drift)) {
-        continue;
-      }
-      const x = puff.x + Math.sin(time * 0.3 + puff.phase) * drift;
-      const y = puff.y + Math.cos(time * 0.23 + puff.phase) * drift * 0.5;
-      context.globalAlpha = puff.alpha;
-      this.drawRect(this.atlas.image, puff.sprite, x, y, cloudScale);
-    }
-    context.globalAlpha = 1;
   }
 
   private drawDaylight(time: number): void {

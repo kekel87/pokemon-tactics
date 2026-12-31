@@ -11,17 +11,15 @@ import {
   WORLD_MAP_CRITTER_INTERVAL,
   WORLD_MAP_DIGLETT_TIMES,
   WORLD_MAP_MAGIKARP_JUMP_SECONDS,
-  WORLD_MAP_MIST_ALPHA,
-  WORLD_MAP_MIST_PUFF_SPACING,
-  WORLD_MAP_MIST_RGB,
   WORLD_MAP_RIPPLE_COLOR,
   WORLD_MAP_RIPPLE_SHORE_COLOR,
   WORLD_MAP_SILHOUETTE_COLOR,
   WORLD_MAP_SITE_FOOT_DROP,
   WORLD_MAP_SITE_ICON_SCALE,
+  WORLD_MAP_SWIMMER_CLEARANCE,
+  WORLD_MAP_SWIMMER_SPACING,
 } from "./constants";
 import { type LoadedWorldMapAtlas, scaleOf, spriteCanvas } from "./load-world-map-atlas";
-import type { MistSeam, RegionMapLook } from "./region-map-look";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapView } from "./world-map-camera";
 
@@ -113,21 +111,15 @@ export interface Critter {
   readonly flip: boolean;
 }
 
-/** Une tache de brume posée sur une couture : un disque flou de rayon `radius`. */
-interface MistBlob {
-  readonly x: number;
-  readonly y: number;
-  readonly radius: number;
-}
-
-/** Un nuage immobile de la brume d'une couture, qui se balance un peu sur place. */
-interface MistPuff {
+/** Un Pokémon qui nage au large, en va-et-vient autour de `x`. */
+interface Swimmer {
   readonly x: number;
   readonly y: number;
   readonly sprite: WorldMapAtlasRect;
   readonly phase: number;
-  readonly alpha: number;
 }
+
+const SWIMMERS = ["swimmer-wailmer", "swimmer-lapras", "swimmer-wailord"];
 
 /** Une espèce qui vole : son sprite, les images du battement d'ailes, son échelle, quand elle sort. */
 interface FlyerKind {
@@ -202,23 +194,6 @@ function silhouette(atlas: LoadedWorldMapAtlas, name: string): HTMLCanvasElement
   return canvas;
 }
 
-/** Un disque de brume flou, cuit une fois puis étiré à la taille de chaque tache. */
-function bakeMistBlob(): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 64;
-  const context = canvas.getContext("2d");
-  if (context) {
-    const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gradient.addColorStop(0, `rgba(${WORLD_MAP_MIST_RGB}, ${WORLD_MAP_MIST_ALPHA})`);
-    gradient.addColorStop(0.55, `rgba(${WORLD_MAP_MIST_RGB}, ${WORLD_MAP_MIST_ALPHA * 0.6})`);
-    gradient.addColorStop(1, `rgba(${WORLD_MAP_MIST_RGB}, 0)`);
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 64, 64);
-  }
-  return canvas;
-}
-
 /** Distance d'un point au segment `start`–`end`. */
 function segmentDistance(
   x: number,
@@ -275,11 +250,9 @@ export class WorldMapScenery {
   readonly sparkles = new Buckets<Sparkle>();
   readonly foam = new Buckets<FoamPoint>();
   readonly clouds: Cloud[] = [];
+  readonly swimmers: Swimmer[] = [];
   readonly birds: Bird[] = [];
   readonly critters: Critter[] = [];
-  readonly mistBlob: HTMLCanvasElement;
-  readonly mistBlobs: MistBlob[] = [];
-  readonly mistPuffs: MistPuff[] = [];
   private readonly flyers: readonly FlyerKind[];
   /** Où un Taupiqueur peut sortir : sur la terre, près des entrées de la Grotte Taupiqueur, hors des tracés. */
   private readonly burrows: (readonly [x: number, y: number, entrance: number])[] = [];
@@ -293,7 +266,7 @@ export class WorldMapScenery {
   private readonly width: number;
   private readonly height: number;
 
-  constructor(map: WorldMap, atlas: LoadedWorldMapAtlas, look: RegionMapLook) {
+  constructor(map: WorldMap, atlas: LoadedWorldMapAtlas) {
     this.width = map.frame.width;
     this.height = map.frame.height;
     const icons = siteIconBoxes(map, atlas);
@@ -328,42 +301,8 @@ export class WorldMapScenery {
     }));
     const water = this.buildWater(atlas);
     this.buildBurrows(map, water);
+    this.buildSwimmers(atlas, water);
     this.buildClouds(atlas);
-    this.mistBlob = bakeMistBlob();
-    this.buildMist(atlas, look.mistSeams);
-  }
-
-  /** Taches et nuages de brume le long de chaque couture du calque de terre. */
-  private buildMist(atlas: LoadedWorldMapAtlas, seams: readonly MistSeam[]): void {
-    const names = atlas.names("cloud-");
-    const random = createPrng(11);
-    for (const seam of seams) {
-      for (let i = 1; i < seam.points.length; i++) {
-        const [startX, startY] = seam.points[i - 1] ?? [0, 0];
-        const [endX, endY] = seam.points[i] ?? [0, 0];
-        const length = Math.hypot(endX - startX, endY - startY);
-        const count = Math.max(1, Math.round(length / WORLD_MAP_MIST_PUFF_SPACING));
-        for (let puffIndex = 0; puffIndex <= count; puffIndex++) {
-          const share = puffIndex / count;
-          const x = startX + (endX - startX) * share + (random() - 0.5) * seam.radius * 0.4;
-          const y = startY + (endY - startY) * share + (random() - 0.5) * seam.radius * 0.4;
-          this.mistBlobs.push({ x, y, radius: seam.radius * (0.9 + random() * 0.4) });
-          // Un nuage pour deux taches : assez pour que la brume vive, pas un mur de nuages.
-          const name = names[Math.floor(random() * names.length)];
-          if (name === undefined || puffIndex % 2 === 1) {
-            continue;
-          }
-          const sprite = atlas.rect(name);
-          this.mistPuffs.push({
-            x: x - (sprite.w * WORLD_MAP_CLOUD_SCALE) / 2,
-            y: y - (sprite.h * WORLD_MAP_CLOUD_SCALE) / 2,
-            sprite,
-            phase: random() * Math.PI * 2,
-            alpha: 0.3 + random() * 0.2,
-          });
-        }
-      }
-    }
   }
 
   /**
@@ -470,6 +409,30 @@ export class WorldMapScenery {
           if (free(x, y)) {
             this.burrows.push([x, y, index]);
           }
+        }
+      }
+    }
+  }
+
+  /** Un nageur par grande case de mer libre, assez loin des côtes pour son va-et-vient. */
+  private buildSwimmers(
+    atlas: LoadedWorldMapAtlas,
+    water: (x: number, y: number) => boolean,
+  ): void {
+    const names = SWIMMERS.filter((name) => atlas.has(name));
+    const random = createPrng(29);
+    const reach = WORLD_MAP_SWIMMER_CLEARANCE;
+    const step = WORLD_MAP_SWIMMER_SPACING;
+    for (let cellY = 0; cellY < this.height; cellY += step) {
+      for (let cellX = 0; cellX < this.width; cellX += step) {
+        const x = Math.floor(cellX + random() * step);
+        const y = Math.floor(cellY + random() * step);
+        const name = names[Math.floor(random() * names.length)];
+        const isOpenSea = [-reach, 0, reach].every((dx) =>
+          [-reach, 0, reach].every((dy) => water(x + dx, y + dy)),
+        );
+        if (name !== undefined && isOpenSea) {
+          this.swimmers.push({ x, y, sprite: atlas.rect(name), phase: random() * Math.PI * 2 });
         }
       }
     }
