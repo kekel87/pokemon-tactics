@@ -347,7 +347,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   const sceneryInk = createSceneryInk(scene, camera);
   sceneryInk.setLook(sceneryLook);
   const battleWeather = createBattleWeather(scene, camera);
-  const boardLighting = createBoardLighting(scene);
+  const boardLighting = createBoardLighting(scene, hasGraphicsCard);
   const boardAmbience = createBoardAmbience(scene, camera);
   const boardDaylight = createBoardDaylight(
     scene,

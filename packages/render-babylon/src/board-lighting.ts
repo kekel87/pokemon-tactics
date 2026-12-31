@@ -231,8 +231,11 @@ export interface BoardLighting {
   dispose(): void;
 }
 
-/** Lamps, lava and attacks that light the ground, the scenery and the Pokémon around them. */
-export function createBoardLighting(scene: Scene): BoardLighting {
+/**
+ * Lamps, lava and attacks that light the ground, the scenery and the Pokémon around them. `isLavaLit`: the
+ * lava alone takes most of the lights every pixel adds up.
+ */
+export function createBoardLighting(scene: Scene, isLavaLit: boolean): BoardLighting {
   const lights = new BoardLights();
   let standing: StandingLights = { lamps: [], ceiling: [], lava: [] };
   let areLampsLit = false;
@@ -273,7 +276,7 @@ export function createBoardLighting(scene: Scene): BoardLighting {
         lights.show([
           ...moving,
           ...(areLampsLit ? [...standing.lamps, ...standing.ceiling] : []),
-          ...standing.lava,
+          ...(isLavaLit ? standing.lava : []),
         ]);
       }
     },
