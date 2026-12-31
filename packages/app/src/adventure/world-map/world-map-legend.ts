@@ -138,7 +138,7 @@ export function createWorldMapLegend(): HTMLElement {
           keyboard: keyboardOf(LogicalAction.OpenCombatMenu),
           gamepad: gamepadOf(LogicalAction.OpenCombatMenu),
         },
-        "worldMap.legend.menu",
+        "worldMap.legend.team",
       ),
       row({ keyboard: panKeys(), gamepad: t("controls.padStick") }, "worldMap.legend.camera"),
       row(

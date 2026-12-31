@@ -63,10 +63,14 @@ import type { Navigate, Screen } from "../../../app/screen-manager";
 import { continueBattleMusic } from "../../../audio/music-player";
 import { ADVENTURE_SOUND_IDS, preloadSoundBundle } from "../../../audio/sound-bank";
 import { t } from "../../../i18n";
-import { activateFocusedControl } from "../../../input/focus-navigation";
+import {
+  activateFocusedControl,
+  focusInDirection,
+  isModalOpen,
+} from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
 import { getInputSystem } from "../../../input/input-system";
-import { el, screenHeader, screenHeaderTitle } from "./elements";
+import { cancelToModalOrBack, el, screenHeader, screenHeaderTitle } from "./elements";
 
 /**
  * La carte du monde de la région en cours (plans 253 et 322), cœur du mode Aventure (plan 255). Un canvas 2D plein écran
@@ -129,7 +133,6 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       preloadSoundBundle(ADVENTURE_SOUND_IDS);
 
       const place = el("div", "wm-place", "world-map-place");
-      const zoomBadge = el("div", "wm-zoom", "world-map-zoom");
       const legend = createWorldMapLegend();
       // Calque de l'interface posée sur la carte, à l'échelle de l'écran comme le chrome du combat :
       // en pixels fixes, elle était minuscule en 4K.
@@ -194,7 +197,6 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         });
         return button;
       };
-      const openMainMenu = (): void => panels.main();
       const teamBar = el("div", "adv-bar", "adventure-team-bar");
       const money = el("span", "adv-money", "adventure-money");
       const pokedexButton = hudButton(story("menu.pokedex"), () => panels.pokedex());
@@ -234,8 +236,6 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         hudButton(story("menu.bag"), () => panels.bag()),
         pokedexButton,
         rideButton,
-        hudButton(story("menu.main"), openMainMenu),
-        zoomBadge,
       );
       if (params !== undefined && "loadFailure" in params) {
         director.resumeAfterLoadFailure(t(LOAD_FAILURE_KEYS[params.loadFailure]), goBack);
@@ -243,9 +243,6 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         director.playReturn(params);
       }
 
-      const refreshZoom = (): void => {
-        zoomBadge.textContent = `×${current.camera.zoom}`;
-      };
       /** Le lieu où est Red ; pendant un trajet, la route qu'il parcourt et sa destination. */
       const refreshPlace = (): void => {
         const traveller = current.traveller;
@@ -469,7 +466,6 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           pan: (dx, dy) => current.panBy(dx, dy),
           zoom: (step, x, y) => {
             current.zoomBy(step, { x, y });
-            refreshZoom();
           },
         }),
       );
@@ -478,7 +474,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         menu,
         panels,
         busy: () => entering || director.busy,
-        openMainMenu,
+        openTeam: () => panels.team(),
         openPlaceActions: openActionsAtCursor,
         toggleRide: () => toggleRide(requireAdventure()),
       });
@@ -509,38 +505,35 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
               cycleTarget: commands.cycleTarget,
               openCombatMenu: commands.openCombatMenu,
               // La carte ne tourne pas : ces boutons font défiler les onglets d'un écran plein.
-              rotateCamera: (step) => panels.cycleTab(step),
+              rotateCamera: (step) => {
+                if (!isModalOpen()) {
+                  panels.cycleTab(step);
+                }
+              },
               panCamera: (dx, dy) => current.panBy(dx, dy),
               zoomCamera: (step) => {
                 current.zoomBy(step);
-                refreshZoom();
               },
               setZoomLevel: (index) => {
                 current.setZoomIndex(index);
-                refreshZoom();
               },
               scrollLog: () => undefined,
               toggleLog: () => undefined,
               scrollTimeline: () => undefined,
             },
             menu: {
-              focusMove: commands.focusMove,
+              // Une liste ouverte par-dessus un panneau (les natures) prend les flèches et l'annulation.
+              focusMove: (direction) =>
+                isModalOpen() ? focusInDirection(direction) : commands.focusMove(direction),
               confirm: () =>
                 system.tracker.current() === InputSource.Gamepad && activateFocusedControl(),
-              cancel: () => {
-                if (panels.isOpen) {
-                  panels.cancel();
-                } else {
-                  menu.close();
-                }
-                return true;
-              },
+              cancel: () =>
+                cancelToModalOrBack(() => (panels.isOpen ? panels.cancel() : menu.close())),
             },
           }),
         );
       }
 
-      refreshZoom();
       refreshPlace();
       current.start();
       if (params === undefined) {

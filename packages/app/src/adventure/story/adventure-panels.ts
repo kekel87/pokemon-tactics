@@ -19,8 +19,9 @@ import { giveMegaStone, MEGA_STONE_PRICE, otherMegaStone } from "../campaign/meg
 import { PokedexFilter } from "../campaign/pokedex";
 import { movePokemon, type PokemonPlace, releasePokemon } from "../campaign/pokemon-places";
 import { teachMove } from "../campaign/team-moves";
-import { buyAbility, buyNature, buySpecialMove, buyStatSpread } from "../campaign/team-settings";
+import { buySettings, buySpecialMove } from "../campaign/team-settings";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
+import { pixelIcon } from "../world-map/pixel-icon";
 import { type BagNodes, type BagView, bagScreen } from "./bag-screen";
 import { iconRow, itemRow } from "./item-rows";
 import { machinesPanel } from "./machines-panel";
@@ -29,7 +30,6 @@ import { generationOf, type PokedexNodes, type PokedexView, pokedexScreen } from
 import { loadPokedexTexts } from "./pokedex-texts";
 import { attachPokemonDrag } from "./pokemon-drag";
 import type { PanelButton } from "./pokemon-parts";
-import { type SettingsView, settingsPanel } from "./settings-panel";
 import { itemName, story } from "./story-text";
 import { hasKeyItem, KeyItem } from "./storyline";
 import { boxScreen, type TeamView, teamScreen } from "./team-screen";
@@ -63,7 +63,7 @@ const FOCUS_ON_OPEN: Readonly<Partial<Record<FullScreen, string>>> = {
 
 /**
  * Les panneaux de l'Aventure par-dessus la carte (plans 255 et 348) : Équipe, PC, Sac et Pokédex en écrans
- * pleins à onglets, le Menu et les boutiques en fenêtres. Un seul ouvert à la fois ; chaque action réécrit la
+ * pleins à onglets, les boutiques en fenêtres. Un seul ouvert à la fois ; chaque action réécrit la
  * sauvegarde et redessine le panneau.
  */
 export class AdventurePanels {
@@ -72,6 +72,7 @@ export class AdventurePanels {
   /** Le « Retour » du panneau ouvert, quand il en a un. */
   private back: (() => void) | null = null;
   private screen: FullScreen | null = null;
+  private body: HTMLElement | null = null;
   private pokedexNodes: PokedexNodes | null = null;
   private bagNodes: BagNodes | null = null;
   private readonly pokedexView: PokedexView = {
@@ -84,8 +85,10 @@ export class AdventurePanels {
     held: null,
     isRefused: false,
     releasing: null,
+    draft: null,
     search: { sort: BoxSort.Recent, query: "", types: new Set(), generation: null },
     list: null,
+    sheet: null,
   };
   private readonly bagView: BagView = { category: "healing", entry: null };
 
@@ -195,17 +198,6 @@ export class AdventurePanels {
     this.open(screens[next] ?? "team");
   }
 
-  /** Le Menu de la carte : tous les écrans, et l'export de la partie. */
-  main(): void {
-    this.show(() => [
-      this.title(story("menu.main")),
-      ...this.screens().map((screen) =>
-        this.button(SCREEN_LABELS[screen](), () => this.open(screen), `adv-menu-${screen}`),
-      ),
-      this.button(story("menu.export"), () => this.actions.exportSave(), "adv-menu-export"),
-    ]);
-  }
-
   /** L'Équipe, sur ce Pokémon s'il est donné. */
   team(uid?: string): void {
     this.teamView.selected = uid ?? this.teamView.selected;
@@ -299,7 +291,8 @@ export class AdventurePanels {
   private showTeamScreen(screen: "team" | "box", render: typeof teamScreen): void {
     this.show(() => {
       const { teamView } = this;
-      this.back = teamView.held === null ? null : () => this.release(true);
+      const isChanging = teamView.draft !== null && teamView.draft.uid === teamView.selected;
+      this.back = teamView.held === null && !isChanging ? null : () => this.release(true);
       return render({
         save: requireAdventure(),
         view: teamView,
@@ -313,6 +306,9 @@ export class AdventurePanels {
           if (uid === teamView.selected && getInputSystem()?.tracker.isFocusDriven() === true) {
             this.hold(uid);
             return;
+          }
+          if (uid !== teamView.selected) {
+            teamView.sheet = null;
           }
           teamView.selected = uid;
           teamView.isRefused = false;
@@ -349,7 +345,20 @@ export class AdventurePanels {
             }
           }),
         openMoves: (uid) => this.moves(uid),
-        openSettings: (uid) => this.settings(uid),
+        edit: (uid, change) => {
+          const { draft } = teamView;
+          teamView.selected = uid;
+          teamView.draft = { uid, change: { ...(draft?.uid === uid && draft.change), ...change } };
+          this.redraw?.();
+        },
+        confirmEdit: () => {
+          const { draft } = teamView;
+          teamView.draft = null;
+          if (draft !== null) {
+            this.change((save) => buySettings(save, draft.uid, draft.change));
+            this.focusPokemon();
+          }
+        },
       });
     }, screen);
   }
@@ -383,6 +392,7 @@ export class AdventurePanels {
     this.teamView.held = null;
     this.teamView.isRefused = false;
     this.teamView.releasing = null;
+    this.teamView.draft = null;
     if (redraws) {
       this.redraw?.();
       this.focusPokemon();
@@ -442,32 +452,6 @@ export class AdventurePanels {
             },
             teach: (moveId) => this.change((draft) => teachMove(draft, uid, view.slot, moveId)),
             buy: (moveId) => this.change((draft) => buySpecialMove(draft, uid, view.slot, moveId)),
-            back,
-          });
-    });
-  }
-
-  private settings(uid: string): void {
-    const view: SettingsView = {
-      tab: "statPoints",
-      spread: findOwned(requireAdventure(), uid)?.statSpread ?? {},
-    };
-    this.showPokemon(uid, "adv-team-settings", (save, back) => {
-      const pokemon = findOwned(save, uid);
-      return pokemon === undefined
-        ? []
-        : settingsPanel({
-            save,
-            pokemon,
-            view,
-            button: this.panelButton,
-            changeView: (change) => {
-              Object.assign(view, change);
-              this.redraw?.();
-            },
-            setStatSpread: (spread) => this.change((draft) => buyStatSpread(draft, uid, spread)),
-            setNature: (nature) => this.change((draft) => buyNature(draft, uid, nature)),
-            setAbility: (slot) => this.change((draft) => buyAbility(draft, uid, slot)),
             back,
           });
     });
@@ -544,10 +528,12 @@ export class AdventurePanels {
     this.back = null;
     this.pokedexNodes = null;
     this.teamView.list = null;
+    this.teamView.sheet = null;
+    this.body = null;
     this.screen = screen;
     this.element.className = screen === null ? "adv-panel" : "adv-panel adv-full";
     this.redraw = () => {
-      const scrollTop = this.teamView.list?.scrollTop ?? 0;
+      const scrolled = this.scrollers().map((block) => block?.scrollTop ?? 0);
       renderPreservingFocus(this.element, () => {
         if (screen === null) {
           const close = this.closeButton(story("panel.close"));
@@ -555,12 +541,15 @@ export class AdventurePanels {
           this.element.replaceChildren(...render(), close);
         } else {
           const body = el("div", "adv-full-body");
+          this.body = body;
           body.append(...render());
           this.element.replaceChildren(this.header(screen), body);
         }
         this.element.hidden = false;
-        if (this.teamView.list !== null) {
-          this.teamView.list.scrollTop = scrollTop;
+        for (const [index, block] of this.scrollers().entries()) {
+          if (block !== null) {
+            block.scrollTop = scrolled[index] ?? 0;
+          }
         }
       });
       // Un panneau qui s'ouvre (ou un contrôle disparu) : le focus va à son contenu, sinon en haut.
@@ -576,6 +565,11 @@ export class AdventurePanels {
       }
     };
     this.redraw();
+  }
+
+  /** Ce qui garde son défilement au re-rendu. */
+  private scrollers(): readonly (HTMLElement | null)[] {
+    return [this.teamView.list, this.teamView.sheet, this.body];
   }
 
   /** La barre des écrans pleins : retour à la carte, onglets, argent. */
@@ -596,7 +590,15 @@ export class AdventurePanels {
     }
     const money = el("span", "adv-money");
     money.textContent = story("settings.price", { price: requireAdventure().money });
-    header.append(el("span", "scr-header-spacer"), money);
+    const exportLabel = el("span");
+    exportLabel.textContent = story("menu.export");
+    const exporter = this.button("", () => this.actions.exportSave(), "adv-export");
+    exporter.className = "tb-btn adv-export";
+    exporter.dataset.variant = "ghost";
+    exporter.title = story("menu.export");
+    exporter.ariaLabel = story("menu.export");
+    exporter.append(pixelIcon("export"), exportLabel);
+    header.append(el("span", "scr-header-spacer"), money, ...(screen === "team" ? [exporter] : []));
     return header;
   }
 

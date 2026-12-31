@@ -11,7 +11,7 @@ export interface WorldMapCommandsOptions {
   readonly panels: FocusScope;
   /** Un combat se charge ou une scène joue. */
   busy(): boolean;
-  openMainMenu(): void;
+  openTeam(): void;
   openPlaceActions(): boolean;
   /** Monte à vélo ou en descend ; faux sans vélo. */
   toggleRide(): boolean;
@@ -27,7 +27,7 @@ export function createWorldMapCommands(options: WorldMapCommandsOptions) {
       if (covered()) {
         return false;
       }
-      options.openMainMenu();
+      options.openTeam();
       return true;
     },
     focusMove: (direction: ScreenDirection): void => {

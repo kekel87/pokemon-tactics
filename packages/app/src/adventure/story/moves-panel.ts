@@ -15,7 +15,7 @@ import {
 } from "../campaign/team-moves";
 import { SETTING_PRICES } from "../campaign/team-settings";
 import { pokemonHead } from "./pokemon-head";
-import { lockNote } from "./settings-panel";
+import { lockNote } from "./pokemon-parts";
 import { story } from "./story-text";
 
 type MovesTab = "level" | "machine" | "special";

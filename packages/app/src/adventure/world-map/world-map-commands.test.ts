@@ -7,7 +7,7 @@ function harness(state: { busy?: boolean; menu?: boolean; panels?: boolean } = {
     menu: { isOpen: state.menu ?? false, focusMove: vi.fn() },
     panels: { isOpen: state.panels ?? false, focusMove: vi.fn() },
     busy: () => state.busy ?? false,
-    openMainMenu: vi.fn(),
+    openTeam: vi.fn(),
     openPlaceActions: vi.fn(() => true),
     toggleRide: vi.fn(() => true),
   } satisfies WorldMapCommandsOptions;
@@ -15,11 +15,11 @@ function harness(state: { busy?: boolean; menu?: boolean; panels?: boolean } = {
 }
 
 describe("world map commands", () => {
-  it("opens the main menu with the menu command, and keeps the place actions on next target", () => {
+  it("opens the team with the menu command, and keeps the place actions on next target", () => {
     const { options, commands } = harness();
 
     expect(commands.openCombatMenu()).toBe(true);
-    expect(options.openMainMenu).toHaveBeenCalledOnce();
+    expect(options.openTeam).toHaveBeenCalledOnce();
     expect(options.openPlaceActions).not.toHaveBeenCalled();
 
     expect(commands.cycleTarget(1)).toBe(true);
@@ -27,12 +27,12 @@ describe("world map commands", () => {
   });
 
   it.each([{ busy: true }, { menu: true }, { panels: true }])(
-    "leaves the main menu closed when %o",
+    "leaves the team closed when %o",
     (state) => {
       const { options, commands } = harness(state);
 
       expect(commands.openCombatMenu()).toBe(false);
-      expect(options.openMainMenu).not.toHaveBeenCalled();
+      expect(options.openTeam).not.toHaveBeenCalled();
     },
   );
 

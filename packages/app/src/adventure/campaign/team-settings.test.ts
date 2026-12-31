@@ -10,13 +10,12 @@ import {
 import { specialMovesOf } from "./team-moves";
 import {
   abilityChoicesOf,
-  buyAbility,
-  buyNature,
+  buySettings,
   buySpecialMove,
-  buyStatSpread,
   chosenAbilityOf,
   currentAbilityOf,
   SETTING_PRICES,
+  settingsPrice,
   statSpreadPrice,
   withPoints,
 } from "./team-settings";
@@ -62,48 +61,48 @@ describe("the paid settings of a Pokémon (plan 347)", () => {
   });
 
   it("sells stat points after one region, and the HP follow", () => {
-    expect(buyStatSpread(save, pokemon.uid, { hp: 10 })).toBe(false);
+    expect(buySettings(save, pokemon.uid, { statSpread: { hp: 10 } })).toBe(false);
     expect(save.money).toBe(RICH);
 
     finishRegions(1);
     pokemon.currentHp -= 5;
-    expect(buyStatSpread(save, pokemon.uid, { hp: 10 })).toBe(true);
+    expect(buySettings(save, pokemon.uid, { statSpread: { hp: 10 } })).toBe(true);
     expect(save.money).toBe(RICH - 10 * SETTING_PRICES.statPoint);
     expect(pokemon.currentHp).toBe(maxHpOf(pokemon) - 5);
-    expect(buyStatSpread(save, pokemon.uid, { hp: 33 })).toBe(false);
+    expect(buySettings(save, pokemon.uid, { statSpread: { hp: 33 } })).toBe(false);
   });
 
   it("never wakes a fainted Pokémon", () => {
     finishRegions(1);
     pokemon.currentHp = 0;
-    buyStatSpread(save, pokemon.uid, { hp: 32 });
+    buySettings(save, pokemon.uid, { statSpread: { hp: 32 } });
     expect(pokemon.currentHp).toBe(0);
   });
 
   it("sells a nature after two regions, never the one it has", () => {
     pokemon.nature = Nature.Bold;
     finishRegions(1);
-    expect(buyNature(save, pokemon.uid, Nature.Jolly)).toBe(false);
+    expect(buySettings(save, pokemon.uid, { nature: Nature.Jolly })).toBe(false);
 
     finishRegions(2);
-    expect(buyNature(save, pokemon.uid, Nature.Bold)).toBe(true);
+    expect(buySettings(save, pokemon.uid, { nature: Nature.Bold })).toBe(true);
     expect(save.money).toBe(RICH);
-    expect(buyNature(save, pokemon.uid, Nature.Jolly)).toBe(true);
+    expect(buySettings(save, pokemon.uid, { nature: Nature.Jolly })).toBe(true);
     expect(pokemon.nature).toBe(Nature.Jolly);
     expect(save.money).toBe(RICH - SETTING_PRICES.nature);
   });
 
   it("sells the second ability after two regions, the hidden one after four", () => {
     finishRegions(3);
-    expect(buyAbility(save, pokemon.uid, "hidden")).toBe(false);
-    expect(buyAbility(save, pokemon.uid, "ability2")).toBe(true);
+    expect(buySettings(save, pokemon.uid, { abilitySlot: "hidden" })).toBe(false);
+    expect(buySettings(save, pokemon.uid, { abilitySlot: "ability2" })).toBe(true);
     expect(currentAbilityOf(pokemon)).toBe("flash-fire");
     expect(save.money).toBe(RICH - SETTING_PRICES.ability);
-    buyAbility(save, pokemon.uid, "ability2");
+    buySettings(save, pokemon.uid, { abilitySlot: "ability2" });
     expect(save.money).toBe(RICH - SETTING_PRICES.ability);
 
     finishRegions(4);
-    expect(buyAbility(save, pokemon.uid, "hidden")).toBe(true);
+    expect(buySettings(save, pokemon.uid, { abilitySlot: "hidden" })).toBe(true);
     expect(currentAbilityOf(pokemon)).toBe("justified");
   });
 
@@ -124,12 +123,34 @@ describe("the paid settings of a Pokémon (plan 347)", () => {
     expect(save.money).toBe(RICH - SETTING_PRICES.specialMove);
   });
 
+  it("asks one price for several changes, and applies all of them or none", () => {
+    pokemon.nature = Nature.Bold;
+    const change = { statSpread: { speed: 8 }, nature: Nature.Jolly } as const;
+    const price = 8 * SETTING_PRICES.statPoint + SETTING_PRICES.nature;
+    expect(settingsPrice(pokemon, change)).toBe(price);
+    expect(settingsPrice(pokemon, { statSpread: {}, nature: Nature.Bold })).toBeNull();
+
+    finishRegions(1);
+    expect(buySettings(save, pokemon.uid, change)).toBe(false);
+    expect(pokemon.statSpread ?? {}).toEqual({});
+
+    finishRegions(2);
+    save.money = price - 1;
+    expect(buySettings(save, pokemon.uid, change)).toBe(false);
+    expect(pokemon.nature).toBe(Nature.Bold);
+
+    save.money = price;
+    expect(buySettings(save, pokemon.uid, change)).toBe(true);
+    expect(save.money).toBe(0);
+    expect(pokemon).toMatchObject(change);
+  });
+
   it("changes nothing without the money", () => {
     finishRegions(4);
     save.money = SETTING_PRICES.nature - 1;
     const before = structuredClone(save);
-    expect(buyNature(save, pokemon.uid, Nature.Jolly)).toBe(false);
-    expect(buyAbility(save, pokemon.uid, "hidden")).toBe(false);
+    expect(buySettings(save, pokemon.uid, { nature: Nature.Jolly })).toBe(false);
+    expect(buySettings(save, pokemon.uid, { abilitySlot: "hidden" })).toBe(false);
     expect(save).toEqual(before);
   });
 
@@ -146,7 +167,7 @@ describe("the paid settings of a Pokémon (plan 347)", () => {
     pokemon.abilitySlot = "hidden";
     expect(currentAbilityOf(pokemon)).toBe("shed-skin");
 
-    buyAbility(save, pokemon.uid, "ability1");
+    buySettings(save, pokemon.uid, { abilitySlot: "ability1" });
 
     expect(save.money).toBe(RICH);
     expect(currentAbilityOf({ ...pokemon, species: "tyranitar" })).toBe("unnerve");

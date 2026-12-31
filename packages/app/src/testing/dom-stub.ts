@@ -124,6 +124,10 @@ export class ElementStub {
     return node === this || this.children.some((child) => child.contains(node));
   }
 
+  setAttribute(): void {
+    // Les dessins ne se lisent pas dans les tests : leurs attributs s'oublient.
+  }
+
   closest(selector: string): ElementStub | null {
     return matcherOf(ELEMENT_SELECTORS, selector)(this)
       ? this
@@ -158,5 +162,6 @@ export function createDocumentStub(root: () => ElementStub | null = () => null) 
       return state.activeElement;
     },
     createElement: (tagName: string) => new ElementStub(tagName, state),
+    createElementNS: (_namespace: string, tagName: string) => new ElementStub(tagName, state),
   };
 }

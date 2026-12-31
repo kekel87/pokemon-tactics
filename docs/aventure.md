@@ -105,6 +105,9 @@ cran de Défense, de Défense Spéciale et de Vitesse. Le mettre K.O. paie une f
 **Équipe, PC, Sac, Pokédex** (plan 348) : quatre écrans pleins à onglets, aux couleurs du constructeur d'équipe, ouverts
 depuis la carte.
 - **Équipe** : l'ordre se change en glissant un Pokémon, au doigt ou à la souris, ou par « Déplacer » à la manette.
+  Talent, nature et points de stats se changent sur la fiche même, ici comme au PC : on essaie ce qu'on veut, le prix
+  total s'affiche, on paie une fois à la validation. « Exporter la partie » est en haut de cet écran ; il n'y a plus de
+  Menu sur la carte.
 - **PC** : une liste, avec recherche par nom ou type, filtres par type et génération, et quatre tris. Un Pokémon du PC se
   relâche après confirmation ; un favori (l'étoile de sa fiche), jamais.
 - **Sac** : une poche par onglet, toujours rangée dans le même ordre, du plus faible au plus fort. Choisir un objet montre en vert, dans l'équipe, ceux à qui il sert ; les toucher le

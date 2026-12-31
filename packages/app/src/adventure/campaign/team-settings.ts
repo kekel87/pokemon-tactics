@@ -23,6 +23,8 @@ export const SETTING_PRICES = {
 
 type StatKey = keyof StatSpread;
 
+const STAT_KEYS: readonly StatKey[] = ["hp", "attack", "defense", "spAttack", "spDefense", "speed"];
+
 export function spentPoints(spread: StatSpread): number {
   return Object.values(spread).reduce((total, points) => total + points, 0);
 }
@@ -96,38 +98,6 @@ function buy(
   return true;
 }
 
-export function buyStatSpread(save: AdventureSave, uid: string, spread: StatSpread): boolean {
-  return (
-    validateStatSpread(spread).valid &&
-    buy(
-      save,
-      uid,
-      "statPoints",
-      (pokemon) => statSpreadPrice(pokemon.statSpread ?? {}, spread),
-      (pokemon) => {
-        const maxBefore = maxHpOf(pokemon);
-        pokemon.statSpread = spread;
-        // Les PV suivent, comme à une montée de niveau ; un K.O. le reste.
-        if (pokemon.currentHp > 0) {
-          pokemon.currentHp = Math.max(1, pokemon.currentHp + maxHpOf(pokemon) - maxBefore);
-        }
-      },
-    )
-  );
-}
-
-export function buyNature(save: AdventureSave, uid: string, nature: Nature): boolean {
-  return buy(
-    save,
-    uid,
-    "nature",
-    (pokemon) => (pokemon.nature === nature ? 0 : SETTING_PRICES.nature),
-    (pokemon) => {
-      pokemon.nature = nature;
-    },
-  );
-}
-
 /** Paie une attaque de maître des capacités et la met à la place `slot`. */
 export function buySpecialMove(
   save: AdventureSave,
@@ -144,22 +114,67 @@ export function buySpecialMove(
   );
 }
 
-export function buyAbility(save: AdventureSave, uid: string, slot: AbilitySlot): boolean {
-  const feature = slot === "hidden" ? "hiddenAbility" : "ability";
-  const isCurrent = (pokemon: OwnedPokemon): boolean =>
-    abilitySlotsOf(pokemon.species).some(
-      ([own, abilityId]) => own === slot && abilityId === currentAbilityOf(pokemon),
-    );
-  return buy(
-    save,
-    uid,
-    feature,
-    (pokemon) => (isCurrent(pokemon) ? 0 : SETTING_PRICES[feature]),
-    (pokemon) => {
-      // Une évolution sans talent à la place achetée la garde pour la suivante : rien à réécrire.
-      if (!isCurrent(pokemon)) {
-        pokemon.abilitySlot = slot;
-      }
-    },
-  );
+/** Ce que le joueur veut changer à un Pokémon ; ce qui manque reste tel quel. */
+export interface SettingsChange {
+  readonly statSpread?: StatSpread;
+  readonly nature?: Nature;
+  readonly abilitySlot?: AbilitySlot;
+}
+
+/** Ce que ces changements demandent, réglage par réglage ; rien pour ceux qui ne changent rien. */
+function settingsBill(
+  pokemon: OwnedPokemon,
+  { statSpread, nature, abilitySlot }: SettingsChange,
+): { readonly feature: Feature; readonly price: number }[] {
+  const bill: { feature: Feature; price: number }[] = [];
+  const owned = pokemon.statSpread ?? {};
+  if (
+    statSpread !== undefined &&
+    STAT_KEYS.some((stat) => (statSpread[stat] ?? 0) !== (owned[stat] ?? 0))
+  ) {
+    bill.push({ feature: "statPoints", price: statSpreadPrice(owned, statSpread) });
+  }
+  if (nature !== undefined && nature !== pokemon.nature) {
+    bill.push({ feature: "nature", price: SETTING_PRICES.nature });
+  }
+  const ability = abilityChoicesOf(pokemon).find(({ slot }) => slot === abilitySlot);
+  if (ability !== undefined && ability.abilityId !== currentAbilityOf(pokemon)) {
+    bill.push({ feature: ability.feature, price: ability.price });
+  }
+  return bill;
+}
+
+/** Le prix de tous ces changements ; `null` s'ils ne changent rien. */
+export function settingsPrice(pokemon: OwnedPokemon, change: SettingsChange): number | null {
+  const bill = settingsBill(pokemon, change);
+  return bill.length === 0 ? null : bill.reduce((total, { price }) => total + price, 0);
+}
+
+/** Paie et applique tout d'un coup ; faux, et rien ne change, si un réglage est fermé ou le tout trop cher. */
+export function buySettings(save: AdventureSave, uid: string, change: SettingsChange): boolean {
+  const pokemon = [...save.team, ...save.box].find((owned) => owned.uid === uid);
+  if (pokemon === undefined || !validateStatSpread(change.statSpread ?? {}).valid) {
+    return false;
+  }
+  const bill = settingsBill(pokemon, change);
+  const price = settingsPrice(pokemon, change) ?? 0;
+  if (price > save.money || bill.some(({ feature }) => !isOpen(save, feature))) {
+    return false;
+  }
+  save.money -= price;
+  const maxBefore = maxHpOf(pokemon);
+  for (const { feature } of bill) {
+    if (feature === "statPoints") {
+      pokemon.statSpread = change.statSpread;
+    } else if (feature === "nature") {
+      pokemon.nature = change.nature ?? pokemon.nature;
+    } else {
+      pokemon.abilitySlot = change.abilitySlot;
+    }
+  }
+  // Les PV suivent, comme à une montée de niveau ; un K.O. le reste.
+  if (pokemon.currentHp > 0) {
+    pokemon.currentHp = Math.max(1, pokemon.currentHp + maxHpOf(pokemon) - maxBefore);
+  }
+  return true;
 }

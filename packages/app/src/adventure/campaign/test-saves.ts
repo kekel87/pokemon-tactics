@@ -178,6 +178,8 @@ interface Checkpoint {
   /** Drapeaux et objets clés en plus de ceux des lieux faits. */
   flags?: readonly string[];
   keyItems?: readonly string[];
+  /** Espèces croisées sans être capturées. */
+  seen?: readonly string[];
 }
 
 const PARCEL_VISITS = ["parcel", "parcel-delivery"];
@@ -1509,6 +1511,13 @@ const STORY_CHECKPOINTS = {
   },
 } satisfies Record<string, Checkpoint>;
 
+/** Une bonne part de ce qui manque au PC rempli : de quoi voir les cases grises du Pokédex. */
+const SEEN_ONLY: readonly string[] = loadData().pokemon.flatMap(({ id, dexNumber }) =>
+  dexNumber !== undefined && dexNumber <= 251 && getSpeciesId(id) === id && dexNumber % 13 > 8
+    ? [id]
+    : [],
+);
+
 /** Une espèce de Kanto sur deux ou presque, à des niveaux variés ; l'équipe est pleine, elles vont au PC. */
 const STORED_POKEMON: Checkpoint["team"] = loadData()
   .pokemon.flatMap(({ id, dexNumber }) =>
@@ -1528,6 +1537,16 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   "pc-rempli": {
     ...STORY_CHECKPOINTS["kanto-fini"],
     team: [...STORY_CHECKPOINTS["kanto-fini"].team, ...STORED_POKEMON],
+    seen: SEEN_ONLY,
+    money: 200_000,
+    // Quatre régions finies : tous les réglages d'un Pokémon sont ouverts, et l'anneau est déjà remis.
+    flags: [
+      ...(STORY_CHECKPOINTS["kanto-fini"].flags ?? []),
+      REGIONS.johto.story.championFlag,
+      REGIONS.hoenn.story.championFlag,
+      REGIONS.sinnoh.story.championFlag,
+    ],
+    keyItems: [...(STORY_CHECKPOINTS["kanto-fini"].keyItems ?? []), MEGA_RING],
   },
   // Devant Giovanni, à la Sylphe SARL.
   sylphe: {
@@ -3092,6 +3111,7 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
   }
   save.keyItems.push(...(checkpoint.keyItems ?? []));
   save.flags.push(...(checkpoint.flags ?? []));
+  save.seen.push(...(checkpoint.seen ?? []));
   for (const siteId of checkpoint.sites ?? []) {
     const site = siteById(siteId);
     if (site === undefined) {

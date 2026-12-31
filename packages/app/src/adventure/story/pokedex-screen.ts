@@ -233,10 +233,9 @@ function entrySheet(
   );
   const head = el("div", "adv-dex-head");
   const look = el("div", "adv-dex-look");
-  look.append(
-    portraitImage(species, "adv-dex-portrait"),
-    button(story("pokedex.cry"), () => playMenuCry(species), "adv-dex-cry"),
-  );
+  const cry = button(story("pokedex.cry"), () => playMenuCry(species), "adv-dex-cry");
+  cry.dataset.ownSound = "";
+  look.append(portraitImage(species, "adv-dex-portrait"), cry);
   head.append(look, facts);
   return [
     head,

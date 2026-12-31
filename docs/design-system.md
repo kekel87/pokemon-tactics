@@ -649,12 +649,15 @@ Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.
 - **Déplacer un Pokémon** : aucune phrase ne l'explique. Une poignée de six points et la main ouverte (`cursor: grab`)
   disent qu'une carte se saisit ; une fois saisi, il est en pointillés et les places possibles s'éclairent
   (`data-holding`).
-- **Équipe sur la carte** : hauteur `--team-bar-size` (64 px, 34 px sous 500 px de haut), que la légende contourne ; sous
+- **Équipe sur la carte** : hauteur `--team-bar-size` (64 px, 34 px sous 500 px de haut), à gauche de la légende (`--legend-size`, 236 px puis 104 px) ; sous
   500 px de haut, portrait, niveau et jauge seulement, sans les places libres.
 - **Carte sous 500 px de haut** : plus d'en-tête, le bouton Retour (`--back-size`, 72 px) est posé au coin de la carte ;
   la légende du doigt ne garde que l'appui long.
 - **Dessins en pixels** (`world-map/pixel-icon.ts`, `adv-pixel-icon`) : faits maison, couleur du texte. Le bouton de
   déplacement montre comment Red avance (chaussure, vélo, patte pour la monture), son nom dit ce que l'appui fera.
+- **Réglages essayés** : une stat changée passe en `--color-hp-high` ou `--color-hp-low`, et la barre `adv-pending`
+  (Annuler, prix total) reste collée en bas de la fiche.
+- **Contrôle à son propre son** (`data-own-sound`, le cri du Pokédex) : le bip de validation se tait.
 - **« Enregistré »** (`adv-saved-notice`) : 1,5 s à chaque écriture réussie, sous le nom du lieu, dans la barre
   d'un écran plein ; jamais si le stockage refuse (`adv-unsaved-notice` prend le relais).
 - **PV de l'Équipe** : jauge `adv-hp`, couleur par `data-level` : `--color-hp-high` (`--green-600`),

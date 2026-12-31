@@ -397,7 +397,7 @@ export interface Translations {
   "worldMap.legend.go": string;
   "worldMap.legend.actions": string;
   "worldMap.legend.ride": string;
-  "worldMap.legend.menu": string;
+  "worldMap.legend.team": string;
   "worldMap.legend.camera": string;
   "worldMap.legend.zoom": string;
   "worldMap.legend.back": string;

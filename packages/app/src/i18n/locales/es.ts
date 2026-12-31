@@ -400,7 +400,7 @@ const es: Translations = {
   "worldMap.legend.go": "Ir allí",
   "worldMap.legend.actions": "Acciones",
   "worldMap.legend.ride": "Montar, bajar",
-  "worldMap.legend.menu": "Menú",
+  "worldMap.legend.team": "Equipo",
   "worldMap.legend.camera": "Cámara",
   "worldMap.legend.zoom": "Zoom",
   "worldMap.legend.back": "Volver",
