@@ -503,6 +503,8 @@ export const ALOLA_STORY = {
       nodeId: "altar-of-the-sunne",
       needs: { flag: AlolaFlag.UltraSpace },
     },
+    // Celui de l'autre version : l'unique Cosmog ne donne que Solgaleo.
+    { species: "lunala", level: 55, nodeId: "lake-of-the-sunne", needs: CHAMPION },
     tapu("tapu-koko", "ruins-of-conflict"),
     tapu("tapu-lele", "ruins-of-life"),
     tapu("tapu-bulu", "ruins-of-abundance"),

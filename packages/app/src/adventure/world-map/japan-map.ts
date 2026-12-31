@@ -46,6 +46,8 @@ export interface NeighbourNode {
 export interface JapanMap {
   readonly map: WorldMap;
   readonly neighbours: ReadonlyMap<string, NeighbourNode>;
+  /** L'id sur cette carte d'un lieu nommé par sa région : celui de son jumeau, s'il est partagé. */
+  readonly placeId: (place: { region: AdventureRegionId; id: string }) => string;
 }
 
 const lengthOf = (points: readonly WorldMapPoint[]): number =>
@@ -100,6 +102,7 @@ export function joinJapan(
   const edges: WorldMapEdge[] = [];
   const trees: WorldMap["trees"][number][] = [];
   const neighbours = new Map<string, NeighbourNode>();
+  const twinIds = new Map<string, string>();
   const kept: { readonly rawId: string; readonly node: WorldMapNode }[] = [];
   const frames: { left: number; top: number; right: number; bottom: number }[] = [];
   for (const region of order) {
@@ -118,6 +121,7 @@ export function joinJapan(
       if (twin !== undefined) {
         ids.set(node.id, twin.node.id);
         twins.add(node.id);
+        twinIds.set(japanId(here, { region, id: node.id }), twin.node.id);
         continue;
       }
       const id = japanId(here, { region, id: node.id });
@@ -182,6 +186,10 @@ export function joinJapan(
       trees,
     },
     neighbours,
+    placeId: (place) => {
+      const id = japanId(here, place);
+      return twinIds.get(id) ?? id;
+    },
   };
 }
 

@@ -1,6 +1,10 @@
 import { evolutionFamily, KANTO_REGION, PokedexGoal, SINNOH_REGION } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
-import { type AdventureSave, newAdventureSave } from "../campaign/adventure-save";
+import {
+  type AdventureSave,
+  createOwnedPokemon,
+  newAdventureSave,
+} from "../campaign/adventure-save";
 import { nationalPokedex } from "../campaign/pokedex";
 import { missingFor } from "./pokedex-goals";
 import { Flag, giftFlag, giftsAt, legendsAt } from "./storyline";
@@ -22,25 +26,30 @@ function withCaught(count: number, region: AdventureSave["region"] = "kanto"): A
   return save;
 }
 
+function own(save: AdventureSave, species: string): void {
+  save.caught.push(species);
+  save.box.push(createOwnedPokemon(save, species, 5));
+}
+
 const offers = (save: AdventureSave, nodeId: string) =>
   giftsAt(save, nodeId).map(({ choices }) => choices);
 
 describe("the rewards of the Pokédex", () => {
   it("offers another starter at the half, and the last one after the League", () => {
     const save = withCaught(73);
-    save.caught.push("charmander");
+    own(save, "charmander");
     expect(offers(save, "pallet-town")).toEqual([]);
 
     save.caught.push("eevee");
     expect(offers(save, "pallet-town")).toEqual([["bulbasaur", "squirtle"]]);
 
-    save.caught.push("squirtle");
+    own(save, "squirtle");
     expect(offers(save, "pallet-town")).toEqual([]);
 
     save.flags.push(Flag.HallOfFame);
     expect(offers(save, "pallet-town")).toEqual([["bulbasaur"]]);
 
-    save.caught.push("bulbasaur");
+    own(save, "bulbasaur");
     expect(offers(save, "pallet-town")).toEqual([]);
   });
 
@@ -52,11 +61,26 @@ describe("the rewards of the Pokédex", () => {
     if (fossil !== undefined) {
       save.flags.push(giftFlag(fossil));
     }
-    save.caught.push("kabuto");
+    own(save, "kabuto");
     expect(offers(save, "cinnabar-island")).toContainEqual(["omanyte"]);
 
-    save.caught.push("omanyte");
+    own(save, "omanyte");
     expect(offers(save, "cinnabar-island")).toEqual([["aerodactyl"]]);
+  });
+
+  it("gives a released starter again while its evolutions are missing", () => {
+    const save = withCaught(80);
+    save.flags.push(Flag.HallOfFame);
+    for (const species of KANTO_REGION.story.starters) {
+      own(save, species);
+    }
+    expect(offers(save, "pallet-town")).toEqual([]);
+
+    save.box = save.box.filter(({ species }) => species !== "bulbasaur");
+    expect(offers(save, "pallet-town")).toEqual([["bulbasaur"]]);
+
+    save.caught.push("ivysaur", "venusaur");
+    expect(offers(save, "pallet-town")).toEqual([]);
   });
 
   it("brings the mythical Pokémon out when the rest of the generation is caught", () => {

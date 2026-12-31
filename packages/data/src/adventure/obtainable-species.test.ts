@@ -26,29 +26,56 @@ const REGIONS = [
   PALDEA_REGION,
 ];
 
+const EVOLUTIONS = [...LEVEL_EVOLUTIONS, ...ITEM_EVOLUTIONS];
+
+function withEvolutions(species: Iterable<string>): Set<string> {
+  const found = new Set(species);
+  for (let before = -1; before !== found.size; ) {
+    before = found.size;
+    for (const { to } of EVOLUTIONS.filter(({ from }) => found.has(from))) {
+      found.add(to);
+    }
+  }
+  return found;
+}
+
+const wild = () =>
+  REGIONS.flatMap(({ encounters }) =>
+    Object.values(encounters).flatMap((table) => table.map(({ species }) => species)),
+  );
+
+const single = () =>
+  REGIONS.flatMap(({ story }) => [
+    ...story.legends.map(({ species }) => species),
+    ...story.gifts.flatMap(({ choices }) => choices),
+    ...story.starters,
+  ]);
+
 describe("the Pokédex of the Adventure", () => {
   it("can be completed", () => {
-    const found = new Set(
-      REGIONS.flatMap(({ encounters, story }) => [
-        ...Object.values(encounters).flatMap((table) => table.map(({ species }) => species)),
-        ...story.legends.map(({ species }) => species),
-        ...story.gifts.flatMap(({ choices }) => choices),
-        ...story.starters,
-      ]),
-    );
-    const evolutions = [...LEVEL_EVOLUTIONS, ...ITEM_EVOLUTIONS];
-    for (let before = -1; before !== found.size; ) {
-      before = found.size;
-      for (const { from, to } of evolutions.filter((way) => found.has(way.from))) {
-        found.add(from).add(to);
-      }
-    }
-    const species = new Set([...found].map(getSpeciesId));
+    const species = new Set([...withEvolutions([...wild(), ...single()])].map(getSpeciesId));
     const missing = loadData()
       .pokemon.filter(({ id, dexNumber }) => dexNumber !== undefined && getSpeciesId(id) === id)
       .map(({ id }) => id)
       .filter((id) => !species.has(id));
 
     expect(missing).toEqual([]);
+  });
+
+  it("never asks a Pokémon met only once to evolve two ways", () => {
+    const renewable = new Set([...withEvolutions(wild())].map(getSpeciesId));
+    const met = new Set(single().map(getSpeciesId));
+    const torn = [...withEvolutions(single())]
+      .filter((species) => !renewable.has(getSpeciesId(species)))
+      .map((species) =>
+        [
+          ...new Set(
+            EVOLUTIONS.filter(({ from }) => from === species).map(({ to }) => getSpeciesId(to)),
+          ),
+        ].filter((to) => !(met.has(to) || renewable.has(to))),
+      )
+      .filter((ways) => ways.length > 1);
+
+    expect(torn).toEqual([]);
   });
 });

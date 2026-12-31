@@ -41,7 +41,6 @@ import { wildSightings } from "../../../adventure/story/wild-sightings";
 import { WORLD_MAP_NEAR_ZOOM_INDEX } from "../../../adventure/world-map/constants";
 import { playEncounterIntro, playTrainerAlert } from "../../../adventure/world-map/encounter-intro";
 import { playEvolution } from "../../../adventure/world-map/evolution-scene";
-import { japanId } from "../../../adventure/world-map/japan-map";
 import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
@@ -412,7 +411,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         const items: WorldMapActionItem[] = [
           { label: t("worldMap.goHere"), run: () => travel(node.id) },
         ];
-        if (current.locked.has(node.id)) {
+        // Un lieu d'une autre région n'a ses actions qu'une fois sa carte chargée.
+        if (current.locked.has(node.id) || shown.neighbours.has(node.id)) {
           return items;
         }
         // Les actions du lieu, à distance : un clic y mène Red et la lance à l'arrivée.
@@ -578,7 +578,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       }
       if (params !== undefined && "heading" in params && !director.busy) {
         current.camera.zoomIndex = params.zoomIndex;
-        const target = japanId(region.id, params.heading);
+        const target = shown.placeId(params.heading);
         const { node } = current.traveller;
         const event = arriveAt(node, current.pathTo(target)?.[0]?.to ?? null, false);
         if (event === null) {

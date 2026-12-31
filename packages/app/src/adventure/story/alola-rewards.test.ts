@@ -21,6 +21,7 @@ describe("Alola, one-time Pokemon and gifts (plan 331)", () => {
 
       expect(legends).toEqual({
         solgaleo: ["alola-ultra-space", 55],
+        lunala: [LEAGUE, 55],
         "tapu-koko": [LEAGUE, 60],
         "tapu-lele": [LEAGUE, 60],
         "tapu-bulu": [LEAGUE, 60],

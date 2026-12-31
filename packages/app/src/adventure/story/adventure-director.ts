@@ -47,6 +47,7 @@ import { departuresAt, hasLeft, hasTravelled, travelToRegion } from "../campaign
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
+import { STARTER_LEVEL } from "./pokedex-goals";
 import { regionalKey, regionalStory } from "./regional-text";
 import { REGIONS, regionOf, rivalPerson } from "./regions";
 import { legendChallenge, rematchTrainers } from "./rematches";
@@ -106,8 +107,6 @@ const HEAL_LINES = {
   nurse: { hello: "nurse.hello", heal: "nurse.heal" },
   mom: { hello: "mom.hello", heal: "mom.heal" },
 } as const satisfies Record<string, { hello: StoryKey; heal: StoryKey }>;
-
-const STARTER_LEVEL = 5;
 
 function introDone(save: AdventureSave): boolean {
   return hasFlag(save, regionOf(save).story.intro.doneFlag);

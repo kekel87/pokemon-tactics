@@ -69,9 +69,11 @@ describe("the map on screen", () => {
     expect(closed.has("hoenn:littleroot-town")).toBe(false);
   });
 
-  it("draws the Indigo Plateau once", async () => {
-    const { map } = await loadShownMap(onlyIn(Kanto));
+  it("draws the Indigo Plateau once, and finds it from both regions", async () => {
+    const { map, placeId } = await loadShownMap(onlyIn(Kanto));
     expect(map.nodes.filter(({ id }) => id.endsWith("indigo-plateau"))).toHaveLength(1);
+    expect(placeId({ region: Johto, id: "indigo-plateau" })).toBe("indigo-plateau");
+    expect(placeId({ region: Johto, id: "goldenrod-city" })).toBe("johto:goldenrod-city");
   });
 
   it("shows a region outside Japan alone", async () => {

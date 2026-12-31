@@ -5,8 +5,8 @@ import { nationalPokedex, PokedexStatus } from "../campaign/pokedex";
 import { ALL_REGIONS, regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
 
-/** Le niveau d'un starter offert plus tard : le même que le premier. */
-const STARTER_LEVEL = 5;
+/** Le niveau de chaque starter, le premier comme ceux offerts plus tard. */
+export const STARTER_LEVEL = 5;
 
 /** La génération des espèces d'une région : la première à Kanto, la deuxième à Johto… */
 export function generationOf(save: AdventureSave): number {
@@ -40,16 +40,33 @@ export function reachesPokedexGoal(save: AdventureSave, goal: PokedexGoal): bool
 }
 
 /**
- * Ce qu'on n'avait pas choisi (decision-1387) : à la moitié du Pokédex, le professeur donne un autre starter, et ceux
- * qui n'en laissaient prendre qu'un seul en redonnent ; le dernier starter attend la Ligue.
+ * Ce Pokémon unique manque-t-il encore ? Jamais capturé, ou relâché avant d'avoir donné toutes ses évolutions :
+ * sans second exemplaire, le Pokédex ne pourrait plus se compléter.
+ */
+export function isStillNeeded(save: AdventureSave, species: string): boolean {
+  const caught = new Set(save.caught.map(getSpeciesId));
+  if (!caught.has(species)) {
+    return true;
+  }
+  const stages = evolutionFamily(species);
+  const evolutions = stages.slice(stages.findIndex((stage) => stage.includes(species)) + 1).flat();
+  const isOwned = [...save.team, ...save.box].some((pokemon) =>
+    [species, ...evolutions].includes(getSpeciesId(pokemon.species)),
+  );
+  return !isOwned && evolutions.some((evolution) => !caught.has(evolution));
+}
+
+/**
+ * Ce qu'on n'avait pas choisi (decision-1387) : à la moitié du Pokédex, le professeur donne un autre starter, et les
+ * autres dons rendent ce qui manque encore ; le dernier starter attend la Ligue.
  */
 export function secondChances(
   save: AdventureSave,
   isTaken: (gift: Gift<StoryKey>) => boolean,
 ): Gift<StoryKey>[] {
   const { story } = regionOf(save);
-  const caught = new Set(save.caught.map(getSpeciesId));
-  const missing = (choices: readonly string[]) => choices.filter((species) => !caught.has(species));
+  const missing = (choices: readonly string[]) =>
+    choices.filter((species) => isStillNeeded(save, species));
   const starters = missing(story.starters);
   const isLastStarter = starters.length === 1;
   const gifts: Gift<StoryKey>[] = [
@@ -67,7 +84,7 @@ export function secondChances(
           } as const,
         ]),
     ...story.gifts
-      .filter((gift) => gift.choices.length > 1 && isTaken(gift))
+      .filter(isTaken)
       .map(
         (gift) => ({ ...gift, text: "pokedexGift.again", choices: missing(gift.choices) }) as const,
       ),

@@ -617,7 +617,8 @@ export function evolveWithItem(
   const maxBefore = maxHpOf(pokemon);
   const evolved = evolveInto(save, pokemon, evolution.to);
   if (pokemon.currentHp > 0) {
-    pokemon.currentHp += maxHpOf(pokemon) - maxBefore;
+    // Munja a moins de PV que Ningale : un Pokémon debout le reste.
+    pokemon.currentHp = Math.max(1, pokemon.currentHp + maxHpOf(pokemon) - maxBefore);
   }
   save.bag[itemId] = owned - 1;
   return evolved;

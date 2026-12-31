@@ -326,6 +326,17 @@ describe("evolveWithItem", () => {
     expect(save.bag["thunder-stone"]).toBe(0);
   });
 
+  it("keeps a hurt Nincada standing, although Shedinja has fewer HP", () => {
+    const save = newAdventureSave("Red");
+    const nincada = createOwnedPokemon(save, "nincada", 20, () => 0);
+    nincada.currentHp = 5;
+    save.team.push(nincada);
+    save.bag["linking-cord"] = 1;
+
+    expect(evolveWithItem(save, nincada.uid, "linking-cord")?.to).toBe("shedinja");
+    expect(nincada.currentHp).toBe(1);
+  });
+
   it("does nothing when the item has no effect or is missing", () => {
     const save = newAdventureSave("Red");
     const pikachu = createOwnedPokemon(save, "pikachu", 20, () => 0);

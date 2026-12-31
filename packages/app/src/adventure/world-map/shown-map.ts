@@ -19,6 +19,7 @@ export interface ShownMap {
   readonly map: WorldMap;
   readonly look: RegionMapLook;
   readonly neighbours: ReadonlyMap<string, NeighbourNode>;
+  readonly placeId: (place: { region: AdventureRegionId; id: string }) => string;
 }
 
 /** Ce que Red atteint dans une région où il revient, de là où il l'a quittée. */
@@ -36,6 +37,7 @@ export async function loadShownMap(save: AdventureSave): Promise<ShownMap> {
       map: await REGIONS[here].loadWorldMap(),
       look: REGION_MAP_LOOKS[here],
       neighbours: new Map(),
+      placeId: ({ id }) => id,
     };
   }
   const [kanto, johto, hoenn, sinnoh] = await Promise.all([

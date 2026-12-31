@@ -21,7 +21,7 @@ import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
 import { isOpen } from "../campaign/finished-regions";
 import { isMegaStone, isStoneAwake } from "../campaign/mega-stones";
-import { reachesPokedexGoal, secondChances } from "./pokedex-goals";
+import { isStillNeeded, reachesPokedexGoal, secondChances } from "./pokedex-goals";
 import { badgeOfLeader, findTrainer, REGIONS, regionBadgeCount, regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
 import { trainerGroups } from "./trainer-groups";
@@ -240,13 +240,13 @@ export function siteOfTrainer(trainerId: string): StorySite<StoryKey> | undefine
   return site === undefined ? undefined : siteById(site);
 }
 
-/** Les légendaires qui attendent à ce nœud : seule la capture les fait partir. */
+/** Les légendaires qui attendent à ce nœud : seule la capture les fait partir, tant qu'elle suffit au Pokédex. */
 export function legendsAt(save: AdventureSave, nodeId: string): Legend[] {
   return regionOf(save).story.legends.filter(
     (legend) =>
       legend.nodeId === nodeId &&
       meets(save, legend.needs) &&
-      !(hasFlag(save, legendFlag(legend.species)) && save.caught.includes(legend.species)),
+      !(hasFlag(save, legendFlag(legend.species)) && !isStillNeeded(save, legend.species)),
   );
 }
 
