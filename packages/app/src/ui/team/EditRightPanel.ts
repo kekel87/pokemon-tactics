@@ -7,6 +7,7 @@ import {
   type StatSpread,
   type TeamSlot,
 } from "@pokemon-tactic/core";
+import { pixelIcon } from "../../adventure/world-map/pixel-icon";
 import { type TranslationKey, t } from "../../i18n";
 import { getPlayablePokemonById } from "../../team/team-builder-data";
 import { type EditLimits, limitNote } from "./edit-limits";
@@ -195,8 +196,10 @@ export class EditRightPanel {
       reset.className = "tb-btn";
       reset.dataset.variant = "ghost";
       reset.type = "button";
-      reset.textContent = t("teamBuilder.spReset");
-      reset.title = t("teamBuilder.spStatMax");
+      reset.dataset.testid = "pokemon-edit-sp-reset";
+      reset.append(pixelIcon("reset"));
+      reset.title = t("teamBuilder.spReset");
+      reset.ariaLabel = `${t("teamBuilder.spReset")} (${t(cfg.labelKey)})`;
       reset.addEventListener("click", () => this.handleSliderInput(cfg.key, 0));
       row.appendChild(reset);
       spSection.appendChild(row);

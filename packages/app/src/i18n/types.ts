@@ -1320,7 +1320,6 @@ export interface Translations {
   "teamBuilder.preset.tankSpec": string;
   "teamBuilder.preset.reset": string;
   "teamBuilder.spTotal": string;
-  "teamBuilder.spStatMax": string;
   "teamBuilder.spReset": string;
   "teamBuilder.picker.pokemonTitle": string;
   "teamBuilder.picker.moveTitle": string;
