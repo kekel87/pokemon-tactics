@@ -585,7 +585,8 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   sur un tracé). Ville = petit rond orange `#f08830` sous son icône ; étape = rond blanc à cœur rouge (`#e04040`)
   ou bleu sur l'eau (`#4078e0`). Voisins joignables : anneau jaune `#f8d030` pulsé ; curseur : anneau blanc.
 - **Noms** : police pixel en graisse normale (la graisse simulée la floute), 24 px CSS pour les villes et les étapes
-  survolées (16 px sous le zoom ×1), 16 px pour les lieux (`WORLD_MAP_LABEL_SIZE`) ; place et taille ne
+  survolées, 16 px pour les lieux ; tout à 16 px sous le zoom ×1 ou sous 500 px de haut (`WORLD_MAP_LABEL_SIZE`,
+  `WORLD_MAP_COMPACT_HEIGHT`) ; place et taille ne
   dépendent pas du survol, qui ne change que la couleur (la boîte visée ne doit pas bouger sous la souris) ; cartouche cerclé d'encre
   avec une ombre `rgba(16, 24, 48, 0.45)`, de hauteur commune, texte centré sur ses propres pixels (même marge
   au-dessus et en dessous, `WORLD_MAP_LABEL_PADDING`, pixels lus sur un tracé hors écran en
@@ -645,7 +646,14 @@ Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.
   `scr-header` (retour, onglets, argent) et reprennent les classes `tb-*` du constructeur d'équipe. Les boutiques et
   les choix de cible restent des fenêtres (`adv-panel` seul). `.adv-panel button` est écrit sous `:where()` pour
   laisser gagner les `tb-*`.
-- **Équipe sur la carte** : hauteur `--team-bar-size` (64 px, 44 px sous 500 px de haut), que la légende contourne.
+- **Équipe sur la carte** : hauteur `--team-bar-size` (64 px, 34 px sous 500 px de haut), que la légende contourne ; sous
+  500 px de haut, portrait, niveau et jauge seulement, sans les places libres.
+- **Carte sous 500 px de haut** : plus d'en-tête, le bouton Retour (`--back-size`, 72 px) est posé au coin de la carte ;
+  la légende du doigt ne garde que l'appui long.
+- **Dessins en pixels** (`world-map/pixel-icon.ts`, `adv-pixel-icon`) : faits maison, couleur du texte. Le bouton de
+  déplacement montre comment Red avance (chaussure, vélo, patte pour la monture), son nom dit ce que l'appui fera.
+- **« Enregistré »** (`adv-saved-notice`) : 1,5 s à chaque écriture réussie, sous le nom du lieu, dans la barre
+  d'un écran plein ; jamais si le stockage refuse (`adv-unsaved-notice` prend le relais).
 - **PV de l'Équipe** : jauge `adv-hp`, couleur par `data-level` : `--color-hp-high` (`--green-600`),
   `--color-hp-mid` (`--yellow-400`), `--color-hp-low` (`--red-400`), aux mêmes seuils que les barres de combat.
 - **Évolution** : voile `--color-evolution-backdrop` `rgb(8 12 32 / 92%)` (z-index 18, au-dessus de la carte et des

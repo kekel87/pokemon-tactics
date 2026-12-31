@@ -54,6 +54,7 @@ import {
   WORLD_MAP_CLOUD_SCALE,
   WORLD_MAP_CLOUD_SHADOW_ALPHA,
   WORLD_MAP_CLOUD_SHADOW_OFFSET,
+  WORLD_MAP_COMPACT_HEIGHT,
   WORLD_MAP_CURSOR_COLOR,
   WORLD_MAP_DIGLETT_TIMES,
   WORLD_MAP_FLAG_COLOR,
@@ -1760,8 +1761,11 @@ export class WorldMapRenderer {
       ...scenery,
       ...icons.filter((icon) => icon.node !== node).map((icon) => icon.box),
     ];
-    const zoom = frame.camera.zoom;
     const devicePixelRatio = this.devicePixelRatio;
+    // De loin, ou sur un téléphone couché, un grand nom couvrirait la carte.
+    const isCompact =
+      frame.camera.zoom < 1 ||
+      this.context.canvas.height < WORLD_MAP_COMPACT_HEIGHT * devicePixelRatio;
     // Un nœud à icône se nomme ; un lieu traversé, là où le place `placeSiteLabels`.
     const labelled = (node: WorldMapNode): boolean =>
       this.siteRects.has(node.id) && (!isSiteStep(node) || this.siteLabels.has(node.id));
@@ -1770,7 +1774,7 @@ export class WorldMapRenderer {
         WORLD_MAP_LABEL_SIZE[
           node.kind === WorldMapNodeKind.Step && labelled(node) ? WorldMapNodeKind.Place : node.kind
         ];
-      return (zoom < 1 ? Math.min(size, WORLD_MAP_LABEL_SIZE.zoomedOut) : size) * devicePixelRatio;
+      return (isCompact ? WORLD_MAP_LABEL_SIZE.compact : size) * devicePixelRatio;
     };
     const place = (node: WorldMapNode, always: boolean): void => {
       const size = fontSize(node);
@@ -1814,7 +1818,7 @@ export class WorldMapRenderer {
     const shown = (node: WorldMapNode): boolean =>
       this.inView(node.x, node.y, 120) &&
       (node.kind === WorldMapNodeKind.Town ||
-        (labelled(node) && (zoom >= 2 || frame.reachable.has(node.id))));
+        (labelled(node) && (frame.camera.zoom >= 2 || frame.reachable.has(node.id))));
     const towns = this.map.nodes.filter(
       (node) => node.kind === WorldMapNodeKind.Town && shown(node),
     );

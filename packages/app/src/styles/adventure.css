@@ -1422,6 +1422,41 @@
       padding: var(--spacing-sm);
     }
 
+    /* La carte d'abord : portrait, niveau et jauge, sans les places libres ; le nom reste lu à voix haute. */
+    .adv-bar {
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 84px));
+
+      & .adv-bar-cell {
+        padding: 1px;
+        padding-inline-end: var(--spacing-xs);
+
+        &[data-state="empty"] {
+          display: none;
+        }
+      }
+
+      /* Sans hauteur propre, l'image rouvrirait la rangée à sa taille d'origine. */
+      & .adv-bar-cell,
+      & .adv-bar-cell > img {
+        min-block-size: 0;
+      }
+
+      & .adv-bar-text {
+        position: relative;
+        font-size: var(--font-size-xs);
+
+        & strong {
+          position: absolute;
+          clip-path: inset(50%);
+        }
+      }
+    }
+
+    .adv-saved-notice {
+      inset-block-start: calc(var(--target-min) + 2 * var(--spacing-md));
+    }
+
     /* Sur une seule ligne, sinon la boîte perd une rangée. */
     .adv-box-sorts {
       flex-wrap: nowrap;

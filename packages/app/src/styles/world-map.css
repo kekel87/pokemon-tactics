@@ -167,13 +167,16 @@
     display: flex;
   }
 
+  /* Un écran tactile peut se croire à la souris (certains navigateurs l'imitent) : l'aide reste celle du doigt. */
   @media (pointer: coarse) {
-    :root:not([data-input-source]) .wm-legend-group[data-device="pointer"] {
-      display: none;
-    }
+    :root:is(:not([data-input-source]), [data-input-source="pointer"]) {
+      .wm-legend-group[data-device="pointer"] {
+        display: none;
+      }
 
-    :root:not([data-input-source]) .wm-legend-group[data-device="touch"] {
-      display: flex;
+      .wm-legend-group[data-device="touch"] {
+        display: flex;
+      }
     }
   }
 
@@ -266,7 +269,48 @@
 
   @media (height < 500px) {
     .wm-ui {
-      --team-bar-size: 44px;
+      --team-bar-size: 34px;
+    }
+
+    /* La carte prend tout l'écran : de l'en-tête, il ne reste que le retour, posé dans le coin. */
+    .wm-screen {
+      --back-size: 72px;
+
+      & > .scr-header {
+        position: absolute;
+        inset-block-start: var(--spacing-md);
+        inset-inline-start: var(--spacing-md);
+        z-index: 1;
+        padding: 0;
+        background: none;
+        border: 0;
+
+        & > .tb-btn {
+          inline-size: var(--back-size);
+          min-block-size: var(--target-min);
+          padding-block: 0;
+          padding-inline: var(--spacing-xs);
+          background: var(--color-bg-surface);
+        }
+      }
+
+      & .scr-header-title {
+        display: none;
+      }
+    }
+
+    .wm-status {
+      margin-block-start: calc(var(--target-min) + 3 * var(--spacing-md));
+    }
+
+    .wm-place {
+      inset-inline-start: calc(var(--back-size) + 2 * var(--spacing-md));
+      max-inline-size: calc(100% - var(--back-size) - 320px);
+    }
+
+    /* Au doigt, seul l'appui long ne se devine pas. */
+    .wm-legend-group[data-device="touch"] .wm-legend-row:not(:nth-child(2)) {
+      display: none;
     }
   }
 }

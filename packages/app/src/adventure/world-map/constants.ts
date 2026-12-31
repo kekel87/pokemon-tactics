@@ -94,7 +94,9 @@ export const WORLD_MAP_LABEL_SHADOW_COLOR = "rgba(16, 24, 48, 0.45)";
  * Taille des noms par nature de nœud, en pixels CSS : la police pixel est nette aux multiples de 8 (lieux à 16,
  * villes et étapes survolées à 24). Sous le zoom ×1, tout revient à 16 : à 24 les noms se chevaucheraient.
  */
-export const WORLD_MAP_LABEL_SIZE = { town: 24, place: 16, step: 24, zoomedOut: 16 } as const;
+export const WORLD_MAP_LABEL_SIZE = { town: 24, place: 16, step: 24, compact: 16 } as const;
+/** Sous cette hauteur de carte, en pixels CSS, tous les noms prennent la taille `compact` (même seuil que le CSS). */
+export const WORLD_MAP_COMPACT_HEIGHT = 500;
 /** Marge du texte dans son cartouche, en parts de la taille de police : la même au-dessus et en dessous. */
 export const WORLD_MAP_LABEL_PADDING = { x: 0.45, y: 0.3 } as const;
 /** Écart entre le bas d'une icône et le haut de son cartouche, en pixels de sprite. */
