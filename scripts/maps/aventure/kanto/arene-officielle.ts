@@ -233,13 +233,8 @@ function post(): VoxelModel {
       return null;
     }
     const up = z + 0.5 - middle;
-    // A button towards each corner: one always faces the camera, whichever way it turned.
-    const corner = [1, -1].flatMap((a) => [1, -1].map((b) => [a, b] as const));
-    const far = Math.min(
-      ...corner.map(([a, b]) =>
-        Math.hypot(x + 0.5 - a * radius * 0.7, y + 0.5 - b * radius * 0.7, up),
-      ),
-    );
+    // One button, towards +x: `turns` points it at the court.
+    const far = Math.hypot(x + 0.5 - radius, y + 0.5, up);
     if (far < 2.6) {
       return "#ffffff";
     }
@@ -312,21 +307,21 @@ export const sheet: MapSheet = {
       "44222222222244",
     ]),
     objects: [
+      "...s..........",
       "..............",
-      "s............s",
       "..............",
       "..............",
       "...e..........",
       "...lb....br...",
-      "p............p",
+      "p............q",
       "..............",
       "..............",
-      "p..m.........p",
+      "p..m.........q",
       "...lb....br...",
       "..............",
       "...f..........",
       "..............",
-      "t............t",
+      "..............",
       "..............",
     ],
     legend: {
@@ -337,8 +332,8 @@ export const sheet: MapSheet = {
       r: { prop: lines("touche", [-4, -3, 1, 1]), turns: 2 },
       b: { prop: own("bloc", "Bloc d'entraînement", 0.5, pad) },
       p: { prop: own("colonne", "Colonne", 2, post) },
+      q: { prop: own("colonne", "Colonne", 2, post), turns: 2 },
       s: { prop: kit("statue-rhinoferos") },
-      t: { prop: kit("statue-rhinoferos"), turns: 2 },
     },
     walls: roomWalls("arene-officielle", 4, {
       "x-min": ["gradins-ouest", "Gradins ouest", () => stand(HEIGHT, STAND, 3)],

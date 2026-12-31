@@ -304,25 +304,22 @@
     }
   },
   "decorations": [
-    { "kind": "prop:statue-rhinoferos", "x": 0, "y": 1 },
-    { "kind": "prop:statue-rhinoferos", "x": 13, "y": 1 },
+    { "kind": "prop:statue-rhinoferos", "x": 3, "y": 0 },
     { "kind": "prop:arene-officielle-lignes-bout", "x": 3, "y": 4, "turns": 2 },
     { "kind": "prop:arene-officielle-lignes-touche", "x": 3, "y": 5 },
     { "kind": "prop:arene-officielle-bloc", "x": 4, "y": 5 },
     { "kind": "prop:arene-officielle-bloc", "x": 9, "y": 5 },
     { "kind": "prop:arene-officielle-lignes-touche", "x": 10, "y": 5, "turns": 2 },
     { "kind": "prop:arene-officielle-colonne", "x": 0, "y": 6 },
-    { "kind": "prop:arene-officielle-colonne", "x": 13, "y": 6 },
+    { "kind": "prop:arene-officielle-colonne", "x": 13, "y": 6, "turns": 2 },
     { "kind": "prop:arene-officielle-colonne", "x": 0, "y": 9 },
     { "kind": "prop:arene-officielle-lignes-centre", "x": 3, "y": 9 },
-    { "kind": "prop:arene-officielle-colonne", "x": 13, "y": 9 },
+    { "kind": "prop:arene-officielle-colonne", "x": 13, "y": 9, "turns": 2 },
     { "kind": "prop:arene-officielle-lignes-touche", "x": 3, "y": 10 },
     { "kind": "prop:arene-officielle-bloc", "x": 4, "y": 10 },
     { "kind": "prop:arene-officielle-bloc", "x": 9, "y": 10 },
     { "kind": "prop:arene-officielle-lignes-touche", "x": 10, "y": 10, "turns": 2 },
-    { "kind": "prop:arene-officielle-lignes-bout", "x": 3, "y": 12 },
-    { "kind": "prop:statue-rhinoferos", "x": 0, "y": 14, "turns": 2 },
-    { "kind": "prop:statue-rhinoferos", "x": 13, "y": 14, "turns": 2 }
+    { "kind": "prop:arene-officielle-lignes-bout", "x": 3, "y": 12 }
   ],
   "surroundings": {
     "margin": 2,
