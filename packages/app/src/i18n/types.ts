@@ -362,6 +362,7 @@ export interface Translations {
   "screen.back": string;
   "teamSelect.autoPlacement.label": string;
   "teamSelect.damagePreview.label": string;
+  "teamSelect.night.label": string;
   "teamSelect.online.goOnline": string;
   "teamSelect.online.switchTitle": string;
   "teamSelect.online.switchConfirm": string;
@@ -551,9 +552,6 @@ export interface Translations {
   "room.copy": string;
   "room.map": string;
   "room.music": string;
-  "room.moment": string;
-  "room.moment.day": string;
-  "room.moment.night": string;
   "music.pickerTitle": string;
   "music.random": string;
   "music.medley": string;
