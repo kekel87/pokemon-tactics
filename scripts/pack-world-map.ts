@@ -543,9 +543,12 @@ async function japanLayers(): Promise<Piece[]> {
       scale: WORLD_MAP_SCALE,
     })),
   );
-  // Le bateau des lignes entre régions.
+  // Le bateau et le train des lignes entre régions ; le train de Cristal est assemblé par le `assemble.py` voisin.
   const ship = requireFile(resolve(ROOT, P10_DIR, "sprites/aquaria.png"));
-  return [...layers, await piece("aquaria", ship)];
+  const train = requireFile(
+    resolve(ROOT, "assets-src/references/aventure/train-magnetique/train.png"),
+  );
+  return [...layers, await piece("aquaria", ship), await piece("magnet-train", train)];
 }
 
 function cutLayer({ data, width }: ReliefLayer, frame: Frame): ReliefLayer {

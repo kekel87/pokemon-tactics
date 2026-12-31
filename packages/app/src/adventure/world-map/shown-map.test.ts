@@ -64,7 +64,7 @@ describe("the map on screen", () => {
     expect(kindsTo("vermilion-city", "johto:olivine-city")).toEqual(["ferry"]);
     expect(kindsTo("victory-road-south", "johto:route-26-1")).not.toContain("train");
     expect(kindsTo("vermilion-city", "hoenn:slateport-city")).toEqual(["ferry", "ferry"]);
-    expect(kindsTo("vermilion-city", "sinnoh:canalave-city")).toEqual(["ferry", "ferry"]);
+    expect(kindsTo("vermilion-city", "sinnoh:sunyshore-city")).toEqual(["ferry"]);
     expect([...closed].filter((id) => !id.startsWith("hoenn:"))).toEqual([]);
     expect(closed.has("hoenn:littleroot-town")).toBe(false);
   });

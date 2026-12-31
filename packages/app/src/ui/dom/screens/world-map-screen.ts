@@ -46,6 +46,7 @@ import {
   loadWorldMapAtlas,
 } from "../../../adventure/world-map/load-world-map-atlas";
 import { pixelIcon } from "../../../adventure/world-map/pixel-icon";
+import { coverCrossing, uncoverCrossing } from "../../../adventure/world-map/region-crossing";
 import { REGION_MAP_LOOKS } from "../../../adventure/world-map/region-map-look";
 import {
   closedNeighbours,
@@ -123,6 +124,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           trainerPortraits.load(),
         ]);
       } catch (error) {
+        uncoverCrossing();
         if (params !== undefined && "loadFailure" in params) {
           // Ni le combat ni la carte : le menu principal, lui, est déjà là.
           navigate("main-menu", params);
@@ -139,6 +141,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         return;
       }
       if (disposed) {
+        uncoverCrossing();
         return;
       }
       status.remove();
@@ -366,6 +369,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           const destination = current.traveller.destination ?? node;
           updateAdventure((draft) => travelToRegion(draft, neighbour.region, neighbour.id));
           entering = true;
+          coverCrossing(screenRoot);
           navigate("world-map", {
             heading: shown.neighbours.get(destination) ?? { region: region.id, id: destination },
             zoomIndex: current.camera.zoomIndex,
@@ -572,6 +576,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       }
 
       refreshPlace();
+      current.onFirstPaint = uncoverCrossing;
       current.start();
       if (params === undefined || "heading" in params) {
         director.start();

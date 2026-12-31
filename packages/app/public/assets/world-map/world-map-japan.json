@@ -1,5 +1,5 @@
 {
-  "imageHash": "599c223e",
+  "imageHash": "fb399175",
   "sprites": {
     "aquaria": {
       "x": 0,
@@ -9,28 +9,28 @@
       "frames": 1
     },
     "bird-butterfree": {
-      "x": 2136,
+      "x": 2241,
       "y": 6496,
       "w": 78,
       "h": 26,
       "frames": 3
     },
     "bird-pidgeotto": {
-      "x": 2021,
+      "x": 2126,
       "y": 6496,
       "w": 48,
       "h": 27,
       "frames": 2
     },
     "bird-zubat": {
-      "x": 2283,
+      "x": 2388,
       "y": 6496,
       "w": 80,
       "h": 25,
       "frames": 4
     },
     "cloud-cloud-1": {
-      "x": 138,
+      "x": 205,
       "y": 6532,
       "w": 63,
       "h": 13,
@@ -44,35 +44,35 @@
       "frames": 1
     },
     "cloud-cloud-3": {
-      "x": 202,
+      "x": 269,
       "y": 6532,
       "w": 22,
       "h": 11,
       "frames": 1
     },
     "cloud-cloud-4": {
-      "x": 2666,
+      "x": 2771,
       "y": 6496,
       "w": 46,
       "h": 22,
       "frames": 1
     },
     "cloud-cloud-5": {
-      "x": 2364,
+      "x": 2469,
       "y": 6496,
       "w": 62,
       "h": 24,
       "frames": 1
     },
     "cloud-cloud-6": {
-      "x": 225,
+      "x": 292,
       "y": 6532,
       "w": 30,
       "h": 9,
       "frames": 1
     },
     "critter-diglett": {
-      "x": 2538,
+      "x": 2643,
       "y": 6496,
       "w": 110,
       "h": 23,
@@ -86,14 +86,14 @@
       "frames": 8
     },
     "decor-ship": {
-      "x": 2489,
+      "x": 2594,
       "y": 6496,
       "w": 48,
       "h": 24,
       "frames": 1
     },
     "decor-smoke": {
-      "x": 97,
+      "x": 164,
       "y": 6532,
       "w": 40,
       "h": 16,
@@ -107,36 +107,43 @@
       "frames": 1,
       "scale": 2
     },
+    "magnet-train": {
+      "x": 1715,
+      "y": 6496,
+      "w": 104,
+      "h": 29,
+      "frames": 1
+    },
     "place-cave": {
-      "x": 2713,
+      "x": 2818,
       "y": 6496,
       "w": 28,
       "h": 22,
       "frames": 1
     },
     "place-forest": {
-      "x": 2215,
+      "x": 2320,
       "y": 6496,
       "w": 30,
       "h": 26,
       "frames": 1
     },
     "place-lake": {
-      "x": 2246,
+      "x": 2351,
       "y": 6496,
       "w": 36,
       "h": 26,
       "frames": 1
     },
     "place-plant": {
-      "x": 2427,
+      "x": 2532,
       "y": 6496,
       "w": 30,
       "h": 24,
       "frames": 1
     },
     "place-ruins": {
-      "x": 2458,
+      "x": 2563,
       "y": 6496,
       "w": 30,
       "h": 24,
@@ -164,15 +171,15 @@
       "frames": 9
     },
     "seagull": {
-      "x": 0,
+      "x": 67,
       "y": 6532,
       "w": 96,
       "h": 16,
       "frames": 6
     },
     "sleeper-snorlax": {
-      "x": 2742,
-      "y": 6496,
+      "x": 0,
+      "y": 6532,
       "w": 66,
       "h": 19,
       "frames": 2
@@ -353,14 +360,14 @@
       "frames": 1
     },
     "town-ever-grande-city": {
-      "x": 1715,
+      "x": 1820,
       "y": 6496,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-ever-grande-city-lights": {
-      "x": 1766,
+      "x": 1871,
       "y": 6496,
       "w": 50,
       "h": 28,
@@ -465,14 +472,14 @@
       "frames": 1
     },
     "town-indigo-plateau": {
-      "x": 1817,
+      "x": 1922,
       "y": 6496,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-indigo-plateau-lights": {
-      "x": 1868,
+      "x": 1973,
       "y": 6496,
       "w": 50,
       "h": 28,
@@ -717,14 +724,14 @@
       "frames": 1
     },
     "town-pokemon-league": {
-      "x": 1919,
+      "x": 2024,
       "y": 6496,
       "w": 50,
       "h": 28,
       "frames": 1
     },
     "town-pokemon-league-lights": {
-      "x": 1970,
+      "x": 2075,
       "y": 6496,
       "w": 50,
       "h": 28,
@@ -962,28 +969,28 @@
       "frames": 1
     },
     "tree-palm": {
-      "x": 2070,
+      "x": 2175,
       "y": 6496,
       "w": 15,
       "h": 27,
       "frames": 1
     },
     "tree-pine": {
-      "x": 2086,
+      "x": 2191,
       "y": 6496,
       "w": 24,
       "h": 27,
       "frames": 1
     },
     "tree-round-broadleaf": {
-      "x": 2649,
+      "x": 2754,
       "y": 6496,
       "w": 16,
       "h": 22,
       "frames": 1
     },
     "tree-snowy-pine": {
-      "x": 2111,
+      "x": 2216,
       "y": 6496,
       "w": 24,
       "h": 27,

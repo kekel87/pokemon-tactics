@@ -88,7 +88,7 @@ export async function playEncounterIntro(options: EncounterIntroOptions): Promis
  * Une copie inerte de l'écran : le DOM cloné, chaque canvas recopié (un clone de canvas naît vide).
  * Les `data-testid` sont retirés pour qu'aucun localisateur ne voie deux cartes.
  */
-function freezeScreen(screen: HTMLElement): HTMLElement {
+export function freezeScreen(screen: HTMLElement): HTMLElement {
   const frozen = screen.cloneNode(true);
   if (!(frozen instanceof HTMLElement)) {
     return document.createElement("div");

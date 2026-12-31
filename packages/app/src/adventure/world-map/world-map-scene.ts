@@ -72,6 +72,8 @@ export class WorldMapScene {
   sleepers: readonly SleepingSnorlax[] = [];
   /** Les rencontres sauvages visibles, chacune sur son étape (plan 310). */
   sightings: readonly WildSighting[] = [];
+  /** La carte vient d'être peinte pour la première fois. */
+  onFirstPaint: (() => void) | null = null;
   /** Un clic sur un lieu fermé : l'écran dit pourquoi. */
   lockedGuard: ((target: string) => void) | null = null;
   /** Voisins de Red à l'arrêt par une liaison ouverte, recalculés quand il part ou s'arrête. */
@@ -135,6 +137,8 @@ export class WorldMapScene {
         sleepers: this.sleepers,
         sightings: this.sightings,
       });
+      this.onFirstPaint?.();
+      this.onFirstPaint = null;
     };
     this.frameRequest = requestAnimationFrame(loop);
   }

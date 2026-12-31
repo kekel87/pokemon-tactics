@@ -10,6 +10,13 @@
     --ui-px: 1px;
   }
 
+  /* L'image de la carte quittée, devant la suivante tant qu'elle se charge (`region-crossing.ts`). */
+  .wm-crossing {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-encounter);
+  }
+
   .wm-stage {
     position: relative;
     flex: 1;

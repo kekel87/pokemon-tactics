@@ -110,7 +110,6 @@ import { QUEST_BUBBLE_HEIGHT, QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./
 import type { RegionMapLook } from "./region-map-look";
 import { restingSprite } from "./resting-sprite";
 import { SiteLabelPlacement } from "./site-label-placement";
-import { TRAIN_ICON_HEIGHT, TRAIN_ICON_PIXELS, TRAIN_ICON_WIDTH } from "./train-icon";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapCamera, WorldMapOrigin, WorldMapView } from "./world-map-camera";
 import { worldMapDaylight } from "./world-map-daylight";
@@ -1347,18 +1346,6 @@ export class WorldMapRenderer {
     }
   }
 
-  private drawTrain(screenX: number, screenY: number, facesRight: boolean): void {
-    const context = this.context;
-    const pixel = this.spriteScale + 1;
-    const left = Math.round(screenX - (TRAIN_ICON_WIDTH * pixel) / 2);
-    const top = Math.round(screenY - TRAIN_ICON_HEIGHT * pixel);
-    for (const [column, row, color] of TRAIN_ICON_PIXELS) {
-      const x = facesRight ? column : TRAIN_ICON_WIDTH - 1 - column;
-      context.fillStyle = color;
-      context.fillRect(left + x * pixel, top + row * pixel, pixel, pixel);
-    }
-  }
-
   /** Red : à pied, sur son Pokémon en Surf, assombri sous terre ; toujours au-dessus du décor. */
   private drawRed(frame: WorldMapFrame): void {
     const traveller = frame.traveller;
@@ -1386,7 +1373,9 @@ export class WorldMapRenderer {
       return;
     }
     if (kind === WorldMapEdgeKind.Train) {
-      this.drawTrain(screenX, screenY, flip);
+      const train = this.atlas.rect("magnet-train");
+      const trainScale = this.isOverview ? this.iconScale / 2 : this.iconScale;
+      this.drawSprite(train, 0, screenX, screenY, trainScale, flip, 6, shade);
       return;
     }
     if (surfing) {
