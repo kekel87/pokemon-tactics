@@ -9,7 +9,7 @@ import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import type { Scene } from "@babylonjs/core/scene";
 import type { DaylightLook } from "@pokemon-tactic/render-ports";
 import type { LoadedTiledMap } from "@pokemon-tactic/view-core";
-import { DaylightSource } from "./shaders/daylight-plugin.js";
+import { type DaylightShadows, DaylightSource } from "./shaders/daylight-plugin.js";
 import type { BoardGround } from "./shaders/haze.js";
 import { tileTopCenter } from "./terrain-extruder.js";
 
@@ -60,16 +60,20 @@ export interface BoardDaylight {
   dispose(): void;
 }
 
-/** A sun fixed over the map: it lights the faces turned to it, and everything throws a shadow. */
+/**
+ * A sun fixed over the map: it lights the faces turned to it, and everything throws a shadow, unless
+ * `hasShadows` is false: the colours of the hour alone.
+ */
 export function createBoardDaylight(
   scene: Scene,
   sceneryOf: () => readonly ShadowedScenery[],
   onBoard: (board: BoardGround) => void,
+  hasShadows: boolean,
 ): BoardDaylight {
   const source = new DaylightSource();
   let look: DaylightLook | null = null;
   let map: LoadedTiledMap | null = null;
-  let sun: { still: ShadowGenerator; moving: ShadowGenerator } | null = null;
+  let sun: DaylightShadows | null = null;
   /** The scenery the still shadows were drawn from; null when they must be drawn again. */
   let drawnRevision: string | null = null;
 
@@ -119,18 +123,13 @@ export function createBoardDaylight(
     return { shadows, target };
   }
 
-  function rise(): void {
-    drop();
-    if (look === null || map === null) {
-      return;
-    }
-    const { margin } = map;
-    const { width, height } = map.map;
-    const towardsSun = new Vector3(...look.sun).normalize();
+  function shadowsFrom(
+    towardsSun: Vector3,
+    middle: Vector3,
+    { map: { width, height }, margin }: LoadedTiledMap,
+  ): DaylightShadows {
     const across = Math.hypot(width, height) + MARGIN;
     const whole = Math.hypot(width + 2 * margin, height + 2 * margin) + MARGIN;
-    const { x, y, z } = tileTopCenter((width - 1) / 2, (height - 1) / 2, 1, width, height);
-    const middle = new Vector3(x, y, z);
     const still = throwShadows(
       { middle, towardsSun, across: whole },
       whole > WIDEST_FOR_SIZE ? 2 * SHADOW_MAP_SIZE : SHADOW_MAP_SIZE,
@@ -142,6 +141,18 @@ export function createBoardDaylight(
       isMovingCaster,
     );
     still.target.onAfterRenderObservable.add(() => showWhole(false));
+    return { still: still.shadows, moving: moving.shadows };
+  }
+
+  function rise(): void {
+    drop();
+    if (look === null || map === null) {
+      return;
+    }
+    const { width, height } = map.map;
+    const towardsSun = new Vector3(...look.sun).normalize();
+    const { x, y, z } = tileTopCenter((width - 1) / 2, (height - 1) / 2, 1, width, height);
+    const middle = new Vector3(x, y, z);
     // A column of the map is not always along x: its corners say how far it goes.
     const corner = tileTopCenter(0, 0, 1, width, height);
     const board = [
@@ -151,15 +162,9 @@ export function createBoardDaylight(
       Math.abs(corner.z - middle.z) + 0.5,
     ] as const;
     onBoard(board);
-    sun = { still: still.shadows, moving: moving.shadows };
+    sun = hasShadows ? shadowsFrom(towardsSun, middle, map) : null;
     drawnRevision = null;
-    source.set({
-      look,
-      towardsSun,
-      still: still.shadows,
-      moving: moving.shadows,
-      board,
-    });
+    source.set({ look, towardsSun, shadows: sun, board });
   }
 
   /** Nothing of the map moves for the sun: its shadows are kept from one frame to the next. */

@@ -11,12 +11,16 @@ import { type BoardGround, HAZE_FUNCTION, hazeOf } from "./haze.js";
 
 const SAMPLES = 12;
 
+/** Of the map and its scenery, drawn once; of the Pokémon and the trainers, drawn on every frame. */
+export interface DaylightShadows {
+  readonly still: ShadowGenerator;
+  readonly moving: ShadowGenerator;
+}
+
 export interface Daylight {
   readonly look: DaylightLook;
   readonly towardsSun: Vector3;
-  /** Of the map and its scenery, drawn once; of the Pokémon and the trainers, drawn on every frame. */
-  readonly still: ShadowGenerator;
-  readonly moving: ShadowGenerator;
+  readonly shadows: DaylightShadows | null;
   readonly board: BoardGround;
 }
 
@@ -63,6 +67,7 @@ class DaylightPlugin extends MaterialPluginBase {
     // After the drawing of the ground (215) and of the objects (210): it lights the finished colour.
     super(material, "Daylight", 225, {
       DAYLIGHT: false,
+      DAYLIGHT_SHADOWS: false,
       DAYLIGHT_SPRITE: false,
       DAYLIGHT_CROWD: false,
       DAYLIGHT_GLOWING: false,
@@ -78,6 +83,7 @@ class DaylightPlugin extends MaterialPluginBase {
 
   override prepareDefines(defines: Record<string, unknown>): void {
     defines.DAYLIGHT = this.source.daylight !== null;
+    defines.DAYLIGHT_SHADOWS = Boolean(this.source.daylight?.shadows);
     defines.DAYLIGHT_SPRITE = this.source.daylight !== null && this.kind === "sprite";
     defines.DAYLIGHT_CROWD = this.source.daylight !== null && this.kind === "crowd";
     defines.DAYLIGHT_GLOWING = this.source.daylight !== null && this.kind === "glowing";
@@ -129,9 +135,11 @@ class DaylightPlugin extends MaterialPluginBase {
     if (daylight === null) {
       return;
     }
-    const { look, towardsSun, still, moving, board } = daylight;
-    uniformBuffer.updateMatrix("daylightMatrix", still.getTransformMatrix());
-    uniformBuffer.updateMatrix("daylightMovingMatrix", moving.getTransformMatrix());
+    const { look, towardsSun, shadows, board } = daylight;
+    if (shadows !== null) {
+      uniformBuffer.updateMatrix("daylightMatrix", shadows.still.getTransformMatrix());
+      uniformBuffer.updateMatrix("daylightMovingMatrix", shadows.moving.getTransformMatrix());
+    }
     uniformBuffer.updateFloat("daylightClouds", CLOUDED * this.source.clouds);
     uniformBuffer.updateFloat4(
       "daylightSun",
@@ -160,9 +168,9 @@ class DaylightPlugin extends MaterialPluginBase {
     _engine: unknown,
     subMesh: SubMesh,
   ): void {
-    const { daylight } = this.source;
-    const still = daylight?.still.getShadowMap();
-    const moving = daylight?.moving.getShadowMap();
+    const shadows = this.source.daylight?.shadows;
+    const still = shadows?.still.getShadowMap();
+    const moving = shadows?.moving.getShadowMap();
     if (still && moving) {
       subMesh.effect?.setDepthStencilTexture("daylightStill", still);
       subMesh.effect?.setDepthStencilTexture("daylightMoving", moving);
@@ -175,9 +183,12 @@ class DaylightPlugin extends MaterialPluginBase {
     }
     return {
       CUSTOM_FRAGMENT_DEFINITIONS: `#ifdef DAYLIGHT
+        ${HAZE_FUNCTION}
+        #ifndef DAYLIGHT_SHADOWS
+        float daylightAt(vec3 place, vec3 normal) { return 1.0; }
+        #else
         uniform highp sampler2DShadow daylightStill;
         uniform highp sampler2DShadow daylightMoving;
-        ${HAZE_FUNCTION}
 
         /** Share of the sun that reaches a small disc laid on a face. */
         float daylightAt(vec3 place, vec3 normal) {
@@ -201,6 +212,7 @@ class DaylightPlugin extends MaterialPluginBase {
           }
           return reached / ${SAMPLES}.0;
         }
+        #endif
       #endif`,
       CUSTOM_FRAGMENT_BEFORE_FRAGCOLOR: `#ifdef DAYLIGHT
         #ifndef DAYLIGHT_GLOWING

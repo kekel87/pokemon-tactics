@@ -341,7 +341,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
   // Raw Babylon camera handle for projection/picking consumers (compass, arrows).
   const camera = isoCamera.camera;
 
-  // Without a graphics card, the line of the scenery divides the frame rate by three.
+  // Without a graphics card, the line of the scenery divides the frame rate by three, the shadows by four.
   const hasGraphicsCard = !isSoftwareRenderer(engine.getGlInfo().renderer);
   let sceneryLook: SceneryLook | null = hasGraphicsCard ? SCENERY_LOOK : null;
   const sceneryInk = createSceneryInk(scene, camera);
@@ -353,6 +353,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     scene,
     () => [decorations, walls].filter((each) => each !== null),
     (board) => sceneryInk.setBoard(board),
+    hasGraphicsCard,
   );
   const boardReflections = createBoardReflections(scene, () =>
     [decorations, walls].filter((each) => each !== null),
