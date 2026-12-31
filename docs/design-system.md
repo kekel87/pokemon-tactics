@@ -611,8 +611,8 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   les voit toutes les deux), Magicarpe qui saute près de la côte, chacun toutes les 8 à 20 s ; sprites PMD à la
   moitié de l'échelle de Red.
 - **Sauvages visibles** (plan 310) : sprite de combat au repos à droite du rond de l'étape (`WORLD_MAP_SIGHTING_GAP`,
-  8 pixels de sprite), à gauche si elle couvre moins de ronds et d'icônes (`WORLD_MAP_SIGHTING_CLEARANCE`), au moins
-  2 pixels CSS par pixel dès le zoom ×1 (`WORLD_MAP_SIGHTING_MIN_SCALE`), réduit au-delà de 36 pixels de haut
+  8 pixels de sprite), à gauche si elle couvre moins de ronds et d'icônes (`WORLD_MAP_SIGHTING_CLEARANCE`), à
+  l'échelle de Red, visé dans un carré d'au moins 32 pixels CSS (`WORLD_MAP_SIGHTING_HIT_SIZE`), réduit au-delà de 36 pixels de haut
   (`WORLD_MAP_SIGHTING_MAX_HEIGHT`), même ombre que Red ; aucun nom ne le couvre, et il se vise après les icônes, les
   noms et les ronds.
 - **Par région** (`region-map-look.ts`, plan 322) : atlas, noms des lieux traversés, coutures, décor posé ; le reste

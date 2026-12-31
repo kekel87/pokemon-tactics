@@ -20,6 +20,13 @@ export interface HitBox {
   readonly isName?: boolean;
 }
 
+/** La même boîte, étendue autour de son centre jusqu'à `side` de côté au moins. */
+export function widenBox({ id, box: [left, top, right, bottom] }: HitBox, side: number): HitBox {
+  const across = Math.max(0, side - (right - left)) / 2;
+  const down = Math.max(0, side - (bottom - top)) / 2;
+  return { id, box: [left - across, top - down, right + across, bottom + down] };
+}
+
 /** La boîte sous ce point, le premier plan (la dernière dessinée) d'abord. */
 function boxAt(boxes: readonly HitBox[], x: number, y: number): HitBox | undefined {
   return [...boxes]

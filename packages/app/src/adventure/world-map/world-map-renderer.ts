@@ -84,7 +84,6 @@ import {
   WORLD_MAP_SHIP_SWAY,
   WORLD_MAP_SIGHTING_GAP,
   WORLD_MAP_SIGHTING_MAX_HEIGHT,
-  WORLD_MAP_SIGHTING_MIN_SCALE,
   WORLD_MAP_SITE_FOOT_DROP,
   WORLD_MAP_SITE_ICON_SCALE,
   WORLD_MAP_SMOKE_FPS,
@@ -1140,16 +1139,9 @@ export class WorldMapRenderer {
     }
   }
 
-  /** Un sauvage visible, au repos à côté du rond de son étape ; le viser, c'est viser l'étape. */
+  /** Un sauvage visible, à l'échelle de Red, au repos à côté du rond de son étape ; le viser, c'est viser l'étape. */
   private drawSightings(frame: WorldMapFrame): void {
     const context = this.context;
-    const unit = Math.max(
-      1,
-      Math.min(
-        Math.round(this.origin.scale * WORLD_MAP_SIGHTING_MIN_SCALE),
-        Math.max(WORLD_MAP_SIGHTING_MIN_SCALE * this.devicePixelRatio, this.spriteScale),
-      ),
-    );
     const hits: HitBox[] = [];
     for (const sighting of frame.sightings) {
       const node = this.graph.node(sighting.node);
@@ -1158,7 +1150,7 @@ export class WorldMapRenderer {
         continue;
       }
       const shrink = Math.min(1, WORLD_MAP_SIGHTING_MAX_HEIGHT / sprite.height);
-      const scale = Math.max(1, Math.round(unit * shrink));
+      const scale = Math.max(1, Math.round(this.spriteScale * shrink));
       const [screenX, screenY] = this.screen(node.x, node.y);
       const width = sprite.width * scale;
       const height = sprite.height * scale;

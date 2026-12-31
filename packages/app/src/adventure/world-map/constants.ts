@@ -164,8 +164,8 @@ export const WORLD_MAP_SIGHTING_GAP = 8;
  * tient du côté où elle couvre le moins de ronds et d'icônes.
  */
 export const WORLD_MAP_SIGHTING_CLEARANCE = { side: 80, above: 70, below: 30 } as const;
-/** Pixels CSS par pixel d'un sauvage visible, au moins (dès le zoom ×1) : l'espèce se reconnaît sans zoomer. */
-export const WORLD_MAP_SIGHTING_MIN_SCALE = 2;
+/** Côté minimal de la zone cliquable d'un sauvage visible, en pixels CSS : un doigt le vise même en petit. */
+export const WORLD_MAP_SIGHTING_HIT_SIZE = 32;
 /** Au-delà de cette hauteur, en pixels de sprite, un sauvage visible est réduit (Onix). */
 export const WORLD_MAP_SIGHTING_MAX_HEIGHT = 36;
 /** Altitude apparente d'un oiseau : son ombre tombe là, en pixels de carte. */

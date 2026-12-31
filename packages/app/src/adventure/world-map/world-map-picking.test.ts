@@ -1,6 +1,6 @@
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
-import { type HitBox, pickNode, sightingOnLeft } from "./world-map-picking";
+import { type HitBox, pickNode, sightingOnLeft, widenBox } from "./world-map-picking";
 
 const map = await loadKantoWorldMap();
 
@@ -74,6 +74,16 @@ describe("picking a node of the world map", () => {
     const sites = [boxAround("cerulean-city", step.x, step.y, zoom)];
 
     expect(pickOn(step, zoom, { sites })).toBe("route-4-1");
+  });
+});
+
+describe("clickable area of a wild Pokémon in sight", () => {
+  it("grows a small one around its centre and leaves a big one as drawn", () => {
+    const small: HitBox = { id: "route-4-1", box: [100, 100, 120, 110] };
+    const big = boxAround("route-4-1", 100, 100, 1);
+
+    expect(widenBox(small, 32).box).toEqual([94, 89, 126, 121]);
+    expect(widenBox(big, 32)).toEqual(big);
   });
 });
 

@@ -9,11 +9,12 @@ import {
 import { ScreenDirection } from "../../input/input-router";
 import type { SleepingSnorlax } from "../story/storyline";
 import type { WildSighting } from "../story/wild-sightings";
+import { WORLD_MAP_SIGHTING_HIT_SIZE } from "./constants";
 import type { LoadedWorldMapAtlas } from "./load-world-map-atlas";
 import type { RegionMapLook } from "./region-map-look";
 import { WorldMapCamera } from "./world-map-camera";
 import { worldMapDaylight } from "./world-map-daylight";
-import { pickNode } from "./world-map-picking";
+import { pickNode, widenBox } from "./world-map-picking";
 import { WorldMapRenderer } from "./world-map-renderer";
 import { WorldMapScenery } from "./world-map-scenery";
 import { WorldMapTraveller } from "./world-map-traveller";
@@ -221,7 +222,9 @@ export class WorldMapScene {
       map: { x: mapX, y: mapY },
       zoom: this.camera.zoom,
       sites: this.renderer.siteHits,
-      sightings: this.renderer.sightingHits,
+      sightings: this.renderer.sightingHits.map((hit) =>
+        widenBox(hit, WORLD_MAP_SIGHTING_HIT_SIZE * devicePixelRatio),
+      ),
     });
   }
 
