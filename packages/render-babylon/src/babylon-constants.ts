@@ -148,6 +148,25 @@ export const BABYLON_LIQUID_FOAM_COLOR_DEFAULT = 0xeaf7ff;
 export const BABYLON_LIQUID_SURFACE_PIXELS_PER_UNIT = 24;
 
 /**
+ * What stands by the water shows in it (2D-HD light only). `day` / `night`: share of the reflection in
+ * the colour of the water. `shareByGroup`: how much of it each liquid takes; a group left out reflects
+ * nothing. The glints are what the sun or the moon adds to a pixel of water.
+ */
+export const BABYLON_WATER_REFLECTION: {
+  readonly day: number;
+  readonly night: number;
+  readonly sunGlint: readonly [number, number, number];
+  readonly moonGlint: readonly [number, number, number];
+  readonly shareByGroup: Readonly<Record<string, number>>;
+} = {
+  day: 0.4,
+  night: 0.5,
+  sunGlint: [0.4, 0.38, 0.3],
+  moonGlint: [0.2, 0.24, 0.34],
+  shareByGroup: { water: 1, deep_water: 1, swamp: 0.6 },
+};
+
+/**
  * Procedural liquid "life" (2026-07-23): a `LiquidShimmerPlugin` on each liquid SURFACE material
  * synthesises animation over the static texture. NOT palette-cycling / not frame animation — the
  * PMD source sheets carry neither (their in-game animation is engine palette rotation, absent from

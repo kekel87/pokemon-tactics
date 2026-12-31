@@ -108,6 +108,7 @@ import { createBattleWeather } from "./battle-weather.js";
 import { createBoardAmbience } from "./board-ambience.js";
 import { createBoardDaylight } from "./board-daylight.js";
 import { createBoardLighting } from "./board-lighting.js";
+import { createBoardReflections } from "./board-reflections.js";
 import {
   BATTLE_TEXT_DURATION_MS,
   BATTLE_TEXT_STROKE_COLOR,
@@ -353,6 +354,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     () => [decorations, walls].filter((each) => each !== null),
     (board) => sceneryInk.setBoard(board),
   );
+  const boardReflections = createBoardReflections(scene, () =>
+    [decorations, walls].filter((each) => each !== null),
+  );
   let daylightLook: DaylightLook | null = null;
   /** A room has nothing around it to fade in the haze. */
   let hasDistance = false;
@@ -361,6 +365,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     const look =
       daylightLook && (hasDistance ? withHazeOf(mapId, daylightLook) : withoutHaze(daylightLook));
     boardDaylight.setLook(look);
+    boardReflections.setLook(hasGraphicsCard ? look : null);
     sceneryInk.setDaylight(look);
     const { r, g, b } = BABYLON_CLEAR_COLOR;
     scene.clearColor = new Color4(...(look?.haze ?? ([r, g, b] as const)), 1);
@@ -628,6 +633,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       boardLighting.setMap(loaded, !hasDistance && !isCave(loaded));
       boardAmbience.setMap(loaded);
       boardDaylight.setMap(loaded);
+      boardReflections.setMap(loaded);
       terrain = extrudeTerrain(scene, loaded);
       terrain.setLook(sceneryLook?.ground ?? null);
       const { width, height } = loaded.map;
@@ -920,6 +926,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     boardLighting.update(moveEffects?.lights() ?? []);
     boardDaylight.setClouds(battleWeather.clouds());
     boardAmbience.update(deltaMs, battleWeather.clouds());
+    boardReflections.update(deltaMs, isoCamera.azimuth, battleWeather.clouds());
     spriteHud.update();
     if (render) {
       scene.render();
@@ -1757,6 +1764,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       boardLighting.dispose();
       boardAmbience.dispose();
       boardDaylight.dispose();
+      boardReflections.dispose();
       sceneryInk.dispose();
       scene.dispose();
       engine.dispose();
