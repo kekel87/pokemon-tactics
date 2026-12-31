@@ -38,6 +38,7 @@ const DEFAULTS = {
   menuMusicMuted: false,
   menuMusicId: "frlg-title",
   lastMusicId: "random",
+  lastBattleAtNight: false,
   turnCries: TurnCries.Mine,
 };
 
