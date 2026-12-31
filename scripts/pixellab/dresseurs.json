@@ -343,5 +343,161 @@
   },
   "kimono": {
     "pixellab": "84f6b062-2f4e-4d33-8709-565cdb3aef10"
+  },
+  "flora": {
+    "pixellab": "a9c7b2e0-f2e9-4d5e-9f2d-a8924206b61a"
+  },
+  "bastien": {
+    "pixellab": "9e5919f6-c052-4227-a377-1a6959dfa3cc"
+  },
+  "timmy": {
+    "pixellab": "7089a915-2dab-4e47-a66a-d5a0e0d6dc6f"
+  },
+  "roxanne": {
+    "pixellab": "6d717906-f57e-4e5e-8aaa-6e6a7e45ca9f"
+  },
+  "voltere": {
+    "pixellab": "28def4e0-a1c0-4ca4-aed2-747fdec7ac3e"
+  },
+  "adriane": {
+    "pixellab": "4af6b292-f763-481f-b0e5-b5b74fd8ec42"
+  },
+  "norman": {
+    "pixellab": "0ef42296-9acc-4d5a-b5ab-e613c84b264d"
+  },
+  "alizee": {
+    "pixellab": "c0f34bf6-1bc0-4e4d-97dc-dd2798f3eb32"
+  },
+  "juan": {
+    "pixellab": "2ed0a4d6-b47f-435d-a623-c541eec55f96"
+  },
+  "damien": {
+    "pixellab": "d1d42127-a793-4020-b5fd-cebf299eadb8"
+  },
+  "spectra": {
+    "pixellab": "9046c697-dc86-4f96-9adf-b96b0d6930a7",
+    "skip": {
+      "throw-command/north-east": [5]
+    }
+  },
+  "glacia": {
+    "pixellab": "568b0b99-ee05-4bd2-a99f-6d5ece7bc199"
+  },
+  "aragon": {
+    "pixellab": "bff12506-6463-4ee8-9716-99181967355a"
+  },
+  "pierre-rochard": {
+    "pixellab": "04d1cab5-8296-4997-89c6-1b1cd8c6d9c8"
+  },
+  "marc": {
+    "pixellab": "c31c388b-2fe8-44f0-bdaf-09eee6a09fdb"
+  },
+  "aqua": {
+    "pixellab": "dc56da53-0dcd-4ad6-8548-09d3163955ad"
+  },
+  "magma": {
+    "pixellab": "8c381edd-51a1-4a02-b152-cab79c5113ae"
+  },
+  "matt": {
+    "pixellab": "33c1837c-9f16-4f4e-b778-0c38468739e3",
+    "skip": {
+      "throw-command/north-east": [6]
+    }
+  },
+  "sarah": {
+    "pixellab": "22d7074d-a9b3-4d1f-8c49-e80b77407cb7"
+  },
+  "arthur": {
+    "pixellab": "9a528204-fa40-4a20-b2eb-ea01f5328739"
+  },
+  "kelvin": {
+    "pixellab": "a11b5082-7c05-448e-a45e-8632da0bb2c8"
+  },
+  "max": {
+    "pixellab": "dfa1aad1-fd9f-403a-b03d-88d3d43e5f8e"
+  },
+  "triathlete": {
+    "pixellab": "965c5be4-351e-4895-8a61-37bc8e9349ba"
+  },
+  "battle-girl": {
+    "pixellab": "f8003e00-4893-4e41-8464-530e16fd77ce"
+  },
+  "tuber": {
+    "pixellab": "767c7e30-9826-4066-9464-b283b669f6e3"
+  },
+  "kindler": {
+    "pixellab": "cd898fe1-6faf-4c36-818b-42349a520b93",
+    "skip": {
+      "item-celebrate/south": [8, 9],
+      "item-celebrate/south-east": [7, 8],
+      "item-celebrate/east": [6]
+    }
+  },
+  "ninja-boy": {
+    "pixellab": "11cf1f88-54f7-4cb2-88a3-e8ccf77f01b8"
+  },
+  "expert": {
+    "pixellab": "1b271573-c893-44ed-a587-7f7d2cf65bf9"
+  },
+  "guitarist": {
+    "pixellab": "33cb2ee3-45d3-4310-b407-827f33d9c824"
+  },
+  "bug-maniac": {
+    "pixellab": "2812f0b8-bebc-4573-b687-ef20424bdad7"
+  },
+  "hex-maniac": {
+    "pixellab": "339bd66a-3618-43c8-be0d-1ea14220cd03",
+    "skip": {
+      "throw-command/north-east": [7]
+    }
+  },
+  "ruin-maniac": {
+    "pixellab": "452e3b61-28a5-477a-b634-f89132c0d19a",
+    "cut": {
+      "item-celebrate/south": 3,
+      "item-celebrate/south-east": 5,
+      "item-celebrate/east": 4
+    },
+    "skip": {
+      "item-celebrate/east": [7, 8, 9]
+    }
+  },
+  "aroma-lady": {
+    "pixellab": "e9e9453f-9ef4-461d-8c80-a083e98159b9"
+  },
+  "parasol-lady": {
+    "pixellab": "9a626a67-b4fd-4f86-9a53-53b129489277",
+    "cut": {
+      "item-celebrate/south": 4,
+      "item-celebrate/south-east": 4,
+      "item-celebrate/east": 3
+    }
+  },
+  "pokemon-breeder": {
+    "pixellab": "b9b2fbb4-1b6f-44e4-ba9d-c77d460a183c"
+  },
+  "winstrate": {
+    "pixellab": "9c742a07-aabe-47e8-98ef-4d7edff0f6cd"
+  },
+  "lady": {
+    "pixellab": "465b3396-ac05-4e1d-85ff-da1d97d762e1",
+    "skip": {
+      "throw-command/north-east": [4]
+    }
+  },
+  "ranger": {
+    "pixellab": "59320f37-851c-4974-b6b1-6ae6a39a7bba"
+  },
+  "collector": {
+    "pixellab": "ab7c4eaf-6b9a-423e-81c0-258d5e81efb8"
+  },
+  "rich-boy": {
+    "pixellab": "5f24fba5-d658-4892-92aa-79d8332d8fa5"
+  },
+  "dragon-tamer": {
+    "pixellab": "94dd4dcb-cd96-4dc7-b896-e203c3ab4819"
+  },
+  "pokefan-woman": {
+    "pixellab": "16637c55-0cf3-423d-8918-48835feca90b"
   }
 }

@@ -10,6 +10,15 @@ describe("trainerCharacterFor", () => {
     );
   });
 
+  it("tells the two PokéFans apart by the trainer's id", () => {
+    const base = { classId: "pokefan" };
+    const sprites = [
+      trainerCharacterFor({ ...base, id: "hoenn-isabel-1", name: "Pokéfan Isabel" }).sprite,
+      trainerCharacterFor({ ...base, id: "hoenn-kaleb", name: "Pokéfan Kaleb" }).sprite,
+    ];
+    expect(sprites).toEqual(["pokefan-woman", "pokefan"]);
+  });
+
   it("reads a Gym Leader in the id, whatever the class", () => {
     const misty = { classId: "leader", id: "leader-misty", name: "Ondine" };
     expect(trainerCharacterFor(misty).sprite).toBe("ondine");

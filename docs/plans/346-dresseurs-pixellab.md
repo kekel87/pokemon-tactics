@@ -1,6 +1,6 @@
 # Plan 346 : les dresseurs refaits avec PixelLab
 
-> Statut : in-progress. Kanto dessiné et monté dans le jeu (42 dresseurs), dans `main` ; neuf duos dans `main` ; Johto (23 dresseurs) dessiné et monté sur la branche `dresseurs-johto` ; Hoenn à faire
+> Statut : in-progress. Kanto dessiné et monté dans le jeu (42 dresseurs), dans `main` ; neuf duos dans `main` ; Johto (23 dresseurs) dans `main` ; Hoenn (41 dresseurs) et la Pokéfan femme dessinés et montés sur la branche `dresseurs-hoenn`
 > Date : 2026-12-29. Carte : TACHE-65.
 
 ## Ce que tu verras à l'écran
@@ -111,9 +111,8 @@ de côté. Une planche par lot de dix, pas une par personnage.
 | Dresseur de route | 45 | les mêmes, plus état assis 10 et bras levés assis 5 : lui seul s'assoit dans le public |
 | Costaud | + 20 à 40 | son cadre dépasse 44 : un clip de 16 images y coûte double |
 
-106 dresseurs sans les duos : Kanto 42 (1 798, fait), Johto 23 (894, ratés compris, fait), Hoenn 41 (environ 1 660).
-Il reste 1 830 générations jusqu'au 30/01/2027 : Hoenn y tient, avec environ 170 de marge pour les ratés.
-Un clip de 24 images coûte 2 : regrouper trois gestes ne fait rien gagner, 16 images est le bon format.
+106 dresseurs sans les duos : Kanto 42 (1 798, fait), Johto 23 (894, ratés compris, fait), Hoenn 41 et la Pokéfan femme (1 788, fait).
+Il reste 40,5 générations jusqu'au 30/01/2027. Le tableau vaut pour des clips de 16 images avant le 31/12 ; depuis, voir Hoenn.
 La coupure entre marche et chute change selon la direction : la choisir à l'œil, direction par direction.
 
 **Duos séparés** (Michaël aime l'idée, 30/12) : deux dresseurs sur le terrain contre un, comme les combats de sbires groupés
@@ -127,8 +126,7 @@ partage à tour de rôle (un Pokémon chacun, comme en combat double) et `traine
 mesurée au robot, 60 combats à niveau égal : Lévy et Tatia 25 victoires du joueur au lieu de 29, Jumelles inchangées
 (60 sur 60).
 
-Dessiné le 30/12 : 273 générations (90 de dessins, 180 de clips, 3 directions refaites). Empruntés jusqu'à Hoenn : le petit
-frère (`gamin`) et l'homme du Vieux Couple (`gentleman`). Dans un Jeune Couple, `couple-elle` d'abord : c'est elle que le
+Dessiné le 30/12 : 273 générations (90 de dessins, 180 de clips, 3 directions refaites). Dans un Jeune Couple, `couple-elle` d'abord : c'est elle que le
 nom cite en premier.
 
 **Les 8 directions restent** (Michaël, 30/12), dans le jeu comme sur PixelLab. À l'arrêt, seules les diagonales se
@@ -154,6 +152,27 @@ se supprime dès qu'il est remplacé (copie locale d'abord).
 - **De dos, dire ce qu'on voit à chaque image** (« the back of the head faces the viewer in every frame, no face, no
   profile », « the shoulders, the head and both feet stay still ») : les huit reprises ainsi écrites sont bonnes du premier coup.
 - **Fond clair opaque** sur un état assis (Kimono) : à effacer depuis les bords, sur la pose et sur ses clips.
+
+## Hoenn (31/12, 1 788,25 générations, ratés compris)
+
+- 22 personnages nommés et sbires, 19 classes de route, plus la Pokéfan femme. Planche animée :
+  `~/.cache/pokemon-tactics-brouillons/pixellab-red/hoenn.html`. Le Garçon à la Bouée est aussi le petit frère de Grande
+  sœur et petit frère, l'Expert l'homme du Vieux Couple. Courtney garde la tenue du sbire Magma.
+- **Pokéfan femme** : même classe et même titre que l'homme, donc une liste d'identifiants (`POKEFAN_WOMAN_IDS`) la
+  désigne. Elle n'a pas encore de portrait à elle.
+- **La Famille Stratège n'a pas de pose assise**, faute de générations : elle ne paraît pas dans le public.
+- **Le prix d'un clip de 16 images a doublé le 31/12/2026** (2 par direction dans un cadre de 40). Le bon format est
+  **12 images** : deux gestes, 1 par direction jusqu'à 28 pixels de haut, 2 pour un costaud (cadre de 52). Bras levés
+  assis : 8 images. `pixellab-cut.ts` tire ses bornes de la longueur du clip ; Kanto, Johto et Flora restent en 16.
+- **Coût d'un personnage** : 30 debout, 45 avec la pose assise, 50 à 70 pour un costaud.
+- **Lire la ligne `cost` du premier clip de chaque taille de cadre** avant de lancer les autres.
+- **Dessin trop grand ou trop petit** : ramené à la taille en local puis réimporté, 0,25 génération les 8 directions.
+- **Enfants** : « short arms, small tiny hands », la main « just beside the cheek », sinon la main levée devient géante.
+- **Bras tendu de face** : dire « out to the right side of the picture », sinon un gros poing vient vers la caméra
+  (Matthieu).
+- **Refaire une direction avec un autre geste** : passer aussi `direction_prompts`, celles du groupe priment sur
+  `action_description` (8 générations perdues).
+- **Geste mimé** : l'objet est dessiné quand même (la pelle du Ruinophile).
 
 ## Ordre
 

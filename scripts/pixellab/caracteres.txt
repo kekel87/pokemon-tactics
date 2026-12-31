@@ -113,3 +113,4 @@ young-couple-him|M|O|
 senior|M|F|
 junior|M|T|
 old-couple-her|M|C|Trace un cercle de la main, puis s'incline mains jointes
+pokefan-woman|M|J|

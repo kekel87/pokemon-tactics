@@ -1,7 +1,7 @@
 /**
  * From PixelLab's grouped clips to the game's gestures (plan 346), free of any file access.
  *
- * A generation costs the same for 8 or 16 frames, so each drawn clip holds two gestures
+ * A generation covers more frames than one gesture needs, so each drawn clip holds two gestures
  * (throw then order, item then celebration, walk then fall, breath then vexation). The AI does not switch at the same
  * frame in every direction: the cut is measured, then each gesture is resampled to a fixed count,
  * because the game times all directions on the South one.
@@ -17,21 +17,26 @@ const PINHOLE_SIZE = 3;
 /** Frames of a gesture once cut, and the one where it acts (ball released, order given). */
 export const GESTURE_FRAMES = 8;
 export const GESTURE_IMPACT = 4;
-/** The rest pose between two gestures is looked for among these frames of a 16-frame clip. */
-const REST_FROM = 6;
-const REST_TO = 10;
+/** Where things happen in a clip, as shares of its length: clips are drawn in 12 or 16 frames. */
+const CLIP_SHARES = {
+  /** The rest pose between two gestures is looked for from here to there. */
+  restFrom: 6 / 16,
+  restTo: 10 / 16,
+  /** A walk cycle is at least this long. */
+  walk: 5 / 16,
+  /** The breath is the first half of its clip, played there and back so that it loops. */
+  breathEnd: 8 / 16,
+} as const;
+/** The breath always lasts as long, whatever the clip's length. */
+const BREATH_STEPS = 8;
 /** The head this much lower than at rest: the figure is falling. */
 const FALL_DROP = 3;
-/** A walk cycle is at least this long. */
-const MIN_WALK_FRAMES = 5;
 /** Past this distance (RGB), a colour is an effect the AI added (flash, trail), not the character's. */
 const EFFECT_COLOUR_DISTANCE = 30;
 /** A pixel changed between two frames when its colours are further apart than this. */
 const CHANGED_COLOUR_DISTANCE = 35;
 /** A frame with this share of its smaller neighbour's pixels lost part of the body to an effect. */
 const DAMAGED_SHARE = 0.8;
-/** The breath is the first half of its clip, played there and back so that it loops. */
-const BREATH_END = 8;
 /** Rows under the top of the figure where the eyes are looked for. */
 const EYE_ROWS = { from: 5, to: 13 };
 const PUPIL: Colour = [33, 16, 43];
@@ -256,6 +261,11 @@ function indexOfExtreme(from: number, to: number, score: (index: number) => numb
   return best;
 }
 
+/** The frame that falls at a share of the clip; frame 0 is the still view the AI started from. */
+function frameAt(frames: readonly Picture[], share: keyof typeof CLIP_SHARES): number {
+  return Math.round((frames.length - 1) * CLIP_SHARES[share]);
+}
+
 /** A gesture from `from` to `to` whose widest moment falls on `GESTURE_IMPACT`. */
 function gesture(frames: readonly Picture[], from: number, to: number): number[] {
   const rest = frames[0];
@@ -278,7 +288,7 @@ export function cutGestures(
   const last = frames.length - 1;
   const cut =
     at ??
-    indexOfExtreme(REST_FROM, Math.min(REST_TO, last - 1), (index) => {
+    indexOfExtreme(frameAt(frames, "restFrom"), frameAt(frames, "restTo"), (index) => {
       const frame = frames[index];
       return rest && frame ? -changedPixels(rest, frame) : 0;
     });
@@ -291,21 +301,18 @@ export function cutGestures(
 /** A walk cycle, then the fall that ends the clip. */
 export function cutWalkAndFall(frames: readonly Picture[]): { walk: number[]; fall: number[] } {
   const last = frames.length - 1;
+  const minWalk = frameAt(frames, "walk");
   const restTop = boundsOf(frames[0] ?? createPicture(0, 0))?.top ?? 0;
   const falling = frames.findIndex(
-    (frame, index) => index > MIN_WALK_FRAMES && (boundsOf(frame)?.top ?? 0) >= restTop + FALL_DROP,
+    (frame, index) => index > minWalk && (boundsOf(frame)?.top ?? 0) >= restTop + FALL_DROP,
   );
-  const fallStart = falling < 0 ? REST_TO : falling - 1;
+  const fallStart = falling < 0 ? frameAt(frames, "restTo") : falling - 1;
   const start = frames[1];
   // The frame that looks like the first step again closes the cycle: it is not played twice.
-  const closing = indexOfExtreme(
-    1 + MIN_WALK_FRAMES,
-    Math.max(1 + MIN_WALK_FRAMES, fallStart),
-    (index) => {
-      const frame = frames[index];
-      return start && frame ? -changedPixels(start, frame) : 0;
-    },
-  );
+  const closing = indexOfExtreme(1 + minWalk, Math.max(1 + minWalk, fallStart), (index) => {
+    const frame = frames[index];
+    return start && frame ? -changedPixels(start, frame) : 0;
+  });
   return {
     walk: spread(1, closing, GESTURE_FRAMES + 1).slice(0, GESTURE_FRAMES),
     fall: spread(fallStart, last, GESTURE_FRAMES),
@@ -317,10 +324,11 @@ export function cutBreathAndVexation(frames: readonly Picture[]): {
   breath: number[];
   vexation: number[];
 } {
-  const inhale = spread(0, BREATH_END, BREATH_END + 1);
+  const breathEnd = frameAt(frames, "breathEnd");
+  const inhale = spread(0, breathEnd, BREATH_STEPS + 1);
   return {
     breath: [...inhale, ...inhale.slice(1, -1).reverse()],
-    vexation: spread(BREATH_END + 1, frames.length - 1, GESTURE_FRAMES),
+    vexation: spread(breathEnd + 1, frames.length - 1, GESTURE_FRAMES),
   };
 }
 

@@ -95,11 +95,13 @@ export const TRAINER_CHARACTERS = {
   firebreather: { id: "firebreather", sprite: "crache-feu", portrait: "firebreather" },
   "school-kid": { id: "school-kid", sprite: "ecolier", portrait: "school-kid" },
   pokefan: { id: "pokefan", sprite: "pokefan", portrait: "pokefan" },
+  // Pas encore de portrait à elle.
+  "pokefan-woman": { id: "pokefan-woman", sprite: "pokefan-woman", portrait: "pokefan" },
   twins: { id: "twins", sprite: "jumelle", portrait: "twins", partnerSprite: "jumelle" },
   boarder: { id: "boarder", sprite: "surfeur", portrait: "boarder" },
   skier: { id: "skier", sprite: "skieuse", portrait: "skier" },
   policeman: { id: "policeman", sprite: "policier", portrait: "policeman" },
-  // Hoenn (plan 326) : certains sprites empruntés à un personnage proche, en attendant les leurs.
+  // Hoenn (plan 326). Courtney porte la tenue du sbire Magma, les Présentateurs empruntent.
   may: { id: "may", sprite: "flora", portrait: "may" },
   wally: { id: "wally", sprite: "timmy", portrait: "wally" },
   roxanne: { id: "roxanne", sprite: "roxanne", portrait: "roxanne" },
@@ -126,42 +128,46 @@ export const TRAINER_CHARACTERS = {
   matt: { id: "matt", sprite: "matt", portrait: "matt" },
   shelly: { id: "shelly", sprite: "sarah", portrait: "shelly" },
   archie: { id: "archie", sprite: "arthur", portrait: "archie" },
-  tabitha: { id: "tabitha", sprite: "magma", portrait: "tabitha" },
+  tabitha: { id: "tabitha", sprite: "kelvin", portrait: "tabitha" },
   courtney: { id: "courtney", sprite: "magma", portrait: "courtney" },
   maxie: { id: "maxie", sprite: "max", portrait: "maxie" },
-  "aroma-lady": { id: "aroma-lady", sprite: "fillette", portrait: "aroma-lady" },
-  "battle-girl": { id: "battle-girl", sprite: "fillette", portrait: "battle-girl" },
-  "bug-maniac": { id: "bug-maniac", sprite: "scout", portrait: "bug-maniac" },
-  collector: { id: "collector", sprite: "gamin", portrait: "collector" },
-  "dragon-tamer": { id: "dragon-tamer", sprite: "gamin", portrait: "dragon-tamer" },
-  expert: { id: "expert", sprite: "montagnard", portrait: "expert" },
-  guitarist: { id: "guitarist", sprite: "gamin", portrait: "guitarist" },
-  "hex-maniac": { id: "hex-maniac", sprite: "fillette", portrait: "hex-maniac" },
+  "aroma-lady": { id: "aroma-lady", sprite: "aroma-lady", portrait: "aroma-lady" },
+  "battle-girl": { id: "battle-girl", sprite: "battle-girl", portrait: "battle-girl" },
+  "bug-maniac": { id: "bug-maniac", sprite: "bug-maniac", portrait: "bug-maniac" },
+  collector: { id: "collector", sprite: "collector", portrait: "collector" },
+  "dragon-tamer": { id: "dragon-tamer", sprite: "dragon-tamer", portrait: "dragon-tamer" },
+  expert: { id: "expert", sprite: "expert", portrait: "expert" },
+  guitarist: { id: "guitarist", sprite: "guitarist", portrait: "guitarist" },
+  "hex-maniac": { id: "hex-maniac", sprite: "hex-maniac", portrait: "hex-maniac" },
   interviewers: {
     id: "interviewers",
     sprite: "gamin",
     portrait: "interviewers",
     partnerSprite: "canon",
   },
-  kindler: { id: "kindler", sprite: "montagnard", portrait: "kindler" },
-  lady: { id: "lady", sprite: "fillette", portrait: "lady" },
-  "ninja-boy": { id: "ninja-boy", sprite: "scout", portrait: "ninja-boy" },
+  kindler: { id: "kindler", sprite: "kindler", portrait: "kindler" },
+  lady: { id: "lady", sprite: "lady", portrait: "lady" },
+  "ninja-boy": { id: "ninja-boy", sprite: "ninja-boy", portrait: "ninja-boy" },
   "old-couple": {
     id: "old-couple",
-    sprite: "gentleman",
+    sprite: "expert",
     portrait: "old-couple",
     partnerSprite: "vieille-dame",
   },
-  "parasol-lady": { id: "parasol-lady", sprite: "fillette", portrait: "parasol-lady" },
-  "pokemon-breeder": { id: "pokemon-breeder", sprite: "fillette", portrait: "pokemon-breeder" },
+  "parasol-lady": { id: "parasol-lady", sprite: "parasol-lady", portrait: "parasol-lady" },
+  "pokemon-breeder": {
+    id: "pokemon-breeder",
+    sprite: "pokemon-breeder",
+    portrait: "pokemon-breeder",
+  },
   "pokemon-ranger": { id: "pokemon-ranger", sprite: "ranger", portrait: "pokemon-ranger" },
-  "rich-boy": { id: "rich-boy", sprite: "gamin", portrait: "rich-boy" },
-  "ruin-maniac": { id: "ruin-maniac", sprite: "montagnard", portrait: "ruin-maniac" },
+  "rich-boy": { id: "rich-boy", sprite: "rich-boy", portrait: "rich-boy" },
+  "ruin-maniac": { id: "ruin-maniac", sprite: "ruin-maniac", portrait: "ruin-maniac" },
   "sis-and-bro": {
     id: "sis-and-bro",
     sprite: "grande-soeur",
     portrait: "sis-and-bro",
-    partnerSprite: "gamin",
+    partnerSprite: "tuber",
   },
   "sr-and-jr": {
     id: "sr-and-jr",
@@ -169,9 +175,9 @@ export const TRAINER_CHARACTERS = {
     portrait: "sr-and-jr",
     partnerSprite: "junior",
   },
-  triathlete: { id: "triathlete", sprite: "gamin", portrait: "triathlete" },
-  tuber: { id: "tuber", sprite: "gamin", portrait: "tuber" },
-  winstrate: { id: "winstrate", sprite: "fillette", portrait: "winstrate" },
+  triathlete: { id: "triathlete", sprite: "triathlete", portrait: "triathlete" },
+  tuber: { id: "tuber", sprite: "tuber", portrait: "tuber" },
+  winstrate: { id: "winstrate", sprite: "winstrate", portrait: "winstrate" },
   "young-couple": {
     id: "young-couple",
     sprite: "couple-elle",
@@ -412,6 +418,23 @@ export function personIdOf(trainerId: string): string | null {
   return prefix === undefined ? null : trainerId.slice(prefix.length);
 }
 
+/** Les dresseuses de la classe Pokéfan : le titre français est le même pour les deux. */
+const POKEFAN_WOMAN_IDS: ReadonlySet<string> = new Set([
+  "johto-pokefan-ruth",
+  "johto-pokefan-beverly",
+  "hoenn-isabel-1",
+  "hoenn-vanessa",
+  "hoenn-bethany",
+  "hoenn-annika",
+  "sinnoh-pokefan-rebekah",
+  "unova-pokefan-georgia",
+  "kalos-poke-fan-agnes",
+  "kalos-poke-fan-roisin",
+  "kalos-poke-fan-abigail",
+  "kalos-poke-fan-lydie",
+  "kalos-poke-fan-tara",
+]);
+
 /** Personnage d'un dresseur de la campagne, par classe ; champions et Conseil par leur id. */
 export function trainerCharacterFor({
   classId,
@@ -422,6 +445,9 @@ export function trainerCharacterFor({
   // La classe est la même pour les deux : seul le titre français les distingue.
   if (person === undefined && name.startsWith("Topdresseuse ")) {
     return TRAINER_CHARACTERS["cooltrainer-woman"];
+  }
+  if (POKEFAN_WOMAN_IDS.has(id)) {
+    return TRAINER_CHARACTERS["pokefan-woman"];
   }
   return person ?? CHARACTERS_BY_ID.get(classId) ?? TRAINER_CHARACTERS.youngster;
 }

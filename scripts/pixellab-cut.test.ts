@@ -104,6 +104,33 @@ describe("pixellab cut", () => {
     expect(vexation).toEqual([9, 10, 11, 12, 13, 14, 15, 16]);
   });
 
+  it("cuts a 12-frame clip into gestures as long as those of a 16-frame one", () => {
+    const reaches = [0, 1, 3, 6, 3, 1, 0, 2, 4, 7, 7, 7, 7];
+    const { first, second } = cutGestures(reaches.map(reaching));
+    expect(first).toEqual([0, 1, 2, 2, 3, 4, 5, 6]);
+    expect(second).toHaveLength(GESTURE_FRAMES);
+    expect(second[0]).toBe(6);
+    expect(second[GESTURE_IMPACT]).toBe(9);
+    expect(second.at(-1)).toBe(12);
+
+    const steps = [0, 1, 2, 3, 0, 2, 3, 1, 0].map((step) => walking(step));
+    const { walk, fall } = cutWalkAndFall([...steps, ...[4, 5, 5, 5].map((d) => walking(0, d))]);
+    expect(walk).toHaveLength(GESTURE_FRAMES);
+    expect(walk[0]).toBe(1);
+    expect(walk.at(-1)).toBeLessThan(7);
+    expect(fall).toHaveLength(GESTURE_FRAMES);
+    expect(fall[0]).toBe(8);
+    expect(fall.at(-1)).toBe(12);
+
+    const { breath, vexation } = cutBreathAndVexation(
+      Array.from({ length: 13 }, () => draw(["r"])),
+    );
+    expect(breath).toHaveLength(16);
+    expect(Math.max(...breath)).toBe(6);
+    expect(vexation[0]).toBe(7);
+    expect(vexation.at(-1)).toBe(12);
+  });
+
   it("darkens a brown pupil between the white of the eye and the skin, not the hair", () => {
     const brown = [140, 90, 60, 255];
     const face = createPicture(4, 7);
