@@ -101,8 +101,7 @@ describe("createCrowd", () => {
     expect(drawn()).toHaveLength(1);
   });
 
-  it("seats one trainer per seat, never the same face twice in a row", async () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.4);
+  it("seats one trainer per seat, and everybody once before a face comes back", async () => {
     crowd.fill(stand(), BENCH);
     await crowd.whenSeated();
     crowd.update(16, 0);

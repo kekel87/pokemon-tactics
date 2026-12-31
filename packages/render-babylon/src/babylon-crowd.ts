@@ -101,6 +101,8 @@ export function createCrowd(scene: Scene, attendance = 1): Crowd {
   let seated: Promise<void> = Promise.resolve();
   let spectators: Spectator[] = [];
   let ready: CrowdSheet[] = [];
+  let deck: CrowdSheet[] = [];
+  let lastFace: CrowdSheet | undefined;
   let isDisposed = false;
   let lastAzimuth = Number.NaN;
   let hostStates = new WeakMap<AbstractMesh, string>();
@@ -123,6 +125,22 @@ export function createCrowd(scene: Scene, attendance = 1): Crowd {
     return ready;
   }
 
+  /** Dealt like cards: everybody comes once before a face comes back. */
+  function nextFace(available: readonly CrowdSheet[]): CrowdSheet | undefined {
+    if (deck.length === 0) {
+      deck = available
+        .map((sheet) => ({ sheet, rank: Math.random() }))
+        .sort((left, right) => left.rank - right.rank)
+        .map(({ sheet }) => sheet);
+      // The first of a new deal never sits next to themselves.
+      if (deck.length > 1 && deck.at(-1) === lastFace) {
+        deck.reverse();
+      }
+    }
+    lastFace = deck.pop();
+    return lastFace;
+  }
+
   function perform(spectator: Spectator, animation: string): void {
     spectator.animation = animation;
     spectator.frame = 0;
@@ -139,15 +157,8 @@ export function createCrowd(scene: Scene, attendance = 1): Crowd {
     if (isDisposed || host.isDisposed() || available.length === 0) {
       return;
     }
-    let last = -1;
     for (const free of seats) {
-      // Two neighbours never wear the same face.
-      let pick = Math.floor(Math.random() * available.length);
-      if (pick === last) {
-        pick = (pick + 1) % available.length;
-      }
-      last = pick;
-      const sheet = available[pick];
+      const sheet = nextFace(available);
       if (sheet === undefined) {
         continue;
       }
