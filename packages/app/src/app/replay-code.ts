@@ -111,6 +111,7 @@ export function shareableSetup(setup: CombatSetup): CombatSetup {
     autoPlacement,
     damagePreview,
     musicId,
+    moment,
     seeds,
     localSeat,
     adventure,
@@ -128,6 +129,7 @@ export function shareableSetup(setup: CombatSetup): CombatSetup {
     autoPlacement,
     damagePreview,
     ...(musicId === undefined ? {} : { musicId }),
+    ...(moment === undefined ? {} : { moment }),
     ...(seeds === undefined ? {} : { seeds }),
     ...(localSeat === undefined ? {} : { localSeat }),
     // L'Aventure (plan 255) fixe niveaux, PV et dresseurs : le replay en a besoin pour rejouer juste.

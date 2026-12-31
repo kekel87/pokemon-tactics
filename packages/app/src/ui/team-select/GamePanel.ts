@@ -27,6 +27,8 @@ export interface GamePanelProps {
   mapName: string;
   /** Le nom affiché de la musique du combat : une piste, « Aléatoire » ou le medley (plan 239). */
   musicName: string;
+  /** Combat de nuit ; `null` en ligne, où tout le monde joue de jour. */
+  isAtNight: boolean | null;
   /** Le nombre de joueurs du format. Gravé depuis le `lobby` en ligne, jamais modifiable ici. */
   teamCount: number;
   autoPlacement: boolean;
@@ -48,6 +50,7 @@ export interface GamePanelCallbacks {
   onCopyCode: (code: string) => void;
   onChangeMap: () => void;
   onChangeMusic: () => void;
+  onToggleMoment: () => void;
   /** Bascule solo → partie en ligne. Sans effet en ligne : on y est déjà. */
   onGoOnline: () => void;
 }
@@ -157,6 +160,19 @@ function buildSettingsBlock(props: GamePanelProps, callbacks: GamePanelCallbacks
       onChange: props.canChangeChoices ? callbacks.onChangeMusic : null,
     }),
   );
+  if (props.isAtNight !== null) {
+    block.append(
+      createChoiceRow({
+        testid: "room-moment",
+        caption: t("room.moment"),
+        value: t(props.isAtNight ? "room.moment.night" : "room.moment.day"),
+        valueTestid: "room-moment-name",
+        changeTestid: "room-change-moment",
+        onChange: callbacks.onToggleMoment,
+        isToggle: true,
+      }),
+    );
+  }
 
   /*
    * 🔴 Le format a QUITTÉ la liste des paramètres au plan 207, étape 7, pour sa propre ligne.
@@ -235,6 +251,8 @@ interface ChoiceRow {
   changeTestid: string;
   /** `null` pour qui ne choisit pas (l'invité) : la valeur reste un simple texte, à la même place. */
   onChange: (() => void) | null;
+  /** Le clic passe à l'autre valeur sans rien ouvrir : pas de chevron. */
+  isToggle?: true;
 }
 
 /** Une ligne « légende · valeur » du bandeau dont la valeur se change depuis ici : carte, musique. */
@@ -278,6 +296,12 @@ function createChoiceRow(row: ChoiceRow): HTMLElement {
   change.className = "tb-btn ts-game-map-button";
   change.dataset.variant = "ghost";
   change.dataset.testid = row.changeTestid;
+  change.append(value);
+  change.addEventListener("click", onChange);
+  element.append(caption, change);
+  if (row.isToggle) {
+    return element;
+  }
   /*
    * Le nom visible EST le nom accessible du bouton ; le chevron n'est que décoratif, d'où
    * `aria-hidden` — sans quoi il entrerait dans le nom lu par `getByRole`.
@@ -291,8 +315,6 @@ function createChoiceRow(row: ChoiceRow): HTMLElement {
   const chevron = document.createElement("span");
   chevron.className = "ts-game-map-chevron";
   chevron.setAttribute("aria-hidden", "true");
-  change.append(value, chevron);
-  change.addEventListener("click", onChange);
-  element.append(caption, change);
+  change.append(chevron);
   return element;
 }

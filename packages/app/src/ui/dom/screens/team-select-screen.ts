@@ -125,6 +125,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
    * qu'au lancement.
    */
   let musicChoiceId = getSettings().lastMusicId;
+  let isAtNight = getSettings().lastBattleAtNight;
   /**
    * Formats de la carte, SANS leur libellé : celui-ci dépend de la langue et se relit au rendu
    * (`buildHeader`). Le stocker le figerait dans la locale d'entrée d'écran — c'est précisément le
@@ -286,7 +287,11 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
     // La carte retenue devient le défaut de la prochaine partie (plan 208). On enregistre le CHOIX
     // et non la carte tirée : un joueur qui a demandé « Aléatoire » veut « Aléatoire » la fois
     // d'après, pas le terrain que le sort lui a donné une fois.
-    updateSettings({ lastMapId: mapChoiceId, lastMusicId: musicChoiceId });
+    updateSettings({
+      lastMapId: mapChoiceId,
+      lastMusicId: musicChoiceId,
+      lastBattleAtNight: isAtNight,
+    });
     drawNextTeams();
     navigate("combat", {
       mapUrl,
@@ -299,6 +304,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
         // le choix lui-même pour que « Rejouer » en retire une.
         musicId: takeMusicId(musicChoiceId),
         musicChoiceId,
+        moment: isAtNight ? "night" : "day",
         telemetryTeams: buildTelemetryTeams(slots),
       },
       // Une revanche se compose le plus souvent pareil : mêmes camps, tirage neuf.
@@ -1080,6 +1086,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
         code: joined?.room.code ?? null,
         mapName: mapDisplayName(),
         musicName: musicDisplayName(effectiveMusicId()),
+        isAtNight: joined === null ? isAtNight : null,
         teamCount: joined?.view.options.teamCount ?? currentFormat().teamCount,
         autoPlacement: joined?.view.options.autoPlacement ?? autoPlacement,
         damagePreview: joined?.view.options.damagePreview ?? damagePreview,
@@ -1099,6 +1106,10 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
         onCopyCode: (code) => void navigator.clipboard?.writeText(code),
         onChangeMap: changeMap,
         onChangeMusic: changeMusic,
+        onToggleMoment: () => {
+          isAtNight = !isAtNight;
+          render();
+        },
         onGoOnline: switchToOnline,
       },
     );

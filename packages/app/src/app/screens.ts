@@ -50,6 +50,9 @@ export interface GuestIntent {
 export type NetworkIntent = HostIntent | GuestIntent;
 
 /** Battle configuration carried from team-select into combat (plan 120 step 6). */
+/** Le moment où un combat se joue : lumière et ambiance seulement, aucune règle n'en dépend. */
+export type BattleMoment = "day" | "night";
+
 export interface CombatSetup {
   teams: TeamSelection[];
   formatKey: string;
@@ -75,6 +78,8 @@ export interface CombatSetup {
    * en ligne le tirage appartient à l'hôte.
    */
   musicChoiceId?: string;
+  /** Absent (en ligne, anciennes sauvegardes) : le jour. */
+  moment?: BattleMoment;
   /**
    * Provenance des équipes pour `battle_started` (plan 196). Portée ici parce que `TeamSelection`
    * (core) ne connaît pas la notion d'équipe éphémère : c'est un concept de l'écran de sélection,

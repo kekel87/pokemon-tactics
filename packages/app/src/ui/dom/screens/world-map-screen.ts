@@ -158,7 +158,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           navigate("world-map", undefined);
         },
         fight: (encounter) => {
-          const combat = enterCombat(encounter, current.graph);
+          const combat = enterCombat(encounter, current.graph, current.night);
           entering = true;
           menu.close();
           if (combat.setup.musicId !== undefined) {

@@ -106,6 +106,8 @@ export interface GameSettings {
    * `CombatSetup`.
    */
   lastMusicId: string;
+  /** Le dernier combat libre se jouait de nuit : re-proposé à l'écran de sélection. */
+  lastBattleAtNight: boolean;
   /** Cri au début du tour (plan 238) : personne, les Pokémon joués à cet écran, ou tous. */
   turnCries: TurnCries;
 }
@@ -131,6 +133,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   menuMusicMuted: false,
   menuMusicId: MENU_THEME_MUSIC_ID,
   lastMusicId: RANDOM_MUSIC_ID,
+  lastBattleAtNight: false,
   turnCries: TurnCries.Mine,
 };
 
