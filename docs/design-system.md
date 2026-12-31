@@ -277,6 +277,20 @@ Les couleurs, densités et vitesses vivent dans `WEATHER_LOOKS` (`packages/rende
 
 ---
 
+### Lumière du plateau (2D-HD)
+
+Deux lumières, `MOMENT_LOOKS` (`packages/render-ports/src/daylight-look.ts`), d'après Final Fantasy Tactics: The
+Ivalice Chronicles. Le soleil ne tourne pas avec la caméra ; la brume ne touche que le décor, jamais le plateau.
+
+- **Quand** : en Aventure, le combat suit l'heure de la carte du monde ; en combat libre, case « Combat de nuit » du
+  choix des cartes ; en ligne, toujours de jour.
+- **Nuit** : lampadaires, lanternes et projecteurs s'allument, dans le décor aussi ; lucioles dans l'herbe. Les
+  Pokémon et les dresseurs s'assombrissent moins que le plateau, pour rester lisibles.
+- **Fenêtres** : `litGlass` (boutique, Centre, toujours allumée) ou `homeGlass` (maison, quelques-unes éteintes) dans
+  `scripts/voxel-parts.ts` ; la couleur du verre reste celle du jour, le rendu l'allume.
+- **Cheminées** : `VoxelModel.chimney()` pose la fumée, de jour comme de nuit ; elle s'efface avec la maison.
+- Bac à sable : lumière plate par défaut (captures de référence), `moment` dans le lien pour l'une des deux.
+
 ## Battle Log
 
 | Couleur | Hex | Usage |

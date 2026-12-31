@@ -241,6 +241,8 @@ export interface SandboxConfig {
   rngMode?: "random" | "deterministic";
   /** Optional Tiled map URL (relative to public/), e.g. "assets/maps/dev/sandbox-flat.tmj" */
   mapUrl?: string;
+  /** Light of a real battle, by day or by night. Omitted → the flat light the reference captures use. */
+  moment?: "day" | "night";
   weather?: Weather;
   weatherTurns?: number;
   /**
@@ -426,6 +428,7 @@ export function normalizeSandboxConfig(raw: unknown): SandboxConfig {
     seed: rawConfig.seed as number | undefined,
     rngMode: rawConfig.rngMode as SandboxConfig["rngMode"],
     mapUrl: (rawConfig.mapUrl as string | undefined) ?? DEFAULT_SANDBOX_CONFIG.mapUrl,
+    moment: rawConfig.moment as SandboxConfig["moment"],
     weather: (rawConfig.weather as Weather | undefined) ?? DEFAULT_SANDBOX_CONFIG.weather,
     weatherTurns:
       (rawConfig.weatherTurns as number | undefined) ?? DEFAULT_SANDBOX_CONFIG.weatherTurns,

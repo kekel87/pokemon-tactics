@@ -30,14 +30,9 @@ import type {
   WeatherKind,
 } from "@pokemon-tactic/render-ports";
 import {
-  DAYLIGHT_LOOK,
   EliminatedChoice,
   getTeamColorByPlayerId,
-  HAZY_DAY_LOOK,
-  HAZY_NIGHT_LOOK,
-  LENS_LOOKS,
   MOMENT_LOOKS,
-  NIGHT_LOOK,
 } from "@pokemon-tactic/render-ports";
 import type {
   ChromeInsetProbe,
@@ -159,7 +154,6 @@ import {
   replayFingerprint,
   resumeBattle,
 } from "./battle-resume.js";
-import { measureLooks } from "./lens-measure";
 import {
   type PlacementFlow,
   type PlacementNetwork,
@@ -2356,23 +2350,6 @@ export function attachPointerSourceForScene(
   return attachPointerSource({ canvas, scene, tracker: system.tracker });
 }
 
-/** Essai TACHE-62, à comparer : `?rendu=light`, `strong`, `day`, `night`, `day-haze` ou `night-haze`. */
-export function applyLensTrial(combat: CombatScene): void {
-  void measureLooks(combat);
-  const lens = new URLSearchParams(window.location.search).get("rendu");
-  if (lens === "light" || lens === "strong") {
-    combat.setLensLook(LENS_LOOKS[lens]);
-  } else if (lens === "day") {
-    combat.setDaylightLook(DAYLIGHT_LOOK);
-  } else if (lens === "night") {
-    combat.setDaylightLook(NIGHT_LOOK);
-  } else if (lens === "day-haze") {
-    combat.setDaylightLook(HAZY_DAY_LOOK);
-  } else if (lens === "night-haze") {
-    combat.setDaylightLook(HAZY_NIGHT_LOOK);
-  }
-}
-
 export function createCombatScreen(navigate: Navigate, backend: RendererBackend): Screen<"combat"> {
   let stage: GameStage | null = null;
   let combat: CombatScene | null = null;
@@ -2474,7 +2451,6 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       timelineFirstCell: () => probe.firstCell(),
     });
     activeCombat.setDaylightLook(MOMENT_LOOKS[battleSetup?.moment ?? "day"]);
-    applyLensTrial(activeCombat);
     combat = activeCombat;
     // Mouse and touch gestures live in the app's input layer, next to the keyboard and the gamepad
     // (plan 184 étape E): the scene keeps picking, projection and the camera, not the rules.

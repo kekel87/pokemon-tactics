@@ -121,7 +121,6 @@ import {
 import { DirectionalBillboard } from "./directional-billboard.js";
 import { installE2eSceneHook } from "./e2e-debug-hook.js";
 import { IsometricCamera } from "./isometric-camera.js";
-import { createLensLook } from "./lens-look.js";
 import { createSceneryInk } from "./scenery-ink.js";
 import { withHazeOf, withoutHaze } from "./shaders/haze.js";
 import { isSoftwareRenderer } from "./software-rendering.js";
@@ -366,7 +365,6 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
     const { r, g, b } = BABYLON_CLEAR_COLOR;
     scene.clearColor = new Color4(...(look?.haze ?? ([r, g, b] as const)), 1);
   }
-  let lensLook: { dispose(): void } | null = null;
 
   const hemisphericLight = new HemisphericLight("hemi", new Vector3(0, 1, 0), scene);
   hemisphericLight.intensity = BABYLON_HEMI_LIGHT_INTENSITY;
@@ -1315,11 +1313,6 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       walls?.setInked(look !== null);
       terrain?.setLook(look?.ground ?? null);
     },
-    setLensLook: (look) => {
-      lensLook?.dispose();
-      lensLook = look === null ? null : createLensLook(scene, camera, look);
-      boardLighting.setLook(look);
-    },
     setDaylightLook: (look) => {
       daylightLook = look;
       showDaylight();
@@ -1761,7 +1754,6 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       terrain?.dispose();
       engine.stopRenderLoop();
       battleWeather.dispose();
-      lensLook?.dispose();
       boardLighting.dispose();
       boardAmbience.dispose();
       boardDaylight.dispose();

@@ -325,6 +325,8 @@ export class SandboxPanel {
   private rngMode: "random" | "deterministic" = "random";
   /** Fog ennemi (plan 176) — off by default: the studio exists to read exact figures. */
   private fogOfWar = false;
+  /** Only set in the link: carried from one mount to the next. */
+  private readonly moment: SandboxConfig["moment"];
   private seed = 0;
   private seedInput!: HTMLInputElement;
   private seedRow!: HTMLDivElement;
@@ -344,6 +346,7 @@ export class SandboxPanel {
     this.rngMode =
       initialConfig.rngMode ?? (initialConfig.seed === undefined ? "random" : "deterministic");
     this.fogOfWar = initialConfig.fogOfWar === true;
+    this.moment = initialConfig.moment;
     this.seed = initialConfig.seed ?? 0;
 
     const dom = getSandboxStudioDom();
@@ -1111,6 +1114,7 @@ export class SandboxPanel {
       weather: (this.weatherSelect.value as Weather) || Weather.None,
       weatherTurns: this.weatherTurns,
       fogOfWar: this.fogOfWar,
+      ...(this.moment ? { moment: this.moment } : {}),
       teams: [this.readTeam(this.teams[0]), this.readTeam(this.teams[1])],
     };
   }

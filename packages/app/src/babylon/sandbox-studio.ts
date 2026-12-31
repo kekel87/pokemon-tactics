@@ -5,7 +5,7 @@ import {
   PlayerId,
   profileForDifficulty,
 } from "@pokemon-tactic/core";
-import type { CombatScene } from "@pokemon-tactic/render-ports";
+import { type CombatScene, MOMENT_LOOKS } from "@pokemon-tactic/render-ports";
 import type { ChromeInsetProbe, GameStage } from "@pokemon-tactic/ui-dom";
 import { createChromeInsetProbe, mountGameStage } from "@pokemon-tactic/ui-dom";
 import {
@@ -27,7 +27,6 @@ import { type AiProfileKey, type SandboxConfig, trainerSpriteId } from "../types
 import { type LoadingOverlayHandle, showLoadingOverlay } from "../ui/LoadingOverlay.js";
 import { SandboxPanel } from "../ui/SandboxPanel.js";
 import {
-  applyLensTrial,
   attachPointerSourceForScene,
   randomSeed,
   runBattle,
@@ -285,7 +284,7 @@ export function mountSandboxStudio(
       timelineFirstCell: () => probe.firstCell(),
     });
     combat = activeCombat;
-    applyLensTrial(activeCombat);
+    activeCombat.setDaylightLook(config.moment ? MOMENT_LOOKS[config.moment] : null);
     // Mouse and touch gestures live in the app's input layer, next to the keyboard and the gamepad
     // (plan 184 étape E): the scene keeps picking, projection and the camera, not the rules.
     pointerSource?.dispose();

@@ -16,6 +16,7 @@
      (`sandbox-los` : piliers hauteur 3 en (3,3) et (5,3)) ;
    - équipe 2 `passive` : elle ne joue pas son tour ; une cible que l'humain doit piloter passe en
      `control: "player"` (forme plate : `dummyControl: "player"` et `dummyMoves`) ;
+   - lumière d'un vrai combat (soleil, brume, nuit) : `moment: "day"` ou `"night"` ; absent, lumière plate ;
    - `seed` dès que le résultat attendu dépend d'un jet ;
    - le niveau se pose par Pokemon et la sandbox ne le ramène pas à 50.
 4. Vérifier sans navigateur : `pnpm sandbox:check '<json>'`.
