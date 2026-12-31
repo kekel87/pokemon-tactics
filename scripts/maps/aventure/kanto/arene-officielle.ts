@@ -14,6 +14,7 @@ const GOLD = "#e3b04b";
 const GOLD_LIGHT = "#fbe09a";
 const GOLD_DARK = "#a87a32";
 const CHALK = "#f1e6cf";
+const INK = "#2b3040";
 const DAYLIGHT = ["#a9d4ee", "#e4f5ff", "#7fb4d8"] as const;
 const CAP: readonly VoxelColor[] = [INDIGO_DARK, GOLD, GOLD, GOLD_LIGHT];
 
@@ -208,12 +209,12 @@ function pad(): VoxelModel {
   return model;
 }
 
-/** A pillar of the hall, cut at the height of two Pokemon, a gold ball on top. */
+/** A short pillar of the hall, and a Poké Ball on a stem: the belt has to be seen from above. */
 function post(): VoxelModel {
   const model = new VoxelModel();
-  model.box([-9, -9, 0], [8, 8, 4], INDIGO_DARK);
-  model.box([-8, -8, 5], [7, 7, 6], GOLD);
-  for (let z = 7; z < 30; z++) {
+  model.box([-9, -9, 0], [8, 8, 3], INDIGO_DARK);
+  model.box([-8, -8, 4], [7, 7, 5], GOLD);
+  for (let z = 6; z < 20; z++) {
     for (let x = -6; x < 6; x++) {
       for (let y = -6; y < 6; y++) {
         if (Math.hypot(x + 0.5, y + 0.5) < 6.2) {
@@ -223,13 +224,29 @@ function post(): VoxelModel {
       }
     }
   }
-  model.box([-8, -8, 30], [7, 7, 32], GOLD);
-  blob(model, [0, 0, 39], [7, 7, 7], "#d6504a");
-  model.paint((_x, _y, z) => {
-    if (z < 33) {
+  model.box([-7, -7, 20], [6, 6, 21], GOLD);
+  model.box([-3, -3, 22], [2, 2, 24], GOLD_DARK);
+  const [middle, radius] = [34, 10];
+  blob(model, [0, 0, middle], [radius, radius, radius], "#d6504a");
+  model.paint((x, y, z) => {
+    if (z < 25) {
       return null;
     }
-    return z > 40 ? null : z > 37 ? INDIGO_DARK : IVORY;
+    const up = z + 0.5 - middle;
+    // A button towards each corner: one always faces the camera, whichever way it turned.
+    const corner = [1, -1].flatMap((a) => [1, -1].map((b) => [a, b] as const));
+    const far = Math.min(
+      ...corner.map(([a, b]) =>
+        Math.hypot(x + 0.5 - a * radius * 0.7, y + 0.5 - b * radius * 0.7, up),
+      ),
+    );
+    if (far < 2.6) {
+      return "#ffffff";
+    }
+    if (far < 4.2 || Math.abs(up) < 1.5) {
+      return INK;
+    }
+    return up < 0 ? IVORY : null;
   });
   return model;
 }
@@ -320,8 +337,8 @@ export const sheet: MapSheet = {
       r: { prop: lines("touche", [-4, -3, 1, 1]), turns: 2 },
       b: { prop: own("bloc", "Bloc d'entraînement", 0.5, pad) },
       p: { prop: own("colonne", "Colonne", 2, post) },
-      s: { prop: kit("statue-rhinoferos"), turns: 2 },
-      t: { prop: kit("statue-rhinoferos") },
+      s: { prop: kit("statue-rhinoferos") },
+      t: { prop: kit("statue-rhinoferos"), turns: 2 },
     },
     walls: roomWalls("arene-officielle", 4, {
       "x-min": ["gradins-ouest", "Gradins ouest", () => stand(HEIGHT, STAND, 3)],

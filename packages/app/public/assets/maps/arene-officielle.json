@@ -304,8 +304,8 @@
     }
   },
   "decorations": [
-    { "kind": "prop:statue-rhinoferos", "x": 0, "y": 1, "turns": 2 },
-    { "kind": "prop:statue-rhinoferos", "x": 13, "y": 1, "turns": 2 },
+    { "kind": "prop:statue-rhinoferos", "x": 0, "y": 1 },
+    { "kind": "prop:statue-rhinoferos", "x": 13, "y": 1 },
     { "kind": "prop:arene-officielle-lignes-bout", "x": 3, "y": 4, "turns": 2 },
     { "kind": "prop:arene-officielle-lignes-touche", "x": 3, "y": 5 },
     { "kind": "prop:arene-officielle-bloc", "x": 4, "y": 5 },
@@ -321,8 +321,8 @@
     { "kind": "prop:arene-officielle-bloc", "x": 9, "y": 10 },
     { "kind": "prop:arene-officielle-lignes-touche", "x": 10, "y": 10, "turns": 2 },
     { "kind": "prop:arene-officielle-lignes-bout", "x": 3, "y": 12 },
-    { "kind": "prop:statue-rhinoferos", "x": 0, "y": 14 },
-    { "kind": "prop:statue-rhinoferos", "x": 13, "y": 14 }
+    { "kind": "prop:statue-rhinoferos", "x": 0, "y": 14, "turns": 2 },
+    { "kind": "prop:statue-rhinoferos", "x": 13, "y": 14, "turns": 2 }
   ],
   "surroundings": {
     "margin": 2,

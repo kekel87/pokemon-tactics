@@ -369,55 +369,78 @@ function pikachuStatue(): VoxelModel {
   return model;
 }
 
-/** The horned guard one meets on both sides of an old gym's door. */
+/** The horned guard one meets on both sides of an old gym's door: the drill on its nose tells who it is. */
 function rhydonStatue(): VoxelModel {
   const model = sculpt(
     [
+      // Belly, chest, skull, muzzle, jaw.
       [
-        [0, 1, 20],
-        [9.5, 8, 11],
+        [0, 2, 21],
+        [10, 8.5, 11],
       ],
       [
-        [0, -2, 35],
-        [7, 6.5, 6],
+        [0, 2, 31],
+        [8, 7, 6],
       ],
       [
-        [0, -7, 33],
-        [5, 4.5, 4],
+        [0, 0, 40],
+        [8, 7, 6],
       ],
       [
-        [0, 9, 10],
-        [3.4, 5, 3.4],
+        [0, -6, 38.5],
+        [6, 5, 3.6],
+      ],
+      [
+        [0, -5, 33.5],
+        [5, 4.4, 1.8],
       ],
     ],
     [
       [
-        [6, 0, 10],
-        [4.4, 5, 5],
+        [6, 1, 12],
+        [5, 6, 6],
       ],
       [
-        [6, -5, 7],
-        [3.6, 3, 1.8],
+        [6.4, -4.5, 8],
+        [4, 5, 2],
       ],
       [
-        [10, -3, 23],
-        [3, 4, 5],
+        [8.6, 1, 30],
+        [3.6, 4, 4.4],
       ],
     ],
   );
-  limb(model, [0, -10, 35], [0, -11.5, 45], 2.2, 0.8, SKIN);
   for (const side of [-1, 1]) {
-    limb(model, [side * 5, 0, 38], [side * 9, 1, 43], 2, 0.9, SKIN);
-    limb(model, [side * 10, -5, 20], [side * 8, -9, 22], 1.8, 1.4, SKIN);
+    // The arms open, ready to grab; the plates behind the cheeks lie back.
+    limb(model, [side * 10, 0, 28], [side * 9.6, -7, 23], 2.8, 2.2, SKIN);
+    limb(model, [side * 7, 2, 41], [side * 11, 6, 44], 2.6, 0.8, SKIN);
   }
+  for (const [z, reach] of [
+    [42, 9],
+    [32, 11],
+    [22, 11.5],
+  ] as const) {
+    limb(model, [0, reach - 3, z], [0, reach, z + 3], 2, 0.7, SKIN);
+  }
+  limb(model, [0, 8, 15], [9, 9.5, 13.5], 3.6, 1, SKIN);
   carved(model);
-  // The scales of its belly.
+  limb(model, [0, -8, 41], [0, -11, 53], 3.2, 0.6, SKIN);
+  model.paint((x, y, z) =>
+    model.colorAt(x, y, z) === SKIN ? BRONZE[z % 3 === 0 ? 0 : x < 0 ? 2 : 1] : null,
+  );
+  // Belly scales, the mouth, the claws.
   model.paint((x, y, z) => {
-    const isBelly = y < -3 && z < 29 && Math.hypot((x + 0.5) / 6, (z - 19) / 8.5) < 1;
-    return isBelly ? (z % 4 === 0 ? STONE[0] : STONE[2]) : null;
+    if (y < -3 && z < 33 && Math.hypot((x + 0.5) / 6.6, (z - 21) / 10) < 1) {
+      return z % 4 === 0 ? STONE[0] : STONE[2];
+    }
+    if (z === 35 && y < -3) {
+      return CARVED_DARK;
+    }
+    return y < -7 && z > 5 && z < 9 && x % 3 === 0 ? CARVED_DARK : null;
   });
-  eyes(model, 4, -8, 36);
-  model.box([-4, -12, 32], [3, -9, 32], CARVED_DARK);
+  for (const x of [-7, 5]) {
+    model.box([x, -5, 41], [x + 1, -4, 42], CARVED_DARK);
+  }
   return model;
 }
 
@@ -688,7 +711,7 @@ export const FURNITURE: readonly Prop[] = [
     note: "Celle qui garde l'entrée des Arènes depuis Kanto. À mettre par deux.",
     footprint: [1, 1],
     height: 2,
-    redone: "Nouvelle statue, tu en voulais d'autres.",
+    redone: "Refaite : la corne dorée, le museau large, les pics du dos.",
     build: rhydonStatue,
   }),
   furniture({
