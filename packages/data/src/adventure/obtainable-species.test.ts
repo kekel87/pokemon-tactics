@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadData } from "../load-data";
-import { getSpeciesId } from "../loaders/reference-index";
+import { getSpeciesId, POKEMON_INDEX } from "../loaders/reference-index";
 import {
   ALOLA_REGION,
   GALAR_REGION,
@@ -60,6 +60,17 @@ describe("the Pokédex of the Adventure", () => {
       .filter((id) => !species.has(id));
 
     expect(missing).toEqual([]);
+  });
+
+  it("leaves nobody without the evolution of its kind", () => {
+    const playable = loadData().pokemon.map(({ id }) => id);
+    const evolving = new Set(EVOLUTIONS.map(({ from }) => from));
+    const stuck = [...withEvolutions([...wild(), ...single()])].filter(
+      (id) =>
+        !evolving.has(id) && playable.some((other) => POKEMON_INDEX.get(other)?.evolvesFrom === id),
+    );
+
+    expect(stuck).toEqual([]);
   });
 
   it("gives the regional forms too", () => {

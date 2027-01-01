@@ -27,6 +27,7 @@ describe("Paldea, one-time Pokemon and gifts (plan 333)", () => {
         munkidori: ["paldea-hall-of-fame", 70],
         fezandipiti: ["paldea-hall-of-fame", 70],
         ogerpon: ["paldea-hall-of-fame", 70],
+        "ursaluna-bloodmoon": ["paldea-hall-of-fame", 70],
       });
       expect(gifts).toEqual({ koraidon: ["paldea-way-home", 68] });
     },

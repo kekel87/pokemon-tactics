@@ -11,6 +11,8 @@ const FORM_GROUPS: readonly (readonly string[])[] = [
   ["kyurem", "kyurem-white", "kyurem-black"],
   ["hoopa", "hoopa-unbound"],
   ["zygarde", "zygarde-10"],
+  // La cape suit le lieu du dernier combat de Cheniti dans le jeu : elle se choisit ici une fois Cheniselle.
+  ["wormadam", "wormadam-sandy", "wormadam-trash"],
 ];
 
 /** L'attaque qui vient avec la forme. */

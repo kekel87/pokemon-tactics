@@ -128,6 +128,9 @@ export const KALOS_FR = {
   "kalos.gift.lapras.place": "Parler au voyageur",
   "kalos.gift.lapras.text":
     "Un voyageur s'arrête ici pour de bon. Il te confie Lokhlass, qui aime tant la mer.",
+  "kalos.gift.floette.place": "Parler à AZ",
+  "kalos.gift.floette.text":
+    "AZ : « Trois mille ans à la chercher… Elle est revenue, {name}. Et elle a envie de voir le monde, à tes côtés. »",
   "kalos.serena.coumarine":
     "{name} ! L'Arène est en haut, au bout du monorail. Avant ça, montre-moi où tu en es.",
   "kalos.reward.powerPlant":
@@ -449,6 +452,9 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "kalos.gift.lapras.place": "Talk to the traveler",
   "kalos.gift.lapras.text":
     "A traveler is settling here for good. He entrusts you with Lapras, who loves the sea so much.",
+  "kalos.gift.floette.place": "Talk to AZ",
+  "kalos.gift.floette.text":
+    "AZ: “Three thousand years looking for her… She came back, {name}. And she wants to see the world, by your side.”",
   "kalos.serena.coumarine":
     "{name}! The Gym is up there, at the end of the monorail. Before that, show me how far you've come.",
   "kalos.reward.powerPlant":
@@ -765,6 +771,9 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.gift.lapras.place": "Hablar con el viajero",
   "kalos.gift.lapras.text":
     "Un viajero se queda aquí para siempre. Te confía a Lapras, que adora el mar.",
+  "kalos.gift.floette.place": "Hablar con AZ",
+  "kalos.gift.floette.text":
+    "AZ: «Tres mil años buscándola… Ha vuelto, {name}. Y quiere ver el mundo, a tu lado».",
   "kalos.serena.coumarine":
     "¡{name}! El Gimnasio está arriba, al final del monorraíl. Antes, enséñame cuánto has avanzado.",
   "kalos.reward.powerPlant":

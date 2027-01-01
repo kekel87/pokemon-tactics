@@ -500,6 +500,16 @@ export const KALOS_STORY = {
       level: 30,
       needs: { badge: "rumble-badge" },
     },
+    {
+      // AZ la confie dans Légendes Z-A, à Illumis aussi.
+      id: "kalos-floette-eternal",
+      nodeId: "lumiose-city",
+      label: "kalos.gift.floette.place",
+      text: "kalos.gift.floette.text",
+      choices: ["floette-eternal"],
+      level: 50,
+      needs: CHAMPION,
+    },
   ],
   edgeLocks: [
     {

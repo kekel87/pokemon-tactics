@@ -579,6 +579,12 @@ export const PALDEA_STORY = {
       nodeId: "tagtree-thicket-2",
       needs: { flag: PaldeaFlag.HallOfFame },
     },
+    {
+      species: "ursaluna-bloodmoon",
+      level: 70,
+      nodeId: "tagtree-thicket-south",
+      needs: { flag: PaldeaFlag.HallOfFame },
+    },
     // Les fabuleux de la génération, quand son Pokédex est complet (decision-1383).
     {
       species: "pecharunt",

@@ -40,6 +40,7 @@ describe("Kalos, one-time Pokemon and gifts (plan 330)", () => {
         tyrunt: ["kalos-glittering-freed", 20],
         lucario: ["kalos-mega-scene", 32],
         lapras: ["leader-korrina", 30],
+        "floette-eternal": ["kalos-hall-of-fame", 50],
       });
     },
   );

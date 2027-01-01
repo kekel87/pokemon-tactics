@@ -140,6 +140,9 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "swirlix", to: "slurpuff", item: "linking-cord" },
   { from: "phantump", to: "trevenant", item: "linking-cord" },
   { from: "pumpkaboo", to: "gourgeist", item: "linking-cord" },
+  { from: "pumpkaboo-small", to: "gourgeist-small", item: "linking-cord" },
+  { from: "pumpkaboo-large", to: "gourgeist-large", item: "linking-cord" },
+  { from: "pumpkaboo-super", to: "gourgeist-super", item: "linking-cord" },
   { from: "graveler-alola", to: "golem-alola", item: "linking-cord" },
   // Par lieu dans Soleil, par cette pierre ensuite.
   { from: "charjabug", to: "vikavolt", item: "thunder-stone" },
@@ -159,6 +162,7 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "milcery", to: "alcremie", item: "moon-stone" },
   // Des pierres d'après Rouge Feu. Mentali et Noctali demandent le jour et la nuit : le soleil et la lune ici.
   { from: "gloom", to: "bellossom", item: "sun-stone" },
+  { from: "sunkern", to: "sunflora", item: "sun-stone" },
   { from: "cottonee", to: "whimsicott", item: "sun-stone" },
   { from: "petilil", to: "lilligant", item: "sun-stone" },
   { from: "helioptile", to: "heliolisk", item: "sun-stone" },

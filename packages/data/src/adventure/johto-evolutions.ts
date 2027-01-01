@@ -48,6 +48,10 @@ export const JOHTO_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "pupitar", to: "tyranitar", level: 55 },
   // Selon ses statistiques dans le jeu (Kicklee, Tygnon ou Kapoera) : celui de Johto ici.
   { from: "tyrogue", to: "hitmontop", level: 20 },
+  // Bonheur dans le jeu : le niveau choisi pour Azurill, un bébé aussi.
+  { from: "pichu", to: "pikachu", level: 10 },
+  { from: "cleffa", to: "clefairy", level: 10 },
+  { from: "igglybuff", to: "jigglypuff", level: 10 },
   // Bonheur dans le jeu : le niveau choisi pour Nosferalto.
   { from: "togepi", to: "togetic", level: 40 },
 ];
