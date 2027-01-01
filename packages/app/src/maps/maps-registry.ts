@@ -430,6 +430,63 @@ export const ALL_MAPS: readonly MapEntry[] = [
     tags: [{ fr: "dénivelé", en: "elevation", es: "desnivel" }],
   },
   {
+    id: "arene-feu",
+    url: "assets/maps/arene-feu.json",
+    displayName: { fr: "Arène Feu", en: "Fire Gym", es: "Gimnasio Fuego" },
+    description: {
+      fr: "Une forge entre deux cuves de magma : la chaussée du milieu est courte mais risquée.",
+      en: "A forge between two magma vats: the middle causeway is short but risky.",
+      es: "Una forja entre dos cubas de magma: la calzada central es corta pero arriesgada.",
+    },
+    size: "14×16",
+    tags: [
+      { fr: "magma", en: "magma", es: "magma" },
+      { fr: "abris", en: "cover", es: "coberturas" },
+    ],
+  },
+  {
+    id: "arene-spectre",
+    url: "assets/maps/arene-spectre.json",
+    displayName: { fr: "Arène Spectre", en: "Ghost Gym", es: "Gimnasio Fantasma" },
+    description: {
+      fr: "Une vieille salle coupée par des rideaux que seuls les Spectres traversent.",
+      en: "An old hall split by curtains that only Ghosts pass through.",
+      es: "Una vieja sala dividida por cortinas que solo los Fantasma atraviesan.",
+    },
+    size: "14×16",
+    tags: [{ fr: "abris", en: "cover", es: "coberturas" }],
+  },
+  {
+    id: "arene-dragon",
+    url: "assets/maps/arene-dragon.json",
+    displayName: { fr: "Arène Dragon", en: "Dragon Gym", es: "Gimnasio Dragón" },
+    description: {
+      fr: "Un sanctuaire, son escalier qui s'enroule autour du sommet et ses deux bassins.",
+      en: "A shrine, its stairs winding around the summit and its two pools.",
+      es: "Un santuario, su escalera enroscada en torno a la cima y sus dos estanques.",
+    },
+    size: "14×16",
+    tags: [
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
+      { fr: "eau", en: "water", es: "agua" },
+    ],
+  },
+  {
+    id: "arene-acier",
+    url: "assets/maps/arene-acier.json",
+    displayName: { fr: "Arène Acier", en: "Steel Gym", es: "Gimnasio Acero" },
+    description: {
+      fr: "Un atelier coupé par une fosse : on y saute de partout, on en remonte par quatre rampes.",
+      en: "A workshop split by a pit: jump in anywhere, climb out by four ramps.",
+      es: "Un taller partido por un foso: se salta desde cualquier lado y se sale por cuatro rampas.",
+    },
+    size: "14×16",
+    tags: [
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
+      { fr: "abris", en: "cover", es: "coberturas" },
+    ],
+  },
+  {
     id: "repaire-rocket",
     url: "assets/maps/repaire-rocket.json",
     displayName: { fr: "Repaire Rocket", en: "Rocket Hideout", es: "Guarida Rocket" },

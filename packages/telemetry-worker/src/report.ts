@@ -1028,6 +1028,10 @@ export const MAP_NAMES: Record<string, string> = {
   "arene-psy": "Arène Psy",
   "arene-insecte": "Arène Insecte",
   "arene-vol": "Arène Vol",
+  "arene-feu": "Arène Feu",
+  "arene-spectre": "Arène Spectre",
+  "arene-dragon": "Arène Dragon",
+  "arene-acier": "Arène Acier",
   "repaire-rocket": "Repaire Rocket",
   "centre-pokemon": "Centre Pokémon",
 };

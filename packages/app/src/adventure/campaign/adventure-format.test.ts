@@ -167,6 +167,7 @@ describe("adventureFormat, on the real battle maps", () => {
       "assets/maps/archipel-pontons.json",
       "assets/maps/arene-eau.json",
       "assets/maps/arene-electrik.json",
+      "assets/maps/arene-feu.json",
       "assets/maps/arene-officielle.json",
       "assets/maps/arene-plante.json",
       "assets/maps/arene-psy.json",

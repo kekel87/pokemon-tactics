@@ -55,6 +55,10 @@ export const GYM_MAPS: ReadonlyMap<string, string> = new Map(
     "arene-psy": ["saffron-city", "mossdeep-city", "anistar-city"],
     "arene-insecte": ["azalea-town", "castelia-city", "santalune-city"],
     "arene-vol": ["violet-city", "fortree-city", "mistralton-city"],
+    "arene-feu": ["cinnabar-island", "lavaridge-town"],
+    "arene-spectre": ["ecruteak-city", "hearthome-city"],
+    "arene-dragon": ["blackthorn-city", "opelucid-city"],
+    "arene-acier": ["olivine-city", "canalave-city"],
     // Les stades de Galar, les terrains de Paldea et l'estrade du Doyen d'Alola sont en plein air.
     "simple-arena": [
       "turffield",
