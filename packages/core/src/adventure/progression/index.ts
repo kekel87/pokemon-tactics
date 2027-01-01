@@ -9,4 +9,3 @@ export {
   movesLearnedOnEvolving,
   trainerMovesAtLevel,
 } from "./level-up-moves";
-export { BASE_OBEDIENCE_LEVEL, ignoresOrder } from "./obedience";

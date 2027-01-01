@@ -1,4 +1,9 @@
-import { ADVENTURE_ITEMS, AdventureItemEffectKind, AdventureItemId } from "@pokemon-tactic/core";
+import {
+  ADVENTURE_ITEMS,
+  AdventureItemEffectKind,
+  AdventureItemId,
+  MAX_LEVEL,
+} from "@pokemon-tactic/core";
 import { LEVEL_EVOLUTIONS, loadData, type WildEncounterSlot } from "@pokemon-tactic/data";
 import {
   ADVENTURE_TEAM_SIZE,
@@ -38,15 +43,16 @@ export function moveToForget(
 }
 
 /** Ceux qui portent les combats : la moyenne des recrues toutes fraîches ne dirait rien de l'équipe. */
-const CORE_TEAM_SIZE = 3;
+/** Niveaux gagnés à l'entraînement après une défaite. */
+const LEVELS_PER_LOSS = 2;
+/** Aussi loin au-dessus de l'adversaire, ce n'est pas le niveau qui a manqué. */
+const USELESS_TRAINING_GAP = 20;
 
-/** Le niveau de l'équipe : la moyenne de ses plus forts. */
-export function teamLevel(team: readonly OwnedPokemon[]): number {
-  const strongest = team
-    .map((pokemon) => pokemon.level)
-    .sort((a, b) => b - a)
-    .slice(0, CORE_TEAM_SIZE);
-  return strongest.reduce((sum, level) => sum + level, 0) / Math.max(1, strongest.length);
+/** Le niveau à atteindre avant de retenter ce combat ; 0 : le retenter tel quel. */
+export function levelAfterLoss(level: number, foeLevel: number): number {
+  return level >= foeLevel + USELESS_TRAINING_GAP
+    ? 0
+    : Math.min(MAX_LEVEL, level + LEVELS_PER_LOSS);
 }
 
 function healthOf(team: readonly OwnedPokemon[]): number {
@@ -140,6 +146,7 @@ export function trainingNode(
   encounters: Readonly<Record<string, readonly WildEncounterSlot[]>>,
   candidates: readonly { readonly node: string; readonly distance: number }[],
   level: number,
+  battleLevel: (level: number) => number,
 ): string | null {
   const rated = candidates.flatMap(({ node, distance }) => {
     const table = encounters[node] ?? [];
@@ -150,7 +157,7 @@ export function trainingNode(
     const wildLevel =
       table.reduce((sum, slot) => sum + (slot.weight * (slot.minLevel + slot.maxLevel)) / 2, 0) /
       weight;
-    return [{ node, distance, level: wildLevel }];
+    return [{ node, distance, level: battleLevel(wildLevel) }];
   });
   const fair = rated.filter((entry) => entry.level <= level);
   if (fair.length === 0) {

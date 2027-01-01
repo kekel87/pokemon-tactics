@@ -4,25 +4,17 @@ import {
   MAX_LEVEL,
   PokemonGender,
 } from "@pokemon-tactic/core";
-import {
-  adventureSpecies,
-  getPokemonName,
-  getTypeName,
-  loadData,
-  type ObedienceStep,
-} from "@pokemon-tactic/data";
+import { adventureSpecies, getPokemonName, getTypeName, loadData } from "@pokemon-tactic/data";
 import { createTypeChip, GENDER_SYMBOL } from "@pokemon-tactic/ui-dom";
 import { getLanguage } from "../../i18n";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getItemIconUrl } from "../../team/item-icon-sheet";
 import { el } from "../../ui/dom/screens/elements";
 import { maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
-import { requireAdventure } from "../campaign/adventure-store";
 import { type Feature, OPENS_AFTER } from "../campaign/finished-regions";
-import { missingObedience } from "../campaign/obedience";
+import { levelPrice } from "../campaign/level-curve";
 import { experienceProgress } from "../campaign/outcome-rewards";
-import { regionalStory } from "./regional-text";
-import { badgeName, itemName, story } from "./story-text";
+import { itemName, story } from "./story-text";
 
 /** Un bouton d'un panneau ; `testid` : sa famille, par laquelle le focus survit au re-rendu. */
 export type PanelButton = (label: string, run: () => void, testid: string) => HTMLButtonElement;
@@ -86,22 +78,13 @@ export function experienceToNext({ species, level, experience }: OwnedPokemon): 
     return null;
   }
   const next = experienceForLevel(adventureSpecies(species).growthRate, level + 1);
-  return story("panel.toNext", { amount: Math.max(0, next - experience) });
+  return story("panel.toNext", {
+    amount: Math.ceil(Math.max(0, next - experience) * levelPrice(level)),
+  });
 }
 
 export function experienceGauge(pokemon: OwnedPokemon): HTMLElement {
   return gauge("adv-xp", experienceProgress(pokemon.species, pokemon.level, pokemon.experience));
-}
-
-/** Le Pokémon n'obéit pas toujours : ce qu'il manque ; rien s'il obéit. */
-export function disobedienceNote(pokemon: OwnedPokemon): HTMLElement[] {
-  const missing = missingObedience(requireAdventure(), pokemon);
-  if (missing === null) {
-    return [];
-  }
-  const warning = el("small", "adv-warning", "adv-disobeys");
-  warning.textContent = disobedienceWarning(missing);
-  return [warning];
 }
 
 /** La Méga-Gemme portée, et de quoi en changer. */
@@ -133,16 +116,6 @@ export function gauge(className: string, fraction: number, fillClass = ""): HTML
   fill.style.width = `${Math.round(100 * Math.min(1, Math.max(0, fraction)))}%`;
   bar.append(fill);
   return bar;
-}
-
-/** Ce qui manque pour que ce Pokémon obéisse. */
-function disobedienceWarning(missing: ObedienceStep): string {
-  if ("badgeCount" in missing) {
-    return story("panel.disobeysBadges", { count: String(missing.badgeCount) });
-  }
-  return "badge" in missing
-    ? regionalStory(requireAdventure(), "panel.disobeys", { badge: badgeName(missing.badge) })
-    : story("panel.disobeysLeague");
 }
 
 /** Ce qui manque pour ouvrir ce réglage. */

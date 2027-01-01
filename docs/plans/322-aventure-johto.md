@@ -209,11 +209,12 @@ sprites de grille restent empruntés à des personnages proches (`trainer-charac
 
 **Le voyage et l'obéissance** (tranche 6)
 
-- **Partir** : au Plateau Indigo, une fois la Ligue de la région gagnée. **Revenir** : au même endroit, ou depuis la
+- **Partir** : au Plateau Indigo ou depuis la ville de départ, une fois une première Ligue gagnée, où qu'elle soit. **Revenir** : au même endroit, ou depuis la
   ville de départ, sans attendre d'avoir fini la seconde région. L'équipe est soignée à chaque voyage.
 - **Seconde région** : l'intro du professeur est courte et salue le Maître de la Ligue ; ni nom, ni leçon, ni tutoriel de combat.
 - **Équipe pleine** : le starter va au PC, à prendre au premier Centre Pokémon.
-- **Obéissance** (`decision-1212`) : seuls les Pokémon reçus ou capturés dans une autre région sont visés, et seuls
+- **Obéissance** (`decision-1212`), retirée le 2027-01-01 avec la montée sur dix régions (`campaign/level-curve.ts`,
+  `decision-1358`, `decision-1401`) : seuls les Pokémon reçus ou capturés dans une autre région sont visés, et seuls
   comptent les badges de la région en cours, comme dans les jeux.
 
   | Badges | Rouge Feu, à Kanto | HeartGold, à Johto |

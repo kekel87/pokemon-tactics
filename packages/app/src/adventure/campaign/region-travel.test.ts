@@ -33,20 +33,13 @@ function inJohto() {
 }
 
 describe("departuresAt", () => {
-  it("opens the other regions from Indigo Plateau once the League is won, not before", () => {
+  it("opens the other regions from the first town and the League once it is won, not before", () => {
     const save = buildTestSave("kanto-fini");
+    const others = [Johto, Hoenn, Sinnoh, Unova, Kalos, Alola, Galar, Paldea];
 
-    expect(departuresAt(save, "indigo-plateau")).toEqual([
-      Johto,
-      Hoenn,
-      Sinnoh,
-      Unova,
-      Kalos,
-      Alola,
-      Galar,
-      Paldea,
-    ]);
-    expect(departuresAt(save, "pallet-town")).toEqual([]);
+    expect(departuresAt(save, "indigo-plateau")).toEqual(others);
+    expect(departuresAt(save, "pallet-town")).toEqual(others);
+    expect(departuresAt(save, "cerulean-city")).toEqual([]);
     save.flags = save.flags.filter((flag) => flag !== Flag.HallOfFame);
     expect(departuresAt(save, "indigo-plateau")).toEqual([]);
   });
@@ -78,11 +71,12 @@ describe("departuresAt", () => {
     expect(departuresAt(buildTestSave("hoenn-ligue"), "ever-grande-city")).toEqual([]);
   });
 
-  it("leads back from the first town to a region already begun", () => {
+  it("lets a region begun be left for any other, without winning its League", () => {
     const save = inJohto();
+    const others = [Kanto, Hoenn, Sinnoh, Unova, Kalos, Alola, Galar, Paldea];
 
-    expect(departuresAt(save, "new-bark-town")).toEqual([Kanto]);
-    expect(departuresAt(save, "indigo-plateau")).toEqual([]);
+    expect(departuresAt(save, "new-bark-town")).toEqual(others);
+    expect(departuresAt(save, "indigo-plateau")).toEqual(others);
     expect(departuresAt(buildTestSave("johto-depart"), "new-bark-town")).toEqual([]);
   });
 });
@@ -168,7 +162,8 @@ describe("travelToRegion", () => {
       lastCenter: "viridian-city",
       wilds: kanto.wilds,
     });
-    expect(wildSightings(save)).toEqual(sighted);
+    // Les badges gagnés ailleurs ont pu les faire évoluer.
+    expect(wildSightings(save).map(({ node }) => node)).toEqual(sighted.map(({ node }) => node));
     expect(regionBadgeCount(save)).toBe(8);
     expect(starterOf(save)).toBe("squirtle");
     expect(rivalAt(save, "cerulean-city")?.id).toBe(rivalAt(kanto, "cerulean-city")?.id);
@@ -218,7 +213,7 @@ describe("the save of a player who travelled", () => {
     travelToRegion(save, Hoenn);
 
     expect(save.position).toBe("littleroot-town");
-    expect(departuresAt(save, "littleroot-town")).toEqual([Kanto, Johto]);
+    expect(departuresAt(save, "littleroot-town")).toContain(Johto);
     expect(migrateSave(JSON.parse(JSON.stringify(save)))).toEqual(save);
     travelToRegion(save, Johto);
     expect(save.position).toBe("new-bark-town");

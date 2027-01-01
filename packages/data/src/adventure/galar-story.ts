@@ -1,4 +1,3 @@
-import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   BADGE_COUNT_FOR_LEAGUE,
   BICYCLE,
@@ -133,18 +132,6 @@ export const GALAR_STORY = {
     "leader-piers": "galar-dark-badge",
     "leader-raihan": "galar-dragon-badge",
   },
-  // Bulbapedia, « Badge », relevé du 2026-12-25.
-  obedienceAtStart: 20,
-  obedience: [
-    { badge: "galar-grass-badge", level: 25 },
-    { badge: "galar-water-badge", level: 30 },
-    { badge: "galar-fire-badge", level: 35 },
-    { badge: "galar-fighting-badge", level: 40 },
-    { badge: "galar-fairy-badge", level: 45 },
-    { badge: "galar-rock-badge", level: 50 },
-    { badge: "galar-dark-badge", level: 55 },
-    { badge: "galar-dragon-badge", level: MAX_LEVEL },
-  ],
   championFlag: GalarFlag.HallOfFame,
   congratulations: [{ by: LEON, text: "galar.leon.hallOfFame" }],
   rival: {

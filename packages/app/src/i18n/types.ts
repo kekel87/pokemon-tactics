@@ -291,6 +291,7 @@ export interface Translations {
   "battle.moneyLeft": string;
   "battle.rewardLevel": string;
   "battle.rewardLevelUp": string;
+  "battle.rewardCatchUp": string;
   "battle.rewardLearned": string;
   "battle.rewardWantsToLearn": string;
   "battle.fall": string;
@@ -304,7 +305,6 @@ export interface Translations {
   "battle.notVeryEffective": string;
   "battle.mostlyIneffective": string;
   "battle.confused": string;
-  "battle.orderIgnored": string;
   "battle.infatuated": string;
   "battle.blocked": string;
   "battle.hits": string;
@@ -1492,7 +1492,6 @@ export interface Translations {
   "battleLog.fieldTerrainPosted": string;
   "battleLog.finalGambitApplied": string;
   "battleLog.flinched": string;
-  "battleLog.orderIgnored": string;
   "battleLog.focusInterrupted": string;
   "battleLog.futureSightFailed": string;
   "battleLog.futureSightPosted": string;

@@ -595,7 +595,7 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   Levalendura.
 - **Ellipses** (ombres, sillages) : toujours par `drawOval`, précuites hors écran ; tracées sur le grand canvas, la carte
   graphique les rate parfois et raye l'écran d'un trait noir.
-- **Zooms** : ×0,25 à ×4 (`WORLD_MAP_ZOOMS`), départ ×2, `imageSmoothingEnabled = false`. Sous ×1, vue de loin : arbres
+- **Zooms** : ×0,25 à ×4 (`WORLD_MAP_ZOOMS`), départ ×1 ; tout dézoomé, seuls les noms de régions restent (`region`, 32 px) ; `imageSmoothingEnabled = false`. Sous ×1, vue de loin : arbres
   immobiles. Le plus petit cran permis dépend de l'écran et de la zone.
 - **Ordre de dessin** (`DEPTH_WORLD_MAP_*`) : eau, vaguelettes et reflets, terre, écume, tracés, ronds, Taupiqueur,
   Magicarpe et Ronflex endormi (sur son étape, décalé de `WORLD_MAP_SNORLAX_SHIFT` 16 px vers le passage qu'il ferme), arbres, décor posé (l'Océane, le panache du volcan de Cramois'Île), icônes des villes et des lieux (par-dessus tracés, ronds et arbres), repères, ombres au sol,
@@ -632,7 +632,7 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   la Caverne Azurée (rive, eau et écume de la côte).
 - **Ciel** : 30 nuages à 0,9 d'opacité, 0,12 quand ils passent au-dessus de Red (l'ombre au sol reste, 0,2).
 - **Pokémon du décor** (images choisies sur planche, `PMD_STRIPS` de `scripts/pack-world-map.ts`) : vols de 1 à 3
-  près de la vue toutes les 7 à 14 s, Goélise, Roucoups et Papilusion le jour, Nosferapti la nuit ; Taupiqueur qui
+  près de la vue toutes les 7 à 14 s, les volants de la région le jour et la nuit (`wildlife.ts`) ; Taupiqueur qui
   creuse, se montre 2,6 s et replonge près des deux entrées de la Grotte Taupiqueur (chacune à son tour quand on
   les voit toutes les deux), Magicarpe qui saute près de la côte, chacun toutes les 8 à 20 s ; sprites PMD à la
   moitié de l'échelle de Red.
@@ -643,7 +643,7 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   noms et les ronds.
 - **Par région** (`region-map-look.ts`, plan 322) : atlas, noms des lieux traversés, décor posé ; le reste est commun.
 - **Terrain du Japon** (prototype P17) : reliefs des jeux et vraie terre fondus dans la hauteur, sans brume ; mer par
-  distance réelle à la côte ; forêts entre les régions dans `japan-forests.ts` ; Wailmer, Lokhlass et Wailord au large.
+  distance réelle à la côte ; forêts entre les régions dans `japan-forests.ts` ; au large, les nageurs de `wildlife.ts`, le corps sous l'eau en transparence.
 - **Terrain des cinq autres régions** : mêmes règles, dans `scripts/terrain-painter.ts` (`pnpm build-<région>-terrain`,
   puis `build-world-map` et `pack-world-map`) ; un bois ne pousse ni sur un chemin ni contre une ville.
 - **Jour / soir / nuit** : 60 s par phase, le dernier quart fondu dans la suivante ; teintes multipliées

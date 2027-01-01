@@ -1,4 +1,3 @@
-import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   BADGE_COUNT_FOR_LEAGUE,
   badgeStep,
@@ -172,12 +171,6 @@ export const PALDEA_STORY = {
     "leader-tulip": "paldea-psychic-badge",
     "leader-grusha": "paldea-ice-badge",
   },
-  // Le nombre de badges compte, pas lesquels (WikiDex, « Medalla de Gimnasio Bicho », lu le 2026-12-25).
-  obedienceAtStart: 20,
-  obedience: [
-    ...[25, 30, 35, 40, 45, 50, 55].map((level, index) => ({ badgeCount: index + 1, level })),
-    { badgeCount: BADGE_COUNT_FOR_LEAGUE, level: MAX_LEVEL },
-  ],
   championFlag: PaldeaFlag.HallOfFame,
   congratulations: [{ by: GEETA, text: "paldea.geeta.hallOfFame" }],
   rival: {

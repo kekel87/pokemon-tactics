@@ -54,7 +54,7 @@ export interface OwnedPokemon {
   abilitySlot?: AbilitySlot;
   /** Tiré une fois à la création ; il survit au combat, à l'évolution et au voyage. */
   gender: PokemonGender;
-  /** La région où il a été reçu ou capturé : ailleurs, il n'obéit pas toujours (`obedience.ts`). */
+  /** La région où il a été reçu ou capturé. */
   origin: AdventureRegionId;
   /** Pour les seules espèces à deux branches (Chenipotte, Coquiperl) : laquelle il suivra. */
   personality?: number;

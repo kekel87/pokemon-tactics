@@ -31,7 +31,6 @@ import { currentAbilityOf } from "../campaign/team-settings";
 import { pixelIcon } from "../world-map/pixel-icon";
 import type { PokemonEditor } from "./pokemon-editor";
 import {
-  disobedienceNote,
   experienceGauge,
   experienceToNext,
   gauge,
@@ -397,7 +396,7 @@ function identity(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
     info.append(note(next));
   }
   head.append(portrait, info);
-  column.append(head, ...disobedienceNote(pokemon));
+  column.append(head);
 
   if (screen.editor?.uid === pokemon.uid) {
     column.append(screen.editor.settings);

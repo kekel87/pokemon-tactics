@@ -2,6 +2,7 @@ import { createPrng } from "@pokemon-tactic/core";
 import { getSpeciesId, type WildEncounterSlot } from "@pokemon-tactic/data";
 import type { AdventureBattleOutcome, WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
+import { foeLevel } from "../campaign/level-curve";
 import { regionOf } from "./regions";
 import {
   arrivalEvent,
@@ -68,7 +69,7 @@ function isHeld(save: AdventureSave, nodeId: string): boolean {
 }
 
 function dominates(save: AdventureSave, table: readonly WildEncounterSlot[]): boolean {
-  const highestRoute = Math.max(...table.map((slot) => slot.maxLevel));
+  const highestRoute = Math.max(...table.map((slot) => foeLevel(save, slot.maxLevel)));
   const highestTeam = Math.max(0, ...save.team.map((pokemon) => pokemon.level));
   return highestTeam > highestRoute + OVERLEVEL_MARGIN;
 }

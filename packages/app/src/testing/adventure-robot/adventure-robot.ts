@@ -5,7 +5,7 @@ import {
   findWorldMapPath,
   levelForExperience,
   MAX_KNOWN_MOVES,
-  MAX_LEVEL,
+  PlayerId,
   type WorldMap,
   WorldMapGraph,
   WorldMapNodeKind,
@@ -37,6 +37,7 @@ import {
   startAdventure,
   updateAdventure,
 } from "../../adventure/campaign/adventure-store";
+import { foeLevel, teamLevel } from "../../adventure/campaign/level-curve";
 import { isMegaStone } from "../../adventure/campaign/mega-stones";
 import { movePokemon } from "../../adventure/campaign/pokemon-places";
 import type { DialogueLine } from "../../adventure/dialogue/dialogue-box";
@@ -75,9 +76,9 @@ import { playRobotBattle, type RobotBattle } from "./robot-battle";
 import {
   hasSpareBall,
   isFit,
+  levelAfterLoss,
   moveToForget,
   nextPurchase,
-  teamLevel,
   trainingNode,
   wantsRecruit,
   wantsSpecies,
@@ -93,7 +94,7 @@ export interface RobotOptions {
   readonly sweep?: boolean;
   /** L'ordre des routes ouvertes ensemble (`QuestStep.route`) ; sans lui, celui que la région conseille. */
   readonly routes?: readonly string[];
-  /** Une partie déjà jouée ailleurs : le robot voyage jusqu'à `region` avant de commencer. */
+  /** Une partie déjà commencée ; venue d'une autre région, le robot voyage d'abord jusqu'à `region`. */
   readonly save?: AdventureSave;
   /** À l'arrivée, seul le nouveau starter reste dans l'équipe ; les autres attendent au PC. */
   readonly freshTeam?: boolean;
@@ -105,8 +106,6 @@ export interface RobotOptions {
 
 /** Défaites contre le même adversaire avant de déclarer la partie bloquée. */
 const MAX_LOSSES_PER_FOE = 12;
-/** Niveaux gagnés à l'entraînement après une défaite. */
-const LEVELS_PER_LOSS = 2;
 /** Pas de suite sans combat ni rien de neuf dans la partie, trajets non compris. */
 const MAX_IDLE_STEPS = 20;
 /** Passages au même lieu, une fois la trame finie, avant de le laisser. */
@@ -199,7 +198,9 @@ export class AdventureRobot {
         startAdventure(save);
       } else {
         startAdventure(this.options.save);
-        await this.changeRegion();
+        if (this.options.save.region !== this.options.region) {
+          await this.changeRegion();
+        }
       }
       this.director.start();
       await this.settle();
@@ -228,13 +229,14 @@ export class AdventureRobot {
   private async changeRegion(): Promise<void> {
     const { region } = this.options;
     const from = regionOf(requireAdventure());
+    const { home } = from.story;
     this.openMap(await from.loadWorldMap());
     await this.repeat(async () => {
-      if (requireAdventure().position === from.story.gateway) {
+      if (requireAdventure().position === home) {
         return false;
       }
       if (isFit(requireAdventure())) {
-        await this.travel(from.story.gateway);
+        await this.travel(home);
       } else {
         await this.heal();
       }
@@ -407,7 +409,7 @@ export class AdventureRobot {
     }
     const [group = []] = trainerGroups(save, pendingTrainers(save, nodeId));
     const highest = Math.max(0, ...group.flatMap(({ team }) => team.map(({ level }) => level)));
-    return highest >= teamLevel(save.team);
+    return foeLevel(save, highest) >= teamLevel(save.team);
   }
 
   private actionsHere(openShop: (items: readonly AdventureItemId[]) => void = () => undefined) {
@@ -495,7 +497,7 @@ export class AdventureRobot {
       leave: (result) => this.director.playReturn(result),
     });
     if (encounter.kind === "trainer") {
-      this.logLeader(encounter.trainerIds, before, outcome.won);
+      this.logLeader(encounter.trainerIds, foeLevelsOf(battle.state), before, outcome.won);
     }
     this.countBattle(encounter, foe, battle, outcome);
     await afterBattle.end(() => undefined);
@@ -504,15 +506,19 @@ export class AdventureRobot {
   }
 
   /** Les niveaux des deux camps à chaque Champion et membre de la Ligue : de quoi juger l'équilibre. */
-  private logLeader(trainerIds: readonly string[], before: AdventureSave, won: boolean): void {
+  private logLeader(
+    trainerIds: readonly string[],
+    foeLevels: readonly number[],
+    before: AdventureSave,
+    won: boolean,
+  ): void {
     const [leader] = trainerIds.map(findTrainer);
     if (leader === undefined || leader.kind === "route" || leader.kind === "rocket") {
       return;
     }
-    const levels = (team: readonly { readonly level: number }[]): string =>
-      team.map(({ level }) => level).join(", ");
+    const levels = before.team.map(({ level }) => level).join(", ");
     this.options.log(
-      `    ${leader.name} (${levels(leader.team)}) contre ${levels(before.team)} : ${won ? "gagné" : "perdu"}`,
+      `    ${leader.name} (${foeLevels.join(", ")}) contre ${levels} : ${won ? "gagné" : "perdu"}`,
     );
   }
 
@@ -531,7 +537,6 @@ export class AdventureRobot {
       stage.wildBattles++;
     }
     stage.captures += outcome.captured.length;
-    stage.ignoredOrders += battle.ignoredOrders;
     for (const mega of battle.megas) {
       stage.megas[mega] = (stage.megas[mega] ?? 0) + 1;
     }
@@ -550,8 +555,10 @@ export class AdventureRobot {
     if (losses >= MAX_LOSSES_PER_FOE) {
       throw new RobotStop(`${losses} défaites contre ${foe}`);
     }
-    // Au-delà du niveau 100, l'entraînement ne finirait jamais.
-    this.targetLevel = Math.min(MAX_LEVEL, teamLevel(requireAdventure().team) + LEVELS_PER_LOSS);
+    this.targetLevel = levelAfterLoss(
+      teamLevel(requireAdventure().team),
+      Math.max(...foeLevelsOf(battle.state)),
+    );
   }
 
   /** Écrit, relit et rouvre la partie comme un joueur qui ferme l'onglet. */
@@ -777,7 +784,12 @@ export class AdventureRobot {
           path.every((step) => blockingTrainers(save, step.to).length === 0),
       )
       .map(([node, path]) => ({ node, distance: path.length }));
-    const node = trainingNode(regionOf(save).encounters, candidates, teamLevel(save.team));
+    const node = trainingNode(
+      regionOf(save).encounters,
+      candidates,
+      teamLevel(save.team),
+      (level) => foeLevel(save, level),
+    );
     if (node === null) {
       // Rien d'ouvert, comme à Renouet avant le Pokédex : la trame d'abord.
       this.targetLevel = 0;
@@ -925,6 +937,12 @@ export class AdventureRobot {
     this.note(`choix inconnu du robot : ${options.join(" / ")}`);
     return 0;
   }
+}
+
+function foeLevelsOf(state: BattleState): number[] {
+  return [...state.pokemon.values()]
+    .filter(({ playerId, isTrainer }) => playerId === PlayerId.Player2 && isTrainer !== true)
+    .map(({ level }) => level);
 }
 
 /** Qui reste debout dans un combat qui ne finit pas, pour comprendre ce qui tourne en rond. */

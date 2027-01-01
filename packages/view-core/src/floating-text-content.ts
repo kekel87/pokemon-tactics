@@ -338,15 +338,6 @@ export function floatingTextsFor(
         },
       ];
 
-    case BattleEventType.OrderIgnored:
-      return [
-        {
-          pokemonId: event.pokemonId,
-          text: context.translate("battle.orderIgnored"),
-          color: BATTLE_TEXT_COLOR_FLINCH,
-        },
-      ];
-
     case BattleEventType.Flinched:
       return [
         {

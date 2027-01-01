@@ -228,23 +228,13 @@ export interface QuestStep {
   readonly route?: string;
 }
 
-/** Ce que fait obéir un badge ou un moment de la trame (la Ligue gagnée), jusqu'à ce niveau. */
-export type ObedienceStep = { readonly level: number } & (
-  | { readonly badge: string }
-  /** Dans une région dont les Arènes se font dans n'importe quel ordre. */
-  | { readonly badgeCount: number }
-  | { readonly flag: string }
-);
-
 /** Les textes communs qu'une région dit à sa façon : les épreuves d'Alola, la Ligue de Galar, les dominants de Paldea. */
 export type RegionWording =
   | "menu.gym"
   | "gym.trainer"
   | "badge.got"
   | "panel.badgeCase"
-  | "panel.disobeys"
   | "adventure.saveSummary"
-  | "travel.first"
   | "travel.open"
   | "trial.next"
   | "trial.totem"
@@ -272,13 +262,6 @@ export interface RegionStory<Text extends string> {
   readonly badgeOfLeader: Readonly<Record<string, string>>;
   /** Le starter du joueur → le champion qu'il affronte, dans une Arène qui en a plusieurs. */
   readonly leaderAgainst?: Readonly<Record<string, string>>;
-  /**
-   * Badge → niveau jusqu'où il fait obéir un Pokémon venu d'une autre région (decision-1212), du plus bas
-   * au plus haut ; le dernier les fait tous obéir.
-   */
-  readonly obedience: readonly ObedienceStep[];
-  /** Le niveau qui obéit sans aucun badge ; sans lui, `BASE_OBEDIENCE_LEVEL`. */
-  readonly obedienceAtStart?: number;
   /** Posé quand la Ligue de la région est gagnée. */
   readonly championFlag: string;
   /** Ce qu'on dit au nouveau Maître, juste avant le Hall d'Honneur. */

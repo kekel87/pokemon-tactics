@@ -1,4 +1,3 @@
-import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   BADGE_COUNT_FOR_LEAGUE,
   BICYCLE,
@@ -121,13 +120,6 @@ export const KANTO_STORY = {
     "leader-blaine": "volcano-badge",
     "leader-giovanni": "earth-badge",
   },
-  // Rouge Feu : `IsMonDisobedient`, pret/pokefirered `ce6406d8`, `src/battle_util.c`.
-  obedience: [
-    { badge: "cascade-badge", level: 30 },
-    { badge: "rainbow-badge", level: 50 },
-    { badge: "marsh-badge", level: 70 },
-    { badge: "earth-badge", level: MAX_LEVEL },
-  ],
   championFlag: KantoFlag.HallOfFame,
   congratulations: [{ by: OAK, text: "oak.hallOfFame" }],
   rival: {

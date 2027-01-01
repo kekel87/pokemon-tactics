@@ -1,7 +1,8 @@
-import { AdventureRegionId } from "@pokemon-tactic/data";
+import { AdventureRegionId, badgesOf } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLanguage } from "../../i18n";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
+import { REGIONS } from "../story/regions";
 import type { AdventureBattleOutcome } from "./adventure-combat";
 import { createOwnedPokemon, newAdventureSave } from "./adventure-save";
 import { buildOutcomeRewards } from "./outcome-rewards";
@@ -49,6 +50,26 @@ describe("buildOutcomeRewards", () => {
         name.startsWith("move:"),
       ),
     ).toBe(true);
+  });
+
+  it("tells how much faster a late one grows, and only in a later region", () => {
+    const save = newAdventureSave("Red", AdventureRegionId.Johto);
+    for (const [species, level] of [
+      ["charizard", 45],
+      ["cyndaquil", 5],
+    ] as const) {
+      save.team.push(createOwnedPokemon(save, species, level, () => 0.5));
+      save.nextUid++;
+    }
+    const catchUps = () =>
+      buildOutcomeRewards(save, wildWin(20), (moveId) => moveId)?.pokemon.map(
+        ({ catchUp }) => catchUp,
+      );
+    expect(catchUps()).toEqual([undefined, undefined]);
+
+    save.badges.push(...badgesOf(REGIONS.kanto.story));
+
+    expect(catchUps()).toEqual([undefined, expect.any(Number)]);
   });
 
   it("leaves out a fainted Pokemon, which gains nothing", () => {

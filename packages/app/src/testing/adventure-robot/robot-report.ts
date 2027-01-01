@@ -45,8 +45,6 @@ export interface StageRecord {
   captures: number;
   /** Tours du combat le plus long. */
   longestBattle: number;
-  /** Attaques perdues par désobéissance. */
-  ignoredOrders: number;
   /** Combats où cette Méga est apparue, d'un camp ou de l'autre. */
   megas: Record<string, number>;
   /** À la fin de l'étape. */
@@ -82,7 +80,6 @@ export function newStage(label: string): StageRecord {
     losses: {},
     captures: 0,
     longestBattle: 0,
-    ignoredOrders: 0,
     megas: {},
     levels: [],
     money: 0,
@@ -357,12 +354,6 @@ export function formatRun(run: RunReport): string {
   const losses = run.stages.flatMap((stage) => Object.entries(stage.losses));
   if (losses.length > 0) {
     lines.push(`Défaites : ${losses.map(([foe, count]) => `${foe} ×${count}`).join(", ")}`);
-  }
-  const disobeyed = run.stages.filter((stage) => stage.ignoredOrders > 0);
-  if (disobeyed.length > 0) {
-    lines.push(
-      `Ordres ignorés : ${disobeyed.map((stage) => `${stage.label} ${stage.ignoredOrders}`).join(", ")}`,
-    );
   }
   const megas = new Map<string, number>();
   for (const [id, count] of run.stages.flatMap((stage) => Object.entries(stage.megas))) {

@@ -93,12 +93,8 @@ describe("rematches (plan 347)", () => {
     expect(topOf(save, "elite-four-lance")).toBe(68);
   });
 
-  it("gets stronger with each League won, up to the highest level", () => {
+  it("never goes past the highest level", () => {
     const save = buildTestSave("kanto-fini");
-    const kalos = REGIONS.kalos;
-    save.flags.push(kalos.story.championFlag);
-    save.defeatedTrainers.push("kalos-elite-four-diantha");
-    expect(topOf(save, "leader-brock")).toBe(73);
 
     for (const { trainers } of ALL_REGIONS) {
       for (const trainer of trainers) {

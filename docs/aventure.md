@@ -35,7 +35,9 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Défaite | Retour au dernier Centre Pokémon (la pénalité reste ouverte) | `decision-1209` |
 | Départ | Canon : le joueur commence avec son seul starter | `decision-1210` |
 | Niveaux | Niveaux classiques avec expérience | `decision-1211` |
-| Badges | Comme le canon : ils font obéir les Pokémon de haut niveau venus d'une autre région (codé, plan 322) ; ils ouvrent aussi les routes | `decision-1212` |
+| Badges | Ils ouvrent les routes, comme dans les jeux ; un Pokémon venu d'une autre région obéit toujours | `decision-1358` |
+| Niveaux | L'équipe finit ses régions vers 42, 55, 64, 72, 79, 85, 90, 94, 97, puis 100 ; les ennemis suivent les badges gagnés ailleurs, dans n'importe quel ordre, et un Pokémon en retard rattrape vite (`campaign/level-curve.ts`) | `decision-1358`, `decision-1401` |
+| Changer de région | Dès la première Ligue gagnée, vers n'importe quelle région, sans finir celle où l'on est ; chacune attend comme on l'a laissée | `decision-1401` |
 | Dresseur K.O. | Le dresseur sur la grille est vulnérable ; son K.O. ne fait pas perdre le combat ; il revient avec ses 3 coups, sur sa case ou la plus proche libre, quand chaque adversaire vivant a joué 3 tours ; K.O., il ne rapporte ni XP ni argent | `decision-1214`, `decision-1258` |
 | Dresseur en combat | Un `PokemonInstance` marqué `isTrainer`, sans PV ni stats : 3 coups le sonnent. Il joue une fois par tour complet, après ses Pokémon. Il se pose seul sur le point arrière de son camp ; un coup sur lui pèse 0,3 d'un coup sur un Pokémon pour l'IA | `decision-1257`, `decision-1262` à `decision-1264` |
 | Placement | Avant chaque combat, le joueur place ses Pokémon sur l'écran du mode Combat ; « Auto » les place et lance le combat. Dresseurs et adversaires sont déjà posés (plan 308, recette à faire) | `decision-1263` |
@@ -185,8 +187,6 @@ jusqu'à Heatran. Changer de région :
   dessine à vélo là où il roule ; la monture d'Alola et de Paldea n'a pas encore de dessin. Le vol d'une ville à
   l'autre reste une idée : il remettrait en question le « on ne se téléporte pas » du 2026-09-16.
 - **Routes bloquées** que le joueur débloque au fur et à mesure, pour sentir la progression.
-- **Niveau des ennemis selon le nombre total de badges**, toutes régions confondues (« sur les 80 badges et quelques »).
-  À vérifier : Alola a des épreuves, Hisui n'a pas d'arène.
 - **Expérience par action** façon FFT (ça varie le jeu). Repli si trop complexe : comme Pokémon (expérience au K.O.,
   Multi Exp.) (`decision-1211`).
 - **Évolution en plein combat**, avec retour à 100 % des PV comme un boost rare (penchant, pas tranché).

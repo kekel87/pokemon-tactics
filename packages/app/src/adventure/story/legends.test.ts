@@ -96,7 +96,7 @@ describe("legendary Pokemon", () => {
     expect(save.money).toBe(money + reward);
   });
 
-  it("stands above the best League beaten, with an aura; never under its own level", () => {
+  it("stands above the League once beaten, with an aura; never under its own level", () => {
     const save = buildTestSave("kanto-fini");
     const zapdos: Legend = { species: "zapdos", level: 50, nodeId: "power-plant" };
     const { level, challenge } = legendChallenge(save, zapdos);

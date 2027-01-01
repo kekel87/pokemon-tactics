@@ -69,7 +69,6 @@ export {
   legendFlag,
   MEGA_RING,
   MEGA_RING_SCENE,
-  type ObedienceStep,
   type OtherRival,
   onRoute,
   openQuestSteps,

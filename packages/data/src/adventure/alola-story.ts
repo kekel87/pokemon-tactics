@@ -1,4 +1,3 @@
-import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   badgeStep,
   flagStep,
@@ -114,9 +113,7 @@ export const ALOLA_STORY = {
     "gym.trainer": "alola.wording.trainer",
     "badge.got": "alola.wording.stampGot",
     "panel.badgeCase": "alola.wording.stamps",
-    "panel.disobeys": "alola.wording.disobeys",
     "adventure.saveSummary": "alola.wording.saveSummary",
-    "travel.first": "alola.wording.travel",
   },
   intro: {
     doneFlag: AlolaFlag.IntroDone,
@@ -166,15 +163,6 @@ export const ALOLA_STORY = {
     "leader-nanu": "ulaula-stamp",
     "leader-hapu": "poni-stamp",
   },
-  // Bulbapedia, « Trainer Card » et « Obedience », relevés du 2026-12-25.
-  obedienceAtStart: 20,
-  obedience: [
-    { badge: "melemele-stamp", level: 35 },
-    { badge: "akala-stamp", level: 50 },
-    { badge: "ulaula-stamp", level: 65 },
-    { badge: "poni-stamp", level: 80 },
-    { flag: AlolaFlag.HallOfFame, level: MAX_LEVEL },
-  ],
   championFlag: AlolaFlag.HallOfFame,
   congratulations: [
     { by: KUKUI, text: "alola.kukui.hallOfFame" },

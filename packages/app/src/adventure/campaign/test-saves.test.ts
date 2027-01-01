@@ -236,7 +236,7 @@ describe("test saves", () => {
   it("Johto saves keep the levels and the moves of a played game", () => {
     const [starter] = buildTestSave("johto-albert").team;
 
-    expect(starter?.level).toBe(13);
+    expect(starter?.level).toBe(10);
     expect(starter?.moveIds).toContain("smokescreen");
   });
 

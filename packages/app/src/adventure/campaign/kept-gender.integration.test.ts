@@ -1,5 +1,10 @@
-import { PokemonGender, WorldMapGraph } from "@pokemon-tactic/core";
-import { AdventureRegionId, loadKantoWorldMap, pocArena } from "@pokemon-tactic/data";
+import { experienceForLevel, PokemonGender, WorldMapGraph } from "@pokemon-tactic/core";
+import {
+  AdventureRegionId,
+  adventureSpecies,
+  loadKantoWorldMap,
+  pocArena,
+} from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildBattle } from "../../babylon/battle-resume";
 import { drawAssistedPlacements, placementTeamsOf } from "../../babylon/placement-flow";
@@ -83,6 +88,10 @@ describe("the gender of an owned Pokémon", () => {
         expect(state.pokemon.get("p1-pidgey")?.gender).toBe(gender);
       }
 
+      const pidgey = save.team[0];
+      if (pidgey !== undefined) {
+        pidgey.experience = experienceForLevel(adventureSpecies("pidgey").growthRate, 18) - 1;
+      }
       const { state, context } = await battle(save, 7);
       const foe = state.pokemon.get("p2-snorlax");
       state.adventure?.capturedIds.push("p2-snorlax");

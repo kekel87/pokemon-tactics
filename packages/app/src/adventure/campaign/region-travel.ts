@@ -2,7 +2,7 @@ import type { AdventureRegionId } from "@pokemon-tactic/data";
 import { ALL_REGIONS, REGIONS, regionOf } from "../story/regions";
 import { healTeam } from "./adventure-combat";
 import type { AdventureSave, RegionPlace } from "./adventure-save";
-import { hasFlag } from "./adventure-store";
+import { finishedRegionCount } from "./finished-regions";
 
 /** Passer d'une région à l'autre sans repartir de zéro (plan 322) : équipe, PC, sac, argent et Pokédex suivent. */
 
@@ -16,15 +16,15 @@ export function hasLeft(save: AdventureSave, region: AdventureRegionId): boolean
 }
 
 /**
- * Où l'on peut partir de ce nœud : partout une fois la Ligue de la région gagnée, et, depuis la ville de
- * départ, vers une région déjà commencée.
+ * Où l'on peut partir de ce nœud : partout une fois une première Ligue gagnée, où qu'elle soit (decision-1401), depuis
+ * la ville de départ de la région ou le lieu de sa Ligue.
  */
 export function departuresAt(save: AdventureSave, nodeId: string): AdventureRegionId[] {
   const { id: here, story } = regionOf(save);
-  const finished = nodeId === story.gateway && hasFlag(save, story.championFlag);
-  return ALL_REGIONS.map(({ id }) => id).filter(
-    (id) => id !== here && (finished || (nodeId === story.home && hasLeft(save, id))),
-  );
+  if (finishedRegionCount(save) === 0 || (nodeId !== story.gateway && nodeId !== story.home)) {
+    return [];
+  }
+  return ALL_REGIONS.map(({ id }) => id).filter((id) => id !== here);
 }
 
 /**

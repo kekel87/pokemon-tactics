@@ -65,8 +65,14 @@ import {
 import { hasFlag, setFlag, updateAdventure } from "./adventure-store";
 import { battleMapFor } from "./battle-map";
 import { deployedTeam } from "./deployment";
+import {
+  catchUpFactor,
+  experienceAfter,
+  experienceCatchingUp,
+  risenFoe,
+  teamLevel,
+} from "./level-curve";
 import { carriedMegaStones } from "./mega-stones";
-import { mayDisobey, obedienceCap } from "./obedience";
 import { ownedMachines } from "./team-moves";
 import { chosenAbilityOf } from "./team-settings";
 
@@ -178,6 +184,16 @@ function trainerById(trainerId: string): AdventureTrainer {
 /** Les dresseurs d'une rencontre, dans l'ordre où ils se présentent ; vide contre des sauvages. */
 export function encounterTrainers(encounter: AdventureEncounter): AdventureTrainer[] {
   return encounter.kind === "trainer" ? encounter.trainerIds.map(trainerById) : [];
+}
+
+/** L'équipe de ce dresseur, au niveau où elle se bat. */
+function trainerFoes(
+  save: AdventureSave,
+  trainer: AdventureTrainer,
+  rematch: boolean,
+): AdventureTrainerMember[] {
+  const team = rematch ? rematchTeam(save, trainer) : trainer.team;
+  return team.map((member) => risenFoe(save, member));
 }
 
 /** Le combat qui sert de tutoriel : le premier que la région impose, dans la première région jouée. */
@@ -293,7 +309,7 @@ export function buildAdventureCombat(
       ? []
       : trainers.map((trainer) => ({
           trainer,
-          team: encounter.rematch === true ? rematchTeam(save, trainer) : trainer.team,
+          team: trainerFoes(save, trainer, encounter.rematch === true),
         }));
   const foes: readonly AdventureTrainerMember[] =
     encounter.kind === "wild" ? encounter.foes : trainerTeams.flatMap(({ team }) => team);
@@ -343,7 +359,6 @@ export function buildAdventureCombat(
     tutorial,
   };
 
-  const obedienceCaps: Record<string, number> = {};
   const megaStones = carriedMegaStones(save);
   deployed.forEach((pokemon, index) => {
     const id = playerIds[index];
@@ -367,13 +382,7 @@ export function buildAdventureCombat(
     if (stone !== undefined) {
       context.heldItems[id] = stone;
     }
-    if (mayDisobey(save, pokemon)) {
-      obedienceCaps[id] = obedienceCap(save);
-    }
   });
-  if (Object.keys(obedienceCaps).length > 0) {
-    context.battle.obedienceCaps = obedienceCaps;
-  }
   const playerTrainerId = playerIds.at(-1);
   const highestPlayerLevel = Math.max(1, ...deployed.map((pokemon) => pokemon.level));
   if (playerTrainerId !== undefined) {
@@ -494,6 +503,8 @@ export interface EvolvedLine {
 /** Une ligne du bilan d'après-combat, déjà traduite par l'appelant. */
 export type OutcomeLine =
   | { kind: "experience"; amount: number }
+  /** En retard sur l'équipe, il a reçu `factor` fois son gain. */
+  | { kind: "catchUp"; uid: string; factor: number }
   | { kind: "level"; uid: string; species: string; level: number }
   | { kind: "learned"; species: string; moveId: string }
   /** Quatre capacités déjà connues : l'après-combat demande laquelle oublier. */
@@ -522,13 +533,23 @@ function experienceFor(foes: readonly WildFoe[], fromTrainer: boolean): number {
 function grow(
   save: AdventureSave,
   pokemon: OwnedPokemon,
-  gained: number,
+  { gained, team }: { gained: number; team: number },
   lines: OutcomeLine[],
 ): void {
   const species = adventureSpecies(pokemon.species);
   const before = pokemon.level;
   const maxBefore = maxHpOf(pokemon);
-  pokemon.experience += gained;
+  const { growthRate } = species;
+  const earlier = pokemon.experience;
+  pokemon.experience = experienceCatchingUp(save, growthRate, earlier, gained, team);
+  if (pokemon.experience > experienceAfter(growthRate, earlier, gained)) {
+    const factor = catchUpFactor(growthRate, {
+      before: earlier,
+      after: pokemon.experience,
+      gained,
+    });
+    lines.push({ kind: "catchUp", uid: pokemon.uid, factor });
+  }
   const after = levelForExperience(species.growthRate, pokemon.experience);
   if (after <= before) {
     return;
@@ -709,7 +730,7 @@ export function applyAdventureOutcome(
     outcome.encounter.kind === "wild"
       ? outcome.encounter.foes.map((foe) => foe.species)
       : trainers.flatMap((trainer) =>
-          (isRematch ? rematchTeam(save, trainer) : trainer.team).map(({ species }) => species),
+          trainerFoes(save, trainer, isRematch).map(({ species }) => species),
         ),
   );
   recordWildSighting(save, outcome);
@@ -730,9 +751,10 @@ export function applyAdventureOutcome(
     if (save.team.some((pokemon) => pokemon.currentHp > 0 && pokemon.level < MAX_LEVEL)) {
       lines.push({ kind: "experience", amount: gained });
     }
+    const team = teamLevel(save.team);
     for (const pokemon of save.team) {
       if (pokemon.currentHp > 0) {
-        grow(save, pokemon, gained, lines);
+        grow(save, pokemon, { gained, team }, lines);
       }
     }
   }

@@ -27,10 +27,7 @@ export const ALOLA_FR = {
   "alola.wording.trainer": "Avant la grande épreuve, il faudra battre ceux qui la préparent !",
   "alola.wording.stampGot": "Tu obtiens le {badge} sur ta Carte Dresseur !",
   "alola.wording.stamps": "Tampons",
-  "alola.wording.disobeys": "Il n'obéit pas toujours : il te faut le {badge}.",
   "alola.wording.saveSummary": "{name} · {badges} badge(s) et tampon(s) · {team} Pokémon",
-  "alola.wording.travel":
-    "Partir pour {region} ? Tes Pokémon, ton sac, ton argent et tes badges te suivent, et un nouveau starter t'attend là-bas. Sans les tampons des grandes épreuves, tes Pokémon de haut niveau n'obéiront pas toujours. Tu pourras revenir.",
   "alola.kukui.hello":
     "Alola ! C'est comme ça qu'on se salue ici. Je suis le Professeur Euphorbe, j'étudie les attaques des Pokémon, et de très près !",
   "alola.kukui.world":
@@ -370,10 +367,7 @@ export const ALOLA_EN: Record<keyof typeof ALOLA_FR, string> = {
   "alola.wording.trainer": "Before the grand trial, you'll have to beat those preparing for it!",
   "alola.wording.stampGot": "The {badge} is added to your Trainer Passport!",
   "alola.wording.stamps": "Stamps",
-  "alola.wording.disobeys": "It won't always obey: you need the {badge}.",
   "alola.wording.saveSummary": "{name} · {badges} badge(s) and stamp(s) · {team} Pokémon",
-  "alola.wording.travel":
-    "Leave for {region}? Your Pokémon, bag, money and Badges come with you, and a new starter awaits you there. Without the grand trial stamps, your high-level Pokémon won't always obey. You can come back.",
   "alola.kukui.hello":
     "Alola! That's how we say hello here. I'm Professor Kukui. I study Pokémon moves, and I study them up close!",
   "alola.kukui.world":
@@ -710,10 +704,7 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
     "¡Antes de la gran prueba, tendrás que vencer a quienes se preparan para ella!",
   "alola.wording.stampGot": "¡Has conseguido el {badge} en tu pasaporte!",
   "alola.wording.stamps": "Sellos",
-  "alola.wording.disobeys": "No siempre obedece: necesitas el {badge}.",
   "alola.wording.saveSummary": "{name} · {badges} medalla(s) y sello(s) · {team} Pokémon",
-  "alola.wording.travel":
-    "¿Partir hacia {region}? Tus Pokémon, tu mochila, tu dinero y tus medallas te acompañan, y allí te espera un nuevo inicial. Sin los sellos de las grandes pruebas, tus Pokémon de nivel alto no siempre obedecerán. Podrás volver.",
   "alola.kukui.hello":
     "¡Alola! Así nos saludamos aquí. Soy el Profesor Kukui y estudio los movimientos de los Pokémon, ¡muy de cerca!",
   "alola.kukui.world":

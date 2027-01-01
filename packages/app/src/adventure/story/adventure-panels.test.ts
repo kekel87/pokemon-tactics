@@ -1,4 +1,4 @@
-import { AdventureRegionId, getPokemonName, MEGA_RING } from "@pokemon-tactic/data";
+import { getPokemonName, MEGA_RING } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getLanguage, setLanguage } from "../../i18n";
 import { ScreenDirection } from "../../input/input-router";
@@ -7,7 +7,6 @@ import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import { openMovePickerModal } from "../../ui/team/MovePickerModal";
 import { createOwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, startAdventure, updateAdventure } from "../campaign/adventure-store";
-import { travelToRegion } from "../campaign/region-travel";
 import { buildTestSave } from "../campaign/test-saves";
 import { AdventurePanels } from "./adventure-panels";
 import { REGIONS } from "./regions";
@@ -70,18 +69,6 @@ describe("adventure panels and the Pokédex", () => {
     const { root } = openPanels(givePokedex);
 
     expect(root.byTestId("adv-tab-pokedex")[0]?.textContent).toBe(story("menu.pokedex"));
-  });
-
-  it("asks for Badges of the region, not for those already won elsewhere", () => {
-    const { root, click } = openPanels((save) => {
-      save.badges.push("boulder-badge");
-      save.team.push(createOwnedPokemon(save, "pidgey", 24));
-      travelToRegion(save, AdventureRegionId.Paldea);
-    });
-    click("adv-tab-team");
-    root.byTestId("adv-team-slot")[1]?.click();
-
-    expect(root.textContent).toContain("il te faut 1 badge(s) de la région");
   });
 
   it.each([["adv-team-train", "adv-settings-cancel"]])(

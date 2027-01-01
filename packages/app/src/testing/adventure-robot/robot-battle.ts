@@ -47,8 +47,6 @@ export interface RobotBattle {
   readonly ended: boolean;
   /** Actions que le moteur a refusées à l'IA. */
   readonly refused: readonly string[];
-  /** Attaques perdues parce qu'un Pokémon venu d'ailleurs n'a pas obéi. */
-  readonly ignoredOrders: number;
   /** Les Méga-Évolutions du combat, des deux camps (`lucario-mega`). */
   readonly megas: readonly string[];
 }
@@ -92,10 +90,6 @@ export async function playRobotBattle(options: RobotBattleOptions): Promise<Robo
   battle.engine.on(BattleEventType.BattleEnded, () => {
     ended = true;
   });
-  let ignoredOrders = 0;
-  battle.engine.on(BattleEventType.OrderIgnored, () => {
-    ignoredOrders++;
-  });
   const megas: string[] = [];
   battle.engine.on(BattleEventType.MegaEvolved, (event) => {
     if (event.type === BattleEventType.MegaEvolved) {
@@ -122,7 +116,7 @@ export async function playRobotBattle(options: RobotBattleOptions): Promise<Robo
     turns++;
   }
   const stalled = bothStanding(state);
-  return { state, context, turns, stalled, ended, refused, ignoredOrders, megas };
+  return { state, context, turns, stalled, ended, refused, megas };
 }
 
 function bothStanding(state: BattleState): boolean {

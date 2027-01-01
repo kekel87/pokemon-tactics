@@ -1,4 +1,3 @@
-import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   BICYCLE,
   badgeStep,
@@ -149,13 +148,6 @@ export const SINNOH_STORY = {
     "leader-candice": "icicle-badge",
     "leader-volkner": "beacon-badge",
   },
-  // Platine compte les badges (2, 4, 6, 8) : pret/pokeplatinum `fe02bc64`, `src/battle/battle_controller_player.c`.
-  obedience: [
-    { badge: "forest-badge", level: 30 },
-    { badge: "cobble-badge", level: 50 },
-    { badge: "mine-badge", level: 70 },
-    { badge: "beacon-badge", level: MAX_LEVEL },
-  ],
   championFlag: SinnohFlag.HallOfFame,
   congratulations: [{ by: ROWAN, text: "sinnoh.rowan.hallOfFame" }],
   rival: {

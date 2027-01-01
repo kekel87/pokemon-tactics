@@ -1,4 +1,3 @@
-import { MAX_LEVEL } from "@pokemon-tactic/core";
 import { kalosStoneVisits } from "./kalos-mega-stones";
 import {
   BADGE_COUNT_FOR_LEAGUE,
@@ -146,18 +145,6 @@ export const KALOS_STORY = {
     "leader-olympia": "psychic-badge",
     "leader-wulfric": "iceberg-badge",
   },
-  // Dix niveaux de plus à chaque badge (Bulbapedia, « Badge », relevé du 2026-12-25).
-  obedienceAtStart: 20,
-  obedience: [
-    { badge: "bug-badge", level: 30 },
-    { badge: "cliff-badge", level: 40 },
-    { badge: "rumble-badge", level: 50 },
-    { badge: "plant-badge", level: 60 },
-    { badge: "voltage-badge", level: 70 },
-    { badge: "fairy-badge", level: 80 },
-    { badge: "psychic-badge", level: 90 },
-    { badge: "iceberg-badge", level: MAX_LEVEL },
-  ],
   championFlag: KalosFlag.HallOfFame,
   congratulations: [{ by: SYCAMORE, text: "kalos.sycamore.hallOfFame" }],
   rival: {

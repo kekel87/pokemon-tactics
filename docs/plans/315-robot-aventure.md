@@ -73,3 +73,19 @@ qu'on n'atteint qu'avec Surf dans Rouge Feu.
   9 parties sur 9, 19 fois en tout.
 - L'argent s'accumule : 79 000 à 106 000 avant la Ligue quand aucun entraînement ne précède le Badge Terre.
 - La Ligue peut se quitter entre deux combats pour se soigner, sans perdre sa progression ; le robot en profite.
+
+## La montée sur toutes les régions, dans le jeu (2027-01-01)
+
+`campaign/level-curve.ts` (`decision-1358`, `decision-1401`). Le prix des niveaux est réglé sur des parties entières,
+suites d'après-Ligue et salles d'Arène comprises : `growth` plus haut et `from` plus tard que dans l'essai de décembre,
+qui s'arrêtait à la Ligue et montait ici six niveaux trop haut dès la 3e région.
+
+| Ordre de Kanto à Paldea, une partie | 1re | 2e | 3e | 4e | 5e | 6e | 7e | 8e | 9e |
+|---|---|---|---|---|---|---|---|---|---|
+| Visé | 42 | 55 | 64 | 72 | 79 | 85 | 90 | 94 | 97 |
+| À la Ligue (le plus faible et le plus fort) | 39-44 | 55-57 | 66-68 | 75-77 | 81-83 | 88-90 | 90-92 | sans Ligue au tableau | 93-96 |
+| Région vidée | 41-46 | 56-58 | 69-71 | 78-80 | 85-87 | 88-90 | 91-93 | 93-95 | 99-100 |
+| Défaites | 6 | 1 | 6 | 4 | 7 | 3 | 1 | 0 | 4 |
+
+Deux autres parties, de Paldea à Kanto et en laissant plusieurs régions à moitié, avancent sans blocage. Pour tout
+déplacer : `growth` règle la fin de l'aventure, `from` le début.

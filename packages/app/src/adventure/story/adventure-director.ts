@@ -42,6 +42,7 @@ import {
   setFlag,
   updateAdventure,
 } from "../campaign/adventure-store";
+import { giftLevel, risenFoe } from "../campaign/level-curve";
 import { MEGA_STONE_PRICE, megaStonesForSale } from "../campaign/mega-stones";
 import { departuresAt, hasLeft, hasTravelled, travelToRegion } from "../campaign/region-travel";
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
@@ -437,7 +438,7 @@ export class AdventureDirector {
           await this.fightIfAble({
             kind: "wild",
             nodeId,
-            foes: [{ species: "snorlax", level: SNORLAX_LEVEL }],
+            foes: [risenFoe(save, { species: "snorlax", level: SNORLAX_LEVEL })],
             onceFlag: event.flag,
           });
           return;
@@ -641,14 +642,9 @@ export class AdventureDirector {
     void this.scene(async () => {
       const back = hasLeft(requireAdventure(), region);
       const choice = await this.host.dialogue.choose(
-        narrationLine(
-          back
-            ? "travel.back"
-            : (REGIONS[region].story.wording?.["travel.first"] ?? "travel.first"),
-          {
-            region: story(REGIONS[region].name),
-          },
-        ),
+        narrationLine(back ? "travel.back" : "travel.first", {
+          region: story(REGIONS[region].name),
+        }),
         [story("travel.go"), story("travel.stay")],
       );
       if (choice !== 0) {
@@ -813,7 +809,10 @@ export class AdventureDirector {
       }
       let toBox = false;
       updateAdventure((draft) => {
-        toBox = receivePokemon(draft, createOwnedPokemon(draft, species, gift.level));
+        toBox = receivePokemon(
+          draft,
+          createOwnedPokemon(draft, species, giftLevel(draft, gift.level)),
+        );
         setFlag(draft, giftFlag(gift));
       });
       await this.host.dialogue.say(
@@ -838,7 +837,7 @@ export class AdventureDirector {
       this.host.fight({
         kind: "wild",
         nodeId,
-        foes: [{ species: legend.species, level }],
+        foes: [risenFoe(requireAdventure(), { species: legend.species, level })],
         onceFlag: legendFlag(legend.species),
         legend: challenge,
       });

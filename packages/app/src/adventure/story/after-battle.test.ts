@@ -126,7 +126,7 @@ function soloStarterKnowingFourMoves(): void {
 
 const starterMoves = (): readonly string[] => requireAdventure().team[0]?.moveIds ?? [];
 
-const manyFoes = Array.from({ length: 20 }, () => ({ species: "onix", level: 14 }));
+const manyFoes = Array.from({ length: 45 }, () => ({ species: "onix", level: 14 }));
 
 const pendingMoves = (result: AdventureReturn | undefined): string[] =>
   (result?.lines ?? []).flatMap((line) => (line.kind === "wantsToLearn" ? [line.moveId] : []));
@@ -147,7 +147,7 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     start("argenta");
     soloStarterKnowingFourMoves();
     const { afterBattle, end, steps, panels, returns } = harness(
-      outcomeOf(trainer(BROCK, "pewter-city"), { defeated: manyFoes }),
+      outcomeOf(trainer(BROCK, "pewter-city"), { defeated: manyFoes.slice(0, 30) }),
       { choice: KNOWN.length },
     );
 

@@ -1,4 +1,3 @@
-import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   BADGE_COUNT_FOR_LEAGUE,
   badgeStep,
@@ -173,13 +172,6 @@ export const HOENN_STORY = {
     "leader-tate-and-liza": "mind-badge",
     "leader-juan": "rain-badge",
   },
-  // Émeraude : pret/pokeemerald `d2e25d26`, `IsMonDisobedient`, `src/battle_util.c`.
-  obedience: [
-    { badge: "knuckle-badge", level: 30 },
-    { badge: "heat-badge", level: 50 },
-    { badge: "feather-badge", level: 70 },
-    { badge: "rain-badge", level: MAX_LEVEL },
-  ],
   championFlag: HoennFlag.HallOfFame,
   congratulations: [
     { by: MAY, text: "hoenn.may.champion" },

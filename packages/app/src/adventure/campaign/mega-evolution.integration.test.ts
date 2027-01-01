@@ -212,7 +212,7 @@ describe("after a battle won in Mega form", () => {
     expect(own.definitionId).toBe("lucario-mega");
     const outcome = readAdventureOutcome(state, context);
     expect(outcome).toMatchObject({ encounter: met, won: true });
-    expect(outcome.defeated).toEqual([{ species: "lucario", level: 32 }]);
+    expect(outcome.defeated).toEqual([{ species: "lucario", level: 17 }]);
 
     const lines = applyAdventureOutcome(save, outcome);
     syncPokedex(save);

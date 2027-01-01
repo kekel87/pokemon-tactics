@@ -11,6 +11,7 @@ import {
   startAdventure,
   updateAdventure,
 } from "../adventure/campaign/adventure-store";
+import { risenFoe } from "../adventure/campaign/level-curve";
 import { AdventureDirector } from "../adventure/story/adventure-director";
 import { badgeOfLeader, regionOf } from "../adventure/story/regions";
 import { legendChallenge } from "../adventure/story/rematches";
@@ -193,7 +194,7 @@ export async function playForRewards(region: AdventureRegion<StoryKey>, starter:
         expect(fight).toMatchObject({
           kind: "wild",
           nodeId,
-          foes: [{ species: legend.species, level }],
+          foes: [risenFoe(requireAdventure(), { species: legend.species, level })],
         });
         if (fight !== undefined) {
           beginEncounter(fight);
@@ -212,7 +213,7 @@ export async function playForRewards(region: AdventureRegion<StoryKey>, starter:
         const received = ownedOf(requireAdventure()).at(-1);
         expect(ownedOf(requireAdventure())).toHaveLength(owned + 1);
         expect(giftsAt(requireAdventure(), nodeId)).not.toContain(gift);
-        gifts[received?.species ?? ""] = [after, received?.level ?? 0];
+        gifts[received?.species ?? ""] = [after, gift.level];
         found = true;
       }
     }

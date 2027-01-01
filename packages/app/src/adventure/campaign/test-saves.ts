@@ -1,4 +1,4 @@
-import { AdventureItemId } from "@pokemon-tactic/core";
+import { AdventureItemId, MAX_LEVEL } from "@pokemon-tactic/core";
 import {
   AdventureRegionId,
   adventureSpecies,
@@ -28,6 +28,7 @@ import {
   receivePokemon,
   withLateKeyItems,
 } from "./adventure-save";
+import { foeLevel, MASTER_SHARE } from "./level-curve";
 import { catchRecord } from "./pokedex";
 
 /**
@@ -3081,6 +3082,12 @@ function strongestMoves(species: string): string[] {
   return candidates.sort((a, b) => score(b) - score(a)).slice(0, 4);
 }
 
+/** Les points d'étape gardent les niveaux des jeux : ici, celui d'une équipe qui suit la courbe. */
+function playedLevel(save: AdventureSave, level: number): number {
+  const foe = foeLevel(save, level);
+  return save.badges.length === 0 ? foe : Math.min(MAX_LEVEL, Math.round(foe / MASTER_SHARE));
+}
+
 /**
  * Une partie au point d'étape `name`, PV pleins, natures fixes (même graine à chaque appel). Un starter
  * absent ou d'une autre région laisse la place à celui de type Feu.
@@ -3092,12 +3099,15 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
   const save = newAdventureSave("Red", region);
   save.createdAt = "2026-12-08T00:00:00.000Z";
   save.flags.push(story.intro.doneFlag, starterFlag(starter));
+  const finished = (checkpoint.finished ?? []).map((other) => buildTestSave(other));
+  const elsewhere = { ...save, badges: finished.flatMap(({ badges }) => badges) };
   const fixedNature = (): number => 0.5;
   for (const member of checkpoint.team) {
     const species = member.species === "starter" ? starter : member.species;
     const bonus = checkpoint.asPlayed === true ? 0 : TEST_LEVEL_BONUS;
-    const level = Math.min(100, member.level + bonus);
-    const owned = createOwnedPokemon(save, evolvedAt(species, level), level, fixedNature);
+    const level = Math.min(MAX_LEVEL, member.level + bonus);
+    const played = playedLevel(elsewhere, level);
+    const owned = createOwnedPokemon(save, evolvedAt(species, level), played, fixedNature);
     const best = strongestMoves(owned.species);
     if (checkpoint.asPlayed !== true && best.length > 0) {
       owned.moveIds = best;
@@ -3164,7 +3174,7 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
   for (const [species, count] of Object.entries(checkpoint.released ?? {})) {
     save.catches = { ...save.catches, [species]: catchRecord(save, species).owned + count };
   }
-  for (const done of (checkpoint.finished ?? []).map((other) => buildTestSave(other))) {
+  for (const done of finished) {
     save.leftRegions = {
       ...save.leftRegions,
       [done.region]: { position: done.position, lastCenter: done.lastCenter },
