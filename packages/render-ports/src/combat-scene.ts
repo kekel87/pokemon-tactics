@@ -349,6 +349,8 @@ export interface CombatScene {
   /** Notified with the camera azimuth (radians) whenever the iso view rotates (←/→ snap + ease). */
   onCameraRotated(handler: (azimuth: number) => void): void;
   panCameraTo(tile: { x: number; y: number }): void;
+  /** Slides just enough to show these tiles whole, above the `coveredBottom` pixels a panel hides. */
+  revealTiles(tiles: readonly { x: number; y: number }[], coveredBottom: number): void;
   spawnFloatingText(
     tile: { x: number; y: number },
     text: string,

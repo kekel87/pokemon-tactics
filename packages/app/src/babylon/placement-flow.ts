@@ -360,6 +360,8 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
    *
    * Sans objet au pointeur : la souris désigne directement l'entrée du roster ou la case.
    */
+  /** Le joueur dont la zone vient d'être montrée : une fois par tour de pose, la caméra lui appartient ensuite. */
+  let revealedPlayerId: PlayerId | null = null;
   let keyboardStep: "roster" | "board" = "roster";
 
   /**
@@ -557,6 +559,10 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     selectedPokemonId = unplaced[0] ?? null;
     enterRosterStep();
     showRoster(activeId, teamIndex, team);
+    if (revealedPlayerId !== activeId) {
+      revealedPlayerId = activeId;
+      combat.revealTiles(format.spawnZones[teamIndex]?.positions ?? [], roster.coveredHeight);
+    }
   }
 
   function showRoster(

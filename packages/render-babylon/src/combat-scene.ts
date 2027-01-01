@@ -1664,6 +1664,15 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       const top = tileWorldTop(tile.x, tile.y);
       isoCamera.panTo(top.x, top.y, top.z);
     },
+    revealTiles: (tiles, coveredBottom) => {
+      const topOf = tileWorldTop;
+      if (topOf) {
+        isoCamera.reveal(
+          tiles.map(({ x, y }) => topOf(x, y)),
+          coveredBottom / canvas.clientHeight,
+        );
+      }
+    },
     spawnFloatingText: (tile, text, color, floatOptions = {}) => {
       if (!tileWorldTop) {
         return;

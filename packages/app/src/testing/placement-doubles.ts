@@ -54,6 +54,7 @@ export function createPlacementSceneDouble(): {
     },
     setSpawnZoneHighlights: () => undefined,
     pinCursor: () => undefined,
+    revealTiles: () => undefined,
   };
   const scene = new Proxy(known as CombatScene, {
     get(target, property) {
@@ -80,6 +81,7 @@ export class PlacementRosterDouble {
   static state: PlacementRosterState | null = null;
   static callbacks: PlacementRosterCallbacks | null = null;
   readonly element = {};
+  readonly coveredHeight = 0;
 
   show(state: PlacementRosterState, callbacks: PlacementRosterCallbacks): void {
     PlacementRosterDouble.state = state;
