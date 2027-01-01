@@ -244,7 +244,8 @@
     /* --ip-hp set per-update by info-panel.ts (0..1); fallback 1 covers pre-update. */
     inline-size: calc(var(--ip-hp, 1) * 100%);
     block-size: 100%;
-    background: var(--ip-team);
+    /* Lightened: the panel itself wears the team colour, a plain fill would look like an empty bar. */
+    background: oklch(from var(--ip-team) min(l + 0.22, 0.92) c h);
   }
 
   /* Combat forecast (plan 175), only on the cursor card during a confirm. Three flatly distinct
