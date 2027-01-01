@@ -80,7 +80,7 @@ export const SINNOH_FR = {
     "Mars soupire : « Bon, la Team Galaxie s'en va. Notre Boss veut créer un nouveau monde, et il lui faut beaucoup d'énergie… » Une fillette court embrasser son papa : le Parc Éolien est libre !",
   "sinnoh.visit.cheryl": "Parler à la voyageuse",
   "sinnoh.cheryl.hello":
-    "Je m'appelle Sara. Je n'osais pas traverser la forêt toute seule : on dit que la Team Galaxie y rôde… Laisse-moi soigner tes Pokémon !",
+    "Je m'appelle Sara. Je n'osais pas traverser la forêt toute seule : on y aurait vu la Team Galaxie… Laisse-moi soigner tes Pokémon !",
   "sinnoh.cheryl.moss":
     "Un rocher couvert de mousse pousse au cœur de cette forêt. Il paraît qu'Évoli y change… Bonne route, {name} !",
   "sinnoh.visit.eternaStatue": "Voir la statue",
@@ -399,7 +399,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     'Mars sighs: "Fine, Team Galactic is leaving. Our boss wants to create a new world, and he needs a lot of energy…" A little girl runs to hug her dad: the Valley Windworks is free!',
   "sinnoh.visit.cheryl": "Talk to the traveler",
   "sinnoh.cheryl.hello":
-    "My name is Cheryl. I didn't dare cross the forest alone: they say Team Galactic prowls here… Let me heal your Pokémon!",
+    "My name is Cheryl. I didn't dare cross the forest alone: they say Team Galactic has been seen here… Let me heal your Pokémon!",
   "sinnoh.cheryl.moss":
     "There's a moss-covered rock in the heart of this forest. They say Eevee changes near it… Safe travels, {name}!",
   "sinnoh.visit.eternaStatue": "See the statue",
@@ -713,7 +713,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
     "Venus suspira: «Bueno, el Equipo Galaxia se marcha. Nuestro jefe quiere crear un mundo nuevo y necesita mucha energía…». Una niña corre a abrazar a su papá: ¡Valle Eólico es libre!",
   "sinnoh.visit.cheryl": "Hablar con la viajera",
   "sinnoh.cheryl.hello":
-    "Me llamo Malta. No me atrevía a cruzar sola el bosque: dicen que ronda el Equipo Galaxia… ¡Déjame curar a tus Pokémon!",
+    "Me llamo Malta. No me atrevía a cruzar sola el bosque: dicen que han visto aquí al Equipo Galaxia… ¡Déjame curar a tus Pokémon!",
   "sinnoh.cheryl.moss":
     "En el corazón de este bosque hay una roca cubierta de musgo. Dicen que Eevee cambia a su lado… ¡Buen viaje, {name}!",
   "sinnoh.visit.eternaStatue": "Ver la estatua",

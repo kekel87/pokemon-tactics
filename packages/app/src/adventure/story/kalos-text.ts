@@ -123,7 +123,7 @@ export const KALOS_FR = {
   "kalos.gift.lucario.text": "Lucario s'avance vers toi et te fixe sans ciller.",
   "kalos.visit.serenaShalour": "Parler à Serena",
   "kalos.serena.surf":
-    "Tu l'as bien mérité, ce Lucario. Tiens : avec Surf, tu passeras l'eau de la Route 12.",
+    "Un Lucario qui te choisit, ça ne m'étonne pas ! Tiens : avec Surf, tu passeras l'eau de la Route 12.",
   "kalos.surf.got": "Tu peux maintenant traverser l'eau !",
   "kalos.gift.lapras.place": "Parler au voyageur",
   "kalos.gift.lapras.text":
@@ -444,7 +444,7 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "kalos.gift.lucario.text": "Lucario steps toward you, its gaze steady.",
   "kalos.visit.serenaShalour": "Talk to Serena",
   "kalos.serena.surf":
-    "You earned that Lucario. Here: with Surf, you can cross the water on Route 12.",
+    "A Lucario chose you? I'm not surprised! Here: with Surf, you can cross the water on Route 12.",
   "kalos.surf.got": "You can now travel across water!",
   "kalos.gift.lapras.place": "Talk to the traveler",
   "kalos.gift.lapras.text":
@@ -760,7 +760,7 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.gift.lucario.text": "Lucario se acerca a ti y te mira fijamente.",
   "kalos.visit.serenaShalour": "Hablar con Serena",
   "kalos.serena.surf":
-    "Te has ganado a ese Lucario. Toma: con Surf podrás cruzar el agua de la Ruta 12.",
+    "¿Un Lucario te ha elegido? ¡No me extraña! Toma: con Surf podrás cruzar el agua de la Ruta 12.",
   "kalos.surf.got": "¡Ahora puedes cruzar el agua!",
   "kalos.gift.lapras.place": "Hablar con el viajero",
   "kalos.gift.lapras.text":
