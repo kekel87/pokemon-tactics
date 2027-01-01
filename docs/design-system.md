@@ -16,13 +16,13 @@ Le jeu fusionne l'univers Pokemon avec le gameplay de Final Fantasy Tactics Adva
 
 - **Dark mode intégral** : fond bleu nuit profond (`#1a1a2e`), panneaux UI quasi-noirs avec une teinte bleu-violet (`#111122`). Aucune surface claire. Le contraste vient des sprites colorés et des accents.
 - **Esthétique "terminal de combat"** : police monospace exclusive, panneaux rectangulaires avec coins arrondis subtils (4-6px), bordures fines blanches semi-transparentes. L'UI rappelle un HUD militaire ou un overlay de données sur le champ de bataille.
-- **Sprites pixel art PMDCollab** : sprites Pokemon Mystery Dungeon (Idle/Walk/Attack/Hurt/Faint), rendu via zoom caméra (plus de `POKEMON_SPRITE_SCALE` hardcodé depuis plan 044), filtre NEAREST appliqué manuellement. Portraits carrés dans les panneaux (filtre LINEAR). Les sprites sont le seul élément visuellement "chaud" du jeu — tout le reste est sobre.
+- **Sprites pixel art PMDCollab** : sprites Pokemon Mystery Dungeon (Idle/Walk/Attack/Hurt/Faint), filtre NEAREST. Portraits carrés dans les panneaux (filtre LINEAR). Les sprites sont le seul élément visuellement "chaud" du jeu — tout le reste est sobre.
 
 ### Structure des écrans
 
 **Menu principal** : centré verticalement, titre doré "POKEMON TACTICS" en gros, boutons empilés en bleu acier, version en bas-gauche, toggle langue en bas-droite. Minimaliste.
 
-**Sélection d'équipe** : grille centrale de portraits Pokemon (5x4+), deux colonnes d'équipe dynamiques (les encadrés s'empilent verticalement, couleur issue de `TEAM_COLORS`), sélecteur de nombre d'équipes + bouton "Remplir IA" dans la bottom bar. Les portraits sélectionnés ont un liseré coloré par équipe. Layout compact (lignes) pour 6+ équipes.
+**Sélection d'équipe** : une carte par joueur, bordée de sa couleur d'équipe (qui joue, équipe choisie) ; format, carte et musique en haut, « Lancer » en bas à droite.
 
 **Combat (écran principal)** : la grille isométrique occupe le centre. L'UI se répartit en périphérie :
 - **Haut-gauche** : timeline des tours (colonne verticale de portraits, actif en haut avec bordure dorée, séparateur entre rounds)
@@ -33,15 +33,9 @@ Le jeu fusionne l'univers Pokemon avec le gameplay de Final Fantasy Tactics Adva
 
 **Sandbox** : même layout que le combat, avec un panel de config en haut-droite et une carte 6x6 réduite.
 
-**Victoire** : overlay semi-transparent noir sur la scène de combat, texte doré "Player X wins!" centré, bouton vert "Restart".
-
 ### Mode pixel art
 
-Le rendu Babylon applique le filtre `NEAREST` sur les textures pixel art (tileset terrain 3D, sprites Pokemon billboards) pour préserver des pixels nets sans affecter le rendu du texte.
-
-`pixelArt: true` a été **écarté** : il applique NEAREST à toutes les textures, y compris les textures de texte (BitmapText), ce qui les rend flous — décision #220.
-
-Les **portraits** restent en filtre `LINEAR` par défaut (haute résolution, pas de filtre NEAREST). Les appels `applyPortraitFilters()` ont été supprimés — inutiles sans `pixelArt: true`.
+Filtre `NEAREST` sur les textures du terrain et des sprites ; les portraits, en haute résolution, restent en `LINEAR`.
 
 ### Grille isométrique
 
@@ -70,7 +64,7 @@ Le jeu utilise une sémantique de couleur cohérente dans tous les contextes (gr
 | Ennemi / dégât / négatif | Rouge (`#cc4444`, `#ff4444`) | Zone d'attaque, stat down, équipe 2 |
 | Menace / portée ennemie | Orange (`#dd6622`) | Overlay portée ennemi |
 | Focus / actif / accent | Jaune doré (`#ffdd44`, `#ffcc00`) | Curseur, bordure active, titre |
-| Soin / succès / validation | Vert (`#44cc44`, `#44dd44`) | HP haute, soin, bouton valider |
+| Soin / succès / validation | Vert (`#44dd44`) | Soin, bouton valider |
 | Neutre / info / secondaire | Gris (`#aaaaaa`, `#cccccc`) | Texte secondaire, miss, info |
 | Statut / altération | Violet (`#aa44dd`, `#6a3a8a`) | Confusion, badges volatils |
 | Efficacité super | Jaune vif (`#ffcc00`) | "Super efficace" |
@@ -84,58 +78,18 @@ L'information la plus importante est toujours la plus visible :
 - Les **stat changes** utilisent des badges colorés (bleu buff, rouge debuff) plutôt que du texte
 - Les **statuts** sont représentés par des icônes miniatures (style Pokemon ZA) sur les sprites et dans la timeline
 
-### Ce qui n'est PAS encore défini
-
-- Animations d'attaque : pas de particules, pas d'effets visuels par type
-- Son / musique : aucun asset audio
-- Scaling des sprites par taille Pokemon : tous les sprites ont la même taille
-- Décors / éléments de map : aucun élément décoratif
-- Logo : le titre est du texte doré, pas de logo graphique
-- Police Pokemon Emerald Pro : `@font-face` déclaré, mais le fichier TTF (`public/assets/fonts/pokemon-emerald-pro.ttf`) n'est pas encore intégré — fallback `monospace` actif
-
 ---
 
 ## Palette principale
 
-### Fond et ambiance
+Les valeurs ne se recopient pas ici : `packages/app/src/styles/tokens.css` pour le DOM, `packages/render-babylon/src/constants.ts`
+et `packages/view-core/src/constants.ts` pour le moteur, `packages/app/src/constants.ts` pour les zones de départ.
 
-| Couleur | Hex | Usage | Source |
-|---------|-----|-------|--------|
-| Bleu nuit | `#1a1a2e` / `0x1a1a2e` | Background canvas + CSS body + timeline BG | `BACKGROUND_COLOR`, `index.html` |
-| Bleu sombre | `#111122` / `0x111122` | Panneaux UI (tooltip, action menu, battle log, timeline entries) | `TOOLTIP_BG_COLOR`, `ACTION_MENU_BG_COLOR`, `BATTLE_LOG_BG_COLOR` |
+### Surbrillances de grille
 
-### Grille isométrique
-
-| Couleur | Hex | Usage |
-|---------|-----|-------|
-| Vert forêt | `#4a7c59` / `0x4a7c59` | Remplissage des tiles |
-| Vert foncé | `#2d5a3f` / `0x2d5a3f` | Contour des tiles |
-
-### Highlights de grille
-
-| Couleur | Hex | Alpha | Usage |
-|---------|-----|-------|-------|
-| Bleu allié | `#4488cc` / `0x4488cc` | 0.4 | Portée de déplacement (allié) + buff preview |
-| Rouge attaque | `#cc4444` / `0xcc4444` | 0.4 | Zone d'attaque + outline de portée |
-| Vert soin | `#44dd44` / `0x44dd44` | 0.5 | Preview AoE soin (`TILE_PREVIEW_HEAL_COLOR`, `HighlightKind.PreviewHeal`) |
-| Jaune dash | `#ffdd44` / `0xffdd44` | 0.5 | Traînée de dash (`TILE_PREVIEW_DASH_COLOR`, `HighlightKind.PreviewDash`) — token CSS `--color-preview-dash` réutilise `--color-accent` |
-| Orange ennemi | `#dd6622` / `0xdd6622` | 0.35 | Portée de déplacement ennemie (hover) |
-| Jaune curseur | `#ffdd44` / `0xffdd44` | pulse 0.7–1.0 | Curseur de sélection tile (stroke 1px, diamant pulsant) |
-
-### Zones de spawn (placement)
-
-| Couleur | Hex | Alpha | Usage |
-|---------|-----|-------|-------|
-| Bleu clair | `#55aaff` / `0x55aaff` | 0.5 | Zone de spawn active |
-| Gris bleuté | `#8888aa` / `0x8888aa` | `TILE_SPAWN_ZONE_INACTIVE_ALPHA` | Zone de spawn inactive |
-| Bleu sombre | `#335577` / `0x335577` | `TILE_SPAWN_ZONE_OCCUPIED_ALPHA` | Zone de spawn occupée |
-
-Constantes dans `packages/app/src/constants.ts` :
-
-| Constante | Rôle |
-|-----------|------|
-| `TILE_SPAWN_ZONE_INACTIVE_ALPHA` | Alpha des quads de zone de spawn inactive (aucune pose joueur courant) |
-| `TILE_SPAWN_ZONE_OCCUPIED_ALPHA` | Alpha des quads de zone de spawn déjà occupée par un Pokemon placé |
+`TILE_HIGHLIGHT_*` (portées) et `TILE_PREVIEW_*` (zone d'un coup : attaque, renfort, soin, traînée de ruée). La grille de
+la bulle d'une capacité reprend les mêmes teintes par les jetons `--color-preview-*` : changer l'un demande de changer
+l'autre. Zones de départ : couleur de l'équipe, `TILE_SPAWN_ZONE_*` pour les alphas.
 
 ### Éditeur de cartes (plan 344)
 
@@ -153,75 +107,21 @@ Constantes dans `packages/app/src/constants.ts` :
 | `MAP_MARK_LABEL_COLOR` / `MAP_MARK_LABEL_EDGE_COLOR` | `0xffffff` / `0x0a0a14` | Numéro de l'équipe et son bord |
 | `MAP_WARNING_COLOR` | `0xffaa33` | Case à vérifier, montrée au clic sur le message |
 
-### Direction picker (placement)
-
-Le picker de direction (`packages/render-babylon/src/babylon-direction-picker.ts`, dans la scène) place 4 flèches autour du Pokemon à poser. Chaque flèche est positionnée par **projection iso-correcte de la tuile voisine** dans la direction correspondante :
-
-1. Pour chaque direction cardinale (N/S/E/O), calculer la coordonnée grille de la tuile voisine.
-2. Projeter cette coordonnée via `CombatScene.projectTile(x, y)` → coordonnées écran.
-3. Placer la flèche DOM à la position projetée (pas de vecteur fixe en pixels).
-
-Cette approche garantit que les flèches restent alignées quelle que soit la rotation de caméra (snaps 90°). Le picker écoute `ResizeObserver` et recalcule les positions à l'ouverture uniquement (limitation acceptée à l'étape 6 — bug resize mineur reporté). Les flèches ont un état hover (preview de la direction) et confirment la pose au clic. Échap ou clic en dehors annule.
-
-### Preview d'attaque
-
-| Couleur | Hex | Alpha | Usage |
-|---------|-----|-------|-------|
-| Rouge preview | `#cc4444` / `0xcc4444` | 0.5 | Preview AoE attaque (`TILE_PREVIEW_ATTACK_COLOR`, `--color-preview-attack`) |
-| Bleu preview | `#4488cc` / `0x4488cc` | 0.5 | Preview AoE buff (`TILE_PREVIEW_BUFF_COLOR`, `--color-preview-buff`) |
-| Vert preview | `#44dd44` / `0x44dd44` | 0.5 | Preview AoE soin (`TILE_PREVIEW_HEAL_COLOR`, `--color-preview-heal`) |
-| Jaune dash | `#ffdd44` / `0xffdd44` | 0.5 | Traînée de dash (`TILE_PREVIEW_DASH_COLOR`, `--color-preview-dash` = `--color-accent`) |
-| Rouge outline | `#cc4444` / `0xcc4444` | 0.6 | Contour périmétrique de portée attaque |
-
-> Les tokens CSS dans `tokens.css` (`--color-preview-attack`, `--color-preview-buff`, `--color-preview-heal`, `--color-preview-dash`) reflètent les constantes renderer (`TILE_PREVIEW_*_COLOR`) pour que la grille du MoveTooltip parle le même langage couleur que les surbrillances au sol. `--color-preview-dash` réutilise `--color-accent` (`#ffdd44`). Les anciennes constantes `TOOLTIP_CELL_COLOR_*` ont été supprimées (code mort).
-
 ---
 
 ## Équipes
 
-Les couleurs d'équipe sont centralisées dans `TEAM_COLORS` (tableau de 12 valeurs dans `constants.ts`). L'index correspond à `playerIndex` (0 = P1, 1 = P2, etc.). Les composants n'utilisent plus de ternaires `player1 ? BLUE : RED` — ils indexent `TEAM_COLORS`.
-
-| Index | Joueur | Couleur | Hex |
-|-------|--------|---------|-----|
-| 0 | Joueur 1 | Bleu | `#3B82F6` / `0x3B82F6` |
-| 1 | Joueur 2 | Rouge | `#EF4444` / `0xEF4444` |
-| 2 | Joueur 3 | Vert | `#22C55E` / `0x22C55E` |
-| 3 | Joueur 4 | Jaune | `#EAB308` / `0xEAB308` |
-| 4 | Joueur 5 | Violet | `#A855F7` / `0xA855F7` |
-| 5 | Joueur 6 | Orange | `#F97316` / `0xF97316` |
-| 6 | Joueur 7 | Cyan | `#06B6D4` / `0x06B6D4` |
-| 7 | Joueur 8 | Rose | `#EC4899` / `0xEC4899` |
-| 8 | Joueur 9 | Lime | `#84CC16` / `0x84CC16` |
-| 9 | Joueur 10 | Brun | `#92400E` / `0x92400E` |
-| 10 | Joueur 11 | Bleu clair | `#67E8F9` / `0x67E8F9` |
-| 11 | Joueur 12 | Gris | `#9CA3AF` / `0x9CA3AF` |
-
-Usage : InfoPanel (fond), TurnTimeline (pastilles), BattleLogPanel (dot d'équipe), zones de spawn (highlight placement), slots TeamSelectScene (bordures).
+Douze couleurs dans `TEAM_COLORS` (`packages/render-ports/src/team-colors.ts`), lues par l'indice du joueur ; miroir CSS
+`--team-1` à `--team-12`. Elles sont sombres, pensées pour un fond de panneau sous du texte blanc : une barre posée sur
+ce fond s'éclaircit par rapport à lui (`--ip-team` dans `info-panel.css`, decision-1405).
 
 ---
 
 ## HP Bars
 
-La couleur de la HP bar est celle de l'équipe du Pokemon (`TEAM_COLORS[playerIndex]`). Le gradient vert/jaune/rouge a été remplacé en plan 042 pour améliorer la lisibilité en combat multi-équipes — décision #216.
-
-Deux constantes de hauteur distinctes depuis le plan 044 :
-- **`HP_BAR_HEIGHT = 2`** : barre HP sur les sprites en world-space (sans padding interne, le fill couvre toute la hauteur, contour via stroke)
-- **`HP_BAR_PANEL_HEIGHT = 6`** : barre HP dans l'InfoPanel (plus grande pour la lisibilité UI)
-
-| Couleur | Hex | Usage |
-|---------|-----|-------|
-| Couleur d'équipe | `TEAM_COLORS[playerIndex]` | Barre HP active |
-| Gris fond | `#222222` / `0x222222` | Fond de la barre (alpha 0.9) |
-| Noir bordure | `#000000` / `0x000000` | Bordure de la barre (stroke extérieur) |
-
-### Estimation de dégâts
-
-La preview de dégâts est affichée en noir semi-transparent depuis le plan 042 — décision #217. L'ancien rouge se confondait avec la couleur de l'équipe 2.
-
-| Couleur | Hex | Alpha | Usage |
-|---------|-----|-------|-------|
-| Noir preview | `#000000` / `0x000000` | 0.5 | Zone HP preview dégâts (garanti + possible) |
-| Gris immunité | `#888888` | — | Texte "Immune" |
+À la couleur de l'équipe, jamais en vert / jaune / rouge : en combat à plusieurs camps, on doit savoir à qui est la barre
+(décision #216). La prévision de dégâts s'y pose en noir translucide, sûre puis possible (`DAMAGE_ESTIMATE_*`) : en rouge,
+elle se confondait avec l'équipe 2 (décision #217).
 
 ---
 
@@ -229,21 +129,7 @@ La preview de dégâts est affichée en noir semi-transparent depuis le plan 042
 
 ### Couleurs
 
-| Couleur | Hex | Usage |
-|---------|-----|-------|
-| Blanc dégâts | `#ffffff` | Dégâts normaux |
-| Vert soin | `#44dd44` | Soin / drain |
-| Gris miss | `#888888` | Attaque ratée |
-| Gris immunité | `#888888` | Immunité de type |
-| Orange extrême | `#ff6600` | Extrêmement efficace (x4) |
-| Jaune super | `#ffcc00` | Super efficace (x2) |
-| Gris clair | `#aaaaaa` | Peu efficace (x0.5) |
-| Gris foncé | `#777777` | Très peu efficace (x0.25) |
-| Bleu buff | `#4488ff` | Stat augmentée |
-| Rouge debuff | `#ff4444` | Stat diminuée |
-| Violet confusion | `#aa44dd` | Confusion |
-| Orange chute | `#ff8844` | Dégâts de chute ("Fall -XX") |
-| Gris info | `#dddddd` | Messages d'info divers |
+`BATTLE_TEXT_COLOR_*` dans `packages/view-core/src/constants.ts`, selon le langage couleur ci-dessus.
 
 ### Comportement
 
@@ -326,7 +212,7 @@ CC0) — géométrie complète, tuiles retenues et contraintes d'intégration da
 
 - **Rendu** : `mask-image` sur la feuille + `background-color: currentcolor` (suit la couleur du
   texte, pas de seconde palette à maintenir), `image-rendering: pixelated`. Agrandissement en
-  **facteur entier nu** porté par une custom property (`--bc-glyph-scale`) — jamais
+  **facteur entier nu** — jamais
   `calc(32px / 16px)` (piège transversal Chromium/Firefox, décision #775).
 - **Choix du dessin** : souris pleine (tuile 111) en pointeur fin, main-curseur (tuile 578) en
   pointeur grossier — choisi par `@media (pointer: coarse)`, pas par un tracker de source d'entrée
@@ -371,44 +257,16 @@ boussole (`chrome-insets.ts`, doté d'un `subscribe`) — une mesure, deux conso
   tuiles en service : `docs/references/kenney-input-prompts-tileset.md` § Deuxième feuille. Le tap
   (main qui appuie) est désormais dessiné par cette feuille **partout**, y compris la ligne
   d'instruction (`.bc-input-glyph`), qui change de feuille et de grille ensemble avec la légende.
-- **Mesh anneau de rotation supprimé** de `babylon-compass.ts` (deuxième chemin de rendu de glyphe,
-  cf. § Glyphe de geste attendu) : la ligne rotation de la légende le remplace. Le proxy de picking
-  de la boussole redevient un **carré** (plancher 44 px) là où il s'étirait pour englober le glyphe ;
-  il garde sa croissance **vers la droite seulement**, sans quoi le plancher tactile le ferait mordre
-  sur le portrait de la timeline.
 
 ---
 
 ## UI — Menus et boutons
 
-### Boutons standards (menus)
+### Boutons
 
-| État | Fond | Bordure | Texte |
-|------|------|---------|-------|
-| Normal | `#335577` | `#5577aa` | `#ffffff` |
-| Hover | `#446688` | — | — |
-| Disabled | `#333344` | `#444455` | `#666666` |
-
-### Boutons spéciaux
-
-| Bouton | Fond | Bordure |
-|--------|------|---------|
-| Valider (team select) | `#335533` | `#558855` |
-| Auto (team select) | `#333355` | `#555577` |
-| Vider (team select) | `#443333` | `#775555` |
-| Lancer combat | `#225522` | `#44aa44` |
-| Toggle ON (settings) | `#44aa44` | `#66cc66` |
-| Toggle OFF (settings) | `#774444` | `#996666` |
+Jetons `--color-btn-*` et `--green-*` de `tokens.css`, feuille partagée `components/button.css`.
 
 ### Action menu (combat)
-
-| Couleur | Hex | Usage |
-|---------|-----|-------|
-| Fond | `#111122` | Background (alpha 0.9) |
-| Hover | `#334466` | Survol (alpha 0.6) |
-| Titre | `#ffdd44` | Nom du menu |
-| Texte normal | `#ffffff` | Options actives |
-| Texte disabled | `#aaaaaa` | Options désactivées (alpha 0.4) |
 
 **Méga-Évolution** (plan 318) : l'entrée vient après « Attaque », jamais en premier, pour qu'un appui répété ne la lance
 pas. Impossible, elle reste atteignable et écrit sa raison sous son libellé : rien à survoler au doigt. Elle ouvre un
@@ -420,23 +278,13 @@ le bleu, tracé en CSS sur un bord sombre. Il marque l'entrée, la fiche et la f
 
 ## Stat Badges (InfoPanel)
 
-| Couleur | Hex | Usage |
-|---------|-----|-------|
-| Bleu buff | `#1a4a8a` / `0x1a4a8a` | Badge stat augmentée |
-| Rouge debuff | `#8a1a1a` / `0x8a1a1a` | Badge stat diminuée |
-| Violet volatile | `#6a3a8a` / `0x6a3a8a` | Badge statut volatil (confusion, piège, etc.) |
+Bleu pour une hausse, rouge pour une baisse, violet pour un état passager : `--color-badge-*`.
 
 ---
 
 ## Symboles de genre (InfoPanel)
 
-| Couleur | Hex | Usage |
-|---------|-----|-------|
-| Bleu mâle | `#5fa8ff` (`GENDER_SYMBOL_MALE_COLOR`) | Symbole `♂` à droite du nom |
-| Rose femelle | `#ff7fb4` (`GENDER_SYMBOL_FEMALE_COLOR`) | Symbole `♀` à droite du nom |
-| Genderless | — | Aucun symbole affiché |
-
-Plan 071. Caractères Unicode `♂` / `♀` rendus dans le panneau info (DOM, `ui-dom`). Couleurs FFTA/PokeRogue-like.
+`♂` et `♀` à droite du nom (`--color-gender-male`, `--color-gender-female`) ; rien pour un Pokémon sans genre.
 
 ---
 
@@ -446,7 +294,6 @@ Plan 071. Caractères Unicode `♂` / `♀` rendus dans le panneau info (DOM, `u
 |---------|-----|-------|
 | Gris KO | `#444444` / `0x444444` | Tint sur sprite KO |
 | Gris inactif | `#888888` / `0x888888` | Tint flèche direction inactive |
-| Gris placed | `#555555` / `0x555555` | Portrait placement déjà placé |
 | Gris unplaced | `#aaaaaa` / `0xaaaaaa` | Portrait placement disponible (fallback) |
 | Noir ombre | `#000000` | Ombre ellipse sous sprites (alpha 0.35) |
 | Blanc bordure | `#ffffff` | Bordure cercle sprite (alpha 0.6) |
@@ -471,7 +318,7 @@ L'ordre est celui de Pokémon Champions et de Légendes Z-A : rubans et traits d
 fissures, éclatement, signe, cri. Les images sont dessinées par `scripts/mega-evolution-art.ts`, aucune n'est copiée des
 jeux ; le signe reprend `mega-sign.css`, à changer des deux côtés. Dans l'effet et sur la barre de PV, il est dessiné près
 de sa taille affichée (20 et 18 pixels) : réduit après coup, ses barreaux se cassent. Tout suit la vitesse de combat ; en Instantanée,
-seule la lumière passe. Ses deux sons (`EFFECT_MOVE_SOUNDS` de `build-audio.ts`, 1,9 s puis 1,4 s) couvrent la montée puis
+seule la lumière passe. Ses deux sons (`build-audio.ts`, 1,9 s puis 1,4 s) couvrent la montée puis
 l'éclatement : changer `BABYLON_MEGA_BURST_MS` les décale. Une Méga porte aussi le signe à droite de sa barre de PV, avant l'icône de statut.
 
 Une image posée au sol (`laid` d'une particule) est découpée case par case à la hauteur du terrain : un sprite face à la
@@ -706,16 +553,9 @@ Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.
 
 ## Typographie
 
-La police est centralisée dans la constante `FONT_FAMILY = "Pokemon Emerald Pro, monospace"` dans `constants.ts`. Tous les textes rendus dans le moteur (Babylon) utilisent cette constante. Le fichier TTF `public/assets/fonts/pokemon-emerald-pro.ttf` n'est pas encore intégré — la police se rabat sur `monospace` en attendant.
-
-| Usage | Font | Taille | Couleur |
-|-------|------|--------|---------|
-| Texte UI général | `FONT_FAMILY` | 11–16px | `#ffffff` / `#cccccc` |
-| Titre menu | `FONT_FAMILY` | 24px | `#ffcc00` (doré) |
-| Sous-titre menu | `FONT_FAMILY` | 10–12px | `#aaaaaa` / `#666666` |
-| Battle text | `FONT_FAMILY` | 14px | variable (voir section) |
-| Battle log | `FONT_FAMILY` | 12px | variable (voir section) |
-| Damage estimate | `FONT_FAMILY` | 13px | `#ffffff` (stroke `#000000` 3px) |
+`PokemonEmeraldPro`, avec repli `monospace` : `FONT_FAMILY` pour le moteur, `--font-family` et `--font-size-*` pour le DOM.
+Déclarée dans `tokens.css` et posée sur `body` : les contrôles natifs en héritent. Un
+texte de code (import Showdown) prend `--font-family-mono`.
 
 ---
 
@@ -731,8 +571,6 @@ Deux catégories d'UI sous `#game-overlay` (lui-même aligné pixel-près sur le
 |-----------|--------|---------|---------|
 | Monde (cat. A) | `.ui-world` | `transform: translate()` par frame (projection 3D→écran) | n/a (px directs) |
 | Écran (cat. B) | `.ui-screen` | Bords du root overlay (CSS `position: absolute`) | container-query units |
-
-> Ancien nom `.ui-chrome` → renommé `.ui-screen` (décision #468). `chromeLayer` → `screenLayer` dans `game-stage.ts`.
 
 ### Scaling container-query (cat. B)
 
@@ -779,18 +617,9 @@ sont **pas** redéfinis localement — le plan 179 l'avait déjà écarté, ils 
 panneaux qui portent leur propre échelle en unités de requête de conteneur (`--ip-px`, `--wh-px`,
 `--tt-size`), qu'un override casserait.
 
-**Portée réelle** : `battle-chrome.css` est intégralement converti (seul `--target-min` subsiste,
-volontairement — plancher tactile, décision #735), et `move-tooltip.css` l'est aussi (elle mettait
-déjà sa police à l'échelle à 21px × `--ui-scale`, donc 42px en 4K dans 6px de garniture — le même
-défaut). **Restent fixes**, décision humaine du 2026-08-27 de s'arrêter là : `components/button.css`
-(`.tb-btn`, arrondi 4px — partagé avec le Team Builder, à corriger par un sélecteur ciblé
-`.bc-menu .bc-btn`, jamais en place) et `turn-timeline.css` (écarts 4/4/6px). Consignés dans
-le graphe, entités `backlog`.
-
-Le `<h2>` de la dialog de victoire n'était stylé **nulle part** et prenait les valeurs par défaut du
-navigateur — `font-size: 1.5em`, `margin-block: 0.83em` — donc des marges en `em` sur une police mise
-à l'échelle : 84px de titre et ~70px de marge de chaque côté en 4K. Désormais explicite dans
-`battle-chrome.css` (`.bc-victory h2`).
+Restent fixes, décision du 2026-08-27 : `components/button.css` (partagé avec le constructeur d'équipe ; à corriger par un
+sélecteur `.bc-menu .bc-btn`) et les écarts de `turn-timeline.css`. Un titre natif posé dans ces panneaux (`<h2>`) doit fixer
+sa taille et ses marges : celles du navigateur sont en `em` et grossissent deux fois.
 
 ### Écrans pleins et modales sur grand écran : `--ui-px`
 
@@ -826,36 +655,17 @@ Sous un petit stage, `--ui-scale` ne se calcule plus contre 1920×1080 mais cont
 
 Panneaux collapsés/stackés sous le seuil (style PokeRogue). Pas de shrink illisible.
 
-### Tokens équipe et badges (tokens.css)
+### Jetons à connaître
 
-Ajoutés au Jalon 2b — miroir des constantes canvas dans `constants.ts` :
-
-| Token | Valeur de référence | Usage DOM |
-|-------|---------------------|-----------|
-| `--team-1` … `--team-12` | Miroir `TEAM_COLORS[0..11]` | Fond/bordure panneau équipe, barre HP |
-| `--color-badge-buff-bg` | Miroir `STAT_BADGE_BUFF_BG` (`#1a4a8a`) | Badge stat augmentée |
-| `--color-badge-debuff-bg` | Miroir `STAT_BADGE_DEBUFF_BG` (`#8a1a1a`) | Badge stat diminuée |
-| `--color-badge-volatile-bg` | Miroir `STAT_BADGE_VOLATILE_BG` (`#6a3a8a`) | Badge statut volatil |
-| `--color-tempo-light` | `var(--green-500)` | Pastilles tempo CT léger (move bon marché) |
-| `--color-tempo-medium` | `var(--yellow-400)` | Pastilles tempo CT modéré |
-| `--color-tempo-heavy` | `var(--red-400)` | Pastilles tempo CT lourd (rejoue plus tard) |
-| `--color-border-faint` | Semi-transparent blanc feutré | Bordure douce panneaux |
-| `--color-state-danger` | `var(--red-400)` | État d'alerte d'un contrôle — case de l'écran de contrôles **vidée par un échange** (plan 186). Toujours doublé d'un repère non-couleur (astérisque) |
-
-Pastilles « tempo » (`.bc-move-tempo`, `.tb-move-tempo`) : `●`/`○` 1–5 indiquant le poids du coût CT
-d'un move (vert léger → ambre → rouge lourd), via `data-tempo`. Remplace l'ancienne colonne PP.
-
-### Police PokemonEmeraldPro — `@font-face` dans tokens.css
-
-Depuis le Jalon 2b, le `@font-face` de PokemonEmeraldPro est déclaré dans `tokens.css`. Cela garantit que tout point d'entrée charge la police sans tomber en fallback `monospace`.
+- **Tempo** (`.bc-move-tempo`, `.tb-move-tempo`) : pastilles `●`/`○` de 1 à 5 pour le coût CT d'une capacité, `--color-tempo-light`,
+  `-medium`, `-heavy` du vert au rouge.
+- **`--color-state-danger`** : alerte sur un contrôle, toujours doublée d'un repère qui n'est pas une couleur.
 
 ---
 
 ## CSS vars — Team Builder DOM
 
-Source canonique : `packages/app/src/styles/tokens.css`. Ces tokens s'appliquent à l'interface DOM du Team Builder. Pour les valeurs du rendu moteur (Babylon), `constants.ts` reste la source.
-
-> La distinction est nette : **`tokens.css` = DOM HTML**, **`constants.ts` = rendu moteur (Babylon)**.
+`tokens.css` pour le DOM, `constants.ts` pour le moteur : jamais l'un dans l'autre.
 
 ### Couleurs types Pokemon (badges)
 
@@ -872,34 +682,9 @@ Les couleurs de type sont extraites du pixel dominant des icônes `assets/ui/typ
 | `--glyph-cross-nudge: 0.083em` | Recalage optique du glyphe « × » dans un bouton de fermeture carré (`.tb-slot-card-clear`, `.tb-modal-close`) : `align-items: center` centre la boîte de ligne, pas l'encre du glyphe (qui déborde au-dessus du centre dans `PokemonEmeraldPro`). Un padding bas de moitié la corrige ; `translateY` ne marche pas, il décale tout le carré. Dépend de `line-height: 1` (plan 206) |
 | `--glyph-cross-size` | Taille du glyphe « × », `calc(var(--target-min) * 1.1)` sous `pointer: coarse` seulement — le facteur porte sur l'encre (qui ne remplit qu'un tiers du cadratin), pas sur la boîte (plan 206) |
 
-### Couleurs stats (barres stats Team Builder)
+### Variantes de boutons
 
-| Token | Stat |
-|-------|------|
-| `--stat-hp` | HP |
-| `--stat-atk` | Attaque |
-| `--stat-def` | Défense |
-| `--stat-spa` | Attaque Spéciale |
-| `--stat-spd` | Défense Spéciale |
-| `--stat-spe` | Vitesse |
-
-### Feedback
-
-| Token | Usage |
-|-------|-------|
-| `--color-error` | Texte/bordure erreur (import Showdown invalide) |
-| `--color-warn` | Texte/bordure avertissement (item non implémenté) |
-
-### Typographie
-
-| Token | Usage |
-|-------|-------|
-| `--font-size-xs` | Texte très petit (tags, notes) — anciennement `--font-size-min` |
-| `--font-mono` | Pile police monospace (code Showdown, textarea import/export) |
-
-### Variantes boutons
-
-Les variantes de boutons utilisent `color-mix()` plutôt que des hex hardcodés : `--btn-primary-bg`, `--btn-ghost-hover`, `--btn-border`. Conforme `.claude/rules/css.md`.
+`color-mix()` sur un jeton, jamais un second code couleur (`.claude/rules/css.md`).
 
 ### Architecture CSS (@layer)
 
@@ -910,7 +695,7 @@ Les variantes de boutons utilisent `color-mix()` plutôt que des hex hardcodés 
 @layer utilities  ← classes utilitaires (display, gap, flex...)
 ```
 
-L'ordre des layers garantit que `components` l'emporte sur `base` sans `!important`. Le bug historique (`* { padding:0; margin:0 }` hors layer dans `index.html`) a été corrigé — wrappé dans `@layer reset`, scope réduit à `html, body`.
+L'ordre des couches fait gagner `components` sur `base` sans `!important`.
 
 ### Scrollbars fines (convention globale)
 
@@ -920,7 +705,7 @@ Dans `base.css`, règle globale appliquée à tous les éléments scrollables :
 * { scrollbar-width: thin; scrollbar-color: var(--color-border-surface) transparent; }
 ```
 
-Résultat : scrollbars discrètes cohérentes sur tout l'écran (Firefox/Chrome). Évite les barres scrollbar native épaisses qui cassent les layouts compacts (ex: `.ts-team-row-portraits` en fenêtre étroite).
+Les barres natives, épaisses, cassent les mises en page serrées.
 
 ---
 
@@ -935,40 +720,20 @@ Source : `packages/app/src/styles/sandbox-studio.css` + tokens `tokens.css`.
 - **Aucun `!important`** : les surcharges locales passent par la spécificité CSS, pas par `!important`.
 - **Attributs `data-*` pour les variantes** : ex. `data-control-mode="ai|player"` sur `.sb-section` → CSS cible `.sb-section[data-control-mode="ai"] .sb-moves-grid { display: none }`.
 
-### Classes `.sb-*`
-
-| Classe | Usage |
-|--------|-------|
-| `.sb-section` | Section de panneau (accordion / groupe de contrôles) |
-| `.sb-section-title` | En-tête de section |
-| `.sb-grid` | Grid layout de contrôles |
-| `.sb-col` | Colonne dans `.sb-grid` |
-| `.sb-form-row[data-layout]` | Ligne de formulaire (layout `"inline"`, `"stack"`, etc.) |
-| `.sb-form-label[data-width]` | Label avec largeur relative (`"sm"`, `"md"`, `"lg"`) |
-| `.sb-form-input[data-size]` | Input avec taille (`"sm"`, `"md"`, `"lg"`) |
-| `.sb-form-value` | Valeur affichée en lecture seule |
-| `.sb-picker-card` | Carte cliquable (Pokemon picker, move picker) |
-| `.sb-stepper` | Composant stepper (−/valeur/+) — généré par `Stepper.ts` |
-| `.sb-stat-stages` | Grille des modificateurs de stat |
-| `.sb-stat-cell` | Cellule stat dans `.sb-stat-stages` |
-| `.sb-radio-group` | Groupe de radio buttons |
-| `.sb-radio-option` | Option radio individuelle |
-| `.sb-moves-grid` | Grille des 4 moves (partagée via `createMovesList`) |
-| `.sb-strip-left` / `.sb-strip-right` | Bandes colorées gauche/droite (couleur équipe) |
-| `.sb-language-toggle` | Bouton de bascule FR/EN en mode normal |
-| `.lang-toggle-floating` | Variante flottante (position fixe hors sandbox) |
-
 ---
 
 ## Overlay UI Babylon (Phase 5 — contrat de couche)
 
-> Renderer Babylon en cours (worktree `phase5-babylon`, plan 119). L'UI est 100% DOM/CSS au-dessus du canvas (décision D4, pas de `@babylonjs/gui`).
+L'interface est tout en DOM au-dessus du canvas (décision D4, pas de `@babylonjs/gui`), sauf ce qui suit un Pokémon ou une
+case : barres de PV, textes flottants, pastilles de Champ, dessinés par le moteur (décision #487).
 
-- **Canvas plein viewport, pas de letterbox** (décision #472) : `#game-stage` remplit 100% du viewport ; la caméra orthographique dimetric « comble » selon le ratio (montre plus/moins de scène). Zéro bande noire, tout ratio (ultrawide, mobile portrait). Révise les décisions 2a/2b #464-468 (qui partaient d'un stage letterboxé 16:9).
-- **Structure** : `#game-root > #game-stage (container-type:size, container-name:stage) > (canvas + #game-overlay > .ui-world + .ui-screen)`. `.ui-world` = UI ancrée-monde (barres PV, curseur), reprojetée par frame. `.ui-screen` = panneaux ancrés-écran (InfoPanel, menus, Team Builder).
-- **Scaling chrome (cat. B) via container-query units** : chaque métrique = `calc(N * --px)` avec `--px = calc(100cqw / 1920)` (1px design @ ref 1920), résolu contre `#game-stage`. 100% CSS, scale proportionnel à la taille du jeu sans JS. **Second référentiel mobile (plan 179, décisions #733–#734)** : sous `height < 500px` ou `width < 900px`, la référence bascule à 1280×720 (chrome ×1,5) — remplace l'ancien seuil `width < 768px` (jamais déclenché en paysage téléphone, exclusivement largeur). Voir § Second référentiel de design mobile ci-dessus pour la convention complète. `--ui-scale` (publié par `ResizeObserver`, même bascule côté JS via `MOBILE_DESIGN_REFERENCE_*`) reste un fallback pour le chrome hors container-query (journal, timeline, tooltip, chips).
-- ~~**Adapter Team Builder prod-safe** (décisions #470-471) : overrides cqw cloisonnés dans `@container stage`, raw px wrappés `var(--tb-*, <px-original>)` → l'app prod (hors stage) garde son rendu d'origine.~~ **PURGÉ (2026-08-27, plan 190, décision #850)** : cet adaptateur était **toujours inerte en production** (`.tb-root` monté sur `#game-root`, pas `#game-stage` — reconfirmé 2026-08-06) depuis la suppression de `team-edit-harness.ts` (2026-07-20), et il n'a jamais été ressuscité — l'humain a préféré purger le code mort plutôt que rescaler l'écran en effet de bord (`team-builder-overlay.css` 216 → 78 lignes). Le Team Builder mobile passe par une media query classique scopée `.tb-root` (`@media (height < 500px), (width < 900px)`, plan 179), qui reste en place et n'est pas affectée. Le retour « l'app est trop petite en 4K » est traité par `--ui-px`, voir § Écrans pleins et modales sur grand écran.
-- **Pistes différées best-practices** (validées agent, marché 2026) : ~~plancher font-size `max(calc(N·--px), Xpx)` pour 480-767px~~ **écarté sciemment (2026-07-23)** — au refacto CSS chrome rem→`px × --ui-scale`, l'humain a tranché « tout scaler sans plancher » (le plancher de **hit-area tactile**, lui, est retenu — 24-30px, décision #735) ; `--stage-scale` sur `:root` pour les modales `<dialog>` top-layer (qui échappent au container) ; cap ultrawide `min(100cqw/1920, 100cqh/1080)` ; `--ui-scale` barres PV monde pour 4K. ~~(2 éléments — indicateur de tour, pastille d'instruction — et la dialog de victoire scalent leur texte sans leur padding en 4K, point ouvert non tranché)~~ **RÉSOLU le 2026-08-27, décision #849** : voir § Garniture et arrondis mis à l'échelle ci-dessous. L'indicateur de tour n'était en réalité **pas** concerné (ses marges étaient déjà mises à l'échelle depuis le plan 179).
+- **Canvas plein écran, sans bandes noires** (décision #472) : la caméra montre plus ou moins de scène selon le ratio.
+- **Structure** : `#game-root > #game-stage (container-type:size, container-name:stage) > (canvas + #game-overlay > .ui-world + .ui-screen)`.
+- **Échelle** : chaque mesure d'un panneau = `calc(N * --px)` avec `--px = calc(100cqw / 1920)`, résolu contre `#game-stage` ;
+  `--ui-scale` pour ce qui n'est pas en container query (journal, frise, bulles, puces). Sous le seuil mobile, la référence
+  bascule (§ Second référentiel de design mobile).
+- **Tout s'agrandit, sans plancher de police** (arbitrage du 2026-07-23) ; seul le plancher tactile reste (décision #735).
+- Le constructeur d'équipe vit hors de `#game-stage` : § Écrans pleins et modales sur grand écran.
 
 ### Nom d'une forme dans la carte de combat
 
@@ -987,8 +752,6 @@ Source canonique : `packages/render-babylon/src/babylon-constants.ts`.
 | Constante | Rôle |
 |-----------|------|
 | `BABYLON_VIEW_SIZE` | Taille ortho de la caméra (demi-largeur monde visible) |
-| `BABYLON_CAMERA_NEAR` | Plan de clipping near |
-| `BABYLON_CAMERA_FAR` | Plan de clipping far |
 | `BABYLON_DIMETRIC_ELEVATION` | Angle d'élévation de la caméra (vue dimetric) |
 | `BABYLON_AZIMUTH_STEP` | Pas de rotation azimutale pour les snaps 90° (←/→) |
 | `BABYLON_ROTATION_LERP` | Facteur d'interpolation (lerp) pour la rotation caméra animée |
@@ -999,7 +762,7 @@ Source canonique : `packages/render-babylon/src/babylon-constants.ts`.
 | `BABYLON_ZOOM_LERP` | Facteur d'interpolation (lerp) du zoom courant vers le cran cible sélectionné — même pattern que `BABYLON_ROTATION_LERP`/`BABYLON_CAMERA_PAN_LERP` (easing sur les transitions de cran, pas de saut sec) |
 | `BABYLON_ZOOM_LERP_EPSILON` | Distance en-dessous de laquelle le zoom snap sur sa cible (arrête le lerp) |
 
-**Zoom à crans (2026-07-22)** : le zoom caméra est passé d'un scale continu à **3 niveaux fixes**, avec easing entre crans (`IsometricCamera.tick`, `packages/render-babylon/src/isometric-camera.ts`), même pattern que l'azimut/pan (index cible + lerp par frame). `zoomByWheel(deltaY)` avance/recule d'1 index par notch de molette et clamp `[0, ZOOM_LEVELS.length - 1]`. Les anciennes constantes de zoom continu (`ZOOM_MIN`/`ZOOM_MAX`/`ZOOM_STEP`) sont **supprimées** — remplacées par `ZOOM_LEVELS`/`ZOOM_DEFAULT_INDEX`. Constantes sources dans `packages/view-core/src/constants.ts` (`ZOOM_LEVELS`, `ZOOM_DEFAULT_INDEX`, `ZOOM_LERP`, `ZOOM_LERP_EPSILON`), re-exportées côté Babylon sous préfixe `BABYLON_` (`babylon-constants.ts`). Portée réduite vs le besoin initial : le cadrage/bornes **adaptatifs à la taille de la carte** (backlog 2026-06-19) est écarté pour l'instant — consigné dans le graphe, entités `backlog`.
+Zoom par crans (`IsometricCamera.tick`) : index cible et rapprochement par image, comme la rotation et le déplacement. Un cadrage qui s'adapte à la taille de la carte a été écarté pour l'instant.
 
 #### Sprites
 
@@ -1028,7 +791,6 @@ Source canonique : `packages/render-babylon/src/babylon-constants.ts`.
 
 Les décorations (arbre, herbe haute, rochers 1×1/2×2) sont passées de billboards 2D face caméra à des **meshes voxel `.glb`**, rendus par `packages/render-babylon/src/babylon-decorations.ts` (pipeline mirroré sur `babylon-entry-hazards.ts`, plan 131). Décision #690 (graphe, entités `decision`) et `docs/babylon/` pour le détail technique complet (pipeline d'export, lift auto-mesuré, axe Z-up Goxel).
 
-Constantes **supprimées** (billboards 2D retirés) : `BABYLON_DECORATION_FOOT_DROP` et `BABYLON_DECORATION_DEPTH_BIAS` — n'existent plus dans `babylon-constants.ts`. `BABYLON_GRASS_ALPHA_INDEX` (alphaIndex du plane ALPHABLEND tall-grass) supprimée également. `BABYLON_SHADOW_ALPHA_INDEX` **reste** (ombre au sol du Pokémon, sans lien avec les décorations).
 
 **Vent (shader)** : `packages/render-babylon/src/shaders/decoration-wind-plugin.ts` — nouveau dossier `shaders/`, convention pour les plugins de matériau (`MaterialPluginBase`) du renderer Babylon. `DecorationWindPlugin` déplace les sommets horizontalement, pondéré par la hauteur du sommet dans le mesh (base figée au sol, seul le haut ondule — tronc/racines/pied d'herbe ne bougent jamais). Constantes de tuning dans `babylon-decorations.ts` :
 
@@ -1052,7 +814,7 @@ Herbe haute rendue dans `BABYLON_SPRITE_RENDERING_GROUP` (groupe des sprites, `2
 
 #### Curseur FFTA hover (chantier Post-Babylon d — révise Jalon 3c)
 
-Le curseur de survol est désormais un **mesh voxel 3D unique** (`cursor.glb`, modélisé à l'origine sur voxigen.io), chargé via GLTF. Il tourne avec la caméra (vrai objet 3D), est opaque (`hasVertexAlpha=false`), et n'est **pas configurable** (aucun switch de variantes — décision #514). La mécanique de switch (touche H, `HOVER_CURSOR_OPTIONS`, 4 PNG) est retirée. Source éditable (pipeline Goxel, décision #681) : `assets-src/voxel/goxel/cursor.gox` — ancienne source Voxigen archivée en `assets-src/voxel/voxigen/cursor.vxb`.
+Le curseur de survol est un modèle voxel (`cursor.glb`, source `assets-src/voxel/goxel/cursor.gox`) : il tourne avec la caméra, reste opaque (`hasVertexAlpha=false`) et n'est pas configurable (décision #514).
 
 | Constante | Valeur | Rôle |
 |-----------|--------|------|
@@ -1081,18 +843,6 @@ Group 0 = terrain / décor / ombres. `setRenderingAutoClearDepthStencil(2, false
 | `BABYLON_TILE_HEIGHT_SCALE` | `0.866` | Aplatissement des faces latérales des tuiles dans `tileBodyHeight` (le diamant du dessus / footprint reste 1×1). Applique le ratio mur:largeur du pipeline 2D (`TILE_ELEVATION_STEP 16 : TILE_WIDTH 32`) à la caméra iso vraie 35.26°. Décision #497. |
 | `BABYLON_ATTACK_DEPTH_BIAS` | `0.012` | Biais foot-depth additionnel pendant une animation d'attaque (`setAttacking`). Une tuile coplanaire ne clippe plus le sprite ; les tuiles plus hautes / piliers occludent encore (biais < un pas de hauteur). Décision #499. |
 
-Constantes **supprimées** en recette Phase 5 : `BABYLON_GRASS_ALPHA_INDEX` (herbe migrée groupe terrain → sprite, décision #496) et `BABYLON_MOVE_JUMP_ARC` (arc de saut remplacé par `BABYLON_JUMP_VERTICAL_LEAD`, décision #492).
-
-#### Placement — zones de spawn (Jalon 4a étape 6)
-
-Source canonique : `packages/app/src/constants.ts`.
-
-| Constante | Rôle |
-|-----------|------|
-| `TILE_SPAWN_ZONE_INACTIVE_ALPHA` | Alpha des quads de surbrillance pour une zone de spawn inactive (aucune pose en cours du joueur courant). |
-| `TILE_SPAWN_ZONE_OCCUPIED_ALPHA` | Alpha des quads de surbrillance pour une case de zone déjà occupée par un Pokemon placé. |
-
-La couleur des quads est celle de l'équipe (`TEAM_COLORS[playerIndex]`) injectée à l'appel `setSpawnZones(zones, teamColor, inactiveAlpha, occupiedAlpha)` dans `babylon-tile-highlights.ts`. Les constantes `_ACTIVE_COLOR` / `_OCCUPIED_COLOR` ont été supprimées (code mort).
 
 #### Zones de Champ (field terrains) — Jalon 3e
 
@@ -1151,7 +901,7 @@ Décisions #691–#697, #707.
 |-----------|--------|------|
 | `BABYLON_TILE_PREVIEW_ALPHA_INDEX` | `3` | `alphaIndex` (sur le mesh) des quads de preview de ciblage — au-dessus des highlights de portée / herbe (`1`) / Champs (`2`), donc rendus en dernier (focus joueur). Plan 121 4b-5. |
 | `BABYLON_FLOATING_TEXT_LIFT` | `1.0` | Lift world-Y (tiles) appliqué à la tuile avant projection écran, pour que le texte flottant de combat monte au-dessus de la tête du sprite. Passé de 1.5 → 1.0 lors du port moteur (phase retours). Plan 122 4c-1 + retours. |
-| `BABYLON_JUMP_VERTICAL_LEAD` | `0.45` | Décalage de phase de l'axe vertical d'un arc de saut : le sprite atteint l'apex avant le milieu du pas (≤ 0.5), de sorte que la montée s'effectue entièrement au-dessus de la tile de départ et la descente au-dessus de la tile d'arrivée. Évite la pénétration géométrique du flanc d'une falaise, visible via la silhouette X-ray. Remplace `BABYLON_MOVE_JUMP_ARC`. Phase recette. Décision #492. |
+| `BABYLON_JUMP_VERTICAL_LEAD` | `0.45` | Décalage de phase de l'axe vertical d'un arc de saut : le sprite atteint l'apex avant le milieu du pas (≤ 0.5), de sorte que la montée s'effectue entièrement au-dessus de la tile de départ et la descente au-dessus de la tile d'arrivée. Évite la pénétration géométrique du flanc d'une falaise, visible via la silhouette X-ray.  Décision #492. |
 | `BABYLON_ATTACK_ANIMATION_MAX_MS` | `1000` | Cap de sécurité (ms) : resolve la Promise d'attaque même si l'anim est absente ou la scène détruite mid-attaque (anti-hang de la queue). Plan 122 4c-3. |
 | `BABYLON_KNOCKBACK_SHAKE_AMPLITUDE` | `0.12` | Amplitude max (tiles, axe world-X) de la secousse « knockback bloqué ». Plan 123 4d-2. |
 | `BABYLON_KNOCKBACK_SHAKE_DURATION_MS` | `250` | Durée totale (ms) de la secousse « knockback bloqué ». Plan 123 4d-2. |
@@ -1163,19 +913,13 @@ Décisions #691–#697, #707.
 
 ### HUD monde moteur — port DOM→moteur (phase retours, commit 9d1f731)
 
-> Décision #487 appliquée : la catégorie A (UI ancrée-monde) est rendue en **moteur Babylon** (quads/DynamicTexture), non plus en DOM-projeté. `babylon-sprite-overlays.ts` (DOM `.ui-world` + `projectAnchors`) remplacé par trois modules moteur + un helper partagé.
-
-#### Modules introduits
+#### Modules
 
 | Module | Rôle |
 |--------|------|
 | `babylon-sprite-hud.ts` | Barre PV + icône statut + preview dégâts par sprite. Billboards parentés au root sprite (`BILLBOARDMODE_ALL`). |
 | `babylon-text-plane.ts` | Helper DynamicTexture partagé (texte pixel NEAREST, réutilisé par HUD et texte flottant). |
-| `babylon-champ-pill.ts` | Badge compteur de Champ billboardé, remplace le DOM projeté `.field-terrain-pill`. |
-
-Modules **supprimés** : `babylon-sprite-overlays.ts`. CSS **supprimés** : `sprite-overlay.css`, `floating-text.css`.
-
-Texte flottant et pastille Champ également portés en moteur (même approche quad billboard).
+| `babylon-champ-pill.ts` | Badge compteur de Champ billboardé. |
 
 #### Constantes HUD monde (source : `babylon-constants.ts`)
 
@@ -1193,7 +937,7 @@ Texte flottant et pastille Champ également portés en moteur (même approche qu
 | `BABYLON_FLOATING_TEXT_SECONDARY_SCALE` | `0.8` | Scale du texte secondaire (efficacité de type sous les dégâts). |
 | `BABYLON_FLOATING_TEXT_LIFT` | `1.0` | Lift appliqué au-dessus de la tête du sprite pour le texte flottant (passé de 1.5 → 1.0 en phase retours). |
 | `BABYLON_CHAMP_PILL_HEIGHT` | `0.5` | Hauteur du badge compteur de Champ (unités monde). |
-| `BABYLON_CHAMP_PILL_LIFT` | `0.6` | Lift vertical de la pastille Champ au-dessus de la tile centrale. |
+| `BABYLON_CHAMP_PILL_LIFT` | `0.25` | Lift vertical de la pastille Champ au-dessus de la tile centrale. |
 | `BABYLON_HUD_TEXT_FONT_PX` | `32` | Taille de fonte (px) dans la DynamicTexture HUD. |
 | `BABYLON_HUD_TEXT_PADDING_PX` | `8` | Padding interne (px) dans la DynamicTexture HUD. |
 
@@ -1211,9 +955,9 @@ Rendu : `roundRect` canvas NEAREST (pixel art), scaling Babylon → dimensions m
 
 | Constante | Valeur | Rôle |
 |-----------|--------|------|
-| `BATTLE_TEXT_DURATION_MS` | `1000` | Durée totale (ms) avant disparition du texte flottant. Réduit de 3500 → 1000 en phase retours (textes trop lents à disparaître). |
+| `BATTLE_TEXT_DURATION_MS` | `1000` | Durée totale (ms) avant disparition du texte flottant. |
 | `BATTLE_TEXT_QUEUE_DELAY_FACTOR` | `0.5` | Facteur multiplicateur appliqué à `BATTLE_TEXT_DURATION_MS` pour calculer le délai entre deux textes en file d'attente multi-hit. |
-| `BATTLE_TEXT_QUEUE_DELAY_MS` | dérivé | `= BATTLE_TEXT_QUEUE_DELAY_FACTOR × BATTLE_TEXT_DURATION_MS`. N'est plus une constante fixe indépendante. |
+| `BATTLE_TEXT_QUEUE_DELAY_MS` | dérivé | `= BATTLE_TEXT_QUEUE_DELAY_FACTOR × BATTLE_TEXT_DURATION_MS`. |
 
 #### Multi-hit HP stepping
 
@@ -1222,12 +966,6 @@ Le stepping PV multi-hit (décrément progressif des PV à chaque texte flottant
 #### Centrage caméra
 
 La caméra est centrée sur le milieu géométrique de la map (calculé depuis `MapDefinition.width`/`height`) plutôt que sur la tile (0,0). Garantit que les cartes asymétriques (large ou haute) restent lisibles d'emblée.
-
-#### Police pixel globale
-
-La police `PokemonEmeraldPro` est déclarée sur `body` (CSS global), de sorte que les contrôles natifs (boutons `<button>`, `<select>`, etc.) héritent automatiquement de la police pixel art sans surcharge inline.
-
-**`.field-terrain-pill`** — portée en moteur (phase retours) via `babylon-champ-pill.ts` (billboard DynamicTexture, toujours visible). L'ancienne version DOM projetée (`.field-terrain-pill` dans `game-overlay.css`, `--field-terrain-pill-bg/border`, `opacity:0.5`, limitation depth-buffer — décision #485) est **supprimée**.
 
 #### Picker de direction placement — flèche voxel glTF (plan 120)
 
@@ -1248,32 +986,29 @@ Asset : `packages/app/public/assets/ui/arrow.glb`.
 
 | Constante | Valeur | Rôle |
 |-----------|--------|------|
-| `BABYLON_PMD_TICK_DURATION_MS` | `33` | Durée d'un tick PMD en ms (cadence d'animation des sprites). |
+| `BABYLON_PMD_TICK_DURATION_MS` | `24` | Durée d'un tick PMD en ms (cadence d'animation des sprites). |
 | `BABYLON_PMD_DEFAULT_FRAME_TICKS` | `4` | Durée par défaut (ticks) d'une frame sans durée dans l'atlas. |
-| `BABYLON_DEFAULT_FRAME_DURATION_MS` | `140` | Fallback ms si l'atlas ne porte aucune durée PMD. |
+| `BABYLON_DEFAULT_FRAME_DURATION_MS` | `100` | Fallback ms si l'atlas ne porte aucune durée PMD. |
 
-Chaque frame est jouée pour sa durée PMD réelle (`atlas.meta.animations[nom].durations[i] × 33ms`, clamp ≥1 tick). Avant : fixe 140ms → idle perçu trop rapide (feedback playtest). Décision #488.
+Chaque frame est jouée pour sa durée PMD réelle (`atlas.meta.animations[nom].durations[i]` ticks, un au moins). Décision #488.
 
-#### Phase recette — hauteur curseur sur décorations
+#### Hauteur du curseur sur décorations
 
 Source canonique : `packages/render-babylon/src/babylon-decorations.ts` + `combat-scene.ts`.
 
-**Mis à jour pour les meshes voxel (décision #690)** : `decorationHeightAt(x, y)` retourne la hauteur d'obstacle en unités **TILE-HEIGHT (block units)**, dérivée automatiquement de la bounding box du mesh chargé (`(bounds.maximum.y − bounds.minimum.y) / BABYLON_TILE_HEIGHT_SCALE`) — plus de `BABYLON_DECORATION_FOOT_DROP` (constante supprimée avec les billboards). Seuls rochers et arbre contribuent (l'herbe haute n'ajoute pas de hauteur, les unités s'y tiennent dedans). `surfaceHeightAt(x, y)` = terrain + déco, utilisé par `tileWorldTop`, highlights et mouvement. Le curseur de survol et les highlights se positionnent sur le dessus de la décoration. Décision #493, révisée #690.
+`decorationHeightAt(x, y)` retourne la hauteur d'obstacle en unités **TILE-HEIGHT (block units)**, dérivée automatiquement de la bounding box du mesh chargé (`(bounds.maximum.y − bounds.minimum.y) / BABYLON_TILE_HEIGHT_SCALE`). Seuls rochers et arbre contribuent (l'herbe haute n'ajoute pas de hauteur, les unités s'y tiennent dedans). `surfaceHeightAt(x, y)` = terrain + déco, utilisé par `tileWorldTop`, highlights et mouvement. Le curseur de survol et les highlights se positionnent sur le dessus de la décoration. Décision #493, révisée #690.
 
-#### Phase recette — auras : anneaux au sol + pastilles de barre de vie
+#### Auras : anneaux au sol + pastilles de barre de vie
 
 Source canonique : `packages/render-babylon/src/babylon-aura-rings.ts` + `babylon-sprite-hud.ts`, contour partagé `babylon-border-outline.ts`, view-model `packages/view-core/src/aura-ring-view.ts`.
 
 > Constantes nommées ci-dessous **sans** le préfixe `BABYLON_` : elles vivent dans `packages/view-core/src/constants.ts` et le renderer les réimporte sous alias `BABYLON_*` (convention du projet).
 
-**Refonte plan 182 (2026-08-19)** : les anciennes **icônes émoji au sol, affichées au survol du lanceur** sont remplacées par des **anneaux permanents** dessinant le contour de la zone. `babylon-aura-ground-icons.ts` et `view-core/aura-ground-layout.ts` (layout en croix 1→6) sont supprimés, ainsi que le port `setAuraGroundIcons` — la décision #494 est **annulée** pour le sol. Les pastilles de la barre de vie, elles, sont inchangées.
-
-**Deux canaux complémentaires** : l'anneau dit **où** est la zone, la pastille de barre de vie dit **quelle** aura c'est. Les 4 murs d'équipe partagent le même rayon et le même lanceur, donc leurs contours sont rigoureusement identiques — seules la teinte et la hauteur d'empilement les distinguent au sol.
+**Deux canaux** : l'anneau, permanent, dit **où** est la zone, la pastille de barre de vie dit **quelle** aura c'est. Les 4 murs d'équipe partagent le même rayon et le même lanceur, donc leurs contours sont rigoureusement identiques — seules la teinte et la hauteur d'empilement les distinguent au sol.
 
 | Constante | Rôle |
 |-----------|------|
 | `HUD_AURA_ICON_SIZE` | Côté (unités monde) d'une icône d'aura dans la barre de vie (`setLeftIndicators`). |
-| `HUD_AURA_ICON_GAP` | Espacement entre icônes d'aura consécutives dans la barre de vie. |
 | `AURA_RING_STACK_PITCH` | Pas d'empilement vertical entre deux anneaux d'un même lanceur : **2 voxels** (`2 / 24` unité) — 1 voxel de trait + 1 voxel de vide. Un pas de 1 voxel ferait lire deux anneaux voisins comme un seul trait épais. |
 | `AURA_RING_COLOR_BY_KIND` | Teinte par aura. Pendant chromatique d'`AURA_INDICATOR_SYMBOL`, posé juste à côté dans `view-core/constants.ts` : la règle est « la teinte prolonge l'émoji de la barre de vie », elle doit rester vérifiable d'un coup d'œil. |
 | `FIELD_TERRAIN_OUTLINE_WIDTH` | Largeur du trait, réutilisée telle quelle : `0.04` unité ≈ **1 voxel** (1/24 = 0.0417). |
@@ -1301,9 +1036,7 @@ Limite de la règle : les couleurs d'émoji dépendent de la police (Noto Color 
 
 **Effet visuel — la pulsation du trait, rien d'autre.** Tous les anneaux partagent **la même phase** (les décaler produisait du scintillement, pas une pulsation, dès que plusieurs s'empilent sur un lanceur). Deux pistes ont été essayées puis **écartées à l'œil** (arbitrage humain 2026-08-19) : un **halo** (2ᵉ trait large et translucide sous le net) — à alpha bas il était à peine visible tout en jurant déjà avec le trait opaque, et le monter le transformait en second trait plein au lieu d'une diffusion ; un **`GlowLayer`** réel — ç'aurait été le premier post-process de la scène, et comme tout le rendu flat unlit repose sur des matériaux émissifs, il aurait fallu le masquer mesh par mesh.
 
-**Brouhaha gagne son premier rendu** : elle projetait déjà une aura anti-sommeil r3 dans le core (`uproar-aura.ts`) sans aucune trace à l'écran — désormais un anneau **et** une pastille 🔊.
-
-#### Phase recette — Champs dédup + pastille centrée
+#### Champs superposés et pastille
 
 Source canonique : `packages/render-babylon/src/babylon-champ-pill.ts` + `babylon-field-terrains.ts`.
 
@@ -1312,7 +1045,7 @@ Source canonique : `packages/render-babylon/src/babylon-champ-pill.ts` + `babylo
 `babylon-champ-pill.ts` (pastille compteur de tours) :
 - Centrage du chiffre via métriques texte canvas (`measureText`) — corrige le décalage sur les nombres à 2 chiffres.
 - Rendue en **groupe sprite** (plan dans la scène) pour l'occlusion par les Pokemon.
-- `BABYLON_CHAMP_PILL_LIFT` réduit de `0.6` → `0.25` (pastille centrée sur la tuile, non flottante au-dessus des têtes). Décision #495.
+- Centrée sur la case, pas au-dessus des têtes (`BABYLON_CHAMP_PILL_LIFT`, décision #495).
 
 #### Debug terrain
 
@@ -1325,11 +1058,10 @@ Source canonique : `packages/render-babylon/src/babylon-champ-pill.ts` + `babylo
 
 Source canonique : `packages/render-babylon/src/babylon-compass.ts`.
 
-La boussole (`compass.glb`, mesh voxel) est repositionnée/redimensionnée chaque frame (`pinToCorner`) pour occuper une **position + taille écran constantes en pixels**, dérivées des spans de la projection ortho (`orthoLeft/Right/Top/Bottom`) et des dimensions de rendu courantes — invariant au resize, au zoom et à la résolution. Calibrée sur une référence 1920×1080, sans capture d'état au boot. Corrige la dérive de l'ancien ancrage en unités monde (backlog 2026-07-02).
+La boussole (`compass.glb`, mesh voxel) est repositionnée/redimensionnée chaque frame (`pinToCorner`) pour occuper une **position + taille écran constantes en pixels**, dérivées des spans de la projection ortho (`orthoLeft/Right/Top/Bottom`) et des dimensions de rendu courantes — invariant au resize, au zoom et à la résolution. Calibrée sur une référence 1920×1080, sans capture d'état au boot.
 
 | Constante | Valeur | Rôle |
 |-----------|--------|------|
-| `COMPASS_SIZE_SCALE` | `1` | Taille écran (≈ taille voxel brute à la résolution de référence). Plus haut = boussole plus grande. |
 | `COMPASS_LEFT_FRACTION` | `0.05` | Inset gauche, fraction de `COMPASS_REFERENCE_RENDER_WIDTH` (px constant depuis le bord gauche). Plus haut = vers la droite. |
 | `COMPASS_TOP_FRACTION` | `0.034` | Inset haut, fraction de `COMPASS_REFERENCE_RENDER_HEIGHT` (px constant depuis le bord haut). Plus haut = vers le bas. |
 | `COMPASS_REFERENCE_RENDER_WIDTH` / `COMPASS_REFERENCE_RENDER_HEIGHT` | `1920` / `1080` | Résolution de référence sur laquelle position et taille sont calibrées. |
@@ -1338,16 +1070,8 @@ La boussole (`compass.glb`, mesh voxel) est repositionnée/redimensionnée chaqu
 
 Décision #688.
 
-**Glyphe de rotation dans la scène — SUPPRIMÉ au plan 185** (2026-08-24, décision #801). Un plan
-texturé affichait la feuille Kenney 1-bit à droite de la boussole, sur le groupe HUD (tuile colonne
-27 / ligne 19, alpha-blend 0,72, demi-pas de 8 px — décisions #772 et #774). C'était le **second des
-deux chemins de rendu de glyphe** du jeu ; la ligne rotation de la légende DOM le remplace
-(§ Légende de contrôles près de la boussole). Conservé ici comme historique : les constantes
-`COMPASS_ROTATE_GLYPH_*` n'existent plus, et la règle du demi-pas n'a plus de sujet.
-
-Le proxy de picking de la boussole n'a donc plus de glyphe à englober : il redevient **carré**
-(plancher 44 px), tout en gardant sa croissance **vers la droite seulement** — centré sur l'aiguille,
-son bord gauche mordait ~4 px sur le portrait de la timeline.
+Le proxy de picking est un carré (plancher 44 px) qui ne grandit que vers la droite : centré sur l'aiguille, il mordrait sur
+le portrait de la frise.
 
 #### Effets visuels des attaques (plan 234)
 

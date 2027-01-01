@@ -259,7 +259,7 @@ Soucigraine (`worry-seed`), Suc Digestif (`gastro-acid`), Imitation (`role-play`
 | `onEvasionModify` | `accuracy-check.ts` (côté défenseur porteur) — **ajouté plan 138** pour Pieds Confus + Peau Miracle. Miroir du hook objet |
 | `onDrainAttempt` | `drain-from-hit.ts` (côté défenseur drainé) — **ajouté plan 138** pour Suintement. Si `redirect=true`, l'attaquant subit les dégâts |
 | `statusSpeedBoost` | `current-speed.ts` (champ déclaratif, miroir `weatherSpeedBoost`) — **ajouté plan 138** pour Pied Véloce (×1.5 si statut majeur, ignore malus paralysie) |
-| `infiltratorBypass` | `substitute-system.ts` + `aura-system.ts` (flag `abilityId === "infiltrator"`) — **ajouté plan 138** : bypass Substitut, Mur Lumière, Protection, Voile Sacré, Brume |
+| Infiltration (`infiltrator`) | `substitute-system.ts` + `aura-system.ts` : traverse Clonage, Mur Lumière, Protection, Rune Protect, Brume |
 
 ## Sandbox
 
@@ -316,7 +316,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Sniper** | ×1.5 additionnel si coup critique. Multiplicatif avec le bonus crit standard (×1.5) → total ×2.25 sur un crit. Requiert `isCrit: boolean` exposé dans `DamageModifyContext`. |
 | **Colérique (Anger Point)** | Déclenché par `isCrit` dans `AfterDamageContext`. Monte l'Attaque à +6 (plafond de stages — pas +6 depuis la valeur courante, mais fixé à +6). |
 | **Acharné (Defiant) / Battant (Competitive)** | Déclenchés via `onAfterStatLowered`. Le hook ne se déclenche que si `source.playerId !== self.playerId` (pas sur auto-baisses comme Close Combat, pas sur baisses alliées). |
-| **Inconscient (Unaware)** | Deux sens : (1) attaquant = ignore Déf/DéfSpé de la cible ; (2) défenseur = ignore Atq/AtqSpé de l'attaquant. Géré par param `ignoreOpponentStatStages` dans `damage-calculator`. |
+| **Inconscient (Unaware)** | Deux sens : (1) attaquant = ignore Déf/DéfSpé de la cible ; (2) défenseur = ignore Atq/AtqSpé de l'attaquant. Géré par `damage-calculator.ts`. |
 | **Querelleur (Scrappy)** | Bypass Normal/Combat vs Spectre côté attaquant uniquement. Bug résolu lors du plan 136 : l'effectivité retournée au call-site doit correspondre au type sans l'immunité Ghost (fix `effect-processor.ts`). |
 | **Multi-Coups (Skill Link)** | Garantit toujours le maximum de coups pour les moves multi-frappes (2–5 ou 2–3). Marker vérifié dans `handle-damage.ts → rollMultiHitCount`. Moves concernés : Combo-Griffe, Éclat Roc, Balle Graine, Stalactite, Dard-Aiguille, Gifle Fion, Ruée d'Os, Écaille Canon, Double Battue. |
 | **Mue (Shed Skin)** | 33% de chance de soigner le statut majeur en fin de tour. Requiert `random: () => number` dans `AbilityEndTurnContext` (plan 137). |
@@ -325,7 +325,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Écaille Spéciale (Marvel Scale)** | ×0.667 dégâts physiques reçus (÷1.5) si le porteur a un statut majeur. `onDamageModify` défenseur. Silencieux. |
 | **Sécheresse (Drought)** | Active le Soleil (5 tours, 8 avec Roche Chaude via `effectiveWeatherTurns`) à l'entrée. Champ déclaratif `weatherAutoSetter` désormais câblé dans `triggerBattleStart` (était présent mais inopérant avant le plan 137). |
 | **Impassible (Steadfast)** | +1 Vitesse quand le porteur subit un flinch. Requiert le hook `onFlinch` (plan 137). Le flinch est câblé dans le core (`StatusType.Flinch`, `processFlinch`). |
-| **Engrais / Brasier / Torrent / Essaim** (plan 138) | Factory `pinchTypeBoost(abilityId, type)` : ×1.5 sur moves du type concerné quand HP ≤ 1/3. Utilise le flag `abilityFirstTriggered` (anti-spam, même pattern Engrais/Brasier/Torrent, désormais unifiés via factory). |
+| **Engrais / Brasier / Torrent / Essaim** (plan 138) | Factory `pinchBooster(id, moveType)` : ×1.5 sur moves du type concerné quand HP ≤ 1/3. Utilise le flag `abilityFirstTriggered` (anti-spam, même pattern Engrais/Brasier/Torrent, désormais unifiés via factory). |
 | **Force Soleil (Solar Power)** (plan 138) | `onDamageModify` : ×1.5 moves spéciaux si météo Soleil. **Cumul plein assumé** (décision #547) : ×1.5 talent × ×1.5 météo Feu = ×2.25 sur Feu spécial au Soleil. Contrepoids : `onEndTurn` perte 1/8 PV max tant que Soleil actif. |
 | **Force Sable (Sand Force)** (plan 138) | `onDamageModify` : ×1.3 sur moves Roche/Sol/Acier si météo Tempête de Sable. Immunité au chip sable partagée via `blocksIndirectDamage`-like (pattern Envelocape). |
 | **Peau Sèche (Dry Skin)** (plan 138) | `onEndTurn` : Pluie → soin 1/8 ; Soleil → perte 1/8. `onDamageModify` défenseur : move Feu reçu × 1.25. `onTypeImmunity` : move Eau → bloqué + soin 1/4 (miroir `water-absorb`). |
@@ -357,7 +357,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Herbivore (Sap Sipper)** (plan 256, lot D) | `onMoveImmunity` (et non `onTypeImmunity`, qui ne voit que les capacités offensives) : toute capacité Plante, offensive ou de statut, est sans effet et donne Attaque +1. Cassable. L'IA ne l'évite pas (aucune règle non plus pour Absorbe-Eau). |
 | **Chanceux (Super Luck)** (plan 256, lot D) | Champ `critStageBonus: 1`, lu par `effectiveCritChance`. |
 | **Lunatique (Moody)** (plan 256, lot D) | `onEndTurn` : une stat au hasard +2, une autre -1 (Gen 8+ : ni précision ni esquive). Une stat à +6 n'est pas tirée pour monter, une à -6 pas pour baisser. |
-| **Miroir Magik (Magic Bounce)** (plan 256, lot D) | Champ `reflectsStatusMoves`, lu dans la boucle de cibles de `BattleEngine` (`screenTargetByAbility`) : une capacité de statut `reflectable` d'un **ennemi** est sans effet sur le porteur et relancée par lui sur le lanceur seul (`bounceStatusMove`), sans jet de précision, une seule fois par lancer même si la zone touche plusieurs porteurs. Cassable. |
+| **Miroir Magik (Magic Bounce)** (plan 256, lot D) | Champ `reflectsStatusMoves`, lu dans la boucle de cibles de `BattleEngine` (`screenTargetByAbility`) : une capacité de statut `reflectable` d'un **ennemi** est sans effet sur le porteur et relancée par lui sur le lanceur seul, sans jet de précision, une seule fois par lancer même si la zone touche plusieurs porteurs. Cassable. |
 | **Plus** (plan 256, lot D) | Pas de « terrain » en double : ×1,5 sur les capacités spéciales tant qu'un allié vivant au talent Plus ou Moins est à 2 cases ou moins (Manhattan, rayon de Magné-Contrôle, `WIDE_GUARD_ALLY_RADIUS`). Appliqué après le jet comme Garde Amie (`plus-system.ts`, `handle-damage` et `postRollMultiplier`), le calcul de dégâts n'ayant pas `state`. Décision humaine. |
 | **Coloforce (Huge Power)** (plan 256, lot D) | `onDamageModify` ×2 sur les capacités physiques qui lisent l'Attaque du lanceur (pas Tricherie ni Big Splash). |
 | **Cherche Miel (Honey Gather)** (plan 256, lot D) | Sans effet en combat, marqueur seul. |
@@ -386,8 +386,8 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Maladresse (Klutz)** (plan 260) | `isHeldItemSuppressed` vaut vrai pour le porteur : son objet ne fait rien, comme sous Zone Magique. Seule la Vitesse divisée par deux reste (Balle Fer, Bracelet Macho, objets Pouvoir : `speedHeldItem`). |
 | **Rage Brûlure (Flare Boost)** (plan 260) | ×1,5 en spécial tant que le porteur est brûlé. |
 | **Incisif (Sharpness)** (plan 260) | ×1,5 sur les capacités tranchantes (`flags.slicing`). |
-| **Épine de Fer (Iron Barbs)** (plan 261) | Même effet que Peau Dure (`contactRecoilAbility`). |
-| **Téra-Voltage, TurboBrasier (Teravolt, Turboblaze)** (plan 261) | Même effet que Brise Moule (`isMoldBreakerAbility`). |
+| **Épine de Fer (Iron Barbs)** (plan 261) | Même effet que Peau Dure (`contactRetaliation`). |
+| **Téra-Voltage, TurboBrasier (Teravolt, Turboblaze)** (plan 261) | Même effet que Brise Moule (`ignoresBreakableAbilities`). |
 | **Défaitiste (Defeatist)** (plan 261) | À la moitié des PV ou moins, dégâts infligés ×0,5. |
 | **Momie (Mummy)** (plan 261) | Au contact, le talent de l'attaquant devient Momie (`applyAbilityChange`), jusqu'à la fin du combat. Les pièges et le terrain de sa case ne jouent que s'il était en l'air et retombe (pareil pour tout talent changé). |
 | **Victorieux (Victory Star)** (plan 261) | Précision ×1,1 pour le porteur et ses alliés à 2 cases ou moins (`accuracy-check`). |
@@ -543,7 +543,7 @@ Voir `packages/core/src/battle/abilities.integration.test.ts`. Couverture par ta
 | Inconscient | Ignore stages Déf/DéfSpé adverses (attaque) + stages Atq/AtqSpé adverses (défense). | (silencieux, marker inline `damage-calculator`) |
 | Querelleur | Normal/Combat ignorent immunité Spectre. Fix inclus : effectivité retournée correcte. | ✅ test bypass + effectivité |
 | Multi-Coups | Moves multi-frappes = toujours le maximum de coups (`rollMultiHitCount`). | (silencieux, marker inline `handle-damage`) |
-| Engrais / Brasier / Torrent / Essaim | ×1.5 boost type sous seuil 1/3 PV. Factory `pinchTypeBoost`. | Premier passage sous seuil (anti-spam `abilityFirstTriggered`) |
+| Engrais / Brasier / Torrent / Essaim | ×1.5 boost type sous seuil 1/3 PV. Factory `pinchBooster`. | Premier passage sous seuil (anti-spam `abilityFirstTriggered`) |
 | Force Soleil | ×1.5 AtqSpé au Soleil + perte 1/8 PV/tour | ✅ émission `AbilityActivated` au tick + au boost spé |
 | Force Sable | ×1.3 Roche/Sol/Acier en Tempête de Sable | (silencieux — multiplicateur) |
 | Peau Sèche | Pluie soin / Soleil perte / Feu ×1.25 / Eau immunité+soin | ✅ émission sur immunité Eau |

@@ -68,7 +68,7 @@ Combat tactique sur grille isométrique :
 - **Bouton "Remplir IA aléatoire"** : bulk re-roll toutes colonnes AI (plan 086).
 - **Pas d'édition d'équipe** depuis cette scène : empty state → CTA "Crée depuis le menu principal → Constructeur d'équipe" (plan 086 décision #326).
 - **Format picker (dropdown)** : sélection format `{teamCount}v{maxPokemonPerTeam}` (ex: `2v6`, `3v4`). Change format → reset slots.
-- **Sous-pick au placement** (plan 086) : chaque joueur place 1..maxPokemonPerTeam mons depuis ses 6 disponibles. Bouton "Done" (`PlacementRosterPanel`) actif si placedCount ≥ 1. Décision #328.
+- **Sous-pick au placement** (plan 086) : chaque joueur place 1..maxPokemonPerTeam mons depuis ses 6 disponibles. Bouton « Done » actif si placedCount ≥ 1. Décision #328.
 - **Toggle Placement auto / manuel** : contrôle `PlacementMode`. **Auto activé par défaut** (depuis plan 054).
 - **Noms Pokemon** : FR ou EN selon langue active (`@pokemon-tactic/data`)
 - **Persistance last-selection** : `localStorage` clé `pt:team-select:last-v1` mémorise teamId par slot humain.
@@ -146,10 +146,9 @@ Modificateurs du porteur (plan 256) : Farceur ×0,75 sur ses capacités de statu
 **`getCtSnapshot()`** : expose état CT courant pour renderer (timeline CT).
 
 **UI CT :**
-- `TurnTimeline` : séquence prédictive scrollable style FFX (plan 059) — 24 entrées simulées par `predictCtTimeline(count, moveId?)`, slot 0 ancré, 11 slots scrollables molette. Au `confirm_attack` : séquence recalculée avec coût move, Pokemon actif mis en évidence (bordure teal-vert `TIMELINE_HIGHLIGHT_BORDER_COLOR`). Entrée tail (portrait semi-transparent + "...") si Pokemon absent des 24 slots.
+- `TurnTimeline` : séquence prédictive scrollable style FFX (plan 059) — 24 entrées simulées par `predictCtTimeline(count, moveId?)`, slot 0 ancré, 11 slots scrollables molette. Au `confirm_attack` : séquence recalculée avec coût move, Pokemon actif mis en évidence. Entrée tail (portrait semi-transparent + "...") si Pokemon absent des 24 slots.
 - `ActionMenu` : coût CT affiché (PP non affichés)
 
-> Vulgarisation joueur : `docs/wiki/ct-system.md`.
 
 ### 4b. Modèle de durée « tours du lanceur » (plan 128)
 
@@ -304,7 +303,7 @@ Calcul : `Math.floor(diff)` → index dans `[0, 0, 33, 66, 100]`.
 | `dash` | S'arrête si `heightDiff > 0.5` — dégâts de chute. |
 | `self` | Jamais bloqué. |
 
-**Moves qui ignorent LoS (`ignoresLineOfSight`)** :
+**Capacités qui ignorent la ligne de vue** :
 - **Moves sonores** (`flags.sound = true`) : Hurlement, Rugissement, Ultrason, Chant
 - **Zones telluriques** (pattern `zone` + type `ground`) : Séisme, Ampleur
 
@@ -355,7 +354,7 @@ effectiveSpeed = floor(baseSpeed × stageMultiplier)
 movement = palier correspondant
 ```
 
-`stageMultiplier` : `(2 + stages) / 2` si positif, `2 / (2 - stages)` si négatif. Soit ×0.25 à ×4.0.
+`getStatMultiplier` : `(2 + stages) / 2` si positif, `2 / (2 - stages)` si négatif. Soit ×0.25 à ×4.0.
 
 ### Paliers de mouvement
 
@@ -790,7 +789,7 @@ Chaque Pokemon peut porter **1 objet tenu** enregistré dans `HeldItemHandlerReg
 **Contraintes :**
 - 2 Pokemon d'une même équipe ne peuvent pas porter le même objet (`DuplicateItem` erreur validateur)
 - Choice items (Bandeau / Mouchoir) verrouillent le move utilisé (`lockedMoveId`) jusqu'à fin de combat
-- Items consommables (`focusSash`, `weaknessPolicy`, `sitrusBerry`) sont retirés après usage (`heldItemId = undefined`)
+- Items consommables (Ceinture Force, Baie Sitrus) sont retirés après usage (`heldItemId = undefined`)
 
 **Les 12 objets du roster POC :**
 
@@ -985,13 +984,13 @@ Si Soleil actif en T1 → skip charge, exécution directe.
 
 ### `MoveDefinition.chargeEffects?: Effect[]`
 
-Effets latéraux appliqués **au T1** uniquement, **sur le caster (self-target)**. `applyChargeEffects(caster)` dans `BattleEngine`. Aucun move existant ne cible l'adversaire en T1 — si nécessaire à l'avenir, ajouter champ `chargeEffectTarget`.
+Effets latéraux appliqués **au T1** uniquement, **sur le caster (self-target)**. `applyChargeEffects(caster)` dans `BattleEngine`. Aucune capacité ne vise l'adversaire en T1.
 
 ### Indicateur ⚡ (renderer)
 
 `PokemonSprite.setChargingIndicator(active: boolean)` — symbole ⚡ affiché au-dessus du sprite de T1 à T2. Retiré en T2 juste avant l'attaque.
 
-`isChargeT1(move, pokemon)` helper renderer : retourne `true` si `pokemon.chargingMove === move.id` ET le move n'est pas skippé (`move.chargeSkippedIn !== weather`).
+Tour de charge : `chargingMove` du lanceur, sauf si la météo `chargeSkippedIn` de la capacité l'en dispense.
 
 ### InfoPanel et MoveTooltip
 
