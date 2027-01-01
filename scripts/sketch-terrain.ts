@@ -29,13 +29,8 @@ export interface Ellipse {
   readonly radiusY: number;
 }
 
-/** Un morceau de l'esquisse, posé sur la carte. */
-export interface SketchPiece {
-  /** Son coin dans l'esquisse. */
-  readonly x: number;
-  readonly y: number;
-  /** Pixels de calque par pixel d'esquisse. */
-  readonly scale: number;
+/** Où l'esquisse se trouve dans le monde réel. */
+interface Placing {
   readonly kmPerPixel: number;
   /** Un point de l'esquisse dont on connaît la place réelle. */
   readonly anchor: {
@@ -44,9 +39,20 @@ export interface SketchPiece {
     readonly longitude: number;
     readonly latitude: number;
   };
-  readonly exaggeration: number;
   /** Le pays réel est retourné : son sud est en haut de l'esquisse (Galar). */
   readonly southUp?: true;
+}
+
+/** Un morceau de l'esquisse, posé sur la carte. */
+export interface SketchPiece extends Placing {
+  /** Son coin dans l'esquisse. */
+  readonly x: number;
+  readonly y: number;
+  /** Pixels de calque par pixel d'esquisse. */
+  readonly scale: number;
+  readonly exaggeration: number;
+  /** Une terre dessinée autrement, à l'ouest de l'abscisse `until` de l'esquisse (l'Irlande, elle, à l'endroit). */
+  readonly west?: Placing & { readonly until: number };
 }
 
 /** Un morceau qui n'occupe qu'une part de la carte, en pixels de calque. */
@@ -114,15 +120,30 @@ export async function sketchField({
 
   /** La place d'un pixel de calque dans la projection des tuiles, de 0 à 1 ; le nord en haut. */
   function mercator(piece: IslandPiece, x: number, y: number): readonly [number, number] {
-    const { anchor, area, kmPerPixel, scale } = piece;
-    const longitudeKm = LATITUDE_KM * Math.cos((anchor.latitude * Math.PI) / 180);
+    const { area, scale, west } = piece;
     const sketchX = piece.x + (x - area.left) / scale;
     const sketchY = piece.y + (y - area.top) / scale;
+    const placing = west !== undefined && sketchX < west.until ? west : piece;
+    const { anchor, kmPerPixel } = placing;
+    const longitudeKm = LATITUDE_KM * Math.cos((anchor.latitude * Math.PI) / 180);
     const longitude = anchor.longitude + ((sketchX - anchor.x) * kmPerPixel) / longitudeKm;
     const southward = ((sketchY - anchor.y) * kmPerPixel) / LATITUDE_KM;
     const latitude =
-      ((anchor.latitude + (piece.southUp === true ? southward : -southward)) * Math.PI) / 180;
+      ((anchor.latitude + (placing.southUp === true ? southward : -southward)) * Math.PI) / 180;
     return [(longitude + 180) / 360, (1 - Math.asinh(Math.tan(latitude)) / Math.PI) / 2];
+  }
+
+  /** Les bandes d'un morceau qui se placent chacune d'un bloc, de leur bord gauche à leur bord droit. */
+  function spans(piece: IslandPiece): readonly (readonly [IslandPiece, number, number])[] {
+    const { left, width: across } = piece.area;
+    const right = left + across;
+    const cut = piece.west && Math.ceil(left + (piece.west.until - piece.x) * piece.scale);
+    return cut === undefined || cut <= left || cut >= right
+      ? [[piece, left, right]]
+      : [
+          [piece, left, cut - 1],
+          [piece, cut, right],
+        ];
   }
 
   const pieceAt = (x: number, y: number): IslandPiece | undefined =>
@@ -144,10 +165,10 @@ export async function sketchField({
     mkdirSync(cache, { recursive: true });
     const loaded = new Map<string, Buffer>();
     const tileOf = (value: number): number => Math.floor(value * size);
-    for (const piece of pieces) {
-      const { left, top, width: across, height: down } = piece.area;
+    for (const [piece, left, right] of pieces.flatMap(spans)) {
+      const { top, height: down } = piece.area;
       const [west, first] = mercator(piece, left, top);
-      const [east, last] = mercator(piece, left + across, top + down);
+      const [east, last] = mercator(piece, right, top + down);
       const [north, south] = [Math.min(first, last), Math.max(first, last)];
       for (let ty = tileOf(north); ty <= tileOf(south); ty++) {
         for (let tx = tileOf(west); tx <= tileOf(east); tx++) {

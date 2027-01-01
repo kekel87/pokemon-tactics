@@ -167,16 +167,22 @@ export const GALAR_FRAME = { x: 0, y: 0, width: 1070, height: 1136 } as const;
 
 /**
  * L'esquisse P07c de l'Europe (hors git) et la part de Galar : la Grande-Bretagne retournée, le sud en haut.
- * `anchor` : Winscor sur Londres.
+ * L'Irlande, à l'ouest, est à l'endroit.
  */
 export const GALAR_SKETCH = {
   landLayer: KALOS_SKETCH.landLayer,
   x: 160,
   y: 30,
   scale: 1.11,
-  kmPerPixel: 0.95,
-  anchor: { x: 657, y: 127, longitude: -0.6, latitude: 51.5 },
+  // Calé sur la vraie côte, qu'il recouvre à 81 % (86 % pour l'Irlande).
+  kmPerPixel: 0.92,
+  anchor: { x: 650, y: 545, longitude: -2.4, latitude: 54.35 },
   southUp: true,
+  west: {
+    until: 412,
+    kmPerPixel: 0.98,
+    anchor: { x: 215, y: 685, longitude: -8.07, latitude: 53.4 },
+  },
   exaggeration: 1.5,
   /** Les monts enneigés de la Route 10. */
   peaks: [
@@ -270,7 +276,8 @@ export const P18_ALOLA_DIR =
   "assets-src/references/aventure/poc-carte/iterations/p18-regions/alola";
 
 /** Dossier hors git du terrain de Galar, écrit par `build-galar-terrain` aux formats du P10. */
-export const P18_GALAR_DIR = "assets-src/references/aventure/poc-carte/iterations/p20-europe/galar";
+export const P18_GALAR_DIR =
+  "assets-src/references/aventure/poc-carte/iterations/p21-europe-relief/galar";
 
 /** Dossier hors git du terrain de Paldea, écrit par `build-paldea-terrain` aux formats du P10. */
 export const P18_PALDEA_DIR =
@@ -281,7 +288,8 @@ export const P11_SPRITES_DIR =
   "assets-src/references/aventure/poc-carte/iterations/p11-kanto/sprites";
 
 /** Calques de l'Europe, ses voisins compris (`build-zone-terrain.ts`). */
-export const P20_EUROPE_DIR = "assets-src/references/aventure/poc-carte/iterations/p20-europe/zone";
+export const P20_EUROPE_DIR =
+  "assets-src/references/aventure/poc-carte/iterations/p21-europe-relief/zone";
 
 /** Calques des autres zones entières hors du Japon (`build-zone-terrain.ts`). */
 export const P19_ZONES_DIR = "assets-src/references/aventure/poc-carte/iterations/p19-zones";

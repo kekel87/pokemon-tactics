@@ -40,7 +40,7 @@ La « Shehroz Tower » porte ce nom en français (Poképédia), « Torre Rose »
 | Dresseurs | 161 | `galar-trainers.ts` (généré) |
 | Trame | 39 étapes de quête, 9 lieux à étapes, 4 dons, 2 légendaires | `galar-story.ts` ; textes dans `packages/app/src/adventure/story/galar-text.ts` |
 
-Socle ajouté : pays retourné (`southUp`), formes de Galar et remplaçants dans le relevé, élision française dans les
+Socle ajouté : pays retourné (`southUp`), l'Irlande à l'endroit (`west`, chacune calée sur sa vraie côte), formes de Galar et remplaçants dans le relevé, élision française dans les
 textes de l'Aventure (« S'approcher d'Éthernatos »).
 
 Sauvegardes d'essai : `galar-depart`, `galar-percy`, `galar-kabu`, `galar-sally` (Arène du milieu), `galar-ligue`
