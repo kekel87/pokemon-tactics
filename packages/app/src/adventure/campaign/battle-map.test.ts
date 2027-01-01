@@ -3,7 +3,7 @@ import { BattleScenery } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { mapUrlFromId } from "../../maps/map-identity";
 import { ALL_REGIONS } from "../story/regions";
-import { battleMapFor, PLACE_MAPS, SCENERY_MAPS } from "./battle-map";
+import { battleMapFor, GYM_MAPS, PLACE_MAPS, SCENERY_MAPS } from "./battle-map";
 
 const PUBLIC = new URL("../../../public/", import.meta.url);
 
@@ -33,7 +33,7 @@ describe("battleMapFor", () => {
 
     expect(new Set(maps).size).toBe(Object.keys(BattleScenery).length);
     const placeMaps = Object.values(PLACE_MAPS).flatMap((perScenery) => Object.values(perScenery));
-    for (const map of [...maps, ...placeMaps]) {
+    for (const map of [...maps, ...placeMaps, ...GYM_MAPS.values()]) {
       const url = mapUrlFromId(map);
       expect(url !== undefined && existsSync(new URL(url, PUBLIC)), map).toBe(true);
     }
@@ -60,6 +60,23 @@ describe("battleMapFor", () => {
     expect(mapOf("vermilion-city", "rival-ss-anne-vs-bulbasaur")).toBe("building");
     expect(mapOf("cerulean-city", "rival-cerulean-vs-bulbasaur")).toBe("town");
     expect(mapOf("indigo-plateau", "elite-four-lorelei")).toBe("gym");
+  });
+
+  it("sends each Gym listed to its own ground", async () => {
+    const unused = new Set(GYM_MAPS.keys());
+    for (const { id, trainers } of ALL_REGIONS) {
+      const mapOf = await mapsOf(id);
+      for (const leader of trainers) {
+        const own = GYM_MAPS.get(leader.nodeId);
+        if (own !== undefined && leader.kind === "gym-leader") {
+          expect(mapOf(leader.nodeId, leader.id), leader.id).toBe(own);
+          unused.delete(leader.nodeId);
+        }
+      }
+    }
+    const galar = await mapsOf("galar");
+    expect(galar("wyndon", "galar-champion-leon-vs-grookey")).toBe("simple-arena");
+    expect([...unused]).toEqual(["wyndon"]);
   });
 
   it("gives a place drawn for itself its own map", async () => {

@@ -28,9 +28,6 @@ export const SCENERY_MAPS: Readonly<Record<BattleScenery, string>> = {
  * décor : le Rival d'Azuria se bat dans la rue, pas dans la piscine d'Ondine.
  */
 export const PLACE_MAPS: Readonly<Record<string, Partial<Record<BattleScenery, string>>>> = {
-  "pewter-city": { [BattleScenery.Gym]: "arene-roche" },
-  "cerulean-city": { [BattleScenery.Gym]: "arene-eau" },
-  "vermilion-city": { [BattleScenery.Gym]: "arene-electrik" },
   "rocket-hideout": { [BattleScenery.Building]: "repaire-rocket" },
   "azalea-town": { [BattleScenery.Town]: "rue-ecorcia" },
   "ilex-forest": { [BattleScenery.Forest]: "bois-aux-chenes" },
@@ -39,6 +36,41 @@ export const PLACE_MAPS: Readonly<Record<string, Partial<Record<BattleScenery, s
   "reflection-cave": { [BattleScenery.Rock]: "grotte-miroitante" },
   "hano-beach": { [BattleScenery.Water]: "plage-hano-hano" },
 };
+
+/** La salle des Arènes qui ont mieux que l'Arène officielle : celle de leur type, ou un terrain dehors. */
+export const GYM_MAPS: ReadonlyMap<string, string> = new Map(
+  Object.entries({
+    "arene-roche": ["pewter-city", "rustboro-city", "oreburgh-city", "cyllage-city"],
+    "arene-eau": ["cerulean-city", "sootopolis-city", "pastoria-city"],
+    "arene-electrik": [
+      "vermilion-city",
+      "mauville-city",
+      "sunyshore-city",
+      "nimbasa-city",
+      "lumiose-city",
+    ],
+    // Les stades de Galar, les terrains de Paldea et l'estrade du Doyen d'Alola sont en plein air.
+    "simple-arena": [
+      "turffield",
+      "hulbury",
+      "motostoke",
+      "stow-on-side",
+      "ballonlea",
+      "circhester",
+      "hammerlocke",
+      "wyndon",
+      "cortondo",
+      "artazon",
+      "levincia",
+      "cascarrafa",
+      "alfornada",
+      "iki-town",
+    ],
+    // Peterson chante dans sa ruelle, Laïm sur une scène enneigée.
+    town: ["spikemuth"],
+    toundra: ["montenevera"],
+  }).flatMap(([map, places]) => places.map((place) => [place, map] as const)),
+);
 
 const STYLE_SCENERIES: Readonly<Record<PlaceStyle, BattleScenery>> = {
   [PlaceStyle.Cave]: BattleScenery.Rock,
@@ -82,6 +114,9 @@ export function battleMapFor(
   lead?: AdventureTrainer,
 ): string {
   const scenery = battleSceneryException(sceneries, node, lead?.site) ?? defaultScenery(node, lead);
+  const place = battleSceneryPlace(node);
   const ofSite = lead?.site === undefined ? undefined : PLACE_MAPS[lead.site]?.[scenery];
-  return ofSite ?? PLACE_MAPS[battleSceneryPlace(node)]?.[scenery] ?? SCENERY_MAPS[scenery];
+  const ofPlace =
+    scenery === BattleScenery.Gym ? GYM_MAPS.get(place) : PLACE_MAPS[place]?.[scenery];
+  return ofSite ?? ofPlace ?? SCENERY_MAPS[scenery];
 }
