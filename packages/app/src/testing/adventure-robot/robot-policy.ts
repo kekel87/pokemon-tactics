@@ -3,8 +3,14 @@ import {
   AdventureItemEffectKind,
   AdventureItemId,
   MAX_LEVEL,
+  type PokemonType,
 } from "@pokemon-tactic/core";
-import { LEVEL_EVOLUTIONS, loadData, type WildEncounterSlot } from "@pokemon-tactic/data";
+import {
+  LEVEL_EVOLUTIONS,
+  loadData,
+  typeChart,
+  type WildEncounterSlot,
+} from "@pokemon-tactic/data";
 import {
   ADVENTURE_TEAM_SIZE,
   type AdventureSave,
@@ -20,13 +26,17 @@ const WANTED_POTIONS = 8;
 /** Une attaque de statut ne vaut presque rien pour ce joueur : il frappe. */
 const STATUS_MOVE_VALUE = 5;
 
+function typesOf(species: string): readonly PokemonType[] {
+  return loadData().pokemon.find((entry) => entry.id === species)?.types ?? [];
+}
+
 /** Ce que vaut une attaque pour cette espèce : puissance, précision, bonus de type. */
 export function moveValue(species: string, moveId: string): number {
   const move = loadData().moves.find((entry) => entry.id === moveId);
   if (move === undefined || move.power <= 0) {
     return STATUS_MOVE_VALUE;
   }
-  const types = loadData().pokemon.find((entry) => entry.id === species)?.types ?? [];
+  const types = typesOf(species);
   const accuracy = move.accuracy > 0 ? Math.min(100, move.accuracy) / 100 : 1;
   return move.power * accuracy * (types.includes(move.type) ? 1.5 : 1);
 }
@@ -42,7 +52,6 @@ export function moveToForget(
   return moveValue(species, offered) > worst ? values.indexOf(worst) : null;
 }
 
-/** Ceux qui portent les combats : la moyenne des recrues toutes fraîches ne dirait rien de l'équipe. */
 /** Niveaux gagnés à l'entraînement après une défaite. */
 const LEVELS_PER_LOSS = 2;
 /** Aussi loin au-dessus de l'adversaire, ce n'est pas le niveau qui a manqué. */
@@ -58,6 +67,32 @@ export function levelAfterLoss(level: number, foeLevel: number): number {
 function healthOf(team: readonly OwnedPokemon[]): number {
   const total = team.reduce((sum, pokemon) => sum + maxHpOf(pokemon), 0);
   return team.reduce((sum, pokemon) => sum + pokemon.currentHp, 0) / Math.max(1, total);
+}
+
+function effectiveness(type: PokemonType, defender: string): number {
+  return typesOf(defender).reduce((product, own) => product * (typeChart[type]?.[own] ?? 1), 1);
+}
+
+/** Ce que ce Pokémon inflige à cet adversaire, rapporté à ce qu'il encaisse de ses types. */
+function matchup(pokemon: OwnedPokemon, foe: string): number {
+  const strongest = Math.max(
+    ...pokemon.moveIds.map((moveId) => {
+      const type = loadData().moves.find((entry) => entry.id === moveId)?.type;
+      return type === undefined ? 0 : moveValue(pokemon.species, moveId) * effectiveness(type, foe);
+    }),
+  );
+  const suffered = Math.max(...typesOf(foe).map((type) => effectiveness(type, pokemon.species)));
+  return (strongest * pokemon.level) / Math.max(0.25, suffered);
+}
+
+/** L'équipe d'un joueur qui a déjà perdu ce combat : les mieux placés face à ces espèces en tête. */
+export function teamAgainst(
+  team: readonly OwnedPokemon[],
+  foes: readonly string[],
+): OwnedPokemon[] {
+  const worth = (pokemon: OwnedPokemon) =>
+    foes.reduce((sum, foe) => sum + matchup(pokemon, foe), 0);
+  return [...team].sort((a, b) => worth(b) - worth(a));
 }
 
 /** Assez en forme pour un combat de plus : ni K.O. ni équipe entamée aux deux tiers. */

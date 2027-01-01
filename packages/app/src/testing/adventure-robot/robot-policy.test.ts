@@ -1,7 +1,7 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import { createOwnedPokemon, newAdventureSave } from "../../adventure/campaign/adventure-save";
-import { moveToForget, nextPurchase, wantsSpecies } from "./robot-policy";
+import { moveToForget, nextPurchase, teamAgainst, wantsSpecies } from "./robot-policy";
 
 function saveWith(...team: [species: string, level: number][]) {
   const save = newAdventureSave("Red");
@@ -24,6 +24,12 @@ describe("simulated player of the Adventure", () => {
 
     expect(moveToForget("bulbasaur", known, "razor-leaf")).toBe(0);
     expect(moveToForget("bulbasaur", ["tackle", "razor-leaf"], "growl")).toBeNull();
+  });
+
+  it("leads with the best match-up once it has lost", () => {
+    const { team } = saveWith(["flareon", 50], ["butterfree", 50], ["vileplume", 50]);
+
+    expect(teamAgainst(team, ["blastoise"])[0]?.species).toBe("vileplume");
   });
 
   it("wants one Pokémon per family", () => {
