@@ -5,15 +5,18 @@
  *   - `sprites-manifest.json` — file + byte range per atlas, JSON block per file, PMD offsets,
  *                               portrait cell index.
  *   - `sprites-base.bin`      — the Clonage doll, downloaded at boot (splash).
- *   - `sprites-dex-<n>.bin`   — one per ten Pokédex numbers, downloaded when a battle needs it
- *                               (`loadSprites`), once per session.
+ *   - `sprites-dex-<n>.bin`   — one per ten Pokédex numbers; a battle downloads its species' parts
+ *                               of it (`loadSprites`), once per session.
  *   - `sprites-trainer-<id>.bin` — one per trainer, downloaded the same way.
  *   - `portraits.webp`, `item-icons.png` — single sheets.
  *
  * A sprite file holds its atlases as lossless WebP, then one gzip block with their JSON, inflated
  * by the browser (`DecompressionStream`) when the file arrives. Once a file is in, every read is
  * synchronous: blob URLs and parsed JSON come from memory. Texture upload to the GPU stays lazy
- * (only combatants). No HTTP Range, no CDN: offline after first load (browser cache).
+ * (only combatants). No CDN: offline after first load (browser cache).
+ *
+ * The parts are HTTP ranges. A host that ignores them, or cuts a compressed copy of the file, gives
+ * itself away by its answer: the whole file is then downloaded.
  *
  * The file names never change, so every URL says which content it wants (`?v=`): the manifest by the
  * game's version, the files by the content hash the manifest gives. A file left in the browser's cache
@@ -21,6 +24,7 @@
  */
 
 import { getMegaHolderId } from "@pokemon-tactic/data";
+import { fetchFilePart } from "./file-part.js";
 import type { AtlasJson } from "./pmd-animation-controller.js";
 
 /** Byte range `[offset, length]` into one sprite file. */
@@ -64,11 +68,11 @@ interface SpriteManifest {
   itemIcons: Record<string, number>;
 }
 
-/** One downloaded sprite file: its bytes and the parsed JSON of every atlas in it. */
+/** What is in memory of one sprite file: some of its images, and the parsed JSON of every atlas in it. */
 interface LoadedSpriteFile {
-  /** The manifest whose ranges describe these bytes. */
+  /** The manifest whose ranges describe these images. */
   manifest: SpriteManifest;
-  bytes: Uint8Array<ArrayBuffer>;
+  images: Map<string, Uint8Array<ArrayBuffer>>;
   jsonById: Record<string, AtlasJson>;
 }
 
@@ -78,6 +82,8 @@ interface SpriteSource {
   version: string;
   latest: SpriteManifest;
   refreshing: Promise<SpriteManifest> | null;
+  /** False once the host has answered a range with something else: whole files from then on. */
+  servesParts: boolean;
 }
 
 interface LoadedBundle {
@@ -100,11 +106,16 @@ export class SpriteFilesOutdatedError extends Error {}
 const DEFAULT_BASE_PATH = "assets/sprites";
 /** The file loaded at boot: the Clonage doll. */
 const BASE_FILE = "base";
+/** A trainer fills a file alone: nothing to gain from its parts. */
+const TRAINER_FILE_PREFIX = "trainer-";
 
 let bundle: LoadedBundle | null = null;
 let loadPromise: Promise<void> | null = null;
 const loadedFiles = new Map<string, LoadedSpriteFile>();
-/** In-flight downloads, shared by concurrent callers; a failure clears its entry so a retry re-fetches. */
+/**
+ * In-flight downloads, of a file or of a family's part of it, shared by concurrent callers; a failure
+ * clears its entry so a retry re-fetches.
+ */
 const pendingFiles = new Map<string, Promise<void>>();
 // Per-Pokemon blob URLs minted from file slices, kept for the whole session: one URL per id,
 // SHARED across every billboard of that species (e.g. two Pikachu), so it is never revoked while
@@ -275,11 +286,75 @@ function loadSpriteFile(
     const { manifest, bytes } = await fetchSpriteFile(source, key, onProgress, early);
     const { json } = fileDescriptor(manifest, key);
     const jsonById = await inflateJsonBlock(sliceRange(bytes, json));
-    loadedFiles.set(key, { manifest, bytes, jsonById });
+    const images = new Map(
+      Object.entries(manifest.atlas)
+        .filter(([, entry]) => entry.file === key)
+        .map(([id, entry]) => [id, sliceRange(bytes, entry.image)]),
+    );
+    loadedFiles.set(key, { manifest, images, jsonById });
   })().finally(() => {
     pendingFiles.delete(key);
   });
   pendingFiles.set(key, download);
+  return download;
+}
+
+/**
+ * What a species shares with its forms, downloaded together so that none is missing when a battle
+ * changes one: the first word of their ids. It may bring in a namesake (Porygon-Z with Porygon).
+ */
+function familyOf(id: string): string {
+  return id.split("-", 1)[0] ?? id;
+}
+
+/** One range of a sprite file, or null when its host cannot serve it. */
+async function fetchPart(
+  source: SpriteSource,
+  key: string,
+  range: ByteRange,
+): Promise<Uint8Array<ArrayBuffer> | null> {
+  const { hash, json } = fileDescriptor(source.latest, key);
+  const url = spriteFileUrl(source.basePath, key, hash);
+  const part = await fetchFilePart(url, range, json[0] + json[1]);
+  source.servesParts &&= part !== null;
+  return part;
+}
+
+/** Downloads a family's part of a sprite file, once; the whole file when its host cannot serve parts. */
+function loadFamily(source: SpriteSource, key: string, family: string): Promise<void> {
+  const pendingKey = `${key}/${family}`;
+  const pending = pendingFiles.get(key) ?? pendingFiles.get(pendingKey);
+  if (pending) {
+    return pending;
+  }
+  const download = (async () => {
+    const manifest = source.latest;
+    const members = Object.entries(manifest.atlas).filter(
+      ([id, entry]) => entry.file === key && familyOf(id) === family,
+    );
+    const start = Math.min(...members.map(([, { image }]) => image[0]));
+    const end = Math.max(...members.map(([, { image }]) => image[0] + image[1]));
+    const loaded = loadedFiles.get(key);
+    const [bytes, jsonById] = await Promise.all([
+      fetchPart(source, key, [start, end - start]),
+      loaded?.jsonById ??
+        fetchPart(source, key, fileDescriptor(manifest, key).json).then(
+          (block) => block && inflateJsonBlock(block),
+        ),
+    ]);
+    if (bytes === null || jsonById === null) {
+      await loadSpriteFile(source, key);
+      return;
+    }
+    const file = loadedFiles.get(key) ?? { manifest, images: new Map(), jsonById };
+    for (const [id, { image }] of members) {
+      file.images.set(id, sliceRange(bytes, [image[0] - start, image[1]]));
+    }
+    loadedFiles.set(key, file);
+  })().finally(() => {
+    pendingFiles.delete(pendingKey);
+  });
+  pendingFiles.set(pendingKey, download);
   return download;
 }
 
@@ -317,6 +392,7 @@ export function loadSpriteBundle(options: {
       version,
       latest: await fetchManifest(basePath, version),
       refreshing: null,
+      servesParts: true,
     };
     await loadSpriteFile(source, BASE_FILE, onProgress, early);
     const manifest = source.latest;
@@ -344,21 +420,24 @@ function drawnId(drawn: Readonly<Record<string, unknown>>, id: string): string {
 }
 
 /**
- * Download the sprite files holding `ids` that are not in memory yet (a battle's species, a
- * form's). Ids absent from the bundle are skipped, as `hasSprite` reports them.
+ * Download the sprites of `ids` that are not in memory yet, with those of their forms. Ids absent
+ * from the bundle are skipped, as `hasSprite` reports them.
  */
 export function loadSprites(ids: Iterable<string>): Promise<void> {
   const loaded = requireBundle();
-  const keys = new Set<string>();
+  const downloads: Promise<void>[] = [];
   for (const id of ids) {
-    const entry = loaded.manifest.atlas[drawnId(loaded.manifest.atlas, id)];
-    if (entry && !loadedFiles.has(entry.file)) {
-      keys.add(entry.file);
+    const spriteId = drawnId(loaded.manifest.atlas, id);
+    const entry = loaded.manifest.atlas[spriteId];
+    if (entry && !loadedFiles.get(entry.file)?.images.has(spriteId)) {
+      downloads.push(
+        loaded.source.servesParts && !entry.file.startsWith(TRAINER_FILE_PREFIX)
+          ? loadFamily(loaded.source, entry.file, familyOf(spriteId))
+          : loadSpriteFile(loaded.source, entry.file),
+      );
     }
   }
-  return Promise.all([...keys].map((key) => loadSpriteFile(loaded.source, key))).then(
-    () => undefined,
-  );
+  return Promise.all(downloads).then(() => undefined);
 }
 
 export function hasSprite(id: string): boolean {
@@ -373,8 +452,11 @@ function requireBundle(): LoadedBundle {
   return bundle;
 }
 
-/** The atlas entry of `id` and its downloaded file; throws if `loadSprites` has not brought it in. */
-function requireLoadedSprite(id: string): { entry: SpriteManifestEntry; file: LoadedSpriteFile } {
+/** The image of `id` and the JSON of its file; throws if `loadSprites` has not brought it in. */
+function requireLoadedSprite(id: string): {
+  image: Uint8Array<ArrayBuffer>;
+  jsonById: Record<string, AtlasJson>;
+} {
   const key = requireBundle().manifest.atlas[id]?.file;
   if (key === undefined) {
     throw new Error(`Sprite "${id}" not in bundle.`);
@@ -383,11 +465,14 @@ function requireLoadedSprite(id: string): { entry: SpriteManifestEntry; file: Lo
   if (!file) {
     throw new Error(`Sprite "${id}" not loaded — await loadSprites() first.`);
   }
-  const entry = file.manifest.atlas[id];
-  if (entry?.file !== key) {
+  if (file.manifest.atlas[id]?.file !== key) {
     throw new SpriteFilesOutdatedError(`Sprite "${id}" has left its file.`);
   }
-  return { entry, file };
+  const image = file.images.get(id);
+  if (!image) {
+    throw new Error(`Sprite "${id}" not loaded — await loadSprites() first.`);
+  }
+  return { image, jsonById: file.jsonById };
 }
 
 /** Slice `id`'s WebP atlas into a reusable object URL (minted once per id). */
@@ -396,17 +481,16 @@ export function getAtlasBlobUrl(id: string): string {
   if (existing) {
     return existing;
   }
-  const { entry, file } = requireLoadedSprite(id);
-  // Blob copies the bytes it is given: the file buffer stays the only long-lived copy.
-  const blob = new Blob([sliceRange(file.bytes, entry.image)], { type: "image/webp" });
+  const { image } = requireLoadedSprite(id);
+  // Blob copies the bytes it is given: the downloaded buffer stays the only long-lived copy.
+  const blob = new Blob([image], { type: "image/webp" });
   const url = URL.createObjectURL(blob);
   atlasBlobUrls.set(id, url);
   return url;
 }
 
 export function getAtlasJson(id: string): AtlasJson {
-  const { file } = requireLoadedSprite(id);
-  const json = file.jsonById[id];
+  const json = requireLoadedSprite(id).jsonById[id];
   if (!json) {
     throw new Error(`Sprite "${id}" has no atlas JSON in its file.`);
   }

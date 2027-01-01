@@ -21,6 +21,7 @@ export * from "./DummyAiController.js";
 export * from "./decoration-layout.js";
 export * from "./direction-arrow-layout.js";
 export * from "./field-terrain-borders.js";
+export { fetchFilePart } from "./file-part.js";
 export * from "./floating-text-content.js";
 export * from "./floating-text-spawner.js";
 export * from "./ground-variants.js";

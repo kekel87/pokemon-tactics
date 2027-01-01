@@ -148,7 +148,10 @@ describe("sprite-bundle boot", () => {
     expect(getResolvedAtlas("charizard").isStandIn).toBe(false);
     expect(getPortraitCell("charizard-mega-y")).toEqual(getPortraitCell("charizard"));
 
+    resetSpriteBundleForTest();
     Object.assign(manifest.atlas, { "charizard-mega-y": species });
+    await loadSpriteBundle({ version: "v1", basePath: "assets/sprites" });
+    await loadSprites(["charizard-mega-y"]);
     expect(getResolvedAtlas("charizard-mega-y").isStandIn).toBe(false);
   });
 
@@ -213,7 +216,8 @@ describe("a release under an open page", () => {
 
     await loadSprites(["pikachu"]);
 
-    expect(fetchMock.mock.calls.map(([url, init]) => [url, init?.cache])).toEqual([
+    const wholeFiles = fetchMock.mock.calls.filter(([url]) => !url.includes("&part="));
+    expect(wholeFiles.map(([url, init]) => [url, init?.cache])).toEqual([
       ["assets/sprites/sprites-gen-1.bin?v=dddd4444", undefined],
       ["assets/sprites/sprites-manifest.json?v=v1", "no-cache"],
       ["assets/sprites/sprites-gen-1.bin?v=eeee5555", "reload"],
@@ -253,8 +257,124 @@ describe("a release under an open page", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(loadSprites(["pikachu"])).rejects.toBeInstanceOf(SpriteFilesOutdatedError);
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock.mock.calls.filter(([url]) => !url.includes("&part="))).toHaveLength(3);
   });
+});
+
+describe("the parts of a sprite file", () => {
+  const IMAGES = {
+    bulbasaur: [0, 5],
+    charizard: [5, 7],
+    "charizard-mega-x": [12, 9],
+    squirtle: [21, 4],
+  } as const;
+  const URL_OF_FILE = "assets/sprites/sprites-gen-1.bin?v=dddd4444";
+
+  const rangeOf = (init?: RequestInit): string | null => new Headers(init?.headers).get("range");
+
+  /** A file of four sprites; `serve` answers a range as the host would. */
+  async function stubParts(
+    serve: (range: string, bytes: Uint8Array) => Response = (range, bytes) => {
+      const [start = 0, last = 0] = range.replace("bytes=", "").split("-").map(Number);
+      return partResponse(
+        bytes.subarray(start, last + 1),
+        `bytes ${start}-${last}/${bytes.length}`,
+      );
+    },
+  ) {
+    const { files, manifest } = await buildBundle();
+    const block = await gzip(
+      JSON.stringify(Object.fromEntries(Object.keys(IMAGES).map((id) => [id, { id }]))),
+    );
+    const bytes = new Uint8Array(25 + block.length);
+    bytes.set(block, 25);
+    const served = {
+      ...manifest,
+      files: { ...manifest.files, "gen-1": { json: [25, block.length], hash: "dddd4444" } },
+      atlas: {
+        dummy: manifest.atlas.dummy,
+        ...Object.fromEntries(
+          Object.entries(IMAGES).map(([id, image]) => [id, { file: "gen-1", image }]),
+        ),
+      },
+    };
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes("sprites-gen-1.bin")) {
+        const range = rangeOf(init);
+        return range === null ? plainResponse(bytes) : serve(range, bytes);
+      }
+      return url.includes(".bin")
+        ? plainResponse(files.base)
+        : ({ ok: true, json: async () => served } as unknown as Response);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const createObjectURL = vi.fn((_blob: Blob) => "blob:mock");
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL: vi.fn() });
+    await loadSpriteBundle({ version: "v1", basePath: "assets/sprites" });
+    fetchMock.mockClear();
+    const rangesAsked = (): (string | null)[] =>
+      fetchMock.mock.calls.map(([, init]) => rangeOf(init));
+    return { fetchMock, createObjectURL, rangesAsked, jsonRange: `bytes=25-${bytes.length - 1}` };
+  }
+
+  function partResponse(bytes: Uint8Array, contentRange: string): Response {
+    return {
+      ok: true,
+      status: 206,
+      headers: { get: (name: string) => (name === "content-range" ? contentRange : null) },
+      body: null,
+      arrayBuffer: async () => bytes.slice().buffer,
+    } as unknown as Response;
+  }
+
+  it("downloads a species with its forms, and not its neighbours", async () => {
+    const { createObjectURL, rangesAsked, jsonRange } = await stubParts();
+
+    await loadSprites(["charizard"]);
+
+    expect(rangesAsked()).toEqual(["bytes=5-20", jsonRange]);
+    expect(getAtlasJson("charizard-mega-x")).toEqual({ id: "charizard-mega-x" });
+    getAtlasBlobUrl("charizard");
+    getAtlasBlobUrl("charizard-mega-x");
+    expect(createObjectURL.mock.calls.map(([blob]) => blob.size)).toEqual([7, 9]);
+    expect(() => getAtlasBlobUrl("squirtle")).toThrow("not loaded");
+  });
+
+  it("asks for nothing twice: neither a species in memory nor the JSON of its file", async () => {
+    const { rangesAsked, jsonRange } = await stubParts();
+
+    await Promise.all([loadSprites(["charizard"]), loadSprites(["charizard-mega-x"])]);
+    await loadSprites(["charizard", "squirtle"]);
+
+    expect(rangesAsked()).toEqual(["bytes=5-20", jsonRange, "bytes=21-24"]);
+    expect(getAtlasJson("charizard")).toEqual({ id: "charizard" });
+  });
+
+  it.each([
+    ["ignores ranges", (_: string, bytes: Uint8Array) => plainResponse(bytes)],
+    [
+      "cuts a compressed copy of the file",
+      (range: string) => partResponse(new Uint8Array(16), `${range.replace("=", " ")}/12`),
+    ],
+    [
+      "sends less than it says",
+      (range: string, bytes: Uint8Array) =>
+        partResponse(new Uint8Array(1), `${range.replace("=", " ")}/${bytes.length}`),
+    ],
+  ])(
+    "takes the whole file from a host that %s, and asks it for no other part",
+    async (_, serve) => {
+      const { createObjectURL, fetchMock } = await stubParts(serve);
+
+      await loadSprites(["charizard"]);
+      await loadSprites(["squirtle"]);
+
+      expect(fetchMock.mock.calls.map(([url]) => url).slice(2)).toEqual([URL_OF_FILE]);
+      getAtlasBlobUrl("charizard");
+      getAtlasBlobUrl("squirtle");
+      expect(createObjectURL.mock.calls.map(([blob]) => blob.size)).toEqual([7, 4]);
+    },
+  );
 });
 
 describe("sprite-bundle generations", () => {

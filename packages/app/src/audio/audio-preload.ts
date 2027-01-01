@@ -3,7 +3,12 @@ import { MusicBus, soundReady } from "./audio-player";
 import { cryId } from "./cry-id";
 import { INTERFACE_SOUNDS } from "./interface-sounds";
 import { preloadMusic } from "./music-player";
-import { forgetFailedSounds, soundBundleReady } from "./sound-bank";
+import {
+  battleSoundsReady,
+  forgetFailedSounds,
+  preloadSoundBundle,
+  soundBundleReady,
+} from "./sound-bank";
 
 /**
  * What the loading bars wait on for the sound (plan 240, playtest on a phone): heard late, a sound
@@ -46,14 +51,21 @@ export function battleAudioReady(
   spritesReady: Promise<unknown> = Promise.resolve(),
   /** Played by this battle and no other kind: the Adventure's. */
   extraSoundIds: readonly string[] = [],
+  /** Every move its Pokémon know; absent, the sounds of all the moves are waited for. */
+  moveIds?: readonly string[],
 ): Promise<void> {
   const soundIds = [...pokemonIds.map(cryId), ...extraSoundIds];
   const loadSounds = (): Promise<void> => {
     forgetFailedSounds();
-    return soundBundleReady(soundIds);
+    return moveIds === undefined
+      ? soundBundleReady(soundIds)
+      : battleSoundsReady(soundIds, moveIds);
   };
-  return settledWithinCap([
+  const loads = [
     spritesReady.then(loadSounds, loadSounds),
     musicId === undefined ? Promise.resolve() : preloadMusic(MusicBus.Battle, musicId),
-  ]);
+  ];
+  // The sounds of every other move, for Metronome and the next battles: once the line is free.
+  void Promise.allSettled(loads).then(() => preloadSoundBundle());
+  return settledWithinCap(loads);
 }
