@@ -1611,7 +1611,9 @@
       display: none;
     }
 
+    /* Les cinq poches tiennent sur une ligne, la plus longue ouverte. */
     .adv-bag {
+      grid-template-columns: minmax(128px, 1fr) minmax(262px, 2.3fr) minmax(136px, 1.2fr);
       gap: var(--spacing-sm);
     }
 
