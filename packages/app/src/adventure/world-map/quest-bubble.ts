@@ -1,7 +1,7 @@
 import { WORLD_MAP_INK_COLOR, WORLD_MAP_QUEST_BUBBLE_COLOR } from "./constants";
 import { type PixelCell, pixelSvg } from "./pixel-icon";
 
-interface BubbleLayer {
+export interface BubbleLayer {
   readonly color: string;
   readonly cells: readonly PixelCell[];
 }
@@ -52,6 +52,37 @@ export const QUEST_BUBBLE_LAYERS: readonly BubbleLayer[] = [
       width,
       height,
     ]),
+  },
+];
+
+export const CHALLENGE_BUBBLE_WIDTH = 11;
+export const CHALLENGE_BUBBLE_HEIGHT = 9;
+
+/** La petite bulle « … » d'un dresseur qui attend qu'on le défie, comme à Paldea. */
+export const CHALLENGE_BUBBLE_LAYERS: readonly BubbleLayer[] = [
+  {
+    color: WORLD_MAP_INK_COLOR,
+    cells: [
+      [1, 0, 9, 7],
+      [0, 1, 11, 5],
+      [4, 7, 3, 1],
+      [5, 8, 1, 1],
+    ],
+  },
+  {
+    color: WORLD_MAP_QUEST_BUBBLE_COLOR,
+    cells: [
+      [1, 1, 9, 5],
+      [5, 6, 1, 2],
+    ],
+  },
+  {
+    color: WORLD_MAP_INK_COLOR,
+    cells: [
+      [2, 3, 1, 1],
+      [5, 3, 1, 1],
+      [8, 3, 1, 1],
+    ],
   },
 ];
 

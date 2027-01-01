@@ -66,6 +66,8 @@ export class WorldMapScene {
   locked: ReadonlySet<string> = new Set();
   /** Le lieu de la prochaine étape de la trame : un « ! » au-dessus. */
   questNodes: readonly string[] = [];
+  /** Les étapes où un dresseur attend qu'on le défie : une petite bulle « … » au-dessus. */
+  challengerNodes: readonly string[] = [];
   /** Un dresseur a vu Red : un « ! » au-dessus de lui (plan 258). */
   alerted = false;
   /** Les Ronflex qui dorment : ils se dessinent sur leur étape. */
@@ -133,6 +135,7 @@ export class WorldMapScene {
         reachable: this.reachable,
         locked: this.locked,
         quests: this.questNodes,
+        challengers: this.challengerNodes,
         alerted: this.alerted,
         sleepers: this.sleepers,
         sightings: this.sightings,

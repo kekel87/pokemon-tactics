@@ -105,7 +105,15 @@ import {
 } from "./constants";
 import { clearOfSteps, hidesStep, labelHitBox, leastCovering } from "./label-choice";
 import { type LoadedWorldMapAtlas, scaleOf, spriteCanvas } from "./load-world-map-atlas";
-import { QUEST_BUBBLE_HEIGHT, QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
+import {
+  type BubbleLayer,
+  CHALLENGE_BUBBLE_HEIGHT,
+  CHALLENGE_BUBBLE_LAYERS,
+  CHALLENGE_BUBBLE_WIDTH,
+  QUEST_BUBBLE_HEIGHT,
+  QUEST_BUBBLE_LAYERS,
+  QUEST_BUBBLE_WIDTH,
+} from "./quest-bubble";
 import type { RegionMapLook } from "./region-map-look";
 import { restingSprite } from "./resting-sprite";
 import { SiteLabelPlacement } from "./site-label-placement";
@@ -132,6 +140,8 @@ interface WorldMapFrame {
   readonly locked: ReadonlySet<string>;
   /** Lieu de la prochaine étape de la trame : un « ! » au-dessus. */
   readonly quests: readonly string[];
+  /** Étapes où un dresseur attend qu'on le défie : une petite bulle « … » au-dessus. */
+  readonly challengers: readonly string[];
   /** Un dresseur a vu Red : un « ! » au-dessus de sa tête, avant le combat (plan 258). */
   readonly alerted: boolean;
   /** Les Ronflex qui dorment : chacun couché sur son étape, en travers du passage qu'il ferme. */
@@ -436,6 +446,8 @@ interface InkRows {
 /** Hauteur de la bulle « ! » de la quête au-dessus du nœud et son balancement, en pixels du signe. */
 const QUEST_MARK_LIFT = 30;
 const QUEST_MARK_SWAY = 2;
+/** Ce qui sépare la bulle « … » du rond ou de l'icône de son lieu. */
+const CHALLENGE_MARK_GAP = 1;
 
 /** Les plus hautes et les plus basses lettres des noms (majuscules accentuées, jambages) : la hauteur commune. */
 const LABEL_INK_REFERENCE = "ÉÎÀgjpqy";
@@ -628,6 +640,7 @@ export class WorldMapRenderer {
       { depth: DEPTH_WORLD_MAP_CLOUDS, draw: () => this.drawClouds() },
       { depth: DEPTH_WORLD_MAP_BIRDS, near: true, draw: () => this.drawBirds() },
       { depth: DEPTH_WORLD_MAP_LABELS, draw: (frame) => this.drawLabels(frame) },
+      { depth: DEPTH_WORLD_MAP_BUBBLES, near: true, draw: (frame) => this.drawChallengers(frame) },
       { depth: DEPTH_WORLD_MAP_BUBBLES, draw: (frame) => this.drawBubbles(frame) },
     ];
     this.passes = passes.sort((first, second) => first.depth - second.depth);
@@ -1269,11 +1282,39 @@ export class WorldMapRenderer {
 
   /** La bulle « ! » en pixels (`quest-bubble.ts`), centrée sur `screenX`, son haut à `top`. */
   private drawExclamation(screenX: number, top: number): void {
-    const context = this.context;
     const unit = this.exclamationUnit();
     const left = Math.round(screenX - (QUEST_BUBBLE_WIDTH / 2) * unit);
-    const y = Math.round(top);
-    for (const layer of QUEST_BUBBLE_LAYERS) {
+    this.drawBubble(QUEST_BUBBLE_LAYERS, left, Math.round(top), unit);
+  }
+
+  private challengeMarkBox(id: string): Box {
+    const node = this.graph.node(id);
+    const [screenX, screenY] = this.screen(node.x, node.y);
+    const unit = this.spriteScale;
+    const left = Math.round(screenX - (CHALLENGE_BUBBLE_WIDTH / 2) * unit);
+    const bottom = Math.round(screenY - this.nodeExtent(node).above - CHALLENGE_MARK_GAP * unit);
+    return [
+      left,
+      bottom - CHALLENGE_BUBBLE_HEIGHT * unit,
+      left + CHALLENGE_BUBBLE_WIDTH * unit,
+      bottom,
+    ];
+  }
+
+  private drawChallengers(frame: WorldMapFrame): void {
+    for (const id of frame.challengers) {
+      const node = this.graph.node(id);
+      // Red arrêté là a le menu du lieu sous les yeux : la bulle lui couvrirait le visage.
+      if (frame.traveller.node !== id && this.inView(node.x, node.y, 40)) {
+        const [left, top] = this.challengeMarkBox(id);
+        this.drawBubble(CHALLENGE_BUBBLE_LAYERS, left, top, this.spriteScale);
+      }
+    }
+  }
+
+  private drawBubble(layers: readonly BubbleLayer[], left: number, y: number, unit: number): void {
+    const context = this.context;
+    for (const layer of layers) {
       context.fillStyle = layer.color;
       for (const [column, row, width, height] of layer.cells) {
         context.fillRect(left + column * unit, y + row * unit, width * unit, height * unit);
@@ -1968,6 +2009,9 @@ export class WorldMapRenderer {
     const red = this.redBox(frame.traveller);
     // Les bulles « ! » se dessinent par-dessus les noms : les croiser cache autant que croiser un nom.
     const names: Box[] = frame.quests.map((quest) => this.questMarkBox(quest));
+    if (!this.isOverview) {
+      names.push(...frame.challengers.map((id) => this.challengeMarkBox(id)));
+    }
     const scenery: Box[] = [red, ...this.sightingHits.map((hit) => hit.box)];
     // Un nom évite aussi les icônes voisines (la Grotte Taupiqueur sous le nom d'Argenta), pas la sienne.
     const icons = this.siteBoxes();

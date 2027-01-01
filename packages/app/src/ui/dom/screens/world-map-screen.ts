@@ -27,6 +27,7 @@ import {
 } from "../../../adventure/story/ride";
 import { story } from "../../../adventure/story/story-text";
 import {
+  challengerNodes,
   departureEvent,
   hasKeyItem,
   KeyItem,
@@ -308,6 +309,10 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           current.locked = new Set([...locked, ...closedNeighbours(shown, locked)]);
         }
         current.questNodes = nextQuestNodes(save);
+        // Le « ! » de la trame passe avant la bulle d'un dresseur du même lieu.
+        current.challengerNodes = challengerNodes(save).filter(
+          (node) => !current.locked.has(node) && !current.questNodes.includes(node),
+        );
         current.sleepers = sleepingSnorlaxes(save);
         current.sightings = wildSightings(save).filter(({ node }) => !current.locked.has(node));
       };

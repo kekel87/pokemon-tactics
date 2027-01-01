@@ -196,6 +196,16 @@ export function blockingTrainers(save: AdventureSave, nodeId: string): Adventure
     : nextFight(save, pendingTrainers(save, nodeId));
 }
 
+/** Les lieux où un dresseur attend qu'on le défie, là où aucun n'arrête le joueur de passage. */
+export function challengerNodes(save: AdventureSave): string[] {
+  const { story, trainers } = regionOf(save);
+  return story.trainersOnRequest === true
+    ? [...new Set(trainers.map(({ nodeId }) => nodeId))].filter(
+        (nodeId) => pendingTrainers(save, nodeId).length > 0,
+      )
+    : [];
+}
+
 export function siteById(siteId: string): StorySite<StoryKey> | undefined {
   return Object.values(REGIONS)
     .flatMap(({ story }) => story.sites)

@@ -5,6 +5,7 @@ import { buildTestSave } from "../campaign/test-saves";
 import { badgeName, story } from "./story-text";
 import {
   arrivalEvent,
+  challengerNodes,
   departureEvent,
   Flag,
   giftFlag,
@@ -48,6 +49,14 @@ describe("storyline", () => {
     expect(pendingTrainers(save, "south-one-1")).not.toEqual([]);
     expect(arrivalEvent(save, "south-one-1", null)).toBeNull();
     expect(departureEvent(save, "south-one-1", "south-one-2")).toBeNull();
+  });
+
+  it("the map shows where a trainer waits to be challenged, until beaten, and only in Paldea", () => {
+    const save = newAdventureSave("Red", "paldea");
+    expect(challengerNodes(save)).toContain("south-one-1");
+    save.defeatedTrainers.push(...pendingTrainers(save, "south-one-1").map(({ id }) => id));
+    expect(challengerNodes(save)).not.toContain("south-one-1");
+    expect(challengerNodes(newAdventureSave("Red", "kanto"))).toEqual([]);
   });
 
   it.each([
