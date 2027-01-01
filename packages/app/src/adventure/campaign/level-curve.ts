@@ -22,7 +22,7 @@ import type { AdventureSave } from "./adventure-save";
 export const REGION_END_LEVELS = [40, 53, 61, 69, 76, 82, 87, 91, 94, 97] as const;
 
 /** À partir de `from`, chaque niveau demande `growth` fois plus que dans les jeux, en se cumulant. */
-const PRICE = { from: -16.5, growth: 1.0275 } as const;
+const PRICE = { from: -5, growth: 1.035 } as const;
 
 /** Le niveau de l'équipe du robot quand elle gagnait la Ligue de cette région aux niveaux des jeux. */
 const GAME_END_LEVEL: Readonly<Record<AdventureRegionId, number>> = {
@@ -39,8 +39,8 @@ const GAME_END_LEVEL: Readonly<Record<AdventureRegionId, number>> = {
 
 const STARTER_LEVEL = 5;
 /** Dans une région, du plus faible au Maître : leur part du niveau de l'équipe au début, puis à la fin. */
-const WEAKEST_SHARE = 0.58;
-export const MASTER_SHARE = 0.8;
+const WEAKEST_SHARE = 0.75;
+export const MASTER_SHARE = 0.88;
 
 /** Un Pokémon en retard gagne cette part en plus par niveau qui le sépare de l'équipe. */
 const CATCH_UP_PER_LEVEL = 0.2;
@@ -102,7 +102,17 @@ export function grownSpecies(species: string, level: number): string {
 
 /** L'ennemi tel qu'il se bat ; monté au-dessus des données, il a évolué. */
 export function risenFoe<Foe extends WildFoe>(save: AdventureSave, foe: Foe): Foe {
-  const level = foeLevel(save, foe.level);
+  return raised(foe, foeLevel(save, foe.level));
+}
+
+/** Le même en revanche : la région est finie, le Maître s'y bat au niveau de l'équipe et les autres suivent. */
+export function risenRematchFoe<Foe extends WildFoe>(save: AdventureSave, foe: Foe): Foe {
+  const master = foeLevel(save, regionMasterLevel(save));
+  const catchingUp = endLevel(regionsDoneElsewhere(save) + 1) / master;
+  return raised(foe, Math.min(MAX_LEVEL, Math.round(foeLevel(save, foe.level) * catchingUp)));
+}
+
+function raised<Foe extends WildFoe>(foe: Foe, level: number): Foe {
   const species = level > foe.level ? grownSpecies(foe.species, level) : foe.species;
   return { ...foe, species, level };
 }

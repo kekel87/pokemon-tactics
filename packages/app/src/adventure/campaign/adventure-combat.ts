@@ -70,6 +70,7 @@ import {
   experienceAfter,
   experienceCatchingUp,
   risenFoe,
+  risenRematchFoe,
   teamLevel,
 } from "./level-curve";
 import { carriedMegaStones } from "./mega-stones";
@@ -192,8 +193,9 @@ function trainerFoes(
   trainer: AdventureTrainer,
   rematch: boolean,
 ): AdventureTrainerMember[] {
-  const team = rematch ? rematchTeam(save, trainer) : trainer.team;
-  return team.map((member) => risenFoe(save, member));
+  return rematch
+    ? rematchTeam(save, trainer).map((member) => risenRematchFoe(save, member))
+    : trainer.team.map((member) => risenFoe(save, member));
 }
 
 /** Le combat qui sert de tutoriel : le premier que la région impose, dans la première région jouée. */

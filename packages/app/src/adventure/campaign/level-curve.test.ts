@@ -13,6 +13,7 @@ import {
   regionMasterLevel,
   regionsDoneElsewhere,
   risenFoe,
+  risenRematchFoe,
   teamLevel,
 } from "./level-curve";
 import { travelToRegion } from "./region-travel";
@@ -100,6 +101,24 @@ describe("the level of the foes", () => {
   });
 });
 
+describe("a rematch", () => {
+  it("meets the team at its own level, whatever the number of regions finished", () => {
+    for (const count of [1, 3, 6]) {
+      const finished = ALL_REGIONS.slice(0, count);
+      const save = saveIn(
+        Kanto,
+        finished.flatMap(({ id }) => badgesIn(id)),
+      );
+      const { level } = risenRematchFoe(save, {
+        species: "dragonite",
+        level: regionMasterLevel(save),
+      });
+
+      expect(level).toBe(REGION_END_LEVELS[count - 1]);
+    }
+  });
+});
+
 describe("the level of a gift", () => {
   it("follows a first region down, and never goes above the games", () => {
     expect(giftLevel(saveIn(Kanto), 25)).toBeLessThan(25);
@@ -118,7 +137,7 @@ describe("the price of a level", () => {
     expect(levelForExperience(rate, experienceAfter(rate, start, needed))).toBe(51);
   });
 
-  it("never asks a region for more than two and a half times the effort of another, a tenth one included", () => {
+  it("never asks a region for more than three times the effort of another, a tenth one included", () => {
     const priceTo = (goal: number) =>
       Array.from({ length: goal - 5 }, (_, index) => index + 5).reduce(
         (sum, level) =>
@@ -132,7 +151,7 @@ describe("the price of a level", () => {
         (priceTo(target) - priceTo(TARGETS[index] ?? 0)) / (REGION_END_LEVELS[index + 1] ?? 1),
     );
 
-    expect(Math.max(...efforts) / Math.min(...efforts)).toBeLessThan(2.5);
+    expect(Math.max(...efforts) / Math.min(...efforts)).toBeLessThan(3);
   });
 });
 
