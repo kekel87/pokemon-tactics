@@ -95,6 +95,8 @@ export interface Legend {
   readonly nodeId: string;
   /** Ce qu'il faut pour que la rencontre ait lieu ; sans lui, elle attend dès le début. */
   readonly needs?: StoryCondition;
+  /** Son drapeau, quand une autre région a déjà cette espèce : chacune a la sienne. */
+  readonly flag?: string;
 }
 
 /** Un Pokémon donné (plan 259) : une seule fois, au choix quand il y en a plusieurs. */
@@ -323,6 +325,12 @@ export function facesStarter(
 
 /** Le drapeau d'un légendaire rencontré. */
 export const legendFlag = (species: string): string => `legend:${species}`;
+
+/** Le drapeau de ce légendaire-ci, posé dès que le combat commence. */
+export const flagOfLegend = ({ species, flag }: Legend): string => flag ?? legendFlag(species);
+
+/** Posé à la capture : le Pokédex ne dit pas de quelle région vient une espèce. */
+export const capturedFlag = (legendFlag: string): string => `${legendFlag}:captured`;
 
 export const badgeStep = (leaderId: string, nodeId: string): QuestStep => ({
   goal: { kind: "badge", leaderId },

@@ -27,6 +27,7 @@ import {
   type AdventureTrainer,
   type AdventureTrainerMember,
   adventureSpecies,
+  capturedFlag,
   getSpeciesId,
   getTrainerPeople,
   itemEvolutionOf,
@@ -665,13 +666,19 @@ export function beginEncounter(encounter: AdventureEncounter): void {
   }
 }
 
-/** Un légendaire mis K.O. paie une fois, sans quoi le rebattre serait la meilleure source d'argent du jeu. */
+/** Une capture se note ; un légendaire mis K.O. paie une fois, sans quoi le rebattre serait la meilleure source d'argent du jeu. */
 function collectLegend(
   save: AdventureSave,
   { encounter, captured }: AdventureBattleOutcome,
   lines: OutcomeLine[],
 ): void {
-  if (encounter.kind !== "wild" || captured.length > 0) {
+  if (encounter.kind !== "wild") {
+    return;
+  }
+  if (captured.length > 0) {
+    if (encounter.legend !== undefined && encounter.onceFlag !== undefined) {
+      setFlag(save, capturedFlag(encounter.onceFlag));
+    }
     return;
   }
   const reward = encounter.legend?.reward ?? 0;
