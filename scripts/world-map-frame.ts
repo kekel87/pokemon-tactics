@@ -78,8 +78,10 @@ export const EUROPE_NEIGHBOURS = {
     // La Norvège, seule sur la mer du Nord.
     { x: 1970, y: 0, radiusX: 600, radiusY: 478 },
   ],
-  /** Le Rif : l'esquisse s'arrête au nord de la côte. */
   islets: [
+    // Le pied des Pyrénées, du côté de la mer.
+    { x: 1290, y: 2425, radiusX: 85, radiusY: 48 },
+    // Le Rif : l'esquisse s'arrête au nord de la côte.
     { x: 650, y: 3505, radiusX: 120, radiusY: 95 },
     { x: 810, y: 3470, radiusX: 130, radiusY: 88 },
     { x: 990, y: 3480, radiusX: 150, radiusY: 100 },
@@ -231,11 +233,18 @@ export const PALDEA_SKETCH = {
     { x: 648, y: 658, radiusX: 48, radiusY: 66, altitude: 2500 },
     { x: 684, y: 596, radiusX: 62, radiusY: 54, altitude: 2500 },
   ],
-  /** Un étang sous la route de Mesaledo à Sevaro, comblé. */
-  islets: [{ x: 687, y: 820, radiusX: 34, radiusY: 34 }],
+  islets: [
+    // Un étang sous la route de Mesaledo à Sevaro, comblé.
+    { x: 687, y: 820, radiusX: 34, radiusY: 34 },
+    // Les Pyrénées, soudées à celles de Kalos : sans elles, la mer passe entre les deux.
+    { x: 1095, y: 232, radiusX: 95, radiusY: 42 },
+    { x: 1165, y: 255, radiusX: 75, radiusY: 50 },
+  ],
   /** Le sud de Kalos, au-delà des Pyrénées, et l'Afrique. */
   drowned: [
-    { x: 1254, y: 40, radiusX: 299, radiusY: 173 },
+    // Au nord des Pyrénées, que les deux esquisses dessinent : l'ouest de la chaîne vient d'ici, l'est de Kalos.
+    { x: 1180, y: 40, radiusX: 225, radiusY: 100 },
+    { x: 1395, y: 40, radiusX: 158, radiusY: 173 },
     { x: 968, y: 82, radiusX: 60, radiusY: 42 },
     { x: 1320, y: 225, radiusX: 150, radiusY: 66 },
     { x: 1330, y: 1140, radiusX: 370, radiusY: 185 },

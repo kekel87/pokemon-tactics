@@ -152,7 +152,7 @@ function insideRounded(x: number, y: number, width: number, height: number): num
 /** Un pays voisin revient là où une région l'avait noyé : les deux côtes s'y rejoignent. */
 const JOINED = 1.12;
 
-const inFrame = ({ frame }: ZoneRegion, x: number, y: number): boolean =>
+const inFrame = ({ frame }: Pick<ZoneRegion, "frame">, x: number, y: number): boolean =>
   x >= 0 && y >= 0 && x < frame.width && y < frame.height;
 
 const placed = [...zone.corners].map(([id, corner]) => {
@@ -265,6 +265,36 @@ const read = <T>(
   return owner === undefined ? nowhere : of(owner.field, x - owner.x, y - owner.y);
 };
 
+/** Autour d'une couture, où lire à qui est la terre : deux esquisses n'y ont pas la même altitude. */
+const SEAM_PROBES = [8, 16, 24, 32].flatMap((radius) =>
+  Array.from({ length: 12 }, (_, step) => {
+    const angle = ((step + radius / 16) * Math.PI) / 6;
+    return [Math.round(Math.cos(angle) * radius), Math.round(Math.sin(angle) * radius)] as const;
+  }),
+);
+
+/** L'altitude, fondue d'une esquisse à l'autre de part et d'autre de leur couture. */
+function blendedAltitude(x: number, y: number): number {
+  const own = at(x, y);
+  if (own === undefined) {
+    return 0;
+  }
+  const shares = new Map([[own, 1]]);
+  for (const [dx, dy] of SEAM_PROBES) {
+    const owner = at(x + dx, y + dy);
+    // Hors de son cadre, une esquisse n'a pas d'altitude.
+    if (owner !== undefined && inFrame({ frame: owner.field }, x - owner.x, y - owner.y)) {
+      shares.set(owner, (shares.get(owner) ?? 0) + 1);
+    }
+  }
+  let [sum, total] = [0, 0];
+  for (const [owner, share] of shares) {
+    sum += owner.field.altitude(x - owner.x, y - owner.y) * share;
+    total += share;
+  }
+  return sum / total;
+}
+
 const first = fields[0]?.field;
 if (first === undefined) {
   throw new Error(`${name} n'a pas de région`);
@@ -273,7 +303,7 @@ const whole: SketchField = {
   width,
   height: zone.height,
   land: (x, y) => at(x, y) !== undefined,
-  altitude: (x, y) => read(x, y, 0, (field, localX, localY) => field.altitude(localX, localY)),
+  altitude: blendedAltitude,
   desert: (x, y) => read(x, y, false, (field, localX, localY) => field.desert(localX, localY)),
   forest: (x, y) => read(x, y, false, (field, localX, localY) => field.forest(localX, localY)),
   speciesAt: (x, y) =>
