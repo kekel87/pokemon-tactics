@@ -15,8 +15,8 @@ export const WORLD_MAP_ATLAS_DIR = "assets/world-map";
 export const WORLD_MAP_ZOOMS: readonly number[] = [0.25, 0.5, 1, 2, 3, 4];
 /** Le premier cran de près, où la carte montre tout ; c'est aussi celui de la première touche de zoom. */
 export const WORLD_MAP_NEAR_ZOOM_INDEX = 1;
-/** Part de la largeur de l'écran que la carte vue de loin doit remplir. */
-export const WORLD_MAP_OVERVIEW_MIN_SHARE = 0.66;
+/** Part de la largeur ou de la hauteur de l'écran que la carte vue de loin doit remplir. */
+export const WORLD_MAP_OVERVIEW_MIN_SHARE = 0.6;
 export const WORLD_MAP_DEFAULT_ZOOM_INDEX = 2;
 /**
  * La mer habitée au-delà du cadre (nuages, nageurs), en pixels de carte : ce qu'un écran 4K montre de plus que la
@@ -108,7 +108,13 @@ export const WORLD_MAP_LABEL_SHADOW_COLOR = "rgba(16, 24, 48, 0.45)";
  * Taille des noms par nature de nœud, en pixels CSS : la police pixel est nette aux multiples de 8 (lieux à 16,
  * villes et étapes survolées à 24). Sous le zoom ×1, tout revient à 16 : à 24 les noms se chevaucheraient.
  */
-export const WORLD_MAP_LABEL_SIZE = { town: 24, place: 16, step: 24, compact: 16 } as const;
+export const WORLD_MAP_LABEL_SIZE = {
+  town: 24,
+  place: 16,
+  step: 24,
+  compact: 16,
+  region: 32,
+} as const;
 /** Sous cette hauteur de carte, en pixels CSS, tous les noms prennent la taille `compact` (même seuil que le CSS). */
 export const WORLD_MAP_COMPACT_HEIGHT = 500;
 /** Marge du texte dans son cartouche, en parts de la taille de police : la même au-dessus et en dessous. */

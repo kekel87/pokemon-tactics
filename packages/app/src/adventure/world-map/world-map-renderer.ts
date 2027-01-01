@@ -17,6 +17,7 @@ import { getPokemonName } from "@pokemon-tactic/data";
 import { FONT_FAMILY } from "@pokemon-tactic/view-core";
 import { getLanguage } from "../../i18n";
 import { ScreenDirection } from "../../input/input-router";
+import { story } from "../story/story-text";
 import type { SleepingSnorlax } from "../story/storyline";
 import type { WildSighting } from "../story/wild-sightings";
 import {
@@ -114,7 +115,6 @@ import {
   QUEST_BUBBLE_LAYERS,
   QUEST_BUBBLE_WIDTH,
 } from "./quest-bubble";
-import type { RegionMapLook } from "./region-map-look";
 import { restingSprite } from "./resting-sprite";
 import { SiteLabelPlacement } from "./site-label-placement";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
@@ -124,6 +124,7 @@ import { nodeLabel, siteLabel } from "./world-map-labels";
 import { type Box, type HitBox, overlaps, sightingOnLeft } from "./world-map-picking";
 import type { Critter, SceneryTree, WorldMapScenery } from "./world-map-scenery";
 import type { WorldMapTraveller } from "./world-map-traveller";
+import type { ZoneLook } from "./zone-map";
 
 /** Ce que l'écran demande de dessiner à chaque image. */
 interface WorldMapFrame {
@@ -557,7 +558,7 @@ export class WorldMapRenderer {
     private readonly graph: WorldMapGraph,
     private readonly atlas: LoadedWorldMapAtlas,
     private readonly scenery: WorldMapScenery,
-    private readonly look: RegionMapLook,
+    private readonly look: ZoneLook,
   ) {
     for (const edge of map.edges) {
       const pointsX = edge.points.map((point) => point[0]);
@@ -2000,12 +2001,28 @@ export class WorldMapRenderer {
     this.drawnBoxes.push({ id: node.id, box: labelHitBox(box, gap), isName: true });
   }
 
+  /** Tout dézoomé, les régions se nomment à la place des villes. */
+  private drawRegionNames(): void {
+    const size = WORLD_MAP_LABEL_SIZE.region * this.devicePixelRatio;
+    for (const { region, x, y } of this.look.regionNames) {
+      const [screenX, screenY] = this.screen(x, y);
+      const text = story(`region.${region}`);
+      const { width, height, baseline } = this.labelSize(text, size);
+      const box = labelBox(screenX, screenY - height / 2, width, height);
+      this.cartouche(text, box, size, baseline, false, false);
+    }
+  }
+
   /**
    * Les noms. Leur place et leur taille ne dépendent pas du survol, qui ne change que leur couleur : sinon la
    * boîte visée bougerait sous la souris et le survol basculerait d'une image à l'autre. Le nom d'un nœud qui
    * n'en affiche pas d'ordinaire (étape, lieu lointain) se place au survol après les autres, sans les déplacer.
    */
   private drawLabels(frame: WorldMapFrame): void {
+    const isFarthest = frame.camera.zoomIndex === 0;
+    if (isFarthest) {
+      this.drawRegionNames();
+    }
     const red = this.redBox(frame.traveller);
     // Les bulles « ! » se dessinent par-dessus les noms : les croiser cache autant que croiser un nom.
     const names: Box[] = frame.quests.map((quest) => this.questMarkBox(quest));
@@ -2086,6 +2103,7 @@ export class WorldMapRenderer {
       }
     };
     const shown = (node: WorldMapNode): boolean =>
+      !isFarthest &&
       this.inView(node.x, node.y, 120) &&
       (node.kind === WorldMapNodeKind.Town ||
         (labelled(node) && (frame.camera.zoom >= 2 || frame.reachable.has(node.id))));
@@ -2099,7 +2117,7 @@ export class WorldMapRenderer {
       // De loin, un nom sans place libre s'efface : il en couvrirait d'autres.
       place(node, node.kind === WorldMapNodeKind.Town && !this.isOverview);
     }
-    if (frame.highlighted !== null) {
+    if (frame.highlighted !== null && !(isFarthest && frame.highlighted === stopped)) {
       const node = this.graph.node(frame.highlighted);
       if (!shown(node)) {
         place(node, true);

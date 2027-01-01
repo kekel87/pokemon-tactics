@@ -81,8 +81,12 @@ export class WorldMapCamera {
 
   /** Le premier cran, sauf sur un écran si large que la carte s'y perdrait dans la mer. */
   minZoomIndex(): number {
-    const drawnWidth = this.frameWidth * (WORLD_MAP_ZOOMS[0] ?? 1) * this.devicePixelRatio;
-    return drawnWidth >= this.width * WORLD_MAP_OVERVIEW_MIN_SHARE ? 0 : WORLD_MAP_NEAR_ZOOM_INDEX;
+    const scale = (WORLD_MAP_ZOOMS[0] ?? 1) * this.devicePixelRatio;
+    const share = Math.max(
+      (this.frameWidth * scale) / this.width,
+      (this.frameHeight * scale) / this.height,
+    );
+    return share >= WORLD_MAP_OVERVIEW_MIN_SHARE ? 0 : WORLD_MAP_NEAR_ZOOM_INDEX;
   }
 
   /** Garde la vue dans le cadre : remonte au plus petit cran permis, puis borne le centre. */

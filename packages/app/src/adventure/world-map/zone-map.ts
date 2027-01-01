@@ -3,6 +3,7 @@ import {
   type WorldMapEdge,
   type WorldMapEdgeKind,
   type WorldMapNode,
+  WorldMapNodeKind,
   type WorldMapPoint,
   WorldMapUnlock,
 } from "@pokemon-tactic/core";
@@ -223,9 +224,20 @@ export interface Habitat {
   readonly wildlife: Wildlife;
 }
 
+/** Où écrire le nom d'une région vue de loin : au milieu de ses villes. */
+export interface RegionName {
+  readonly region: AdventureRegionId;
+  readonly x: number;
+  readonly y: number;
+}
+
 export interface ZoneLook extends RegionMapLook {
+  readonly regionNames: readonly RegionName[];
   readonly habitats: readonly Habitat[];
 }
+
+const middleOf = (values: readonly number[]): number =>
+  (Math.min(...values) + Math.max(...values)) / 2;
 
 /** Les réglages des régions d'une zone, posés sur sa carte. */
 export function zoneLook(
@@ -233,9 +245,10 @@ export function zoneLook(
   maps: ReadonlyMap<AdventureRegionId, WorldMap>,
   looks: Readonly<Record<AdventureRegionId, RegionMapLook>>,
 ): ZoneLook {
-  const regions = [...maps].map(([region, { frame }]) => ({
+  const regions = [...maps].map(([region, { frame, nodes }]) => ({
     region,
     frame,
+    towns: nodes.filter(({ kind }) => kind === WorldMapNodeKind.Town),
     look: looks[region],
     corner: shiftOf(zone, region),
   }));
@@ -245,6 +258,11 @@ export function zoneLook(
     siteLabels: Object.assign({}, ...regions.map(({ look }) => look.siteLabels)),
     ships: regions.flatMap(({ look, corner }) => moved(look.ships, corner)),
     volcanoes: regions.flatMap(({ look, corner }) => moved(look.volcanoes, corner)),
+    regionNames: regions.map(({ region, towns, corner }) => ({
+      region,
+      x: corner.x + middleOf(towns.map(({ x }) => x)),
+      y: corner.y + middleOf(towns.map(({ y }) => y)),
+    })),
     habitats: regions.map(({ region, frame, corner }) => ({
       x: corner.x + frame.width / 2,
       y: corner.y + frame.height / 2,
