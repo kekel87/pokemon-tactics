@@ -261,7 +261,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           rideButton.title = story(label);
           rideButton.ariaLabel = story(label);
           const by = movesBy(save);
-          rideButton.replaceChildren(by === "foot" ? sheetIcon("boot") : pixelIcon(by));
+          rideButton.replaceChildren(
+            by === "foot" ? sheetIcon("boot") : pixelIcon(by === "bicycle" ? by : "mount"),
+          );
         }
         legend.toggleAttribute("data-ride", label !== null);
       };
@@ -344,7 +346,10 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const saved = createSavedNotice();
       cleanups.push(saved.stop);
       current.traveller.rides = (from, to) => ridesBetween(requireAdventure(), from, to);
-      current.traveller.hasBicycleOut = () => movesBy(requireAdventure()) === "bicycle";
+      current.traveller.rideOut = () => {
+        const by = movesBy(requireAdventure());
+        return by === "foot" ? null : by;
+      };
       cleanups.push(onAdventureChanged(refreshLocks));
       current.isPassageOpen = (from, to) => lockBetween(requireAdventure(), from, to) === null;
       current.isAbroad = (id) => shown.neighbours.has(id);

@@ -61,6 +61,15 @@ describe("getting the bicycle", () => {
     expect(save.visited).toEqual(["new-bark-town"]);
   });
 
+  it("gives way to the mount of a region that lends one", () => {
+    const save = { ...newAdventureSave("Red", AdventureRegionId.Paldea), keyItems: [BICYCLE] };
+    expect(rideOf(save)).toBe("bicycle");
+
+    setFlag(save, PaldeaFlag.TreasureHunt);
+    expect(rideOf(save)).toBe("koraidon");
+    expect(rideOf({ ...save, region: AdventureRegionId.Kanto })).toBe("bicycle");
+  });
+
   it("is a mount in a region without bicycles", () => {
     const save = newAdventureSave("Red", AdventureRegionId.Paldea);
     expect(rideActionLabel(save)).toBeNull();
@@ -78,7 +87,7 @@ describe("how Red moves", () => {
 
     expect(movesBy(bicycle)).toBe("foot");
     expect(movesBy({ ...bicycle, riding: true })).toBe("bicycle");
-    expect(movesBy({ ...paldea, riding: true })).toBe("mount");
+    expect(movesBy({ ...paldea, riding: true })).toBe("koraidon");
   });
 });
 

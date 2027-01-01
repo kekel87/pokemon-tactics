@@ -239,6 +239,9 @@ export type RegionWording =
   | "trial.totem"
   | "league.lost";
 
+/** Les Pokémon que Red monte sur la carte du monde, quand une région en prête un. */
+export type MountSpecies = "tauros" | "koraidon";
+
 export interface RegionStory<Text extends string> {
   /** Ce qui remplace un texte commun dans cette région. */
   readonly wording?: Partial<Readonly<Record<RegionWording, Text>>>;
@@ -271,7 +274,7 @@ export interface RegionStory<Text extends string> {
   readonly visits: readonly StoryVisit<Text>[];
   readonly shops: RegionShops;
   /** Le moment où une région sans bicyclette prête une monture terrestre (Alola, Paldea). */
-  readonly mount?: StoryCondition;
+  readonly mount?: { readonly species: MountSpecies; readonly when: StoryCondition };
   readonly rivalStages: readonly RivalStage<Text>[];
   /** Ce qui ferme l'Arène d'une ville, ou la grande épreuve d'un lieu. */
   readonly gymLocks: Readonly<Record<string, StoryLock<Text>>>;
