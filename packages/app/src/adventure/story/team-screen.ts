@@ -25,6 +25,7 @@ import {
   storedPokemon,
 } from "../campaign/box-order";
 import { isOpen } from "../campaign/finished-regions";
+import { formChoicesOf } from "../campaign/form-change";
 import { carriedMegaStones, otherMegaStone } from "../campaign/mega-stones";
 import { type PokemonPlace, placeOf, placesAfterMove } from "../campaign/pokemon-places";
 import { currentAbilityOf } from "../campaign/team-settings";
@@ -78,6 +79,7 @@ interface TeamScreen {
   readonly askRelease: (uid: string | null) => void;
   readonly release: (uid: string) => void;
   readonly swapStone: (uid: string) => void;
+  readonly changeForm: (uid: string, form: string) => void;
   /** Rend sa fiche modifiable ; `moveIndex` ouvre aussitôt le choix de cette attaque. */
   readonly train: (uid: string, moveIndex?: number) => void;
   /** Les réglages à l'essai sur la fiche affichée. */
@@ -408,6 +410,7 @@ function identity(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
       onOpen: (index) => screen.train(pokemon.uid, index),
     });
     column.append(
+      ...formSection(screen, pokemon),
       abilitySection(pokemon),
       natureSection(pokemon),
       section(t("teamBuilder.section.moves"), element),
@@ -480,6 +483,25 @@ function figures(screen: TeamScreen, pokemon: OwnedPokemon): HTMLElement {
   const column = el("div", "adv-sheet-column");
   column.append(actions(screen, pokemon), stats(screen, pokemon));
   return column;
+}
+
+/** Le choix de sa forme, pour les rares Pokémon qui en changent à volonté. */
+function formSection({ save, changeForm }: TeamScreen, pokemon: OwnedPokemon): HTMLElement[] {
+  const forms = formChoicesOf(save, pokemon);
+  if (forms.length === 0) {
+    return [];
+  }
+  const choice = el("select", "adv-form", "adv-team-form");
+  choice.ariaLabel = story("team.form");
+  for (const form of forms) {
+    const option = el("option");
+    option.value = form;
+    option.textContent = pokemonName({ species: form });
+    option.selected = form === pokemon.species;
+    choice.append(option);
+  }
+  choice.addEventListener("change", () => changeForm(pokemon.uid, choice.value));
+  return [section(story("team.form"), choice)];
 }
 
 /** Le talent avec lequel il se bat. */

@@ -16,6 +16,7 @@ import type { AdventureSave } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { BoxSort } from "../campaign/box-order";
 import { canFlyAbroad } from "../campaign/flight";
+import { changeForm } from "../campaign/form-change";
 import { healWithItem } from "../campaign/heal-item";
 import { giveMegaStone, MEGA_STONE_PRICE, otherMegaStone } from "../campaign/mega-stones";
 import { PokedexFilter } from "../campaign/pokedex";
@@ -387,6 +388,10 @@ export class AdventurePanels {
               giveMegaStone(draft, uid, stone);
             }
           }),
+        changeForm: (uid, form) => {
+          this.change((draft) => changeForm(draft, uid, form));
+          this.focusControl("adv-team-form");
+        },
         train: (uid, moveIndex) => this.train(uid, moveIndex),
         editor: this.editor,
       });

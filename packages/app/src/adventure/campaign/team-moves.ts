@@ -1,5 +1,6 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
+  formMoveOf,
   getLegalMoves,
   getSpecialMoves,
   MACHINE_OF_BADGE,
@@ -29,14 +30,18 @@ export function ownedMachines(save: MachineOwner): readonly string[] {
   ];
 }
 
-/** Celles de son niveau, oubliées ou non, les dernières apprises en tête. */
+/** Celles de son niveau et de sa forme, oubliées ou non, les dernières apprises en tête. */
 export function levelMovesOf({
   species,
   level,
 }: Pick<OwnedPokemon, "species" | "level">): readonly TeachableMove[] {
-  return movesByLevel(species, level)
+  const byLevel: TeachableMove[] = movesByLevel(species, level)
     .filter(({ moveId }) => isPlayableMove(moveId))
     .reverse();
+  const own = formMoveOf(species);
+  return own === undefined || byLevel.some(({ moveId }) => moveId === own)
+    ? byLevel
+    : [...byLevel, { moveId: own, level: 0 }];
 }
 
 /** Les CT du joueur que ce Pokémon sait apprendre. */
@@ -88,6 +93,7 @@ export function specialMovesOf(
 ): readonly TeachableMove[] {
   const elsewhere = new Set([
     ...ownedMachines(save),
+    formMoveOf(species),
     ...movesByLevel(species, MAX_LEVEL).map(({ moveId }) => moveId),
   ]);
   const neverSold = [...getLegalMoves(species)].filter((moveId) => !ALL_MACHINES.has(moveId));

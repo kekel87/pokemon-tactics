@@ -1027,7 +1027,8 @@
     }
   }
 
-  .adv-box-sort {
+  .adv-box-sort,
+  .adv-form {
     min-block-size: var(--target-min);
     padding-inline: var(--spacing-sm);
     font: inherit;

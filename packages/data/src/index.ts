@@ -31,6 +31,7 @@ export {
   battleSceneryPlace,
 } from "./adventure/battle-scenery";
 export { PERSONALITY_VALUES } from "./adventure/evolution-personality";
+export { formMoveOf, formPartnerOf, formsOf } from "./adventure/form-changes";
 export { GalarFlag } from "./adventure/galar-story";
 export { loadGalarWorldMap } from "./adventure/galar-world-map";
 export { HoennFlag } from "./adventure/hoenn-story";
