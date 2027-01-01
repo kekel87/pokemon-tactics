@@ -929,7 +929,7 @@ mesure. `room.integration.test.ts` garde qu'une place morte ne coûte que son pr
 
 ### Le désaccord à N témoins (décision #1026)
 
-`compareDigests` (§ Détection de désync) devient `evaluateDigests` à 3 camps et plus : au lieu
+`evaluateDigests` (§ Détection de désync), à 3 camps et plus : au lieu
 d'accuser l'autre pair, on regroupe **toutes** les empreintes connues au même `actionIndex` — la
 mienne comprise — et le groupe minoritaire est forfaité, moi compris s'il y a lieu. Trois issues : un
 groupe strictement majoritaire → les autres groupes sont forfaités ; égalité au sommet → **personne**
@@ -1013,10 +1013,9 @@ packages/network/src/
   fake-transport.ts      canal en mémoire : c'est lui qui rend le salon testable sans réseau
   room.ts                état de salon, arrivées, départs, lancement accusé,
                          routage action/forfeit/checksum/resync/placement
-                         (pas de `network-controller.ts` séparé, ce fichier suffit)
 ```
 
-🔴 **`checksum.ts` ne vit pas ici** : la sérialisation canonique et le hash du `BattleState` vivent dans
+🔴 **L'empreinte de l'état ne vit pas ici** : la sérialisation canonique et le hash du `BattleState` vivent dans
 `packages/core/src/battle/state-checksum.ts`. C'est un module **pur qui connaît la forme de l'état de
 combat** — sa place est auprès de l'état, pas du transport. Le salon ne porte qu'un type de message,
 un envoi, un rappel et une branche de routage.

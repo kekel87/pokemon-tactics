@@ -8,7 +8,7 @@
 
 **Sprites Pokemon : `pixelsPerWorldUnit = 24`** — soit **la même densité que les
 textures de terrain (24px/unité)** → pixel parity ≈ **1:1**. C'est le look validé
-à l'œil par le directeur créatif. Cf. `SPRITE_PIXELS_PER_UNIT` dans `babylon-preview.ts`.
+à l'œil par le directeur créatif.
 
 Conséquence : les gros Pokemon (Onix, Léviator) rendent gros, les petits petits —
 c'est correct (un sprite PMD est dessiné à la densité de la tile PMD).

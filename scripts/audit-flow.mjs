@@ -130,6 +130,35 @@ for (const f of suivis.filter(
   }
 }
 
+// 4a. un document qui cite un fichier de code disparu. `paquet/fichier.ts` est l'abréviation admise
+// de `packages/paquet/…/fichier.ts` ; une ligne qui nomme Showdown ou PokeRogue parle de leur code.
+const DOCS_EXTERNES = ["docs/references.md"];
+const citeUnFichierSuivi = (cite) => {
+  const parts = cite.replace(/^\.\//, "").split("/");
+  const fin = `/${parts.join("/")}`;
+  const nom = `/${parts.at(-1)}`;
+  return suivis.some(
+    (f) =>
+      `/${f}`.endsWith(fin) ||
+      (parts.length === 2 && f.startsWith(`packages/${parts[0]}/`) && f.endsWith(nom)),
+  );
+};
+for (const f of suivis.filter(
+  (x) => /^docs\/(babylon\/)?[^/]+\.md$/.test(x) && !DOCS_EXTERNES.includes(x),
+)) {
+  const lignes = fs.readFileSync(f, "utf8").split("\n");
+  lignes.forEach((l, i) => {
+    if (/Showdown|PokeRogue/.test(l)) {
+      return;
+    }
+    for (const [, cite] of l.matchAll(/`([\w./@-]+\.(?:tsx?|mjs|css|py|sh))(?::\d+)?`/g)) {
+      if (!citeUnFichierSuivi(cite)) {
+        ajoute("IMPORTANT", f, i + 1, `cite un fichier disparu : ${cite}`);
+      }
+    }
+  });
+}
+
 // 4b. plafonds de taille et de densité sur les documents
 for (const f of suivis.filter((x) => x.endsWith(".md"))) {
   const octets = fs.statSync(f).size;
