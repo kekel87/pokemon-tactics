@@ -222,5 +222,5 @@ export const WORLD_MAP_SWIMMER_SPACING = 820;
 export const WORLD_MAP_SWIMMER_CLEARANCE = 130;
 export const WORLD_MAP_SWIMMER_SWAY = 90;
 export const WORLD_MAP_SWIMMER_SECONDS = 48;
-/** Part du sprite sous l'eau. */
-export const WORLD_MAP_SWIMMER_DRAFT = 0.28;
+/** Ce qu'on voit encore du corps sous l'eau. */
+export const WORLD_MAP_SWIMMER_SUNKEN_ALPHA = 0.28;

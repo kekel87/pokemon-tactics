@@ -587,7 +587,8 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   nuages qui passent, peints une fois par cases de 512, va-et-vient lent (`WORLD_MAP_CLOUD_BANK_SWAY`). Déplacer le front
   demande de relancer `build-zone-terrain` puis `pack-world-map` : l'atlas est vidé sous les nuages épais.
 - **Échelle de l'Europe** : Galar, Kalos et Paldea gardent la même échelle (0,85 à 0,96 km par pixel de calque).
-- **Faune par région** (`wildlife.ts`) : vols de jour et de nuit, nageurs au large (Lokhlass, Wailmer…).
+- **Faune par région** (`wildlife.ts`) : vols de jour et de nuit, nageurs au large (Lokhlass, Wailmer…), la ligne
+  d'eau réglée par espèce (`draft`), le reste du corps en transparence dessous.
 - **Lignes entre régions** (`japan-links.ts`, `europe-links.ts`) : Train Magnétique Safrania ↔ Doublonville (traverses et rails,
   `WORLD_MAP_RAIL_STROKES`), bateaux depuis Oliville vers Carmin sur Mer, Poivressel et Joliberges (tirets blancs plus
   épais que ceux du Surf). Red y devient le train ou l'Aquaria, moitié moins grand vu de loin. En Europe : bateaux Skifford ↔ Port Tempères ↔ Porto Marinada, train Illumis ↔

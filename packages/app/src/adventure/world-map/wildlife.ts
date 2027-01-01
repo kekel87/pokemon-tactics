@@ -56,30 +56,35 @@ export const FLYERS = {
 } as const satisfies Record<string, Flyer>;
 export type FlyerSpecies = keyof typeof FLYERS;
 
-const swim = (frames: number): WildlifeStrip => ({ animation: "Walk", frames });
+interface Swimmer extends WildlifeStrip {
+  /** Part du sprite sous l'eau : au plus large du corps, sinon le ventre arrondi se voit et l'animal flotte. */
+  readonly draft: number;
+}
+
+const swim = (frames: number, draft: number): Swimmer => ({ animation: "Walk", frames, draft });
 
 /** Les Pokémon qui nagent au large, par espèce. */
 export const SWIMMERS = {
-  alomomola: swim(12),
-  barraskewda: swim(6),
-  bruxish: swim(12),
-  clawitzer: swim(4),
-  dondozo: swim(12),
-  dragalge: swim(5),
-  finizen: swim(9),
-  gorebyss: swim(9),
-  gyarados: swim(4),
-  jellicent: swim(7),
-  lanturn: swim(4),
-  lapras: swim(4),
-  lumineon: swim(4),
-  mantine: swim(10),
-  milotic: swim(6),
-  tentacruel: swim(4),
-  veluza: swim(4),
-  wailmer: swim(7),
-  wailord: swim(12),
-} as const satisfies Record<string, WildlifeStrip>;
+  alomomola: swim(12, 0.45),
+  barraskewda: swim(6, 0.5),
+  bruxish: swim(12, 0.45),
+  clawitzer: swim(4, 0.4),
+  dondozo: swim(12, 0.55),
+  dragalge: swim(5, 0.45),
+  finizen: swim(9, 0.5),
+  gorebyss: swim(9, 0.42),
+  gyarados: swim(4, 0.42),
+  jellicent: swim(7, 0.45),
+  lanturn: swim(4, 0.48),
+  lapras: swim(4, 0.36),
+  lumineon: swim(4, 0.5),
+  mantine: swim(10, 0.55),
+  milotic: swim(6, 0.4),
+  tentacruel: swim(4, 0.42),
+  veluza: swim(4, 0.5),
+  wailmer: swim(7, 0.5),
+  wailord: swim(12, 0.52),
+} as const satisfies Record<string, Swimmer>;
 export type SwimmerSpecies = keyof typeof SWIMMERS;
 
 /** Qui vit au-dessus et au large d'une région : des espèces de ses jeux. */

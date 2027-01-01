@@ -97,8 +97,8 @@ import {
   WORLD_MAP_STEP_FOREST_FILL_COLOR,
   WORLD_MAP_STEP_LAND_COLOR,
   WORLD_MAP_STEP_WATER_COLOR,
-  WORLD_MAP_SWIMMER_DRAFT,
   WORLD_MAP_SWIMMER_SECONDS,
+  WORLD_MAP_SWIMMER_SUNKEN_ALPHA,
   WORLD_MAP_SWIMMER_SWAY,
   WORLD_MAP_TOWN_DOT_COLOR,
   WORLD_MAP_TRAIL_COLOR,
@@ -1462,21 +1462,26 @@ export class WorldMapRenderer {
     this.sightingHits = hits;
   }
 
-  /** Un saut : les images du bond, et une gerbe d'écume au départ et à l'arrivée. */
-  /** Un nageur du large : le bas du corps sous l'eau, un sillage au ras des flancs. */
+  /** Un nageur du large : le bas du corps en transparence sous l'eau, un sillage au ras des flancs. */
   private drawSwimmers(time: number): void {
     const context = this.context;
     const scale = this.pmdScale();
-    for (const { x, y, sprite, phase } of this.scenery.swimmers) {
+    for (const { x, y, sprite, draft, phase } of this.scenery.swimmers) {
       if (!this.inView(x, y, WORLD_MAP_SWIMMER_SWAY + 60)) {
         continue;
       }
       const turn = (time / WORLD_MAP_SWIMMER_SECONDS) * Math.PI * 2 + phase;
       const [screenX, screenY] = this.screen(x + Math.sin(turn) * WORLD_MAP_SWIMMER_SWAY, y);
-      const bob = Math.round(Math.sin(time * 1.4 + phase)) * scale;
-      const body = { ...sprite, h: Math.round(sprite.h * (1 - WORLD_MAP_SWIMMER_DRAFT)) };
+      const isFlipped = Math.cos(turn) < 0;
       const image = Math.floor(time * 3 + phase) % sprite.frames;
-      this.drawSprite(body, image, screenX, screenY + bob, scale, Math.cos(turn) < 0);
+      // Le corps monte et descend, la ligne d'eau reste au même endroit.
+      const bob = Math.round(Math.sin(time * 1.4 + phase));
+      const emerged = Math.round(sprite.h * (1 - draft)) - bob;
+      const sunken = { ...sprite, y: sprite.y + emerged, h: sprite.h - emerged };
+      context.globalAlpha = WORLD_MAP_SWIMMER_SUNKEN_ALPHA;
+      this.drawSprite(sunken, image, screenX, screenY + sunken.h * scale, scale, isFlipped);
+      context.globalAlpha = 1;
+      this.drawSprite({ ...sprite, h: emerged }, image, screenX, screenY, scale, isFlipped);
       const width = sprite.w / sprite.frames;
       context.globalAlpha = 0.7;
       this.drawOval(screenX, screenY, {
@@ -1490,6 +1495,7 @@ export class WorldMapRenderer {
     }
   }
 
+  /** Un saut : les images du bond, et une gerbe d'écume au départ et à l'arrivée. */
   private drawMagikarp(critter: Critter, screenX: number, screenY: number, scale: number): void {
     const context = this.context;
     const rect = this.atlas.rect("critter-magikarp");

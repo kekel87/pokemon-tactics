@@ -21,7 +21,7 @@ import {
   WORLD_MAP_SWIMMER_SPACING,
 } from "./constants";
 import { type LoadedWorldMapAtlas, scaleOf, spriteCanvas } from "./load-world-map-atlas";
-import { FLYERS, type Wildlife } from "./wildlife";
+import { FLYERS, SWIMMERS, type Wildlife } from "./wildlife";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapView } from "./world-map-camera";
 import type { Habitat } from "./zone-map";
@@ -119,6 +119,8 @@ interface Swimmer {
   readonly x: number;
   readonly y: number;
   readonly sprite: WorldMapAtlasRect;
+  /** Part du sprite sous l'eau. */
+  readonly draft: number;
   readonly phase: number;
 }
 
@@ -449,6 +451,7 @@ export class WorldMapScenery {
             x,
             y,
             sprite: atlas.rect(`swimmer-${species}`),
+            draft: SWIMMERS[species].draft,
             phase: random() * Math.PI * 2,
           });
         }
