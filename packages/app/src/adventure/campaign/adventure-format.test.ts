@@ -169,6 +169,7 @@ describe("adventureFormat, on the real battle maps", () => {
       "assets/maps/arene-electrik.json",
       "assets/maps/arene-officielle.json",
       "assets/maps/arene-plante.json",
+      "assets/maps/arene-psy.json",
       "assets/maps/arene-roche.json",
       "assets/maps/foret-dense.json",
       "assets/maps/grand-hall.json",

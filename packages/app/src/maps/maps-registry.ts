@@ -394,6 +394,42 @@ export const ALL_MAPS: readonly MapEntry[] = [
     ],
   },
   {
+    id: "arene-psy",
+    url: "assets/maps/arene-psy.json",
+    displayName: { fr: "Arène Psy", en: "Psychic Gym", es: "Gimnasio Psíquico" },
+    description: {
+      fr: "Des paravents autour d'un halo, et on ne sait pas qui attend derrière.",
+      en: "Folding screens around a halo, and no telling who waits behind.",
+      es: "Biombos alrededor de un halo, sin saber quién espera detrás.",
+    },
+    size: "14×16",
+    tags: [{ fr: "abris", en: "cover", es: "coberturas" }],
+  },
+  {
+    id: "arene-insecte",
+    url: "assets/maps/arene-insecte.json",
+    displayName: { fr: "Arène Insecte", en: "Bug Gym", es: "Gimnasio Bicho" },
+    description: {
+      fr: "Un sous-bois couvert : souches, troncs creux et passages d'une seule case.",
+      en: "A covered undergrowth: stumps, hollow logs and single-tile gaps.",
+      es: "Un sotobosque cubierto: tocones, troncos huecos y pasos de una sola casilla.",
+    },
+    size: "14×16",
+    tags: [{ fr: "abris", en: "cover", es: "coberturas" }],
+  },
+  {
+    id: "arene-vol",
+    url: "assets/maps/arene-vol.json",
+    displayName: { fr: "Arène Vol", en: "Flying Gym", es: "Gimnasio Volador" },
+    description: {
+      fr: "Deux grands perchoirs reliés par une passerelle : celui qui tient le haut voit tout.",
+      en: "Two tall perches joined by a walkway: whoever holds the top sees it all.",
+      es: "Dos grandes perchas unidas por una pasarela: quien domina lo alto lo ve todo.",
+    },
+    size: "14×16",
+    tags: [{ fr: "dénivelé", en: "elevation", es: "desnivel" }],
+  },
+  {
     id: "repaire-rocket",
     url: "assets/maps/repaire-rocket.json",
     displayName: { fr: "Repaire Rocket", en: "Rocket Hideout", es: "Guarida Rocket" },
