@@ -94,6 +94,10 @@ describe("the level of the foes", () => {
     );
     expect(risenFoe(abroad, { species: "pidgey", level: 9 }).species).toBe("pidgeot");
 
+    // Les six Magicarpe de niveau 60 du Pêcheur Mick, à Unys, sont une blague du jeu.
+    expect(risenFoe(abroad, { species: "magikarp", level: 60 }).species).toBe("magikarp");
+    expect(risenFoe(abroad, { species: "magikarp", level: 27 }).species).toBe("gyarados");
+
     const first = saveIn(Kanto);
     const dragonite = risenFoe(first, { species: "dragonite", level: 62 });
     expect(dragonite.species).toBe("dragonite");

@@ -78,7 +78,7 @@ export function rematchTeam(
   const gain = Math.max(0, regionMasterLevel(save) - topLevelOf(trainer)) + MASTER_LEVEL_GAIN;
   return trainer.team.map((member) => {
     const level = Math.min(MAX_LEVEL, member.level + gain);
-    return { ...member, level, species: grownSpecies(member.species, level) };
+    return { ...member, level, species: grownSpecies(member, level) };
   });
 }
 
