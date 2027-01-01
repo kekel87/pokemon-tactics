@@ -447,7 +447,7 @@ const { walls, scenery } = streetSides(ID, [WIDTH, HEIGHT], FRONTS);
 export const sheet: MapSheet = {
   id: ID,
   name: "Place de ville",
-  region: "Kanto",
+  region: "Lieux communs",
   isShipped: true,
   place: "La grand-place des villes qui n'ont pas la leur.",
   intent:

@@ -128,7 +128,7 @@ const reflected = (half: readonly string[]): string[] => [...half, ...[...half].
 export const sheet: MapSheet = {
   id: "route-de-campagne",
   name: "Route de campagne",
-  region: "Kanto",
+  region: "Lieux communs",
   isShipped: true,
   place: "Partout entre deux villes.",
   intent:

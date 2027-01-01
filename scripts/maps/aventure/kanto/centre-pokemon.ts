@@ -426,7 +426,7 @@ export const sheet: MapSheet = {
   id: "centre-pokemon",
   isShipped: true,
   name: "Centre Pokémon",
-  region: "Kanto",
+  region: "Lieux communs",
   place: "Le Centre Pokémon de Jadielle, sur la route de la Ligue.",
   intent:
     "Se sentir au chaud dans une pièce sans que les murs cachent le combat. Trois chemins : la salle, à découvert ; derrière le comptoir, à l'étroit ; le salon surélevé, qui domine un peu.",

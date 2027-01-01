@@ -268,6 +268,8 @@ export default defineConfig({
     : process.env.GITHUB_ACTIONS && process.env.VITE_E2E !== "true"
       ? "/pokemon-tactics/"
       : "/",
+  // À part pour le visualiseur : lancé à côté du jeu, chacun effacerait les dépendances préparées de l'autre.
+  cacheDir: process.env.VITE_MAP_VIEWER ? "node_modules/.vite/map-viewer" : undefined,
   resolve: {
     tsconfigPaths: true,
   },

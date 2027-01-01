@@ -91,15 +91,23 @@ export function mapWorkshopPlugin(): Plugin {
       const id = basename(file, ".ts");
       try {
         const { sheet } = await load<{ sheet: MapSheet }>(file);
-        const { draw: _, isShipped: __, cast = [], ...card } = sheet;
+        const { draw: _, isShipped = false, cast = [], ...card } = sheet;
         const built = builds.get(sheet) ?? buildMap(sheet);
         builds.set(sheet, built);
         drawn.push({ sheet, built });
-        entries.push({ ...card, cast, fault: null });
+        entries.push({ ...card, isShipped, cast, fault: null });
       } catch (error) {
         // A map being written elsewhere must not take the others down with it.
         const fault = error instanceof Error ? error.message : String(error);
-        entries.push({ id, name: id, place: "", intent: "", cast: [], fault });
+        entries.push({
+          id,
+          name: id,
+          place: "",
+          intent: "",
+          isShipped: false,
+          cast: [],
+          fault,
+        });
       }
     }
     return { drawn, entries };

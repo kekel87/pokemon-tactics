@@ -6,7 +6,7 @@ export const MAPS_CHANGED_EVENT = "map-workshop:changed";
 
 export type Looks = "north" | "east" | "south" | "west";
 
-/** The card of a proposed map; the map itself is at `/map-workshop/maps/<id>.json`. */
+/** The card of a map drawn by code; the map itself is at `/map-workshop/maps/<id>.json`. */
 export interface WorkshopMap {
   readonly id: string;
   readonly name: string;
@@ -15,6 +15,8 @@ export interface WorkshopMap {
   readonly intent: string;
   /** The map of the game it would take the place of. */
   readonly replaces?: string;
+  /** Already in the game. */
+  readonly isShipped: boolean;
   readonly cast: readonly (readonly [
     pokemon: string,
     x: number,

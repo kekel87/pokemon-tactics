@@ -346,7 +346,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
 
   // Without a graphics card, the line of the scenery divides the frame rate by three, the shadows by four.
   const hasGraphicsCard = !isSoftwareRenderer(engine.getGlInfo().renderer);
-  let sceneryLook: SceneryLook | null = hasGraphicsCard ? SCENERY_LOOK : null;
+  const sceneryLook: SceneryLook | null = hasGraphicsCard ? SCENERY_LOOK : null;
   const sceneryInk = createSceneryInk(scene, camera);
   sceneryInk.setLook(sceneryLook);
   const battleWeather = createBattleWeather(scene, camera);
@@ -1317,13 +1317,6 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         ...billboards.map((entry) => entry.ready),
       ]).then(() => undefined),
     setWeather: (kind) => battleWeather.setWeather(kind),
-    setSceneryLook: (look) => {
-      sceneryLook = look;
-      sceneryInk.setLook(look);
-      decorations?.setInked(look !== null);
-      walls?.setInked(look !== null);
-      terrain?.setLook(look?.ground ?? null);
-    },
     setDaylightLook: (look) => {
       daylightLook = look;
       showDaylight();

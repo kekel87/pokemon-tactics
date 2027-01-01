@@ -456,7 +456,7 @@ const reflected = (half: readonly string[]): string[] => [...half, ...[...half].
 export const sheet: MapSheet = {
   id: "grand-hall",
   name: "Grand hall",
-  region: "Kanto",
+  region: "Lieux communs",
   isShipped: true,
   place: "L'intérieur des tours, des centrales, des repaires et des grands bâtiments.",
   intent:

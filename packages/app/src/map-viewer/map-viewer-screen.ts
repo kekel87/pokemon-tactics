@@ -9,7 +9,7 @@ import {
   parseCustomMap,
   type SpawnTeamCount,
 } from "@pokemon-tactic/data";
-import { type CombatScene, teamColorByIndex } from "@pokemon-tactic/render-ports";
+import { type CombatScene, MOMENT_LOOKS, teamColorByIndex } from "@pokemon-tactic/render-ports";
 import { createTileInfoPanel, type GameStage, mountGameStage } from "@pokemon-tactic/ui-dom";
 import {
   loadTiledMap,
@@ -24,7 +24,6 @@ import { ALL_MAPS, MAPS_REGISTRY, type MapEntry } from "../maps/maps-registry";
 import type { RendererBackend } from "../renderer-backend";
 import { el, registerMenuInput } from "../ui/dom/screens/elements";
 import { createRemarkBox } from "./remark-box";
-import { SCENERY_TRIALS } from "./scenery-looks";
 import { tileFacts } from "./tile-facts";
 import { MAPS_CHANGED_EVENT, type WorkshopMap } from "./workshop-contract";
 import { fetchWorkshopMaps, workshopMapUrl } from "./workshop-server";
@@ -36,13 +35,16 @@ const FPS_PERIOD_MS = 1000;
 const RELOAD_DELAY_MS = 200;
 const COMMON_PLACES = "Lieux communs";
 const STADIUM = "Stade de Combat";
+const GYMS = "Arènes";
 const ADVENTURE = "Aventure";
+/** The groups of the list, the other regions after them. */
+const FIRST_GROUPS: readonly string[] = [STADIUM, GYMS, `${ADVENTURE} · ${COMMON_PLACES}`];
 /** Who stands on a map of the game, on its first starting cells. */
 const STAND_INS = ["pikachu", "charizard", "snorlax"] as const;
 
 type Cast = WorkshopMap["cast"];
 
-/** One line of the list: a map of the game or a proposed one. */
+/** One line of the list. */
 interface Entry {
   readonly key: string;
   readonly name: string;
@@ -68,8 +70,7 @@ const session = {
   quarter: 0,
   isGridVisible: false,
   areZonesVisible: false,
-  trial: 1,
-  outline: 1,
+  isNight: false,
 };
 
 function gameEntry(entry: MapEntry): Entry {
@@ -88,18 +89,20 @@ function gameEntry(entry: MapEntry): Entry {
   };
 }
 
-function proposedEntry({ id, region, replaces, ...card }: WorkshopMap): Entry {
+function drawnEntry({ id, region, replaces, isShipped, ...card }: WorkshopMap): Entry {
+  const place = region === undefined ? STADIUM : `${ADVENTURE} · ${region}`;
   return {
     ...card,
     key: id,
-    group: region === undefined ? STADIUM : `${ADVENTURE} · ${region}`,
+    group: region !== undefined && id.startsWith("arene-") ? GYMS : place,
     url: workshopMapUrl(id),
-    isProposed: true,
-    // Une carte embarquée a déjà pris la place de l'ancienne : plus rien à comparer.
-    former:
-      ALL_MAPS.find((entry) => entry.id === replaces && !entry.url.endsWith(`/${id}.json`)) ?? null,
+    isProposed: !isShipped,
+    former: isShipped ? null : (ALL_MAPS.find((entry) => entry.id === replaces) ?? null),
   };
 }
+
+const rankOf = (group: string): number =>
+  FIRST_GROUPS.includes(group) ? FIRST_GROUPS.indexOf(group) : FIRST_GROUPS.length;
 
 async function readMap(url: string): Promise<CustomMap> {
   if (!url.endsWith(".json")) {
@@ -178,7 +181,7 @@ export function createMapViewerScreen(
   function toggle(
     label: string,
     testId: string,
-    field: "isGridVisible" | "areZonesVisible",
+    field: "isGridVisible" | "areZonesVisible" | "isNight",
   ): HTMLButtonElement {
     const node = button(label, testId, () => {
       session[field] = !session[field];
@@ -194,63 +197,8 @@ export function createMapViewerScreen(
     combat?.rotateCamera(step);
   }
 
-  /** The drawings of the scenery side by side: only the drawing changes, the camera stays. */
-  function createTrialBar(): HTMLElement {
-    const bar = el("div", "mv-trials", "map-viewer-trials");
-    const row = el("div", "mv-row");
-    const note = el("p", "mv-trial-note");
-    const thickness = el("label", "mv-trial-thickness");
-    const slider = el("input", "", "map-viewer-outline");
-    slider.type = "range";
-    slider.min = "0.5";
-    slider.max = "2";
-    slider.step = "0.25";
-    slider.value = String(session.outline);
-    const value = el("span");
-    thickness.append("Épaisseur du trait", slider, value);
-    const nodes = SCENERY_TRIALS.map((trial, index) =>
-      button(`${index} ${trial.name}`, "map-viewer-trial", () => choose(index)),
-    );
-    const choose = (index: number): void => {
-      session.trial = index;
-      const trial = SCENERY_TRIALS[index];
-      for (const [at, node] of nodes.entries()) {
-        node.setAttribute("aria-pressed", String(at === index));
-      }
-      note.textContent = trial?.note ?? "";
-      thickness.style.visibility = trial?.look ? "visible" : "hidden";
-      value.textContent = `${session.outline} px`.replace(".", ",");
-      applyTrial();
-    };
-    slider.addEventListener("input", () => {
-      session.outline = Number(slider.value);
-      choose(session.trial);
-    });
-    window.addEventListener(
-      "keydown",
-      (event) => {
-        const index = event.code.startsWith("Digit") ? Number(event.code.slice(5)) : -1;
-        if (index in SCENERY_TRIALS && !(event.target instanceof HTMLTextAreaElement)) {
-          event.preventDefault();
-          event.stopPropagation();
-          choose(index);
-        }
-      },
-      { signal: listeners.signal, capture: true },
-    );
-    row.append(...nodes);
-    bar.append(row, note, thickness);
-    choose(session.trial);
-    return bar;
-  }
-
-  function applyTrial(): void {
-    const look = SCENERY_TRIALS[session.trial]?.look ?? null;
-    combat?.setSceneryLook(look === null ? null : { ...look, outline: session.outline });
-  }
-
   function applyLook(): void {
-    applyTrial();
+    combat?.setDaylightLook(MOMENT_LOOKS[session.isNight ? "night" : "day"]);
     combat?.setGridVisible(session.isGridVisible);
     const zones = session.areZonesVisible ? (map?.spawns[teamCount] ?? []) : [];
     combat?.setSpawnZoneHighlights(
@@ -366,13 +314,13 @@ export function createMapViewerScreen(
 
   function tryMap(): void {
     if (map !== null) {
-      navigate("combat", mapTrialParams(map, teamCount));
+      navigate("combat", mapTrialParams(map, teamCount, session.isNight ? "night" : "day"));
     }
   }
 
   function renderList(): void {
     const groups = [...new Set(entries.map(({ group }) => group))].sort(
-      (a, b) => Number(b === STADIUM) - Number(a === STADIUM) || a.localeCompare(b, "fr"),
+      (a, b) => rankOf(a) - rankOf(b) || a.localeCompare(b, "fr"),
     );
     list.replaceChildren(
       ...groups.map((group) => {
@@ -381,7 +329,10 @@ export function createMapViewerScreen(
         title.textContent = group;
         const byProposal = entries
           .filter((entry) => entry.group === group)
-          .sort((a, b) => Number(b.isProposed) - Number(a.isProposed));
+          .sort(
+            (a, b) =>
+              Number(b.isProposed) - Number(a.isProposed) || a.name.localeCompare(b.name, "fr"),
+          );
         section.append(
           title,
           ...byProposal.map((entry) => {
@@ -390,12 +341,12 @@ export function createMapViewerScreen(
             );
             node.dataset.key = entry.key;
             node.setAttribute("aria-current", String(entry.key === shown?.entry.key));
-            const mark = el("span", "mv-mark");
-            mark.dataset.kind =
-              entry.fault === null ? (entry.isProposed ? "proposed" : "game") : "fault";
-            mark.textContent =
-              entry.fault === null ? (entry.isProposed ? "proposition" : "en jeu") : "à corriger";
-            node.append(mark);
+            if (entry.isProposed) {
+              const mark = el("span", "mv-mark");
+              mark.dataset.kind = entry.fault === null ? "proposed" : "fault";
+              mark.textContent = entry.fault === null ? "proposition" : "à corriger";
+              node.append(mark);
+            }
             return node;
           }),
         );
@@ -433,6 +384,7 @@ export function createMapViewerScreen(
       button("Tout voir", "map-viewer-frame", () => combat?.frameMap()),
       toggle("Grille", "map-viewer-grid", "isGridVisible"),
       toggle("Départs", "map-viewer-zones", "areZonesVisible"),
+      toggle("Nuit", "map-viewer-night", "isNight"),
     );
     parts.push(looks);
 
@@ -475,11 +427,16 @@ export function createMapViewerScreen(
   }
 
   async function refresh(): Promise<void> {
-    const proposed = (await fetchWorkshopMaps()).map(proposedEntry);
+    const drawn = await fetchWorkshopMaps();
     if (isDisposed) {
       return;
     }
-    entries = [...proposed, ...ALL_MAPS.map(gameEntry)];
+    const isDrawn = ({ url }: MapEntry): boolean =>
+      drawn.some(({ id, isShipped }) => isShipped && url.endsWith(`/${id}.json`));
+    entries = [
+      ...drawn.map(drawnEntry),
+      ...ALL_MAPS.filter((entry) => !isDrawn(entry)).map(gameEntry),
+    ];
     const wanted = entries.find(({ key }) => key === session.key) ?? entries[0];
     if (wanted !== undefined) {
       open({ entry: wanted, isFormer: shown?.isFormer === true && wanted.former !== null });
@@ -489,7 +446,7 @@ export function createMapViewerScreen(
   const refreshOrSay = (): void => {
     refresh().catch((error: unknown) => {
       message.hidden = false;
-      message.textContent = `Les propositions ne se chargent pas : ${String(error)}`;
+      message.textContent = `Les cartes ne se chargent pas : ${String(error)}`;
       renderList();
     });
   };
@@ -515,7 +472,7 @@ export function createMapViewerScreen(
   return {
     mount(host) {
       releaseTrialMap();
-      view.append(message, frames, createTrialBar());
+      view.append(message, frames);
       root.append(list, view, card);
       host.append(root);
       unbindInput = registerMenuInput(() => false, {

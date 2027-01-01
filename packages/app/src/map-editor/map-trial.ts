@@ -10,7 +10,7 @@ import {
   type SpawnTeamCount,
   stringifyCustomMap,
 } from "@pokemon-tactic/data";
-import type { ScreenParamsById } from "../app/screens";
+import type { BattleMoment, ScreenParamsById } from "../app/screens";
 import { resolveMusicId } from "../audio/music-tracks";
 import { getSettings } from "../settings";
 import { generateRandomTeamSlots } from "../team/team-generator";
@@ -37,6 +37,7 @@ export function releaseTrialMap(): void {
 export function mapTrialParams(
   map: CustomMap,
   teamCount: SpawnTeamCount,
+  moment?: BattleMoment,
 ): ScreenParamsById["combat"] {
   releaseTrialMap();
   trialUrl = URL.createObjectURL(new Blob([stringifyCustomMap(map)], { type: "application/json" }));
@@ -65,6 +66,7 @@ export function mapTrialParams(
       damagePreview: settings.damagePreview,
       musicId: resolveMusicId(settings.lastMusicId),
       mapTrial: true,
+      ...(moment === undefined ? {} : { moment }),
     },
   };
 }

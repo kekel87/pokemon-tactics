@@ -8,7 +8,6 @@ import type {
   DirectionPickerHandle,
   SemiInvulnerableDisplay,
 } from "./ports.js";
-import type { SceneryLook } from "./scenery-look.js";
 import type { WeatherKind } from "./view-models.js";
 
 /**
@@ -337,8 +336,6 @@ export interface CombatScene {
   setGridVisible(isVisible: boolean): void;
   /** Shows the weather over the board; null for a clear sky. */
   setWeather(kind: WeatherKind | null): void;
-  /** Draws the objects of the map another way; null for the way of the game. */
-  setSceneryLook(look: SceneryLook | null): void;
   /** Broad daylight, or the night, with the shadows of everything; null for a flat light. */
   setDaylightLook(look: DaylightLook | null): void;
   /** Jump straight to a zoom notch (the `1`/`2`/`3` keys); the index is clamped in range. */
