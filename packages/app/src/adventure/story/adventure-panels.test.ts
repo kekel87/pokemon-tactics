@@ -83,7 +83,7 @@ describe("adventure panels and the Pokédex", () => {
     const regions = Object.keys(REGIONS);
     expect(regions.every((id) => root.byTestId(`adv-world-${id}`).length === 1)).toBe(true);
     click("adv-world-kanto");
-    expect(panels.isOpen).toBe(false);
+    expect(panels.isOpen).toBe(true);
     expect(travelled).toEqual([]);
 
     panels.world();

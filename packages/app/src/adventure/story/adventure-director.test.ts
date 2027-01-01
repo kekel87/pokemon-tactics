@@ -42,7 +42,7 @@ const flush = async (): Promise<void> => {
 function harness(choice = 0) {
   const said: string[] = [];
   const fights: AdventureEncounter[] = [];
-  const opened = { count: 0 };
+  const opened: { from: AdventureRegionId; to: AdventureRegionId }[] = [];
   const dialogue: DirectorDialogue = {
     say: async (line: DialogueLine) => {
       said.push(line.text);
@@ -62,8 +62,8 @@ function harness(choice = 0) {
       fights.push(encounter);
     },
     alert: async () => undefined,
-    openRegion: () => {
-      opened.count++;
+    openRegion: (from, to) => {
+      opened.push({ from, to });
     },
   });
   return { director, dialogue, said, fights, opened };
@@ -635,12 +635,19 @@ describe("leaving for another region", () => {
 
     director.travel(AdventureRegionId.Johto);
     await flush();
-    expect(opened.count).toBe(1);
+    expect(opened).toEqual([{ from: "kanto", to: "johto" }]);
     expect(requireAdventure().region).toBe("johto");
 
     said.length = 0;
     director.start();
     await flush();
+    // Rien ne saute au visage de Red à l'arrivée : l'accueil l'attend au menu de la ville.
+    expect(said).toEqual([]);
+    await runAction(
+      director,
+      "new-bark-town",
+      story("menu.welcome", { person: story("person.elm") }),
+    );
     const save = requireAdventure();
     expect(save.playerName).toBe("Red");
     expect(said).not.toContain(story("johto.elm.askName"));
@@ -657,7 +664,7 @@ describe("leaving for another region", () => {
       travelToRegion(save, to);
       startAdventure(save);
       const { director, said } = harness();
-      director.start();
+      director.welcome();
       await flush();
       return said;
     };
@@ -681,34 +688,16 @@ describe("leaving for another region", () => {
       story("galar.hop.pick", { pokemon: "Larméléon" }),
     );
   });
-
-  it("changes nothing when the player stays", async () => {
-    startAdventure(buildTestSave("kanto-fini"));
-    const before = structuredClone(requireAdventure());
-    const { director, opened } = harness(1);
-
-    director.travel(AdventureRegionId.Johto);
-    await flush();
-
-    expect(opened.count).toBe(0);
-    expect(requireAdventure()).toEqual(before);
-  });
 });
 
 describe("a click on the region next door", () => {
-  it("says what is missing before the first League, then offers to fly there", async () => {
+  it("says what is missing before the first League", async () => {
     startAdventure(buildTestSave("ligue"));
     const early = harness();
     early.director.tellRegion(AdventureRegionId.Johto);
     await flush();
     expect(early.said).toEqual([story("travel.elsewhere", { region: story("region.johto") })]);
-    expect(early.opened.count).toBe(0);
-
-    startAdventure(buildTestSave("kanto-fini"));
-    const later = harness();
-    later.director.tellRegion(AdventureRegionId.Johto);
-    await flush();
-    expect(later.opened.count).toBe(1);
+    expect(early.opened).toEqual([]);
   });
 });
 
@@ -723,7 +712,7 @@ describe("the Pokédex, given only once whatever the region", () => {
       await runAction(director, "route-30-3", story("johto.visit.mrPokemon"));
     } else {
       updateAdventure((draft) => {
-        draft.flags.push(Flag.ParcelReceived);
+        draft.flags.push(regionOf(draft).story.intro.doneFlag, Flag.ParcelReceived);
         draft.keyItems.push("parcel");
       });
       await runAction(director, "pallet-town", story("menu.lab"));

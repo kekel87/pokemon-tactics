@@ -202,7 +202,11 @@ export class AdventureRobot {
           await this.changeRegion();
         }
       }
-      this.director.start();
+      if (this.director.introWaits) {
+        this.director.welcome();
+      } else {
+        this.director.start();
+      }
       await this.settle();
       if (this.options.freshTeam === true) {
         this.keepOnlyStarter();
@@ -924,9 +928,6 @@ export class AdventureRobot {
       return (
         moveToForget(pokemon.species, pokemon.moveIds, pending.moveId) ?? pokemon.moveIds.length
       );
-    }
-    if (options[0] === story("travel.go")) {
-      return 0;
     }
     const isFight = (
       ["site.fight", "site.fightGroup", "trial.continue", "wild.fight"] as const

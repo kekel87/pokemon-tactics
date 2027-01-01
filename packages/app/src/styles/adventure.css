@@ -712,9 +712,16 @@
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    /* Hors du 16:9, les nuages du bord se fondent dans la mer au lieu d'être coupés. */
-    mask-image: linear-gradient(to right, transparent, black 5%);
     image-rendering: pixelated;
+  }
+
+  .adv-world-pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    fill: var(--color-accent);
+    stroke: var(--color-bg-surface);
+    stroke-width: 4;
   }
 
   .adv-world-region {

@@ -42,10 +42,9 @@ import {
   setFlag,
   updateAdventure,
 } from "../campaign/adventure-store";
-import { canFlyAbroad } from "../campaign/flight";
 import { giftLevel, risenFoe } from "../campaign/level-curve";
 import { MEGA_STONE_PRICE, megaStonesForSale } from "../campaign/mega-stones";
-import { hasLeft, hasTravelled, travelToRegion } from "../campaign/region-travel";
+import { hasTravelled, travelToRegion } from "../campaign/region-travel";
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
@@ -149,8 +148,8 @@ interface DirectorHost {
   fight(encounter: AdventureEncounter): void;
   /** Un dresseur a vu Red : le « ! » au-dessus de lui, avant sa réplique. */
   alert(): Promise<void>;
-  /** Red vient de changer de région : la carte de la nouvelle s'ouvre. */
-  openRegion(): void;
+  /** Red vient de changer de région : il s'envole de `from`, puis la carte de `to` s'ouvre. */
+  openRegion(from: AdventureRegionId, to: AdventureRegionId): void;
 }
 
 /** Les sauvages d'un groupe, chaque espèce une fois : « Roucool ×2 et Rattata ». */
@@ -223,9 +222,23 @@ export class AdventureDirector {
     }
   }
 
+  /** Red arrive en Maître d'une autre région : l'accueil attend qu'il aille le voir, ou qu'il quitte la ville. */
+  get introWaits(): boolean {
+    const save = requireAdventure();
+    return !introDone(save) && hasTravelled(save) && starterOf(save) === null;
+  }
+
+  /** L'accueil de la région, quand il attendait Red. */
+  welcome(): void {
+    void this.scene(() => this.intro());
+  }
+
   /** À l'ouverture de la carte : l'intro si elle n'est pas finie, sinon les capacités sans réponse et le Méga-Anneau. */
   start(): void {
     const save = requireAdventure();
+    if (this.introWaits) {
+      return;
+    }
     if (!introDone(save)) {
       void this.scene(() => this.intro());
     } else if (save.pendingMoves.length > 0 || awaitsMegaRing(save)) {
@@ -529,6 +542,15 @@ export class AdventureDirector {
     const goals = questGoalsAt(save, node.id);
     if (node.kind === WorldMapNodeKind.Town) {
       if (node.id === regionOf(save).story.home) {
+        if (this.introWaits) {
+          const host = regionOf(save).story.professor.by;
+          items.push({
+            label: story("menu.welcome", { person: story(host.name) }),
+            quest: true,
+            run: () => this.welcome(),
+          });
+          return items;
+        }
         items.push({ label: story("menu.home"), run: () => this.heal("mom", node.id) });
       } else {
         items.push(
@@ -624,32 +646,20 @@ export class AdventureDirector {
     return items;
   }
 
-  /** Un clic sur une région voisine de la carte : y voler, ou ce qu'il manque pour le faire. */
+  /** Un clic sur une région voisine de la carte, avant le permis : ce qu'il manque pour y voler. */
   tellRegion(region: AdventureRegionId): void {
-    if (canFlyAbroad(requireAdventure())) {
-      this.travel(region);
-      return;
-    }
     const line = narrationLine("travel.elsewhere", { region: story(REGIONS[region].name) });
     void this.scene(() => this.host.dialogue.say(line));
   }
 
-  /** Partir pour une autre région, ou y revenir. */
+  /** Partir pour une autre région, ou y revenir là où Red l'a quittée. */
   travel(region: AdventureRegionId): void {
-    void this.scene(async () => {
-      const back = hasLeft(requireAdventure(), region);
-      const choice = await this.host.dialogue.choose(
-        narrationLine(back ? "travel.back" : "travel.first", {
-          region: story(REGIONS[region].name),
-        }),
-        [story("travel.go"), story("travel.stay")],
-      );
-      if (choice !== 0) {
-        return;
-      }
-      updateAdventure((draft) => travelToRegion(draft, region));
-      this.host.openRegion();
-    });
+    if (this.busy) {
+      return;
+    }
+    const from = requireAdventure().region;
+    updateAdventure((draft) => travelToRegion(draft, region));
+    this.host.openRegion(from, region);
   }
 
   /** Le soin en deux temps : l'accueil, puis au clic le soin sur le jingle des jeux. */

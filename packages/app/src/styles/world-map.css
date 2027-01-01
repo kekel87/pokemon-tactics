@@ -17,6 +17,32 @@
     z-index: var(--z-encounter);
   }
 
+  /* Le voyage entre deux régions, au-dessus du planisphère (`world-flight.ts`). */
+  .wm-flight {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-encounter);
+    cursor: pointer;
+
+    canvas {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+
+  .wm-flight-title {
+    position: absolute;
+    inset-block-end: 8%;
+    inset-inline: 0;
+    margin: 0;
+    font-size: clamp(1.25rem, 4vh, 3rem);
+    font-weight: 700;
+    text-align: center;
+    color: var(--color-text-primary);
+    text-shadow: 0 2px 6px black;
+  }
+
   .wm-stage {
     position: relative;
     flex: 1;

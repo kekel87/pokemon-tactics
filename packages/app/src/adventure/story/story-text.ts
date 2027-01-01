@@ -27,13 +27,9 @@ const FR = {
   ...GALAR_FR,
   ...PALDEA_FR,
   "region.choose": "Dans quelle région commence ton aventure ?",
-  "travel.first":
-    "Partir pour {region} ? Tes Pokémon, ton sac, ton argent et tes badges te suivent, et un nouveau starter t'attend là-bas. Tu pourras revenir.",
+  "menu.welcome": "Rendez-vous : {person}",
   "travel.elsewhere":
     "C'est {region}, une autre région. Pour y voler, il te faudra le Permis de Vol international : tu le recevras en gagnant ta première Ligue.",
-  "travel.back": "Partir pour {region} ? Tu y reprendras ton aventure là où tu l'as laissée.",
-  "travel.go": "Partir",
-  "travel.stay": "Rester",
   "travel.open":
     "Tu reçois le Permis de Vol international ! Ouvre « Monde » en haut de la carte pour voler vers une autre région.",
   "travel.license":
@@ -481,13 +477,9 @@ const EN: Partial<Record<StoryKey, string>> = {
   ...GALAR_EN,
   ...PALDEA_EN,
   "region.choose": "In which region does your adventure begin?",
-  "travel.first":
-    "Leave for {region}? Your Pokémon, bag, money and Badges come with you, and a new starter awaits you there. You can come back.",
+  "menu.welcome": "Meet: {person}",
   "travel.elsewhere":
     "That's {region}, another region. To fly there, you need the International Flying License: you will receive it when you win your first League.",
-  "travel.back": "Leave for {region}? You will pick up your adventure where you left it.",
-  "travel.go": "Leave",
-  "travel.stay": "Stay",
   "travel.open":
     "You received the International Flying License! Open “World” at the top of the map to fly to another region.",
   "travel.license":
@@ -912,13 +904,9 @@ const ES: Record<StoryKey, string> = {
   ...GALAR_ES,
   ...PALDEA_ES,
   "region.choose": "¿En qué región empieza tu aventura?",
-  "travel.first":
-    "¿Partir hacia {region}? Tus Pokémon, tu mochila, tu dinero y tus medallas te acompañan, y allí te espera un nuevo inicial. Podrás volver.",
+  "menu.welcome": "Cita: {person}",
   "travel.elsewhere":
     "Eso es {region}, otra región. Para volar hasta allí necesitas la Licencia de Vuelo internacional: la recibirás al ganar tu primera Liga.",
-  "travel.back": "¿Partir hacia {region}? Retomarás tu aventura donde la dejaste.",
-  "travel.go": "Partir",
-  "travel.stay": "Quedarse",
   "travel.open":
     "¡Recibes la Licencia de Vuelo internacional! Abre «Mundo» en la parte superior del mapa para volar a otra región.",
   "travel.license":

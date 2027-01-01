@@ -76,6 +76,7 @@ export class WorldMapScene {
   sightings: readonly WildSighting[] = [];
   /** L'espèce qui porte Red en vol. */
   private bearer: string | null = null;
+  private onLanded: (() => void) | null = null;
   /** La carte vient d'être peinte pour la première fois. */
   onFirstPaint: (() => void) | null = null;
   /** Un clic sur un lieu fermé : l'écran dit pourquoi. */
@@ -170,6 +171,8 @@ export class WorldMapScene {
     if (this.traveller.update(deltaSeconds)) {
       this.refreshReachable();
       this.onTravellerChanged();
+      this.onLanded?.();
+      this.onLanded = null;
     }
     this.scenery.update(deltaSeconds, this.traveller, this.camera.view(), this.night);
     if (this.camera.follow) {
@@ -297,14 +300,25 @@ export class WorldMapScene {
   }
 
   /** Red part pour une autre région : il sort de l'écran, que la caméra ne quitte pas. Rend quand c'est fini. */
-  flyAway(bearer: string): Promise<void> {
+  flyAway(bearer: string, isWestward: boolean): Promise<void> {
     this.bearer = bearer;
     this.clearCursor();
     const { left, right } = this.camera.view();
-    const seconds = this.traveller.flyAway(right - left);
+    const seconds = this.traveller.flyAway((right - left) * (isWestward ? -1 : 1));
     this.camera.follow = false;
     this.refreshReachable();
     return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+  }
+
+  /** Red arrive d'une autre région et se pose ; la caméra l'attend. Rend quand il est à terre. */
+  land(bearer: string, isWestward: boolean): Promise<void> {
+    this.bearer = bearer;
+    this.traveller.land(isWestward);
+    this.camera.follow = false;
+    this.refreshReachable();
+    return new Promise((resolve) => {
+      this.onLanded = resolve;
+    });
   }
 
   /** S'envole pour une ville, porté par `bearer` ; rien si Red est déjà en route. */

@@ -295,9 +295,8 @@ export class AdventurePanels {
           save: requireAdventure(),
           button: this.panelButton,
           choose: (region) => {
-            const isHere = region === requireAdventure().region;
-            this.close();
-            if (!isHere) {
+            if (region !== requireAdventure().region) {
+              this.close();
               this.actions.travel(region);
             }
           },

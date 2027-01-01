@@ -56,6 +56,11 @@ import {
   type ShownMap,
 } from "../../../adventure/world-map/shown-map";
 import {
+  currentFlight,
+  isWestward,
+  startWorldFlight,
+} from "../../../adventure/world-map/world-flight";
+import {
   type WorldMapActionItem,
   WorldMapActionMenu,
 } from "../../../adventure/world-map/world-map-action-menu";
@@ -127,6 +132,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         ]);
       } catch (error) {
         uncoverCrossing();
+        currentFlight()?.uncover();
         if (params !== undefined && "loadFailure" in params) {
           // Ni le combat ni la carte : le menu principal, lui, est déjà là.
           navigate("main-menu", params);
@@ -179,14 +185,16 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           playTrainerAlert((alerted) => {
             current.alerted = alerted;
           }),
-        openRegion: () => {
+        openRegion: (from, to) => {
           entering = true;
-          void current.flyAway(FLIGHT_BEARERS[region.id]).then(() => {
+          const bearer = FLIGHT_BEARERS[from];
+          void (async () => {
+            await current.flyAway(bearer, isWestward(from, to));
             if (!disposed) {
-              coverCrossing(screenRoot);
+              await startWorldFlight({ from, to, bearer, atlas }).covered;
               navigate("world-map", undefined);
             }
-          });
+          })();
         },
         fight: (encounter) => {
           const combat = enterCombat(encounter, current.graph, current.night);
@@ -318,7 +326,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           const locked = lockedNodes(save, map.edges);
           current.locked = new Set([...locked, ...closedNeighbours(shown, locked)]);
         }
-        current.questNodes = nextQuestNodes(save);
+        // Tant que le professeur attend, le « ! » ne montre que lui.
+        current.questNodes = director.introWaits ? [region.story.home] : nextQuestNodes(save);
         // Le « ! » de la trame passe avant la bulle d'un dresseur du même lieu.
         current.challengerNodes = challengerNodes(save).filter(
           (node) => !current.locked.has(node) && !current.questNodes.includes(node),
@@ -343,7 +352,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         const save = requireAdventure();
         const neighbour = shown.neighbours.get(target);
         if (neighbour !== undefined) {
-          director.tellRegion(neighbour.region);
+          if (canFlyAbroad(save)) {
+            panels.world();
+          } else {
+            director.tellRegion(neighbour.region);
+          }
           return;
         }
         const path = current.pathTo(target) ?? [];
@@ -365,6 +378,10 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         director.play({ kind: "lock", text: "lock.unreachable" }, current.traveller.node);
       };
       current.departureGuard = (from, to) => {
+        if (director.introWaits) {
+          director.welcome();
+          return true;
+        }
         const event = departureEvent(requireAdventure(), from, to);
         if (event === null) {
           return false;
@@ -609,6 +626,18 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       refreshPlace();
       current.onFirstPaint = uncoverCrossing;
       current.start();
+      const flight = currentFlight();
+      if (flight !== null) {
+        entering = true;
+        await flight.arrived;
+        flight.uncover();
+        if (disposed) {
+          return;
+        }
+        await current.land(flight.bearer, flight.isWestward);
+        entering = false;
+        refreshPlace();
+      }
       if (params === undefined || "heading" in params) {
         director.start();
       }

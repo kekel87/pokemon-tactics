@@ -40,7 +40,9 @@ function pointAlong(points: readonly WorldMapPoint[], distance: number): PointAl
 
 /** Un vol : Red quitte les chemins, porté en ligne droite. */
 interface Flight {
-  /** La ville où il se pose ; `null` : il part pour une autre région, sans se poser. */
+  /** D'une ville à l'autre, un départ pour une autre région, ou l'arrivée de ce voyage. */
+  readonly kind: "trip" | "departure" | "landing";
+  /** La ville où il se pose ; `null` au départ : il ne se pose pas. */
   readonly to: string | null;
   readonly from: WorldMapPoint;
   readonly target: WorldMapPoint;
@@ -51,8 +53,22 @@ interface Flight {
 /** Un vol dure selon sa distance, en pixels de carte par seconde, sans jamais traîner. */
 const FLIGHT_SPEED = 900;
 const FLIGHT_SECONDS = { min: 1.4, max: 3.2 } as const;
-/** Le départ pour une autre région : sa durée, et ce qu'il monte par pixel parcouru. */
-const DEPARTURE = { seconds: 1.5, rise: 0.38 } as const;
+/** Le départ pour une autre région : sa durée, la part où il monte sur place, et ce qu'il monte par pixel parcouru. */
+const DEPARTURE = { seconds: 2.6, climb: 0.4, rise: 0.25 } as const;
+/** L'arrivée : sa durée, et d'où il vient, en pixels de carte. */
+const LANDING = { seconds: 2.4, distance: 320, above: 110 } as const;
+/** La part du chemin faite à cette part du temps : il part et se pose en douceur. */
+const FLIGHT_EASE: Readonly<Record<Flight["kind"], (share: number) => number>> = {
+  trip: (share) => share * share * (3 - 2 * share),
+  departure: (share) => Math.max(0, (share - DEPARTURE.climb) / (1 - DEPARTURE.climb)) ** 2,
+  landing: (share) => 1 - (1 - share) ** 2,
+};
+/** La hauteur, de 0 à 1, à cette part du temps. */
+const FLIGHT_ALTITUDE: typeof FLIGHT_EASE = {
+  trip: (share) => Math.min(1, Math.sin(share * Math.PI) * 1.6),
+  departure: (share) => Math.min(1, share / DEPARTURE.climb),
+  landing: (share) => 1 - share * share,
+};
 /** La caméra suit un vol sans se laisser distancer. */
 const FLIGHT_PACE = 8;
 
@@ -123,8 +139,7 @@ export class WorldMapTraveller {
       return null;
     }
     const share = Math.min(1, this.flight.elapsed / this.flight.seconds);
-    const climb = this.flight.to === null ? Math.min(share, 0.5) : share;
-    return Math.min(1, Math.sin(climb * Math.PI) * 1.6);
+    return FLIGHT_ALTITUDE[this.flight.kind](share);
   }
 
   /** Combien de fois plus vite qu'à pied Red avance : ses pas et la caméra suivent. */
@@ -175,19 +190,37 @@ export class WorldMapTraveller {
     return true;
   }
 
-  /** S'envole à `distance` pixels de carte, sans retour : une autre région va s'ouvrir. Rend la durée, en secondes. */
+  /** S'envole à `distance` pixels de carte (à gauche si elle est négative), sans retour. Rend la durée, en secondes. */
   flyAway(distance: number): number {
     this.queue = [];
     this.segment = null;
     this.flight = {
+      kind: "departure",
       to: null,
       from: [this.x, this.y],
-      target: [this.x + distance, this.y - distance * DEPARTURE.rise],
+      target: [this.x + distance, this.y - Math.abs(distance) * DEPARTURE.rise],
       seconds: DEPARTURE.seconds,
       elapsed: 0,
     };
-    this.direction = ScreenDirection.Right;
+    this.direction = distance < 0 ? ScreenDirection.Left : ScreenDirection.Right;
     return DEPARTURE.seconds;
+  }
+
+  /** Arrive d'une autre région et se pose là où Red se tient. */
+  land(isWestward: boolean): void {
+    const { x, y } = this.graph.node(this.node);
+    const side = isWestward ? 1 : -1;
+    const from = [x + side * LANDING.distance, y - LANDING.above] as const;
+    this.flight = {
+      kind: "landing",
+      to: this.node,
+      from,
+      target: [x, y],
+      seconds: LANDING.seconds,
+      elapsed: 0,
+    };
+    [this.x, this.y] = from;
+    this.direction = isWestward ? ScreenDirection.Left : ScreenDirection.Right;
   }
 
   /** S'envole pour `to`, à l'arrêt seulement. */
@@ -198,6 +231,7 @@ export class WorldMapTraveller {
     const town = this.graph.node(to);
     const seconds = Math.hypot(town.x - this.x, town.y - this.y) / FLIGHT_SPEED;
     this.flight = {
+      kind: "trip",
       to,
       from: [this.x, this.y],
       target: [town.x, town.y],
@@ -209,12 +243,11 @@ export class WorldMapTraveller {
 
   private updateFlight(flight: Flight, deltaSeconds: number): boolean {
     flight.elapsed += deltaSeconds;
-    const { to, seconds, elapsed } = flight;
+    const { kind, to, seconds, elapsed } = flight;
     const [targetX, targetY] = flight.target;
     const share = Math.min(1, elapsed / seconds);
     if (share < 1 || to === null) {
-      // Départ en douceur ; l'arrivée aussi, quand il se pose.
-      const eased = to === null ? share * share : share * share * (3 - 2 * share);
+      const eased = FLIGHT_EASE[kind](share);
       const [x, y] = flight.from;
       this.x = x + (targetX - x) * eased;
       this.y = y + (targetY - y) * eased;
@@ -225,7 +258,9 @@ export class WorldMapTraveller {
     this.x = targetX;
     this.y = targetY;
     this.direction = ScreenDirection.Down;
-    this.arrivalGuard?.(to, null);
+    if (kind === "trip") {
+      this.arrivalGuard?.(to, null);
+    }
     return true;
   }
 
