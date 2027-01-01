@@ -1,6 +1,6 @@
 # Mode Aventure : base de connaissances
 
-**Statut** : lots 1 et 2 livrés (menu, carte de Kanto derrière `?aventure=1`) ; le reste en cadrage. Dernière mise à jour : 2026-12-23.
+**Statut** : neuf régions, de Kanto à Paldea, jouables jusqu'à leur Ligue derrière `?aventure=1` ; pas encore ouvert au public. Dernière mise à jour : 2027-01-01.
 
 Ce document rassemble tout ce qui a été dit, décidé, refusé et cherché sur le solo. Le détail et l'historique de
 chaque point vivent dans le graphe de mémoire (`node scripts/memory/query.mjs --open <nom>`) ; ce fichier est le
@@ -185,9 +185,9 @@ jusqu'à Heatran. Changer de région :
   (2026-12-01). La **bicyclette est à l'essai, pas validée** (plan 336, branche `bicyclette`) : reçue là où chaque jeu
   la donne, elle double la vitesse sur les chemins déjà parcourus, et on en descend d'un bouton. Red se
   dessine à vélo là où il roule ; la monture d'Alola et de Paldea n'a pas encore de dessin.
-- **Permis de Vol** (plan 349, à l'essai sur la branche `permis-de-vol`, `decision-1403`) : un permis par région, au badge
-  qui autorise Vol dans ses jeux, pour voler vers ses villes déjà visitées ; un permis international à la première
-  Ligue, qui ouvre le planisphère. Le Pokémon porteur change avec la région, choix à valider par Michaël.
+- **Permis de Vol** (plan 349, `decision-1403`, `decision-1408`) : un permis par région, au badge qui autorise Vol dans
+  ses jeux, pour voler vers ses villes déjà visitées ; un permis entre régions à la première Ligue, qui ouvre le
+  planisphère. Chaque région a son porteur ; le voyage montre décollage, traversée et atterrissage.
 - **Routes bloquées** que le joueur débloque au fur et à mesure, pour sentir la progression.
 - **Expérience par action** façon FFT (ça varie le jeu). Repli si trop complexe : comme Pokémon (expérience au K.O.,
   Multi Exp.) (`decision-1211`).
@@ -230,17 +230,10 @@ jusqu'à Heatran. Changer de région :
 
 ## Ouvert
 
-- **Génération d'images** : pas d'outil payant (PixelLab essayé, pas convaincant). Depuis le 2026-11-10, un
-  générateur local et gratuit est disponible (skill `image-locale`, FLUX.2 sur le PC fixe) (`decision-1225`).
-- **Courbe de progression sur toutes les régions** : enchaîner une région après l'autre avec un nouveau starter sans
-  repartir de zéro, et à terme commencer n'importe où. Impression de l'humain : les modèles A, B et D de la recherche
-  sont compatibles ; il veut savoir comment font les autres jeux avant de trancher la synchronisation vers le bas
-  (`question-ouverte-courbe-de-progression-multi-regions`).
 - **Pénalité de défaite** : perdre de l'argent, possible ; perdre l'expérience gagnée pendant le combat, hésitation
   (un Pokémon pourrait presque « désévoluer ») (`decision-1209`).
 - **Équilibrage des combats contre plusieurs sauvages** (`decision-1220`).
 - **Fin de jeu intéressante** : après le niveau 50, Pokémon n'est plus que du grind ; s'inspirer de FFT et des autres.
-- **Comment produire la carte du monde** : quelle source, quel assemblage, quel rendu.
 - **Le plan de jeu du solo** : enchaînement des événements, quête principale, mécaniques, dialogues, choix du starter
   et de la région de départ. La trame est celle du canon façon Rouge / Bleu (Pokédex, arènes, quelques missions
   comme le colis ou Léo), sans histoire en plus et avec peu de texte : seuls les personnages de la trame parlent,
