@@ -24,7 +24,7 @@ export interface RestingSprite {
 /** Délai avant de retenter un chargement échoué : la carte redemande le sprite à chaque image. */
 const RETRY_MS = 5000;
 
-type Pose = (frames: Readonly<Record<string, AtlasFrame>>) => SpriteAnimation;
+type Pose = (frames: Readonly<Record<string, AtlasFrame>>, species: string) => SpriteAnimation;
 
 /** Les sprites d'une pose, chargés à la demande ; `null` : en cours, espèce sans sprite, ou échec récent. */
 function spritesOf(pose: Pose): (species: string) => RestingSprite | null {
@@ -56,7 +56,7 @@ async function loadSprite(species: string, pose: Pose): Promise<RestingSprite | 
   }
   await loadSprites([species]);
   const { atlasBlobUrl, atlasJson } = getResolvedAtlas(species);
-  const { name, frames } = pose(atlasJson.frames);
+  const { name, frames } = pose(atlasJson.frames, species);
   const first = frames[0];
   if (first === undefined) {
     return null;

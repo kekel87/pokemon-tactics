@@ -1867,7 +1867,8 @@ export class WorldMapRenderer {
       return;
     }
     const climb = Math.min(1, Math.sin(traveller.flown * Math.PI) * 1.6);
-    const height = Math.round(climb * WORLD_MAP_FLIGHT_HEIGHT * scale);
+    const bob = Math.round(Math.sin(time * 5) * climb) * scale;
+    const height = Math.round(climb * WORLD_MAP_FLIGHT_HEIGHT * scale) + bob;
     const context = this.context;
     context.save();
     context.translate(Math.round(screenX), Math.round(groundY - height));

@@ -11,6 +11,11 @@ const RESTING = ["Idle", "FlyingIdle", "Hover", "Walk"] as const;
 
 /** En vol, vers la droite. */
 const FLYING = ["Hover", "Walk", "Idle"] as const;
+/** Ceux dont la marche est debout : l'animation où ils ont les ailes ouvertes. */
+const FLYING_POSE: Readonly<Record<string, string>> = {
+  dragonite: "Special0",
+  charizard: "Charge",
+};
 
 export interface SpriteAnimation {
   readonly name: string;
@@ -39,8 +44,13 @@ function firstAnimation(
 export const restingAnimation = (frames: Readonly<Record<string, AtlasFrame>>): SpriteAnimation =>
   firstAnimation(frames, RESTING, "South");
 
-export const flyingAnimation = (frames: Readonly<Record<string, AtlasFrame>>): SpriteAnimation =>
-  firstAnimation(frames, FLYING, "East");
+export function flyingAnimation(
+  frames: Readonly<Record<string, AtlasFrame>>,
+  species: string,
+): SpriteAnimation {
+  const pose = FLYING_POSE[species];
+  return firstAnimation(frames, pose === undefined ? FLYING : [pose, ...FLYING], "East");
+}
 
 /**
  * Le sprite de combat de chaque espèce, au repos et de face, sur fond transparent (la silhouette
