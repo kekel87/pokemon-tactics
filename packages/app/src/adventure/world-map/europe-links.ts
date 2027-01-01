@@ -14,9 +14,10 @@ export const EUROPE_LINKS: readonly ZoneLink[] = [
     to: COUMARINE,
     kind: WorldMapEdgeKind.Ferry,
     points: smoothed([
-      [2242, 1572],
-      [2340, 1572],
-      [2372, 1604],
+      [2200, 1660],
+      [2280, 1660],
+      [2312, 1692],
+      [2320, 2500],
       [2364, 3036],
       [2372, 3108],
       [2394, 3132],

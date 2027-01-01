@@ -9,8 +9,8 @@ export const WORLD_MAP_ATLAS_DIR = "assets/world-map";
 /**
  * Zooms en pixels CSS par pixel de carte. Les calques sont agrandis ×2 à l'empaquetage : à ×0,5 un pixel de
  * calque reste un pixel d'écran net. Le plus petit zoom permis dépend de l'écran (la caméra ne montre jamais
- * le bord du cadre). ×1 montre la même part de Kanto que l'ancien ×2. Le cran sous ×0,5 n'existe que pour
- * le Japon : la carte s'y simplifie, et sa côte coupée se fond dans la mer.
+ * le bord du cadre). ×1 montre la même part de Kanto que l'ancien ×2. Sous ×0,5, la carte
+ * se simplifie.
  */
 export const WORLD_MAP_ZOOMS: readonly number[] = [0.25, 0.5, 1, 2, 3, 4];
 /** Le premier cran de près, où la carte montre tout ; c'est aussi celui de la première touche de zoom. */
@@ -42,6 +42,8 @@ export const DEPTH_WORLD_MAP_SITES = 9;
 /** Repères au sol, puis les sauvages visibles sur leur étape, par-dessus les arbres et les icônes. */
 export const DEPTH_WORLD_MAP_MARKERS = 10;
 export const DEPTH_WORLD_MAP_GROUND_SHADOWS = 11;
+/** La mer de nuages au bord d'une zone : sur le décor et les ombres, teintée par la nuit. */
+export const DEPTH_WORLD_MAP_CLOUD_BANK = 12;
 export const DEPTH_WORLD_MAP_DAYLIGHT = 13;
 /** Halo et fenêtres allumées des villes, la nuit, par-dessus la teinte. */
 export const DEPTH_WORLD_MAP_TOWN_LIGHTS = 14;
@@ -161,6 +163,8 @@ export const WORLD_MAP_CLOUD_AREA = 700_000;
 export const WORLD_MAP_CLOUD_SHADOW_OFFSET = { x: 68, y: 104 } as const;
 /** Vitesse de dérive des nuages, en pixels de carte par seconde. */
 export const WORLD_MAP_CLOUD_SPEED = { min: 4, max: 10 } as const;
+/** Va-et-vient de la mer de nuages : période en secondes, écart en pixels de carte. */
+export const WORLD_MAP_CLOUD_BANK_SWAY = { seconds: 46, x: 12, y: 5 } as const;
 /** Attente entre deux vols, en secondes. */
 export const WORLD_MAP_BIRD_INTERVAL = { min: 7, max: 14 } as const;
 /** Vitesse d'un vol, en pixels de carte par seconde. */

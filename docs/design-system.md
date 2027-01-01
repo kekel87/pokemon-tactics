@@ -581,6 +581,12 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   Unys et Alola, un atlas par zone. Une région voisine garde ses lieux fermés, en pâle, tant que Red n'y a pas joué.
   La terre est peinte entière par `scripts/build-zone-terrain.ts`, abysses au bord du calque ; au-delà, la mer continue
   par un motif pris au coin du calque d'eau : aucun bord ne se voit, à aucun cran.
+- **Mer de nuages** (`cloud-bank.ts`, `cloud-bank-layer.ts`) : là où une zone touche des terres hors du jeu (l'est et le
+  sud de l'Europe), de vraies terres voisines disparaissent sous des cumulus ; une zone entourée d'eau n'en a pas. Le front
+  est un polygone (`clouds` dans `map-zones.ts`) prolongé bien au-delà de tout écran. Nuages calculés aux teintes des
+  nuages qui passent, peints une fois par cases de 512, va-et-vient lent (`WORLD_MAP_CLOUD_BANK_SWAY`). Déplacer le front
+  demande de relancer `build-zone-terrain` puis `pack-world-map` : l'atlas est vidé sous les nuages épais.
+- **Échelle de l'Europe** : Galar, Kalos et Paldea gardent la même échelle (0,85 à 0,96 km par pixel de calque).
 - **Faune par région** (`wildlife.ts`) : vols de jour et de nuit, nageurs au large (Lokhlass, Wailmer…).
 - **Lignes entre régions** (`japan-links.ts`, `europe-links.ts`) : Train Magnétique Safrania ↔ Doublonville (traverses et rails,
   `WORLD_MAP_RAIL_STROKES`), bateaux depuis Oliville vers Carmin sur Mer, Poivressel et Joliberges (tirets blancs plus
@@ -592,7 +598,7 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   immobiles. Le plus petit cran permis dépend de l'écran et de la zone.
 - **Ordre de dessin** (`DEPTH_WORLD_MAP_*`) : eau, vaguelettes et reflets, terre, écume, tracés, ronds, Taupiqueur,
   Magicarpe et Ronflex endormi (sur son étape, décalé de `WORLD_MAP_SNORLAX_SHIFT` 16 px vers le passage qu'il ferme), arbres, décor posé (l'Océane, le panache du volcan de Cramois'Île), icônes des villes et des lieux (par-dessus tracés, ronds et arbres), repères, ombres au sol,
-  brume des coutures, teinte du jour, lumières des villes, Red (au-dessus de tout le décor, teinté comme la carte),
+  brume des coutures, mer de nuages, teinte du jour, lumières des villes, Red (au-dessus de tout le décor, teinté comme la carte),
   nuages, vols, étiquettes, bulles « … » (à Paldea, un dresseur attend qu'on le défie ; de près seulement) et « ! » (quête et Red repéré : au-dessus des noms, jamais teintées par la nuit).
 - **Tracés** : uniquement des segments horizontaux ou verticaux ; les coudes sont fixés à la source
   (`ELBOWS` de `scripts/build-world-map.ts`), le test de `kanto-world-map.test.ts` refuse tout segment oblique.

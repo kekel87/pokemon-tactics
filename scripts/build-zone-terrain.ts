@@ -8,6 +8,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { CloudBank } from "../packages/app/src/adventure/world-map/cloud-bank.js";
 import {
   ALOLA,
   EUROPE,
@@ -28,6 +29,7 @@ import {
 import {
   ALOLA_FRAME,
   ALOLA_SKETCH,
+  EUROPE_NEIGHBOURS,
   GALAR_FRAME,
   GALAR_SKETCH,
   KALOS_FRAME,
@@ -54,8 +56,13 @@ interface ZoneRegion {
   readonly sketch: TerrainSketch;
   /** La graine de `build-<région>-terrain`. */
   readonly seed: number;
-  /** Absent, la région est déjà entourée de mer. */
+  /** Absent, la région est déjà entourée de mer, ou de `neighbours`. */
   readonly overflow?: Overflow;
+  /** Les pays voisins, tout autour dans la zone, avec leurs vraies côtes : les nuages en cachent le bout. */
+  readonly neighbours?: {
+    readonly drowned: readonly Ellipse[];
+    readonly islets: readonly Ellipse[];
+  };
 }
 
 const REGIONS: Partial<Record<AdventureRegionId, ZoneRegion>> = {
@@ -69,14 +76,15 @@ const REGIONS: Partial<Record<AdventureRegionId, ZoneRegion>> = {
     frame: KALOS_FRAME,
     sketch: KALOS_SKETCH,
     seed: 330,
-    overflow: { left: 40, top: 110, right: 200, bottom: 230 },
+    neighbours: EUROPE_NEIGHBOURS,
   },
   [AdventureRegionId.Alola]: { frame: ALOLA_FRAME, sketch: ALOLA_SKETCH, seed: 331 },
   [AdventureRegionId.Galar]: {
     frame: GALAR_FRAME,
     sketch: GALAR_SKETCH,
     seed: 332,
-    overflow: { left: 200, top: 40, right: 0, bottom: 50 },
+    // L'Irlande.
+    overflow: { left: 400, top: 150, right: 0, bottom: 50 },
   },
   [AdventureRegionId.Paldea]: { frame: PALDEA_FRAME, sketch: PALDEA_SKETCH, seed: 333 },
 };
@@ -155,21 +163,61 @@ const placed = [...zone.corners].map(([id, corner]) => {
   return { id, corner, region };
 });
 
+/** Là où aucune autre région n'a son cadre, ou l'a laissé à la mer pour celle-ci. */
+const isFreeOf =
+  (others: typeof placed) =>
+  (x: number, y: number): boolean =>
+    others.every(({ corner, region }) => {
+      const [localX, localY] = [x - corner.x, y - corner.y];
+      return (
+        !inFrame(region, localX, localY) ||
+        region.sketch.drowned?.some((area) => inEllipse(localX, localY, area, JOINED)) === true
+      );
+    });
+
 const fields: Placed[] = [];
 const outer: Placed[] = [];
 for (const { corner, region } of placed) {
-  const { frame, sketch, seed, overflow } = region;
+  const { frame, sketch, seed, overflow, neighbours } = region;
   fields.push({
     field: await sketchField({ frame, sketch, seed, out }),
     ...corner,
     allows: (x, y) => inFrame(region, x, y),
   });
-  if (overflow === undefined || "islands" in sketch) {
+  if ("islands" in sketch) {
+    continue;
+  }
+  const isFree = isFreeOf(placed.filter((other) => other.region !== region));
+  if (neighbours !== undefined) {
+    const { drowned, islets, ...around } = widened(sketch, {
+      left: corner.x,
+      top: corner.y,
+      right: 0,
+      bottom: 0,
+    });
+    outer.push({
+      field: await sketchField({
+        frame: zone,
+        sketch: {
+          ...around,
+          drowned: [...(drowned ?? []), ...neighbours.drowned],
+          islets: [...islets, ...neighbours.islets],
+          // Une zone entière au zoom d'une région : trois mille tuiles pour rien.
+          elevationZoom: 8,
+        },
+        seed,
+        out,
+      }),
+      x: 0,
+      y: 0,
+      allows: (x, y) => !inFrame(region, x - corner.x, y - corner.y) && isFree(x, y),
+    });
+  }
+  if (overflow === undefined) {
     continue;
   }
   const width = frame.width + overflow.left + overflow.right;
   const height = frame.height + overflow.top + overflow.bottom;
-  const others = placed.filter((other) => other.region !== region);
   const origin = { x: corner.x - overflow.left, y: corner.y - overflow.top };
   outer.push({
     field: await sketchField({
@@ -187,21 +235,11 @@ for (const { corner, region } of placed) {
           sum + (valueNoise(x, y, cell, cutSeed) - 0.5) * cut,
         0,
       );
-      if (
-        insideRounded(x, y, width, height) < Math.max(COAST.depth + ragged, shore) ||
-        inFrame(region, x - overflow.left, y - overflow.top)
-      ) {
-        return false;
-      }
-      return others.every((other) => {
-        const localX = x + origin.x - other.corner.x;
-        const localY = y + origin.y - other.corner.y;
-        return (
-          !inFrame(other.region, localX, localY) ||
-          other.region.sketch.drowned?.some((area) => inEllipse(localX, localY, area, JOINED)) ===
-            true
-        );
-      });
+      return (
+        insideRounded(x, y, width, height) >= Math.max(COAST.depth + ragged, shore) &&
+        !inFrame(region, x - overflow.left, y - overflow.top) &&
+        isFree(x + origin.x, y + origin.y)
+      );
     },
   });
 }
@@ -248,10 +286,12 @@ const whole: SketchField = {
 };
 await writeLayers(whole, out);
 
-// Les régions ont leurs arbres (`build-world-map`) : ne manquent que ceux d'à côté.
+// Les régions ont leurs arbres (`build-world-map`) : ne manquent que ceux d'à côté, là où les nuages les laissent voir.
+const clouds = zone.clouds === undefined ? undefined : new CloudBank(zone.clouds);
 const trees = plantForests({
   ...whole,
-  forest: (x, y) => outer.some((place) => place === at(x, y)) && whole.forest(x, y),
+  forest: (x, y) =>
+    outer.some((place) => place === at(x, y)) && clouds?.hides(x, y) !== true && whole.forest(x, y),
 });
 const constant = `${name.toUpperCase()}_FORESTS`;
 const forests = resolve(ROOT, `packages/app/src/adventure/world-map/${name}-forests.ts`);

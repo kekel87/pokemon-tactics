@@ -20,9 +20,11 @@ import { ScreenDirection } from "../../input/input-router";
 import { story } from "../story/story-text";
 import type { SleepingSnorlax } from "../story/storyline";
 import type { WildSighting } from "../story/wild-sightings";
+import { CloudBankLayer } from "./cloud-bank-layer";
 import {
   DEPTH_WORLD_MAP_BIRDS,
   DEPTH_WORLD_MAP_BUBBLES,
+  DEPTH_WORLD_MAP_CLOUD_BANK,
   DEPTH_WORLD_MAP_CLOUDS,
   DEPTH_WORLD_MAP_CRITTERS,
   DEPTH_WORLD_MAP_DAYLIGHT,
@@ -51,6 +53,7 @@ import {
   WORLD_MAP_CITY_GLOW_RGB,
   WORLD_MAP_CITY_WINDOW_ALPHA,
   WORLD_MAP_CITY_WINDOW_FLICKER,
+  WORLD_MAP_CLOUD_BANK_SWAY,
   WORLD_MAP_CLOUD_SCALE,
   WORLD_MAP_CLOUD_SHADOW_ALPHA,
   WORLD_MAP_CLOUD_SHADOW_OFFSET,
@@ -106,6 +109,7 @@ import {
 } from "./constants";
 import { clearOfSteps, hidesStep, labelHitBox, leastCovering } from "./label-choice";
 import { type LoadedWorldMapAtlas, scaleOf, spriteCanvas } from "./load-world-map-atlas";
+import { WORLD_MAP_SCALE } from "./map-zones";
 import {
   type BubbleLayer,
   CHALLENGE_BUBBLE_HEIGHT,
@@ -531,6 +535,7 @@ export class WorldMapRenderer {
   private readonly siteLabels = new Map<string, SiteLabel>();
   private stepDots: StepDots | null = null;
   private readonly openSea: CanvasPattern | null;
+  private readonly cloudBank: CloudBankLayer | null;
   /** Icônes et cartouches de l'image précédente, dans l'ordre du dessin : le dernier est au premier plan. */
   siteHits: readonly HitBox[] = [];
   private drawnBoxes: HitBox[] = [];
@@ -560,6 +565,7 @@ export class WorldMapRenderer {
     private readonly scenery: WorldMapScenery,
     private readonly look: ZoneLook,
   ) {
+    this.cloudBank = look.clouds === undefined ? null : new CloudBankLayer(look.clouds, map.frame);
     for (const edge of map.edges) {
       const pointsX = edge.points.map((point) => point[0]);
       const pointsY = edge.points.map((point) => point[1]);
@@ -632,6 +638,7 @@ export class WorldMapRenderer {
       { depth: DEPTH_WORLD_MAP_MARKERS, draw: (frame) => this.drawMarkers(frame) },
       { depth: DEPTH_WORLD_MAP_MARKERS, near: true, draw: (frame) => this.drawSightings(frame) },
       { depth: DEPTH_WORLD_MAP_GROUND_SHADOWS, draw: () => this.drawGroundShadows() },
+      { depth: DEPTH_WORLD_MAP_CLOUD_BANK, draw: (frame) => this.drawCloudBank(frame.time) },
       { depth: DEPTH_WORLD_MAP_DAYLIGHT, draw: (frame) => this.drawDaylight(frame.time) },
       {
         depth: DEPTH_WORLD_MAP_TOWN_LIGHTS,
@@ -1713,6 +1720,39 @@ export class WorldMapRenderer {
     }
   }
 
+  /** La mer de nuages qui cache la terre voisine ; ses cases se touchent au pixel près, sans couture. */
+  private drawCloudBank(time: number): void {
+    if (this.cloudBank === null) {
+      return;
+    }
+    this.cloudBank.paintAhead();
+    const context = this.context;
+    const { seconds, x, y } = WORLD_MAP_CLOUD_BANK_SWAY;
+    const turn = (time / seconds) * Math.PI * 2;
+    const [driftX, driftY] = [Math.sin(turn) * x, Math.sin(turn * 2) * y];
+    const view = {
+      left: this.view.left - driftX,
+      top: this.view.top - driftY,
+      right: this.view.right - driftX,
+      bottom: this.view.bottom - driftY,
+    };
+    // Réduite, elle est lissée comme les calques.
+    context.imageSmoothingEnabled = this.origin.scale * WORLD_MAP_SCALE < 1;
+    for (const cell of this.cloudBank.cellsIn(view)) {
+      const [left, top] = this.screen(cell.left + driftX, cell.top + driftY);
+      const [right, bottom] = this.screen(cell.right + driftX, cell.bottom + driftY);
+      const [startX, startY] = [Math.round(left), Math.round(top)];
+      context.drawImage(
+        cell.image,
+        startX,
+        startY,
+        Math.round(right) - startX,
+        Math.round(bottom) - startY,
+      );
+    }
+    context.imageSmoothingEnabled = false;
+  }
+
   private drawDaylight(time: number): void {
     const { tint } = worldMapDaylight(time);
     const context = this.context;
@@ -1784,7 +1824,10 @@ export class WorldMapRenderer {
     for (const cloud of this.scenery.clouds) {
       const width = cloud.sprite.w * WORLD_MAP_CLOUD_SCALE;
       const height = cloud.sprite.h * WORLD_MAP_CLOUD_SCALE;
-      if (!this.boxInView(cloud.x, cloud.y, width, height)) {
+      if (
+        !this.boxInView(cloud.x, cloud.y, width, height) ||
+        this.cloudBank?.hides(cloud.x + width / 2, cloud.y + height / 2)
+      ) {
         continue;
       }
       context.globalAlpha = cloud.alpha;

@@ -20,6 +20,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import sharp from "sharp";
+import { CloudBank } from "../packages/app/src/adventure/world-map/cloud-bank.js";
 import {
   ALOLA,
   EUROPE,
@@ -62,6 +63,7 @@ import {
   P11_SPRITES_DIR,
   P17_JAPAN_DIR,
   P19_ZONES_DIR,
+  P20_EUROPE_DIR,
 } from "./world-map-frame.js";
 import {
   carveLake,
@@ -437,13 +439,16 @@ interface ZoneSource {
 
 const ZONE_SOURCES: ReadonlyMap<MapZone, ZoneSource> = new Map<MapZone, ZoneSource>([
   [JAPAN, { layers: P17_JAPAN_DIR, carriers: ["aquaria", "magnet-train"] }],
-  [EUROPE, { layers: `${P19_ZONES_DIR}/europe`, carriers: ["aquaria", "magnet-train"] }],
+  [EUROPE, { layers: P20_EUROPE_DIR, carriers: ["aquaria", "magnet-train"] }],
   [UNOVA, { layers: `${P19_ZONES_DIR}/unova`, carriers: [] }],
   [ALOLA, { layers: `${P19_ZONES_DIR}/alola`, carriers: [] }],
 ]);
 
-/** Le terrain d'une zone, retouches comprises ; le jeu l'agrandit, l'atlas serait trop grand. */
-async function zoneLayers({ width, height, corners }: MapZone, sources: string): Promise<Piece[]> {
+/** Le terrain d'une zone, retouches comprises, vide là où les nuages le cachent ; le jeu l'agrandit, l'atlas serait trop grand. */
+async function zoneLayers(
+  { width, height, corners, clouds }: MapZone,
+  sources: string,
+): Promise<Piece[]> {
   const whole = { x: 0, y: 0, width, height };
   const water = await frameLayer("01-eau.png", whole, sources);
   const land = await frameLayer("02-terre.png", whole, sources);
@@ -456,6 +461,15 @@ async function zoneLayers({ width, height, corners }: MapZone, sources: string):
       retouch.apply(cutWater, cutLand);
       pasteLayer(water, cutWater, frame);
       pasteLayer(land, cutLand, frame);
+    }
+  }
+  if (clouds !== undefined) {
+    const bank = new CloudBank(clouds);
+    for (let index = 0; index < width * height; index++) {
+      if (bank.hides(index % width, Math.floor(index / width))) {
+        water.data.fill(0, index * 4, index * 4 + 4);
+        land.data.fill(0, index * 4, index * 4 + 4);
+      }
     }
   }
   return Promise.all(

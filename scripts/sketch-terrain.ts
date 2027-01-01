@@ -266,6 +266,10 @@ export async function sketchField({
     return 0.3 + 0.55 * crest(3) + 0.35 * crest(1.5);
   };
 
+  /** Le bruit d'une côte se compte en rayons : au-delà de 34 pixels, il la réduirait en miettes. */
+  const roughShare = ({ radiusX, radiusY }: Ellipse): number =>
+    Math.min(1, 34 / Math.min(radiusX, radiusY));
+
   const land = (x: number, y: number): boolean => {
     if (x < 0 || y < 0 || x >= width || y >= height) {
       return false;
@@ -276,7 +280,7 @@ export async function sketchField({
     const rough = (noise(x, y) - 0.5) * 0.45;
     return (
       sketch(x, y) > 0.5 + rough ||
-      SKETCH.islets.some((islet) => inEllipse(x, y, islet) + rough < 1)
+      SKETCH.islets.some((islet) => inEllipse(x, y, islet) + rough * roughShare(islet) < 1)
     );
   };
   const isDesert = (x: number, y: number): boolean =>

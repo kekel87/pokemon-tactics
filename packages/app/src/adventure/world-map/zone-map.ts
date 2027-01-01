@@ -8,6 +8,7 @@ import {
   WorldMapUnlock,
 } from "@pokemon-tactic/core";
 import type { AdventureRegionId } from "@pokemon-tactic/data";
+import type { CloudFront } from "./cloud-bank";
 import { type MapZone, WORLD_MAP_SCALE } from "./map-zones";
 import type { RegionMapLook } from "./region-map-look";
 import { WILDLIFE, type Wildlife } from "./wildlife";
@@ -234,6 +235,7 @@ export interface RegionName {
 export interface ZoneLook extends RegionMapLook {
   readonly regionNames: readonly RegionName[];
   readonly habitats: readonly Habitat[];
+  readonly clouds?: CloudFront;
 }
 
 const middleOf = (values: readonly number[]): number =>
@@ -268,5 +270,6 @@ export function zoneLook(
       y: corner.y + frame.height / 2,
       wildlife: WILDLIFE[region],
     })),
+    ...(zone.clouds === undefined ? {} : { clouds: zone.clouds }),
   };
 }

@@ -70,6 +70,22 @@ export const KALOS_SKETCH = {
   groves: 0.5,
 } as const satisfies TerrainSketch;
 
+/** Les voisins de Kalos sur la même esquisse, en pixels de la zone Europe. */
+export const EUROPE_NEIGHBOURS = {
+  drowned: [
+    // La Grande-Bretagne et l'Irlande, déjà peintes avec Galar.
+    { x: 465, y: 756, radiusX: 995, radiusY: 819 },
+    // La Norvège, seule sur la mer du Nord.
+    { x: 1970, y: 0, radiusX: 600, radiusY: 478 },
+  ],
+  /** Le Rif : l'esquisse s'arrête au nord de la côte. */
+  islets: [
+    { x: 650, y: 3505, radiusX: 120, radiusY: 95 },
+    { x: 810, y: 3470, radiusX: 130, radiusY: 88 },
+    { x: 990, y: 3480, radiusX: 150, radiusY: 100 },
+  ],
+} as const;
+
 /** Le cadre d'Alola (plan 331), peint par `build-alola-terrain`. */
 export const ALOLA_FRAME = { x: 0, y: 0, width: 1400, height: 1200 } as const;
 
@@ -145,7 +161,7 @@ export const ALOLA_SKETCH = {
 } as const satisfies TerrainSketch;
 
 /** Le cadre de Galar (plan 332), peint par `build-galar-terrain`. */
-export const GALAR_FRAME = { x: 0, y: 0, width: 1300, height: 1380 } as const;
+export const GALAR_FRAME = { x: 0, y: 0, width: 1070, height: 1136 } as const;
 
 /**
  * L'esquisse P07c de l'Europe (hors git) et la part de Galar : la Grande-Bretagne retournée, le sud en haut.
@@ -155,24 +171,25 @@ export const GALAR_SKETCH = {
   landLayer: KALOS_SKETCH.landLayer,
   x: 160,
   y: 30,
-  scale: 1.35,
+  scale: 1.11,
   kmPerPixel: 0.95,
   anchor: { x: 657, y: 127, longitude: -0.6, latitude: 51.5 },
   southUp: true,
   exaggeration: 1.5,
   /** Les monts enneigés de la Route 10. */
   peaks: [
-    { x: 556, y: 280, radiusX: 50, radiusY: 40, altitude: 2500 },
-    { x: 606, y: 306, radiusX: 50, radiusY: 46, altitude: 3900 },
-    { x: 626, y: 344, radiusX: 40, radiusY: 42, altitude: 3300 },
-    { x: 732, y: 250, radiusX: 44, radiusY: 40, altitude: 3300 },
-    { x: 766, y: 284, radiusX: 48, radiusY: 40, altitude: 4000 },
-    { x: 814, y: 318, radiusX: 58, radiusY: 38, altitude: 3700 },
-    { x: 882, y: 338, radiusX: 54, radiusY: 32, altitude: 2900 },
+    { x: 457, y: 230, radiusX: 41, radiusY: 33, altitude: 2500 },
+    { x: 498, y: 252, radiusX: 41, radiusY: 38, altitude: 3900 },
+    { x: 515, y: 283, radiusX: 33, radiusY: 35, altitude: 3300 },
+    { x: 602, y: 206, radiusX: 36, radiusY: 33, altitude: 3300 },
+    { x: 630, y: 234, radiusX: 39, radiusY: 33, altitude: 4000 },
+    { x: 669, y: 261, radiusX: 48, radiusY: 31, altitude: 3700 },
+    { x: 725, y: 278, radiusX: 44, radiusY: 26, altitude: 2900 },
   ],
-  islets: [],
+  /** La pointe où tourne la Route 4, à l'ouest de Greenbury. */
+  islets: [{ x: 411, y: 585, radiusX: 21, radiusY: 18 }],
   /** La côte de Kalos. */
-  drowned: [{ x: 1150, y: 1330, radiusX: 420, radiusY: 270 }],
+  drowned: [{ x: 946, y: 1094, radiusX: 345, radiusY: 222 }],
   groves: 0.5,
 } as const satisfies TerrainSketch;
 
@@ -244,8 +261,7 @@ export const P18_ALOLA_DIR =
   "assets-src/references/aventure/poc-carte/iterations/p18-regions/alola";
 
 /** Dossier hors git du terrain de Galar, écrit par `build-galar-terrain` aux formats du P10. */
-export const P18_GALAR_DIR =
-  "assets-src/references/aventure/poc-carte/iterations/p18-regions/galar";
+export const P18_GALAR_DIR = "assets-src/references/aventure/poc-carte/iterations/p20-europe/galar";
 
 /** Dossier hors git du terrain de Paldea, écrit par `build-paldea-terrain` aux formats du P10. */
 export const P18_PALDEA_DIR =
@@ -255,5 +271,8 @@ export const P18_PALDEA_DIR =
 export const P11_SPRITES_DIR =
   "assets-src/references/aventure/poc-carte/iterations/p11-kanto/sprites";
 
-/** Calques des zones entières hors du Japon (`build-zone-terrain.ts`). */
+/** Calques de l'Europe, ses voisins compris (`build-zone-terrain.ts`). */
+export const P20_EUROPE_DIR = "assets-src/references/aventure/poc-carte/iterations/p20-europe/zone";
+
+/** Calques des autres zones entières hors du Japon (`build-zone-terrain.ts`). */
 export const P19_ZONES_DIR = "assets-src/references/aventure/poc-carte/iterations/p19-zones";
