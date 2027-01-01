@@ -79,6 +79,7 @@ import {
   levelAfterLoss,
   moveToForget,
   nextPurchase,
+  teamAgainst,
   trainingNode,
   wantsRecruit,
   wantsSpecies,
@@ -470,6 +471,15 @@ export class AdventureRobot {
       throw new RobotStop(`limite de ${this.options.maxBattles} combats atteinte`);
     }
     this.report.battles++;
+    if (encounter.kind === "trainer" && this.lossesByFoe.has(encounter.trainerIds[0] ?? "")) {
+      const foes = encounter.trainerIds.flatMap((id) => findTrainer(id)?.team ?? []);
+      updateAdventure((draft) => {
+        draft.team = teamAgainst(
+          draft.team,
+          foes.map(({ species }) => species),
+        );
+      });
+    }
     const before = requireAdventure();
     const { mapUrl, setup } = enterCombat(encounter, this.graph, 0);
     const unique = encounter.kind === "wild" && encounter.onceFlag !== undefined;
