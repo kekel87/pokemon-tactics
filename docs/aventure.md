@@ -184,7 +184,7 @@ jusqu'à Heatran. Changer de région :
 - **Se déplacer plus vite sur la carte** : la course du plan 253 (Maj, clavier seul) a été retirée en recette
   (2026-12-01). La **bicyclette est à l'essai, pas validée** (plan 336, branche `bicyclette`) : reçue là où chaque jeu
   la donne, elle double la vitesse sur les chemins déjà parcourus, et on en descend d'un bouton. Red se
-  dessine à vélo là où il roule ; la monture d'Alola et de Paldea n'a pas encore de dessin.
+  dessine à vélo là où il roule. Alola prête Tauros et Paldea Koraidon, qui y remplacent la Bicyclette (`decision-1409`).
 - **Permis de Vol** (plan 349, `decision-1403`, `decision-1408`) : un permis par région, au badge qui autorise Vol dans
   ses jeux, pour voler vers ses villes déjà visitées ; un permis entre régions à la première Ligue, qui ouvre le
   planisphère. Chaque région a son porteur ; le voyage montre décollage, traversée et atterrissage.

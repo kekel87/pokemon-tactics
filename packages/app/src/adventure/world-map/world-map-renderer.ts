@@ -17,6 +17,7 @@ import { getPokemonName } from "@pokemon-tactic/data";
 import { FONT_FAMILY } from "@pokemon-tactic/view-core";
 import { getLanguage } from "../../i18n";
 import { ScreenDirection } from "../../input/input-router";
+import type { Ride } from "../story/ride";
 import { story } from "../story/story-text";
 import type { SleepingSnorlax } from "../story/storyline";
 import type { WildSighting } from "../story/wild-sightings";
@@ -165,6 +166,20 @@ const RED_WALK: Readonly<Record<ScreenDirection, readonly number[]>> = {
   [ScreenDirection.Up]: [5, 1, 6, 1],
   [ScreenDirection.Left]: [7, 2, 8, 2],
   [ScreenDirection.Right]: [7, 2, 8, 2],
+};
+/** Les bandes de Red, toutes rangées dans le même ordre. */
+const RED_STRIPS: Readonly<Record<Ride | "foot", string>> = {
+  foot: "red",
+  bicycle: "red-bike",
+  tauros: "red-tauros",
+  koraidon: "red-koraidon",
+};
+/** Du sol au-dessus de sa casquette, en pixels de sprite, avec un peu d'air. */
+const RED_HEIGHTS: Readonly<Record<Ride | "foot", number>> = {
+  foot: 33,
+  bicycle: 33,
+  tauros: 39,
+  koraidon: 46,
 };
 const RED_STAND: Readonly<Record<ScreenDirection, number>> = {
   [ScreenDirection.Down]: 0,
@@ -1260,26 +1275,37 @@ export class WorldMapRenderer {
   }
 
   /** Bulle « ! » qui flotte au-dessus d'un lieu (retour de recette du 2026-12-08). */
-  private drawQuestMark(id: string, time: number): void {
+  private drawQuestMark(id: string, { time, traveller }: WorldMapFrame): void {
     const node = this.graph.node(id);
     if (!this.inView(node.x, node.y, 40)) {
       return;
     }
-    const [screenX, screenY] = this.screen(node.x, node.y);
+    const [screenX] = this.screen(node.x, node.y);
     const unit = this.exclamationUnit();
     this.drawExclamation(
       screenX,
-      screenY - QUEST_MARK_LIFT * unit + Math.sin(time * 3) * QUEST_MARK_SWAY * unit,
+      this.questMarkTop(id, traveller) + Math.sin(time * 3) * QUEST_MARK_SWAY * unit,
     );
   }
 
-  /** La place de la bulle « ! » de la quête, balancement compris : aucun nom ne s'y pose. */
-  private questMarkBox(id: string): Box {
+  /** Le haut de la bulle de quête, au-dessus de Red s'il attend là sur une monture. */
+  private questMarkTop(id: string, traveller: WorldMapTraveller): number {
     const node = this.graph.node(id);
-    const [screenX, screenY] = this.screen(node.x, node.y);
+    const [, screenY] = this.screen(node.x, node.y);
+    const isHere = traveller.segment === null && traveller.node === id;
+    const mounted = isHere
+      ? (RED_HEIGHTS[traveller.ride ?? "foot"] - RED_HEIGHTS.foot) * this.spriteScale
+      : 0;
+    return screenY - QUEST_MARK_LIFT * this.exclamationUnit() - mounted;
+  }
+
+  /** La place de la bulle « ! » de la quête, balancement compris : aucun nom ne s'y pose. */
+  private questMarkBox(id: string, traveller: WorldMapTraveller): Box {
+    const node = this.graph.node(id);
+    const [screenX] = this.screen(node.x, node.y);
     const unit = this.exclamationUnit();
     const halfWidth = (QUEST_BUBBLE_WIDTH / 2) * unit;
-    const top = screenY - QUEST_MARK_LIFT * unit;
+    const top = this.questMarkTop(id, traveller);
     return [
       screenX - halfWidth,
       top - QUEST_MARK_SWAY * unit,
@@ -1626,7 +1652,7 @@ export class WorldMapRenderer {
     const image = traveller.moving
       ? (walk[Math.floor(traveller.walkTime * WORLD_MAP_WALK_FPS) % walk.length] ?? 0)
       : RED_STAND[traveller.direction];
-    const strip = this.atlas.rect(traveller.cycling ? "red-bike" : "red");
+    const strip = this.atlas.rect(RED_STRIPS[traveller.ride ?? "foot"]);
     this.drawSprite(strip, image, screenX, screenY, scale, flip, 1, shade);
   }
 
@@ -1634,7 +1660,12 @@ export class WorldMapRenderer {
   private redBox(traveller: WorldMapTraveller): Box {
     const [screenX, screenY] = this.screen(traveller.x, traveller.y);
     const scale = this.spriteScale;
-    return [screenX - 9 * scale, screenY - 33 * scale, screenX + 9 * scale, screenY + 3 * scale];
+    return [
+      screenX - 9 * scale,
+      screenY - RED_HEIGHTS[traveller.ride ?? "foot"] * scale,
+      screenX + 9 * scale,
+      screenY + 3 * scale,
+    ];
   }
 
   // ---------------------------------------------------------------- repères
@@ -1642,7 +1673,10 @@ export class WorldMapRenderer {
   /** Les bulles « ! » : celle de la prochaine étape et celle de Red repéré par un dresseur. */
   private drawBubbles(frame: WorldMapFrame): void {
     for (const quest of frame.quests) {
-      this.drawQuestMark(quest, frame.time);
+      // Red repéré là a déjà son « ! ».
+      if (!(frame.alerted && quest === frame.traveller.node)) {
+        this.drawQuestMark(quest, frame);
+      }
     }
     if (frame.alerted) {
       const [, top] = this.redBox(frame.traveller);
@@ -2121,7 +2155,7 @@ export class WorldMapRenderer {
     }
     const red = this.redBox(frame.traveller);
     // Les bulles « ! » se dessinent par-dessus les noms : les croiser cache autant que croiser un nom.
-    const names: Box[] = frame.quests.map((quest) => this.questMarkBox(quest));
+    const names: Box[] = frame.quests.map((quest) => this.questMarkBox(quest, frame.traveller));
     if (!this.isOverview) {
       names.push(...frame.challengers.map((id) => this.challengeMarkBox(id)));
     }

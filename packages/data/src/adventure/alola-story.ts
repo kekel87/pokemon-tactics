@@ -327,7 +327,7 @@ export const ALOLA_STORY = {
     inTown: { "konikoni-city": [...EVOLUTION_ITEMS, ...LATE_ITEMS] },
   },
   // Le doyen Pectorius prête Tauros après sa grande épreuve.
-  mount: { badge: "melemele-stamp" },
+  mount: { species: "tauros", when: { badge: "melemele-stamp" } },
   rivalStages: [
     {
       nodeId: "iki-town",

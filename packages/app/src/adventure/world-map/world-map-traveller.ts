@@ -7,6 +7,7 @@ import {
   type WorldMapStep,
 } from "@pokemon-tactic/core";
 import { ScreenDirection } from "../../input/input-router";
+import type { Ride } from "../story/ride";
 
 /** Un point le long d'un tracé, avec la direction du segment où il tombe. */
 interface PointAlong {
@@ -91,8 +92,8 @@ export class WorldMapTraveller {
   arrivalGuard: ((node: string, next: string | null) => boolean) | null = null;
   /** Red roule-t-il de cette étape à la suivante ? */
   rides: (from: string, to: string) => boolean = () => false;
-  /** Red a-t-il sorti sa Bicyclette ? */
-  hasBicycleOut: () => boolean = () => false;
+  /** Ce que Red a sorti pour rouler : sa Bicyclette ou une monture. */
+  rideOut: () => Ride | null = () => null;
 
   constructor(
     private readonly graph: WorldMapGraph,
@@ -160,9 +161,9 @@ export class WorldMapTraveller {
           TRAVEL_SPEED[WorldMapEdgeKind.Road];
   }
 
-  /** Red se dessine à vélo : à l'arrêt, et là où il roule vraiment. */
-  get cycling(): boolean {
-    return this.hasBicycleOut() && (this.segment === null || this.speedFactor > 1);
+  /** Ce sur quoi Red se dessine : à l'arrêt, et là où il roule vraiment. */
+  get ride(): Ride | null {
+    return this.segment === null || this.speedFactor > 1 ? this.rideOut() : null;
   }
 
   /** Le nœud où le trajet en cours s'arrête, `null` à l'arrêt. */

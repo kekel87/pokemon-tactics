@@ -1,22 +1,26 @@
-import { BICYCLE } from "@pokemon-tactic/data";
+import { BICYCLE, type MountSpecies } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { updateAdventure } from "../campaign/adventure-store";
-import { ALL_REGIONS } from "./regions";
+import { ALL_REGIONS, REGIONS } from "./regions";
 import type { StoryKey } from "./story-text";
 import { hasKeyItem, meets } from "./storyline";
 
 /** Rouler sur la carte (plan 336) : une bicyclette ou une monture reçue quelque part sert dans toutes les régions. */
 
-export type Ride = "bicycle" | "mount";
+export type Ride = "bicycle" | MountSpecies;
 
-/** Ce qui fait rouler Red ; la Bicyclette d'abord, `null` tant qu'il n'a rien. */
+/** Ce qui fait rouler Red : la monture de la région, sinon la Bicyclette, sinon une monture reçue ailleurs. */
 export function rideOf(save: AdventureSave): Ride | null {
+  const mountFrom = ({ story: { mount } }: (typeof ALL_REGIONS)[number]) =>
+    mount !== undefined && meets(save, mount.when) ? mount.species : null;
+  const local = mountFrom(REGIONS[save.region]);
+  if (local !== null) {
+    return local;
+  }
   if (hasKeyItem(save, BICYCLE)) {
     return "bicycle";
   }
-  return ALL_REGIONS.some(({ story: { mount } }) => mount !== undefined && meets(save, mount))
-    ? "mount"
-    : null;
+  return ALL_REGIONS.map(mountFrom).find((species) => species !== null) ?? null;
 }
 
 /** Le bouton de la carte : ce qu'il va faire. */
@@ -25,7 +29,8 @@ export function rideActionLabel(save: AdventureSave): StoryKey | null {
   if (ride === null) {
     return null;
   }
-  return save.riding === true ? `ride.${ride}.off` : `ride.${ride}.on`;
+  const kind = ride === "bicycle" ? "bicycle" : "mount";
+  return save.riding === true ? `ride.${kind}.off` : `ride.${kind}.on`;
 }
 
 /** Comment Red se déplace en ce moment : le dessin du bouton de la carte. */

@@ -98,14 +98,14 @@ describe("Red on his bike", () => {
 
   it("draws him on it at a stop, and only on the way he can ride", () => {
     const { traveller } = setOut("pallet-town", "viridian-city");
-    traveller.hasBicycleOut = () => true;
-    expect(traveller.cycling).toBe(false);
+    traveller.rideOut = () => "tauros";
+    expect(traveller.ride).toBeNull();
     traveller.rides = () => true;
-    expect(traveller.cycling).toBe(true);
+    expect(traveller.ride).toBe("tauros");
 
     const stopped = new WorldMapTraveller(graph, "pallet-town");
-    expect(stopped.cycling).toBe(false);
-    stopped.hasBicycleOut = () => true;
-    expect(stopped.cycling).toBe(true);
+    expect(stopped.ride).toBeNull();
+    stopped.rideOut = () => "bicycle";
+    expect(stopped.ride).toBe("bicycle");
   });
 });

@@ -70,6 +70,7 @@ export {
   legendFlag,
   MEGA_RING,
   MEGA_RING_SCENE,
+  type MountSpecies,
   type OtherRival,
   onRoute,
   openQuestSteps,

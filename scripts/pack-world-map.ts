@@ -56,6 +56,7 @@ import {
   loadUnovaWorldMap,
 } from "../packages/data/src/index.js";
 import { contentHash } from "./content-hash.js";
+import { mountStrips } from "./mount-strips.js";
 import {
   HOENN_FRAME,
   KANTO_FRAME,
@@ -280,6 +281,10 @@ function pmdAtlas(
   return { image: file.bytes.subarray(offset, offset + length), json: file.jsonById[species] };
 }
 
+interface PmdAtlasJson {
+  readonly frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+}
+
 /** Une image d'une animation PMD : animation, direction, indice. */
 type PmdFrame = readonly [animation: string, direction: string, index: number];
 
@@ -325,9 +330,7 @@ async function pmdStrip(
   frames: readonly PmdFrame[],
 ): Promise<Piece> {
   const { image: atlasImage, json } = pmdAtlas(pmd, species);
-  const atlasJson = json as {
-    frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
-  };
+  const atlasJson = json as PmdAtlasJson;
   const rects = frames.map(([animation, direction, index]) => {
     const frame = atlasJson.frames[`${animation}-${direction}-${index}`]?.frame;
     if (!frame) {
@@ -535,12 +538,27 @@ async function packZone(zone: MapZone, { layers, carriers }: ZoneSource): Promis
   const { towns, styles } = siteIcons(await Promise.all(sources.map(({ loadMap }) => loadMap())));
   const sprites = resolve(ROOT, P10_DIR, "sprites");
   const pmd = readPmdSprites();
+  const mounts = await mountStrips(requireFile(join(sprites, "red.png")), (species) => {
+    const { image, json } = pmdAtlas(pmd, species);
+    const { frames } = json as PmdAtlasJson;
+    return {
+      image,
+      frameBox: (name) => {
+        const box = frames[name]?.frame;
+        if (!box) {
+          throw new Error(`image absente : ${species} ${name}`);
+        }
+        return box;
+      },
+    };
+  });
   const groups = await Promise.all([
     Promise.all([
       ...(await zoneLayers(zone, layers)),
       ...carriers.map((carrier) => piece(carrier, requireFile(resolve(ROOT, CARRIERS[carrier])))),
       piece("red", requireFile(join(sprites, "red.png")), 9),
       piece("red-bike", requireFile(join(sprites, "red-bike.png")), 9),
+      ...mounts.map(({ name, png, frames }) => piece(name, png, frames)),
       piece("surf", requireFile(join(sprites, "surf.png")), 6),
       ...PMD_STRIPS.map((strip) => pmdStrip(pmd, strip.name, strip.species, strip.frames)),
       ...(await wildlifeStrips(pmd, regions)),
