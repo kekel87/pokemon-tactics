@@ -3,7 +3,7 @@ import type { LevelEvolution } from "./johto-evolutions";
 
 // Évolutions par niveau des Pokémon de Galar (PokeAPI, pokemon_evolution.csv), formes de Galar comprises, avec les
 // règles de `kanto-evolutions.ts` ; l'heure et l'attaque connue tombent. Les conditions étranges du jeu (coups
-// critiques, dégâts subis, bonheur) deviennent un niveau. Ramoloss de Galar attend. M. Glaquette et Monthracite ne sont pas dans le jeu.
+// critiques, dégâts subis, bonheur) deviennent un niveau. M. Glaquette et Monthracite ne sont pas dans le jeu.
 export const GALAR_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "grookey", to: "thwackey", level: 16 },
   { from: "thwackey", to: "rillaboom", level: 35 },
@@ -24,7 +24,9 @@ export const GALAR_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "rolycoly", to: "carkol", level: 18 },
   { from: "silicobra", to: "sandaconda", level: 36 },
   { from: "arrokuda", to: "barraskewda", level: 26 },
-  { from: "toxel", to: "toxtricity", level: 30 },
+  // Selon la nature dans le jeu : la personnalité décide.
+  { from: "toxel", to: "toxtricity", level: 30, half: "low" },
+  { from: "toxel", to: "toxtricity-low-key", level: 30, half: "high" },
   { from: "sizzlipede", to: "centiskorch", level: 28 },
   { from: "clobbopus", to: "grapploct", level: 35 },
   { from: "hatenna", to: "hattrem", level: 32 },
@@ -36,6 +38,8 @@ export const GALAR_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "dreepy", to: "drakloak", level: 50 },
   { from: "drakloak", to: "dragapult", level: 60 },
   { from: "zigzagoon-galar", to: "linoone-galar", level: 20 },
+  // Un bracelet et une couronne dans le jeu : les règles du Ramoloss de Kanto.
+  { from: "slowpoke-galar", to: "slowbro-galar", level: 37 },
   { from: "linoone-galar", to: "obstagoon", level: 35 },
   { from: "meowth-galar", to: "perrserker", level: 28 },
   { from: "ponyta-galar", to: "rapidash-galar", level: 40 },

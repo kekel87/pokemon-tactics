@@ -62,6 +62,15 @@ describe("the Pokédex of the Adventure", () => {
     expect(missing).toEqual([]);
   });
 
+  it("gives the regional forms too, save the birds of Galar", () => {
+    const found = withEvolutions([...wild(), ...single()]);
+    const missing = loadData()
+      .pokemon.map(({ id }) => id)
+      .filter((id) => /-(alola|galar|hisui|paldea)\b/.test(id) && !found.has(id));
+
+    expect(missing).toEqual(["articuno-galar", "zapdos-galar", "moltres-galar"]);
+  });
+
   it("never asks a Pokémon met only once to evolve two ways", () => {
     const renewable = new Set([...withEvolutions(wild())].map(getSpeciesId));
     const met = new Set(single().map(getSpeciesId));

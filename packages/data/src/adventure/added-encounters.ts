@@ -63,6 +63,9 @@ export const ADDED_WILDS = {
     },
     { nodeIds: steps("route-230", 1, 3), species: ["qwilfish-hisui"], weight: RARE },
     { nodeIds: steps("route-226", 1, 3), species: ["basculin-white-striped"], weight: RARE },
+    { nodeIds: steps("route-227", 1, 3), species: ["growlithe-hisui"], weight: RARE },
+    { nodeIds: steps("route-222", 1, 3), species: ["voltorb-hisui"], weight: RARE },
+    { nodeIds: steps("route-217", 1, 5), species: ["zorua-hisui"], weight: RARE },
   ],
   unova: [
     {
@@ -76,7 +79,7 @@ export const ADDED_WILDS = {
     },
     {
       nodeIds: steps("unova-route-17", 1, 3),
-      species: ["basculin", "alomomola"],
+      species: ["basculin", "basculin-blue-striped", "alomomola"],
       weight: 15,
     },
     { nodeIds: steps("unova-route-18", 1, 2), species: ["larvesta"], weight: RARE },
@@ -94,11 +97,22 @@ export const ADDED_WILDS = {
     { nodeIds: steps("alola-route-15", 1, 3), species: ["bruxish"], weight: 10 },
     {
       nodeIds: ["mount-lanakila-base", "mount-lanakila-2", "mount-lanakila-3"],
-      species: ["drampa"],
+      species: ["drampa", "sandshrew-alola"],
       weight: COMMON,
     },
   ],
   galar: [
+    { nodeIds: steps("galar-route-2", 1, 4), species: ["slowpoke-galar"], weight: RARE },
+    {
+      nodeIds: [
+        "glimwood-tangle-south",
+        "glimwood-tangle-2",
+        "glimwood-tangle-3",
+        "glimwood-tangle-north",
+      ],
+      species: ["ponyta-galar", "indeedee-f"],
+      weight: COMMON,
+    },
     {
       nodeIds: ["west-lake-axewell", "south-lake-miloch", ...steps("galar-route-9", 4, 7)],
       species: ["arrokuda"],
@@ -117,10 +131,16 @@ export const ADDED_WILDS = {
   ],
   paldea: [
     {
-      nodeIds: [...steps("casseroya-lake", 4, 7), "socarrat-trail-1"],
+      nodeIds: [...steps("west-two", 1, 2), ...steps("east-two", 1, 3), ...steps("east-one", 1, 3)],
+      species: ["tauros-paldea-blaze", "tauros-paldea-aqua"],
+      weight: RARE,
+    },
+    {
+      nodeIds: ["casseroya-lake-4", "socarrat-trail-1"],
       species: ["finizen", "veluza", "dondozo"],
       weight: COMMON,
     },
+    { nodeIds: steps("casseroya-lake", 5, 7), species: ["finizen"], weight: COMMON },
     {
       nodeIds: ["alfornada-cavern-east", "alfornada-cavern-2", "alfornada-cavern-west"],
       species: ["glimmet"],

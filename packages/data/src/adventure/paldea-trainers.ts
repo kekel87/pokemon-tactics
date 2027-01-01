@@ -182,7 +182,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     classId: "office-worker",
     name: "Employé Sergio",
     nodeId: "south-two-4",
-    team: [{ species: "wooper", level: 8 }],
+    team: [{ species: "wooper-paldea", level: 8 }],
     reward: 736,
   },
   {
@@ -442,7 +442,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     name: "Randonneur Jaime",
     nodeId: "south-four-2",
     team: [
-      { species: "oricorio", level: 23 },
+      { species: "oricorio-sensu", level: 23 },
       { species: "staravia", level: 23 },
       { species: "slowking", level: 25 },
     ],
@@ -516,7 +516,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     nodeId: "south-five-1",
     team: [
       { species: "sudowoodo", level: 23 },
-      { species: "lycanroc", level: 25 },
+      { species: "lycanroc-dusk", level: 25 },
       { species: "sneasel", level: 24 },
     ],
     reward: 4000,
@@ -1206,7 +1206,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     classId: "school-kid",
     name: "Étudiant Emilio",
     nodeId: "west-three-3",
-    team: [{ species: "tauros", level: 29 }],
+    team: [{ species: "tauros-paldea-combat", level: 29 }],
     reward: 1740,
   },
   {
@@ -1507,7 +1507,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     classId: "backpacker-galar",
     name: "Montagnarde Angela",
     nodeId: "east-three-2",
-    team: [{ species: "wooper", level: 24 }],
+    team: [{ species: "wooper-paldea", level: 24 }],
     reward: 1440,
   },
   {
@@ -1583,7 +1583,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     name: "Étudiant Gerard",
     nodeId: "east-three-4",
     team: [
-      { species: "lycanroc", level: 25 },
+      { species: "lycanroc-midnight", level: 25 },
       { species: "scyther", level: 25 },
     ],
     reward: 1300,
@@ -1761,7 +1761,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     team: [
       { species: "toxicroak", level: 53 },
       { species: "gallade", level: 53 },
-      { species: "tauros", level: 53 },
+      { species: "tauros-paldea-combat", level: 53 },
     ],
     reward: 3180,
   },
@@ -1962,7 +1962,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     nodeId: "asado-desert-3",
     team: [
       { species: "capsakid", level: 24 },
-      { species: "oricorio", level: 24 },
+      { species: "oricorio-pau", level: 24 },
     ],
     reward: 1248,
   },
@@ -2185,7 +2185,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     classId: "musician",
     name: "Musicienne Sara",
     nodeId: "dalizapa-passage-3",
-    team: [{ species: "toxtricity", level: 35 }],
+    team: [{ species: "toxtricity-low-key", level: 35 }],
     reward: 3496,
   },
   {
@@ -2194,7 +2194,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     classId: "school-kid",
     name: "Étudiant Teo",
     nodeId: "dalizapa-passage-4",
-    team: [{ species: "tauros", level: 36 }],
+    team: [{ species: "tauros-paldea-blaze", level: 36 }],
     reward: 1584,
   },
   {
@@ -2331,7 +2331,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     classId: "postman",
     name: "Livreur Martin",
     nodeId: "glaseado-mountain-3",
-    team: [{ species: "tauros", level: 37 }],
+    team: [{ species: "tauros-paldea-combat", level: 37 }],
     reward: 3404,
   },
   {
@@ -2436,7 +2436,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     nodeId: "glaseado-mountain-5",
     team: [
       { species: "zoroark", level: 36 },
-      { species: "tauros", level: 36 },
+      { species: "tauros-paldea-aqua", level: 36 },
       { species: "mismagius", level: 36 },
     ],
     reward: 1872,
@@ -2818,7 +2818,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     nodeId: "alfornada",
     team: [
       { species: "grumpig", level: 43 },
-      { species: "indeedee", level: 43 },
+      { species: "indeedee-f", level: 43 },
       { species: "medicham", level: 43 },
     ],
     reward: 6020,
@@ -3540,7 +3540,7 @@ export const PALDEA_TRAINERS: readonly AdventureTrainer[] = [
     site: "paldea-elite-four",
     team: [
       { species: "tropius", level: 59 },
-      { species: "oricorio", level: 59 },
+      { species: "oricorio-pom-pom", level: 59 },
       { species: "altaria", level: 59 },
       { species: "staraptor", level: 59 },
     ],

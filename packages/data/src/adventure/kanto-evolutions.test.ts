@@ -35,6 +35,14 @@ describe("evolutions of the Adventure", () => {
     expect(sources.filter((source, index) => sources.indexOf(source) !== index)).toEqual([]);
   });
 
+  it("gives each species one evolution per item, half and gender", () => {
+    const sources = ITEM_EVOLUTIONS.map(
+      ({ from, item, half, gender }) => `${from} ${item} ${half ?? gender ?? ""}`,
+    );
+
+    expect(sources.filter((source, index) => sources.indexOf(source) !== index)).toEqual([]);
+  });
+
   it("uses only items of the Adventure bag", () => {
     for (const evolution of ITEM_EVOLUTIONS) {
       expect(isAdventureItemId(evolution.item), evolution.item).toBe(true);

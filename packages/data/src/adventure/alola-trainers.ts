@@ -1058,7 +1058,7 @@ export const ALOLA_TRAINERS: readonly AdventureTrainer[] = [
     name: "Golfeuses Tara et Tina",
     nodeId: "hano-grand-resort",
     team: [
-      { species: "oricorio", level: 25 },
+      { species: "oricorio-pom-pom", level: 25 },
       { species: "oricorio-pau", level: 25 },
     ],
     reward: 3000,
@@ -1774,7 +1774,7 @@ export const ALOLA_TRAINERS: readonly AdventureTrainer[] = [
     nodeId: "poni-wilds",
     team: [
       { species: "oricorio", level: 43 },
-      { species: "oricorio", level: 43 },
+      { species: "oricorio-pom-pom", level: 43 },
       { species: "oricorio-pau", level: 43 },
       { species: "oricorio-sensu", level: 43 },
     ],

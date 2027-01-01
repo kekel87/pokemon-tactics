@@ -35,6 +35,9 @@ export const SINNOH_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "croagunk", to: "toxicroak", level: 37 },
   { from: "finneon", to: "lumineon", level: 31 },
   { from: "snover", to: "abomasnow", level: 40 },
+  // Formes de Hisui.
+  { from: "zorua-hisui", to: "zoroark-hisui", level: 30 },
+  { from: "sliggoo-hisui", to: "goodra-hisui", level: 50 },
   // Bonheur ou capacité apprise dans le jeu : un niveau ici.
   { from: "budew", to: "roselia", level: 15 },
   { from: "mime-jr", to: "mr-mime", level: 18 },

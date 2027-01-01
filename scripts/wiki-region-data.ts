@@ -133,7 +133,13 @@ const FORM_LETTERS: Readonly<Record<string, string>> = {
   "741Se": "Sensu",
   "745Mn": "Midnight",
 };
+/** La même chose dans les fiches de la neuvième génération : `0128-Paldea Aqua`, `0849-Low Key`, `0876-Female`. */
+const NAMED_FORMS: Readonly<Record<string, string>> = { Female: "F", Blue: "Blue Striped" };
 const formOfNumber = (number: string): string | undefined => {
+  const named = /^0\d{3}-(.+)$/.exec(number.trim())?.[1];
+  if (named !== undefined) {
+    return NAMED_FORMS[named] ?? named;
+  }
   const [, digits = "", letter = ""] = /^0?(\d{3,4})([A-Z][a-z]?)$/.exec(number.trim()) ?? [];
   return FORM_LETTERS[`${digits}${letter}`] ?? FORM_LETTERS[letter];
 };
@@ -227,7 +233,7 @@ export function openWikiRegion({
   /** L'espèce d'une fiche dans sa forme (`-Alola`, `-Midnight`), si le jeu l'a. */
   function formOf(name: string, form = ""): string {
     const own = wikiSpecies(name);
-    const id = `${own}-${slug(form.replace("-", ""))}`;
+    const id = `${own}-${slug(form.replaceAll("-", " "))}`;
     return playable.has(id) ? id : own;
   }
 
@@ -324,12 +330,11 @@ export function openWikiRegion({
       .filter((line) => line.startsWith("{{Catch/entry9|") && marks.test(line))
       .flatMap((line) => {
         const cells = line.replace(/^\{\{[^|]*\||\}\}.*$/g, "").split("|");
-        const [, name = "", first, , levels = "", rate] = cells.filter(
+        const [number = "", name = "", first, , levels = "", rate] = cells.filter(
           (cell) => !/^\w+=/.test(cell),
         );
         const [min = 0, max = min] = (levels.match(/\d+/g) ?? []).map(Number);
-        const form = /\|form=(Paldean)/.test(line) ? "Paldea" : "";
-        const species = formOf(name.replaceAll("&nbsp;", " "), form);
+        const species = formOf(name.replaceAll("&nbsp;", " "), formOfNumber(number));
         const present = first === "yes" ? presentStage(species, min) : null;
         return present === null || !(min > 0) || !(Number(rate) > 0)
           ? []

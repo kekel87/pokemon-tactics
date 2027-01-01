@@ -106,6 +106,7 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "jigglypuff", to: "wigglytuff", item: "moon-stone" },
   { from: "vulpix", to: "ninetales", item: "fire-stone" },
   { from: "growlithe", to: "arcanine", item: "fire-stone" },
+  { from: "growlithe-hisui", to: "arcanine-hisui", item: "fire-stone" },
   { from: "gloom", to: "vileplume", item: "leaf-stone" },
   { from: "weepinbell", to: "victreebel", item: "leaf-stone" },
   { from: "exeggcute", to: "exeggutor", item: "leaf-stone" },
@@ -127,6 +128,7 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "haunter", to: "gengar", item: "linking-cord" },
   { from: "poliwhirl", to: "politoed", item: "linking-cord" },
   { from: "slowpoke", to: "slowking", item: "linking-cord" },
+  { from: "slowpoke-galar", to: "slowking-galar", item: "linking-cord" },
   { from: "onix", to: "steelix", item: "linking-cord" },
   { from: "seadra", to: "kingdra", item: "linking-cord" },
   { from: "scyther", to: "scizor", item: "linking-cord" },
@@ -175,6 +177,7 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "doublade", to: "aegislash", item: "dusk-stone" },
   { from: "kirlia", to: "gallade", item: "dawn-stone", gender: PokemonGender.Male },
   { from: "snorunt", to: "froslass", item: "dawn-stone", gender: PokemonGender.Female },
+  { from: "voltorb-hisui", to: "electrode-hisui", item: "leaf-stone" },
   { from: "sandshrew-alola", to: "sandslash-alola", item: "ice-stone" },
   { from: "vulpix-alola", to: "ninetales-alola", item: "ice-stone" },
   { from: "darumaka-galar", to: "darmanitan-galar", item: "ice-stone" },
@@ -206,6 +209,19 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "bisharp", to: "kingambit", item: "linking-cord" },
   { from: "duraludon", to: "archaludon", item: "linking-cord" },
   { from: "dipplin", to: "hydrapple", item: "linking-cord" },
+  // La forme d'une autre région : il faudrait évoluer là-bas dans le jeu. Le Fil de Liaison laisse le choix partout.
+  { from: "pikachu", to: "raichu-alola", item: "linking-cord" },
+  { from: "exeggcute", to: "exeggutor-alola", item: "linking-cord" },
+  { from: "cubone", to: "marowak-alola", item: "linking-cord" },
+  { from: "quilava", to: "typhlosion-hisui", item: "linking-cord" },
+  { from: "dewott", to: "samurott-hisui", item: "linking-cord" },
+  { from: "petilil", to: "lilligant-hisui", item: "linking-cord" },
+  { from: "rufflet", to: "braviary-hisui", item: "linking-cord" },
+  { from: "goomy", to: "sliggoo-hisui", item: "linking-cord" },
+  { from: "bergmite", to: "avalugg-hisui", item: "linking-cord" },
+  { from: "dartrix", to: "decidueye-hisui", item: "linking-cord" },
+  // Le Rocabot au tempérament particulier, qu'aucune table ne distingue.
+  { from: "rockruff", to: "lycanroc-dusk", item: "linking-cord" },
   // La mue laissée par Ningale dans le jeu.
   { from: "nincada", to: "shedinja", item: "linking-cord" },
   // L'Augurite Noire et le Bloc de Tourbe : la pierre la plus proche.
