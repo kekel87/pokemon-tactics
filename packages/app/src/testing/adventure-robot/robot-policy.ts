@@ -54,14 +54,14 @@ export function moveToForget(
 
 /** Niveaux gagnés à l'entraînement après une défaite. */
 const LEVELS_PER_LOSS = 2;
-/** Aussi loin au-dessus de l'adversaire, ce n'est pas le niveau qui a manqué. */
-const USELESS_TRAINING_GAP = 20;
+/**
+ * Au-dessus de l'adversaire, ce n'est pas le niveau qui a manqué : comme un joueur, il retente. S'entraîner quand
+ * même gonflait ses niveaux, et la difficulté mesurée avec.
+ */
 
 /** Le niveau à atteindre avant de retenter ce combat ; 0 : le retenter tel quel. */
 export function levelAfterLoss(level: number, foeLevel: number): number {
-  return level >= foeLevel + USELESS_TRAINING_GAP
-    ? 0
-    : Math.min(MAX_LEVEL, level + LEVELS_PER_LOSS);
+  return level > foeLevel ? 0 : Math.min(MAX_LEVEL, level + LEVELS_PER_LOSS);
 }
 
 function healthOf(team: readonly OwnedPokemon[]): number {
