@@ -53,8 +53,26 @@ describe("Red in flight", () => {
     }
 
     const town = graph.node("celadon-city");
-    expect(traveller).toMatchObject({ node: "celadon-city", x: town.x, y: town.y, flown: null });
+    expect(traveller).toMatchObject({ node: "celadon-city", x: town.x, y: town.y, altitude: null });
     expect(reached).toEqual(["celadon-city"]);
+  });
+});
+
+describe("Red leaving for another region", () => {
+  it("flies away and never lands, whatever he was doing", () => {
+    const { traveller } = setOut("pallet-town", "viridian-city");
+    const { x } = traveller;
+    traveller.arrivalGuard = () => {
+      throw new Error("he must not reach a place of this map");
+    };
+
+    const seconds = traveller.flyAway(1000);
+    for (let elapsed = 0; elapsed < seconds + 1; elapsed += 0.05) {
+      expect(traveller.update(0.05)).toBe(false);
+    }
+
+    expect(traveller.altitude).toBe(1);
+    expect(traveller.x).toBeGreaterThan(x + 500);
   });
 });
 

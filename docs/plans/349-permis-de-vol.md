@@ -8,6 +8,7 @@
 - Red part sur un Pokémon, en ligne droite, au-dessus des nuages.
 - La première Ligue gagnée donne le Permis de Vol international : un bouton « Monde » ouvre le planisphère.
 - Le planisphère montre les neuf régions, les badges de chacune, et un clic y emmène Red.
+- Un départ pour une autre région se voit : Red s'envole et sort de l'écran avant que la nouvelle carte s'ouvre.
 - En Europe, Red vole aussi d'une région à sa voisine, vers les villes où il est déjà allé.
 
 ## Choix

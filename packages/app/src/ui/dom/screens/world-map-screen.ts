@@ -181,7 +181,12 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           }),
         openRegion: () => {
           entering = true;
-          navigate("world-map", undefined);
+          void current.flyAway(FLIGHT_BEARERS[region.id]).then(() => {
+            if (!disposed) {
+              coverCrossing(screenRoot);
+              navigate("world-map", undefined);
+            }
+          });
         },
         fight: (encounter) => {
           const combat = enterCombat(encounter, current.graph, current.night);

@@ -296,6 +296,17 @@ export class WorldMapScene {
     this.onTravellerChanged();
   }
 
+  /** Red part pour une autre région : il sort de l'écran, que la caméra ne quitte pas. Rend quand c'est fini. */
+  flyAway(bearer: string): Promise<void> {
+    this.bearer = bearer;
+    this.clearCursor();
+    const { left, right } = this.camera.view();
+    const seconds = this.traveller.flyAway(right - left);
+    this.camera.follow = false;
+    this.refreshReachable();
+    return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+  }
+
   /** S'envole pour une ville, porté par `bearer` ; rien si Red est déjà en route. */
   flyTo(town: string, bearer: string): void {
     if (this.traveller.moving) {

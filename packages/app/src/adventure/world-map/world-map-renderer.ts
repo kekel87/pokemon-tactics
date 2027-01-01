@@ -1569,7 +1569,7 @@ export class WorldMapRenderer {
   /** Red : à pied, sur son Pokémon en Surf, assombri sous terre ; toujours au-dessus du décor. */
   private drawRed(frame: WorldMapFrame): void {
     const traveller = frame.traveller;
-    if (traveller.flown !== null) {
+    if (traveller.altitude !== null) {
       return;
     }
     // À l'arrêt en mer, Red reste sur son Pokémon.
@@ -1852,7 +1852,8 @@ export class WorldMapRenderer {
 
   /** Red en vol : son Pokémon monte, plane puis se pose ; son ombre reste au sol. */
   private drawFlight({ traveller, bearer, time }: WorldMapFrame): void {
-    if (traveller.flown === null || bearer === null) {
+    const { altitude } = traveller;
+    if (altitude === null || bearer === null) {
       return;
     }
     const scale = this.pmdScale();
@@ -1866,9 +1867,8 @@ export class WorldMapRenderer {
     if (sprite === null) {
       return;
     }
-    const climb = Math.min(1, Math.sin(traveller.flown * Math.PI) * 1.6);
-    const bob = Math.round(Math.sin(time * 5) * climb) * scale;
-    const height = Math.round(climb * WORLD_MAP_FLIGHT_HEIGHT * scale) + bob;
+    const bob = Math.round(Math.sin(time * 5) * altitude) * scale;
+    const height = Math.round(altitude * WORLD_MAP_FLIGHT_HEIGHT * scale) + bob;
     const context = this.context;
     context.save();
     context.translate(Math.round(screenX), Math.round(groundY - height));
