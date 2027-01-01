@@ -7,6 +7,8 @@ import type { Plugin } from "vite";
 const MAPS = "assets/maps";
 const PROPS = "assets/decorations/props";
 const PROP_KIND = /^prop:/;
+/** The list, as the game reads it (`env.d.ts`). */
+const PROP_PACKS = "__PROP_PACKS__";
 
 interface PropPack {
   readonly path: string;
@@ -62,7 +64,7 @@ export function propPacksPlugin(): Plugin {
         packs = packProps(resolve(config.root ?? process.cwd(), "public"));
       }
       const list = Object.fromEntries(packs.map(({ path, models }) => [path, models]));
-      return { define: { __PROP_PACKS__: JSON.stringify(list) } };
+      return { define: { [PROP_PACKS]: JSON.stringify(list) } };
     },
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
