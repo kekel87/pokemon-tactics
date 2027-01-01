@@ -17,9 +17,8 @@ interface WorldScreen {
 /** Le planisphère : toutes les régions, où en est Red dans chacune, et un clic pour y voler. */
 export function worldScreen({ save, button, choose }: WorldScreen): HTMLElement {
   const world = el("div", "adv-world", "adventure-world");
-  const image = el("img", "adv-world-image");
-  image.src = PLANISPHERE.url;
-  image.alt = "";
+  const image = el("div", "adv-world-image");
+  image.style.backgroundImage = `url("${PLANISPHERE.url}")`;
   world.append(image, regionPins());
   for (const region of ALL_REGIONS) {
     const isHere = region.id === save.region;

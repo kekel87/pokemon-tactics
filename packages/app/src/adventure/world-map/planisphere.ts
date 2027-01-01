@@ -17,13 +17,13 @@ interface RegionPlace {
 }
 
 export const REGION_PLACES: Readonly<Record<AdventureRegionId, RegionPlace>> = {
-  kanto: { pin: [1675, 487], label: [1810, 462] },
-  johto: { pin: [1609, 511], label: [1740, 600] },
-  hoenn: { pin: [1554, 537], label: [1520, 690] },
-  sinnoh: { pin: [1704, 361], label: [1810, 318] },
-  unova: { pin: [505, 431], label: [555, 565] },
-  kalos: { pin: [932, 382], label: [765, 372] },
-  alola: { pin: [67, 557], label: [120, 650] },
-  galar: { pin: [891, 281], label: [765, 230] },
-  paldea: { pin: [869, 477], label: [750, 530] },
+  kanto: { pin: [959, 487], label: [1115, 455] },
+  johto: { pin: [893, 511], label: [1065, 595] },
+  hoenn: { pin: [838, 537], label: [865, 685] },
+  sinnoh: { pin: [987, 361], label: [1125, 315] },
+  unova: { pin: [1709, 431], label: [1800, 560] },
+  kalos: { pin: [215, 382], label: [400, 330] },
+  alola: { pin: [1270, 557], label: [1335, 665] },
+  galar: { pin: [175, 286], label: [110, 190] },
+  paldea: { pin: [154, 473], label: [110, 610] },
 };

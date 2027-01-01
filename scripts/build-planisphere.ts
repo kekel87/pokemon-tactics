@@ -17,8 +17,8 @@ const FOLDER = resolve(import.meta.dirname, "../packages/app/public/assets/world
 const WIDTH = 1920;
 const HEIGHT = 1080;
 const COLOURS = 128;
-/** Le bord gauche coupe le Pacifique entre Hawaï et la Sibérie. */
-const WEST = -169;
+/** Le Japon au milieu : le bord coupe l'Atlantique, au ras du Brésil. */
+const WEST = -34.7;
 /** Haut de l'image, en ordonnée de Mercator. */
 const TOP = 2.2;
 const RADIANS_PER_PIXEL = (2 * Math.PI) / WIDTH;
@@ -42,7 +42,7 @@ interface Lens {
 }
 const LENSES: readonly Lens[] = [
   { center: project(137, 37.5), radius: 270, power: 3.4 },
-  { center: project(-1, 47.5), radius: 205, power: 2.1 },
+  { center: project(-1, 47.5), radius: 178, power: 2.1 },
   { center: project(-157.3, 20.6), radius: 62, power: 2.6 },
   { center: project(-74.5, 41.5), radius: 90, power: 1.35 },
 ];

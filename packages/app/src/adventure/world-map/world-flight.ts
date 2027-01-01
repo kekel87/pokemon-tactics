@@ -23,7 +23,7 @@ export interface WorldFlight {
   uncover(): void;
 }
 
-const FADE_MS = 450;
+const FADE_MS = 250;
 /** La hauteur d'écran, en pixels, où un zoom de `flightPath` vaut le sien. */
 const REFERENCE_HEIGHT = 1080;
 /** Ce qui se dessine au-dessus de la carte, en pixels d'écran de référence. */
@@ -122,7 +122,7 @@ export function startWorldFlight({ from, to, bearer, atlas }: WorldTrip): WorldF
     const centerX = Math.round(width / 2);
     const centerY = Math.round(height / 2);
     if (image !== null) {
-      // Le monde se répète à l'est et à l'ouest : le Pacifique se traverse.
+      // Le monde se répète à l'est et à l'ouest : l'Atlantique se traverse.
       for (const turn of [-1, 0, 1]) {
         context.drawImage(
           image,

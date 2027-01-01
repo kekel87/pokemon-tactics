@@ -54,9 +54,9 @@ interface Flight {
 const FLIGHT_SPEED = 900;
 const FLIGHT_SECONDS = { min: 1.4, max: 3.2 } as const;
 /** Le départ pour une autre région : sa durée, la part où il monte sur place, et ce qu'il monte par pixel parcouru. */
-const DEPARTURE = { seconds: 2.6, climb: 0.4, rise: 0.25 } as const;
+const DEPARTURE = { seconds: 1.5, climb: 0.35, rise: 0.25 } as const;
 /** L'arrivée : sa durée, et d'où il vient, en pixels de carte. */
-const LANDING = { seconds: 2.4, distance: 320, above: 110 } as const;
+const LANDING = { seconds: 1.4, distance: 320, above: 110 } as const;
 /** La part du chemin faite à cette part du temps : il part et se pose en douceur. */
 const FLIGHT_EASE: Readonly<Record<Flight["kind"], (share: number) => number>> = {
   trip: (share) => share * share * (3 - 2 * share),

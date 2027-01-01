@@ -12,8 +12,8 @@ export interface FlightPath {
   at(share: number): Point;
 }
 
-const PIXELS_PER_SECOND = 260;
-const SECONDS = { min: 3.6, max: 8 } as const;
+const PIXELS_PER_SECOND = 340;
+const SECONDS = { min: 2.8, max: 6 } as const;
 /** L'arc monte d'autant, par pixel parcouru, sans dépasser `MAX_RISE`. */
 const RISE = 0.16;
 const MAX_RISE = 110;
