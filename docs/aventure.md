@@ -259,10 +259,11 @@ officielles Game Boy Advance d'abord, sprites Mystery Dungeon, sans se fermer au
   au centre, Paldea sur toute la péninsule et soudée à Kalos, vraie terre sans contenu sous des nuages.
 - **Fait dans le jeu** : le Japon d'un seul tenant (Kanto, Johto, Hoenn, Sinnoh), ses routes, son train et ses bateaux. Un
   clic sur un lieu ouvert d'une autre région y mène Red, sans vol (decision-1388). L'Europe se tient de même (Galar,
-  Kalos, Paldea), reliée par deux bateaux et un train ; Unys et Alola ont chacune leur zone. Chaque zone est une terre
-  entière dans une mer sans fin : aucun bord visible (decision-1398).
-- **À discuter avec l'humain** : une carte du monde, et le passage d'une zone à l'autre (défaut proposé : un court
-  passage en avion ou en bateau).
+  Kalos, Paldea), reliée par deux bateaux et un train ; Unys et Alola ont chacune leur zone. Aucun bord visible :
+  une mer sans fin autour du Japon, d'Unys et d'Alola ; à l'est et au sud de l'Europe, les vrais pays voisins
+  disparaissent sous les nuages (decision-1398, decision-1400).
+- **À discuter avec l'humain** : le passage d'une zone à l'autre. Il aime le dézoom jusqu'à un planisphère, avec
+  Dracolosse ou un avion pour le trajet, et que Vol serve un jour (idée `voyage-entre-zones`).
 - **Ce qui marche** : Natural Earth pour les côtes réelles, relief réel des tuiles Terrarium d'AWS, une seule rampe
   de couleurs d'altitude pour les régions et la vraie terre, côtes recalculées depuis la hauteur, calques séparés.
 - **Ce qui a été rejeté** : tuiles collées sans détourage, montagnes et rochers en sprites semés au hasard, décor
