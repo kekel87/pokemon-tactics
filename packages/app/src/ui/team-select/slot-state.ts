@@ -99,22 +99,25 @@ export function buildTeamSelections(
   return teams;
 }
 
+const MAX_CAMPS_DRAWN_AHEAD = 2;
+
 /**
  * Les espèces de chaque camp, pour télécharger leurs fichiers d'avance ; `null` tant qu'on ne les
- * connaît pas. Un camp « Aléatoire » n'est tiré d'avance que s'il est le seul sans équipe posée : à
- * douze camps, ce serait une grande part du catalogue. Rien n'en paraît à l'écran, et `buildTeamSelections` retire la même
- * équipe de la même graine.
+ * connaît pas. Un camp « Aléatoire » n'est tiré d'avance que si deux camps au plus sont sans équipe
+ * posée : à douze camps, ce serait une grande part du catalogue. Rien n'en paraît à l'écran, et
+ * `buildTeamSelections` retire la même équipe de la même graine.
  */
 export function speciesOfCamps(
   slots: readonly SlotState[],
   randomSeeds: ReadonlyMap<number, number>,
 ): KnownTeams {
-  const isLoneDraw = slots.filter((slot) => slot.assignedTeam === null).length === 1;
+  const isDrawnAhead =
+    slots.filter((slot) => slot.assignedTeam === null).length <= MAX_CAMPS_DRAWN_AHEAD;
   return slots.map((slot, index) => {
     const seed = randomSeeds.get(index);
     const team =
       slot.assignedTeam?.slots ??
-      (slot.ephemeral && isLoneDraw && seed !== undefined
+      (slot.ephemeral && isDrawnAhead && seed !== undefined
         ? generateRandomTeamSlots(createPrng(seed))
         : null);
     return team?.map(({ pokemonId }) => pokemonId) ?? null;

@@ -171,13 +171,21 @@ describe("speciesOfCamps", () => {
     expect(buildTeamSelections(slots, seeds)?.[1]?.pokemonDefinitionIds).toEqual(GRAINE_4242);
   });
 
-  it("ne tire rien d'avance quand plusieurs camps attendent leur équipe", () => {
-    expect(speciesOfCamps([chosenSlot(), randomSlot(), randomSlot()], seeds)).toEqual([
-      ["pikachu"],
+  it("tire d'avance les deux équipes d'un duel tout au hasard", () => {
+    const slots = [randomSlot(), randomSlot()];
+
+    expect(speciesOfCamps(slots, seeds)).toEqual(
+      buildTeamSelections(slots, seeds)?.map((team) => team.pokemonDefinitionIds),
+    );
+    expect(speciesOfCamps([aiSlot(), randomSlot()], seeds)).toEqual([null, GRAINE_4242]);
+  });
+
+  it("ne tire rien d'avance quand plus de deux camps attendent leur équipe", () => {
+    expect(speciesOfCamps([aiSlot(), randomSlot(), randomSlot()], seeds)).toEqual([
+      null,
       null,
       null,
     ]);
-    expect(speciesOfCamps([aiSlot(), randomSlot()], seeds)).toEqual([null, null]);
   });
 
   it("ne tire rien sans graine (partie en ligne)", () => {
