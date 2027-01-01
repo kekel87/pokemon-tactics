@@ -70,3 +70,51 @@ describe("menu cry", () => {
     expect(stop).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("audio device refused by the system", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("raises no error, and the next gesture tries again", async () => {
+    vi.resetModules();
+    const fresh = await import("./audio-player");
+    let attempts = 0;
+    // What iOS answers while another app, or the system, holds the audio device. Not a `vi.fn()`: a
+    // spy settles the promises it returns, and would hide the unhandled rejection.
+    const refuse = (): Promise<void> => {
+      attempts += 1;
+      return Promise.reject(
+        new DOMException("Failed to start the audio device", "InvalidStateError"),
+      );
+    };
+    const node = () => ({ gain: { value: 1 }, connect: (output: unknown) => output });
+    vi.stubGlobal(
+      "AudioContext",
+      class {
+        state = "suspended";
+        destination = {};
+        createGain = node;
+        addEventListener = vi.fn();
+        resume = refuse;
+        suspend = refuse;
+      },
+    );
+    const gestures = new EventTarget();
+    const page = Object.assign(new EventTarget(), { hidden: false });
+    vi.stubGlobal("window", gestures);
+    vi.stubGlobal("document", page);
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+
+    fresh.initAudio(FULL_VOLUMES);
+    gestures.dispatchEvent(new Event("pointerup"));
+    gestures.dispatchEvent(new Event("pointerup"));
+    page.dispatchEvent(new Event("visibilitychange"));
+    await new Promise((resolve) => setTimeout(resolve));
+    process.off("unhandledRejection", unhandled);
+
+    expect(attempts).toBe(3);
+    expect(unhandled).not.toHaveBeenCalled();
+  });
+});

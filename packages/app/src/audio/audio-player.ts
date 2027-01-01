@@ -105,16 +105,19 @@ export function initAudio(volumes: AudioVolumes): void {
   // its `pointerup` does), and a phone suspends the context again when the page goes to the
   // background — every gesture retries while it is not running.
   const audio = context;
+  // iOS refuses for a while when a call or another app holds the audio device. Nothing to do about
+  // it but play in silence: the next gesture, or the page coming back, asks again.
+  const refused = (): void => undefined;
   const unlock = (): void => {
     if (audio.state !== "running") {
-      void audio.resume();
+      audio.resume().catch(refused);
     }
   };
   audio.addEventListener("statechange", notifyMusicAudible);
   // A hidden tab would keep its music going: all the audio stops with the page and picks up where
   // it was. Resuming needs no gesture once the page has had one.
   document.addEventListener("visibilitychange", () => {
-    void (document.hidden ? audio.suspend() : audio.resume());
+    (document.hidden ? audio.suspend() : audio.resume()).catch(refused);
   });
   for (const type of UNLOCK_EVENTS) {
     window.addEventListener(type, unlock, true);
