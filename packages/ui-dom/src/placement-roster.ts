@@ -39,6 +39,11 @@ export class PlacementRoster {
   private callbacks: PlacementRosterCallbacks | null = null;
   private readonly config: UiDomConfig;
 
+  /** What the panel hides at the bottom of the board, in pixels. */
+  get coveredHeight(): number {
+    return this.element.offsetHeight;
+  }
+
   constructor(config: UiDomConfig) {
     this.config = config;
     this.element = document.createElement("div");

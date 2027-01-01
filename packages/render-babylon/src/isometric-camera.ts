@@ -23,6 +23,23 @@ import {
 /** Fired on every azimuth change so screen-pinned overlays (compass, arrows) re-align. */
 export type CameraRotatedHandler = (azimuth: number) => void;
 
+/** World units kept around what `reveal` shows, and the room a Pokémon standing there needs above its tile. */
+const REVEAL_MARGIN = 0.8;
+const REVEAL_HEADROOM = 1.5;
+
+/** How far to slide the view so that every value fits between `low` and `high`; centred when they cannot all fit. */
+export function shiftIntoView(values: readonly number[], low: number, high: number): number {
+  if (values.length === 0) {
+    return 0;
+  }
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  if (max - min > high - low) {
+    return (min + max) / 2 - (low + high) / 2;
+  }
+  return Math.min(0, min - low) + Math.max(0, max - high);
+}
+
 /**
  * Dimetric orthographic camera for the iso view: snaps between the 4 iso azimuths
  * (eased 90° turns), mouse-wheel zoom, pointer pan, and a smooth recentre toward a
@@ -162,6 +179,31 @@ export class IsometricCamera {
       this.target.copyFrom(this.goal);
       this.centered = true;
       this.update();
+    }
+  }
+
+  /** Ease just enough to bring these points into view; `covered` is the share of the view hidden at the bottom. */
+  reveal(points: readonly { x: number; y: number; z: number }[], covered: number): void {
+    const center = this.centered ? this.goal : this.target;
+    const right = this.camera.getDirection(Vector3.Right());
+    const up = this.camera.getDirection(Vector3.Up());
+    const offsets = points.map(({ x, y, z }) => new Vector3(x, y, z).subtractInPlace(center));
+    const height = BABYLON_VIEW_SIZE / this.zoomTarget;
+    const width = (height * this.engine.getRenderWidth()) / this.engine.getRenderHeight();
+    const acrossShift = shiftIntoView(
+      offsets.map((offset) => Vector3.Dot(offset, right)),
+      -width / 2 + REVEAL_MARGIN,
+      width / 2 - REVEAL_MARGIN,
+    );
+    const upShift = shiftIntoView(
+      offsets.map((offset) => Vector3.Dot(offset, up)),
+      height * (covered - 0.5) + REVEAL_MARGIN,
+      height / 2 - REVEAL_MARGIN - REVEAL_HEADROOM,
+    );
+    if (acrossShift !== 0 || upShift !== 0) {
+      const shown = center.add(right.scale(acrossShift)).addInPlace(up.scale(upShift));
+      this.goal.copyFrom(shown);
+      this.centered = true;
     }
   }
 
