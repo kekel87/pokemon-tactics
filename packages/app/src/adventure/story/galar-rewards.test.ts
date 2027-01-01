@@ -27,6 +27,9 @@ describe("Galar, one-time Pokemon and gifts (plan 332)", () => {
         glastrier: ["galar-hall-of-fame", 75],
         spectrier: ["galar-hall-of-fame", 75],
         calyrex: ["galar-hall-of-fame", 80],
+        "articuno-galar": ["galar-hall-of-fame", 70],
+        "zapdos-galar": ["galar-hall-of-fame", 70],
+        "moltres-galar": ["galar-hall-of-fame", 70],
       });
       expect(gifts).toEqual({
         toxel: ["leader-milo", 5],

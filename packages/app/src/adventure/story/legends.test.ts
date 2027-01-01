@@ -85,6 +85,19 @@ describe("legendary Pokemon", () => {
     expect(save.money).toBe(money);
   });
 
+  it("tells a bird of Galar from the one of Kanto", () => {
+    const save = buildTestSave("galar-maitre");
+    const waits = () => legendsAt(save, "galar-route-10-3").map(({ species }) => species);
+    save.flags.push(legendFlag("articuno-galar"));
+    save.caught = ["articuno"];
+
+    expect(waits()).toEqual(["articuno-galar"]);
+
+    save.caught.push("articuno-galar");
+
+    expect(waits()).toEqual([]);
+  });
+
   it("pays the first win only", () => {
     const { save, encounter, reward } = meetMewtwo();
     const { money } = save;

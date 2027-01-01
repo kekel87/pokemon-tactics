@@ -473,6 +473,10 @@ export const GALAR_STORY = {
     { species: "glastrier", level: 75, nodeId: "galar-route-8-4", needs: CHAMPION },
     { species: "spectrier", level: 75, nodeId: "glimwood-tangle-2", needs: CHAMPION },
     { species: "calyrex", level: 80, nodeId: "galar-route-10-6", needs: CHAMPION },
+    // Ils se dispersent dans le jeu : Électhor aux Terres Sauvages, Sulfura en bord de mer, Artikodin dans la neige.
+    { species: "articuno-galar", level: 70, nodeId: "galar-route-10-3", needs: CHAMPION },
+    { species: "zapdos-galar", level: 70, nodeId: "rolling-fields", needs: CHAMPION },
+    { species: "moltres-galar", level: 70, nodeId: "galar-route-9-3", needs: CHAMPION },
   ],
   gifts: [
     {

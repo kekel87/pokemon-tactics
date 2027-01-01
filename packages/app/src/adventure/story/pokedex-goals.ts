@@ -44,7 +44,8 @@ export function reachesPokedexGoal(save: AdventureSave, goal: PokedexGoal): bool
  * sans second exemplaire, le Pokédex ne pourrait plus se compléter.
  */
 export function isStillNeeded(save: AdventureSave, species: string): boolean {
-  const caught = new Set(save.caught.map(getSpeciesId));
+  // Une forme de Galar se retient sous son propre nom, le Pokédex la range sous son espèce.
+  const caught = new Set(save.caught.flatMap((id) => [id, getSpeciesId(id)]));
   if (!caught.has(species)) {
     return true;
   }
