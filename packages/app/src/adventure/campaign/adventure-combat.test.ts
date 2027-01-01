@@ -14,7 +14,7 @@ import spriteManifest from "../../../public/assets/sprites/sprites-manifest.json
 };
 import { getLanguage, Language, setLanguage, t } from "../../i18n";
 import { adventureOutcome } from "../../testing/adventure-outcome";
-import { gymLineup, nextSiteOpponents } from "../story/storyline";
+import { departureEvent, gymLineup, nextSiteOpponents, pendingRival } from "../story/storyline";
 import {
   type AdventureCombatContext,
   abandonLabels,
@@ -241,6 +241,40 @@ describe("a battle against several trainers (plan 313)", () => {
 
     expect(save.money).toBe(money - Math.floor(money / 2));
     expect(save.defeatedTrainers).toEqual(defeatedTrainers);
+  });
+});
+
+describe("a rival woken by another battle", () => {
+  /** Écorcia, le Puits Ramoloss libéré, Silver et Hector encore debout. */
+  function inAzalea() {
+    const save = buildTestSave("johto-mortimer");
+    save.defeatedTrainers = save.defeatedTrainers.filter(
+      (id) => id !== "leader-bugsy" && !id.startsWith("johto-rival-azalea"),
+    );
+    const rival = pendingRival(save, "azalea-town")?.trainer.id ?? "";
+    const fight = (trainerId: string, won = true) => {
+      const encounter = {
+        kind: "trainer",
+        nodeId: "azalea-town",
+        trainerIds: [trainerId],
+      } as const;
+      applyAdventureOutcome(save, adventureOutcome(encounter, { won, quit: !won }, save));
+      return departureEvent(save, "azalea-town", "ilex-forest-east")?.kind;
+    };
+    return { rival, fight };
+  }
+
+  it("holds the player back after the gym, until he is fought", () => {
+    const { rival, fight } = inAzalea();
+
+    expect(fight("leader-bugsy")).toBe("rival");
+    expect(fight(rival)).not.toBe("rival");
+  });
+
+  it("lets go a player who just gave up against him", () => {
+    const { rival, fight } = inAzalea();
+
+    expect(fight(rival, false)).not.toBe("rival");
   });
 });
 

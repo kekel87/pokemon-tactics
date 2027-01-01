@@ -807,8 +807,12 @@ export function applyAdventureOutcome(
     lines.push({ kind: "defeat", lost });
   }
   // Un rival attend encore ici (combat abandonné, ou le second de la Route 22) : il se réveille à la
-  // prochaine arrivée, sans retenir au départ un joueur qui vient de l'affronter.
-  if (pendingRival(save, outcome.encounter.nodeId) !== null) {
+  // prochaine arrivée, sans retenir au départ un joueur qui vient de l'affronter. Réveillé par un autre combat,
+  // il le retient : Silver guette la sortie d'Écorcia après le Puits Ramoloss.
+  if (
+    trainers.some((trainer) => trainer.kind === "rival") &&
+    pendingRival(save, outcome.encounter.nodeId) !== null
+  ) {
     setFlag(save, rivalFacedFlag(outcome.encounter.nodeId));
   }
   return lines;
