@@ -100,9 +100,12 @@ test("§6.2 Aventure Permis de Vol : Red vole vers une ville, puis vers une autr
   await adventureMap.openMenuPanel("Monde");
   await expect(adventureMap.panel).toContainText("Ligue gagnée");
   await adventureMap.regionOnWorldMap("Paldea").click();
-  await adventureMap.advanceUntil("Partir pour Paldea");
-  await adventureMap.answer("Partir");
+  // Ni question au départ, ni scène à l'arrivée : l'accueil attend dans le menu de la ville.
+  await adventureMap.worldFlight.click();
   await expect(adventureMap.place).toHaveText("Cuchalaga");
+  await adventureMap.openPlaceMenu();
+  await expect(adventureMap.dialogue).toBeHidden();
+  await expect(adventureMap.placeEntry("Rendez-vous : Menzi")).toBeVisible();
 });
 
 test("§6.2 Aventure Permis de Vol : rien à voler avant le badge, ni planisphère avant la Ligue", async ({

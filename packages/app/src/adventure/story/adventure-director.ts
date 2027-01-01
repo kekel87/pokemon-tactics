@@ -543,7 +543,8 @@ export class AdventureDirector {
     if (node.kind === WorldMapNodeKind.Town) {
       if (node.id === regionOf(save).story.home) {
         if (this.introWaits) {
-          const host = regionOf(save).story.professor.by;
+          const { intro, professor } = regionOf(save).story;
+          const host = intro.champion.hello[0]?.by ?? professor.by;
           items.push({
             label: story("menu.welcome", { person: story(host.name) }),
             quest: true,

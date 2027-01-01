@@ -8,6 +8,8 @@ import { MainMenu } from "./MainMenu";
 export class AdventureMap {
   readonly worldMap: Locator;
   readonly placeMenu: Locator;
+  /** Le voyage au-dessus du planisphère ; un clic l'abrège. */
+  readonly worldFlight: Locator;
   readonly dialogue: Locator;
   readonly nameInput: Locator;
   readonly panel: Locator;
@@ -30,6 +32,7 @@ export class AdventureMap {
 
   constructor(private readonly page: Page) {
     this.worldMap = page.getByTestId("world-map-screen");
+    this.worldFlight = page.getByTestId("world-flight");
     this.placeMenu = page.getByRole("menu");
     this.dialogue = page.getByTestId("adventure-dialogue");
     this.nameInput = this.dialogue.getByRole("textbox");
@@ -158,14 +161,5 @@ export class AdventureMap {
   /** L'étiquette d'une région sur le planisphère. */
   regionOnWorldMap(name: string): Locator {
     return this.panel.getByRole("button", { name });
-  }
-
-  /** Répond à la question posée ; le premier clic peut ne faire que finir d'écrire la phrase. */
-  async answer(choice: string): Promise<void> {
-    const button = this.dialogue.getByRole("button", { name: choice, exact: true });
-    await expect(async () => {
-      await button.click({ timeout: 1000 });
-      await expect(button).toHaveCount(0, { timeout: 500 });
-    }).toPass({ timeout: 20_000 });
   }
 }
