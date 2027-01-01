@@ -152,7 +152,7 @@ describe("an online battle of three camps and more", () => {
   });
 
   it.each([
-    [1, 2],
+    [4, 2],
     [2, 3],
     [3, 1],
   ])("survives a passing network cut (seed %i, seat %i)", async (seed, cutSeat) => {
