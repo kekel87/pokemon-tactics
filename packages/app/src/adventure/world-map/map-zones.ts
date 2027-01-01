@@ -91,9 +91,6 @@ export const ALOLA: MapZone = {
   corners: new Map([[AdventureRegionId.Alola, { x: 100, y: 100 }]]),
 };
 
-/** Toutes les zones. */
-export const MAP_ZONES: readonly MapZone[] = [JAPAN, EUROPE, UNOVA, ALOLA];
-
 const ZONES: Readonly<Record<AdventureRegionId, MapZone>> = {
   [AdventureRegionId.Kanto]: JAPAN,
   [AdventureRegionId.Johto]: JAPAN,
