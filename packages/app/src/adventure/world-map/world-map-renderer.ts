@@ -39,7 +39,6 @@ import {
   DEPTH_WORLD_MAP_TOWN_LIGHTS,
   DEPTH_WORLD_MAP_TREES,
   DEPTH_WORLD_MAP_WATER,
-  WORLD_MAP_ABYSS_CLEAR_COLOR,
   WORLD_MAP_ABYSS_COLOR,
   WORLD_MAP_ACCESS_COLOR,
   WORLD_MAP_BIRD_SHADOW_COLOR,
@@ -57,7 +56,6 @@ import {
   WORLD_MAP_COMPACT_HEIGHT,
   WORLD_MAP_CURSOR_COLOR,
   WORLD_MAP_DIGLETT_TIMES,
-  WORLD_MAP_EDGE_FADE,
   WORLD_MAP_FLAG_COLOR,
   WORLD_MAP_FOAM_COLOR,
   WORLD_MAP_GLINT_COLOR,
@@ -183,6 +181,74 @@ const TREE_BANDS: readonly (readonly [number, number, number])[] = [
   [0.34, 0.67, 0.5],
   [0.67, 1, 0],
 ];
+/** Les penchants d'un arbre : le vent ne dépasse pas 1,4, soit un pixel de couronne et un de milieu. */
+const TREE_LEANS = [-1.2, -0.8, 0, 0.8, 1.2] as const;
+
+/** Chaque arbre dans chacun de ses penchants, précuit : un seul `drawImage` par arbre et par image. */
+interface TreeSheet {
+  readonly canvas: HTMLCanvasElement;
+  /** Le haut de la rangée de chaque arbre ; les penchants se suivent en colonnes de `cell` pixels. */
+  readonly rows: ReadonlyMap<WorldMapAtlasRect, number>;
+  readonly cell: number;
+}
+
+function bakeTreeSheet(image: CanvasImageSource, trees: readonly SceneryTree[]): TreeSheet {
+  const sprites = [...new Set(trees.map((tree) => tree.sprite))];
+  const rows = new Map<WorldMapAtlasRect, number>();
+  let height = 0;
+  for (const sprite of sprites) {
+    rows.set(sprite, height);
+    height += sprite.h;
+  }
+  const cell = Math.max(0, ...sprites.map((sprite) => sprite.w)) + 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = cell * TREE_LEANS.length;
+  canvas.height = Math.max(1, height);
+  const context = canvas.getContext("2d");
+  for (const [sprite, row] of rows) {
+    for (const [column, lean] of TREE_LEANS.entries()) {
+      for (const [from, to, weight] of TREE_BANDS) {
+        const top = Math.round(sprite.h * from);
+        const band = Math.round(sprite.h * to) - top;
+        if (band > 0) {
+          context?.drawImage(
+            image,
+            sprite.x,
+            sprite.y + top,
+            sprite.w,
+            band,
+            column * cell + 1 + Math.round(lean * weight),
+            row + top,
+            sprite.w,
+            band,
+          );
+        }
+      }
+    }
+  }
+  return { canvas, rows, cell };
+}
+
+/** Le premier arbre au sud de `y`, dans une liste rangée du nord au sud. */
+function firstSouthOf(trees: readonly SceneryTree[], y: number): number {
+  let low = 0;
+  let high = trees.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if ((trees[middle]?.y ?? 0) < y) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+  return low;
+}
+
+/** La colonne de `TREE_LEANS` pour ce vent. */
+function leanColumn(sway: number): number {
+  const crown = Math.round(sway);
+  return crown === 0 ? 2 : 2 + crown * (Math.round(Math.abs(sway) / 2) === 0 ? 1 : 2);
+}
 
 /** Les fenêtres allumées d'un bâtiment : ses pixels du masque, posés à (`x`, `y`) dans l'icône. */
 interface LitBuilding {
@@ -306,6 +372,47 @@ function bakeStepDot(
   return canvas;
 }
 
+/** Une ellipse pleine, ou son contour de `line` pixels (`half` : la moitié basse seule). */
+interface Oval {
+  readonly radiusX: number;
+  readonly radiusY: number;
+  readonly color: string;
+  readonly line?: number;
+  readonly half?: boolean;
+}
+
+/**
+ * Tracée hors écran par le processeur (`willReadFrequently`) : sur un grand canvas, la carte graphique rate parfois
+ * une petite ellipse et raye l'écran d'un trait noir.
+ */
+function bakeOval({ radiusX, radiusY, color, line = 0, half = false }: Oval): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(2 * radiusX + line) + 2;
+  canvas.height = Math.ceil(2 * radiusY + line) + 2;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (context) {
+    context.beginPath();
+    context.ellipse(
+      canvas.width / 2,
+      canvas.height / 2,
+      radiusX,
+      radiusY,
+      0,
+      0,
+      half ? Math.PI : Math.PI * 2,
+    );
+    if (line > 0) {
+      context.lineWidth = line;
+      context.strokeStyle = color;
+      context.stroke();
+    } else {
+      context.fillStyle = color;
+      context.fill();
+    }
+  }
+  return canvas;
+}
+
 /** Où se nomme un lieu traversé : autour de ce point de carte, ou centré dessus. */
 interface SiteLabel {
   readonly x: number;
@@ -369,6 +476,30 @@ interface Site {
   readonly rect: WorldMapAtlasRect;
 }
 
+/** Côté du coin d'abysses qui se répète au-delà du cadre, en pixels de calque. */
+const OPEN_SEA_TILE = 96;
+
+function openSeaTile(atlas: LoadedWorldMapAtlas): HTMLCanvasElement {
+  const { x, y } = atlas.rect("water");
+  const canvas = document.createElement("canvas");
+  canvas.width = OPEN_SEA_TILE;
+  canvas.height = OPEN_SEA_TILE;
+  canvas
+    .getContext("2d")
+    ?.drawImage(
+      atlas.image,
+      x,
+      y,
+      OPEN_SEA_TILE,
+      OPEN_SEA_TILE,
+      0,
+      0,
+      OPEN_SEA_TILE,
+      OPEN_SEA_TILE,
+    );
+  return canvas;
+}
+
 /**
  * Dessin canvas 2D de la carte du monde, passe par passe dans l'ordre des `DEPTH_WORLD_MAP_*`. Deux échelles :
  * la carte (calques, tracés, arbres, nuages) suit `origin.scale`, pixels de canvas par pixel de carte ; Red, icônes,
@@ -386,6 +517,7 @@ export class WorldMapRenderer {
   /** Les entrées qui portent le nom de leur lieu traversé, et le point, en pixels de carte, où il se centre. */
   private readonly siteLabels = new Map<string, SiteLabel>();
   private stepDots: StepDots | null = null;
+  private readonly openSea: CanvasPattern | null;
   /** Icônes et cartouches de l'image précédente, dans l'ordre du dessin : le dernier est au premier plan. */
   siteHits: readonly HitBox[] = [];
   private drawnBoxes: HitBox[] = [];
@@ -396,6 +528,8 @@ export class WorldMapRenderer {
   private readonly grayCache = new Map<CanvasImageSource | string, HTMLCanvasElement>();
   /** Vrai le temps de dessiner un lieu verrouillé (`dimIfLocked`). */
   private drawingLocked = false;
+  private readonly ovalCache = new Map<string, HTMLCanvasElement>();
+  private readonly treeSheet: TreeSheet;
   private readonly inkCache = new Map<string, InkRows>();
   private origin: WorldMapOrigin = { offsetX: 0, offsetY: 0, scale: 1 };
   private view: WorldMapView = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -423,6 +557,8 @@ export class WorldMapRenderer {
         Math.max(...pointsY),
       ]);
     }
+    this.treeSheet = bakeTreeSheet(atlas.image, scenery.trees);
+    this.openSea = context.createPattern(openSeaTile(atlas), "repeat");
     this.trails = new Set(
       map.edges.filter((edge) => inForest(graph.node(edge.from)) && inForest(graph.node(edge.to))),
     );
@@ -454,6 +590,7 @@ export class WorldMapRenderer {
     }
     this.townLights = townLights;
     const passes: RenderPass[] = [
+      { depth: DEPTH_WORLD_MAP_WATER, draw: () => this.drawOpenSea() },
       { depth: DEPTH_WORLD_MAP_WATER, draw: () => this.drawLayer("water") },
       {
         depth: DEPTH_WORLD_MAP_SPARKLES,
@@ -461,7 +598,6 @@ export class WorldMapRenderer {
         draw: (frame) => this.drawSparkles(frame.time),
       },
       { depth: DEPTH_WORLD_MAP_LAND, draw: () => this.drawLayer("land") },
-      { depth: DEPTH_WORLD_MAP_LAND, draw: () => this.drawEdgeFade() },
       { depth: DEPTH_WORLD_MAP_FOAM, near: true, draw: (frame) => this.drawFoam(frame.time) },
       { depth: DEPTH_WORLD_MAP_DECOR, near: true, draw: (frame) => this.drawDecor(frame.time) },
       { depth: DEPTH_WORLD_MAP_SITES, near: true, draw: (frame) => this.drawSites(frame) },
@@ -589,6 +725,23 @@ export class WorldMapRenderer {
       Math.round(rect.h * scale),
     );
     context.restore();
+  }
+
+  /** Une ellipse centrée en `screenX`, `screenY`, aux rayons arrondis au demi-pixel pour resservir d'une image à l'autre. */
+  private drawOval(screenX: number, screenY: number, oval: Oval): void {
+    const radiusX = Math.round(oval.radiusX * 2) / 2;
+    const radiusY = Math.round(oval.radiusY * 2) / 2;
+    const key = `${radiusX},${radiusY},${oval.color},${oval.line},${oval.half}`;
+    let stamp = this.ovalCache.get(key);
+    if (stamp === undefined) {
+      stamp = bakeOval({ ...oval, radiusX, radiusY });
+      this.ovalCache.set(key, stamp);
+    }
+    this.context.drawImage(
+      stamp,
+      Math.round(screenX - stamp.width / 2),
+      Math.round(screenY - stamp.height / 2),
+    );
   }
 
   /** L'image `frame` de `rect`, grisée une fois pour toutes. */
@@ -751,32 +904,22 @@ export class WorldMapRenderer {
     this.context.imageSmoothingEnabled = false;
   }
 
-  /** Vu de loin, le Japon laisse voir son cadre : ses bords se fondent dans la mer. */
-  private drawEdgeFade(): void {
+  /** La mer au-delà du cadre : un coin d'abysses du calque, répété. Le calque d'eau se pose par-dessus. */
+  private drawOpenSea(): void {
     const { width, height } = this.map.frame;
     const { left, top, right, bottom } = this.view;
-    const [frameLeft, frameTop] = this.screen(0, 0);
-    const [frameRight, frameBottom] = this.screen(width, height);
-    const depth = WORLD_MAP_EDGE_FADE * this.origin.scale;
-    const fade = (fromX: number, fromY: number, toX: number, toY: number): void => {
-      const gradient = this.context.createLinearGradient(fromX, fromY, toX, toY);
-      gradient.addColorStop(0, WORLD_MAP_ABYSS_COLOR);
-      gradient.addColorStop(1, WORLD_MAP_ABYSS_CLEAR_COLOR);
-      this.context.fillStyle = gradient;
-      this.context.fillRect(frameLeft, frameTop, frameRight - frameLeft, frameBottom - frameTop);
-    };
-    if (left < 0) {
-      fade(frameLeft, 0, frameLeft + depth, 0);
+    if (this.openSea === null || (left >= 0 && top >= 0 && right <= width && bottom <= height)) {
+      return;
     }
-    if (right > width) {
-      fade(frameRight, 0, frameRight - depth / 4, 0);
-    }
-    if (top < 0) {
-      fade(0, frameTop, 0, frameTop + depth / 4);
-    }
-    if (bottom > height) {
-      fade(0, frameBottom, 0, frameBottom - depth / 4);
-    }
+    const context = this.context;
+    const scale = this.origin.scale * scaleOf(this.atlas.rect("water"));
+    this.openSea.setTransform(
+      new DOMMatrix([scale, 0, 0, scale, this.origin.offsetX, this.origin.offsetY]),
+    );
+    context.imageSmoothingEnabled = scale < 1;
+    context.fillStyle = this.openSea;
+    context.fillRect(0, 0, context.canvas.width, context.canvas.height);
+    context.imageSmoothingEnabled = false;
   }
 
   // ---------------------------------------------------------------- eau
@@ -785,9 +928,15 @@ export class WorldMapRenderer {
     const context = this.context;
     const unit = this.spriteScale;
     const pixel = Math.max(1, Math.round(unit / 2));
-    for (const list of this.scenery.sparkles.visible(this.view, 8)) {
+    for (const list of this.scenery.sparklesIn(this.view)) {
       for (const sparkle of list) {
         const light = Math.sin(time * sparkle.speed * 1.6 + sparkle.phase);
+        const band = Math.sin(sparkle.x * 0.012 - sparkle.y * 0.02 + time * 0.35);
+        const flash = band > 0.55 ? Math.sin(time * 3.1 + sparkle.glint * 40) : 0;
+        // La plupart sont éteints : rien d'autre à calculer.
+        if (light < 0.35 && flash <= 0.82) {
+          continue;
+        }
         const shift = Math.round(Math.sin(time * 0.9 + sparkle.phase) * 1.5);
         const [screenX, screenY] = this.screen(sparkle.x + shift, sparkle.y);
         if (light >= 0.35) {
@@ -801,9 +950,7 @@ export class WorldMapRenderer {
             Math.max(1, unit / 2),
           );
         }
-        const band = Math.sin(sparkle.x * 0.012 - sparkle.y * 0.02 + time * 0.35);
-        const flash = Math.sin(time * 3.1 + sparkle.glint * 40);
-        if (band > 0.55 && flash > 0.82) {
+        if (flash > 0.82) {
           context.globalAlpha = Math.min(1, ((flash - 0.82) / 0.18) * ((band - 0.55) / 0.45) * 1.6);
           context.fillStyle = WORLD_MAP_GLINT_COLOR;
           context.fillRect(screenX + unit, screenY - 2 * pixel, pixel, 5 * pixel);
@@ -1245,10 +1392,11 @@ export class WorldMapRenderer {
       );
       const foot = Math.round(screenY + 2 * scale);
       const top = foot - height;
-      context.fillStyle = WORLD_MAP_RED_SHADOW_COLOR;
-      context.beginPath();
-      context.ellipse(left + width / 2, foot, width / 2, 2.5 * scale, 0, 0, Math.PI * 2);
-      context.fill();
+      this.drawOval(left + width / 2, foot, {
+        radiusX: width / 2,
+        radiusY: 2.5 * scale,
+        color: WORLD_MAP_RED_SHADOW_COLOR,
+      });
       context.drawImage(
         sprite.strip,
         sprite.frameAt(frame.time) * sprite.width,
@@ -1281,12 +1429,14 @@ export class WorldMapRenderer {
       const image = Math.floor(time * 3 + phase) % sprite.frames;
       this.drawSprite(body, image, screenX, screenY + bob, scale, Math.cos(turn) < 0);
       const width = sprite.w / sprite.frames;
-      context.strokeStyle = WORLD_MAP_FOAM_COLOR;
-      context.lineWidth = scale;
       context.globalAlpha = 0.7;
-      context.beginPath();
-      context.ellipse(screenX, screenY, width * 0.5 * scale, 2.5 * scale, 0, 0, Math.PI);
-      context.stroke();
+      this.drawOval(screenX, screenY, {
+        radiusX: width * 0.5 * scale,
+        radiusY: 2.5 * scale,
+        color: WORLD_MAP_FOAM_COLOR,
+        line: scale,
+        half: true,
+      });
       context.globalAlpha = 1;
     }
   }
@@ -1298,8 +1448,6 @@ export class WorldMapRenderer {
     const image = Math.min(rect.frames - 1, Math.floor(progress * rect.frames));
     // Le bond est dans les images ; le pied de la bande reste au ras de l'eau.
     this.drawSprite(rect, image, screenX, screenY, scale, critter.flip, rect.h * 0.25);
-    context.strokeStyle = WORLD_MAP_FOAM_COLOR;
-    context.lineWidth = scale;
     for (const start of [0, 0.75]) {
       const local = (progress - start) / 0.35;
       if (local < 0 || local > 1) {
@@ -1308,25 +1456,22 @@ export class WorldMapRenderer {
       const half = (rect.w / rect.frames / 2) * scale;
       const offset = (start === 0 ? -0.45 : 0.45) * half * (critter.flip ? -1 : 1);
       context.globalAlpha = 1 - local;
-      context.beginPath();
-      context.ellipse(
-        screenX + offset,
-        screenY,
-        (3 + local * 8) * scale,
-        (1 + local * 3) * scale,
-        0,
-        0,
-        Math.PI * 2,
-      );
-      context.stroke();
+      this.drawOval(screenX + offset, screenY, {
+        radiusX: (3 + local * 8) * scale,
+        radiusY: (1 + local * 3) * scale,
+        color: WORLD_MAP_FOAM_COLOR,
+        line: scale,
+      });
     }
     context.globalAlpha = 1;
   }
 
   private drawTrees(time: number): void {
+    const { trees } = this.scenery;
     const bottom = this.view.bottom + 80;
-    for (const tree of this.scenery.trees) {
-      if (tree.y > bottom) {
+    for (let index = firstSouthOf(trees, this.view.top - 80); index < trees.length; index++) {
+      const tree = trees[index];
+      if (!tree || tree.y > bottom) {
         break;
       }
       if (this.inView(tree.x, tree.y, 80)) {
@@ -1342,53 +1487,23 @@ export class WorldMapRenderer {
     const [screenX, screenY] = this.screen(tree.x, tree.y);
     const left = Math.round(screenX - (rect.w * scale) / 2);
     const top = Math.round(screenY - rect.h * scale);
-    // De loin, des milliers d'arbres à la fois et un vent d'un pixel : immobiles, d'une seule pièce.
-    if (this.origin.scale < 1) {
-      this.context.drawImage(
-        this.atlas.image,
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h,
-        left,
-        top,
-        rect.w * scale,
-        rect.h * scale,
-      );
-      return;
-    }
+    // De loin, un vent d'un pixel ne se verrait pas : immobiles.
     const sway =
-      Math.sin(time * 1.7 + tree.phase) * 0.8 + Math.sin(time * 0.6 + tree.phase * 0.5) * 0.6;
-    // Des bandes voisines au même décalage partent en un seul `drawImage`.
-    let from = 0;
-    for (let index = 0; index < TREE_BANDS.length; index++) {
-      const band = TREE_BANDS[index];
-      if (!band) {
-        continue;
-      }
-      const shift = Math.round(sway * band[2]) * scale;
-      const next = TREE_BANDS[index + 1];
-      if (next && Math.round(sway * next[2]) * scale === shift) {
-        continue;
-      }
-      const bandTop = Math.round(rect.h * from);
-      const bandBottom = Math.round(rect.h * band[1]);
-      from = next?.[0] ?? 1;
-      if (bandBottom <= bandTop) {
-        continue;
-      }
-      this.context.drawImage(
-        this.atlas.image,
-        rect.x,
-        rect.y + bandTop,
-        rect.w,
-        bandBottom - bandTop,
-        left + shift,
-        top + bandTop * scale,
-        rect.w * scale,
-        (bandBottom - bandTop) * scale,
-      );
-    }
+      this.origin.scale < 1
+        ? 0
+        : Math.sin(time * 1.7 + tree.phase) * 0.8 + Math.sin(time * 0.6 + tree.phase * 0.5) * 0.6;
+    const { canvas, rows, cell } = this.treeSheet;
+    this.context.drawImage(
+      canvas,
+      leanColumn(sway) * cell,
+      rows.get(rect) ?? 0,
+      rect.w + 2,
+      rect.h,
+      left - scale,
+      top,
+      (rect.w + 2) * scale,
+      rect.h * scale,
+    );
   }
 
   /** Red : à pied, sur son Pokémon en Surf, assombri sous terre ; toujours au-dessus du décor. */
@@ -1439,11 +1554,11 @@ export class WorldMapRenderer {
       );
       return;
     }
-    const context = this.context;
-    context.fillStyle = WORLD_MAP_RED_SHADOW_COLOR;
-    context.beginPath();
-    context.ellipse(screenX, screenY, 6 * scale, 2.5 * scale, 0, 0, Math.PI * 2);
-    context.fill();
+    this.drawOval(screenX, screenY, {
+      radiusX: 6 * scale,
+      radiusY: 2.5 * scale,
+      color: WORLD_MAP_RED_SHADOW_COLOR,
+    });
     const walk = RED_WALK[traveller.direction];
     const image = traveller.moving
       ? (walk[Math.floor(traveller.walkTime * WORLD_MAP_WALK_FPS) % walk.length] ?? 0)
@@ -1543,15 +1658,16 @@ export class WorldMapRenderer {
     context.globalAlpha = 1;
     const unit = this.spriteScale / 2;
     const lift = this.spriteScale / this.origin.scale;
-    context.fillStyle = WORLD_MAP_BIRD_SHADOW_COLOR;
     for (const bird of this.scenery.birds) {
       const [screenX, screenY] = this.screen(
         bird.x + WORLD_MAP_BIRD_SHADOW_OFFSET.x * lift,
         bird.y + WORLD_MAP_BIRD_SHADOW_OFFSET.y * lift,
       );
-      context.beginPath();
-      context.ellipse(screenX, screenY, 7 * unit, 2.5 * unit, 0, 0, Math.PI * 2);
-      context.fill();
+      this.drawOval(screenX, screenY, {
+        radiusX: 7 * unit,
+        radiusY: 2.5 * unit,
+        color: WORLD_MAP_BIRD_SHADOW_COLOR,
+      });
     }
   }
 
@@ -1641,11 +1757,11 @@ export class WorldMapRenderer {
         continue;
       }
       const kind = bird.kind;
-      const scale = this.pmdScale(kind.scale);
+      const scale = this.pmdScale();
       const [screenX, screenY] = this.screen(bird.x, bird.y);
       const roll = Math.round(Math.sin(bird.flap * 1.3) * kind.wobble) * this.spriteScale;
-      const image = kind.frames[Math.floor(bird.flap * kind.flapRate) % kind.frames.length] ?? 0;
-      const flip = kind.facesEast ? bird.direction < 0 : bird.direction > 0;
+      const image = Math.floor(bird.flap * kind.flapRate) % kind.sprite.frames;
+      const flip = bird.direction < 0;
       this.drawSprite(kind.sprite, image, screenX, screenY + roll, scale, flip, kind.sprite.h / 2);
     }
   }

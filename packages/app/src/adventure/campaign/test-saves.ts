@@ -54,6 +54,7 @@ export const TEST_SAVE_NAMES = [
   "kanto-fini",
   "pc-rempli",
   "japon-fini",
+  "europe-finie",
   "johto-depart",
   "johto-albert",
   "johto-blanche",
@@ -1515,6 +1516,28 @@ const STORY_CHECKPOINTS = {
     sites: [...SITES_UNTIL_JOHTO_LEAGUE, "johto-elite-four"],
     flags: ["gift-togepi", legendFlag("gyarados"), legendFlag("ho-oh")],
   },
+  // Maître de Kalos : la parade, A.Z., les légendaires.
+  "kalos-maitre": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "lumiose-city",
+    lastCenter: "lumiose-city",
+    team: [
+      { species: "starter", level: 74 },
+      { species: "talonflame", level: 73 },
+      { species: "raichu", level: 72 },
+      { species: "venusaur", level: 73 },
+      { species: "floette", level: 72 },
+      { species: "lucario", level: 72 },
+    ],
+    clearedPrefixes: KALOS_UNTIL_LIGUE,
+    gyms: 8,
+    rivals: KALOS_RIVALS_UNTIL_LIGUE,
+    visits: KALOS_VISITS_UNTIL_LIGUE,
+    sites: [...KALOS_SITES_UNTIL_LIGUE, "kalos-elite-four"],
+    money: 150000,
+    potions: 15,
+  },
 } satisfies Record<string, Checkpoint>;
 
 /** Une bonne part de ce qui manque au PC rempli : de quoi voir les cases grises du Pokédex. */
@@ -1562,6 +1585,14 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     lastCenter: "vermilion-city",
     finished: ["johto-lugia", "hoenn-fini", "sinnoh-mont-abrupt"],
     keyItems: [...(STORY_CHECKPOINTS["kanto-fini"].keyItems ?? []), MEGA_RING],
+  },
+  // Galar, Kalos et Paldea finis, à Port Tempères : toute l'Europe se parcourt.
+  "europe-finie": {
+    ...STORY_CHECKPOINTS["kalos-maitre"],
+    position: "coumarine-city",
+    lastCenter: "coumarine-city",
+    finished: ["galar-maitre", "paldea-fin"],
+    keyItems: [MEGA_RING],
   },
   // Devant Giovanni, à la Sylphe SARL.
   sylphe: {
@@ -2058,28 +2089,6 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     visits: KALOS_VISITS_UNTIL_LIGUE,
     sites: KALOS_SITES_UNTIL_LIGUE,
     money: 90000,
-    potions: 15,
-  },
-  // Maître de Kalos : la parade, A.Z., les légendaires.
-  "kalos-maitre": {
-    region: AdventureRegionId.Kalos,
-    asPlayed: true,
-    position: "lumiose-city",
-    lastCenter: "lumiose-city",
-    team: [
-      { species: "starter", level: 74 },
-      { species: "talonflame", level: 73 },
-      { species: "raichu", level: 72 },
-      { species: "venusaur", level: 73 },
-      { species: "floette", level: 72 },
-      { species: "lucario", level: 72 },
-    ],
-    clearedPrefixes: KALOS_UNTIL_LIGUE,
-    gyms: 8,
-    rivals: KALOS_RIVALS_UNTIL_LIGUE,
-    visits: KALOS_VISITS_UNTIL_LIGUE,
-    sites: [...KALOS_SITES_UNTIL_LIGUE, "kalos-elite-four"],
-    money: 150000,
     potions: 15,
   },
   // Lili'i, le premier combat fait, avant la fête.

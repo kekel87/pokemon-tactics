@@ -22,7 +22,7 @@ export interface WorldMapAtlas {
   readonly sprites: Readonly<Record<string, WorldMapAtlasRect>>;
 }
 
-/** L'id d'un nœud dans la carte de sa région, sans le préfixe d'une région voisine (`japan-map.ts`). */
+/** L'id d'un nœud dans la carte de sa région, sans le préfixe d'une région voisine (`zone-map.ts`). */
 export function localId(id: string): string {
   return id.slice(id.indexOf(":") + 1);
 }

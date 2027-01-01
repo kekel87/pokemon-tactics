@@ -577,16 +577,19 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
 - **Deux échelles** : la carte (calques agrandis ×2 au plus proche voisin à l'empaquetage, coordonnées, tracés,
   arbres, nuages ×2) et les sprites (Red, icônes, ronds, noms, Pokémon du décor), qui gardent leur taille en
   pixels : Red paraît deux fois plus petit par rapport à la carte qu'en P10.
-- **Japon d'un seul tenant** : Kanto, Johto, Hoenn et Sinnoh partagent un atlas (`world-map-japan`) et une carte
-  (`japan-map.ts`) ; une région voisine garde ses lieux fermés, en pâle, tant que Red n'y a pas joué. Les crans ×0,125
-  et ×0,25 sont la vue de loin : calques, tracés, villes et noms, sans décor. Au bord du cadre, la terre se fond dans
-  la mer sur `WORLD_MAP_EDGE_FADE` (700 px).
-- **Lignes entre régions** (`japan-links.ts`) : Train Magnétique Safrania ↔ Doublonville (traverses et rails,
+- **Quatre zones** (`map-zones.ts`, `zone-map.ts`) : Japon (Kanto, Johto, Hoenn, Sinnoh), Europe (Galar, Kalos, Paldea),
+  Unys et Alola, un atlas par zone. Une région voisine garde ses lieux fermés, en pâle, tant que Red n'y a pas joué.
+  La terre est peinte entière par `scripts/build-zone-terrain.ts`, abysses au bord du calque ; au-delà, la mer continue
+  par un motif pris au coin du calque d'eau : aucun bord ne se voit, à aucun cran.
+- **Faune par région** (`wildlife.ts`) : vols de jour et de nuit, nageurs au large (Lokhlass, Wailmer…).
+- **Lignes entre régions** (`japan-links.ts`, `europe-links.ts`) : Train Magnétique Safrania ↔ Doublonville (traverses et rails,
   `WORLD_MAP_RAIL_STROKES`), bateaux depuis Oliville vers Carmin sur Mer, Poivressel et Joliberges (tirets blancs plus
-  épais que ceux du Surf). Red y devient le train ou l'Aquaria, moitié moins grand vu de loin.
-- **Zooms** : ×0,5, ×1, ×2, ×3, ×4, et deux crans de loin pour le Japon (`WORLD_MAP_ZOOMS`), départ ×1 (la même part de Kanto que l'ancien ×2),
-  `imageSmoothingEnabled = false`. Le plus petit cran permis dépend de l'écran : la caméra ne montre jamais le bord
-  du cadre (1300 × 960 pixels de zone P10, Kanto au centre, mer et terre autour).
+  épais que ceux du Surf). Red y devient le train ou l'Aquaria, moitié moins grand vu de loin. En Europe : bateaux Skifford ↔ Port Tempères ↔ Porto Marinada, train Illumis ↔
+  Levalendura.
+- **Ellipses** (ombres, sillages) : toujours par `drawOval`, précuites hors écran ; tracées sur le grand canvas, la carte
+  graphique les rate parfois et raye l'écran d'un trait noir.
+- **Zooms** : ×0,25 à ×4 (`WORLD_MAP_ZOOMS`), départ ×2, `imageSmoothingEnabled = false`. Sous ×1, vue de loin : arbres
+  immobiles. Le plus petit cran permis dépend de l'écran et de la zone.
 - **Ordre de dessin** (`DEPTH_WORLD_MAP_*`) : eau, vaguelettes et reflets, terre, écume, tracés, ronds, Taupiqueur,
   Magicarpe et Ronflex endormi (sur son étape, décalé de `WORLD_MAP_SNORLAX_SHIFT` 16 px vers le passage qu'il ferme), arbres, décor posé (l'Océane, le panache du volcan de Cramois'Île), icônes des villes et des lieux (par-dessus tracés, ronds et arbres), repères, ombres au sol,
   brume des coutures, teinte du jour, lumières des villes, Red (au-dessus de tout le décor, teinté comme la carte),

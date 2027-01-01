@@ -12,13 +12,13 @@ import type { SleepingSnorlax } from "../story/storyline";
 import type { WildSighting } from "../story/wild-sightings";
 import { WORLD_MAP_SIGHTING_HIT_SIZE } from "./constants";
 import type { LoadedWorldMapAtlas } from "./load-world-map-atlas";
-import type { RegionMapLook } from "./region-map-look";
 import { WorldMapCamera } from "./world-map-camera";
 import { worldMapDaylight } from "./world-map-daylight";
 import { pickNode, widenBox } from "./world-map-picking";
 import { WorldMapRenderer } from "./world-map-renderer";
 import { WorldMapScenery } from "./world-map-scenery";
 import { WorldMapTraveller } from "./world-map-traveller";
+import type { ZoneLook } from "./zone-map";
 
 /**
  * Écart minimal entre deux images, sous les 16,7 ms d'un écran 60 Hz pour ne jamais en sauter une : un écran
@@ -83,7 +83,7 @@ export class WorldMapScene {
     private readonly host: HTMLElement,
     map: WorldMap,
     atlas: LoadedWorldMapAtlas,
-    look: RegionMapLook,
+    look: ZoneLook,
     /** Liaisons ouvertes : trajets et anneaux des voisins joignables s'y limitent. */
     private readonly unlocked: ReadonlySet<WorldMapUnlock>,
     /** Red a atteint un nœud ou changé de trajet : le cartouche du lieu se met à jour. */
@@ -93,7 +93,7 @@ export class WorldMapScene {
   ) {
     this.graph = new WorldMapGraph(map);
     this.traveller = new WorldMapTraveller(this.graph, start);
-    this.camera = new WorldMapCamera(map.frame.width, map.frame.height, look.hasOverview);
+    this.camera = new WorldMapCamera(map.frame.width, map.frame.height);
     this.camera.x = this.traveller.x;
     this.camera.y = this.traveller.y - RED_CAMERA_LIFT;
     this.canvas = document.createElement("canvas");
@@ -105,7 +105,7 @@ export class WorldMapScene {
     if (!context) {
       throw new Error("2D canvas unavailable");
     }
-    this.scenery = new WorldMapScenery(map, atlas);
+    this.scenery = new WorldMapScenery(map, atlas, look.habitats);
     this.renderer = new WorldMapRenderer(context, map, this.graph, atlas, this.scenery, look);
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(host);

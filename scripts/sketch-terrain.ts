@@ -15,10 +15,12 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
 import { createPrng } from "../packages/core/src/utils/prng.js";
-import { paintTerrain } from "./terrain-painter.js";
+import { paintTerrain, type Terrain } from "./terrain-painter.js";
 import { type ReliefLayer, valueNoise } from "./world-map-relief.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
+
+const SPECIES = ["sapin-enneige", "sapin", "feuillu", "feuillu-rond", "palmier"];
 
 export interface Ellipse {
   readonly x: number;
@@ -80,28 +82,30 @@ interface TerrainLook {
   readonly tropical?: true;
 }
 
-/** `region` : le nom des commandes ; `seed` : celle du tirage des côtes et des arbres. */
-export async function buildSketchTerrain({
-  region,
+/** Un terrain calculé, avant d'être peint : chaque fonction se lit en pixels de calque. */
+export interface SketchField extends Terrain {
+  /** L'essence d'un arbre planté là. */
+  readonly speciesAt: (x: number, y: number) => string;
+  /** Terre à `margin` pixels à la ronde. */
+  readonly inland: (x: number, y: number, margin: number) => boolean;
+  readonly random: () => number;
+}
+
+/** Calcule le terrain d'une esquisse ; les tuiles restent en cache dans `out`. */
+export async function sketchField({
   frame: { width, height },
   sketch: SKETCH,
   seed,
+  out: OUT,
+  landLayer = resolve(ROOT, SKETCH.landLayer),
 }: {
-  readonly region: string;
   readonly frame: { readonly width: number; readonly height: number };
   readonly sketch: TerrainSketch;
+  /** Graine du tirage des côtes et des arbres. */
   readonly seed: number;
-}): Promise<void> {
-  const { values } = parseArgs({
-    options: {
-      out: { type: "string" },
-      sketch: { type: "string", default: resolve(ROOT, SKETCH.landLayer) },
-    },
-  });
-  if (values.out === undefined) {
-    throw new Error(`Usage : pnpm build-${region}-terrain --out <dossier>`);
-  }
-  const OUT = values.out;
+  readonly out: string;
+  readonly landLayer?: string;
+}): Promise<SketchField> {
   const LATITUDE_KM = 111.2;
   const pieces: readonly IslandPiece[] =
     "islands" in SKETCH
@@ -178,15 +182,34 @@ export async function buildSketchTerrain({
     const layers = new Map<IslandPiece, Buffer>();
     for (const piece of pieces) {
       const { x, y, scale, area } = piece;
-      const { data } = await sharp(readFileSync(values.sketch))
+      const source = sharp(readFileSync(landLayer));
+      const { width: sketchWidth = 0, height: sketchHeight = 0 } = await source.metadata();
+      const wanted = {
+        left: Math.round(x),
+        top: Math.round(y),
+        width: Math.floor(area.width / scale),
+        height: Math.floor(area.height / scale),
+      };
+      const left = Math.max(0, wanted.left);
+      const top = Math.max(0, wanted.top);
+      const right = Math.min(sketchWidth, wanted.left + wanted.width);
+      const bottom = Math.min(sketchHeight, wanted.top + wanted.height);
+      const cut = await source
         .ensureAlpha()
         .extractChannel(3)
-        .extract({
-          left: x,
-          top: y,
-          width: Math.floor(area.width / scale),
-          height: Math.floor(area.height / scale),
+        .extract({ left, top, width: right - left, height: bottom - top })
+        // Hors de l'esquisse, ce qu'elle a à son bord continue.
+        .extend({
+          left: left - wanted.left,
+          top: top - wanted.top,
+          right: wanted.left + wanted.width - right,
+          bottom: wanted.top + wanted.height - bottom,
+          extendWith: "copy",
         })
+        .png()
+        .toBuffer();
+      const { data } = await sharp(cut)
+        .extractChannel(0)
         .resize(area.width, area.height, { fit: "fill" })
         .blur(4.5)
         .raw()
@@ -278,7 +301,6 @@ export async function buildSketchTerrain({
     "150,250,150": "feuillu-rond",
     "141,186,141": "sapin",
   };
-  const SPECIES = ["sapin-enneige", "sapin", "feuillu", "feuillu-rond", "palmier"];
   /** Au-dessus, la roche. */
   const TREE_LINE = 1350;
   const SNOW_LINE = 2300;
@@ -309,39 +331,84 @@ export async function buildSketchTerrain({
     return cover ?? (altitude(x, y) > 600 || valueNoise(x, y, 48, 93) < 0.5 ? "sapin" : "feuillu");
   };
 
-  const layers = paintTerrain({
+  return {
     width,
     height,
     land,
     altitude,
     desert: isDesert,
     forest: isForest,
-  });
-  mkdirSync(resolve(OUT, "layers"), { recursive: true });
+    speciesAt,
+    inland,
+    random,
+  };
+}
+
+/** Peint un terrain et écrit ses deux calques dans `out/layers`. */
+export async function writeLayers(terrain: Terrain, out: string): Promise<void> {
+  const { width, height } = terrain;
+  const layers = paintTerrain(terrain);
+  mkdirSync(resolve(out, "layers"), { recursive: true });
   const save = (file: string, { data }: ReliefLayer): Promise<unknown> =>
     sharp(data, { raw: { width, height, channels: 4 } })
       .png()
-      .toFile(resolve(OUT, "layers", file));
+      .toFile(resolve(out, "layers", file));
   await save("01-eau.png", layers.water);
   await save("02-terre.png", layers.land);
+}
 
+/** Les arbres des forêts d'un terrain, en quinconce : pied en pixels de calque et essence. */
+export function plantForests({
+  width,
+  height,
+  inland,
+  forest,
+  speciesAt,
+  random,
+}: SketchField): [number, number, number][] {
   const TREE_COLUMN = 11;
   const TREE_ROW = 8;
-  const TREE_SCALE = 1;
-  const trees: [number, number, number, number][] = [];
+  const trees: [number, number, number][] = [];
   for (let row = 1; row * TREE_ROW < height - TREE_ROW; row++) {
     for (let x = 8 + (row % 2) * 5; x < width - 8; x += TREE_COLUMN) {
       const px = Math.round(x + (random() - 0.5) * 6);
       const py = Math.round(row * TREE_ROW + (random() - 0.5) * 4);
       const gap = random() < 0.12;
-      if (!gap && inland(px, py, 8) && isForest(px, py)) {
-        trees.push([px, py, SPECIES.indexOf(speciesAt(px, py)), TREE_SCALE]);
+      if (!gap && inland(px, py, 8) && forest(px, py)) {
+        trees.push([px, py, SPECIES.indexOf(speciesAt(px, py))]);
       }
     }
   }
+  return trees;
+}
+
+/** `region` : le nom des commandes. */
+export async function buildSketchTerrain({
+  region,
+  ...options
+}: {
+  readonly region: string;
+  readonly frame: { readonly width: number; readonly height: number };
+  readonly sketch: TerrainSketch;
+  readonly seed: number;
+}): Promise<void> {
+  const { values } = parseArgs({
+    options: { out: { type: "string" }, sketch: { type: "string" } },
+  });
+  if (values.out === undefined) {
+    throw new Error(`Usage : pnpm build-${region}-terrain --out <dossier>`);
+  }
+  const { out } = values;
+  const field = await sketchField({
+    ...options,
+    out,
+    ...(values.sketch === undefined ? {} : { landLayer: values.sketch }),
+  });
+  await writeLayers(field, out);
+  const trees = plantForests(field).map((tree) => [...tree, 1]);
   writeFileSync(
-    resolve(OUT, "japon.json"),
+    resolve(out, "japon.json"),
     JSON.stringify({ sprites_arbres: SPECIES, arbres: trees, noeuds: [], aretes: [] }),
   );
-  process.stdout.write(`${width} × ${height}, ${trees.length} arbres → ${OUT}\n`);
+  process.stdout.write(`${field.width} × ${field.height}, ${trees.length} arbres → ${out}\n`);
 }

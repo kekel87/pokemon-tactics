@@ -226,9 +226,6 @@ export const PALDEA_SKETCH = {
   ],
 } as const satisfies TerrainSketch;
 
-/** Pixels de carte par pixel de zone P10 : la carte est deux fois plus grande que Red et les icônes. */
-export const WORLD_MAP_SCALE = 2;
-
 /** Dossier hors git du prototype P10 (calques, sprites, `japon.json`). */
 export const P10_DIR = "assets-src/references/aventure/poc-carte/iterations/p10-kanto";
 /** Le terrain du Japon d'un seul tenant : reliefs fondus et mer repeinte (`outils/peindre.py`). */
@@ -257,3 +254,6 @@ export const P18_PALDEA_DIR =
 /** Dossier hors git des sprites refaits pour le jeu (arbres, nuages, villes, lieux). */
 export const P11_SPRITES_DIR =
   "assets-src/references/aventure/poc-carte/iterations/p11-kanto/sprites";
+
+/** Calques des zones entières hors du Japon (`build-zone-terrain.ts`). */
+export const P19_ZONES_DIR = "assets-src/references/aventure/poc-carte/iterations/p19-zones";

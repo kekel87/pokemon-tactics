@@ -21,15 +21,21 @@ import { basename, join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import sharp from "sharp";
 import {
-  isInJapan,
-  JAPAN_REGIONS,
-  JAPAN_ZONE,
-} from "../packages/app/src/adventure/world-map/japan-map.js";
+  ALOLA,
+  EUROPE,
+  JAPAN,
+  type MapZone,
+  UNOVA,
+  WORLD_MAP_SCALE,
+  zoneOf,
+} from "../packages/app/src/adventure/world-map/map-zones.js";
+import { CINNABAR_CRATER } from "../packages/app/src/adventure/world-map/region-map-look.js";
 import {
-  CINNABAR_CRATER,
-  JAPAN_ATLAS,
-  REGION_MAP_LOOKS,
-} from "../packages/app/src/adventure/world-map/region-map-look.js";
+  FLYERS,
+  SWIMMERS,
+  WILDLIFE,
+  type WildlifeStrip,
+} from "../packages/app/src/adventure/world-map/wildlife.js";
 import type {
   WorldMapAtlas,
   WorldMapAtlasRect,
@@ -50,24 +56,12 @@ import {
 } from "../packages/data/src/index.js";
 import { contentHash } from "./content-hash.js";
 import {
-  ALOLA_FRAME,
-  GALAR_FRAME,
   HOENN_FRAME,
-  JOHTO_FRAME,
-  KALOS_FRAME,
   KANTO_FRAME,
   P10_DIR,
   P11_SPRITES_DIR,
   P17_JAPAN_DIR,
-  P18_ALOLA_DIR,
-  P18_GALAR_DIR,
-  P18_KALOS_DIR,
-  P18_PALDEA_DIR,
-  P18_UNOVA_DIR,
-  PALDEA_FRAME,
-  SINNOH_FRAME,
-  UNOVA_FRAME,
-  WORLD_MAP_SCALE,
+  P19_ZONES_DIR,
 } from "./world-map-frame.js";
 import {
   carveLake,
@@ -116,7 +110,7 @@ interface Frame {
 }
 
 /** Un calque P10 recadré sur la région, en RGBA brut à la résolution du prototype. */
-async function frameLayer(file: string, frame: Frame, sources = P10_DIR): Promise<ReliefLayer> {
+async function frameLayer(file: string, frame: Frame, sources: string): Promise<ReliefLayer> {
   const { data, info } = await sharp(requireFile(resolve(ROOT, sources, "layers", file)))
     .extract({
       left: frame.x,
@@ -128,19 +122,6 @@ async function frameLayer(file: string, frame: Frame, sources = P10_DIR): Promis
     .raw()
     .toBuffer({ resolveWithObject: true });
   return { data, width: info.width, height: info.height };
-}
-
-/** Un calque retouché, agrandi ×`WORLD_MAP_SCALE` au plus proche voisin. */
-async function layer(name: string, raw: ReliefLayer): Promise<Piece> {
-  const png = await sharp(raw.data, { raw: { width: raw.width, height: raw.height, channels: 4 } })
-    .resize({
-      width: raw.width * WORLD_MAP_SCALE,
-      height: raw.height * WORLD_MAP_SCALE,
-      kernel: "nearest",
-    })
-    .png()
-    .toBuffer();
-  return piece(name, png);
 }
 
 /**
@@ -185,68 +166,35 @@ function retouchHoenn(water: ReliefLayer, land: ReliefLayer): void {
 }
 
 interface RegionAtlas {
-  /** Dossier des calques, quand ce n'est pas celui du P10. */
-  readonly sources?: string;
-  readonly frame: Frame;
   readonly loadMap: () => Promise<WorldMap>;
-  readonly retouch?: (water: ReliefLayer, land: ReliefLayer) => void;
+  /** Retouches du relief, dans le cadre de la région. */
+  readonly retouch?: {
+    readonly frame: { readonly width: number; readonly height: number };
+    readonly apply: (water: ReliefLayer, land: ReliefLayer) => void;
+  };
   /** Décor posé par la carte (`region-map-look.ts`) : l'Océane, la fumée du volcan. */
-  readonly decor: readonly string[];
+  readonly decor?: readonly string[];
 }
 
 const REGION_ATLASES: Readonly<Record<AdventureRegionId, RegionAtlas>> = {
   [AdventureRegionId.Kanto]: {
-    frame: KANTO_FRAME,
     loadMap: loadKantoWorldMap,
-    retouch: retouchKanto,
+    retouch: { frame: KANTO_FRAME, apply: retouchKanto },
     decor: ["ship", "smoke"],
   },
-  [AdventureRegionId.Johto]: { frame: JOHTO_FRAME, loadMap: loadJohtoWorldMap, decor: [] },
+  [AdventureRegionId.Johto]: { loadMap: loadJohtoWorldMap },
   [AdventureRegionId.Hoenn]: {
-    frame: HOENN_FRAME,
     loadMap: loadHoennWorldMap,
-    retouch: retouchHoenn,
+    retouch: { frame: HOENN_FRAME, apply: retouchHoenn },
     decor: ["smoke"],
   },
-  [AdventureRegionId.Sinnoh]: { frame: SINNOH_FRAME, loadMap: loadSinnohWorldMap, decor: [] },
-  [AdventureRegionId.Unova]: {
-    sources: P18_UNOVA_DIR,
-    frame: UNOVA_FRAME,
-    loadMap: loadUnovaWorldMap,
-    decor: [],
-  },
-  [AdventureRegionId.Kalos]: {
-    sources: P18_KALOS_DIR,
-    frame: KALOS_FRAME,
-    loadMap: loadKalosWorldMap,
-    decor: [],
-  },
-  [AdventureRegionId.Alola]: {
-    sources: P18_ALOLA_DIR,
-    frame: ALOLA_FRAME,
-    loadMap: loadAlolaWorldMap,
-    decor: [],
-  },
-  [AdventureRegionId.Paldea]: {
-    sources: P18_PALDEA_DIR,
-    frame: PALDEA_FRAME,
-    loadMap: loadPaldeaWorldMap,
-    decor: [],
-  },
-  [AdventureRegionId.Galar]: {
-    sources: P18_GALAR_DIR,
-    frame: GALAR_FRAME,
-    loadMap: loadGalarWorldMap,
-    decor: [],
-  },
+  [AdventureRegionId.Sinnoh]: { loadMap: loadSinnohWorldMap },
+  [AdventureRegionId.Unova]: { loadMap: loadUnovaWorldMap },
+  [AdventureRegionId.Kalos]: { loadMap: loadKalosWorldMap },
+  [AdventureRegionId.Alola]: { loadMap: loadAlolaWorldMap },
+  [AdventureRegionId.Paldea]: { loadMap: loadPaldeaWorldMap },
+  [AdventureRegionId.Galar]: { loadMap: loadGalarWorldMap },
 };
-
-async function terrainLayers({ frame, retouch, sources }: RegionAtlas): Promise<Piece[]> {
-  const water = await frameLayer("01-eau.png", frame, sources);
-  const land = await frameLayer("02-terre.png", frame, sources);
-  retouch?.(water, land);
-  return Promise.all([layer("water", water), layer("land", land)]);
-}
 
 /**
  * Les PNG d'un dossier de sprites, `keep` choisissant ceux qui partent au paquet ; `frames` donne le nombre
@@ -339,28 +287,6 @@ type PmdFrame = readonly [animation: string, direction: string, index: number];
  */
 const PMD_STRIPS: readonly { name: string; species: string; frames: readonly PmdFrame[] }[] = [
   {
-    name: "bird-pidgeotto",
-    species: "pidgeotto",
-    frames: [
-      ["FlapAround", "East", 0],
-      ["FlapAround", "East", 1],
-    ],
-  },
-  {
-    name: "bird-butterfree",
-    species: "butterfree",
-    frames: [
-      ["FlapAround", "East", 0],
-      ["FlapAround", "East", 1],
-      ["FlapAround", "East", 2],
-    ],
-  },
-  {
-    name: "bird-zubat",
-    species: "zubat",
-    frames: [0, 1, 2, 3].map((index) => ["Hover", "East", index] as const),
-  },
-  {
     name: "critter-diglett",
     species: "diglett",
     frames: [
@@ -384,11 +310,6 @@ const PMD_STRIPS: readonly { name: string; species: string; frames: readonly Pmd
     species: "magikarp",
     frames: [1, 2, 3, 4, 5, 6, 7, 8].map((index) => ["Hop", "East", index] as const),
   },
-  ...["wailmer", "lapras", "wailord"].map((species) => ({
-    name: `swimmer-${species}`,
-    species,
-    frames: [0, 1, 2, 3].map((index) => ["Walk", "East", index] as const),
-  })),
 ];
 
 /**
@@ -501,60 +422,76 @@ function shelfPack(
   return { placed, height: y + shelf };
 }
 
-/** Un atlas à écrire : ses calques de terrain, et les cartes dont il porte les icônes. */
-interface AtlasSource {
-  readonly name: string;
-  readonly width: number;
-  readonly terrain: () => Promise<Piece[]>;
-  readonly loadMaps: readonly (() => Promise<WorldMap>)[];
-  readonly decor: readonly string[];
+/** Le bateau et le train des lignes entre régions ; le train de Cristal est assemblé par le `assemble.py` voisin. */
+const CARRIERS = {
+  aquaria: `${P10_DIR}/sprites/aquaria.png`,
+  "magnet-train": "assets-src/references/aventure/train-magnetique/train.png",
+} as const;
+
+/** Ce qu'une zone apporte à son atlas, en plus de ses régions. */
+interface ZoneSource {
+  /** Dossier de ses calques (`layers/`). */
+  readonly layers: string;
+  readonly carriers: readonly (keyof typeof CARRIERS)[];
 }
 
-function regionSource(id: AdventureRegionId): AtlasSource {
-  const region = REGION_ATLASES[id];
-  return {
-    name: REGION_MAP_LOOKS[id].atlas,
-    width: region.frame.width * WORLD_MAP_SCALE,
-    terrain: () => terrainLayers(region),
-    loadMaps: [region.loadMap],
-    decor: region.decor,
-  };
-}
+const ZONE_SOURCES: ReadonlyMap<MapZone, ZoneSource> = new Map<MapZone, ZoneSource>([
+  [JAPAN, { layers: P17_JAPAN_DIR, carriers: ["aquaria", "magnet-train"] }],
+  [EUROPE, { layers: `${P19_ZONES_DIR}/europe`, carriers: ["aquaria", "magnet-train"] }],
+  [UNOVA, { layers: `${P19_ZONES_DIR}/unova`, carriers: [] }],
+  [ALOLA, { layers: `${P19_ZONES_DIR}/alola`, carriers: [] }],
+]);
 
-/** Le terrain des quatre régions d'un seul tenant, retouches comprises ; le jeu l'agrandit, l'atlas serait trop grand. */
-async function japanLayers(): Promise<Piece[]> {
-  const zone = { x: 0, y: 0, ...JAPAN_ZONE };
-  const water = await frameLayer("01-eau.png", zone, P17_JAPAN_DIR);
-  const land = await frameLayer("02-terre.png", zone, P17_JAPAN_DIR);
-  for (const { frame, retouch } of JAPAN_REGIONS.map((id) => REGION_ATLASES[id])) {
+/** Le terrain d'une zone, retouches comprises ; le jeu l'agrandit, l'atlas serait trop grand. */
+async function zoneLayers({ width, height, corners }: MapZone, sources: string): Promise<Piece[]> {
+  const whole = { x: 0, y: 0, width, height };
+  const water = await frameLayer("01-eau.png", whole, sources);
+  const land = await frameLayer("02-terre.png", whole, sources);
+  for (const [id, corner] of corners) {
+    const { retouch } = REGION_ATLASES[id];
     if (retouch) {
-      const parts = [water, land].map((whole) => ({ whole, part: cutLayer(whole, frame) }));
-      const [cutWater, cutLand] = parts.map(({ part }) => part);
-      if (cutWater && cutLand) {
-        retouch(cutWater, cutLand);
-      }
-      for (const { whole, part } of parts) {
-        pasteLayer(whole, part, frame);
-      }
+      const frame = { ...corner, width: retouch.frame.width, height: retouch.frame.height };
+      const cutWater = cutLayer(water, frame);
+      const cutLand = cutLayer(land, frame);
+      retouch.apply(cutWater, cutLand);
+      pasteLayer(water, cutWater, frame);
+      pasteLayer(land, cutLand, frame);
     }
   }
-  const layers = await Promise.all(
-    Object.entries({ water, land }).map(async ([name, { data, width, height }]) => ({
+  return Promise.all(
+    Object.entries({ water, land }).map(async ([name, { data, ...size }]) => ({
       ...(await piece(
         name,
-        await sharp(data, { raw: { width, height, channels: 4 } })
+        await sharp(data, { raw: { ...size, channels: 4 } })
           .png()
           .toBuffer(),
       )),
       scale: WORLD_MAP_SCALE,
     })),
   );
-  // Le bateau et le train des lignes entre régions ; le train de Cristal est assemblé par le `assemble.py` voisin.
-  const ship = requireFile(resolve(ROOT, P10_DIR, "sprites/aquaria.png"));
-  const train = requireFile(
-    resolve(ROOT, "assets-src/references/aventure/train-magnetique/train.png"),
-  );
-  return [...layers, await piece("aquaria", ship), await piece("magnet-train", train)];
+}
+
+/** Les bandes des Pokémon qui volent et nagent dans ces régions. */
+async function wildlifeStrips(
+  pmd: PmdSprites,
+  regions: readonly AdventureRegionId[],
+): Promise<Piece[]> {
+  const all = regions.map((id) => WILDLIFE[id]);
+  const strip = (prefix: string, species: string, { animation, frames }: WildlifeStrip) =>
+    pmdStrip(
+      pmd,
+      `${prefix}-${species}`,
+      species,
+      Array.from({ length: frames }, (_, index) => [animation, "East", index] as const),
+    );
+  return Promise.all([
+    ...[...new Set(all.flatMap(({ day, night }) => [...day, ...night]))].map((species) =>
+      strip("flyer", species, FLYERS[species]),
+    ),
+    ...[...new Set(all.flatMap(({ sea }) => sea))].map((species) =>
+      strip("swimmer", species, SWIMMERS[species]),
+    ),
+  ]);
 }
 
 function cutLayer({ data, width }: ReliefLayer, frame: Frame): ReliefLayer {
@@ -576,33 +513,30 @@ function pasteLayer({ data, width }: ReliefLayer, part: ReliefLayer, frame: Fram
   }
 }
 
-const JAPAN_SOURCE: AtlasSource = {
-  name: JAPAN_ATLAS,
-  width: JAPAN_ZONE.width,
-  terrain: japanLayers,
-  loadMaps: JAPAN_REGIONS.map((id) => REGION_ATLASES[id].loadMap),
-  decor: [...new Set(JAPAN_REGIONS.flatMap((id) => REGION_ATLASES[id].decor))],
-};
-
-async function packAtlas({ name, width, terrain, loadMaps, decor }: AtlasSource): Promise<void> {
-  const { towns, styles } = siteIcons(await Promise.all(loadMaps.map((loadMap) => loadMap())));
+async function packZone(zone: MapZone, { layers, carriers }: ZoneSource): Promise<void> {
+  const { atlas: name, width } = zone;
+  const regions = [...zone.corners.keys()];
+  const sources = regions.map((id) => REGION_ATLASES[id]);
+  const decor = new Set(sources.flatMap((source) => source.decor ?? []));
+  const { towns, styles } = siteIcons(await Promise.all(sources.map(({ loadMap }) => loadMap())));
   const sprites = resolve(ROOT, P10_DIR, "sprites");
   const pmd = readPmdSprites();
   const groups = await Promise.all([
     Promise.all([
-      ...(await terrain()),
+      ...(await zoneLayers(zone, layers)),
+      ...carriers.map((carrier) => piece(carrier, requireFile(resolve(ROOT, CARRIERS[carrier])))),
       piece("red", requireFile(join(sprites, "red.png")), 9),
       piece("red-bike", requireFile(join(sprites, "red-bike.png")), 9),
       piece("surf", requireFile(join(sprites, "surf.png")), 6),
-      piece("seagull", requireFile(join(sprites, "goelise.png")), 6),
       ...PMD_STRIPS.map((strip) => pmdStrip(pmd, strip.name, strip.species, strip.frames)),
+      ...(await wildlifeStrips(pmd, regions)),
     ]),
     folder("tree", "trees"),
     folder("cloud", "clouds"),
     folder("town", "towns", { keep: (name) => towns.has(name.replace(/-lights$/, "")) }),
     folder("place", "places", { keep: (name) => styles.has(name) }),
     folder("decor", "decor", {
-      keep: (file) => decor.includes(file),
+      keep: (file) => decor.has(file),
       frames: DECOR_FRAMES,
     }),
   ]);
@@ -641,7 +575,10 @@ const regions = Object.values(AdventureRegionId).filter(
 if (regions.length === 0) {
   throw new Error(`région inconnue : ${asked.join(", ")}`);
 }
-const outside = regions.filter((id) => !isInJapan(id)).map(regionSource);
-for (const source of regions.some(isInJapan) ? [JAPAN_SOURCE, ...outside] : outside) {
-  await packAtlas(source);
+for (const zone of new Set(regions.map(zoneOf))) {
+  const source = ZONE_SOURCES.get(zone);
+  if (source === undefined) {
+    throw new Error(`zone sans calques : ${zone.atlas}`);
+  }
+  await packZone(zone, source);
 }

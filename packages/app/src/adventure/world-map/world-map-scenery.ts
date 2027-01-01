@@ -3,7 +3,7 @@ import {
   WORLD_MAP_BIRD_INTERVAL,
   WORLD_MAP_BIRD_SPEED,
   WORLD_MAP_CLOUD_ALPHA,
-  WORLD_MAP_CLOUD_COUNT,
+  WORLD_MAP_CLOUD_AREA,
   WORLD_MAP_CLOUD_FADE_DECAY,
   WORLD_MAP_CLOUD_OVER_RED_ALPHA,
   WORLD_MAP_CLOUD_SCALE,
@@ -13,6 +13,7 @@ import {
   WORLD_MAP_MAGIKARP_JUMP_SECONDS,
   WORLD_MAP_RIPPLE_COLOR,
   WORLD_MAP_RIPPLE_SHORE_COLOR,
+  WORLD_MAP_SEA_MARGIN,
   WORLD_MAP_SILHOUETTE_COLOR,
   WORLD_MAP_SITE_FOOT_DROP,
   WORLD_MAP_SITE_ICON_SCALE,
@@ -20,8 +21,10 @@ import {
   WORLD_MAP_SWIMMER_SPACING,
 } from "./constants";
 import { type LoadedWorldMapAtlas, scaleOf, spriteCanvas } from "./load-world-map-atlas";
+import { FLYERS, type Wildlife } from "./wildlife";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapView } from "./world-map-camera";
+import type { Habitat } from "./zone-map";
 
 /** Côté d'une case de rangement spatial, en pixels de carte : on ne parcourt que les cases visibles. */
 const BUCKET_SIZE = 128;
@@ -119,68 +122,28 @@ interface Swimmer {
   readonly phase: number;
 }
 
-const SWIMMERS = ["swimmer-wailmer", "swimmer-lapras", "swimmer-wailord"];
-
-/** Une espèce qui vole : son sprite, les images du battement d'ailes, son échelle, quand elle sort. */
+/** Une espèce qui vole, à l'écran : sa bande, ses battements d'ailes, son roulis. */
 interface FlyerKind {
   readonly sprite: WorldMapAtlasRect;
-  readonly frames: readonly number[];
-  /** Le sprite regarde l'est : on le retourne pour voler vers l'ouest (et l'inverse sinon). */
-  readonly facesEast: boolean;
-  /** Échelle du sprite par rapport à un pixel de sprite de Red. */
-  readonly scale: number;
-  /** Battements par seconde, et amplitude du roulis en pixels de sprite. */
   readonly flapRate: number;
   readonly wobble: number;
-  readonly time: "day" | "night";
 }
-
-/**
- * Les espèces volantes : Goélise (vol = images 4 et 5, tournée vers l'ouest), puis des Pokémon PMD dont les
- * images de vol ont été choisies à l'empaquetage. Nosferapti ne sort que la nuit.
- */
-const FLYERS: readonly (Omit<FlyerKind, "sprite"> & { readonly name: string })[] = [
-  {
-    name: "seagull",
-    frames: [4, 5],
-    facesEast: false,
-    scale: 1,
-    flapRate: 6,
-    wobble: 2,
-    time: "day",
-  },
-  // Les sprites PMD sont dessinés plus grands que ceux de la carte : à moitié, ils restent à la taille de Red.
-  {
-    name: "bird-pidgeotto",
-    frames: [0, 1],
-    facesEast: true,
-    scale: 0.5,
-    flapRate: 5,
-    wobble: 2,
-    time: "day",
-  },
-  {
-    name: "bird-butterfree",
-    frames: [0, 1, 2, 1],
-    facesEast: true,
-    scale: 0.5,
-    flapRate: 8,
-    wobble: 5,
-    time: "day",
-  },
-  {
-    name: "bird-zubat",
-    frames: [0, 1, 2, 3],
-    facesEast: true,
-    scale: 0.5,
-    flapRate: 10,
-    wobble: 3,
-    time: "night",
-  },
-];
 
 /** Au-delà de la nuit tombée à cette part, seuls les Pokémon de nuit sortent. */
 const NIGHT_FLYERS_FROM = 0.5;
+
+/** Vaguelettes d'une case de mer hors du cadre : la densité de `buildWater`. */
+const OPEN_SEA_SPARKLES = Math.round(BUCKET_SIZE ** 2 / (34 * 22));
+
+const openSeaSparkle = (x: number, y: number, random: () => number): Sparkle => ({
+  x,
+  y,
+  phase: random() * Math.PI * 2,
+  speed: 0.7 + random() * 0.8,
+  length: 3 + Math.floor(random() * 2),
+  color: WORLD_MAP_RIPPLE_COLOR,
+  glint: random(),
+});
 
 /** Silhouette sombre d'un sprite : son ombre portée au sol. */
 function silhouette(atlas: LoadedWorldMapAtlas, name: string): HTMLCanvasElement {
@@ -247,13 +210,14 @@ const between = (range: { readonly min: number; readonly max: number }): number 
 export class WorldMapScenery {
   /** Triés une fois par leur pied (y croissant) : l'ordre de dessin. */
   readonly trees: readonly SceneryTree[];
-  readonly sparkles = new Buckets<Sparkle>();
+  private readonly sparkles = new Buckets<Sparkle>();
+  /** Les cases de mer déjà garnies au-delà du cadre. */
+  private readonly filledSea = new Set<string>();
   readonly foam = new Buckets<FoamPoint>();
   readonly clouds: Cloud[] = [];
   readonly swimmers: Swimmer[] = [];
   readonly birds: Bird[] = [];
   readonly critters: Critter[] = [];
-  private readonly flyers: readonly FlyerKind[];
   /** Où un Taupiqueur peut sortir : sur la terre, près des entrées de la Grotte Taupiqueur, hors des tracés. */
   private readonly burrows: (readonly [x: number, y: number, entrance: number])[] = [];
   /** Entrée de la dernière sortie : la suivante part de l'autre quand les deux sont possibles. */
@@ -266,7 +230,11 @@ export class WorldMapScenery {
   private readonly width: number;
   private readonly height: number;
 
-  constructor(map: WorldMap, atlas: LoadedWorldMapAtlas) {
+  constructor(
+    map: WorldMap,
+    private readonly atlas: LoadedWorldMapAtlas,
+    private readonly habitats: readonly Habitat[],
+  ) {
     this.width = map.frame.width;
     this.height = map.frame.height;
     const icons = siteIconBoxes(map, atlas);
@@ -295,10 +263,6 @@ export class WorldMapScenery {
       trees.push({ x, y, sprite: atlas.rect(name), scale, phase });
     }
     this.trees = trees.sort((first, second) => first.y - second.y);
-    this.flyers = FLYERS.filter((flyer) => atlas.has(flyer.name)).map(({ name, ...flyer }) => ({
-      ...flyer,
-      sprite: atlas.rect(name),
-    }));
     const water = this.buildWater(atlas);
     this.buildBurrows(map, water);
     this.buildSwimmers(atlas, water);
@@ -353,15 +317,12 @@ export class WorldMapScenery {
         ) {
           this.shoreWater.push([x, y]);
         }
-        this.sparkles.add(x, y, {
+        const sparkle = openSeaSparkle(x, y, random);
+        this.sparkles.add(
           x,
           y,
-          phase: random() * Math.PI * 2,
-          speed: 0.7 + random() * 0.8,
-          length: shore ? 2 : 3 + Math.floor(random() * 2),
-          color: shore ? WORLD_MAP_RIPPLE_SHORE_COLOR : WORLD_MAP_RIPPLE_COLOR,
-          glint: random(),
-        });
+          shore ? { ...sparkle, length: 2, color: WORLD_MAP_RIPPLE_SHORE_COLOR } : sparkle,
+        );
       }
     }
     for (let y = 4; y < layerHeight - 4; y += 6) {
@@ -380,6 +341,55 @@ export class WorldMapScenery {
       }
     }
     return water;
+  }
+
+  /** Les Pokémon de la région la plus proche. */
+  private wildlifeAt(x: number, y: number): Wildlife {
+    const distanceTo = (habitat: Habitat): number => Math.hypot(habitat.x - x, habitat.y - y);
+    const nearest = this.habitats.reduce<Habitat | undefined>(
+      (best, habitat) =>
+        best === undefined || distanceTo(habitat) < distanceTo(best) ? habitat : best,
+      undefined,
+    );
+    return nearest?.wildlife ?? { day: [], night: [], sea: [] };
+  }
+
+  /** Hors du cadre, où tout est mer. */
+  private isBeyond(x: number, y: number): boolean {
+    return x < 0 || y < 0 || x >= this.width || y >= this.height;
+  }
+
+  /** Les vaguelettes de la vue ; au-delà du cadre, la mer se garnit à mesure qu'on la découvre. */
+  sparklesIn(view: WorldMapView): Iterable<readonly Sparkle[]> {
+    const margin = 8;
+    const size = BUCKET_SIZE;
+    for (let row = Math.floor((view.top - margin) / size); row * size < view.bottom; row++) {
+      for (
+        let column = Math.floor((view.left - margin) / size);
+        column * size < view.right;
+        column++
+      ) {
+        const key = `${column},${row}`;
+        const isInside =
+          !this.isBeyond(column * size, row * size) &&
+          !this.isBeyond((column + 1) * size, (row + 1) * size);
+        if (!isInside && !this.filledSea.has(key)) {
+          this.filledSea.add(key);
+          this.fillSea(column * size, row * size);
+        }
+      }
+    }
+    return this.sparkles.visible(view, margin);
+  }
+
+  private fillSea(left: number, top: number): void {
+    for (let index = 0; index < OPEN_SEA_SPARKLES; index++) {
+      const x = left + Math.floor(Math.random() * BUCKET_SIZE);
+      const y = top + Math.floor(Math.random() * BUCKET_SIZE);
+      if (this.isBeyond(x, y)) {
+        this.sparkles.add(x, y, openSeaSparkle(x, y, Math.random));
+      }
+    }
   }
 
   /** Des terriers autour de chaque entrée de la Grotte Taupiqueur, sur la terre et loin des tracés. */
@@ -419,20 +429,28 @@ export class WorldMapScenery {
     atlas: LoadedWorldMapAtlas,
     water: (x: number, y: number) => boolean,
   ): void {
-    const names = SWIMMERS.filter((name) => atlas.has(name));
     const random = createPrng(29);
     const reach = WORLD_MAP_SWIMMER_CLEARANCE;
     const step = WORLD_MAP_SWIMMER_SPACING;
-    for (let cellY = 0; cellY < this.height; cellY += step) {
-      for (let cellX = 0; cellX < this.width; cellX += step) {
+    const margin = WORLD_MAP_SEA_MARGIN;
+    for (let cellY = -margin; cellY < this.height + margin; cellY += step) {
+      for (let cellX = -margin; cellX < this.width + margin; cellX += step) {
         const x = Math.floor(cellX + random() * step);
         const y = Math.floor(cellY + random() * step);
-        const name = names[Math.floor(random() * names.length)];
+        const { sea } = this.wildlifeAt(x, y);
+        const species = sea[Math.floor(random() * sea.length)];
         // Maille plus fine qu'un îlot : il ne passe pas entre deux points.
         const around = Array.from({ length: 11 }, (_, index) => (index / 5 - 1) * reach);
-        const isOpenSea = around.every((dx) => around.every((dy) => water(x + dx, y + dy)));
-        if (name !== undefined && isOpenSea) {
-          this.swimmers.push({ x, y, sprite: atlas.rect(name), phase: random() * Math.PI * 2 });
+        const isOpenSea = around.every((dx) =>
+          around.every((dy) => this.isBeyond(x + dx, y + dy) || water(x + dx, y + dy)),
+        );
+        if (species !== undefined && isOpenSea) {
+          this.swimmers.push({
+            x,
+            y,
+            sprite: atlas.rect(`swimmer-${species}`),
+            phase: random() * Math.PI * 2,
+          });
         }
       }
     }
@@ -445,11 +463,15 @@ export class WorldMapScenery {
     }
     const shadows = new Map(names.map((name) => [name, silhouette(atlas, name)]));
     const random = createPrng(3);
-    for (let i = 0; i < WORLD_MAP_CLOUD_COUNT; i++) {
+    const margin = WORLD_MAP_SEA_MARGIN;
+    const width = this.width + 2 * margin;
+    const height = this.height + 2 * margin;
+    const count = Math.round((width * height) / WORLD_MAP_CLOUD_AREA);
+    for (let i = 0; i < count; i++) {
       const name = names[i % names.length] ?? "";
       this.clouds.push({
-        x: random() * this.width,
-        y: -80 + random() * (this.height + 40),
+        x: random() * width - margin,
+        y: random() * height - margin,
         speed:
           WORLD_MAP_CLOUD_SPEED.min +
           random() * (WORLD_MAP_CLOUD_SPEED.max - WORLD_MAP_CLOUD_SPEED.min),
@@ -473,8 +495,8 @@ export class WorldMapScenery {
     const fade = 1 - WORLD_MAP_CLOUD_FADE_DECAY ** deltaSeconds;
     for (const cloud of this.clouds) {
       cloud.x += cloud.speed * deltaSeconds;
-      if (cloud.x > this.width + 40) {
-        cloud.x = -cloud.sprite.w * WORLD_MAP_CLOUD_SCALE - 40;
+      if (cloud.x > this.width + WORLD_MAP_SEA_MARGIN) {
+        cloud.x = -cloud.sprite.w * WORLD_MAP_CLOUD_SCALE - WORLD_MAP_SEA_MARGIN;
       }
       const target = this.covers(cloud, red.x, red.y - 12)
         ? WORLD_MAP_CLOUD_OVER_RED_ALPHA
@@ -518,17 +540,20 @@ export class WorldMapScenery {
 
   /** Un vol de 1 à 3 Pokémon d'une même espèce entre par un bord de la vue et la traverse. */
   private spawnFlock(view: WorldMapView, night: number): void {
-    const time = night > NIGHT_FLYERS_FROM ? "night" : "day";
-    const available = this.flyers.filter((flyer) => flyer.time === time);
-    const kind = available[Math.floor(Math.random() * available.length)];
-    if (!kind) {
+    const wildlife = this.wildlifeAt((view.left + view.right) / 2, (view.top + view.bottom) / 2);
+    const isNight = night > NIGHT_FLYERS_FROM;
+    const available = isNight ? wildlife.night : wildlife.day;
+    const species = available[Math.floor(Math.random() * available.length)];
+    if (species === undefined) {
       return;
     }
+    const { flapRate, wobble } = FLYERS[species];
+    const kind: FlyerKind = { sprite: this.atlas.rect(`flyer-${species}`), flapRate, wobble };
     const direction: 1 | -1 = Math.random() < 0.6 ? 1 : -1;
     const height = view.bottom - view.top;
     const y = view.top + height * (0.1 + Math.random() * 0.7);
     const count = 1 + Math.floor(Math.random() * 3);
-    const speed = between(WORLD_MAP_BIRD_SPEED) * (kind.time === "night" ? 1.2 : 1);
+    const speed = between(WORLD_MAP_BIRD_SPEED) * (isNight ? 1.2 : 1);
     for (let i = 0; i < count; i++) {
       this.birds.push({
         x: direction > 0 ? view.left - 40 - i * 36 : view.right + 40 + i * 36,

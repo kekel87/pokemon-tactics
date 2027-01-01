@@ -1,7 +1,7 @@
+import { WORLD_MAP_SCALE } from "../packages/app/src/adventure/world-map/map-zones.js";
 import type { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
 import type { TownSize } from "../packages/core/src/adventure/town-size.js";
 import { WorldMapEdgeKind } from "../packages/core/src/adventure/world-map-edge-kind.js";
-import { WORLD_MAP_SCALE } from "./world-map-frame.js";
 
 /** Ce qu'une région retouche au prototype P10 pour devenir sa carte (plan 322). */
 

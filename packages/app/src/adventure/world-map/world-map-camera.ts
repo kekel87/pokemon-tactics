@@ -27,8 +27,8 @@ export interface WorldMapOrigin {
 
 /**
  * Caméra de la carte du monde : un centre en pixels de carte, un cran de `WORLD_MAP_ZOOMS`. Elle suit une
- * cible (Red, ou le curseur clavier) tant que `follow` vaut vrai ; un glissé la libère. Elle ne montre
- * jamais le bord du cadre (les crans trop petits pour l'écran sont sautés), sauf celui du Japon vu de loin.
+ * cible (Red, ou le curseur clavier) tant que `follow` vaut vrai ; un glissé la libère. Un cadre plus petit que
+ * l'écran se centre : la mer continue au-delà.
  */
 export class WorldMapCamera {
   x = 0;
@@ -43,8 +43,6 @@ export class WorldMapCamera {
   constructor(
     private readonly frameWidth: number,
     private readonly frameHeight: number,
-    /** Le Japon entier se voit de loin, bords compris. */
-    private readonly hasOverview: boolean,
   ) {}
 
   /** Vue de loin : villes en points, sans icônes ni décor. */
@@ -81,24 +79,10 @@ export class WorldMapCamera {
     };
   }
 
-  /**
-   * Le plus petit cran dont la vue tient dans le cadre, à la taille actuelle de l'écran ; pour une carte qui se
-   * voit de loin, le premier, sauf sur un écran si large qu'elle s'y perdrait dans la mer.
-   */
+  /** Le premier cran, sauf sur un écran si large que la carte s'y perdrait dans la mer. */
   minZoomIndex(): number {
-    if (this.hasOverview) {
-      const drawnWidth = this.frameWidth * (WORLD_MAP_ZOOMS[0] ?? 1) * this.devicePixelRatio;
-      return drawnWidth >= this.width * WORLD_MAP_OVERVIEW_MIN_SHARE
-        ? 0
-        : WORLD_MAP_NEAR_ZOOM_INDEX;
-    }
-    const index = WORLD_MAP_ZOOMS.findIndex(
-      (zoom, zoomIndex) =>
-        zoomIndex >= WORLD_MAP_NEAR_ZOOM_INDEX &&
-        this.frameWidth * zoom * this.devicePixelRatio >= this.width &&
-        this.frameHeight * zoom * this.devicePixelRatio >= this.height,
-    );
-    return index < 0 ? WORLD_MAP_ZOOMS.length - 1 : index;
+    const drawnWidth = this.frameWidth * (WORLD_MAP_ZOOMS[0] ?? 1) * this.devicePixelRatio;
+    return drawnWidth >= this.width * WORLD_MAP_OVERVIEW_MIN_SHARE ? 0 : WORLD_MAP_NEAR_ZOOM_INDEX;
   }
 
   /** Garde la vue dans le cadre : remonte au plus petit cran permis, puis borne le centre. */

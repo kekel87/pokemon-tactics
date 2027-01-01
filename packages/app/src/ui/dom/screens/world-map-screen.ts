@@ -45,9 +45,9 @@ import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
 } from "../../../adventure/world-map/load-world-map-atlas";
+import { zoneOf } from "../../../adventure/world-map/map-zones";
 import { pixelIcon } from "../../../adventure/world-map/pixel-icon";
 import { coverCrossing, uncoverCrossing } from "../../../adventure/world-map/region-crossing";
-import { REGION_MAP_LOOKS } from "../../../adventure/world-map/region-map-look";
 import {
   closedNeighbours,
   loadShownMap,
@@ -118,7 +118,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       let shown: ShownMap;
       try {
         [atlas, map, shown] = await Promise.all([
-          loadWorldMapAtlas(REGION_MAP_LOOKS[region.id].atlas),
+          loadWorldMapAtlas(zoneOf(region.id).atlas),
           region.loadWorldMap(),
           loadShownMap(save),
           trainerPortraits.load(),

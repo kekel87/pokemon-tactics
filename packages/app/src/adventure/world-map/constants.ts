@@ -18,8 +18,11 @@ export const WORLD_MAP_NEAR_ZOOM_INDEX = 1;
 /** Part de la largeur de l'écran que la carte vue de loin doit remplir. */
 export const WORLD_MAP_OVERVIEW_MIN_SHARE = 0.66;
 export const WORLD_MAP_DEFAULT_ZOOM_INDEX = 2;
-/** Largeur du fondu au bord du Japon, en pixels de carte. */
-export const WORLD_MAP_EDGE_FADE = 700;
+/**
+ * La mer habitée au-delà du cadre (nuages, nageurs), en pixels de carte : ce qu'un écran 4K montre de plus que la
+ * plus petite carte, vue de loin.
+ */
+export const WORLD_MAP_SEA_MARGIN = 2000;
 
 /** Ordre de dessin du canvas : chaque passe porte sa profondeur, la plus basse d'abord. */
 export const DEPTH_WORLD_MAP_WATER = 0;
@@ -51,7 +54,6 @@ export const DEPTH_WORLD_MAP_LABELS = 18;
 export const DEPTH_WORLD_MAP_BUBBLES = 19;
 
 export const WORLD_MAP_ABYSS_COLOR = "#2050a8";
-export const WORLD_MAP_ABYSS_CLEAR_COLOR = "#2050a800";
 /** Le Train Magnétique : traverses, ballast et rails, en couleur, largeur et tirets (demi-pixels de sprite). */
 export const WORLD_MAP_RAIL_STROKES: readonly (readonly [string, number, readonly number[]])[] = [
   ["#6a4830", 11, [2, 4]],
@@ -147,7 +149,8 @@ export const WORLD_MAP_CLOUD_OVER_RED_ALPHA = 0.12;
 export const WORLD_MAP_CLOUD_SHADOW_ALPHA = 0.2;
 /** Les nuages suivent l'échelle de la carte, pas celle des sprites : dessinés ×2. */
 export const WORLD_MAP_CLOUD_SCALE = 2;
-export const WORLD_MAP_CLOUD_COUNT = 30;
+/** Pixels de carte, au carré, par nuage. */
+export const WORLD_MAP_CLOUD_AREA = 700_000;
 /** Décalage de l'ombre d'un nuage au sol, en pixels de carte (soleil au nord-ouest). */
 export const WORLD_MAP_CLOUD_SHADOW_OFFSET = { x: 68, y: 104 } as const;
 /** Vitesse de dérive des nuages, en pixels de carte par seconde. */

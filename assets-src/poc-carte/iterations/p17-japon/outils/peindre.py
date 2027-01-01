@@ -171,6 +171,15 @@ def specks(mask, limit):
 
 puddles, crumbs = specks(~land, 260), specks(land, 40)
 land = (land | puddles) & ~crumbs
+# Une terre sans lieu que le cadre coupe (Corée, Sibérie) est rendue à la mer : aucun bord ne se voit.
+shape = Image.fromarray(np.where(land, 255, 0).astype(np.uint8)).copy()
+for x, y in [(x, y) for x in range(W) for y in (0, H - 1)] + [(x, y) for y in range(H) for x in (0, W - 1)]:
+    if shape.getpixel((x, y)) == 255:
+        ImageDraw.floodfill(shape, (x, y), 128)
+cut = np.asarray(shape) == 128
+assert not any(cut[int(n[1]), int(n[0])] for n in net["nodes"]), "un lieu sur une terre coupée"
+print("terres coupées rendues à la mer", int(cut.sum()))
+land &= ~cut
 np.save(f"{SRC}/terre.npy", land)
 print("flaques", int(puddles.sum()), "miettes", int(crumbs.sum()))
 
@@ -182,6 +191,8 @@ say("distances à la terre")
 # Un îlot n'a pas le plateau d'une grande côte.
 shelf = np.clip(blur(land.astype(np.float32), 34) / 0.2, 0, 1)
 depth = far * (1 + 1.5 * (1 - shelf)) + noise(46, 31) * 30 * np.clip(far / 40, 0, 1) + noise(17, 32) * 9 * np.clip(far / 14, 0, 1)
+# Au bord, toujours les abysses : l'écran prolonge la mer au-delà.
+depth += (1 - step(np.minimum.reduce([gx, gy, W - 1 - gx, H - 1 - gy]).astype(np.float32), 4, 60)) * 110
 ABYSS = (32, 80, 168)
 image = np.zeros((H, W, 3), np.uint8)
 image[:] = ABYSS

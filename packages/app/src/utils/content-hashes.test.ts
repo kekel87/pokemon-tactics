@@ -14,10 +14,10 @@ import trainerPortraits from "../../public/assets/sprites/trainer-portraits.json
 import alolaMapManifest from "../../public/assets/world-map/world-map-alola.json" with {
   type: "json",
 };
-import worldMapManifest from "../../public/assets/world-map/world-map-japan.json" with {
+import europeMapManifest from "../../public/assets/world-map/world-map-europe.json" with {
   type: "json",
 };
-import kalosMapManifest from "../../public/assets/world-map/world-map-kalos.json" with {
+import worldMapManifest from "../../public/assets/world-map/world-map-japan.json" with {
   type: "json",
 };
 import unovaMapManifest from "../../public/assets/world-map/world-map-unova.json" with {
@@ -40,7 +40,7 @@ const HASHED_FILES: readonly (readonly [path: string, hash: string])[] = [
   ["assets/sprites/trainer-portraits.png", trainerPortraits.imageHash],
   ["assets/sprites/adventure-items.png", adventureItems.imageHash],
   ["assets/world-map/world-map-japan.png", worldMapManifest.imageHash],
-  ["assets/world-map/world-map-kalos.png", kalosMapManifest.imageHash],
+  ["assets/world-map/world-map-europe.png", europeMapManifest.imageHash],
   ["assets/world-map/world-map-alola.png", alolaMapManifest.imageHash],
   ["assets/world-map/world-map-unova.png", unovaMapManifest.imageHash],
   [moveEffectSheet, moveEffectHash],

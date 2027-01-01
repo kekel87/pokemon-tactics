@@ -1,14 +1,6 @@
 import { WorldMapEdgeKind, type WorldMapPoint } from "@pokemon-tactic/core";
 import { AdventureRegionId } from "@pokemon-tactic/data";
-import type { NeighbourNode } from "./japan-map";
-
-/** Une ligne d'une région à l'autre, en pixels de la carte du Japon. */
-interface JapanLink {
-  readonly from: NeighbourNode;
-  readonly to: NeighbourNode;
-  readonly kind: WorldMapEdgeKind;
-  readonly points: readonly WorldMapPoint[];
-}
+import { type NeighbourNode, smoothed, type ZoneLink } from "./zone-map";
 
 const OLIVINE: NeighbourNode = { region: AdventureRegionId.Johto, id: "olivine-city" };
 const VERMILION: NeighbourNode = { region: AdventureRegionId.Kanto, id: "vermilion-city" };
@@ -32,33 +24,12 @@ const INTO_VERMILION: readonly WorldMapPoint[] = [
   [3673, 3826],
 ];
 
-const CORNER_CUTS = 4;
-
-/** Arrondit un tracé : chaque angle est coupé, plusieurs fois ; les deux bouts ne bougent pas. */
-function smoothed(points: readonly WorldMapPoint[]): readonly WorldMapPoint[] {
-  let line = points;
-  for (let round = 0; round < CORNER_CUTS; round++) {
-    line = line.flatMap(([x, y], index): WorldMapPoint[] => {
-      const next = line[index + 1];
-      if (next === undefined) {
-        return [[x, y]];
-      }
-      const at = (share: number): WorldMapPoint => [
-        x + (next[0] - x) * share,
-        y + (next[1] - y) * share,
-      ];
-      return index === 0 ? [[x, y], at(0.75)] : [at(0.25), at(0.75)];
-    });
-  }
-  return line;
-}
-
 /**
  * Le Train Magnétique et l'Aquaria viennent des jeux ; les bateaux de Poivressel et de Rivamar, deux ports, relient
  * Hoenn et Sinnoh. Celui de Sinnoh part de Carmin : d'Oliville, aucune mer ne mène au nord. Les routes de Kanto et de
  * Johto, elles, se touchent déjà à la Route Victoire.
  */
-export const JAPAN_LINKS: readonly JapanLink[] = [
+export const JAPAN_LINKS: readonly ZoneLink[] = [
   {
     from: { region: AdventureRegionId.Kanto, id: "saffron-city" },
     to: { region: AdventureRegionId.Johto, id: "goldenrod-city" },

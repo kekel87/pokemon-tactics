@@ -253,7 +253,9 @@ export function paintTerrain(terrain: Terrain): { water: ReliefLayer; land: Reli
     const depth =
       distance * (1 + 1.5 * (1 - shelf)) +
       noise(x, y, 46, 31) * 30 * Math.min(1, distance / 40) +
-      noise(x, y, 17, 32) * 9 * Math.min(1, distance / 14);
+      noise(x, y, 17, 32) * 9 * Math.min(1, distance / 14) +
+      // Au bord, toujours les abysses : l'écran prolonge la mer au-delà.
+      (1 - smoothstep(Math.min(x, y, width - 1 - x, height - 1 - y), 4, 60)) * 110;
     const band = SEA.findIndex(
       ({ limit }) => depth <= limit || (checker && depth <= limit * 1.05 + 1.2),
     );
