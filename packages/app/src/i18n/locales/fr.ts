@@ -386,6 +386,7 @@ const fr: Translations = {
   "worldMap.caveFloor": "{place} · salle {floor} / {floors}",
   "worldMap.siteFloor": "{place} · {floor} / {floors}",
   "worldMap.goHere": "Aller ici",
+  "worldMap.flyHere": "Voler jusqu'ici",
   "worldMap.kind.town": "Ville",
   "worldMap.kind.place": "Lieu",
   "worldMap.kind.step": "Étape",

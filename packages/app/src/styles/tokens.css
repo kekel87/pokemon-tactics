@@ -157,6 +157,8 @@
   --color-adventure-meter-track: rgb(0 0 0 / 35%);
   /* Voile de la carte du monde pendant un dialogue (l'ancien `brightness(0.6)`). */
   --color-dialogue-dim: rgb(0 0 0 / 40%);
+  /* La mer autour du planisphère, celle des cartes du monde (`WORLD_MAP_ABYSS_COLOR`). */
+  --color-world-sea: #2050a8;
   --color-evolution-backdrop: rgb(8 12 32 / 92%);
   --color-evolution-glow: var(--blue-400);
   --color-hp-high: var(--green-600);

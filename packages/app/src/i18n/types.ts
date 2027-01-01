@@ -382,6 +382,7 @@ export interface Translations {
   "worldMap.caveFloor": string;
   "worldMap.siteFloor": string;
   "worldMap.goHere": string;
+  "worldMap.flyHere": string;
   "worldMap.kind.town": string;
   "worldMap.kind.place": string;
   "worldMap.kind.step": string;

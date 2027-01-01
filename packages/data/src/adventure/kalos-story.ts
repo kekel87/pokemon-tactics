@@ -93,7 +93,7 @@ const bird = <const Species extends string>(starter: string, species: Species) =
 
 export const KALOS_STORY = {
   home: "vaniville-town",
-  gateway: "pokemon-league",
+  flight: { badge: "plant-badge" },
   intro: {
     doneFlag: KalosFlag.IntroDone,
     hello: [

@@ -9,22 +9,38 @@ import { loadImage } from "./load-world-map-atlas";
 /** Les animations de repos essayées dans l'ordre, face au joueur. */
 const RESTING = ["Idle", "FlyingIdle", "Hover", "Walk"] as const;
 
-/** Les images de repos d'une espèce, de face, dans l'ordre, et le nom de leur animation. */
-export function restingAnimation(frames: Readonly<Record<string, AtlasFrame>>): {
+/** En vol, vers la droite. */
+const FLYING = ["Hover", "Walk", "Idle"] as const;
+
+export interface SpriteAnimation {
   readonly name: string;
   readonly frames: readonly AtlasFrame[];
-} {
-  const name = RESTING.find((animation) => frames[`${animation}-South-0`] !== undefined) ?? "Idle";
-  const resting: AtlasFrame[] = [];
-  for (
-    let frame = frames[`${name}-South-0`];
-    frame !== undefined;
-    frame = frames[`${name}-South-${resting.length}`]
-  ) {
-    resting.push(frame);
-  }
-  return { name, frames: resting };
 }
+
+/** La première des animations que l'espèce a dans cette direction, ses images dans l'ordre. */
+function firstAnimation(
+  frames: Readonly<Record<string, AtlasFrame>>,
+  names: readonly string[],
+  direction: "South" | "East",
+): SpriteAnimation {
+  const name = names.find((each) => frames[`${each}-${direction}-0`] !== undefined) ?? "Idle";
+  const found: AtlasFrame[] = [];
+  for (
+    let frame = frames[`${name}-${direction}-0`];
+    frame !== undefined;
+    frame = frames[`${name}-${direction}-${found.length}`]
+  ) {
+    found.push(frame);
+  }
+  return { name, frames: found };
+}
+
+/** Les images de repos d'une espèce, de face. */
+export const restingAnimation = (frames: Readonly<Record<string, AtlasFrame>>): SpriteAnimation =>
+  firstAnimation(frames, RESTING, "South");
+
+export const flyingAnimation = (frames: Readonly<Record<string, AtlasFrame>>): SpriteAnimation =>
+  firstAnimation(frames, FLYING, "East");
 
 /**
  * Le sprite de combat de chaque espèce, au repos et de face, sur fond transparent (la silhouette

@@ -76,10 +76,10 @@ const OPAL = person("opal");
 
 export const GALAR_STORY = {
   home: "postwick",
-  gateway: "wyndon",
+  // Le taxi de Galar sert presque dès le départ.
+  flight: { badgeCount: 1 },
   wording: {
     "league.lost": "galar.wording.leagueLost",
-    "travel.open": "galar.wording.travelOpen",
   },
   intro: {
     doneFlag: GalarFlag.IntroDone,

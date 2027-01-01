@@ -20,10 +20,12 @@ function openPanels(edit: (save: ReturnType<typeof buildTestSave>) => void = () 
   edit(save);
   startAdventure(save);
   const host = new ElementStub("div", { activeElement: null });
+  const travelled: string[] = [];
   const panels = new AdventurePanels(host as unknown as HTMLElement, {
     exportSave: () => undefined,
     quit: () => undefined,
     evolve: () => undefined,
+    travel: (region) => travelled.push(region),
     placeName: (nodeId) => nodeId,
   });
   const root = panels.element as unknown as ElementStub;
@@ -40,7 +42,7 @@ function openPanels(edit: (save: ReturnType<typeof buildTestSave>) => void = () 
       .byTestId("adv-bag-tab")
       .find(({ dataset }) => dataset.category === category)
       ?.click();
-  return { panels, root, click, openPocket };
+  return { panels, root, click, openPocket, travelled };
 }
 
 const givePokedex = (save: ReturnType<typeof buildTestSave>): void => {
@@ -69,6 +71,25 @@ describe("adventure panels and the Pokédex", () => {
     const { root } = openPanels(givePokedex);
 
     expect(root.byTestId("adv-tab-pokedex")[0]?.textContent).toBe(story("menu.pokedex"));
+  });
+
+  it("opens the world map with the first League, and flies to the region picked", () => {
+    expect(openPanels().root.byTestId("adv-tab-world")).toHaveLength(0);
+    const { panels, root, click, travelled } = openPanels((save) => {
+      save.flags.push(REGIONS.kanto.story.championFlag);
+    });
+
+    click("adv-tab-world");
+    const regions = Object.keys(REGIONS);
+    expect(regions.every((id) => root.byTestId(`adv-world-${id}`).length === 1)).toBe(true);
+    click("adv-world-kanto");
+    expect(panels.isOpen).toBe(false);
+    expect(travelled).toEqual([]);
+
+    panels.world();
+    click("adv-world-galar");
+    expect(panels.isOpen).toBe(false);
+    expect(travelled).toEqual(["galar"]);
   });
 
   it.each([["adv-team-train", "adv-settings-cancel"]])(

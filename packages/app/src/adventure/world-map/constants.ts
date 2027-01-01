@@ -52,8 +52,12 @@ export const DEPTH_WORLD_MAP_RED = 15;
 export const DEPTH_WORLD_MAP_CLOUDS = 16;
 export const DEPTH_WORLD_MAP_BIRDS = 17;
 export const DEPTH_WORLD_MAP_LABELS = 18;
+/** Red porté par son Pokémon, au-dessus de tout, noms compris. */
+export const DEPTH_WORLD_MAP_FLIGHT = 19;
 /** Bulles « ! » (quête, Red repéré), par-dessus les noms et hors de la teinte du jour. */
-export const DEPTH_WORLD_MAP_BUBBLES = 19;
+export const DEPTH_WORLD_MAP_BUBBLES = 20;
+/** Hauteur d'un vol au-dessus de son ombre, en pixels de sprite. */
+export const WORLD_MAP_FLIGHT_HEIGHT = 26;
 
 export const WORLD_MAP_ABYSS_COLOR = "#2050a8";
 /** Le Train Magnétique : traverses, ballast et rails, en couleur, largeur et tirets (demi-pixels de sprite). */

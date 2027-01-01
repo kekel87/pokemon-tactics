@@ -6,7 +6,6 @@ import { receiveGain } from "../story/story-gain";
 import { visitLines } from "../story/story-lines";
 import { story } from "../story/story-text";
 import {
-  Flag,
   KeyItem,
   rivalAt,
   siteCleared,
@@ -18,10 +17,11 @@ import {
 import { wildSightings } from "../story/wild-sightings";
 import { type AdventureSave, createOwnedPokemon, maxHpOf, migrateSave } from "./adventure-save";
 import { setFlag } from "./adventure-store";
-import { departuresAt, travelToRegion } from "./region-travel";
+import { canFlyAbroad } from "./flight";
+import { travelToRegion } from "./region-travel";
 import { buildTestSave } from "./test-saves";
 
-const { Alola, Galar, Hoenn, Johto, Kalos, Kanto, Paldea, Sinnoh, Unova } = AdventureRegionId;
+const { Hoenn, Johto, Kanto } = AdventureRegionId;
 
 /** Kanto fini, puis Johto commencé avec Héricendre. */
 function inJohto() {
@@ -31,55 +31,6 @@ function inJohto() {
   setFlag(save, JohtoFlag.IntroDone);
   return save;
 }
-
-describe("departuresAt", () => {
-  it("opens the other regions from the first town and the League once it is won, not before", () => {
-    const save = buildTestSave("kanto-fini");
-    const others = [Johto, Hoenn, Sinnoh, Unova, Kalos, Alola, Galar, Paldea];
-
-    expect(departuresAt(save, "indigo-plateau")).toEqual(others);
-    expect(departuresAt(save, "pallet-town")).toEqual(others);
-    expect(departuresAt(save, "cerulean-city")).toEqual([]);
-    save.flags = save.flags.filter((flag) => flag !== Flag.HallOfFame);
-    expect(departuresAt(save, "indigo-plateau")).toEqual([]);
-  });
-
-  it("opens the other regions from Johto's Indigo Plateau too", () => {
-    expect(departuresAt(buildTestSave("johto-lugia"), "indigo-plateau")).toEqual([
-      Kanto,
-      Hoenn,
-      Sinnoh,
-      Unova,
-      Kalos,
-      Alola,
-      Galar,
-      Paldea,
-    ]);
-  });
-
-  it("opens the other regions from Ever Grande City, once the League of Hoenn is won", () => {
-    expect(departuresAt(buildTestSave("hoenn-fini"), "ever-grande-city")).toEqual([
-      Kanto,
-      Johto,
-      Sinnoh,
-      Unova,
-      Kalos,
-      Alola,
-      Galar,
-      Paldea,
-    ]);
-    expect(departuresAt(buildTestSave("hoenn-ligue"), "ever-grande-city")).toEqual([]);
-  });
-
-  it("lets a region begun be left for any other, without winning its League", () => {
-    const save = inJohto();
-    const others = [Kanto, Hoenn, Sinnoh, Unova, Kalos, Alola, Galar, Paldea];
-
-    expect(departuresAt(save, "new-bark-town")).toEqual(others);
-    expect(departuresAt(save, "indigo-plateau")).toEqual(others);
-    expect(departuresAt(buildTestSave("johto-depart"), "new-bark-town")).toEqual([]);
-  });
-});
 
 describe("travelToRegion", () => {
   it("keeps the team, box, bag, money, Pokédex and badges, and starts at the first town", () => {
@@ -195,16 +146,7 @@ describe("the save of a player who travelled", () => {
     const opened = migrateSave(JSON.parse(JSON.stringify(old)));
 
     expect(opened).toEqual({ ...old, region: Kanto });
-    expect(departuresAt(opened, "indigo-plateau")).toEqual([
-      Johto,
-      Hoenn,
-      Sinnoh,
-      Unova,
-      Kalos,
-      Alola,
-      Galar,
-      Paldea,
-    ]);
+    expect(canFlyAbroad(opened)).toBe(true);
   });
 
   it("keeps three regions apart: each one is found as it was left", () => {
@@ -213,7 +155,6 @@ describe("the save of a player who travelled", () => {
     travelToRegion(save, Hoenn);
 
     expect(save.position).toBe("littleroot-town");
-    expect(departuresAt(save, "littleroot-town")).toContain(Johto);
     expect(migrateSave(JSON.parse(JSON.stringify(save)))).toEqual(save);
     travelToRegion(save, Johto);
     expect(save.position).toBe("new-bark-town");

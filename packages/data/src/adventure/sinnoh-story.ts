@@ -95,7 +95,7 @@ const CYNTHIA = {
 
 export const SINNOH_STORY = {
   home: "twinleaf-town",
-  gateway: "pokemon-league",
+  flight: { badge: "cobble-badge" },
   intro: {
     doneFlag: SinnohFlag.IntroDone,
     hello: [

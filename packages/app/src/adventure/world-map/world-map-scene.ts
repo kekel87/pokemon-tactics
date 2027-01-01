@@ -74,6 +74,8 @@ export class WorldMapScene {
   sleepers: readonly SleepingSnorlax[] = [];
   /** Les rencontres sauvages visibles, chacune sur son étape (plan 310). */
   sightings: readonly WildSighting[] = [];
+  /** L'espèce qui porte Red en vol. */
+  private bearer: string | null = null;
   /** La carte vient d'être peinte pour la première fois. */
   onFirstPaint: (() => void) | null = null;
   /** Un clic sur un lieu fermé : l'écran dit pourquoi. */
@@ -139,6 +141,7 @@ export class WorldMapScene {
         alerted: this.alerted,
         sleepers: this.sleepers,
         sightings: this.sightings,
+        bearer: this.bearer,
       });
       this.onFirstPaint?.();
       this.onFirstPaint = null;
@@ -288,6 +291,19 @@ export class WorldMapScene {
     if (!this.traveller.redirect(path)) {
       return;
     }
+    this.followRed();
+    this.refreshReachable();
+    this.onTravellerChanged();
+  }
+
+  /** S'envole pour une ville, porté par `bearer` ; rien si Red est déjà en route. */
+  flyTo(town: string, bearer: string): void {
+    if (this.traveller.moving) {
+      return;
+    }
+    this.bearer = bearer;
+    this.traveller.flyTo(town);
+    this.clearCursor();
     this.followRed();
     this.refreshReachable();
     this.onTravellerChanged();

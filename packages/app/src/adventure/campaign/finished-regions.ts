@@ -8,6 +8,8 @@ import { hasFlag } from "./adventure-store";
  */
 export const OPENS_AFTER = {
   statPoints: 1,
+  /** Le permis international, qui ouvre le planisphère. */
+  worldFlight: 1,
   /** Sans Méga-Anneau, on voit briller les gemmes sans pouvoir les prendre. */
   shiningStones: 1,
   nature: 2,

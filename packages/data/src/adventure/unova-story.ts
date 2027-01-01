@@ -122,7 +122,8 @@ const monkey = <const Species extends string>(starter: string, species: Species)
 
 export const UNOVA_STORY = {
   home: "nuvema-town",
-  gateway: "pokemon-league",
+  // Bianca donne Vol sur la route de Port Yoneuve, juste après Inezia, sans exiger de badge.
+  flight: { badge: "bolt-badge" },
   intro: {
     doneFlag: UnovaFlag.IntroDone,
     hello: [

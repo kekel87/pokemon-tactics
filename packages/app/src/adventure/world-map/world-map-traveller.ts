@@ -38,6 +38,20 @@ function pointAlong(points: readonly WorldMapPoint[], distance: number): PointAl
   return { x: endX, y: endY, dx: endX - startX, dy: endY - startY };
 }
 
+/** Un vol vers une ville : Red quitte les chemins, porté en ligne droite. */
+interface Flight {
+  readonly to: string;
+  readonly from: WorldMapPoint;
+  readonly seconds: number;
+  elapsed: number;
+}
+
+/** Un vol dure selon sa distance, en pixels de carte par seconde, sans jamais traîner. */
+const FLIGHT_SPEED = 900;
+const FLIGHT_SECONDS = { min: 1.4, max: 3.2 } as const;
+/** La caméra suit un vol sans se laisser distancer. */
+const FLIGHT_PACE = 8;
+
 /** Red sur la carte du monde : son nœud, sa position, le trajet en cours le long des `WorldMapStep`. */
 export class WorldMapTraveller {
   node: string;
@@ -48,6 +62,7 @@ export class WorldMapTraveller {
   /** Liaison en cours de parcours, `null` à l'arrêt. */
   segment: WorldMapStep | null = null;
   progress = 0;
+  private flight: Flight | null = null;
   private queue: WorldMapStep[] = [];
   /**
    * Consulté à chaque nœud atteint (Aventure, plan 255) : vrai arrête Red ici (dresseur, rencontre,
@@ -71,7 +86,7 @@ export class WorldMapTraveller {
 
   /** Le nœud d'où part un nouveau trajet : celui où Red s'arrête, ou celui qu'il est en train de rejoindre. */
   get origin(): string {
-    return this.segment ? this.segment.to : this.node;
+    return this.flight?.to ?? this.segment?.to ?? this.node;
   }
 
   /** Sous terre : sur un souterrain, ou arrêté dans une salle de grotte, entrée comprise. */
@@ -95,7 +110,12 @@ export class WorldMapTraveller {
   }
 
   get moving(): boolean {
-    return this.segment !== null;
+    return this.segment !== null || this.flight !== null;
+  }
+
+  /** La part du vol déjà faite, de 0 à 1 ; `null` au sol. */
+  get flown(): number | null {
+    return this.flight && this.flight.elapsed / this.flight.seconds;
   }
 
   /** Combien de fois plus vite qu'à pied Red avance : ses pas et la caméra suivent. */
@@ -107,6 +127,9 @@ export class WorldMapTraveller {
 
   /** La vitesse de Red par rapport à la marche, bateau et train compris : la caméra la suit. */
   get pace(): number {
+    if (this.flight !== null) {
+      return FLIGHT_PACE;
+    }
     return this.segment === null
       ? 1
       : (TRAVEL_SPEED[this.segment.edge.kind] * this.speedFactor) /
@@ -120,7 +143,7 @@ export class WorldMapTraveller {
 
   /** Le nœud où le trajet en cours s'arrête, `null` à l'arrêt. */
   get destination(): string | null {
-    return (this.queue.at(-1) ?? this.segment)?.to ?? null;
+    return this.flight?.to ?? (this.queue.at(-1) ?? this.segment)?.to ?? null;
   }
 
   /** Part sur `path` (qui commence à `origin`) ; un trajet vide arrête Red au prochain nœud. */
@@ -136,15 +159,55 @@ export class WorldMapTraveller {
    * marche, il désigne l'étape que Red rejoint : il s'y arrête.
    */
   redirect(path: readonly WorldMapStep[] | null): boolean {
-    if (path === null || (path.length === 0 && !this.moving)) {
+    if (path === null || this.flight !== null || (path.length === 0 && !this.moving)) {
       return false;
     }
     this.follow(path);
     return true;
   }
 
+  /** S'envole pour `to`, à l'arrêt seulement. */
+  flyTo(to: string): void {
+    if (this.moving || to === this.node) {
+      return;
+    }
+    const town = this.graph.node(to);
+    const seconds = Math.hypot(town.x - this.x, town.y - this.y) / FLIGHT_SPEED;
+    this.flight = {
+      to,
+      from: [this.x, this.y],
+      seconds: Math.min(FLIGHT_SECONDS.max, Math.max(FLIGHT_SECONDS.min, seconds)),
+      elapsed: 0,
+    };
+    this.direction = town.x < this.x ? ScreenDirection.Left : ScreenDirection.Right;
+  }
+
+  private updateFlight(flight: Flight, deltaSeconds: number): boolean {
+    flight.elapsed += deltaSeconds;
+    const town = this.graph.node(flight.to);
+    const share = flight.elapsed / flight.seconds;
+    if (share < 1) {
+      // Départ et arrivée en douceur.
+      const eased = share * share * (3 - 2 * share);
+      const [x, y] = flight.from;
+      this.x = x + (town.x - x) * eased;
+      this.y = y + (town.y - y) * eased;
+      return false;
+    }
+    this.flight = null;
+    this.node = flight.to;
+    this.x = town.x;
+    this.y = town.y;
+    this.direction = ScreenDirection.Down;
+    this.arrivalGuard?.(flight.to, null);
+    return true;
+  }
+
   /** Avance de `deltaSeconds` secondes ; rend vrai quand Red atteint un nœud (le panneau change). */
   update(deltaSeconds: number): boolean {
+    if (this.flight !== null) {
+      return this.updateFlight(this.flight, deltaSeconds);
+    }
     const segment = this.segment;
     if (!segment) {
       return false;

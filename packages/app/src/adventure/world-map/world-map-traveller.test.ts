@@ -36,6 +36,28 @@ describe("a new destination for Red", () => {
   });
 });
 
+describe("Red in flight", () => {
+  it("goes straight to the town, ignores a new path on the way, and stops there once", () => {
+    const traveller = new WorldMapTraveller(graph, "pallet-town");
+    const reached: string[] = [];
+    traveller.arrivalGuard = (node) => {
+      reached.push(node);
+      return false;
+    };
+
+    traveller.flyTo("celadon-city");
+    expect(traveller.destination).toBe("celadon-city");
+    expect(traveller.redirect([])).toBe(false);
+    while (traveller.moving) {
+      traveller.update(0.05);
+    }
+
+    const town = graph.node("celadon-city");
+    expect(traveller).toMatchObject({ node: "celadon-city", x: town.x, y: town.y, flown: null });
+    expect(reached).toEqual(["celadon-city"]);
+  });
+});
+
 describe("Red on his bike", () => {
   function secondsTo(from: string, to: string, rides: (from: string, to: string) => boolean) {
     const { traveller } = setOut(from, to);

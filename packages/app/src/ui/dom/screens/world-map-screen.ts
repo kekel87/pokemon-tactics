@@ -1,5 +1,5 @@
 import "../../../styles/world-map.css";
-import type { WorldMap, WorldMapNode } from "@pokemon-tactic/core";
+import { type WorldMap, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
 import { uiScaleFor } from "@pokemon-tactic/ui-dom";
 import { exportAdventureSave } from "../../../adventure/campaign/adventure-save";
 import {
@@ -9,6 +9,7 @@ import {
   requireAdventure,
   updateAdventure,
 } from "../../../adventure/campaign/adventure-store";
+import { canFlyAbroad, canLandIn, FLIGHT_BEARERS } from "../../../adventure/campaign/flight";
 import { travelToRegion } from "../../../adventure/campaign/region-travel";
 import { createSavedNotice } from "../../../adventure/campaign/saved-notice";
 import { showUnsavedNotice } from "../../../adventure/campaign/unsaved-notice";
@@ -168,6 +169,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         exportSave: () => exportAdventureSave(requireAdventure()),
         quit: () => navigate("main-menu", undefined),
         evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
+        travel: (region) => director.travel(region),
         placeName: (nodeId) => siteLabel(current.graph.node(nodeId)),
       });
       const director = new AdventureDirector({
@@ -218,9 +220,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const teamBar = el("div", "adv-bar", "adventure-team-bar");
       const money = el("span", "adv-money", "adventure-money");
       const pokedexButton = hudButton(story("menu.pokedex"), () => panels.pokedex());
+      const worldButton = hudButton(story("menu.world"), () => panels.world());
       const refreshHud = (save = requireAdventure()): void => {
         money.textContent = story("settings.price", { price: save.money });
         pokedexButton.hidden = !hasKeyItem(save, KeyItem.Pokedex);
+        worldButton.hidden = !canFlyAbroad(save);
         teamBar.replaceChildren(
           ...teamBarCells(save, (uid) => {
             if (!overlayOpen()) {
@@ -255,6 +259,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         hudButton(story("menu.team"), () => panels.team()),
         hudButton(story("menu.bag"), () => panels.bag()),
         pokedexButton,
+        worldButton,
         rideButton,
       );
       if (params !== undefined && "loadFailure" in params) {
@@ -413,6 +418,19 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       );
       stage.append(ui);
 
+      /** Red s'envole de la surface, à l'arrêt, vers une ville ouverte de cette région ou de sa voisine. */
+      const canFlyTo = (town: string): boolean => {
+        if (current.locked.has(town) || current.traveller.moving || current.traveller.underground) {
+          return false;
+        }
+        const place = shown.neighbours.get(town) ?? { region: region.id, id: town };
+        return canLandIn(requireAdventure(), place.region, place.id);
+      };
+      const fly = (town: string): void => {
+        arrivalAction = null;
+        current.flyTo(town, FLIGHT_BEARERS[region.id]);
+      };
+
       const actionsFor = (node: WorldMapNode): WorldMapActionItem[] => {
         if (current.isHere(node.id)) {
           return localActions(node);
@@ -420,6 +438,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         const items: WorldMapActionItem[] = [
           { label: t("worldMap.goHere"), run: () => travel(node.id) },
         ];
+        if (node.kind === WorldMapNodeKind.Town && canFlyTo(node.id)) {
+          items.push({ label: t("worldMap.flyHere"), run: () => fly(node.id) });
+        }
         // Un lieu d'une autre région n'a ses actions qu'une fois sa carte chargée.
         if (current.locked.has(node.id) || shown.neighbours.has(node.id)) {
           return items;

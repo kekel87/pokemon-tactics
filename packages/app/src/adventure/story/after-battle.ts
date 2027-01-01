@@ -10,6 +10,8 @@ import {
 } from "../campaign/adventure-combat";
 import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
+import { finishedRegionCount, OPENS_AFTER } from "../campaign/finished-regions";
+import { opensFlight } from "../campaign/flight";
 import { buildOutcomeRewards } from "../campaign/outcome-rewards";
 import type { DialogueBox } from "../dialogue/dialogue-box";
 import { regionalKey } from "./regional-text";
@@ -154,6 +156,11 @@ export class AfterBattle {
         await dialogue.say(
           obtainedLine(regionalKey(save, "badge.got"), { badge: badgeName(badge) }),
         );
+        if (opensFlight(save, badge)) {
+          await dialogue.say(
+            obtainedLine("travel.license", { region: story(regionOf(save).name) }),
+          );
+        }
       }
       for (const line of lines) {
         if (line.kind === "machine") {
@@ -243,7 +250,10 @@ export async function giveSiteReward(
       narrationLine(text, {
         team: save.team.map((pokemon) => pokemonName(pokemon.species)).join(", "),
       }),
-      narrationLine(regionalKey(save, "travel.open")),
+      // Le permis international ne se reçoit qu'une fois, à la première Ligue.
+      ...(finishedRegionCount(save) === OPENS_AFTER.worldFlight
+        ? [narrationLine("travel.open")]
+        : []),
     ]);
     return;
   }

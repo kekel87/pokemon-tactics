@@ -692,6 +692,58 @@
     scroll-padding-block: var(--spacing-lg);
   }
 
+  /* Le planisphère garde ses proportions dans la place qui reste, et ses étiquettes suivent sa taille. */
+  .adv-full-body:has(.adv-world) {
+    container-type: size;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: var(--color-world-sea);
+  }
+
+  .adv-world {
+    position: relative;
+    flex: none;
+    inline-size: min(100cqi, 100cqb * 16 / 9);
+    aspect-ratio: 16 / 9;
+  }
+
+  .adv-world-image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    /* Hors du 16:9, les nuages du bord se fondent dans la mer au lieu d'être coupés. */
+    mask-image: linear-gradient(to right, transparent, black 5%);
+    image-rendering: pixelated;
+  }
+
+  .adv-world-region {
+    position: absolute;
+    display: grid;
+    gap: 2px;
+    justify-items: center;
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    translate: -50% -50%;
+    font: inherit;
+    line-height: 1.1;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--color-accent);
+    }
+
+    &[aria-current="location"] {
+      border: 2px solid var(--color-accent);
+    }
+  }
+
   .adv-slots {
     display: grid;
     flex: none;

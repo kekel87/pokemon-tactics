@@ -235,7 +235,6 @@ export type RegionWording =
   | "badge.got"
   | "panel.badgeCase"
   | "adventure.saveSummary"
-  | "travel.open"
   | "trial.next"
   | "trial.totem"
   | "league.lost";
@@ -245,8 +244,8 @@ export interface RegionStory<Text extends string> {
   readonly wording?: Partial<Readonly<Record<RegionWording, Text>>>;
   /** La ville de départ : la maison du joueur, sans Centre ni Boutique. */
   readonly home: string;
-  /** Là d'où l'on part pour une autre région, une fois la Ligue gagnée. */
-  readonly gateway: string;
+  /** Le badge qui autorise Vol dans les jeux de la région : le joueur y reçoit son Permis de Vol (`decision-1403`). */
+  readonly flight: StoryCondition;
   readonly intro: StoryIntro<Text>;
   /**
    * Début de l'id du dresseur dont le combat sert de tutoriel : bulles d'aide, attaques réduites, IA simple.

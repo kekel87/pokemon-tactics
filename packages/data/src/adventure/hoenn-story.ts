@@ -125,7 +125,7 @@ const WALLACE = {
 
 export const HOENN_STORY = {
   home: "littleroot-town",
-  gateway: "ever-grande-city",
+  flight: { badge: "feather-badge" },
   intro: {
     doneFlag: HoennFlag.IntroDone,
     hello: [

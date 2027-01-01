@@ -87,7 +87,7 @@ Chaque lot a son plan dans `docs/plans/` au moment de le lancer ; l'ordre peut b
 7. **Ouverture publique** de Kanto en accès anticipé ; puis Johto et les autres régions, comme des données en plus.
 
 Déjà arrêté le 2026-09-16 : régions reprises telles quelles (Kanto d'abord), progression par badges sans histoire
-à écrire, trajet qui prend du temps (on ne se téléporte pas), rencontres visibles sur la carte avant d'y entrer
+à écrire, trajet qui prend du temps (Vol ne mène qu'aux villes déjà visitées, `decision-1403`), rencontres visibles sur la carte avant d'y entrer
 (précisé par le plan 310, ci-dessous), rival et méchants qui se déplacent sur la carte, légendaires sans
 mécanisme de fuite (`idee-aventure-carte-en-graphe-de-noeuds`, `idee-rencontres-volontaires-plutot-qu-aleatoires`,
 `idee-pnj-mobiles-rivaux-et-team-rocket`, `idee-legendaires-errants-sans-mecanisme-de-fuite`).
@@ -184,8 +184,10 @@ jusqu'à Heatran. Changer de région :
 - **Se déplacer plus vite sur la carte** : la course du plan 253 (Maj, clavier seul) a été retirée en recette
   (2026-12-01). La **bicyclette est à l'essai, pas validée** (plan 336, branche `bicyclette`) : reçue là où chaque jeu
   la donne, elle double la vitesse sur les chemins déjà parcourus, et on en descend d'un bouton. Red se
-  dessine à vélo là où il roule ; la monture d'Alola et de Paldea n'a pas encore de dessin. Le vol d'une ville à
-  l'autre reste une idée : il remettrait en question le « on ne se téléporte pas » du 2026-09-16.
+  dessine à vélo là où il roule ; la monture d'Alola et de Paldea n'a pas encore de dessin.
+- **Permis de Vol** (plan 349, à l'essai sur la branche `permis-de-vol`, `decision-1403`) : un permis par région, au badge
+  qui autorise Vol dans ses jeux, pour voler vers ses villes déjà visitées ; un permis international à la première
+  Ligue, qui ouvre le planisphère. Le Pokémon porteur change avec la région, choix à valider par Michaël.
 - **Routes bloquées** que le joueur débloque au fur et à mesure, pour sentir la progression.
 - **Expérience par action** façon FFT (ça varie le jeu). Repli si trop complexe : comme Pokémon (expérience au K.O.,
   Multi Exp.) (`decision-1211`).
@@ -262,8 +264,7 @@ officielles Game Boy Advance d'abord, sprites Mystery Dungeon, sans se fermer au
   Kalos, Paldea), reliée par deux bateaux et un train ; Unys et Alola ont chacune leur zone. Aucun bord visible :
   une mer sans fin autour du Japon, d'Unys et d'Alola ; à l'est et au sud de l'Europe, les vrais pays voisins
   disparaissent sous les nuages (decision-1398, decision-1400).
-- **À discuter avec l'humain** : le passage d'une zone à l'autre. Il aime le dézoom jusqu'à un planisphère, avec
-  Dracolosse ou un avion pour le trajet, et que Vol serve un jour (idée `voyage-entre-zones`).
+- **D'une zone à l'autre** : le planisphère (« Monde »), une fois le permis international reçu (plan 349).
 - **Ce qui marche** : Natural Earth pour les côtes réelles, relief réel des tuiles Terrarium d'AWS, une seule rampe
   de couleurs d'altitude pour les régions et la vraie terre, côtes recalculées depuis la hauteur, calques séparés.
 - **Ce qui a été rejeté** : tuiles collées sans détourage, montagnes et rochers en sprites semés au hasard, décor

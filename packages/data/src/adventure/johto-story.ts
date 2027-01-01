@@ -73,7 +73,7 @@ const MYSTERY_EGG = "mystery-egg";
 
 export const JOHTO_STORY = {
   home: "new-bark-town",
-  gateway: "indigo-plateau",
+  flight: { badge: "storm-badge" },
   intro: {
     doneFlag: JohtoFlag.IntroDone,
     hello: [

@@ -628,14 +628,13 @@ describe("AdventureDirector, wild Pokémon in sight (plan 310)", () => {
 });
 
 describe("leaving for another region", () => {
-  const leave = () => story("menu.travel", { region: story("region.johto") });
-
-  it("offers it at Indigo Plateau, then gives a starter, sent to the PC when the team is full", async () => {
+  it("gives a starter on arrival, sent to the PC when the team is full", async () => {
     startAdventure(buildTestSave("kanto-fini"));
     const { director, said, opened } = harness();
     const team = requireAdventure().team.map(({ uid }) => uid);
 
-    await runAction(director, "indigo-plateau", leave());
+    director.travel(AdventureRegionId.Johto);
+    await flush();
     expect(opened.count).toBe(1);
     expect(requireAdventure().region).toBe("johto");
 
@@ -688,10 +687,28 @@ describe("leaving for another region", () => {
     const before = structuredClone(requireAdventure());
     const { director, opened } = harness(1);
 
-    await runAction(director, "indigo-plateau", leave());
+    director.travel(AdventureRegionId.Johto);
+    await flush();
 
     expect(opened.count).toBe(0);
     expect(requireAdventure()).toEqual(before);
+  });
+});
+
+describe("a click on the region next door", () => {
+  it("says what is missing before the first League, then offers to fly there", async () => {
+    startAdventure(buildTestSave("ligue"));
+    const early = harness();
+    early.director.tellRegion(AdventureRegionId.Johto);
+    await flush();
+    expect(early.said).toEqual([story("travel.elsewhere", { region: story("region.johto") })]);
+    expect(early.opened.count).toBe(0);
+
+    startAdventure(buildTestSave("kanto-fini"));
+    const later = harness();
+    later.director.tellRegion(AdventureRegionId.Johto);
+    await flush();
+    expect(later.opened.count).toBe(1);
   });
 });
 

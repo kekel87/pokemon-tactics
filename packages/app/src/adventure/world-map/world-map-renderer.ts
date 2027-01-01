@@ -30,6 +30,7 @@ import {
   DEPTH_WORLD_MAP_DAYLIGHT,
   DEPTH_WORLD_MAP_DECOR,
   DEPTH_WORLD_MAP_EDGES,
+  DEPTH_WORLD_MAP_FLIGHT,
   DEPTH_WORLD_MAP_FOAM,
   DEPTH_WORLD_MAP_GROUND_SHADOWS,
   DEPTH_WORLD_MAP_LABELS,
@@ -61,6 +62,7 @@ import {
   WORLD_MAP_CURSOR_COLOR,
   WORLD_MAP_DIGLETT_TIMES,
   WORLD_MAP_FLAG_COLOR,
+  WORLD_MAP_FLIGHT_HEIGHT,
   WORLD_MAP_FOAM_COLOR,
   WORLD_MAP_GLINT_COLOR,
   WORLD_MAP_INK_COLOR,
@@ -119,7 +121,7 @@ import {
   QUEST_BUBBLE_LAYERS,
   QUEST_BUBBLE_WIDTH,
 } from "./quest-bubble";
-import { restingSprite } from "./resting-sprite";
+import { flyingSprite, restingSprite } from "./resting-sprite";
 import { SiteLabelPlacement } from "./site-label-placement";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapCamera, WorldMapOrigin, WorldMapView } from "./world-map-camera";
@@ -135,6 +137,8 @@ interface WorldMapFrame {
   readonly time: number;
   readonly camera: WorldMapCamera;
   readonly traveller: WorldMapTraveller;
+  /** L'espèce qui porte Red en vol. */
+  readonly bearer: string | null;
   /** Nœud survolé ou visé au curseur : son nom s'affiche en surbrillance. */
   readonly highlighted: string | null;
   /** Curseur clavier / manette, quand il est actif. */
@@ -647,6 +651,7 @@ export class WorldMapRenderer {
       },
       { depth: DEPTH_WORLD_MAP_CLOUDS, draw: () => this.drawClouds() },
       { depth: DEPTH_WORLD_MAP_BIRDS, near: true, draw: () => this.drawBirds() },
+      { depth: DEPTH_WORLD_MAP_FLIGHT, draw: (frame) => this.drawFlight(frame) },
       { depth: DEPTH_WORLD_MAP_LABELS, draw: (frame) => this.drawLabels(frame) },
       { depth: DEPTH_WORLD_MAP_BUBBLES, near: true, draw: (frame) => this.drawChallengers(frame) },
       { depth: DEPTH_WORLD_MAP_BUBBLES, draw: (frame) => this.drawBubbles(frame) },
@@ -1564,6 +1569,9 @@ export class WorldMapRenderer {
   /** Red : à pied, sur son Pokémon en Surf, assombri sous terre ; toujours au-dessus du décor. */
   private drawRed(frame: WorldMapFrame): void {
     const traveller = frame.traveller;
+    if (traveller.flown !== null) {
+      return;
+    }
     // À l'arrêt en mer, Red reste sur son Pokémon.
     const stop = this.graph.node(traveller.node);
     const surfing =
@@ -1840,6 +1848,44 @@ export class WorldMapRenderer {
       this.drawRect(this.atlas.image, cloud.sprite, cloud.x, cloud.y, scale);
     }
     context.globalAlpha = 1;
+  }
+
+  /** Red en vol : son Pokémon monte, plane puis se pose ; son ombre reste au sol. */
+  private drawFlight({ traveller, bearer, time }: WorldMapFrame): void {
+    if (traveller.flown === null || bearer === null) {
+      return;
+    }
+    const scale = this.pmdScale();
+    const [screenX, groundY] = this.screen(traveller.x, traveller.y);
+    this.drawOval(screenX, groundY, {
+      radiusX: 9 * scale,
+      radiusY: 3.5 * scale,
+      color: WORLD_MAP_RED_SHADOW_COLOR,
+    });
+    const sprite = flyingSprite(bearer);
+    if (sprite === null) {
+      return;
+    }
+    const climb = Math.min(1, Math.sin(traveller.flown * Math.PI) * 1.6);
+    const height = Math.round(climb * WORLD_MAP_FLIGHT_HEIGHT * scale);
+    const context = this.context;
+    context.save();
+    context.translate(Math.round(screenX), Math.round(groundY - height));
+    if (traveller.direction === ScreenDirection.Left) {
+      context.scale(-1, 1);
+    }
+    context.drawImage(
+      sprite.strip,
+      sprite.frameAt(time) * sprite.width,
+      0,
+      sprite.width,
+      sprite.height,
+      Math.round((-sprite.width * scale) / 2),
+      -sprite.height * scale,
+      sprite.width * scale,
+      sprite.height * scale,
+    );
+    context.restore();
   }
 
   private drawBirds(): void {

@@ -1,6 +1,11 @@
-import { getResolvedAtlas, hasSprite, loadSprites } from "@pokemon-tactic/view-core";
+import {
+  type AtlasFrame,
+  getResolvedAtlas,
+  hasSprite,
+  loadSprites,
+} from "@pokemon-tactic/view-core";
 import { loadImage } from "./load-world-map-atlas";
-import { restingAnimation } from "./pokemon-stills";
+import { flyingAnimation, restingAnimation, type SpriteAnimation } from "./pokemon-stills";
 
 /** Cadence des durées PMD, en unités par seconde. */
 const TICKS_PER_SECOND = 60;
@@ -19,32 +24,39 @@ export interface RestingSprite {
 /** Délai avant de retenter un chargement échoué : la carte redemande le sprite à chaque image. */
 const RETRY_MS = 5000;
 
-/** `null` : en cours de chargement, espèce sans sprite, ou échec récent. */
-const sprites = new Map<string, RestingSprite | null>();
+type Pose = (frames: Readonly<Record<string, AtlasFrame>>) => SpriteAnimation;
 
-/** Rend le sprite s'il est prêt ; sinon lance son chargement et rend `null`. */
-export function restingSprite(species: string): RestingSprite | null {
-  const known = sprites.get(species);
-  if (known === undefined) {
-    sprites.set(species, null);
-    loadRestingSprite(species)
-      .then((sprite) => sprites.set(species, sprite))
-      .catch((error: unknown) => {
-        // biome-ignore lint/suspicious/noConsole: un sauvage invisible sur la carte doit laisser une trace
-        console.error(`world map: sprite of ${species} failed to load`, error);
-        setTimeout(() => sprites.delete(species), RETRY_MS);
-      });
-  }
-  return known ?? null;
+/** Les sprites d'une pose, chargés à la demande ; `null` : en cours, espèce sans sprite, ou échec récent. */
+function spritesOf(pose: Pose): (species: string) => RestingSprite | null {
+  const sprites = new Map<string, RestingSprite | null>();
+  return (species) => {
+    const known = sprites.get(species);
+    if (known === undefined) {
+      sprites.set(species, null);
+      loadSprite(species, pose)
+        .then((sprite) => sprites.set(species, sprite))
+        .catch((error: unknown) => {
+          // biome-ignore lint/suspicious/noConsole: un Pokémon invisible sur la carte doit laisser une trace
+          console.error(`world map: sprite of ${species} failed to load`, error);
+          setTimeout(() => sprites.delete(species), RETRY_MS);
+        });
+    }
+    return known ?? null;
+  };
 }
 
-async function loadRestingSprite(species: string): Promise<RestingSprite | null> {
+/** Le sprite au repos, de face. */
+export const restingSprite = spritesOf(restingAnimation);
+/** Le sprite qui vole, vers la droite. */
+export const flyingSprite = spritesOf(flyingAnimation);
+
+async function loadSprite(species: string, pose: Pose): Promise<RestingSprite | null> {
   if (!hasSprite(species)) {
     return null;
   }
   await loadSprites([species]);
   const { atlasBlobUrl, atlasJson } = getResolvedAtlas(species);
-  const { name, frames } = restingAnimation(atlasJson.frames);
+  const { name, frames } = pose(atlasJson.frames);
   const first = frames[0];
   if (first === undefined) {
     return null;

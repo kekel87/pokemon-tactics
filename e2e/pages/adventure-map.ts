@@ -23,6 +23,8 @@ export class AdventureMap {
   readonly favorite: Locator;
   /** Les cartes d'un choix entre Pokémon : starters, fossiles. */
   readonly choiceCards: Locator;
+  /** Le nom du lieu où est Red. */
+  readonly place: Locator;
   /** Un combat monté : la file des tours n'existe que dans l'écran de combat. */
   readonly combatTimeline: Locator;
 
@@ -40,6 +42,7 @@ export class AdventureMap {
     this.nicknameField = page.getByTestId("adv-rename-field");
     this.favorite = page.getByTestId("adv-favorite");
     this.choiceCards = page.locator(".adv-choice-card");
+    this.place = page.getByTestId("world-map-place");
     this.combatTimeline = page.getByTestId("timeline");
   }
 
@@ -94,6 +97,19 @@ export class AdventureMap {
     }).toPass({ timeout: 20_000 });
   }
 
+  /** Ouvre le menu du lieu distant `name`, le curseur mené jusqu'à lui par la flèche `key`. */
+  async openDistantMenu(name: string, key: "ArrowLeft" | "ArrowRight"): Promise<void> {
+    await expect(async () => {
+      await this.page.keyboard.press(key);
+      await this.openPlaceMenu();
+      if (!(await this.placeMenu.innerText()).includes(name)) {
+        await this.page.keyboard.press("Escape");
+        await expect(this.placeMenu).toBeHidden({ timeout: 500 });
+        throw new Error(`cursor not on ${name} yet`);
+      }
+    }).toPass({ timeout: 20_000, intervals: [0] });
+  }
+
   async pressDown(): Promise<void> {
     await this.page.keyboard.press("ArrowDown");
   }
@@ -137,5 +153,19 @@ export class AdventureMap {
   /** Écran `name` (Équipe, Sac…) par son bouton sur la carte. */
   async openMenuPanel(name: string): Promise<void> {
     await this.worldMap.getByRole("button", { name, exact: true }).click();
+  }
+
+  /** L'étiquette d'une région sur le planisphère. */
+  regionOnWorldMap(name: string): Locator {
+    return this.panel.getByRole("button", { name });
+  }
+
+  /** Répond à la question posée ; le premier clic peut ne faire que finir d'écrire la phrase. */
+  async answer(choice: string): Promise<void> {
+    const button = this.dialogue.getByRole("button", { name: choice, exact: true });
+    await expect(async () => {
+      await button.click({ timeout: 1000 });
+      await expect(button).toHaveCount(0, { timeout: 500 });
+    }).toPass({ timeout: 20_000 });
   }
 }

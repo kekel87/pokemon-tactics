@@ -88,6 +88,32 @@ test("§6.2 Aventure troisième Ligue : le Méga-Anneau survit à une page ferm�
   await expect(adventureMap.placeEntry("Ramasser la Méga-Gemme")).toHaveCount(0);
 });
 
+test("§6.2 Aventure Permis de Vol : Red vole vers une ville, puis vers une autre région par le planisphère", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("kanto-fini");
+  await adventureMap.continueFrom("saffron-city");
+  await adventureMap.openDistantMenu("Céladopole", "ArrowLeft");
+  await adventureMap.placeEntry("Voler jusqu'ici").click();
+  await expect(adventureMap.place).toHaveText("Céladopole");
+
+  await adventureMap.openMenuPanel("Monde");
+  await expect(adventureMap.panel).toContainText("Ligue gagnée");
+  await adventureMap.regionOnWorldMap("Paldea").click();
+  await adventureMap.advanceUntil("Partir pour Paldea");
+  await adventureMap.answer("Partir");
+  await expect(adventureMap.place).toHaveText("Cuchalaga");
+});
+
+test("§6.2 Aventure Permis de Vol : rien à voler avant le badge, ni planisphère avant la Ligue", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("carmin");
+  await adventureMap.openPlaceMenu();
+  await expect(adventureMap.placeEntry("Centre Pokémon")).toBeVisible();
+  await expect(adventureMap.worldMap.getByRole("button", { name: "Monde" })).toHaveCount(0);
+});
+
 test("§6.2 Aventure Pokédex : le panneau compte sur 151", async ({ adventureMap }) => {
   await adventureMap.openSave("azuria");
   await adventureMap.openMenuPanel("Pokédex");

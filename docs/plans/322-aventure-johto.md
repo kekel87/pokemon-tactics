@@ -209,7 +209,7 @@ sprites de grille restent empruntés à des personnages proches (`trainer-charac
 
 **Le voyage et l'obéissance** (tranche 6)
 
-- **Partir** : au Plateau Indigo ou depuis la ville de départ, une fois une première Ligue gagnée, où qu'elle soit. **Revenir** : au même endroit, ou depuis la
+- **Partir** (remplacé par le planisphère, plan 349) : au Plateau Indigo ou depuis la ville de départ, une fois une première Ligue gagnée, où qu'elle soit. **Revenir** : au même endroit, ou depuis la
   ville de départ, sans attendre d'avoir fini la seconde région. L'équipe est soignée à chaque voyage.
 - **Seconde région** : l'intro du professeur est courte et salue le Maître de la Ligue ; ni nom, ni leçon, ni tutoriel de combat.
 - **Équipe pleine** : le starter va au PC, à prendre au premier Centre Pokémon.

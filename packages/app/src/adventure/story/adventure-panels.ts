@@ -4,6 +4,7 @@ import {
   type AdventureItemId,
   type HeldItemId,
 } from "@pokemon-tactic/core";
+import type { AdventureRegionId } from "@pokemon-tactic/data";
 import { stopMenuCry } from "../../audio/audio-player";
 import { focusableWithin, focusInDirection } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
@@ -14,6 +15,7 @@ import { el } from "../../ui/dom/screens/elements";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { BoxSort } from "../campaign/box-order";
+import { canFlyAbroad } from "../campaign/flight";
 import { healWithItem } from "../campaign/heal-item";
 import { giveMegaStone, MEGA_STONE_PRICE, otherMegaStone } from "../campaign/mega-stones";
 import { PokedexFilter } from "../campaign/pokedex";
@@ -33,6 +35,7 @@ import type { PanelButton } from "./pokemon-parts";
 import { itemName, story } from "./story-text";
 import { hasKeyItem, KeyItem } from "./storyline";
 import { boxScreen, type TeamView, teamScreen } from "./team-screen";
+import { worldScreen } from "./world-screen";
 
 /** Le vendeur : chaque achat rend ce qu'il répond. */
 interface ShopClerk {
@@ -50,12 +53,14 @@ export interface PanelActions {
   /** Quitte l'Aventure pour le menu principal ; la partie est déjà enregistrée. */
   quit(): void;
   evolve(uid: string, itemId: AdventureItemId): void;
+  /** Voler vers une autre région. */
+  travel(region: AdventureRegionId): void;
   /** Le nom du lieu d'un nœud de la carte, pour les habitats du Pokédex. */
   placeName(nodeId: string): string;
 }
 
 /** Les écrans pleins, dans l'ordre de leurs onglets. */
-type FullScreen = "team" | "box" | "bag" | "pokedex";
+type FullScreen = "team" | "box" | "bag" | "pokedex" | "world";
 
 const FOCUS_ON_OPEN: Readonly<Partial<Record<FullScreen, string>>> = {
   team: "adv-team-slot",
@@ -281,6 +286,27 @@ export class AdventurePanels {
       .catch(() => undefined);
   }
 
+  /** Le planisphère, sur la région où est Red. */
+  world(): void {
+    this.show(
+      () => [
+        worldScreen({
+          save: requireAdventure(),
+          button: this.panelButton,
+          choose: (region) => {
+            const isHere = region === requireAdventure().region;
+            this.close();
+            if (!isHere) {
+              this.actions.travel(region);
+            }
+          },
+        }),
+      ],
+      "world",
+    );
+    this.focusControl(`adv-world-${requireAdventure().region}`);
+  }
+
   private open(screen: FullScreen): void {
     this.release();
     this[screen]();
@@ -288,7 +314,13 @@ export class AdventurePanels {
 
   private screens(): FullScreen[] {
     const hasPokedex = hasKeyItem(requireAdventure(), KeyItem.Pokedex);
-    return ["team", "box", "bag", ...(hasPokedex ? (["pokedex"] as const) : [])];
+    return [
+      "team",
+      "box",
+      "bag",
+      ...(hasPokedex ? (["pokedex"] as const) : []),
+      ...(canFlyAbroad(requireAdventure()) ? (["world"] as const) : []),
+    ];
   }
 
   private showTeamScreen(screen: "team" | "box", render: typeof teamScreen): void {
@@ -665,6 +697,7 @@ const SCREEN_LABELS: Readonly<Record<FullScreen, () => string>> = {
   box: () => story("panel.box"),
   bag: () => story("menu.bag"),
   pokedex: () => story("menu.pokedex"),
+  world: () => story("menu.world"),
 };
 
 function focusFirst(block: HTMLElement | undefined): void {

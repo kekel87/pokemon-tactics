@@ -225,7 +225,7 @@ export class AdventureRobot {
     return this.report;
   }
 
-  /** Rejoint le Plateau Indigo, demande à partir et ouvre la carte de l'autre région. */
+  /** Rejoint la ville de départ, où la partie attendra, puis vole vers l'autre région. */
   private async changeRegion(): Promise<void> {
     const { region } = this.options;
     const from = regionOf(requireAdventure());
@@ -242,7 +242,7 @@ export class AdventureRobot {
       }
       return true;
     });
-    await this.act("menu.travel", { region: story(REGIONS[region].name) });
+    await this.perform(() => this.director.travel(region));
     if (!this.arriving || requireAdventure().region !== region) {
       throw new RobotStop(`le voyage vers ${region} n'aboutit pas`);
     }

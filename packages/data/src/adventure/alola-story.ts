@@ -107,7 +107,8 @@ const tapu = <const Species extends string>(species: Species, nodeId: string) =>
 
 export const ALOLA_STORY = {
   home: "iki-town",
-  gateway: "pokemon-league",
+  // Dracaufeu se prête après l'épreuve de Kiawe, sur Akala.
+  flight: { badge: "akala-stamp" },
   wording: {
     "menu.gym": "alola.wording.grandTrial",
     "gym.trainer": "alola.wording.trainer",

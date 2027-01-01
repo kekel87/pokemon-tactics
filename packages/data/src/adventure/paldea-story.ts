@@ -122,7 +122,8 @@ export const PALDEA_STORY = {
     "league.lost": "paldea.wording.leagueLost",
   },
   home: "cabo-poco",
-  gateway: "paldea-league",
+  // Le taxi de Paldea sert dès le départ, et les Arènes s'y font dans n'importe quel ordre.
+  flight: { badgeCount: 1 },
   intro: {
     doneFlag: PaldeaFlag.IntroDone,
     hello: [

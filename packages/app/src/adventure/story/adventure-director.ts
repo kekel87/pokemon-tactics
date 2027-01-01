@@ -42,9 +42,10 @@ import {
   setFlag,
   updateAdventure,
 } from "../campaign/adventure-store";
+import { canFlyAbroad } from "../campaign/flight";
 import { giftLevel, risenFoe } from "../campaign/level-curve";
 import { MEGA_STONE_PRICE, megaStonesForSale } from "../campaign/mega-stones";
-import { departuresAt, hasLeft, hasTravelled, travelToRegion } from "../campaign/region-travel";
+import { hasLeft, hasTravelled, travelToRegion } from "../campaign/region-travel";
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
@@ -571,12 +572,6 @@ export class AdventureDirector {
     for (const gift of giftsAt(save, node.id)) {
       items.push({ label: story(gift.label), run: () => this.gift(gift) });
     }
-    for (const region of departuresAt(save, node.id)) {
-      items.push({
-        label: story("menu.travel", { region: story(REGIONS[region].name) }),
-        run: () => this.travel(region),
-      });
-    }
     for (const legend of legendsAt(save, node.id)) {
       items.push({
         label: story("legend.action", { pokemon: pokemonName(legend.species) }),
@@ -629,16 +624,18 @@ export class AdventureDirector {
     return items;
   }
 
-  /** Un clic sur une région voisine de la carte : d'où l'on part pour elle, ou qu'elle est encore fermée là. */
+  /** Un clic sur une région voisine de la carte : y voler, ou ce qu'il manque pour le faire. */
   tellRegion(region: AdventureRegionId): void {
-    const line = hasLeft(requireAdventure(), region)
-      ? narrationLine("lock.unreachable")
-      : narrationLine("travel.elsewhere", { region: story(REGIONS[region].name) });
+    if (canFlyAbroad(requireAdventure())) {
+      this.travel(region);
+      return;
+    }
+    const line = narrationLine("travel.elsewhere", { region: story(REGIONS[region].name) });
     void this.scene(() => this.host.dialogue.say(line));
   }
 
   /** Partir pour une autre région, ou y revenir. */
-  private travel(region: AdventureRegionId): void {
+  travel(region: AdventureRegionId): void {
     void this.scene(async () => {
       const back = hasLeft(requireAdventure(), region);
       const choice = await this.host.dialogue.choose(

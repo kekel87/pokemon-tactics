@@ -595,12 +595,15 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   Levalendura.
 - **Ellipses** (ombres, sillages) : toujours par `drawOval`, précuites hors écran ; tracées sur le grand canvas, la carte
   graphique les rate parfois et raye l'écran d'un trait noir.
+- **Planisphère** (`planisphere.png`, 960 × 540) : les quatre atlas réduits sur une même mer, l'est de l'Europe sous les
+  nuages. Demande de relancer `scripts/build-planisphere.ts` quand un atlas est repeint ; les étiquettes se placent en
+  pourcentages (`world-screen.ts`).
 - **Zooms** : ×0,25 à ×4 (`WORLD_MAP_ZOOMS`), départ ×1 ; tout dézoomé, seuls les noms de régions restent (`region`, 32 px) ; `imageSmoothingEnabled = false`. Sous ×1, vue de loin : arbres
   immobiles. Le plus petit cran permis dépend de l'écran et de la zone.
 - **Ordre de dessin** (`DEPTH_WORLD_MAP_*`) : eau, vaguelettes et reflets, terre, écume, tracés, ronds, Taupiqueur,
   Magicarpe et Ronflex endormi (sur son étape, décalé de `WORLD_MAP_SNORLAX_SHIFT` 16 px vers le passage qu'il ferme), arbres, décor posé (l'Océane, le panache du volcan de Cramois'Île), icônes des villes et des lieux (par-dessus tracés, ronds et arbres), repères, ombres au sol,
   brume des coutures, mer de nuages, teinte du jour, lumières des villes, Red (au-dessus de tout le décor, teinté comme la carte),
-  nuages, vols, étiquettes, bulles « … » (à Paldea, un dresseur attend qu'on le défie ; de près seulement) et « ! » (quête et Red repéré : au-dessus des noms, jamais teintées par la nuit).
+  nuages, vols, étiquettes, Red porté en vol, bulles « … » (à Paldea, un dresseur attend qu'on le défie ; de près seulement) et « ! » (quête et Red repéré : au-dessus des noms, jamais teintées par la nuit).
 - **Tracés** : uniquement des segments horizontaux ou verticaux ; les coudes sont fixés à la source
   (`ELBOWS` de `scripts/build-world-map.ts`), le test de `kanto-world-map.test.ts` refuse tout segment oblique.
 - **Villes et lieux** : icônes `town-<id>` et `place-<style>` toujours visibles, à double résolution
