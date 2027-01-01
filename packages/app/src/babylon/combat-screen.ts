@@ -429,6 +429,16 @@ async function warmNextGame(
   await warmBattleFiles(() => nextGame.teams, nextMusicId(nextGame.musicChoiceId));
 }
 
+/** The moves of every Pokémon of a battle, or `undefined` when a team leaves them to the engine. */
+function knownMoves({ teams, adventure }: CombatSetup): readonly string[] | undefined {
+  if (adventure !== undefined) {
+    return Object.values(adventure.moves).flat();
+  }
+  return teams.every(({ slots }) => slots?.every(({ moveIds }) => moveIds.length > 0))
+    ? teams.flatMap(({ slots = [] }) => slots.flatMap(({ moveIds }) => moveIds))
+    : undefined;
+}
+
 /** Mixed into the battle seed so the medley's draws never line up with the battle's own. */
 const MEDLEY_SEED_SALT = 0x4d45444c;
 
@@ -2414,6 +2424,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
           fighters,
           spritesReady,
           battleSetup.adventure === undefined ? [] : ADVENTURE_SOUND_IDS,
+          knownMoves(battleSetup),
         ),
     ]);
     // Awaited further down, where a failed download is handled: until then it is not a crash.

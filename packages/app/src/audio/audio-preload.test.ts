@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MusicBus, soundReady } from "./audio-player";
 import { AUDIO_LOAD_CAP_MS, battleAudioReady, menuAudioReady } from "./audio-preload";
 import { preloadMusic } from "./music-player";
-import { forgetFailedSounds, soundBundleReady } from "./sound-bank";
+import {
+  battleSoundsReady,
+  forgetFailedSounds,
+  preloadSoundBundle,
+  soundBundleReady,
+} from "./sound-bank";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -16,7 +21,9 @@ vi.mock("./audio-player", () => ({
 vi.mock("./interface-sounds", () => ({ INTERFACE_SOUNDS: ["ui:move", "ui:open", "ui:error"] }));
 vi.mock("./music-player", () => ({ preloadMusic: vi.fn() }));
 vi.mock("./sound-bank", () => ({
+  battleSoundsReady: vi.fn(),
   forgetFailedSounds: vi.fn(),
+  preloadSoundBundle: vi.fn(),
   soundBundleReady: vi.fn(),
 }));
 
@@ -149,6 +156,27 @@ describe("audio preload", () => {
 
       expect(await elapse(AUDIO_LOAD_CAP_MS - 1)).toBe(false);
       expect(await elapse(1)).toBe(true);
+    });
+
+    it("waits for the sounds of the battle's own moves, then sends for the others behind the music", async () => {
+      vi.mocked(soundBundleReady).mockClear();
+      vi.mocked(preloadSoundBundle).mockClear();
+      let musicIn: () => void = () => undefined;
+      vi.mocked(preloadMusic).mockReturnValue(
+        new Promise((resolve) => {
+          musicIn = resolve;
+        }),
+      );
+      watch(battleAudioReady(BATTLE_TRACK, FIGHTERS, Promise.resolve(), [], ["thunderbolt"]));
+
+      expect(await elapse(0)).toBe(false);
+      expect(vi.mocked(battleSoundsReady).mock.calls).toEqual([[CRIES, ["thunderbolt"]]]);
+      expect(soundBundleReady).not.toHaveBeenCalled();
+      expect(preloadSoundBundle).not.toHaveBeenCalled();
+
+      musicIn();
+      expect(await elapse(0)).toBe(true);
+      expect(preloadSoundBundle).toHaveBeenCalledTimes(1);
     });
   });
 });
