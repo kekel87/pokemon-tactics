@@ -6,6 +6,7 @@ import sharp from "sharp";
 import type { Plugin, PluginOption } from "vite";
 import { defineConfig } from "vite";
 import { mapWorkshopPlugin } from "./map-workshop-plugin";
+import { propPacksPlugin } from "./prop-packs-plugin";
 import spriteManifest from "./public/assets/sprites/sprites-manifest.json" with { type: "json" };
 import { visitBeaconScript } from "./src/analytics/visit-beacon";
 
@@ -273,6 +274,7 @@ export default defineConfig({
   plugins: [
     visitBeaconPlugin(),
     stripUnreadReferenceFieldsPlugin(),
+    propPacksPlugin(),
     stripNonShippedAssetsPlugin(),
     losslessSheetsPlugin(),
     ...(process.env.VITE_MAP_VIEWER ? [mapWorkshopPlugin()] : []),

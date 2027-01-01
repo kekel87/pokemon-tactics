@@ -40,6 +40,7 @@ import {
 import type { Crowd, CrowdSeat } from "./babylon-crowd.js";
 import type { TileHeightLookup } from "./babylon-tile-highlights.js";
 import type { SmokeFrom } from "./board-ambience.js";
+import { readPackedProp } from "./prop-packs.js";
 import { SCENERY_INK_LAYER, VISIBLE_LAYERS } from "./scenery-ink.js";
 import { DecorationWindPlugin } from "./shaders/decoration-wind-plugin.js";
 import { MovingPartsPlugin } from "./shaders/moving-parts-plugin.js";
@@ -659,17 +660,18 @@ export async function loadDecorationMesh(
   kind: ModelKind,
   isCancelled?: () => boolean,
 ): Promise<VoxelMesh | null> {
-  return loadVoxelMesh(scene, decorationModelUrl(kind), kind, isCancelled);
+  const packed = isPropKind(kind) ? await readPackedProp(propNameOf(kind)) : null;
+  return loadVoxelMesh(scene, packed ?? decorationModelUrl(kind), kind, isCancelled);
 }
 
-/** Any voxel model by its address, the way a decoration is drawn. */
+/** Any voxel model, by its address or its bytes, the way a decoration is drawn. */
 export async function loadVoxelMesh(
   scene: Scene,
-  url: string,
+  source: string | Uint8Array,
   kind: string,
   isCancelled: () => boolean = () => false,
 ): Promise<VoxelMesh | null> {
-  const container = await loadAssetContainerAsync(url, scene);
+  const container = await loadAssetContainerAsync(source, scene, { pluginExtension: ".glb" });
   if (isCancelled() || scene.isDisposed) {
     container.dispose();
     return null;

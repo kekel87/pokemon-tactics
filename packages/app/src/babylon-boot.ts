@@ -35,6 +35,7 @@ import "./styles/components/screen-header.css";
 import "./styles/lobby.css";
 import "./styles/adventure.css";
 import "./styles/map-editor.css";
+import { usePropPacks } from "@pokemon-tactic/render-babylon";
 import { countError, initTelemetry, recordLoadTime } from "./analytics/telemetry.js";
 import { initBrowserBack } from "./app/browser-back.js";
 import { type Navigate, ScreenManager } from "./app/screen-manager.js";
@@ -74,6 +75,8 @@ const root = document.getElementById("game-root");
 if (!root) {
   throw new Error("Element #game-root not found");
 }
+
+usePropPacks(__PROP_PACKS__);
 
 // Lire `pt-lang` (localStorage) sur TOUT chemin de boot — y compris l'entrée directe sandbox/combat
 // (`?config`/`?combat`) qui ne passe pas par le menu. Sans ça, la langue restait figée au défaut

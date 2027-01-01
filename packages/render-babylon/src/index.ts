@@ -25,5 +25,6 @@ export * from "./map-editor-stage.js";
 export * from "./map-ghost.js";
 export * from "./map-marks.js";
 export * from "./map-preview-stage.js";
+export { type PropPackList, usePropPacks } from "./prop-packs.js";
 export * from "./sprite-depth-plugin.js";
 export * from "./terrain-extruder.js";
