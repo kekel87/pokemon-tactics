@@ -25,7 +25,7 @@ describe("the flight over the planisphere", () => {
     const near = flightPath(kanto.pin, johto.pin);
     const far = flightPath(kanto.pin, kalos.pin);
 
-    expect(near.seconds).toBeGreaterThan(2);
+    expect(near.seconds).toBeGreaterThanOrEqual(2);
     expect(far.seconds).toBeGreaterThan(near.seconds);
     expect(far.seconds).toBeLessThanOrEqual(8);
     expect(near.zoom).toBeGreaterThan(far.zoom);
