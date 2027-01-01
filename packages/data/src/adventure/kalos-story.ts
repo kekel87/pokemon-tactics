@@ -6,6 +6,7 @@ import {
   flagStep,
   keyStep,
   leagueSite,
+  legendFlag,
   MEGA_RING,
   POKEDEX,
   PokedexGoal,
@@ -82,6 +83,9 @@ const WULFRIC = person("wulfric");
 const AZ = person("az");
 const GURKINN = { portrait: "gurkinn", name: "person.gurkinn" } as const;
 
+/** Kanto a déjà cette espèce : celle de Kalos est une autre. */
+const kalosLegendFlag = (species: string): string => legendFlag(`kalos-${species}`);
+
 /** L'oiseau légendaire que le jeu réserve à ce starter. */
 const bird = <const Species extends string>(starter: string, species: Species) =>
   ({
@@ -89,6 +93,7 @@ const bird = <const Species extends string>(starter: string, species: Species) =
     level: 70,
     nodeId: "sea-spirits-den",
     needs: { flag: `starter:${starter}` },
+    flag: kalosLegendFlag(species),
   }) as const;
 
 export const KALOS_STORY = {
@@ -436,7 +441,13 @@ export const KALOS_STORY = {
       needs: { flag: KalosFlag.HeadquartersCleared },
     },
     { species: "zygarde", level: 70, nodeId: "terminus-cave", needs: CHAMPION },
-    { species: "mewtwo", level: 70, nodeId: "unknown-dungeon", needs: CHAMPION },
+    {
+      species: "mewtwo",
+      level: 70,
+      nodeId: "unknown-dungeon",
+      needs: CHAMPION,
+      flag: kalosLegendFlag("mewtwo"),
+    },
     bird("chespin", "articuno"),
     bird("fennekin", "zapdos"),
     bird("froakie", "moltres"),

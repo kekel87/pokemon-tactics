@@ -1,5 +1,5 @@
 import { StatName } from "@pokemon-tactic/core";
-import { type Legend, legendFlag } from "@pokemon-tactic/data";
+import { capturedFlag, type Legend, legendFlag } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
@@ -81,6 +81,7 @@ describe("legendary Pokemon", () => {
     );
     syncPokedex(save);
 
+    expect(save.flags).toContain(capturedFlag(legendFlag("mewtwo")));
     expect(legendsAt(save, CAVE)).toEqual([]);
     expect(save.money).toBe(money);
   });
@@ -95,6 +96,20 @@ describe("legendary Pokemon", () => {
 
     save.caught.push("articuno-galar");
 
+    expect(waits()).toEqual([]);
+  });
+
+  it("keeps the Mewtwo of Kalos for whoever caught the one of Kanto, until captured there too", () => {
+    const save = buildTestSave("europe-finie");
+    const waits = () => legendsAt(save, "unknown-dungeon").map(({ species }) => species);
+    save.flags.push(legendFlag("mewtwo"), capturedFlag(legendFlag("mewtwo")));
+    save.caught = ["mewtwo"];
+    const here = legendFlag("kalos-mewtwo");
+
+    expect(waits()).toEqual(["mewtwo"]);
+    save.flags.push(here);
+    expect(waits()).toEqual(["mewtwo"]);
+    save.flags.push(capturedFlag(here));
     expect(waits()).toEqual([]);
   });
 

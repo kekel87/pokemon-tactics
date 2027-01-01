@@ -100,7 +100,8 @@ un Ronflex ou un légendaire qui attend sur l'étape passe avant lui. Les étape
 
 **Légendaires** (`decision-1366`) : seule la capture les fait partir. K.O., fuite ou défaite, le légendaire attend au même
 endroit. Il a 5 niveaux de plus que le plus fort Pokémon de Ligue déjà battu, jamais moins que le sien, et commence avec un
-cran de Défense, de Défense Spéciale et de Vitesse. Le mettre K.O. paie une fois, comme un Maître. Ceux que l'histoire exige
+cran de Défense, de Défense Spéciale et de Vitesse. Le mettre K.O. paie une fois, comme un Maître. Une espèce que deux
+régions ont (Artikodin, Électhor, Sulfura, Mewtwo à Kanto et Kalos) attend dans chacune (`decision-1410`). Ceux que l'histoire exige
 (Léviator rouge, Ho-Oh, Éthernatos) et les Pokémon ordinaires qui attendent seuls gardent leur niveau.
 « Chercher des Pokémon » reste un combat sûr.
 

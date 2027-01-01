@@ -63,8 +63,10 @@ export { evolutionFamily, pokedexFacts } from "./adventure/pokedex-facts";
 export {
   BICYCLE,
   badgesOf,
+  capturedFlag,
   type EdgeLock,
   facesStarter,
+  flagOfLegend,
   type Gift,
   type Legend,
   legendFlag,

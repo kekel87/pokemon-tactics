@@ -1,12 +1,13 @@
 import {
   type AdventureTrainer,
+  capturedFlag,
   type EdgeLock,
   facesStarter,
+  flagOfLegend,
   type Gift,
   KantoFlag,
   KantoKeyItem,
   type Legend,
-  legendFlag,
   MEGA_RING,
   openQuestSteps,
   type QuestGoal,
@@ -251,19 +252,25 @@ export function siteOfTrainer(trainerId: string): StorySite<StoryKey> | undefine
   return site === undefined ? undefined : siteById(site);
 }
 
+/** Ce qui le fait partir : sa rencontre, ou sa capture ici quand une autre région a la même espèce. */
+function leavingFlag(legend: Legend): string {
+  const met = flagOfLegend(legend);
+  return legend.flag === undefined ? met : capturedFlag(met);
+}
+
 /** Les légendaires qui attendent à ce nœud : seule la capture les fait partir, tant qu'elle suffit au Pokédex. */
 export function legendsAt(save: AdventureSave, nodeId: string): Legend[] {
   return regionOf(save).story.legends.filter(
     (legend) =>
       legend.nodeId === nodeId &&
       meets(save, legend.needs) &&
-      !(hasFlag(save, legendFlag(legend.species)) && !isStillNeeded(save, legend.species)),
+      (!hasFlag(save, leavingFlag(legend)) || isStillNeeded(save, legend.species)),
   );
 }
 
 /** Le premier légendaire de ce nœud que le joueur n'a pas encore affronté. */
 export function legendAt(save: AdventureSave, nodeId: string): Legend | null {
-  return legendsAt(save, nodeId).find(({ species }) => !hasFlag(save, legendFlag(species))) ?? null;
+  return legendsAt(save, nodeId).find((legend) => !hasFlag(save, flagOfLegend(legend))) ?? null;
 }
 
 export const giftFlag = (gift: Gift<StoryKey>): string => `gift-${gift.id}`;

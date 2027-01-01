@@ -9,10 +9,10 @@ import {
 import {
   type AdventureRegionId,
   type AdventureTrainer,
+  flagOfLegend,
   type Gift,
   getTypeName,
   type Legend,
-  legendFlag,
   loadData,
   MEGA_RING_SCENE,
   type SpokenLine,
@@ -598,9 +598,7 @@ export class AdventureDirector {
     for (const legend of legendsAt(save, node.id)) {
       items.push({
         label: story("legend.action", { pokemon: pokemonName(legend.species) }),
-        quest: goals.some(
-          (goal) => goal.kind === "flag" && goal.flag === legendFlag(legend.species),
-        ),
+        quest: goals.some((goal) => goal.kind === "flag" && goal.flag === flagOfLegend(legend)),
         run: () => this.legend(legend, node.id),
       });
     }
@@ -846,7 +844,7 @@ export class AdventureDirector {
         kind: "wild",
         nodeId,
         foes: [risenFoe(requireAdventure(), { species: legend.species, level })],
-        onceFlag: legendFlag(legend.species),
+        onceFlag: flagOfLegend(legend),
         legend: challenge,
       });
     });
