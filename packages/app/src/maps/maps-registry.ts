@@ -349,6 +349,51 @@ export const ALL_MAPS: readonly MapEntry[] = [
     tags: [{ fr: "abris", en: "cover", es: "coberturas" }],
   },
   {
+    id: "arene-glace",
+    url: "assets/maps/arene-glace.json",
+    displayName: { fr: "Arène Glace", en: "Ice Gym", es: "Gimnasio Hielo" },
+    description: {
+      fr: "Une patinoire où un coup qui repousse fait glisser, et des allées sûres tout autour.",
+      en: "An ice rink where a knockback sends you sliding, with safe alleys all around.",
+      es: "Una pista de hielo donde un empujón hace resbalar, con pasillos seguros alrededor.",
+    },
+    size: "14×16",
+    tags: [
+      { fr: "glace", en: "ice", es: "hielo" },
+      { fr: "abris", en: "cover", es: "coberturas" },
+    ],
+  },
+  {
+    id: "arene-combat",
+    url: "assets/maps/arene-combat.json",
+    displayName: { fr: "Arène Combat", en: "Fighting Gym", es: "Gimnasio Lucha" },
+    description: {
+      fr: "Un dojo autour d'une estrade de tatamis, des sacs de frappe pour s'abriter.",
+      en: "A dojo around a raised tatami stage, with punching bags for cover.",
+      es: "Un dojo en torno a una tarima de tatamis, con sacos de boxeo para cubrirse.",
+    },
+    size: "14×16",
+    tags: [
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
+      { fr: "abris", en: "cover", es: "coberturas" },
+    ],
+  },
+  {
+    id: "arene-plante",
+    url: "assets/maps/arene-plante.json",
+    displayName: { fr: "Arène Plante", en: "Grass Gym", es: "Gimnasio Planta" },
+    description: {
+      fr: "Une serre, un vieil arbre au milieu et des massifs d'herbes hautes.",
+      en: "A greenhouse, an old tree in the middle and beds of tall grass.",
+      es: "Un invernadero, un viejo árbol en el centro y parterres de hierba alta.",
+    },
+    size: "14×16",
+    tags: [
+      { fr: "herbes hautes", en: "tall grass", es: "hierba alta" },
+      { fr: "dénivelé", en: "elevation", es: "desnivel" },
+    ],
+  },
+  {
     id: "repaire-rocket",
     url: "assets/maps/repaire-rocket.json",
     displayName: { fr: "Repaire Rocket", en: "Rocket Hideout", es: "Guarida Rocket" },

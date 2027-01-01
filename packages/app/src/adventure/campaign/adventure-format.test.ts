@@ -26,7 +26,7 @@ import { ALL_REGIONS, regionOf } from "../story/regions";
 import { trainerGroups } from "../story/trainer-groups";
 import { type AdventureEncounter, buildAdventureCombat } from "./adventure-combat";
 import { assistedPlacementFor } from "./assisted-placement";
-import { PLACE_MAPS, SCENERY_MAPS } from "./battle-map";
+import { GYM_MAPS, PLACE_MAPS, SCENERY_MAPS } from "./battle-map";
 import { adventureFormat } from "./close-spawn-zones";
 import { buildTestSave } from "./test-saves";
 
@@ -168,6 +168,7 @@ describe("adventureFormat, on the real battle maps", () => {
       "assets/maps/arene-eau.json",
       "assets/maps/arene-electrik.json",
       "assets/maps/arene-officielle.json",
+      "assets/maps/arene-plante.json",
       "assets/maps/arene-roche.json",
       "assets/maps/foret-dense.json",
       "assets/maps/grand-hall.json",
@@ -207,7 +208,7 @@ describe("adventureFormat, on the real battle maps", () => {
     expect(harmed).toEqual([]);
     // Le Bois aux Chênes et le Lac Savoir n'ont que des sauvages ; personne n'attend au port de Poivressel.
     const placeMaps = Object.values(PLACE_MAPS).flatMap((perScenery) => Object.values(perScenery));
-    const unplayed = [...Object.values(SCENERY_MAPS), ...placeMaps]
+    const unplayed = [...Object.values(SCENERY_MAPS), ...new Set(GYM_MAPS.values()), ...placeMaps]
       .map((id) => mapUrlFromId(id) ?? id)
       .filter((url) => !played.has(url));
     expect(unplayed.sort()).toEqual([

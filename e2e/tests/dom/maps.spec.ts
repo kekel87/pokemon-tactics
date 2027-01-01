@@ -5,9 +5,12 @@ import { expect, test } from "../../fixtures";
 // terrain, tileset sans tuile rose, occlusion) reste 👁. On boote chaque carte par config sandbox.
 const MAPS = [
   "archipel-pontons.json",
+  "arene-combat.json",
   "arene-eau.json",
   "arene-electrik.json",
+  "arene-glace.json",
   "arene-officielle.json",
+  "arene-plante.json",
   "arene-roche.json",
   "arene-simple.json",
   "bois-aux-chenes.json",

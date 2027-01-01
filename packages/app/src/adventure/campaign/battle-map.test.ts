@@ -56,7 +56,7 @@ describe("battleMapFor", () => {
 
     expect(mapOf("vermilion-city", "leader-lt-surge")).toBe("arene-electrik");
     expect(mapOf("vermilion-city", "gentleman-tucker")).toBe("arene-electrik");
-    expect(mapOf("celadon-city", "leader-erika")).toBe("gym");
+    expect(mapOf("fuchsia-city", "leader-koga")).toBe("gym");
     expect(mapOf("vermilion-city", "rival-ss-anne-vs-bulbasaur")).toBe("building");
     expect(mapOf("cerulean-city", "rival-cerulean-vs-bulbasaur")).toBe("town");
     expect(mapOf("indigo-plateau", "elite-four-lorelei")).toBe("gym");
