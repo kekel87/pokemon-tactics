@@ -94,10 +94,16 @@ export function foeLevel(save: AdventureSave, level: number): number {
   return Math.min(MAX_LEVEL, Math.round(risen));
 }
 
-/** La forme qu'une espèce a prise à ce niveau. */
-export function grownSpecies(species: string, level: number): string {
-  const next = levelEvolutionOf({ species }, level)?.to;
-  return next === undefined ? species : grownSpecies(next, level);
+/** Les jeux laissent parfois un dresseur sans faire évoluer les siens ; au-delà de ce retard, c'est voulu. */
+const KEPT_YOUNG_LEVELS = 20;
+
+/** La forme qu'un Pokémon des données a prise une fois monté à `level` ; les six Magicarpe de niveau 60 le restent. */
+export function grownSpecies(foe: WildFoe, level: number): string {
+  if (levelEvolutionOf(foe, foe.level - KEPT_YOUNG_LEVELS) !== undefined) {
+    return foe.species;
+  }
+  const next = levelEvolutionOf(foe, level)?.to;
+  return next === undefined ? foe.species : grownSpecies({ ...foe, species: next }, level);
 }
 
 /** Le Pokémon d'un dresseur tel qu'il se bat ; monté au-dessus des données, il a évolué. */
@@ -118,7 +124,7 @@ export function risenRematchFoe<Foe extends WildFoe>(save: AdventureSave, foe: F
 }
 
 function raised<Foe extends WildFoe>(foe: Foe, level: number): Foe {
-  const species = level > foe.level ? grownSpecies(foe.species, level) : foe.species;
+  const species = level > foe.level ? grownSpecies(foe, level) : foe.species;
   return { ...foe, species, level };
 }
 
