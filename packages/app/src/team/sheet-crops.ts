@@ -41,7 +41,8 @@ export class SheetCrops {
     const canvas = document.createElement("canvas");
     canvas.width = cell;
     canvas.height = cell;
-    const context = canvas.getContext("2d");
+    // Kept off the graphics card: read back at once, it would wait for the whole screen to be drawn.
+    const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) {
       return TRANSPARENT_PIXEL;
     }

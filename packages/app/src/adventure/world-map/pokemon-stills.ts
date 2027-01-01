@@ -60,8 +60,9 @@ export async function pokemonStills(species: readonly string[]): Promise<string[
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
+    // Relu aussitôt : gardé hors de la carte graphique, il n'attend pas qu'elle ait fini l'écran.
     canvas
-      .getContext("2d")
+      .getContext("2d", { willReadFrequently: true })
       ?.drawImage(
         image,
         frame.x,

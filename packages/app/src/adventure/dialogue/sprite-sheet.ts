@@ -7,6 +7,9 @@ interface SheetManifest {
   frames: Record<string, { x: number; y: number; w: number; h: number }>;
 }
 
+/** Ces canvas sont relus aussitôt : gardés hors de la carte graphique, ils n'attendent pas qu'elle ait fini l'écran. */
+const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
 /**
  * Une planche empaquetée (`trainer-portraits.png`, `adventure-items.png`, plan 255) découpée en
  * images par id. Chargée à la demande, une fois ; chaque découpe est mise en cache en data URL.
@@ -66,7 +69,7 @@ export class SpriteSheet {
     const canvas = document.createElement("canvas");
     canvas.width = part.w;
     canvas.height = part.h;
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext("2d", READ_BACK);
     // Fond rangée par rangée : une teinte pleine, ou deux en damier pour tramer le passage.
     background.forEach((colors, y) => {
       if (context === null) {
@@ -97,7 +100,7 @@ export class SpriteSheet {
   silhouette(id: string): Silhouette | null {
     const frame = this.manifest?.frames[id];
     const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext("2d", READ_BACK);
     if (frame === undefined || this.image === null || context === null) {
       return null;
     }
