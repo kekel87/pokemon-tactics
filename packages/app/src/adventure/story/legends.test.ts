@@ -113,6 +113,19 @@ describe("legendary Pokemon", () => {
     expect(waits()).toEqual([]);
   });
 
+  it("keeps the Mewtwo of Kanto, met but not caught, for whoever caught the one of Kalos", () => {
+    const { save, encounter } = meetMewtwo();
+    save.flags.push(capturedFlag(legendFlag("kalos-mewtwo")));
+    save.caught.push("mewtwo");
+    applyAdventureOutcome(save, adventureOutcome(encounter, { won: true }, save));
+
+    expect(mewtwoAt(save).species).toBe("mewtwo");
+
+    save.flags.push(capturedFlag(legendFlag("mewtwo")));
+
+    expect(legendsAt(save, CAVE)).toEqual([]);
+  });
+
   it("pays the first win only", () => {
     const { save, encounter, reward } = meetMewtwo();
     const { money } = save;
