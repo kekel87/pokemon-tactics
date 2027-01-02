@@ -20,6 +20,11 @@ import { WorldMapScenery } from "./world-map-scenery";
 import { WorldMapTraveller } from "./world-map-traveller";
 import type { ZoneLook } from "./zone-map";
 
+/** Temps compté au plus par image : au-delà, la scène ralentit au lieu de sauter. */
+const MAX_STEP_SECONDS = 0.05;
+/** Un vol garde sa vraie durée jusqu'à quatre images par seconde : on attend qu'il se pose. */
+const MAX_FLIGHT_STEP_SECONDS = 0.25;
+
 /**
  * Écart minimal entre deux images, sous les 16,7 ms d'un écran 60 Hz pour ne jamais en sauter une : un écran
  * 120 Hz rend une image sur deux (60 i/s), un 144 Hz aussi (72 i/s) au lieu de tout redessiner à chaque rappel.
@@ -126,9 +131,9 @@ export class WorldMapScene {
       if (now - this.lastTime < MIN_FRAME_MS) {
         return;
       }
-      const deltaSeconds = Math.min(0.05, (now - this.lastTime) / 1000);
+      const elapsed = (now - this.lastTime) / 1000;
       this.lastTime = now;
-      this.update(deltaSeconds);
+      this.update(Math.min(MAX_STEP_SECONDS, elapsed), Math.min(MAX_FLIGHT_STEP_SECONDS, elapsed));
       this.renderer.render({
         time: WorldMapScene.time,
         camera: this.camera,
@@ -166,9 +171,9 @@ export class WorldMapScene {
     return this.cursor ?? this.hovered;
   }
 
-  private update(deltaSeconds: number): void {
+  private update(deltaSeconds: number, flightSeconds: number): void {
     WorldMapScene.time += deltaSeconds;
-    if (this.traveller.update(deltaSeconds)) {
+    if (this.traveller.update(this.traveller.altitude === null ? deltaSeconds : flightSeconds)) {
       this.refreshReachable();
       this.onTravellerChanged();
       this.onLanded?.();
