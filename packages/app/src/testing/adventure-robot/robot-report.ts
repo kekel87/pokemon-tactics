@@ -3,6 +3,7 @@ import {
   type AdventureRegion,
   AlolaFlag,
   badgesOf,
+  flagOfLegend,
   GalarFlag,
   getLocationName,
   getMegaName,
@@ -10,7 +11,6 @@ import {
   HoennFlag,
   JohtoFlag,
   KalosFlag,
-  legendFlag,
   PaldeaFlag,
   type QuestGoal,
   SinnohFlag,
@@ -224,7 +224,7 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {
-  const legend = region.story.legends.find(({ species }) => legendFlag(species) === flag);
+  const legend = region.story.legends.find((legend) => flagOfLegend(legend) === flag);
   const site = region.story.sites.find(({ id, reward }) => (reward.flag ?? id) === flag);
   return (
     FLAG_LABELS[flag] ??
@@ -298,9 +298,9 @@ export function neverGiven(save: AdventureSave, offered: ReadonlySet<string>): s
       missing.push(`don « ${gift.id} » (${gift.nodeId})`);
     }
   }
-  for (const { species } of story.legends) {
-    if (!hasFlag(save, legendFlag(species))) {
-      missing.push(`rencontre de ${getPokemonName(species, "fr")}`);
+  for (const legend of story.legends) {
+    if (!hasFlag(save, flagOfLegend(legend))) {
+      missing.push(`rencontre de ${getPokemonName(legend.species, "fr")}`);
     }
   }
   const standing = trainers.filter(

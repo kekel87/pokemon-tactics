@@ -24,7 +24,14 @@ import { isOpen } from "../campaign/finished-regions";
 import { risenWild } from "../campaign/level-curve";
 import { isMegaStone, isStoneAwake } from "../campaign/mega-stones";
 import { isStillNeeded, reachesPokedexGoal, secondChances } from "./pokedex-goals";
-import { badgeOfLeader, findTrainer, REGIONS, regionBadgeCount, regionOf } from "./regions";
+import {
+  ALL_REGIONS,
+  badgeOfLeader,
+  findTrainer,
+  REGIONS,
+  regionBadgeCount,
+  regionOf,
+} from "./regions";
 import type { StoryKey } from "./story-text";
 import { trainerGroups } from "./trainer-groups";
 
@@ -252,10 +259,28 @@ export function siteOfTrainer(trainerId: string): StorySite<StoryKey> | undefine
   return site === undefined ? undefined : siteById(site);
 }
 
-/** Ce qui le fait partir : sa rencontre, ou sa capture ici quand une autre région a la même espèce. */
-function leavingFlag(legend: Legend): string {
+/** Le même légendaire a-t-il été capturé dans une autre région ? Le Pokédex, commun à toutes, ne le dit pas. */
+function isCaughtElsewhere(save: AdventureSave, legend: Legend): boolean {
+  return ALL_REGIONS.some(({ story }) =>
+    story.legends.some(
+      (other) =>
+        other.species === legend.species &&
+        flagOfLegend(other) !== flagOfLegend(legend) &&
+        hasFlag(save, capturedFlag(flagOfLegend(other))),
+    ),
+  );
+}
+
+/**
+ * Parti : capturé ici. Une partie commencée avant ce drapeau ne retient que la rencontre : elle vaut
+ * capture si l'espèce est au Pokédex sans venir d'une autre région.
+ */
+function hasLeft(save: AdventureSave, legend: Legend): boolean {
   const met = flagOfLegend(legend);
-  return legend.flag === undefined ? met : capturedFlag(met);
+  return (
+    hasFlag(save, capturedFlag(met)) ||
+    (legend.flag === undefined && hasFlag(save, met) && !isCaughtElsewhere(save, legend))
+  );
 }
 
 /** Les légendaires qui attendent à ce nœud : seule la capture les fait partir, tant qu'elle suffit au Pokédex. */
@@ -264,7 +289,7 @@ export function legendsAt(save: AdventureSave, nodeId: string): Legend[] {
     (legend) =>
       legend.nodeId === nodeId &&
       meets(save, legend.needs) &&
-      (!hasFlag(save, leavingFlag(legend)) || isStillNeeded(save, legend.species)),
+      (!hasLeft(save, legend) || isStillNeeded(save, legend.species)),
   );
 }
 
