@@ -302,10 +302,11 @@ interface TownLights {
 
 /**
  * Découpe le masque des fenêtres d'une ville en bâtiments : les pixels allumés proches se regroupent, chaque
- * groupe sur son propre canvas pour scintiller à son rythme.
+ * groupe sur son propre canvas pour scintiller à son rythme. Le masque se crée avec `willReadFrequently` : sinon
+ * sa lecture attend la carte graphique, sept secondes sans elle à l'arrivée d'un vol.
  */
 function litBuildings(mask: HTMLCanvasElement): LitBuilding[] {
-  const context = mask.getContext("2d", { willReadFrequently: true });
+  const context = mask.getContext("2d");
   if (!context) {
     return [];
   }
@@ -623,7 +624,9 @@ export class WorldMapRenderer {
         node,
         icon: atlas.rect(icon ?? ""),
         radius: CITY_GLOW_RADIUS[node.size],
-        buildings: atlas.has(mask) ? litBuildings(spriteCanvas(atlas, mask)) : [],
+        buildings: atlas.has(mask)
+          ? litBuildings(spriteCanvas(atlas, mask, { willReadFrequently: true }))
+          : [],
       });
     }
     this.townLights = townLights;
