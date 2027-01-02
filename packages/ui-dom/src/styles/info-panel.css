@@ -484,6 +484,18 @@
     &[data-tone="info"] { color: var(--color-text-primary); }
   }
 
+  .ip-chip-icon {
+    flex: 0 0 auto;
+    block-size: calc(21 * var(--ip-px));
+    inline-size: auto;
+    image-rendering: pixelated;
+  }
+
+  .ip-chip-glyph {
+    flex: 0 0 auto;
+    font-size: calc(19 * var(--ip-px));
+  }
+
   /* Target counter for an area move: on the last badge line, pushed right (human 2026-07-25).
      No chevrons — hovering another target of the footprint focuses it, as does Tab / Shift+Tab. */
   .ip-counter {
