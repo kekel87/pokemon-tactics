@@ -240,6 +240,19 @@ jusqu'à Heatran. Changer de région :
   comme le colis ou Léo), sans histoire en plus et avec peu de texte : seuls les personnages de la trame parlent,
   pas les dresseurs. Rival : se balade, ou posé aux endroits du canon en bloquant un chemin
   (`question-ouverte-trame-du-solo-quete-dialogues-starters`).
+- **Fin de Kanto** (proposition du 2027-01-02, rien de codé) :
+  1. Blue reprend l'Arène de Jadielle, que Giovanni a quittée, et s'y affronte (Or/Argent, Let's Go).
+  2. Mewtwo à la Grotte Azurée, déjà en place ; à la sortie, Green défie le joueur (Let's Go).
+  3. Blue et Green battus, le Prof. Chen attend à Bourg Palette : son combat resté dans les données de Rouge et Bleu
+     sans servir, avec Tauros, Noadkoko, Arcanin, Léviator et un starter de Kanto (le starter évolué que ni le joueur
+     ni Blue n'ont pris), niveaux relevés par la courbe. C'est le dernier combat de Kanto.
+  4. Red reste à Johto, au Mont Argenté (Or/Argent), une fois l'avatar du joueur refait : aujourd'hui le joueur a
+     l'apparence de Red. Le lieu manque sur la carte de Johto.
+  5. Les îles Sevii (Rouge Feu) en lot à part : nouveaux lieux, carte du monde et cartes de combat à dessiner.
+  Il faut un sprite et un portrait pour Green, un sprite pour le Prof. Chen (il marche avec celui de Red).
+  Les 153 Maîtres Dresseurs de Let's Go sont écartés : un duel par espèce, trop répétitif en combat tactique.
+  État des autres régions : Kalos a déjà AZ à la parade d'Illumis et Serena à Batisques ; Kanto et Johto sont les deux sans combat de
+  dresseur nouveau après la Ligue.
 - **Les cartes de combat du solo** : garder les cartes actuelles, en faire une par lieu, les refaire, ou les générer
   de façon procédurale (l'humain y croit moins) (`question-ouverte-cartes-de-combat-du-solo`).
 
