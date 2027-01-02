@@ -1503,7 +1503,7 @@ const en: Translations = {
     "{name} twisted the dimensions — Trick Room! ({durationTurns} turns)",
   "battleLog.drewAttention": "{name} became the center of attention! Foes turned toward it.",
   "battleLog.drowsy": "{target} grew drowsy!",
-  "battleLog.effectiveness.barely": "  (Barely effective...)",
+  "battleLog.effectiveness.barely": "  (Mostly ineffective...)",
   "battleLog.effectiveness.extremely": "  (Extremely effective!)",
   "battleLog.effectiveness.notVery": "  (Not very effective...)",
   "battleLog.effectiveness.super": "  (Super effective!)",

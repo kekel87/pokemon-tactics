@@ -166,13 +166,13 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       expect(result[1]?.message).toContain("Pas très efficace");
     });
 
-    it("adds barely effective line for effectiveness <= 0.25", () => {
+    it("adds mostly ineffective line for effectiveness <= 0.25", () => {
       const result = formatBattleEvent(
         { type: BattleEventType.DamageDealt, targetId: "bulba", amount: 5, effectiveness: 0.25 },
         enContext,
       ) as BattleLogEntry[];
       expect(result).toHaveLength(2);
-      expect(result[1]?.message).toContain("Barely effective");
+      expect(result[1]?.message).toContain("Mostly ineffective");
     });
 
     it("tells an immune target in one line", () => {
