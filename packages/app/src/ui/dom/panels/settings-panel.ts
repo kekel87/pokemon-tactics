@@ -367,14 +367,18 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
     combatSpeedToggle.dataset.testid = "setting-combat-speed";
     combat.append(row(t("settings.combatSpeed"), combatSpeedToggle));
 
-    const weatherLabel = (): string =>
-      t(getSettings().weatherEffects ? "settings.on" : "settings.off");
-    const weatherToggle = menuButton(weatherLabel(), () => {
-      updateSettings({ weatherEffects: !getSettings().weatherEffects });
-      weatherToggle.textContent = weatherLabel();
-    });
-    weatherToggle.dataset.testid = "setting-weather-effects";
-    combat.append(row(t("settings.weatherEffects"), weatherToggle));
+    for (const [key, testid] of [
+      ["adventureAutoPlacement", "setting-adventure-auto-placement"],
+      ["weatherEffects", "setting-weather-effects"],
+    ] as const) {
+      const label = (): string => t(getSettings()[key] ? "settings.on" : "settings.off");
+      const toggle = menuButton(label(), () => {
+        updateSettings({ [key]: !getSettings()[key] });
+        toggle.textContent = label();
+      });
+      toggle.dataset.testid = testid;
+      combat.append(row(t(`settings.${key}`), toggle));
+    }
 
     // Le son (plans 238 et 239) : le volume général, puis un volume par type de son — chacun une
     // sourdine en icône et un curseur, comme une app ordinaire.

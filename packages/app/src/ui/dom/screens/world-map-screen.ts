@@ -1,3 +1,4 @@
+import type { AdventureSave } from "../../../adventure/campaign/adventure-save";
 import "../../../styles/world-map.css";
 import { type WorldMap, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
 import { uiScaleFor } from "@pokemon-tactic/ui-dom";
@@ -22,6 +23,7 @@ import { regionOf } from "../../../adventure/story/regions";
 import {
   movesBy,
   rideActionLabel,
+  rideOf,
   ridesBetween,
   settleVisited,
   toggleRide,
@@ -86,8 +88,20 @@ import {
 } from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
 import { getInputSystem } from "../../../input/input-system";
-import { sheetIcon } from "../sheet-icon";
+import { getPortraitUrl } from "../../../team/portrait-sheet";
 import { cancelToModalOrBack, el } from "./elements";
+
+/** Le bouton montre sur quoi Red va rouler, à pied ou déjà dessus : son portrait, ou le vélo. */
+function rideIcon(save: AdventureSave): Element {
+  const ride = rideOf(save);
+  if (ride === null || ride === "bicycle") {
+    return pixelIcon("bicycle");
+  }
+  const portrait = el("img", "wm-ride-portrait");
+  portrait.src = getPortraitUrl(ride);
+  portrait.alt = "";
+  return portrait;
+}
 
 /**
  * La carte du monde de la région en cours (plans 253 et 322), cœur du mode Aventure (plan 255). Un canvas 2D plein écran,
@@ -262,10 +276,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         if (label !== null) {
           rideButton.title = story(label);
           rideButton.ariaLabel = story(label);
-          const by = movesBy(save);
-          rideButton.replaceChildren(
-            by === "foot" ? sheetIcon("boot") : pixelIcon(by === "bicycle" ? by : "mount"),
-          );
+          rideButton.ariaPressed = String(save.riding === true);
+          rideButton.replaceChildren(rideIcon(save));
         }
         legend.toggleAttribute("data-ride", label !== null);
       };

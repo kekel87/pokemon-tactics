@@ -674,6 +674,7 @@ const es: Translations = {
   "settings.combatSpeed": "Velocidad de combate",
   "settings.combatSpeed.normal": "NORMAL",
   "settings.combatSpeed.instant": "INSTANTÁNEA",
+  "settings.adventureAutoPlacement": "Colocación automática (Aventura)",
   "settings.weatherEffects": "Efectos del clima",
   "settings.volume": "Volumen",
   "settings.effectsVolume": "Efectos",

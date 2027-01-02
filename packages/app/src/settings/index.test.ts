@@ -25,6 +25,7 @@ const DEFAULTS = {
   lastMapId: "simple-arena",
   invertRightStick: false,
   combatSpeed: CombatSpeed.Normal,
+  adventureAutoPlacement: false,
   weatherEffects: true,
   volume: 75,
   muted: false,

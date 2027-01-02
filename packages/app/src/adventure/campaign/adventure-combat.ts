@@ -42,6 +42,7 @@ import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { getLanguage } from "../../i18n";
 import { mapUrlFromId } from "../../maps/map-identity";
+import { getSettings } from "../../settings";
 import type { AbandonLabels } from "../../ui/dom/combat-menu";
 import { ALL_REGIONS, badgeOfLeader, findTrainer, regionOf } from "../story/regions";
 import { rematchTeam } from "../story/rematches";
@@ -471,7 +472,7 @@ export function buildAdventureCombat(
     setup: {
       teams,
       formatKey: "2v6",
-      autoPlacement: false,
+      autoPlacement: getSettings().adventureAutoPlacement,
       damagePreview: true,
       musicId: combatMusicFor(save, lead),
       adventure: context,

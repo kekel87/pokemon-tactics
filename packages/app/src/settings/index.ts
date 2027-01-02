@@ -79,6 +79,8 @@ export interface GameSettings {
    * ni au réseau, donc il s'applique en direct, y compris en plein combat (menu de combat).
    */
   combatSpeed: CombatSpeed;
+  /** L'Aventure place les Pokémon toute seule au début de chaque combat ; lu à l'entrée en combat. */
+  adventureAutoPlacement: boolean;
   /** Pluie, neige, sable… dessinés sur le plateau. Coupés, l'icône de météo reste : rien ne change au jeu. */
   weatherEffects: boolean;
   /** Volume général en pourcentage, 0 à `MAX_VOLUME` (plan 238). */
@@ -118,6 +120,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   lastMapId: DEFAULT_MAP_ID,
   invertRightStick: false,
   combatSpeed: CombatSpeed.Normal,
+  adventureAutoPlacement: false,
   weatherEffects: true,
   volume: 75,
   muted: false,
