@@ -1,4 +1,4 @@
-import { expect, test } from "../../fixtures";
+import { expect, seedSettings, test } from "../../fixtures";
 import { AppShell } from "../../pages/app-shell";
 import { BattleResumeStore } from "../../pages/battle-resume";
 import { CombatScene } from "../../pages/CombatScene";
@@ -36,6 +36,8 @@ test("§6.11 reprise : le combat remonte à l'identique depuis le menu principal
   // Parcours réel jusqu'au combat. Slot 1 garde son contrôleur « Humain » et reçoit une équipe
   // aléatoire : il faut un tour humain à piloter, et c'est le point d'observation stable (le jeu
   // attend le joueur, il ne bouge pas sous les assertions).
+  // Entre deux tours du joueur, jusqu'à cinq Pokémon adverses jouent : sans animations, la main revient vite.
+  await seedSettings(page, { combatSpeed: "instant" });
   await menu.goto();
   await menu.combat.click();
   // Plus d'escale sur le choix du terrain (plan 208) : « Jeu en solo » entre droit ici. La carte
