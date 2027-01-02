@@ -22,6 +22,10 @@ export function effectText(itemId: AdventureItemId, effect: AdventureItemEffect)
         : story("panel.catchRate", { bonus: effect.ballBonus });
     case AdventureItemEffectKind.Evolve:
       return story("panel.evolves");
+    case AdventureItemEffectKind.Repel:
+      return story("panel.repels", { steps: effect.steps });
+    case AdventureItemEffectKind.Lure:
+      return story("panel.lures");
   }
 }
 

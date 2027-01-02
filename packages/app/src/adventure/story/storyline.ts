@@ -22,7 +22,7 @@ import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
 import { isOpen } from "../campaign/finished-regions";
 import { isMegaStone, isStoneAwake } from "../campaign/mega-stones";
-import { isStillNeeded, reachesPokedexGoal, secondChances } from "./pokedex-goals";
+import { fluteVisits, isStillNeeded, reachesPokedexGoal, secondChances } from "./pokedex-goals";
 import {
   ALL_REGIONS,
   badgeOfLeader,
@@ -408,7 +408,7 @@ export function shiningStoneAt(save: AdventureSave, nodeId: string): StoryKey | 
  * Boutique, jamais en arrivant), et celles déjà faites qui ont encore une réplique.
  */
 export function visitsAt(save: AdventureSave, nodeId: string): StoryVisit<StoryKey>[] {
-  return regionOf(save).story.visits.filter(
+  return [...regionOf(save).story.visits, ...fluteVisits(save)].filter(
     (visit) =>
       visit.nodeId === nodeId &&
       meets(save, visit.needs) &&

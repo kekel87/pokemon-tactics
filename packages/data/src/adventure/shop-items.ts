@@ -13,6 +13,8 @@ export const SHOP_ITEMS = [
   "awakening",
   "super-potion",
   "great-ball",
+  "repel",
+  "honey",
 ] as const satisfies readonly AdventureItemId[];
 
 /** Dans les villes de la fin de l'aventure. */
@@ -20,6 +22,8 @@ export const LATE_ITEMS = [
   "ultra-ball",
   "hyper-potion",
   "full-heal",
+  "super-repel",
+  "max-repel",
 ] as const satisfies readonly AdventureItemId[];
 
 /** Les pierres et le Fil de Liaison, au Centre Commercial. */

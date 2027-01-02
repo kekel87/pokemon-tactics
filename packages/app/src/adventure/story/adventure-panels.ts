@@ -24,7 +24,7 @@ import { movePokemon, type PokemonPlace, releasePokemon } from "../campaign/poke
 import { buySettings } from "../campaign/team-settings";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
 import { type PixelIcon, pixelIcon } from "../world-map/pixel-icon";
-import { type BagNodes, type BagView, bagScreen } from "./bag-screen";
+import { type BagNodes, type BagView, bagScreen, useFieldItem } from "./bag-screen";
 import { iconRow, itemRow } from "./item-rows";
 import { machinesPanel } from "./machines-panel";
 import { generationOf } from "./pokedex-goals";
@@ -229,11 +229,17 @@ export class AdventurePanels {
           Object.assign(this.bagView, change);
           // Valider l'objet déjà choisi mène à l'équipe, sur le premier qui en a besoin.
           if (isSame && getInputSystem()?.tracker.isFocusDriven() === true) {
+            const { field } = this.bagNodes?.chosen ?? {};
+            if (field?.isUsable === true) {
+              this.change((draft) => useFieldItem(draft, field.item));
+              return;
+            }
             focusFirst(this.bagNodes?.team);
           } else {
             this.redraw?.();
           }
         },
+        use: (item) => this.change((draft) => useFieldItem(draft, item)),
         give: (itemId, uid) => {
           if (ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Evolve) {
             this.close();

@@ -13,5 +13,6 @@ export {
   AdventureItemId,
   type CureLabel,
   isAdventureItemId,
+  servesInBattle,
 } from "./adventure-item";
 export { AdventureItemEffectKind } from "./adventure-item-effect-kind";

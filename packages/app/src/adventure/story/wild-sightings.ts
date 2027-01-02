@@ -3,6 +3,7 @@ import { getSpeciesId, type WildEncounterSlot } from "@pokemon-tactic/data";
 import type { AdventureBattleOutcome, WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { foeLevel } from "../campaign/level-curve";
+import { isRepelled, wearRepel } from "../campaign/wild-lures";
 import { regionOf } from "./regions";
 import {
   arrivalEvent,
@@ -98,7 +99,8 @@ export function wildSightingAt(save: AdventureSave, nodeId: string): WildFoe[] |
     return null;
   }
   const table = worthwhileTableAt(save, nodeId);
-  return table.length === 0 ? null : rollWildFoes(save, nodeId, random, table);
+  // Sans les objets de Red : ce qui se voit déjà sur la carte ne change pas quand il en joue.
+  return table.length === 0 ? null : rollWildFoes(save, nodeId, random, table, {});
 }
 
 /** Red traverse une étape de plus : le prochain tirage en chemin ne sera pas le même. */
@@ -109,6 +111,7 @@ export function recordCrossing(save: AdventureSave): void {
     ...save.wilds,
     crossings: (save.wilds?.crossings ?? 0) + 1,
   };
+  wearRepel(save);
 }
 
 /** Les sauvages qui surprennent Red sur l'étape qu'il traverse, ou `null`. */
@@ -119,6 +122,7 @@ export function ambushAt(save: AdventureSave, nodeId: string): WildFoe[] | null 
   );
   if (
     table === undefined ||
+    isRepelled(save) ||
     random() >= AMBUSH_CHANCE ||
     save.team.every((pokemon) => pokemon.currentHp <= 0) ||
     wildSightingAt(save, nodeId) !== null ||

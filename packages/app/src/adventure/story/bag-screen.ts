@@ -13,6 +13,13 @@ import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
 import { canHeal } from "../campaign/heal-item";
 import { isMegaStone } from "../campaign/mega-stones";
 import { ownedMachines } from "../campaign/team-moves";
+import {
+  canUseLure,
+  isWildFlute,
+  toggleFlute,
+  useLure,
+  type WildFlute,
+} from "../campaign/wild-lures";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
 import { effectText, itemIcon, keyItemIcon } from "./item-rows";
 import { moveSummary } from "./move-summary";
@@ -26,6 +33,7 @@ export type BagCategory =
   | "healing"
   | "balls"
   | "evolution"
+  | "field"
   | "machines"
   | "keyItems"
   | "megaStones"
@@ -44,6 +52,19 @@ interface BagScreen {
   readonly changeView: (change: Partial<BagView>) => void;
   /** Donne l'objet choisi à ce Pokémon. */
   readonly give: (itemId: AdventureItemId, uid: string) => void;
+  /** Se sert de l'objet sur la carte. */
+  readonly use: (item: FieldItem) => void;
+}
+
+/** Ce qui s'utilise sur la carte : une Repousse, du Miel ou une Flûte. */
+export type FieldItem = AdventureItemId | WildFlute;
+
+export function useFieldItem(save: AdventureSave, item: FieldItem): void {
+  if (isWildFlute(item)) {
+    toggleFlute(save, item);
+  } else {
+    useLure(save, item);
+  }
 }
 
 interface BagEntry {
@@ -56,6 +77,7 @@ interface BagEntry {
   /** Un badge pas encore gagné. */
   readonly isMissing?: boolean;
   readonly itemId?: AdventureItemId;
+  readonly field?: { readonly item: FieldItem; readonly label: string; readonly isUsable: boolean };
 }
 
 interface Pocket {
@@ -72,10 +94,11 @@ export interface BagNodes {
   readonly team: HTMLElement;
   readonly pockets: HTMLElement;
   readonly list: HTMLElement;
+  readonly chosen: BagEntry | undefined;
 }
 
 /** Le Sac : l'équipe, une poche ouverte, et la fiche de l'objet choisi, qui se donne en touchant un Pokémon. */
-export function bagScreen({ save, view, button, changeView, give }: BagScreen): BagNodes {
+export function bagScreen({ save, view, button, changeView, give, use }: BagScreen): BagNodes {
   const pockets = pocketsOf(save).filter(
     ({ entries, isSecret }) => isSecret !== true || entries.length > 0,
   );
@@ -107,8 +130,8 @@ export function bagScreen({ save, view, button, changeView, give }: BagScreen): 
   pocket.append(tabs, list);
   const team = teamColumn(save, chosen?.itemId, button, give);
   const body = el("div", "adv-bag");
-  body.append(team, pocket, entrySheet(chosen, save));
-  return { body, team, pockets: tabs, list };
+  body.append(team, pocket, entrySheet(chosen, save, button, use));
+  return { body, team, pockets: tabs, list, chosen };
 }
 
 function evolutionWith(pokemon: OwnedPokemon, itemId: AdventureItemId): string | undefined {
@@ -188,7 +211,12 @@ function entryButton(
   return row;
 }
 
-function entrySheet(entry: BagEntry | undefined, { team }: AdventureSave): HTMLElement {
+function entrySheet(
+  entry: BagEntry | undefined,
+  { team }: AdventureSave,
+  button: PanelButton,
+  use: BagScreen["use"],
+): HTMLElement {
   const sheet = el("div", "adv-bag-sheet", "adventure-bag-sheet");
   if (entry === undefined) {
     return sheet;
@@ -198,7 +226,13 @@ function entrySheet(entry: BagEntry | undefined, { team }: AdventureSave): HTMLE
     sheet.append(line("small", story("bag.owned", { count: entry.count })));
   }
   sheet.append(...entry.details);
-  const { itemId } = entry;
+  const { itemId, field } = entry;
+  if (field !== undefined) {
+    const action = button(field.label, () => use(field.item), "adv-bag-use");
+    action.disabled = !field.isUsable;
+    sheet.append(action);
+    return sheet;
+  }
   if (itemId === undefined) {
     return sheet;
   }
@@ -221,9 +255,12 @@ function strengthOf(itemId: AdventureItemId): number {
     case AdventureItemEffectKind.Ball:
       return effect.ballBonus;
     case AdventureItemEffectKind.Cure:
+    case AdventureItemEffectKind.Lure:
       return Number.MAX_SAFE_INTEGER;
     case AdventureItemEffectKind.Evolve:
       return 0;
+    case AdventureItemEffectKind.Repel:
+      return effect.steps;
   }
 }
 
@@ -254,7 +291,7 @@ function pocketsOf(save: AdventureSave): readonly Pocket[] {
       }));
   // Le Pokédex a son onglet, la Bicyclette son bouton sur la carte : ils ne sont pas rangés au Sac.
   const keyItems = save.keyItems.filter(
-    (key) => key !== KeyItem.Pokedex && key !== BICYCLE && !isMegaStone(key),
+    (key) => key !== KeyItem.Pokedex && key !== BICYCLE && !isMegaStone(key) && !isWildFlute(key),
   );
   const megaStones = save.keyItems.filter(isMegaStone);
   const badges = badgesOf(regionOf(save).story);
@@ -276,6 +313,18 @@ function pocketsOf(save: AdventureSave): readonly Pocket[] {
       label: story("bag.evolution"),
       icon: adventureItemIcons.url("fire-stone"),
       entries: items(AdventureItemEffectKind.Evolve),
+      isSecret: true,
+    },
+    {
+      id: "field",
+      label: story("bag.field"),
+      icon: adventureItemIcons.url("repel"),
+      entries: [
+        ...items(AdventureItemEffectKind.Repel, AdventureItemEffectKind.Lure).map((entry) =>
+          lureEntry(save, entry),
+        ),
+        ...save.keyItems.filter(isWildFlute).map((flute) => fluteEntry(save, flute)),
+      ],
       isSecret: true,
     },
     {
@@ -328,6 +377,30 @@ function pocketsOf(save: AdventureSave): readonly Pocket[] {
       }),
     },
   ];
+}
+
+function lureEntry(save: AdventureSave, entry: BagEntry): BagEntry {
+  const { itemId } = entry;
+  return itemId === undefined
+    ? entry
+    : {
+        ...entry,
+        field: { item: itemId, label: story("bag.use"), isUsable: canUseLure(save, itemId) },
+      };
+}
+
+function fluteEntry({ lures }: AdventureSave, flute: WildFlute): BagEntry {
+  const isPlayed = lures?.flute === flute;
+  return {
+    id: flute,
+    label: itemName(flute),
+    icon: adventureItemIcons.url(flute),
+    details: [
+      line("p", story(`bag.${flute}`)),
+      ...(isPlayed ? [line("small", story("bag.active"))] : []),
+    ],
+    field: { item: flute, label: story(isPlayed ? "bag.stop" : "bag.play"), isUsable: true },
+  };
 }
 
 function machineEntry({ team }: AdventureSave, moveId: string): BagEntry {

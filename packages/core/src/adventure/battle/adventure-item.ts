@@ -29,6 +29,10 @@ export const AdventureItemId = {
   IceStone: "ice-stone",
   /** Remplace l'échange (décision de l'humain du 2026-12-08) : il fait évoluer qui évolue par échange. */
   LinkingCord: "linking-cord",
+  Repel: "repel",
+  SuperRepel: "super-repel",
+  MaxRepel: "max-repel",
+  Honey: "honey",
 } as const;
 
 export type AdventureItemId = (typeof AdventureItemId)[keyof typeof AdventureItemId];
@@ -42,7 +46,9 @@ export type AdventureItemEffect =
       /** Ce que le texte dit qu'il soigne. */
       cures: CureLabel;
     }
-  | { kind: typeof AdventureItemEffectKind.Evolve };
+  | { kind: typeof AdventureItemEffectKind.Evolve }
+  | { kind: typeof AdventureItemEffectKind.Repel; steps: number }
+  | { kind: typeof AdventureItemEffectKind.Lure };
 
 /** Le statut soigné, pour le texte du sac ; `all` pour Total Soin. */
 export type CureLabel = "poison" | "paralysis" | "burn" | "freeze" | "sleep" | "all";
@@ -58,6 +64,11 @@ const EVOLUTION_ITEM_PRICE = 2100;
 
 function evolutionItem(id: AdventureItemId): AdventureItemDefinition {
   return { id, price: EVOLUTION_ITEM_PRICE, effect: { kind: AdventureItemEffectKind.Evolve } };
+}
+
+/** Dans les proportions des jeux (100, 200, 250 pas), comptées en étapes de la carte. */
+function repelItem(id: AdventureItemId, price: number, steps: number): AdventureItemDefinition {
+  return { id, price, effect: { kind: AdventureItemEffectKind.Repel, steps } };
 }
 
 function cureItem(
@@ -144,7 +155,27 @@ export const ADVENTURE_ITEMS: Readonly<Record<AdventureItemId, AdventureItemDefi
   [AdventureItemId.DawnStone]: evolutionItem(AdventureItemId.DawnStone),
   [AdventureItemId.IceStone]: evolutionItem(AdventureItemId.IceStone),
   [AdventureItemId.LinkingCord]: evolutionItem(AdventureItemId.LinkingCord),
+  [AdventureItemId.Repel]: repelItem(AdventureItemId.Repel, 350, 20),
+  [AdventureItemId.SuperRepel]: repelItem(AdventureItemId.SuperRepel, 500, 40),
+  [AdventureItemId.MaxRepel]: repelItem(AdventureItemId.MaxRepel, 700, 50),
+  // Prix de Diamant et Perle, où les sauvages viennent aux arbres à miel.
+  [AdventureItemId.Honey]: {
+    id: AdventureItemId.Honey,
+    price: 100,
+    effect: { kind: AdventureItemEffectKind.Lure },
+  },
 };
+
+const BATTLE_KINDS: ReadonlySet<AdventureItemEffectKind> = new Set([
+  AdventureItemEffectKind.Ball,
+  AdventureItemEffectKind.Heal,
+  AdventureItemEffectKind.Cure,
+]);
+
+/** Une pierre, une Repousse ou du Miel ne servent pas en combat. */
+export function servesInBattle(itemId: AdventureItemId): boolean {
+  return BATTLE_KINDS.has(ADVENTURE_ITEMS[itemId].effect.kind);
+}
 
 export function isAdventureItemId(value: string): value is AdventureItemId {
   return Object.hasOwn(ADVENTURE_ITEMS, value);

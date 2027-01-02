@@ -902,6 +902,8 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
               bonus: effect.ballBonus.toLocaleString(config.getLanguage()),
             });
       case AdventureItemEffectKind.Evolve:
+      case AdventureItemEffectKind.Repel:
+      case AdventureItemEffectKind.Lure:
         return "";
     }
   }

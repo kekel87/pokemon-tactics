@@ -14,10 +14,12 @@ import { canFlyAbroad, canLandIn, FLIGHT_BEARERS } from "../../../adventure/camp
 import { travelToRegion } from "../../../adventure/campaign/region-travel";
 import { createSavedNotice } from "../../../adventure/campaign/saved-notice";
 import { showUnsavedNotice } from "../../../adventure/campaign/unsaved-notice";
+import { activeLures } from "../../../adventure/campaign/wild-lures";
 import { DialogueBox } from "../../../adventure/dialogue/dialogue-box";
-import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
+import { adventureItemIcons, trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
 import { AdventureDirector } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
+import { itemIcon } from "../../../adventure/story/item-rows";
 import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../../adventure/story/journey";
 import { regionOf } from "../../../adventure/story/regions";
 import {
@@ -28,7 +30,7 @@ import {
   settleVisited,
   toggleRide,
 } from "../../../adventure/story/ride";
-import { story } from "../../../adventure/story/story-text";
+import { itemName, story } from "../../../adventure/story/story-text";
 import {
   challengerNodes,
   departureEvent,
@@ -91,6 +93,17 @@ import { getInputSystem } from "../../../input/input-system";
 import { getPortraitUrl } from "../../../team/portrait-sheet";
 import { sheetIcon } from "../sheet-icon";
 import { cancelToModalOrBack, el } from "./elements";
+
+/** Une Repousse, du Miel ou une Flûte en cours d'effet. */
+function lureChip({ item, steps }: { item: string; steps?: number }): HTMLElement {
+  const chip = el("span");
+  const name = itemName(item);
+  chip.title = steps === undefined ? name : story("lure.steps", { item: name, steps });
+  const icon = itemIcon(adventureItemIcons.url(item));
+  icon.alt = chip.title;
+  chip.append(icon, steps === undefined ? "" : String(steps));
+  return chip;
+}
 
 /** Le bouton montre ce qu'il va faire : la monture ou le vélo à prendre, les baskets pour en descendre. */
 function rideIcon(save: AdventureSave): Element {
@@ -254,7 +267,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const money = el("span", "adv-money", "adventure-money");
       const pokedexButton = hudButton(story("menu.pokedex"), () => panels.pokedex());
       const worldButton = hudButton(story("menu.world"), () => panels.world());
+      const lures = el("div", "adv-lures", "adventure-lures");
       const refreshHud = (save = requireAdventure()): void => {
+        lures.replaceChildren(...activeLures(save).map(lureChip));
         money.textContent = story("settings.price", { price: save.money });
         pokedexButton.hidden = !hasKeyItem(save, KeyItem.Pokedex);
         worldButton.hidden = !canFlyAbroad(save);
@@ -287,6 +302,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       refreshRide();
       cleanups.push(onAdventureChanged(refreshRide));
       hud.append(
+        lures,
         money,
         hudButton(story("menu.team"), () => panels.team()),
         hudButton(story("menu.bag"), () => panels.bag()),

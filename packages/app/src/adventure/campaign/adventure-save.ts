@@ -32,6 +32,7 @@ import { downloadTextFile } from "../../app/download-file";
 import { readStored, writeStoredOrHold } from "../../app/game-storage";
 import { unreadableCopies } from "../../app/unreadable-copies";
 import { REGIONS } from "../story/regions";
+import type { WildLures } from "./wild-lures";
 
 /** Comme dans les jeux. */
 export const NICKNAME_MAX_LENGTH = 12;
@@ -129,6 +130,8 @@ export interface AdventureSave extends RegionPlace {
   machines?: string[];
   /** À vélo ou sur sa monture (plan 336). */
   riding?: boolean;
+  /** Repousse, Miel et Flûte en cours d'effet ; absent tant qu'aucun n'a servi. */
+  lures?: WildLures;
 }
 
 function addSpecies(list: string[], species: string): void {
@@ -453,6 +456,9 @@ function assertSaveShape(save: AdventureSave): void {
       throw new Error(`unknown region ${region}`);
     }
     assertPlaceShape(place);
+  }
+  if (typeof (save.lures ?? {}) !== "object" || typeof (save.lures?.repelSteps ?? 0) !== "number") {
+    throw new Error("save lures are malformed");
   }
   if (typeof (save.catches ?? {}) !== "object") {
     throw new Error("save catches are malformed");

@@ -1,7 +1,14 @@
-import { evolutionFamily, type Gift, getSpeciesId, PokedexGoal } from "@pokemon-tactic/data";
+import {
+  evolutionFamily,
+  type Gift,
+  getSpeciesId,
+  PokedexGoal,
+  type StoryVisit,
+} from "@pokemon-tactic/data";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
 import { nationalPokedex, PokedexStatus } from "../campaign/pokedex";
+import { WILD_FLUTES } from "../campaign/wild-lures";
 import { ALL_REGIONS, regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
 
@@ -91,4 +98,25 @@ export function secondChances(
       ),
   ].filter(({ choices }) => choices.length > 0);
   return gifts.length > 0 && reachesPokedexGoal(save, PokedexGoal.Half) ? gifts : [];
+}
+
+/** À la moitié de chaque Pokédex régional, le professeur offre la Flûte suivante : la Blanche, puis la Noire. */
+export function fluteVisits(save: AdventureSave): StoryVisit<StoryKey>[] {
+  const flag = `pokedex-flute-${save.region}`;
+  const flute = WILD_FLUTES.find((item) => !save.keyItems.includes(item));
+  if (flute === undefined || hasFlag(save, flag)) {
+    return [];
+  }
+  const { by, nodeId } = regionOf(save).story.professor;
+  return [
+    {
+      id: flag,
+      nodeId,
+      label: "pokedexGift.flute",
+      needs: { pokedex: PokedexGoal.Half },
+      before: [{ by, text: `pokedexGift.${flute}` }],
+      gives: { keyItems: [flute], flag },
+      after: [{ text: "pokedexGift.got", item: flute, obtained: true }],
+    },
+  ];
 }

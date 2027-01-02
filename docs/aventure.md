@@ -54,6 +54,7 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Argent | Argent gagné sur les dresseurs, Boutiques Pokémon en ville | `decision-1218` |
 | Équipe | 6 au maximum, un PC pour le reste, combats en 6 contre 6 par défaut | `decision-1219` |
 | Sauvages | Groupes d'un à trois, et de temps en temps une horde de quatre à six, en deux familles, face à l'équipe entière. Un évolué, rare, mène parfois les siens ; les premiers stades restent la règle, pour le Pokédex. Leur niveau suit les badges, plus bas dans une horde | `decision-1220`, `decision-1414`, `decision-1415` |
+| Objets de la carte | Repousse, Super Repousse et Max Repousse (20, 40 et 50 étapes sans être surpris), Miel (attire un évolué), en Boutique ; Flûte Blanche (hordes fréquentes) et Flûte Noire (un sauvage à la fois), offertes par le professeur à la moitié du Pokédex de deux régions. Ce qui agit se voit sous les boutons de la carte | `decision-1416` |
 | Persistance | PV et K.O. restent d'un combat à l'autre jusqu'au soin | `decision-1221` |
 | Entraînement | Seulement les SP (façon Pokémon Champions), pas d'IV ni d'EV, pas d'élevage ni d'œufs ; les SP doivent être faciles à régler | `decision-1223` |
 | Mécanique extra | Seule la Méga-Évolution (malgré le manque d'assets) ; le Méga-Anneau vient à la troisième Ligue gagnée (à Kalos, Cornélius le promet), et les gemmes se trouvent dans chaque région : plans 334 et 345, choix par défaut non validés | `decision-1224`, `decision-1344` |

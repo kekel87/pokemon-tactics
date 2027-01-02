@@ -296,6 +296,30 @@
     align-items: stretch;
   }
 
+  /* Sous les boutons : leur rangée remplit déjà la largeur d'un téléphone. */
+  .adv-lures {
+    position: absolute;
+    inset-block-start: calc(100% + var(--spacing-xs));
+    inset-inline-end: 0;
+    display: flex;
+    gap: var(--spacing-xs);
+
+    & > span {
+      display: flex;
+      align-items: center;
+      padding-inline-end: var(--spacing-xs);
+      font-weight: bold;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-surface);
+      border-radius: var(--radius-sm);
+    }
+
+    & img {
+      block-size: calc(32 * var(--ui-px));
+      image-rendering: pixelated;
+    }
+  }
+
   .adv-hud .adv-money {
     display: flex;
     align-items: center;

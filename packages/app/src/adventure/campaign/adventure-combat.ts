@@ -78,10 +78,13 @@ import {
 import { carriedMegaStones } from "./mega-stones";
 import { ownedMachines } from "./team-moves";
 import { chosenAbilityOf } from "./team-settings";
+import { spendHoney } from "./wild-lures";
 
 export interface WildFoe {
   species: string;
   level: number;
+  /** L'évolué qui mène les siens (`wild-groups.ts`). */
+  isElder?: true;
 }
 
 /** Ce qui fait d'un légendaire un vrai défi ; vide pour ceux qui gardent leurs stats. */
@@ -670,10 +673,18 @@ export function healTeam(save: AdventureSave): void {
  * donnerait un second essai.
  */
 export function beginEncounter(encounter: AdventureEncounter): void {
-  if (encounter.kind === "wild" && encounter.onceFlag !== undefined) {
-    const { onceFlag } = encounter;
-    updateAdventure((draft) => setFlag(draft, onceFlag));
+  if (encounter.kind !== "wild") {
+    return;
   }
+  const { foes, onceFlag, sighted } = encounter;
+  updateAdventure((draft) => {
+    if (onceFlag !== undefined) {
+      setFlag(draft, onceFlag);
+    }
+    if (sighted !== true) {
+      spendHoney(draft, foes);
+    }
+  });
 }
 
 /** Une capture se note ; un légendaire mis K.O. paie une fois, sans quoi le rebattre serait la meilleure source d'argent du jeu. */

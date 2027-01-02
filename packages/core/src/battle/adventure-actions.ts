@@ -3,6 +3,7 @@ import {
   ADVENTURE_ITEMS,
   type AdventureItemId,
   isAdventureItemId,
+  servesInBattle,
 } from "../adventure/battle/adventure-item";
 import { AdventureItemEffectKind } from "../adventure/battle/adventure-item-effect-kind";
 import { captureProbability } from "../adventure/progression/capture";
@@ -41,6 +42,8 @@ function itemHelps(itemId: AdventureItemId, target: PokemonInstance): boolean {
       return target.statusEffects.some((status) => effect.statuses.includes(status.type));
     case AdventureItemEffectKind.Ball:
     case AdventureItemEffectKind.Evolve:
+    case AdventureItemEffectKind.Repel:
+    case AdventureItemEffectKind.Lure:
       return false;
   }
 }
@@ -109,13 +112,10 @@ export function listTrainerActions(state: BattleState, trainer: PokemonInstance)
   const actions: Action[] = [];
   const bag = bagOf(state, trainer.playerId);
   for (const [itemId, count] of Object.entries(bag)) {
-    if (!isAdventureItemId(itemId) || (count ?? 0) <= 0) {
+    if (!isAdventureItemId(itemId) || (count ?? 0) <= 0 || !servesInBattle(itemId)) {
       continue;
     }
     const kind = ADVENTURE_ITEMS[itemId].effect.kind;
-    if (kind === AdventureItemEffectKind.Evolve) {
-      continue;
-    }
     const actionKind =
       kind === AdventureItemEffectKind.Ball ? ActionKind.ThrowBall : ActionKind.UseItem;
     for (const targetPosition of aimTiles(state, trainer, itemId)) {
@@ -149,7 +149,7 @@ export function applyAdventureItem(
   if (
     !isAdventureItemId(itemId) ||
     ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Ball ||
-    ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Evolve ||
+    !servesInBattle(itemId) ||
     !canAim(state, trainer, itemId, targetPosition) ||
     !spend(state, trainer.playerId, itemId)
   ) {

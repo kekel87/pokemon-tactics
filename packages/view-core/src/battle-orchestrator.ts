@@ -35,6 +35,7 @@ import {
   resolveBlastImpactTile,
   SemiInvulnerableState,
   StatusType,
+  servesInBattle,
   stepInDirection,
   TargetingKind,
 } from "@pokemon-tactic/core";
@@ -342,15 +343,10 @@ function isTrainerItemAction(action: Action): action is TrainerItemAction {
 
 /** La famille d'un objet du sac : une ball se lance, le reste se donne à un allié. */
 function itemFamily(itemId: string): TrainerItemFamily | null {
-  if (!isAdventureItemId(itemId)) {
+  if (!isAdventureItemId(itemId) || !servesInBattle(itemId)) {
     return null;
   }
-  const kind = ADVENTURE_ITEMS[itemId].effect.kind;
-  // Une pierre ou le Fil de Liaison ne servent pas en combat.
-  if (kind === AdventureItemEffectKind.Evolve) {
-    return null;
-  }
-  return kind === AdventureItemEffectKind.Ball ? "ball" : "item";
+  return ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Ball ? "ball" : "item";
 }
 
 /** Le temps entre deux secousses de la ball posée (plan 258). */

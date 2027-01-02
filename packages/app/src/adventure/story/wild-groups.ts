@@ -4,6 +4,7 @@ import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { HORDE_SIZE } from "../campaign/deployment";
 import { foeLevel, risenWild } from "../campaign/level-curve";
+import type { WildLures } from "../campaign/wild-lures";
 import { wildTableAt } from "./storyline";
 
 /**
@@ -11,7 +12,7 @@ import { wildTableAt } from "./storyline";
  * compensent. Les premiers stades restent les plus fréquents, sans quoi le Pokédex serait incomplet.
  */
 
-const HORDE_CHANCE = 0.15;
+const HORDE_CHANCES = { none: 0.15, "white-flute": 0.5, "black-flute": 0 } as const;
 const HORDE_MAX = 6;
 /** Une horde n'attaque qu'une équipe qui peut lui répondre. */
 const MIN_STANDING_FOR_HORDE = 4;
@@ -28,18 +29,19 @@ export function rollWildFoes(
   nodeId: string,
   random: () => number = Math.random,
   table: readonly WildEncounterSlot[] | undefined = wildTableAt(save, nodeId),
+  { flute, honey }: WildLures = save.lures ?? {},
 ): WildFoe[] {
   if (table === undefined || table.length === 0) {
     return [];
   }
   const standing = save.team.filter((pokemon) => pokemon.currentHp > 0).length;
-  if (random() < HORDE_CHANCE && standing >= MIN_STANDING_FOR_HORDE) {
-    return rollHorde(save, table, random);
+  const hordeChance = HORDE_CHANCES[flute ?? "none"];
+  if (random() < hordeChance && standing >= MIN_STANDING_FOR_HORDE) {
+    return rollHorde(save, table, honey === true ? 1 : HORDE_ELDER_CHANCE, random);
   }
-  const foes = Array.from({ length: wildCount(standing, random) }, () =>
-    risenWild(save, rollFoe(table, random)),
-  );
-  return random() < ELDER_CHANCE ? ledByElder(foes) : foes;
+  const count = flute === "black-flute" ? 1 : wildCount(standing, random);
+  const foes = Array.from({ length: count }, () => risenWild(save, rollFoe(table, random)));
+  return random() < (honey === true ? 1 : ELDER_CHANCE) ? ledByElder(foes) : foes;
 }
 
 /** Nombre de sauvages selon la taille de l'équipe : 1 ; 1-2 ; 1-3 (relecture du plan 255). */
@@ -52,18 +54,19 @@ function wildCount(teamSize: number, random: () => number): number {
 function rollHorde(
   save: AdventureSave,
   table: readonly WildEncounterSlot[],
+  elderChance: number,
   random: () => number,
 ): WildFoe[] {
   const size = HORDE_SIZE + Math.floor(random() * (HORDE_MAX - HORDE_SIZE + 1));
   const first = rollFoe(table, random);
   const others = table.filter(({ species }) => species !== first.species);
   if (others.length === 0) {
-    return rollFamily(save, first, size, random);
+    return rollFamily(save, first, size, elderChance, random);
   }
   const half = Math.ceil(size / 2);
   return [
-    ...rollFamily(save, first, half, random),
-    ...rollFamily(save, rollFoe(others, random), size - half, random),
+    ...rollFamily(save, first, half, elderChance, random),
+    ...rollFamily(save, rollFoe(others, random), size - half, elderChance, random),
   ];
 }
 
@@ -71,11 +74,12 @@ function rollFamily(
   save: AdventureSave,
   { species, level }: WildFoe,
   size: number,
+  elderChance: number,
   random: () => number,
 ): WildFoe[] {
   const risen = foeLevel(save, level);
   const young = { species, level: Math.max(2, Math.round(risen * HORDE_LEVEL_SHARE)) };
-  const elder = random() < HORDE_ELDER_CHANCE ? elderOf({ species, level: risen }) : null;
+  const elder = random() < elderChance ? elderOf({ species, level: risen }) : null;
   return [elder ?? young, ...Array.from({ length: size - 1 }, () => young)];
 }
 
@@ -99,7 +103,7 @@ function rollFoe(table: readonly WildEncounterSlot[], random: () => number): Wil
 function elderOf(foe: WildFoe): WildFoe | null {
   const level = Math.min(MAX_LEVEL, foe.level + ELDER_LEVELS);
   const evolution = levelEvolutionOf(foe, level);
-  return evolution === undefined ? null : { species: evolution.to, level };
+  return evolution === undefined ? null : { species: evolution.to, level, isElder: true };
 }
 
 /** Le premier qui peut évoluer passe en tête : c'est lui qu'on voit sur la carte. */
