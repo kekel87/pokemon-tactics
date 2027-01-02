@@ -111,13 +111,15 @@ export function createCrowd(scene: Scene, attendance = 1): Crowd {
     const ids = CROWD_SPRITE_IDS.filter(hasSprite);
     try {
       await loadSprites(ids);
-      const pictures = await Promise.all(ids.map((id) => loadPicture(getAtlasBlobUrl(id))));
-      ready = isDisposed
-        ? []
-        : ids.flatMap((id, index) => {
-            const picture = pictures[index];
-            return picture === undefined ? [] : [createSheet(scene, id, picture)];
-          });
+      for (const id of ids) {
+        // One at a time: decoded and cut out together, the whole game's trainers freeze the battle
+        // that has begun for a third of a second.
+        const picture = await loadPicture(getAtlasBlobUrl(id));
+        if (isDisposed) {
+          return [];
+        }
+        ready.push(createSheet(scene, id, picture));
+      }
     } catch (error) {
       // biome-ignore lint/suspicious/noConsole: empty stands never keep a battle from starting; surfaced for diagnosis
       console.error("Failed to load the spectators", error);
