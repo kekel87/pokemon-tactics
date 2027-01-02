@@ -26,6 +26,8 @@ export const HOENN_FR = {
     "Je te l'avais dit, Flora : aucune raison de s'inquiéter. Bravo, {name}, tu es le nouveau Maître de la Ligue de Hoenn !",
   "hoenn.birch.saved":
     "Ouf ! Tu m'as sauvé, merci ! Ce Pokémon a l'air de bien t'aimer : garde-le.",
+  "hoenn.birch.savedAnyway":
+    "Ouf ! Il a fini par s'enfuir. Tu as volé à mon secours, merci ! Ce Pokémon a l'air de bien t'aimer : garde-le.",
   "hoenn.birch.go":
     "Ma fille Flora étudie les Pokémon de la Route 103, après Rosyères. Va la voir, {name} : elle t'apprendra ce que fait un dresseur.",
   "hoenn.birch.pokedex":
@@ -418,6 +420,8 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.birch.hallOfFame":
     "I told you, May: there was nothing to worry about. Well done, {name}, you're the new Champion of the Hoenn League!",
   "hoenn.birch.saved": "Phew! You saved me, thanks! That Pokémon seems to like you: keep it.",
+  "hoenn.birch.savedAnyway":
+    "Whew! It ran off in the end. You rushed to help me, thank you! That Pokémon seems to like you: keep it.",
   "hoenn.birch.go":
     "My daughter May is studying Pokémon on Route 103, past Oldale Town. Go see her, {name}: she'll show you what trainers do.",
   "hoenn.birch.pokedex":
@@ -803,6 +807,8 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
     "Te lo dije, Aura: no había de qué preocuparse. ¡Enhorabuena, {name}, la Liga de Hoenn ya es tuya!",
   "hoenn.birch.saved":
     "¡Uf! ¡Me has salvado, gracias! Parece que a ese Pokémon le caes bien: quédatelo.",
+  "hoenn.birch.savedAnyway":
+    "¡Uf! Al final ha huido. Has venido en mi ayuda, ¡gracias! Ese Pokémon parece tenerte cariño: quédatelo.",
   "hoenn.birch.go":
     "Mi hija Aura estudia a los Pokémon de la Ruta 103, después de Pueblo Escaso. Ve a verla, {name}: te enseñará lo que hace un entrenador.",
   "hoenn.birch.pokedex":

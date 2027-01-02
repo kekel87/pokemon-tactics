@@ -104,6 +104,8 @@ export type AdventureEncounter =
       onceFlag?: string;
       legend?: LegendChallenge;
       sighted?: boolean;
+      /** Le sauvage qui s'en prend au professeur (`StoryIntro.rescue`) : ni fuite, ni argent perdu. */
+      rescue?: boolean;
     }
   /**
    * Un dresseur, ou plusieurs du même lieu alliés dans un seul camp (plan 313).
@@ -203,6 +205,11 @@ function trainerFoes(
 /** Le combat qui sert de tutoriel : le premier que la région impose, dans la première région jouée. */
 export function isTutorialTrainer(trainer: AdventureTrainer | undefined): boolean {
   return ALL_REGIONS.some(({ story }) => trainer?.id.startsWith(story.tutorialTrainer) === true);
+}
+
+/** Le combat contre le sauvage qui s'en prend au professeur, au tout début de Hoenn. */
+export function isRescue(encounter: AdventureEncounter): boolean {
+  return encounter.kind === "wild" && encounter.rescue === true;
 }
 
 /** Le combat contre le rival qui finit l'intro de la région (celui du labo de Kanto). */
@@ -318,7 +325,9 @@ export function buildAdventureCombat(
   const foes: readonly AdventureTrainerMember[] =
     encounter.kind === "wild" ? encounter.foes : trainerTeams.flatMap(({ team }) => team);
   const deployed = deployedTeam(save, foes.length, wild);
-  const tutorial = isTutorialTrainer(lead) && save.leftRegions === undefined;
+  const isFirstBattle =
+    regionOf(save).story.intro.rescue === undefined ? isTutorialTrainer(lead) : isRescue(encounter);
+  const tutorial = isFirstBattle && save.leftRegions === undefined;
   const movesFor = (moveIds: readonly string[]): string[] =>
     tutorial ? tutorialMoves(moveIds) : [...moveIds];
 
@@ -783,7 +792,8 @@ export function applyAdventureOutcome(
   if (outcome.fled) {
     return lines;
   }
-  const introBattle = trainers.some((trainer) => isIntroBattle(save, trainer));
+  const rescue = isRescue(outcome.encounter);
+  const introBattle = rescue || trainers.some((trainer) => isIntroBattle(save, trainer));
   if (introBattle) {
     setFlag(save, regionOf(save).story.intro.doneFlag);
     healTeam(save);
@@ -797,6 +807,8 @@ export function applyAdventureOutcome(
     } else {
       collectLegend(save, outcome, lines);
     }
+  } else if (rescue) {
+    lines.push({ kind: "defeat", lost: 0 });
   } else if (rival !== undefined && !restarts && (!outcome.quit || introBattle)) {
     // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255), sauf en
     // tournoi : les demi-finales de Galar se gagnent.
@@ -879,7 +891,7 @@ export function readAdventureOutcome(
   return {
     encounter: context.encounter,
     won: playerStanding && !foesStanding,
-    fled: fled && context.encounter.kind === "wild",
+    fled: fled && context.encounter.kind === "wild" && !isRescue(context.encounter),
     quit: fled,
     playerHp,
     defeated,
@@ -889,8 +901,8 @@ export function readAdventureOutcome(
 }
 
 /** Ce que le menu de combat propose pour quitter avant la fin, selon ce que cela coûte (`readAdventureOutcome`). */
-export function abandonLabels({ kind }: AdventureEncounter): AbandonLabels {
-  return kind === "wild"
+export function abandonLabels(encounter: AdventureEncounter): AbandonLabels {
+  return encounter.kind === "wild" && !isRescue(encounter)
     ? { entry: "combatMenu.flee", confirm: "combatMenu.confirmFlee" }
     : { entry: "combatMenu.abandon", confirm: "combatMenu.confirmDefeat" };
 }

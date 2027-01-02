@@ -4,6 +4,7 @@ import {
   AdventureRegionId,
   loadAlolaWorldMap,
   loadData,
+  loadHoennWorldMap,
   loadKantoWorldMap,
   loadUnovaWorldMap,
   TRAINER_CHARACTERS,
@@ -14,9 +15,16 @@ import spriteManifest from "../../../public/assets/sprites/sprites-manifest.json
 };
 import { getLanguage, Language, setLanguage, t } from "../../i18n";
 import { adventureOutcome } from "../../testing/adventure-outcome";
-import { departureEvent, gymLineup, nextSiteOpponents, pendingRival } from "../story/storyline";
+import {
+  departureEvent,
+  gymLineup,
+  nextSiteOpponents,
+  pendingRival,
+  rivalAt,
+} from "../story/storyline";
 import {
   type AdventureCombatContext,
+  type AdventureEncounter,
   abandonLabels,
   applyAdventureOutcome,
   buildAdventureCombat,
@@ -62,6 +70,26 @@ describe("buildAdventureCombat, lab fight against the rival", () => {
 });
 
 describe("buildAdventureCombat, first battle of a second region", () => {
+  it("teaches against the wild one chasing Birch in Hoenn, no longer against May", async () => {
+    const map = new WorldMapGraph(await loadHoennWorldMap());
+    const save = buildTestSave("hoenn-depart");
+    const tutorialOf = (encounter: AdventureEncounter) =>
+      buildAdventureCombat(save, encounter, map.node(encounter.nodeId)).setup.adventure?.tutorial;
+
+    expect(
+      tutorialOf({
+        kind: "wild",
+        nodeId: "route-101-1",
+        foes: [{ species: "poochyena", level: 2 }],
+        rescue: true,
+      }),
+    ).toBe(true);
+    const may = rivalAt(save, "route-103-1");
+    expect(
+      tutorialOf({ kind: "trainer", nodeId: "route-103-1", trainerIds: [may?.id ?? ""] }),
+    ).toBe(false);
+  });
+
   it("is no tutorial: the trainer comes from a region already played", async () => {
     const pallet = new WorldMapGraph(await loadKantoWorldMap()).node("pallet-town");
     const save = buildTestSave("johto-lugia");

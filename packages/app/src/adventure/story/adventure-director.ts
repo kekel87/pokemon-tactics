@@ -286,6 +286,11 @@ export class AdventureDirector {
         await dialogue.say(spokenLine(intro.rivalPick, { pokemon: pokemonName(rivalPokemon) }));
       }
     }
+    if (!champion && intro.rescue !== undefined) {
+      const { nodeId, foe } = intro.rescue;
+      this.host.fight({ kind: "wild", nodeId, foes: [foe], rescue: true });
+      return;
+    }
     await sayAll(champion ? intro.champion.end : intro.end);
     const rival = intro.battle === undefined ? null : rivalAt(save, home);
     if (rival === null) {

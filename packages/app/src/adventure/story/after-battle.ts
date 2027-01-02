@@ -6,6 +6,7 @@ import {
   applyAdventureOutcome,
   encounterTrainers,
   isIntroBattle,
+  isRescue,
   type OutcomeLine,
 } from "../campaign/adventure-combat";
 import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
@@ -115,6 +116,12 @@ export class AfterBattle {
       if (outcome.encounter.kind === "wild" && outcome.encounter.foes[0]?.species === species) {
         await dialogue.say(narrationLine("legend.stays", { pokemon: pokemonName(species) }));
       }
+    }
+    const { rescue, end } = regionOf(requireAdventure()).story.intro;
+    if (rescue !== undefined && isRescue(outcome.encounter)) {
+      const thanks = outcome.won ? rescue.won : rescue.lost;
+      await dialogue.sayAll([thanks, ...end].map((line) => spokenLine(line)));
+      return;
     }
     // Seuls ceux qui se battent seuls ont une réplique : le premier du groupe suffit.
     // En revanche, tout est déjà dit et donné : ni badge, ni récompense du lieu.

@@ -188,6 +188,13 @@ export interface StoryIntro<Text extends string> {
   };
   /** Le combat contre le rival qui finit l'intro ; sans lui, le joueur part aussitôt. */
   readonly battle?: { readonly won: Text; readonly lost: Text; readonly after: SpokenLine<Text> };
+  /** Le sauvage dont il faut sauver le professeur, juste après le choix ; une de ses répliques, puis `end`. */
+  readonly rescue?: {
+    readonly nodeId: string;
+    readonly foe: { readonly species: string; readonly level: number };
+    readonly won: SpokenLine<Text>;
+    readonly lost: SpokenLine<Text>;
+  };
 }
 
 /** Le rival et ses répliques hors des rencontres en chemin (`rivalStages`). */

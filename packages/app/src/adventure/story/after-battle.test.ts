@@ -1,3 +1,4 @@
+import { HoennFlag } from "@pokemon-tactic/data";
 import type { BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { firstSighting, adventureOutcome as outcomeOf } from "../../testing/adventure-outcome";
@@ -141,6 +142,31 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it.each([
+    { won: true, thanks: "hoenn.birch.saved" },
+    { won: false, thanks: "hoenn.birch.savedAnyway" },
+  ] as const)("ends the rescue of Birch, won $won, for free", async ({ won, thanks }) => {
+    start("hoenn-depart");
+    updateAdventure((save) => {
+      save.flags = save.flags.filter((flag) => flag !== HoennFlag.IntroDone);
+    });
+    const { money, position } = requireAdventure();
+    const rescue: AdventureEncounter = {
+      kind: "wild",
+      nodeId: "route-101-1",
+      foes: [{ species: "poochyena", level: 2 }],
+      rescue: true,
+    };
+    const { end, steps } = harness(outcomeOf(rescue, { won }));
+
+    await end();
+
+    expect(steps).toContain(story(thanks));
+    expect(steps.at(-1)).toBe("panel");
+    expect(requireAdventure()).toMatchObject({ money, position });
+    expect(requireAdventure().flags).toContain(HoennFlag.IntroDone);
   });
 
   it("plays the leader's line and the badge, then the panel, then the moves, then the map", async () => {

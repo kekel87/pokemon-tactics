@@ -137,8 +137,13 @@ export const HOENN_STORY = {
     beforeChoice: [{ text: "hoenn.birch.attacked" }, { by: BIRCH, text: "hoenn.birch.help" }],
     choose: { by: BIRCH, text: "starter.choose" },
     confirm: { by: BIRCH, text: "starter.confirm" },
+    rescue: {
+      nodeId: "route-101-1",
+      foe: { species: "poochyena", level: 2 },
+      won: { by: BIRCH, text: "hoenn.birch.saved" },
+      lost: { by: BIRCH, text: "hoenn.birch.savedAnyway" },
+    },
     end: [
-      { by: BIRCH, text: "hoenn.birch.saved" },
       { by: BIRCH, text: "starter.lesson" },
       { by: BIRCH, text: "hoenn.birch.go" },
     ],
