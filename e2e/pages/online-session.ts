@@ -351,6 +351,13 @@ export class OnlineSession {
     // Le lancement est ACCUSÉ (#903) : voir les DEUX scènes prêtes prouve la boucle complète.
     await host.scene.waitReady(NETWORK_WAIT_MS);
     await guest.scene.waitReady(NETWORK_WAIT_MS);
+    // « Prête » ne dit que la carte chargée : suivent les sprites, les sons, le voile et l'échange des
+    // placements. L'horloge, au placement comme au combat, est le premier signe qu'on peut jouer ; une
+    // partie qui diverge dès le lancement passe droit à l'écran de fin.
+    for (const peer of [host, guest]) {
+      const shown = peer.clock.hud.or(peer.battleOver).filter({ visible: true }).first();
+      await expect(shown).toBeVisible({ timeout: NETWORK_WAIT_MS });
+    }
   }
 
   /** L'équipe demandée pour ce camp, ou le tirage aléatoire à défaut. */
