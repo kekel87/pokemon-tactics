@@ -4,6 +4,7 @@ import {
   type PlacementEntry,
   PlayerId,
   type Position,
+  type TeamSelection,
   WorldMapGraph,
 } from "@pokemon-tactic/core";
 import { loadKantoWorldMap, pocArena } from "@pokemon-tactic/data";
@@ -16,7 +17,7 @@ import {
 } from "../adventure/campaign/adventure-combat";
 import { createOwnedPokemon, newAdventureSave } from "../adventure/campaign/adventure-save";
 import { assistedPlacementFor } from "../adventure/campaign/assisted-placement";
-import { closeSpawnZones } from "../adventure/campaign/close-spawn-zones";
+import { battleFormat } from "../adventure/campaign/close-spawn-zones";
 import { placeTrainersAtRear } from "../adventure/campaign/trainer-rear-spot";
 import { MockBattleResume } from "../testing/mock-battle-resume";
 import { createPlacementSceneDouble, PlacementRosterDouble } from "../testing/placement-doubles";
@@ -42,12 +43,13 @@ const FIVE_WILD: AdventureEncounter = {
   foes: Array.from({ length: 5 }, () => ({ species: "pidgey", level: 3 })),
 };
 
-function firstFormat(): MapFormat {
-  const [format] = pocArena.formats;
+/** Le format du combat, agrandi comme le jeu l'agrandit. */
+function formatOf({ formatKey, teams }: { formatKey: string; teams: TeamSelection[] }): MapFormat {
+  const format = battleFormat(pocArena, formatKey, teams);
   if (format === undefined) {
     throw new Error("pocArena has no format");
   }
-  return closeSpawnZones(format, pocArena);
+  return format;
 }
 
 const key = (position: Position) => `${position.x},${position.y}`;
@@ -75,7 +77,7 @@ async function openPlacement(
   if (adventure === undefined) {
     throw new Error("no Adventure context");
   }
-  const format = firstFormat();
+  const format = formatOf(setup);
   const start = (autoPlacement: boolean) => {
     const double = createPlacementSceneDouble();
     const results: PlacementResult[] = [];
@@ -212,16 +214,16 @@ describe("startPlacementFlow in Adventure", () => {
     expect(flow.results[0]?.placements).toHaveLength(flow.formerAuto.length);
   });
 
-  it("places the five Pokemon a side can align next to the trainer", async () => {
+  it("places the whole team next to the trainer against a horde", async () => {
     const flow = await openPlacement(6, FIVE_WILD);
 
-    expect(rosterIds()).toHaveLength(5);
+    expect(rosterIds()).toHaveLength(6);
 
     const chosen = placeAll(flow);
     PlacementRosterDouble.callbacks?.onFinish?.();
     const placements = flow.results[0]?.placements ?? [];
 
-    expect(placements.filter((entry) => entry.pokemonId.startsWith("p1-"))).toHaveLength(6);
+    expect(placements.filter((entry) => entry.pokemonId.startsWith("p1-"))).toHaveLength(7);
     for (const [id, tile] of chosen) {
       expect(spotOf(placements, id)).toEqual(tile);
     }
@@ -287,7 +289,7 @@ describe("startPlacementFlow in Adventure", () => {
 
 describe("startPlacementFlow in Combat mode", () => {
   it("offers neither Auto nor another instruction, and lets the AI answer the player's turn", () => {
-    const format = firstFormat();
+    const format = formatOf(MockBattleResume.setup);
     const double = createPlacementSceneDouble();
     const results: PlacementResult[] = [];
     startPlacementFlow({
