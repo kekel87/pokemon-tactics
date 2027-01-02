@@ -170,15 +170,29 @@ function buildSettingsBlock(props: GamePanelProps, callbacks: GamePanelCallbacks
    *
    * En SOLO il ne s'affiche pas ici : il a son propre sélecteur dans l'en-tête, toujours lu et
    * toujours modifiable, et le redoubler en lecture seule juste au-dessous ne dirait rien de plus.
+   * De même pour les réglages, que les cases du pied disent déjà.
    */
   if (props.code !== null) {
     const format = document.createElement("p");
     format.className = "ts-game-format";
     format.dataset.testid = "room-format";
     format.textContent = `${t("room.format")} · ${formatLabel(props.teamCount)}`;
-    block.append(format);
+    block.append(format, buildRulesList(props));
   }
 
+  // Seul un invité subit les choix d'un autre. En solo comme pour l'hôte, les bascules du pied sont
+  // à portée de main, et le rappel serait faux.
+  if (props.code !== null && !props.isHost) {
+    const note = document.createElement("p");
+    note.className = "ts-game-settings-note";
+    note.textContent = t("room.hostDecides");
+    block.append(note);
+  }
+
+  return block;
+}
+
+function buildRulesList(props: GamePanelProps): HTMLElement {
   const list = document.createElement("dl");
   list.className = "ts-game-settings-list";
   const rows: readonly (readonly [string, string])[] = [
@@ -193,18 +207,7 @@ function buildSettingsBlock(props: GamePanelProps, callbacks: GamePanelCallbacks
     descriptionNode.textContent = description;
     list.append(termNode, descriptionNode);
   }
-  block.append(list);
-
-  // Seul un invité subit les choix d'un autre. En solo comme pour l'hôte, les bascules du pied sont
-  // à portée de main, et le rappel serait faux.
-  if (props.code !== null && !props.isHost) {
-    const note = document.createElement("p");
-    note.className = "ts-game-settings-note";
-    note.textContent = t("room.hostDecides");
-    block.append(note);
-  }
-
-  return block;
+  return list;
 }
 
 function onOff(value: boolean): string {
