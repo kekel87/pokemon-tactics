@@ -52,7 +52,6 @@ export interface ModalOptions {
 export class Modal {
   private readonly dialog: HTMLDialogElement;
   private readonly body: HTMLDivElement;
-  private readonly titleElement: HTMLHeadingElement | null;
   private readonly previousFocus: HTMLElement | null;
   /** Rang du déclencheur parmi ses homonymes (`data-testid`), pour retrouver son remplaçant. */
   private readonly previousFocusRank: number;
@@ -72,10 +71,9 @@ export class Modal {
     }
 
     if (options.size === "screen") {
-      this.titleElement = null;
       this.dialog.setAttribute("aria-label", options.title);
     } else {
-      this.titleElement = this.buildHeader(options);
+      this.buildHeader(options);
     }
 
     this.body = document.createElement("div");
@@ -114,19 +112,11 @@ export class Modal {
     this.dialog.showModal();
   }
 
-  setTitle(title: string): void {
-    if (this.titleElement === null) {
-      this.dialog.setAttribute("aria-label", title);
-      return;
-    }
-    this.titleElement.textContent = title;
-  }
-
   getBody(): HTMLDivElement {
     return this.body;
   }
 
-  private buildHeader(options: ModalOptions): HTMLHeadingElement {
+  private buildHeader(options: ModalOptions): void {
     const header = document.createElement("div");
     header.className = "tb-modal-header";
     const titleElement = document.createElement("h2");
@@ -141,7 +131,6 @@ export class Modal {
     closeButton.addEventListener("click", () => this.close());
     header.appendChild(closeButton);
     this.dialog.appendChild(header);
-    return titleElement;
   }
 
   /** Referme la modale, et la démonte avant de rendre la main — voir {@link teardown}. */
