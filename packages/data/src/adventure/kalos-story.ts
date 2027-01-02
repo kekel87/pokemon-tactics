@@ -123,7 +123,7 @@ export const KALOS_STORY = {
         { by: SERENA, text: "kalos.serena.champion" },
         { by: TIERNO, text: "kalos.tierno.gift" },
       ],
-      end: [{ by: SHAUNA, text: "kalos.shauna.challenge" }],
+      end: [{ by: SHAUNA, text: "kalos.shauna.challengeChampion" }],
     },
     battle: {
       won: "kalos.shauna.wonFirst",

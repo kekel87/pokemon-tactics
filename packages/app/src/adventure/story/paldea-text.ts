@@ -28,7 +28,7 @@ export const PALDEA_FR = {
   "paldea.nemona.challenge":
     "Il y a un terrain de combat sur la plage. Tu devines la suite ? En garde !",
   "paldea.nemona.champion":
-    "C'est toi qui as gagné une Ligue ailleurs ? Et tu habites à côté de chez moi ? J'ai trop de chance !",
+    "C'est toi qui as gagné la Ligue de {league} ? Et te voilà juste à côté de chez moi ? J'ai trop de chance !",
   "paldea.nemona.wonFirst": "Oh, j'adore ! Notre premier combat, et tu te bats déjà comme ça ?",
   "paldea.nemona.lostFirst": "Bien joué quand même ! Tu verras, on progresse vite à deux.",
   "paldea.nemona.afterFirst":
@@ -358,7 +358,7 @@ export const PALDEA_EN = {
   "paldea.nemona.challenge":
     "There's a battlefield on the beach. Guess what comes next? Let's battle!",
   "paldea.nemona.champion":
-    "You're the one who won a League elsewhere? And you live next door? I'm so lucky!",
+    "You're the one who won the {league} League? And here you are, right next door? I'm so lucky!",
   "paldea.nemona.wonFirst": "Oh, I love it! Our first battle, and you already fight like that?",
   "paldea.nemona.lostFirst": "Well played all the same! You'll see, we improve fast together.",
   "paldea.nemona.afterFirst":
@@ -675,7 +675,7 @@ export const PALDEA_ES = {
   "paldea.nemona.challenge":
     "Hay un campo de combate en la playa. ¿Adivinas lo que sigue? ¡A combatir!",
   "paldea.nemona.champion":
-    "¿Has ganado una Liga en otra región y vives al lado de mi casa? ¡Qué suerte tengo!",
+    "¿Fuiste tú quien ganó la Liga de {league}? ¿Y estás justo al lado de mi casa? ¡Qué suerte tengo!",
   "paldea.nemona.wonFirst": "¡Me encanta! ¿Nuestro primer combate y ya luchas así?",
   "paldea.nemona.lostFirst": "¡Bien jugado de todos modos! Ya verás, juntos se mejora rápido.",
   "paldea.nemona.afterFirst":

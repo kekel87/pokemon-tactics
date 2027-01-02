@@ -39,10 +39,12 @@ export const ALOLA_FR = {
     "Vous avez sauvé Doudou… Merci, du fond du cœur. Je m'appelle Lilie. S'il vous plaît, ne parlez de lui à personne.",
   "alola.hala.gift":
     "Je suis Pectorius, doyen de Mele-Mele. Si le gardien t'a tendu la main, je peux bien te confier un Pokémon. Choisis, {name} !",
+  "alola.hala.giftChampion":
+    "Je suis Pectorius, doyen de Mele-Mele. Qui a gagné la Ligue de {league} saura prendre soin d'un Pokémon d'ici. Choisis, {name} !",
   "alola.hau.pick": "Trop bien ! Moi, c'est Tili, et je pars avec {pokemon} !",
   "alola.hau.challenge": "Dis, {name}, on fait un combat ? Tout de suite ? Allez !",
   "alola.kukui.champion":
-    "Alola ! On m'a parlé de toi : la Ligue gagnée, et te voilà sur nos plages. Ici, pas d'Arènes, mais le tour des îles. Viens, Pectorius t'attend !",
+    "Alola ! On m'a parlé de toi : la Ligue de {league} gagnée, et te voilà sur nos plages. Ici, pas d'Arènes, mais le tour des îles. Viens, Pectorius t'attend !",
   "alola.hau.wonFirst": "Ouah, c'était génial ! Tes Pokémon et toi, vous êtes trop forts !",
   "alola.hau.lostFirst": "J'ai gagné ? J'ai gagné ! On recommence quand tu veux !",
   "alola.kukui.afterFirst":
@@ -379,10 +381,12 @@ export const ALOLA_EN: Record<keyof typeof ALOLA_FR, string> = {
     "You saved Nebby… Thank you, from the bottom of my heart. I'm Lillie. Please, don't tell anyone about it.",
   "alola.hala.gift":
     "I'm Hala, kahuna of Melemele. If the guardian reached out to you, I can surely trust you with a Pokémon. Choose, {name}!",
+  "alola.hala.giftChampion":
+    "I'm Hala, kahuna of Melemele. Whoever won the {league} League will take good care of a Pokémon from our islands. Choose, {name}!",
   "alola.hau.pick": "So cool! I'm Hau, and I'm going with {pokemon}!",
   "alola.hau.challenge": "Hey, {name}, how about a battle? Right now? Come on!",
   "alola.kukui.champion":
-    "Alola! I've heard about you: a League win, and now you're on our beaches. No Gyms here, but there's the island challenge. Come, Hala is waiting!",
+    "Alola! I've heard about you: you won the {league} League, and now you're on our beaches. No Gyms here, but there's the island challenge. Come, Hala is waiting!",
   "alola.hau.wonFirst": "Wow, that was awesome! You and your Pokémon are so strong!",
   "alola.hau.lostFirst": "I won? I won! Let's go again whenever you like!",
   "alola.kukui.afterFirst":
@@ -716,10 +720,12 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
     "Has salvado a Nebulilla… Gracias, de todo corazón. Me llamo Lylia. Por favor, no le hables de esto a nadie.",
   "alola.hala.gift":
     "Soy Kaudan, el kahuna de Melemele. Si el guardián te ha tendido la mano, bien puedo confiarte un Pokémon. ¡Elige, {name}!",
+  "alola.hala.giftChampion":
+    "Soy Kaudan, el kahuna de Melemele. Quien ganó la Liga de {league} sabrá cuidar de un Pokémon de aquí. ¡Elige, {name}!",
   "alola.hau.pick": "¡Qué guay! Yo soy Tilo, ¡y me voy con {pokemon}!",
   "alola.hau.challenge": "Oye, {name}, ¿echamos un combate? ¿Ahora mismo? ¡Venga!",
   "alola.kukui.champion":
-    "¡Alola! Me han hablado de ti: ganaste la Liga, y ahora estás en nuestras playas. Aquí no hay Gimnasios, sino el recorrido insular. ¡Ven, Kaudan te espera!",
+    "¡Alola! Me han hablado de ti: ganaste la Liga de {league}, y ahora estás en nuestras playas. Aquí no hay Gimnasios, sino el recorrido insular. ¡Ven, Kaudan te espera!",
   "alola.hau.wonFirst": "¡Hala, ha sido genial! ¡Tus Pokémon y tú sois muy fuertes!",
   "alola.hau.lostFirst": "¿He ganado? ¡He ganado! ¡Repetimos cuando quieras!",
   "alola.kukui.afterFirst":

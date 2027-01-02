@@ -546,7 +546,9 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
 
     await end();
 
-    expect(steps).toContain(story("travel.open"));
+    const beyond = steps.indexOf(story("travel.beyond", { name: requireAdventure().playerName }));
+    expect(beyond).toBeGreaterThan(0);
+    expect(steps[beyond + 1]).toBe(story("travel.open"));
   });
 
   it("gives the reward of a place on the combat screen, nothing left to say on the map", async () => {

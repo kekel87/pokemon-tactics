@@ -28,7 +28,7 @@ export const UNOVA_FR = {
   "unova.bianca.challenge":
     "Dis, {name} ! Si on faisait un combat ? Nos Pokémon sont encore petits, il faut bien qu'ils s'entraînent !",
   "unova.juniper.champion":
-    "{name}, tu as gagné une Ligue Pokémon ? Quel honneur ! J'ai préparé trois Pokémon d'Unys pour Bianca, Tcheren et toi. Choisis le premier.",
+    "{name} ! Ta victoire à la Ligue de {league} a fait le tour d'Unys. Quel honneur ! J'ai préparé trois Pokémon de chez nous pour Bianca, Tcheren et toi. Choisis le premier.",
   "unova.bianca.champion":
     "Quelqu'un qui a gagné une Ligue, à Renouet ! Tu vas voir, moi aussi je pars à l'aventure !",
   "unova.bianca.wonFirst":
@@ -331,7 +331,7 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "unova.bianca.challenge":
     "Hey, {name}! Let's have a battle! Our Pokémon are still little, so they need the practice!",
   "unova.juniper.champion":
-    "{name}, the League Champion? What an honor! I've set aside three Unova Pokémon for Bianca, Cheren and you. You pick first.",
+    "{name}! All of Unova has heard about your win at the {league} League. What an honor! I've set aside three Unova Pokémon for Bianca, Cheren and you. You pick first.",
   "unova.bianca.champion":
     "Someone who won a League, here in Nuvema Town! Just you watch, I'm going on an adventure too!",
   "unova.bianca.wonFirst": "Wow, {name}, you're already amazing! I never saw that coming.",
@@ -624,7 +624,7 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
   "unova.bianca.challenge":
     "¡Oye, {name}! ¿Y si combatimos? Nuestros Pokémon aún son pequeños, ¡tienen que entrenar!",
   "unova.juniper.champion":
-    "{name}, ¿has ganado una Liga Pokémon? ¡Qué honor! He preparado tres Pokémon de Teselia para Bel, Cheren y para ti. Elige primero.",
+    "¡{name}! Toda Teselia habla de tu victoria en la Liga de {league}. ¡Qué honor! He preparado tres Pokémon de Teselia para Bel, Cheren y para ti. Elige primero.",
   "unova.bianca.champion":
     "¡Alguien que ha ganado una Liga, en Pueblo Arcilla! Ya verás, ¡yo también me voy de aventura!",
   "unova.bianca.wonFirst": "¡Hala, {name}, qué bien se te da! No lo he visto venir.",

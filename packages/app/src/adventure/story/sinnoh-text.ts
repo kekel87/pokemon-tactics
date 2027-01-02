@@ -22,7 +22,7 @@ export const SINNOH_FR = {
   "sinnoh.barry.challenge":
     "{name}, on a chacun notre Pokémon. Tu sais ce que ça veut dire ? Je te défie, tout de suite !",
   "sinnoh.rowan.champion":
-    "{name}, le Maître de la Ligue ? Ta réputation a traversé la mer. J'ai trois Pokémon de Sinnoh dans cette mallette : prends-en un.",
+    "{name}, la Ligue de {league}, c'est bien toi ? Ta réputation a traversé la mer. J'ai trois Pokémon de Sinnoh dans cette mallette : prends-en un.",
   "sinnoh.barry.hey":
     "Un Maître, ici ? Prof, moi aussi j'en veux un ! Je vais le battre, et ce sera moi, le plus grand !",
   "sinnoh.barry.wonFirst":
@@ -342,7 +342,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.barry.challenge":
     "{name}, we each have a Pokémon now. You know what that means? I challenge you, right now!",
   "sinnoh.rowan.champion":
-    "{name}, the League Champion? Your fame has crossed the sea. I have three Pokémon of Sinnoh in this briefcase: take one.",
+    "{name}, the winner of the {league} League? Your fame has crossed the sea. I have three Pokémon of Sinnoh in this briefcase: take one.",
   "sinnoh.barry.hey":
     "A Champion, here? Professor, I want one too! I'll beat that Champion, and then I'll be the greatest!",
   "sinnoh.barry.wonFirst":
@@ -656,7 +656,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.barry.challenge":
     "{name}, ya tenemos un Pokémon cada uno. ¿Sabes lo que significa? ¡Te desafío, ahora mismo!",
   "sinnoh.rowan.champion":
-    "¿{name}, el Campeón de la Liga? Tu fama ha cruzado el mar. En este maletín tengo tres Pokémon de Sinnoh: elige uno.",
+    "{name}, ¿ganaste tú la Liga de {league}? Tu fama ha cruzado el mar. En este maletín tengo tres Pokémon de Sinnoh: elige uno.",
   "sinnoh.barry.hey":
     "¿Un Campeón, aquí? ¡Profesor, yo también quiero uno! ¡Le ganaré y el mejor seré yo!",
   "sinnoh.barry.wonFirst":

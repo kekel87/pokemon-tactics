@@ -670,13 +670,13 @@ describe("leaving for another region", () => {
     };
 
     expect(await arrive("kanto-fini", AdventureRegionId.Johto)).toEqual([
-      story("johto.elm.champion", red),
+      story("johto.elm.champion", { ...red, league: "Kanto" }),
       story("johto.elm.confirm", { pokemon: "Germignon" }),
       story("starter.toBox", { pokemon: "Germignon" }),
       story("johto.elm.go", red),
     ]);
     expect(await arrive("johto-lugia", AdventureRegionId.Kanto)).toEqual([
-      story("oak.champion", red),
+      story("oak.champion", { ...red, league: "Johto" }),
       story("blue.hey"),
       story("oak.confirm", { pokemon: "Bulbizarre" }),
       story("starter.toBox", { pokemon: "Bulbizarre" }),
@@ -687,6 +687,15 @@ describe("leaving for another region", () => {
     expect(await arrive("kanto-fini", AdventureRegionId.Galar)).toContain(
       story("galar.hop.pick", { pokemon: "Larméléon" }),
     );
+    // Partout, l'accueil nomme la Ligue gagnée.
+    for (const region of Object.values(AdventureRegionId).filter(
+      (id) => id !== AdventureRegionId.Hoenn,
+    )) {
+      const said = (await arrive("hoenn-fini", region)).join("\n");
+      expect(said).toContain("la Ligue de Hoenn");
+      expect(said).not.toContain("{");
+    }
+    expect(story("oak.champion", { ...red, league: "Unys" })).toContain("la Ligue d'Unys");
   });
 });
 

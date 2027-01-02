@@ -32,6 +32,8 @@ const FR = {
     "C'est {region}, une autre région. Pour y voler, il te faudra le Permis de Vol international : tu le recevras en gagnant ta première Ligue.",
   "travel.open":
     "Tu reçois le Permis de Vol international ! Ouvre « Monde » en haut de la carte pour voler vers une autre région.",
+  "travel.beyond":
+    "Et ce n'est qu'une région, {name} ! D'autres professeurs, d'autres Ligues t'attendent de l'autre côté de la mer. Je leur ai déjà parlé de toi : tiens, c'est pour toi.",
   "travel.license":
     "Tu reçois aussi le Permis de Vol de {region} ! Sur la carte, ouvre le menu d'une ville déjà visitée et choisis « Voler jusqu'ici ».",
   "travel.grounded": "Impossible de s'envoler d'ici : il faut être à l'arrêt, à ciel ouvert.",
@@ -60,7 +62,7 @@ const FR = {
   "oak.rival":
     "{name}, c'est ça ! Et voici mon petit-fils, Blue. Vous êtes rivaux depuis toujours.",
   "oak.champion":
-    "{name}, qui a gagné la Ligue Pokémon, à Bourg Palette ! Voici mon petit-fils, Blue.",
+    "{name} ! La nouvelle de ta victoire à la Ligue de {league} est arrivée jusqu'à Bourg Palette. Voici mon petit-fils, Blue.",
   "blue.hey": "Grand-père ! J'en ai marre d'attendre ! Il est où, mon Pokémon ?",
   "oak.choose":
     "Patience, Blue ! {name}, à toi l'honneur. Il y a trois Poké Balls sur cette table. Lequel choisis-tu ?",
@@ -507,6 +509,8 @@ const EN: Partial<Record<StoryKey, string>> = {
     "That's {region}, another region. To fly there, you need the International Flying License: you will receive it when you win your first League.",
   "travel.open":
     "You received the International Flying License! Open “World” at the top of the map to fly to another region.",
+  "travel.beyond":
+    "And that's only one region, {name}! Other professors and other Leagues await you across the sea. I've already told them about you: here, this is yours.",
   "travel.license":
     "You also received the {region} Flying License! On the map, open the menu of a town you have visited and choose “Fly here”.",
   "travel.grounded":
@@ -529,7 +533,8 @@ const EN: Partial<Record<StoryKey, string>> = {
     "This world is inhabited by creatures called Pokémon. Here, you lead them on the field, tile by tile, like an elite squad.",
   "oak.askName": "But first, tell me… what is your name?",
   "oak.rival": "{name}, right! And this is my grandson, Blue. You two have been rivals forever.",
-  "oak.champion": "{name}, the League Champion, here in Pallet Town! This is my grandson, Blue.",
+  "oak.champion":
+    "{name}! News of your win at the {league} League has reached Pallet Town. This is my grandson, Blue.",
   "blue.hey": "Gramps! I'm sick of waiting! Where's my Pokémon?",
   "oak.choose":
     "Be patient, Blue! {name}, you go first. There are three Poké Balls on this table. Which one do you choose?",
@@ -960,6 +965,8 @@ const ES: Record<StoryKey, string> = {
     "Eso es {region}, otra región. Para volar hasta allí necesitas la Licencia de Vuelo internacional: la recibirás al ganar tu primera Liga.",
   "travel.open":
     "¡Recibes la Licencia de Vuelo internacional! Abre «Mundo» en la parte superior del mapa para volar a otra región.",
+  "travel.beyond":
+    "¡Y esto es solo una región, {name}! Al otro lado del mar te esperan otros profesores y otras Ligas. Ya les he hablado de ti: toma, es para ti.",
   "travel.license":
     "¡También recibes la Licencia de Vuelo de {region}! En el mapa, abre el menú de una ciudad que ya hayas visitado y elige «Volar aquí».",
   "travel.grounded":
@@ -1015,7 +1022,8 @@ const ES: Record<StoryKey, string> = {
   "oak.hello": "¡Hola! ¡Te doy la bienvenida al mundo de los Pokémon!",
   "oak.me": "Me llamo Oak. La gente me llama el Profesor Pokémon.",
   "oak.askName": "Pero antes dime… ¿cómo te llamas?",
-  "oak.champion": "¡{name}, quien ganó la Liga Pokémon, en Pueblo Paleta! Este es mi nieto, Azul.",
+  "oak.champion":
+    "¡{name}! La noticia de tu victoria en la Liga de {league} ha llegado hasta Pueblo Paleta. Este es mi nieto, Azul.",
   "blue.hey": "¡Abuelo! ¡Estoy harto de esperar! ¿Dónde está mi Pokémon?",
   "wild.fight": "Luchar",
   "wild.appears": "¡Unos Pokémon salvajes te sorprenden!",

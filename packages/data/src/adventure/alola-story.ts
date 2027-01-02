@@ -138,7 +138,7 @@ export const ALOLA_STORY = {
     champion: {
       hello: [
         { by: KUKUI, text: "alola.kukui.champion" },
-        { by: HALA, text: "alola.hala.gift" },
+        { by: HALA, text: "alola.hala.giftChampion" },
       ],
       end: [{ by: HAU, text: "alola.hau.challenge" }],
     },

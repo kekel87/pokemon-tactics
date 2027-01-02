@@ -31,7 +31,7 @@ export const GALAR_FR = {
   "galar.hop.challenge":
     "Mon frère regarde. C'est le moment ou jamais : un combat, ici, tout de suite !",
   "galar.hop.champion":
-    "Te voilà ! Il paraît que tu as déjà gagné une Ligue. Raison de plus pour commencer par moi !",
+    "Te voilà ! Il paraît que tu as gagné la Ligue de {league}. Viens vite : mon frère est rentré ! Tarak, le Maître invaincu, dans notre jardin !",
   "galar.hop.wonFirst": "Quoi, déjà ? Mon frère a bien choisi les Pokémon, c'est sûr…",
   "galar.hop.lostFirst": "Oui ! Tu as vu ça, Tarak ? On recommence quand tu veux !",
   "galar.hop.afterFirst":
@@ -292,7 +292,7 @@ export const GALAR_EN: Record<keyof typeof GALAR_FR, string> = {
   "galar.hop.challenge":
     "My brother's watching. It's now or never: a battle, right here, right now!",
   "galar.hop.champion":
-    "There you are! I hear you've already won a League. All the more reason to start with me!",
+    "There you are! I hear you won the {league} League. Hurry, my brother's home! Leon, the unbeaten Champion, in our garden!",
   "galar.hop.wonFirst": "What, already? Well, my brother sure knows how to pick Pokémon…",
   "galar.hop.lostFirst": "Yes! Did you see that, Leon? I'm up for another whenever you like!",
   "galar.hop.afterFirst":
@@ -551,7 +551,7 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
   "galar.hop.pick": "¡Pues yo me quedo con {pokemon}! ¡Tú y yo vamos a ser imparables!",
   "galar.hop.challenge": "Mi hermano nos mira. Es ahora o nunca: ¡un combate, aquí mismo!",
   "galar.hop.champion":
-    "¡Por fin! Dicen que ya has ganado una Liga. ¡Razón de más para empezar conmigo!",
+    "¡Por fin! Dicen que ganaste la Liga de {league}. ¡Deprisa, mi hermano ha vuelto! ¡Lionel, el Campeón invicto, en nuestro jardín!",
   "galar.hop.wonFirst": "¿Qué, ya? Está claro que mi hermano sabe elegir Pokémon…",
   "galar.hop.lostFirst": "¡Sí! ¿Has visto eso, Lionel? ¡Repetimos cuando quieras!",
   "galar.hop.afterFirst":

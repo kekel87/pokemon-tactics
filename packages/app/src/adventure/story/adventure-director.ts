@@ -43,6 +43,7 @@ import {
   updateAdventure,
 } from "../campaign/adventure-store";
 import { isHorde } from "../campaign/deployment";
+import { lastLeague } from "../campaign/finished-regions";
 import { giftLevel, risenWild } from "../campaign/level-curve";
 import { MEGA_STONE_PRICE, megaStonesForSale } from "../campaign/mega-stones";
 import { hasTravelled, travelToRegion } from "../campaign/region-travel";
@@ -256,8 +257,11 @@ export class AdventureDirector {
     const { intro, starters, home } = regionOf(save).story;
     // On ne quitte une région qu'en Maître de sa Ligue : pas de leçon de débutant à l'arrivée.
     const champion = hasTravelled(save);
+    const league = lastLeague(save);
+    const params: Record<string, string> =
+      league === null ? {} : { league: story(REGIONS[league].name) };
     const sayAll = (lines: readonly SpokenLine<StoryKey>[]): Promise<void> =>
-      dialogue.sayAll(lines.map((line) => spokenLine(line)));
+      dialogue.sayAll(lines.map((line) => spokenLine(line, params)));
     if (starterOf(save) === null) {
       if (champion) {
         await sayAll(intro.champion.hello);

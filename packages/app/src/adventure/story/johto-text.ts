@@ -14,7 +14,7 @@ export const JOHTO_FR = {
   "johto.elm.errand":
     "{name} ! J'ai une course à te confier : M. Pokémon, au nord de Ville Griotte, a fait une découverte. Mais pas question de partir sans Pokémon.",
   "johto.elm.champion":
-    "{name}, le Maître de la Ligue, dans mon laboratoire ! J'ai justement une course à te confier.",
+    "{name} ! Même à Bourg Geon, on parle de ta victoire à la Ligue de {league}. Tu tombes bien : j'ai une course à te confier.",
   "johto.elm.choose": "{name}, l'un de ces trois Pokémon t'accompagnera. Lequel choisis-tu ?",
   "johto.elm.confirm": "Tu choisis {pokemon} ? C'est un très bon Pokémon !",
   "johto.elm.go":
@@ -243,7 +243,7 @@ export const JOHTO_EN: JohtoTexts = {
   "johto.elm.errand":
     "{name}! I have an errand for you: Mr. Pokémon, north of Cherrygrove City, has made a discovery. But you can't leave without a Pokémon.",
   "johto.elm.champion":
-    "{name}, the League Champion, in my lab! I happen to have an errand for you.",
+    "{name}! Even in New Bark Town, people talk about your win at the {league} League. Good timing: I have an errand for you.",
   "johto.elm.choose":
     "{name}, one of these three Pokémon will go with you. Which one do you choose?",
   "johto.elm.confirm": "You choose {pokemon}? That's a great Pokémon!",
@@ -470,7 +470,7 @@ export const JOHTO_ES: JohtoTexts = {
   "johto.elm.errand":
     "¡{name}! Tengo un encargo para ti: el Sr. Pokémon, al norte de Ciudad Cerezo, ha hecho un descubrimiento. Pero no puedes irte sin un Pokémon.",
   "johto.elm.champion":
-    "¡{name}, quien ganó la Liga Pokémon, en mi laboratorio! Justo tengo un encargo para ti.",
+    "¡{name}! Hasta en Pueblo Primavera se habla de tu victoria en la Liga de {league}. Llegas a tiempo: tengo un encargo para ti.",
   "johto.elm.choose": "{name}, uno de estos tres Pokémon te acompañará. ¿Cuál eliges?",
   "johto.elm.confirm": "¿Eliges a {pokemon}? ¡Es un Pokémon estupendo!",
   "johto.elm.go":

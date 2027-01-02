@@ -149,7 +149,7 @@ export const HOENN_STORY = {
     ],
     champion: {
       hello: [{ by: BIRCH, text: "hoenn.birch.champion" }],
-      end: [{ by: BIRCH, text: "hoenn.birch.go" }],
+      end: [{ by: BIRCH, text: "hoenn.birch.goChampion" }],
     },
   },
   tutorialTrainer: ROUTE_103_RIVAL,

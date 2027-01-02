@@ -19,7 +19,7 @@ export const HOENN_FR = {
   "hoenn.birch.help":
     "Au secours, {name} ! Dans mon sac, là, il y a des Poké Balls ! Prends-en une, vite !",
   "hoenn.birch.champion":
-    "{name}, le Maître de la Ligue ! Tu tombes bien : je rentre du terrain, et j'ai un Pokémon de Hoenn à te confier.",
+    "{name} ! J'ai vu ta victoire à la Ligue de {league} à la télé. Tu tombes bien : je rentre du terrain, et j'ai un Pokémon de Hoenn à te confier.",
   "hoenn.may.champion":
     "{name} ! J'ai couru pour te donner un conseil avant le Maître… Quoi ? C'est déjà fini ?!",
   "hoenn.birch.hallOfFame":
@@ -30,6 +30,8 @@ export const HOENN_FR = {
     "Ouf ! Il a fini par s'enfuir. Tu as volé à mon secours, merci ! Ce Pokémon a l'air de bien t'aimer : garde-le.",
   "hoenn.birch.go":
     "Ma fille Flora étudie les Pokémon de la Route 103, après Rosyères. Va la voir, {name} : elle t'apprendra ce que fait un dresseur.",
+  "hoenn.birch.goChampion":
+    "Ma fille Flora étudie les Pokémon de la Route 103, après Rosyères. Va la voir, {name} : elle rêve d'affronter quelqu'un qui a gagné une Ligue !",
   "hoenn.birch.pokedex":
     "Tu as affronté Flora ? Bravo ! Alors ce Pokédex est pour toi, {name}. Va à la rencontre des Pokémon de Hoenn !",
   "hoenn.birch.pokedexOwned":
@@ -414,7 +416,7 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.birch.attacked": "On Route 101, a wild Pokémon is chasing Prof. Birch!",
   "hoenn.birch.help": "Help me, {name}! There are Poké Balls in my bag! Take one, quick!",
   "hoenn.birch.champion":
-    "{name}, the League Champion! Perfect timing: I'm just back from the field, and I have a Hoenn Pokémon for you.",
+    "{name}! I saw your win at the {league} League on TV. Perfect timing: I'm just back from the field, and I have a Hoenn Pokémon for you.",
   "hoenn.may.champion":
     "{name}! I ran here to give you some advice before the Champion… What? It's already over?!",
   "hoenn.birch.hallOfFame":
@@ -424,6 +426,8 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "Whew! It ran off in the end. You rushed to help me, thank you! That Pokémon seems to like you: keep it.",
   "hoenn.birch.go":
     "My daughter May is studying Pokémon on Route 103, past Oldale Town. Go see her, {name}: she'll show you what trainers do.",
+  "hoenn.birch.goChampion":
+    "My daughter May is studying Pokémon on Route 103, past Oldale Town. Go see her, {name}: she dreams of battling a League winner!",
   "hoenn.birch.pokedex":
     "You battled May? Well done! Then this Pokédex is for you, {name}. Go and meet the Pokémon of Hoenn!",
   "hoenn.birch.pokedexOwned":
@@ -800,7 +804,7 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "hoenn.birch.attacked": "¡En la Ruta 101, un Pokémon salvaje persigue al Prof. Abedul!",
   "hoenn.birch.help": "¡Socorro, {name}! ¡En mi bolsa hay Poké Balls! ¡Coge una, rápido!",
   "hoenn.birch.champion":
-    "¡{name}, el Campeón de la Liga! Llegas a tiempo: vuelvo del campo y tengo un Pokémon de Hoenn para ti.",
+    "¡{name}! Vi por la tele tu victoria en la Liga de {league}. Llegas a tiempo: vuelvo del campo y tengo un Pokémon de Hoenn para ti.",
   "hoenn.may.champion":
     "¡{name}! He venido corriendo a darte un consejo antes del Campeón… ¿Cómo? ¡¿Ya ha terminado?!",
   "hoenn.birch.hallOfFame":
@@ -811,6 +815,8 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
     "¡Uf! Al final ha huido. Has venido en mi ayuda, ¡gracias! Ese Pokémon parece tenerte cariño: quédatelo.",
   "hoenn.birch.go":
     "Mi hija Aura estudia a los Pokémon de la Ruta 103, después de Pueblo Escaso. Ve a verla, {name}: te enseñará lo que hace un entrenador.",
+  "hoenn.birch.goChampion":
+    "Mi hija Aura estudia a los Pokémon de la Ruta 103, después de Pueblo Escaso. Ve a verla, {name}: ¡sueña con enfrentarse a alguien que ha ganado una Liga!",
   "hoenn.birch.pokedex":
     "¿Has luchado con Aura? ¡Bravo! Entonces esta Pokédex es para ti, {name}. ¡Ve a conocer a los Pokémon de Hoenn!",
   "hoenn.birch.pokedexOwned":

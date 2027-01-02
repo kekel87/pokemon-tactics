@@ -1,3 +1,4 @@
+import type { AdventureRegionId } from "@pokemon-tactic/data";
 import { ALL_REGIONS } from "../story/regions";
 import type { AdventureSave } from "./adventure-save";
 import { hasFlag } from "./adventure-store";
@@ -26,6 +27,16 @@ export type Feature = keyof typeof OPENS_AFTER;
 /** Une région est finie quand sa Ligue est gagnée. */
 export function finishedRegionCount(save: Pick<AdventureSave, "flags">): number {
   return ALL_REGIONS.filter(({ story }) => hasFlag(save, story.championFlag)).length;
+}
+
+/** La région de la dernière Ligue gagnée avant celle-ci : celle que Red vient de quitter, sinon une plus ancienne. */
+export function lastLeague(save: AdventureSave): AdventureRegionId | null {
+  const left = Object.keys(save.leftRegions ?? {});
+  return (
+    ALL_REGIONS.filter(({ id, story }) => left.includes(id) && hasFlag(save, story.championFlag))
+      .map(({ id }) => id)
+      .sort((a, b) => left.indexOf(b) - left.indexOf(a))[0] ?? null
+  );
 }
 
 export function isOpen(save: Pick<AdventureSave, "flags">, feature: Feature): boolean {

@@ -33,8 +33,10 @@ export const KALOS_FR = {
   "kalos.shauna.pick":
     "Alors moi, je prends {pokemon}, il est trop mignon ! Serena, le dernier est pour toi.",
   "kalos.shauna.challenge": "{name}, ton premier combat, c'est contre moi ! On y va ?",
+  "kalos.shauna.challengeChampion":
+    "{name}, ton premier combat à Kalos, c'est contre moi ! On y va ?",
   "kalos.serena.champion":
-    "Quelqu'un qui a gagné une Ligue s'installe à Bourg Croquis ? Je suis Serena, ta voisine. Le Professeur Platane a une mallette pour toi aussi.",
+    "Tu as gagné la Ligue de {league}, et te voilà à Bourg Croquis ? Je suis Serena, ta voisine. Le Professeur Platane a une mallette pour toi aussi.",
   "kalos.shauna.wonFirst": "Oh ! Vous vous entendez déjà si bien, tous les deux !",
   "kalos.shauna.lostFirst": "On a gagné ! Bravo, mon petit cœur !",
   "kalos.serena.afterFirst":
@@ -359,8 +361,9 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
     "We've already got our Pokémon, and what a moment that was! Your turn: choose, {name}. I can feel a great meeting coming.",
   "kalos.shauna.pick": "Then I'll take {pokemon}, so cute! Serena, the last one is yours.",
   "kalos.shauna.challenge": "{name}, your first battle is against me! Shall we, my little partner?",
+  "kalos.shauna.challengeChampion": "{name}, your first battle in Kalos is against me! Shall we?",
   "kalos.serena.champion":
-    "A League winner is moving to Vaniville Town? I'm Serena, your neighbor. Professor Sycamore has a case for you too.",
+    "You won the {league} League, and here you are in Vaniville Town? I'm Serena, your neighbor. Professor Sycamore has a case for you too.",
   "kalos.shauna.wonFirst": "Oh! You two already get along so well!",
   "kalos.shauna.lostFirst": "We won! Well done, sweetie!",
   "kalos.serena.afterFirst":
@@ -679,8 +682,9 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.shauna.pick":
     "Entonces yo me quedo con {pokemon}, ¡qué monada! Serena, el último es para ti.",
   "kalos.shauna.challenge": "¡{name}, tu primer combate es contra mí! ¿Vamos, pequeñín?",
+  "kalos.shauna.challengeChampion": "¡{name}, tu primer combate en Kalos es contra mí! ¿Vamos?",
   "kalos.serena.champion":
-    "¿Alguien que ha ganado una Liga se muda a Pueblo Boceto? Soy Serena, tu vecina. El Profesor Ciprés también tiene un maletín para ti.",
+    "¿Ganaste la Liga de {league} y ahora estás en Pueblo Boceto? Soy Serena, tu vecina. El Profesor Ciprés también tiene un maletín para ti.",
   "kalos.shauna.wonFirst": "¡Oh! ¡Ya os lleváis de maravilla!",
   "kalos.shauna.lostFirst": "¡Hemos ganado! ¡Muy bien, cariño!",
   "kalos.serena.afterFirst":
