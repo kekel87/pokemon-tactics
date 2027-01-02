@@ -417,6 +417,14 @@ export function visitsAt(save: AdventureSave, nodeId: string): StoryVisit<StoryK
   );
 }
 
+/** La scène qui donne ce drapeau n'a plus de sens (`until`) : l'étape se saute. */
+function isSceneMissed(save: AdventureSave, flag: string): boolean {
+  return regionOf(save).story.visits.some(
+    ({ gives, needs }) =>
+      gives.flag === flag && needs?.until !== undefined && hasFlag(save, needs.until),
+  );
+}
+
 function questDone(save: AdventureSave, goal: QuestGoal): boolean {
   switch (goal.kind) {
     case "badge":
@@ -424,7 +432,7 @@ function questDone(save: AdventureSave, goal: QuestGoal): boolean {
     case "key":
       return hasKeyItem(save, goal.item);
     case "flag":
-      return hasFlag(save, goal.flag);
+      return hasFlag(save, goal.flag) || isSceneMissed(save, goal.flag);
     case "rival":
       return hasFoughtRival(save, goal.trainerPrefix);
   }

@@ -46,6 +46,17 @@ function saveWith(flags: string[] = [], level = 5) {
 }
 
 describe("storyline", () => {
+  it("skips a step whose scene no longer makes sense, and no other", () => {
+    const save = buildTestSave("sinnoh-colonnes-lances");
+    const missed = ["sinnoh-eterna-statue", "sinnoh-cyrus-coronet"];
+    save.flags = save.flags.filter((flag) => !missed.includes(flag));
+    save.flags.push("sinnoh-eterna-building", "sinnoh-spear-pillar");
+    expect(["eterna-city", "mt-coronet-south-2"]).not.toContain(nextQuestNode(save));
+
+    save.flags = save.flags.filter((flag) => flag !== "sinnoh-eterna-building");
+    expect(nextQuestNode(save)).toBe("eterna-city");
+  });
+
   it("Blue takes the starter that beats the player's", () => {
     const save = saveWith();
     expect(rivalAt(save, "pallet-town")?.team[0]?.species).toBe("charmander");

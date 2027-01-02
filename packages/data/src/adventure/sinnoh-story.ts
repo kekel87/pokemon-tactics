@@ -207,6 +207,7 @@ export const SINNOH_STORY = {
       id: "eterna-statue",
       nodeId: "eterna-city",
       label: "sinnoh.visit.eternaStatue",
+      needs: { until: SinnohFlag.EternaBuildingFreed },
       before: [
         { by: BARRY, text: "sinnoh.barry.statue" },
         { by: CYRUS, text: "sinnoh.cyrus.statue" },
@@ -218,6 +219,7 @@ export const SINNOH_STORY = {
       id: "cyrus-coronet",
       nodeId: "mt-coronet-south-2",
       label: "sinnoh.visit.cyrusCoronet",
+      needs: { until: SinnohFlag.SpearPillar },
       before: [
         { by: CYRUS, text: "sinnoh.cyrus.coronet" },
         { by: CYRUS, text: "sinnoh.cyrus.strife" },
