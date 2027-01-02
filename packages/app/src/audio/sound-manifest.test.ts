@@ -2,7 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 import { isMajorStatus, StatusType } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import { EFFECT_SOUND_KEYS } from "./battle-audio";
-import type { MoveSoundEvent } from "./sound-bank";
+import { ADVENTURE_SOUND_IDS, type MoveSoundEvent } from "./sound-bank";
 
 const AUDIO_DIRECTORY = new URL("../../public/assets/audio/", import.meta.url);
 
@@ -59,6 +59,14 @@ describe("shipped sounds", () => {
 
     expect(events).not.toEqual([]);
     expect(missingSounds(events)).toEqual([]);
+  });
+
+  it("names every sound of the Adventure, for a battle to bring them all in", () => {
+    const shipped = Object.keys(manifest.sounds).filter(
+      (soundId) => manifest.sounds[soundId]?.[3] === "adventure",
+    );
+
+    expect([...ADVENTURE_SOUND_IDS].sort()).toEqual(shipped.sort());
   });
 
   it("holds every sound a move asks for", () => {
