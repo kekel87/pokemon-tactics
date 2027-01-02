@@ -18,7 +18,7 @@ export function formChoicesOf(
 
 /**
  * Change sa forme, gratuitement. Il oublie les attaques que la nouvelle n'a pas et apprend la sienne s'il a une place ;
- * sinon elle l'attend parmi celles de son niveau.
+ * sinon elle l'attend parmi celles de son niveau. Il garde la même part de ses PV : l'aller-retour ne soigne pas.
  */
 export function changeForm(save: AdventureSave, uid: string, form: string): boolean {
   const pokemon = [...save.team, ...save.box].find((owned) => owned.uid === uid);
@@ -40,7 +40,7 @@ export function changeForm(save: AdventureSave, uid: string, form: string): bool
   }
   pokemon.moveIds = moveIds.length === 0 ? byLevel.slice(0, 1) : moveIds;
   if (pokemon.currentHp > 0) {
-    pokemon.currentHp = Math.max(1, pokemon.currentHp + maxHpOf(pokemon) - maxBefore);
+    pokemon.currentHp = Math.max(1, Math.round((pokemon.currentHp * maxHpOf(pokemon)) / maxBefore));
   }
   return true;
 }

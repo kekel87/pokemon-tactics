@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  type AdventureSave,
-  createOwnedPokemon,
-  maxHpOf,
-  newAdventureSave,
-} from "./adventure-save";
+import { type AdventureSave, createOwnedPokemon, newAdventureSave } from "./adventure-save";
 import { changeForm, formChoicesOf } from "./form-change";
 import { freeMovesOf, specialMovesOf } from "./team-moves";
 
@@ -49,13 +44,19 @@ describe("changing form", () => {
     expect(pokemon.moveIds).not.toContain("hyperspace-fury");
   });
 
-  it("keeps the HP it was missing, and a fainted one fainted", () => {
+  it("keeps its share of HP, without healing on the way back, and a fainted one fainted", () => {
     const { save, pokemon } = owner("zygarde", ["bite"]);
-    pokemon.currentHp = maxHpOf(pokemon) - 5;
+    pokemon.currentHp = 10;
 
     changeForm(save, pokemon.uid, "zygarde-10");
 
-    expect(pokemon.currentHp).toBe(maxHpOf(pokemon) - 5);
+    expect(pokemon.currentHp).toBe(7);
+
+    changeForm(save, pokemon.uid, "zygarde");
+
+    expect(pokemon.currentHp).toBe(10);
+
+    changeForm(save, pokemon.uid, "zygarde-10");
 
     pokemon.currentHp = 0;
     changeForm(save, pokemon.uid, "zygarde");
