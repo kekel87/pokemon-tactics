@@ -185,7 +185,7 @@ cmd_rm() {
   local wt_path="$WT_BASE/$(slug "$branch")"
   [[ -e "$wt_path" ]] || die "no such worktree: $wt_path"
 
-  git -C "$ROOT" worktree remove --force "$wt_path"
+  git -C "$ROOT" worktree remove "$wt_path"
   git -C "$ROOT" worktree prune
   echo "✓ removed $wt_path (branch '$branch' kept)"
 }

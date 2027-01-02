@@ -42,7 +42,11 @@ Le checkout principal garde `main` ; chaque worktree porte une branche feature. 
    ```
    - ff-only = non destructeur : refuse proprement si `main` a divergé (pas de merge-commit, pas de force).
    - **Divergence** (main a avancé pendant le travail //) → ff-only échoue. **`git rebase` est autorisé** (l'humain préfère rebase aux merges) : Claude rebase la branche sur `main` **dans son worktree**, puis re-ff depuis le checkout principal. Conflit de rebase insoluble → stop, l'humain résout dans son GUI. Merge non-ff reste interdit (hook).
-2. `bash .claude/scripts/worktree.sh rm <branch>` — retire le worktree (branche conservée).
+2. Tout de suite après : `bash .claude/scripts/worktree.sh rm <branch>` (branche conservée, refus si une
+   modification n'est pas commitée), et ses brouillons reconstructibles avec lui dans
+   `~/.cache/pokemon-tactics-brouillons/` (paquets construits, profils de navigateur, copies du dépôt, captures
+   que ni le graphe ni les docs ne citent). Avant : ranger dans `assets-src` du dépôt principal les sources hors
+   git que le lot a créées, `rm` les efface sans prévenir.
 3. Suppression de branche = humain (deny-list bloque `branch -d`).
 
 **Ordre en parallèle** : après avoir mergé la branche A, `main` avance → la branche B (basée sur l'ancien main) n'est plus ff. Rebaser B sur main dans son worktree (`git -C .worktrees/<slug> rebase main`) avant de la ff-merger.
