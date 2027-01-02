@@ -207,13 +207,6 @@
     }
   }
 
-  .mt-chip-icon {
-    inline-size: calc(18px * var(--ui-scale));
-    block-size: calc(18px * var(--ui-scale));
-    object-fit: contain;
-    image-rendering: pixelated;
-  }
-
   .mt-blocked {
     color: var(--red-400);
     font-weight: 600;
