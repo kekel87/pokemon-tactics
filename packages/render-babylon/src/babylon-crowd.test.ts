@@ -2,8 +2,8 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { Scene } from "@babylonjs/core/scene";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type Crowd, type CrowdSeat, createCrowd } from "./babylon-crowd.js";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Crowd, CrowdSeat } from "./babylon-crowd.js";
 
 const { loadSprites } = vi.hoisted(() => ({ loadSprites: vi.fn() }));
 
@@ -42,6 +42,7 @@ const BENCH: CrowdSeat[] = [0, 1, 2, 3].map((x) => ({
 let engine: NullEngine;
 let scene: Scene;
 let crowd: Crowd;
+let createCrowd: typeof import("./babylon-crowd.js").createCrowd;
 
 function stand(name = "stand"): Mesh {
   return new Mesh(name, scene);
@@ -64,6 +65,12 @@ function drawn(): { left: number; bottom: number; top: number; row: number; colu
     })
     .filter(({ bottom, top }) => top > bottom);
 }
+
+beforeAll(async () => {
+  // Another test file of this worker may have loaded the crowd without the mock.
+  vi.resetModules();
+  ({ createCrowd } = await import("./babylon-crowd.js"));
+});
 
 beforeEach(() => {
   loadSprites.mockReset().mockResolvedValue(undefined);
