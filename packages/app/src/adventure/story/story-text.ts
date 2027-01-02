@@ -34,6 +34,7 @@ const FR = {
     "Tu reçois le Permis de Vol international ! Ouvre « Monde » en haut de la carte pour voler vers une autre région.",
   "travel.license":
     "Tu reçois aussi le Permis de Vol de {region} ! Sur la carte, ouvre le menu d'une ville déjà visitée et choisis « Voler jusqu'ici ».",
+  "travel.grounded": "Impossible de s'envoler d'ici : il faut être à l'arrêt, à ciel ouvert.",
   "world.finished": "Ligue gagnée",
   "world.new": "À découvrir",
   "world.badges": "{count} / {total} badges",
@@ -484,6 +485,8 @@ const EN: Partial<Record<StoryKey, string>> = {
     "You received the International Flying License! Open “World” at the top of the map to fly to another region.",
   "travel.license":
     "You also received the {region} Flying License! On the map, open the menu of a town you have visited and choose “Fly here”.",
+  "travel.grounded":
+    "You can't take off from here: you must be standing still, under the open sky.",
   "world.finished": "League won",
   "world.new": "Unexplored",
   "world.badges": "{count} / {total} badges",
@@ -911,6 +914,8 @@ const ES: Record<StoryKey, string> = {
     "¡Recibes la Licencia de Vuelo internacional! Abre «Mundo» en la parte superior del mapa para volar a otra región.",
   "travel.license":
     "¡También recibes la Licencia de Vuelo de {region}! En el mapa, abre el menú de una ciudad que ya hayas visitado y elige «Volar aquí».",
+  "travel.grounded":
+    "No se puede despegar desde aquí: hay que estar sin moverse y a cielo abierto.",
   "world.finished": "Liga ganada",
   "world.new": "Por descubrir",
   "world.badges": "{count} / {total} medallas",

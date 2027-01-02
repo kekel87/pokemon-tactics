@@ -108,6 +108,18 @@ test("§6.2 Aventure Permis de Vol : Red vole vers une ville, puis vers une autr
   await expect(adventureMap.placeEntry("Rendez-vous : Menzi")).toBeVisible();
 });
 
+test("§6.2 Aventure Permis de Vol : on ne s'envole pas d'une grotte vers une autre région", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("kanto-fini");
+  await adventureMap.continueFrom("victory-road-south");
+  await adventureMap.openMenuPanel("Monde");
+  await adventureMap.regionOnWorldMap("Johto").click();
+
+  await expect(adventureMap.dialogue).toContainText("à ciel ouvert");
+  await expect(adventureMap.worldFlight).toHaveCount(0);
+});
+
 test("§6.2 Aventure Permis de Vol : rien à voler avant le badge, ni planisphère avant la Ligue", async ({
   adventureMap,
 }) => {

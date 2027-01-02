@@ -42,7 +42,7 @@ import {
   setFlag,
   updateAdventure,
 } from "../campaign/adventure-store";
-import { giftLevel, risenFoe } from "../campaign/level-curve";
+import { giftLevel, risenWild } from "../campaign/level-curve";
 import { MEGA_STONE_PRICE, megaStonesForSale } from "../campaign/mega-stones";
 import { hasTravelled, travelToRegion } from "../campaign/region-travel";
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
@@ -452,7 +452,7 @@ export class AdventureDirector {
           await this.fightIfAble({
             kind: "wild",
             nodeId,
-            foes: [risenFoe(save, { species: "snorlax", level: SNORLAX_LEVEL })],
+            foes: [risenWild(save, { species: "snorlax", level: SNORLAX_LEVEL })],
             onceFlag: event.flag,
           });
           return;
@@ -653,6 +653,11 @@ export class AdventureDirector {
     void this.scene(() => this.host.dialogue.say(line));
   }
 
+  /** Le planisphère ouvert en marchant ou sous terre : on ne s'en envole pas. */
+  tellGrounded(): void {
+    void this.scene(() => this.host.dialogue.say(narrationLine("travel.grounded")));
+  }
+
   /** Partir pour une autre région, ou y revenir là où Red l'a quittée. */
   travel(region: AdventureRegionId): void {
     if (this.busy) {
@@ -845,7 +850,7 @@ export class AdventureDirector {
       this.host.fight({
         kind: "wild",
         nodeId,
-        foes: [risenFoe(requireAdventure(), { species: legend.species, level })],
+        foes: [risenWild(requireAdventure(), { species: legend.species, level })],
         onceFlag: legendFlag(legend.species),
         legend: challenge,
       });

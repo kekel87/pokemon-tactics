@@ -100,9 +100,14 @@ export function grownSpecies(species: string, level: number): string {
   return next === undefined ? species : grownSpecies(next, level);
 }
 
-/** L'ennemi tel qu'il se bat ; monté au-dessus des données, il a évolué. */
+/** Le Pokémon d'un dresseur tel qu'il se bat ; monté au-dessus des données, il a évolué. */
 export function risenFoe<Foe extends WildFoe>(save: AdventureSave, foe: Foe): Foe {
   return raised(foe, foeLevel(save, foe.level));
+}
+
+/** Un sauvage garde son espèce à tout niveau, comme dans les jeux : évolué, son premier stade serait introuvable. */
+export function risenWild(save: AdventureSave, foe: WildFoe): WildFoe {
+  return { ...foe, level: foeLevel(save, foe.level) };
 }
 
 /** Le même en revanche : la région est finie, le Maître s'y bat au niveau de l'équipe et les autres suivent. */

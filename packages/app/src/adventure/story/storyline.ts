@@ -20,7 +20,7 @@ import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
 import { isOpen } from "../campaign/finished-regions";
-import { risenFoe } from "../campaign/level-curve";
+import { risenWild } from "../campaign/level-curve";
 import { isMegaStone, isStoneAwake } from "../campaign/mega-stones";
 import { isStillNeeded, reachesPokedexGoal, secondChances } from "./pokedex-goals";
 import { badgeOfLeader, findTrainer, REGIONS, regionBadgeCount, regionOf } from "./regions";
@@ -567,7 +567,7 @@ export function rollWildFoes(
       break;
     }
     const level = slot.minLevel + Math.floor(random() * (slot.maxLevel - slot.minLevel + 1));
-    foes.push(risenFoe(save, { species: slot.species, level }));
+    foes.push(risenWild(save, { species: slot.species, level }));
   }
   return foes;
 }

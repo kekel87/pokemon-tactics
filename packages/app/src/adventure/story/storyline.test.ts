@@ -1,4 +1,10 @@
-import { KANTO_REGION, legendFlag, loadKantoWorldMap } from "@pokemon-tactic/data";
+import { createPrng } from "@pokemon-tactic/core";
+import {
+  AdventureRegionId,
+  KANTO_REGION,
+  legendFlag,
+  loadKantoWorldMap,
+} from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { createOwnedPokemon, newAdventureSave } from "../campaign/adventure-save";
 import { buildTestSave } from "../campaign/test-saves";
@@ -28,6 +34,7 @@ import {
   snorlaxAt,
   starterFlag,
   visitsAt,
+  wildTableAt,
 } from "./storyline";
 
 function saveWith(flags: string[] = [], level = 5) {
@@ -259,6 +266,18 @@ describe("storyline", () => {
     const foes = rollWildFoes(saveWith(), "route-1-1", () => 0.5);
     expect(foes).toHaveLength(1);
     expect(["pidgey", "rattata"]).toContain(foes[0]?.species);
+  });
+
+  it("still shows the first stages of a second region, for the Pokédex to be completed", () => {
+    const save = buildTestSave("kanto-fini");
+    save.region = AdventureRegionId.Johto;
+    const random = createPrng(1);
+    const met = Array.from({ length: 200 }, () => rollWildFoes(save, "route-29-1", random)).flat();
+
+    expect(new Set(met.map(({ species }) => species))).toEqual(
+      new Set(wildTableAt(save, "route-29-1")?.map(({ species }) => species)),
+    );
+    expect(Math.min(...met.map(({ level }) => level))).toBeGreaterThan(25);
   });
 
   it("locks the map beyond Viridian until the parcel is delivered", async () => {

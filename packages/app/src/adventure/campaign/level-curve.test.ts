@@ -14,6 +14,7 @@ import {
   regionsDoneElsewhere,
   risenFoe,
   risenRematchFoe,
+  risenWild,
   teamLevel,
 } from "./level-curve";
 import { travelToRegion } from "./region-travel";
@@ -98,6 +99,14 @@ describe("the level of the foes", () => {
     const dragonite = risenFoe(first, { species: "dragonite", level: 62 });
     expect(dragonite.species).toBe("dragonite");
     expect(dragonite.level).toBeLessThan(55);
+  });
+
+  it("raises a wild one without evolving it: its first stage must still be found", () => {
+    const abroad = saveIn(Johto, badgesIn(Kanto));
+    const sentret = risenWild(abroad, { species: "sentret", level: 3 });
+
+    expect(sentret.species).toBe("sentret");
+    expect(sentret.level).toBeGreaterThan(25);
   });
 });
 

@@ -171,11 +171,13 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const dialogue = new DialogueBox(ui);
       cleanups.push(() => dialogue.close());
       const hud = el("div", "adv-hud", "adventure-hud");
+      /** On s'envole de la surface, à l'arrêt, comme dans les jeux. */
+      const canTakeOff = (): boolean => !current.traveller.moving && !current.traveller.underground;
       const panels = new AdventurePanels(ui, {
         exportSave: () => exportAdventureSave(requireAdventure()),
         quit: () => navigate("main-menu", undefined),
         evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
-        travel: (region) => director.travel(region),
+        travel: (region) => (canTakeOff() ? director.travel(region) : director.tellGrounded()),
         placeName: (nodeId) => siteLabel(current.graph.node(nodeId)),
       });
       const director = new AdventureDirector({
@@ -440,9 +442,15 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       );
       stage.append(ui);
 
-      /** Red s'envole de la surface, à l'arrêt, vers une ville ouverte de cette région ou de sa voisine. */
+      /** La manette abrège la traversée du planisphère ; le clavier et le doigt s'adressent à elle. */
+      const skipFlight = (): boolean => {
+        const crossing = currentFlight();
+        crossing?.skip();
+        return crossing !== null;
+      };
+      /** Red s'envole vers une ville ouverte de cette région ou de sa voisine. */
       const canFlyTo = (town: string): boolean => {
-        if (current.locked.has(town) || current.traveller.moving || current.traveller.underground) {
+        if (current.locked.has(town) || !canTakeOff()) {
           return false;
         }
         const place = shown.neighbours.get(town) ?? { region: region.id, id: town };
@@ -543,7 +551,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
             }
           },
           openActions: (x, y) => {
-            if (director.busy || panels.isOpen) {
+            if (entering || director.busy || panels.isOpen) {
               return;
             }
             const id = current.nodeAt(x, y);
@@ -615,8 +623,10 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
               focusMove: (direction) =>
                 isModalOpen() ? focusInDirection(direction) : commands.focusMove(direction),
               confirm: () =>
-                system.tracker.current() === InputSource.Gamepad && activateFocusedControl(),
+                skipFlight() ||
+                (system.tracker.current() === InputSource.Gamepad && activateFocusedControl()),
               cancel: () =>
+                skipFlight() ||
                 cancelToModalOrBack(() => (panels.isOpen ? panels.cancel() : menu.close())),
             },
           }),
