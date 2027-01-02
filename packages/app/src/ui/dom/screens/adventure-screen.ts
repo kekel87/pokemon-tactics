@@ -89,8 +89,9 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
     const armingDelay = currentAdventure() === null ? 0 : CHOICE_ARMING_DELAY_MS;
     const question = el("p", "mn-status");
     question.textContent = story("region.choose");
-    const buttons = el("nav", "mn-buttons");
-    buttons.append(
+    const regions = el("nav", "mn-buttons");
+    regions.dataset.layout = "grid";
+    regions.append(
       ...ALL_REGIONS.map(({ id, name }) => {
         const button = menuButton(story(name), () => {
           if (pressIsAccepted()) {
@@ -100,9 +101,10 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
         const pressIsAccepted = guardPress(button, armingDelay);
         return button;
       }),
-      menuButton(t("battleMode.back"), back),
     );
-    show(host, back, question, buttons);
+    const leave = el("nav", "mn-buttons");
+    leave.append(menuButton(t("battleMode.back"), back));
+    show(host, back, question, regions, leave);
   };
 
   const showMenu = (host: HTMLElement): void => {
