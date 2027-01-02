@@ -23,8 +23,19 @@ const BUNDLE_PATH = "assets/audio";
 const INTERFACE_PREFIX = "ui:";
 /** The file of the sounds any battle may play. */
 const BASE_FILE = "base";
-/** Preloading one sound brings its whole file in: this one, all the Adventure's jingles and ball. */
-export const ADVENTURE_SOUND_IDS: readonly string[] = ["jingle:item"];
+/** All the Adventure's jingles and thrown ball: a battle brings in the sounds it names, and no other. */
+export const ADVENTURE_SOUND_IDS: readonly string[] = [
+  "ball:bounce",
+  "ball:catch",
+  "ball:lock",
+  "ball:release",
+  "ball:shake",
+  "ball:throw",
+  "jingle:evolution",
+  "jingle:evolution-fanfare",
+  "jingle:heal",
+  "jingle:item",
+];
 
 /** One timed sound of a move: `[atMs, soundId, volume, rate]`, `atMs` from the attack's start. */
 export type MoveSoundEvent = readonly [atMs: number, soundId: string, volume: number, rate: number];
@@ -76,7 +87,9 @@ export async function soundBundleReady(soundIds: Iterable<string> = []): Promise
   if (sounds === undefined) {
     return;
   }
-  const keys = [...soundIds].flatMap((soundId) => sounds[soundId]?.[3] ?? []);
+  const keys = [...soundIds].flatMap((soundId) =>
+    isSoundLoaded(soundId) ? [] : (sounds[soundId]?.[3] ?? []),
+  );
   // The named sounds first: next to the base file, thirty times their size, a cry pointed at in a
   // menu or the Adventure's jingles would come in with it, long after they were wanted.
   await Promise.all([...new Set(keys)].map(loadFile));

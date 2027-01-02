@@ -97,6 +97,15 @@ describe("the sounds of one battle", () => {
     expect(asked).toEqual(["base bytes=60000-60039"]);
   });
 
+  it("leave alone the whole file of a cry already in", async () => {
+    await bank.battleSoundsReady(["cry:charizard"], []);
+    asked = [];
+
+    await bank.soundBundleReady(["cry:charizard"]);
+
+    expect(asked).toEqual(["base whole"]);
+  });
+
   it("come with their whole files from a host that cannot serve parts", async () => {
     servesParts = false;
 
