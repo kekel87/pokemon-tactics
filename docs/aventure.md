@@ -53,7 +53,7 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Assets | Zéro scrupule : cartes officielles reprises telles quelles, assets de fan games repris, fan game non affilié affiché. Règle du dépôt inchangée : seul le paquet empaqueté est commité | `decision-1222` |
 | Argent | Argent gagné sur les dresseurs, Boutiques Pokémon en ville | `decision-1218` |
 | Équipe | 6 au maximum, un PC pour le reste, combats en 6 contre 6 par défaut | `decision-1219` |
-| Sauvages | Plusieurs sauvages par combat (l'équilibrage reste à discuter) ; leur niveau suit les badges, leur espèce reste celle des jeux (évolués, les premiers stades manqueraient au Pokédex) | `decision-1220`, `decision-1414` |
+| Sauvages | Groupes d'un à trois, et de temps en temps une horde de quatre à six, en deux familles, face à l'équipe entière. Un évolué, rare, mène parfois les siens ; les premiers stades restent la règle, pour le Pokédex. Leur niveau suit les badges, plus bas dans une horde | `decision-1220`, `decision-1414`, `decision-1415` |
 | Persistance | PV et K.O. restent d'un combat à l'autre jusqu'au soin | `decision-1221` |
 | Entraînement | Seulement les SP (façon Pokémon Champions), pas d'IV ni d'EV, pas d'élevage ni d'œufs ; les SP doivent être faciles à régler | `decision-1223` |
 | Mécanique extra | Seule la Méga-Évolution (malgré le manque d'assets) ; le Méga-Anneau vient à la troisième Ligue gagnée (à Kalos, Cornélius le promet), et les gemmes se trouvent dans chaque région : plans 334 et 345, choix par défaut non validés | `decision-1224`, `decision-1344` |
@@ -233,7 +233,6 @@ jusqu'à Heatran. Changer de région :
 
 - **Pénalité de défaite** : perdre de l'argent, possible ; perdre l'expérience gagnée pendant le combat, hésitation
   (un Pokémon pourrait presque « désévoluer ») (`decision-1209`).
-- **Équilibrage des combats contre plusieurs sauvages** (`decision-1220`).
 - **Fin de jeu intéressante** : après le niveau 50, Pokémon n'est plus que du grind ; s'inspirer de FFT et des autres.
 - **Le plan de jeu du solo** : enchaînement des événements, quête principale, mécaniques, dialogues, choix du starter
   et de la région de départ. La trame est celle du canon façon Rouge / Bleu (Pokédex, arènes, quelques missions

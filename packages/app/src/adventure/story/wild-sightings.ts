@@ -7,11 +7,11 @@ import { regionOf } from "./regions";
 import {
   arrivalEvent,
   legendAt,
-  rollWildFoes,
   type StoryEvent,
   sleepingSnorlaxes,
   wildTableAt,
 } from "./storyline";
+import { rollWildFoes } from "./wild-groups";
 
 /**
  * Les rencontres sauvages de la carte (plan 310) : celles qu'on voit de loin, et celles qui surprennent

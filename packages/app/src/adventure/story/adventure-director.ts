@@ -42,6 +42,7 @@ import {
   setFlag,
   updateAdventure,
 } from "../campaign/adventure-store";
+import { isHorde } from "../campaign/deployment";
 import { giftLevel, risenWild } from "../campaign/level-curve";
 import { MEGA_STONE_PRICE, megaStonesForSale } from "../campaign/mega-stones";
 import { hasTravelled, travelToRegion } from "../campaign/region-travel";
@@ -80,7 +81,6 @@ import {
   questGoalsAt,
   rivalAt,
   rivalFacedFlag,
-  rollWildFoes,
   type StoryEvent,
   shiningStoneAt,
   siteCleared,
@@ -97,6 +97,7 @@ import {
 } from "./storyline";
 import { battleNames, trainerGroups } from "./trainer-groups";
 import { isPlural, type TrainerLineKey, trainerName, trainerText } from "./trainer-text";
+import { rollWildFoes } from "./wild-groups";
 import { wildSightingAt } from "./wild-sightings";
 
 /** Le jingle du soin des jeux (paquet de sons, `scripts/build-audio.ts`). */
@@ -468,10 +469,10 @@ export class AdventureDirector {
           await this.challenge(event.trainers, nodeId, "trainer.spotted");
           return;
         case "ambush": {
-          const choice = await dialogue.choose(narrationLine("wild.appears"), [
-            story("wild.fight"),
-            story("wild.flee"),
-          ]);
+          const choice = await dialogue.choose(
+            narrationLine(isHorde(event.foes) ? "wild.horde" : "wild.appears"),
+            [story("wild.fight"), story("wild.flee")],
+          );
           if (choice === 0) {
             this.host.fight({ kind: "wild", nodeId, foes: event.foes });
           } else {
@@ -484,7 +485,9 @@ export class AdventureDirector {
             return;
           }
           const choice = await dialogue.choose(
-            narrationLine("wild.sighted", { pokemon: foesLabel(event.foes) }),
+            narrationLine(isHorde(event.foes) ? "wild.hordeSighted" : "wild.sighted", {
+              pokemon: foesLabel(event.foes),
+            }),
             [story("wild.fight"), story("wild.pass")],
           );
           if (choice === 0) {

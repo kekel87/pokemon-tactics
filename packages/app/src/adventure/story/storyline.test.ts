@@ -7,6 +7,7 @@ import {
 } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { createOwnedPokemon, newAdventureSave } from "../campaign/adventure-save";
+import { HORDE_SIZE } from "../campaign/deployment";
 import { buildTestSave } from "../campaign/test-saves";
 import { badgeName, story } from "./story-text";
 import {
@@ -27,7 +28,6 @@ import {
   pendingTrainers,
   rivalAt,
   rivalGuards,
-  rollWildFoes,
   siteById,
   siteLineup,
   siteLock,
@@ -36,6 +36,7 @@ import {
   visitsAt,
   wildTableAt,
 } from "./storyline";
+import { rollWildFoes } from "./wild-groups";
 
 function saveWith(flags: string[] = [], level = 5) {
   const save = newAdventureSave("Red");
@@ -272,10 +273,13 @@ describe("storyline", () => {
     const save = buildTestSave("kanto-fini");
     save.region = AdventureRegionId.Johto;
     const random = createPrng(1);
-    const met = Array.from({ length: 200 }, () => rollWildFoes(save, "route-29-1", random)).flat();
+    const met = Array.from({ length: 200 }, () => rollWildFoes(save, "route-29-1", random))
+      .filter((foes) => foes.length < HORDE_SIZE)
+      .flat();
 
-    expect(new Set(met.map(({ species }) => species))).toEqual(
-      new Set(wildTableAt(save, "route-29-1")?.map(({ species }) => species)),
+    const seen = met.map(({ species }) => species);
+    expect(seen).toEqual(
+      expect.arrayContaining(wildTableAt(save, "route-29-1")?.map(({ species }) => species) ?? []),
     );
     expect(Math.min(...met.map(({ level }) => level))).toBeGreaterThan(25);
   });

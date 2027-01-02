@@ -21,7 +21,6 @@ import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
 import { isOpen } from "../campaign/finished-regions";
-import { risenWild } from "../campaign/level-curve";
 import { isMegaStone, isStoneAwake } from "../campaign/mega-stones";
 import { isStillNeeded, reachesPokedexGoal, secondChances } from "./pokedex-goals";
 import {
@@ -556,12 +555,6 @@ export function arrivalEvent(
   return next === null ? null : departureEvent(save, nodeId, next);
 }
 
-/** Nombre de sauvages selon la taille de l'équipe : 1 ; 1-2 ; 1-3 (relecture du plan 255). */
-function wildCount(teamSize: number, random: () => number): number {
-  const most = teamSize <= 1 ? 1 : teamSize <= 3 ? 2 : 3;
-  return 1 + Math.floor(random() * most);
-}
-
 /** Les sauvages de cette étape, ou `undefined` quand elle n'en a pas, ou pas encore. */
 export function wildTableAt(
   save: AdventureSave,
@@ -573,33 +566,4 @@ export function wildTableAt(
 
 export function hasWildPokemon(save: AdventureSave, nodeId: string): boolean {
   return wildTableAt(save, nodeId) !== undefined;
-}
-
-export function rollWildFoes(
-  save: AdventureSave,
-  nodeId: string,
-  random: () => number = Math.random,
-  table: readonly WildEncounterSlot[] | undefined = wildTableAt(save, nodeId),
-): WildFoe[] {
-  if (table === undefined || table.length === 0) {
-    return [];
-  }
-  const total = table.reduce((sum, slot) => sum + slot.weight, 0);
-  const standing = save.team.filter((pokemon) => pokemon.currentHp > 0).length;
-  const foes: WildFoe[] = [];
-  for (let index = wildCount(standing, random); index > 0; index--) {
-    const roll = random() * total;
-    let threshold = 0;
-    const slot =
-      table.find((entry) => {
-        threshold += entry.weight;
-        return roll < threshold;
-      }) ?? table[0];
-    if (slot === undefined) {
-      break;
-    }
-    const level = slot.minLevel + Math.floor(random() * (slot.maxLevel - slot.minLevel + 1));
-    foes.push(risenWild(save, { species: slot.species, level }));
-  }
-  return foes;
 }

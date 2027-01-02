@@ -220,6 +220,24 @@ describe("adventureFormat, on the real battle maps", () => {
     ]);
   });
 
+  it("has room for a horde and the whole team wherever wild Pokémon live", async () => {
+    const crowded: string[] = [];
+    for (const region of ALL_REGIONS) {
+      const graph = new WorldMapGraph(await region.loadWorldMap());
+      for (const nodeId of Object.keys(region.encounters)) {
+        const foes = Array.from({ length: 6 }, () => ({ species: "rattata", level: 5 }));
+        const horde: AdventureEncounter = { kind: "wild", nodeId, foes };
+        const { mapUrl, teams, placed } = placeAuto(horde, graph, 1, region.id);
+        const units = teams.flatMap((team) => team.availablePokemonIds).length;
+        const tiles = new Set(placed.map(({ position }) => `${position.x},${position.y}`)).size;
+        if (units !== 13 || tiles !== units) {
+          crowded.push(`${mapUrl} ${nodeId}: ${tiles}/${units}`);
+        }
+      }
+    }
+    expect(crowded).toEqual([]);
+  });
+
   it("draws the same tiles again from the same seed", async () => {
     const graph = new WorldMapGraph(await loadKantoWorldMap());
     const [encounter] = everyTrainerBattle().filter(
