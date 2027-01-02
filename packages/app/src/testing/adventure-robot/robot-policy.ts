@@ -54,14 +54,19 @@ export function moveToForget(
 
 /** Niveaux gagnés à l'entraînement après une défaite. */
 const LEVELS_PER_LOSS = 2;
-/**
- * Au-dessus de l'adversaire, ce n'est pas le niveau qui a manqué : comme un joueur, il retente. S'entraîner quand
- * même gonflait ses niveaux, et la difficulté mesurée avec.
- */
+/** Défaites contre le même adversaire au bout desquelles un joueur s'entraîne, même avec l'avantage du niveau. */
+const LOSSES_BEFORE_TRAINING = 4;
 
-/** Le niveau à atteindre avant de retenter ce combat ; 0 : le retenter tel quel. */
-export function levelAfterLoss(level: number, foeLevel: number): number {
-  return level > foeLevel ? 0 : Math.min(MAX_LEVEL, level + LEVELS_PER_LOSS);
+/**
+ * Le niveau à atteindre avant de retenter ce combat ; 0 : le retenter tel quel.
+ *
+ * Au-dessus de l'adversaire, ce n'est d'abord pas le niveau qui a manqué : s'entraîner à chaque défaite gonflait
+ * les niveaux du robot, et la difficulté mesurée avec.
+ */
+export function levelAfterLoss(level: number, foeLevel: number, losses: number): number {
+  return level > foeLevel && losses < LOSSES_BEFORE_TRAINING
+    ? 0
+    : Math.min(MAX_LEVEL, level + LEVELS_PER_LOSS);
 }
 
 function healthOf(team: readonly OwnedPokemon[]): number {

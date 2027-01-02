@@ -572,6 +572,7 @@ export class AdventureRobot {
     this.targetLevel = levelAfterLoss(
       teamLevel(requireAdventure().team),
       Math.max(...foeLevelsOf(battle.state)),
+      losses,
     );
   }
 
