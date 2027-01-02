@@ -1,6 +1,7 @@
 import { CombatSpeed, nextCombatSpeed, nextInCycle } from "@pokemon-tactic/view-core";
 import { areStatisticsAllowed } from "../../../analytics/statistics-choice";
 import { chooseStatistics, countAction, TelemetryAction } from "../../../analytics/telemetry";
+import { isAdventureUnlocked } from "../../../app/adventure-unlock";
 import { musicDisplayName } from "../../../audio/music-names";
 import { playMenuMusic } from "../../../audio/music-player";
 import { getLanguage, nextLanguage, setLanguage, t } from "../../../i18n";
@@ -367,10 +368,14 @@ export function createSettingsPanel(options: SettingsPanelOptions): SettingsPane
     combatSpeedToggle.dataset.testid = "setting-combat-speed";
     combat.append(row(t("settings.combatSpeed"), combatSpeedToggle));
 
-    for (const [key, testid] of [
+    const toggles = [
       ["adventureAutoPlacement", "setting-adventure-auto-placement"],
       ["weatherEffects", "setting-weather-effects"],
-    ] as const) {
+    ] as const;
+    for (const [key, testid] of toggles) {
+      if (key === "adventureAutoPlacement" && !isAdventureUnlocked()) {
+        continue;
+      }
       const label = (): string => t(getSettings()[key] ? "settings.on" : "settings.off");
       const toggle = menuButton(label(), () => {
         updateSettings({ [key]: !getSettings()[key] });

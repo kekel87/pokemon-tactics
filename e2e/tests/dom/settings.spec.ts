@@ -111,6 +111,25 @@ test("paramètres : refuser les statistiques efface la date de visite, et le cho
   await expect(statistics).toHaveText("NON");
 });
 
+test("paramètres : le placement automatique de l'Aventure n'apparaît qu'avec elle", async ({
+  page,
+}) => {
+  await openSettings(page, "combatTab");
+  const autoPlacement = page.getByTestId("setting-adventure-auto-placement");
+  await expect(page.getByTestId("setting-weather-effects")).toBeVisible();
+  await expect(autoPlacement).toHaveCount(0);
+
+  const settings = new SettingsScreen(page);
+  await settings.back.click();
+  const menu = new MainMenu(page);
+  await menu.goto("?aventure=1");
+  await menu.settings.click();
+  await settings.combatTab.click();
+  await expect(autoPlacement).toHaveText("NON");
+  await autoPlacement.click();
+  await expect(autoPlacement).toHaveText("OUI");
+});
+
 // Plans 233 et 238, `.claude/rules/multi-input.md` : chaque ligne est atteinte aux FLÈCHES depuis sa
 // voisine — on ne focalise jamais la cible elle-même, ce qui court-circuiterait la navigation
 // spatiale qu'on veut prouver. Sur la ligne Volume, c'est le CURSEUR qui tient la colonne des
