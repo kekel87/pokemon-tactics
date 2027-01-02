@@ -25,7 +25,7 @@ import { tileTopCenter } from "./terrain-extruder.js";
 export type { FieldTerrainSpec };
 
 export interface FieldTerrains {
-  /** Replace every painted zone (empty clears). Idempotent. */
+  /** Replace every painted zone (empty clears). Free when nothing changed: it comes at every refresh. */
   set(specs: readonly FieldTerrainSpec[]): void;
   dispose(): void;
 }
@@ -52,6 +52,7 @@ export function createFieldTerrains(
   let materials: StandardMaterial[] = [];
   let outlines: GreasedLineBaseMesh[] = [];
   let pills: ChampPill[] = [];
+  let painted = "[]";
 
   const inBounds = (x: number, y: number): boolean =>
     x >= 0 && x < mapWidth && y >= 0 && y < mapHeight;
@@ -160,6 +161,11 @@ export function createFieldTerrains(
 
   return {
     set: (specs) => {
+      const wanted = JSON.stringify(specs);
+      if (wanted === painted) {
+        return;
+      }
+      painted = wanted;
       clear();
       for (const spec of specs) {
         paintZone(spec);
