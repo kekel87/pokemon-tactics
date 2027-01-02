@@ -31,7 +31,7 @@ export const SINNOH_FR = {
   "sinnoh.barry.afterFirst":
     "Au fait, on dit qu'un Pokémon mystérieux dort au Lac Vérité, juste à côté. On va voir ? Le dernier arrivé paie l'amende !",
   "sinnoh.rowan.hallOfFame":
-    "Je t'ai confié un Pokémon sur la Route 201, et te voilà Maître de la Ligue. J'étudie depuis soixante ans, et j'apprends encore : merci, {name}.",
+    "Je t'ai confié un Pokémon à ton départ, et te voilà Maître de la Ligue. J'étudie depuis soixante ans, et j'apprends encore : merci, {name}.",
   "sinnoh.visit.lakeVerity": "Aller au bord de l'eau",
   "sinnoh.cyrus.lake":
     "Le temps qui coule, l'espace qui s'étend… Un jour, tout cela sera à moi. En attendant, dors au fond de ton lac, Pokémon de légende.",
@@ -48,7 +48,7 @@ export const SINNOH_FR = {
   "sinnoh.dawn.jubilife":
     "Féli-Cité est après la Route 202. Et si tu cherches une Arène, la première est à Charbourg, de l'autre côté de la Route 203.",
   "sinnoh.rival.route203":
-    "{name} ! Tu as progressé, depuis la Route 201 ? Moi oui ! Je m'entraîne pour l'Arène de Charbourg, et tu vas me servir d'échauffement !",
+    "{name} ! Tu as progressé, depuis notre premier combat ? Moi oui ! Je m'entraîne pour l'Arène de Charbourg, et tu vas me servir d'échauffement !",
   "sinnoh.rival.won":
     "Quoi ? C'est déjà fini ? … La prochaine fois, je gagne. Et je ne serai pas en retard !",
   "sinnoh.rival.lost":
@@ -64,7 +64,7 @@ export const SINNOH_FR = {
   "leader.roark.intro":
     "Bienvenue à l'Arène de Charbourg ! Je suis Pierrick, un champion parmi d'autres. Montre-moi ta force, et le cran de tes Pokémon !",
   "leader.roark.won":
-    "Quoi ? Mes Pokémon ont perdu ? C'est gênant, devant quelqu'un sans badge… mais ta force l'emporte. Prends le Badge Charbon !\nAvec lui et Éclate-Roc, tu passeras le Chemin Rocheux, après Féli-Cité.",
+    "Quoi ? Mes Pokémon ont perdu ? C'est gênant, pour un champion… mais ta force l'emporte. Prends le Badge Charbon !\nAvec lui et Éclate-Roc, tu passeras le Chemin Rocheux, après Féli-Cité.",
   "sinnoh.site.jubilifeGalactic": "Aider le Prof. Sorbier",
   "sinnoh.lock.jubilifeGalactic":
     "Le Prof. Sorbier discute avec deux drôles de types en combinaison. L'Arène de Charbourg d'abord.",
@@ -242,12 +242,12 @@ export const SINNOH_FR = {
     "Quel combat exceptionnel ! Tu as la passion et le sang-froid. Ensemble, vous surmonterez tout. Tu es le nouveau Maître de la Ligue : suis-moi !",
   "sinnoh.site.victoryRoadDepths": "Fond de la Route Victoire",
   "sinnoh.lock.victoryRoadDepths":
-    "Un dresseur barre l'accès : « Seul un Maître de la Ligue passe par ici. »",
+    "Un dresseur barre l'accès : « Seul un Maître de la Ligue de Sinnoh passe par ici. »",
   "sinnoh.reward.victoryRoadDepths":
     "Plus personne ne se dresse devant toi, jusqu'au fond de la grotte.",
-  "sinnoh.lock.route224": "La Route 224 est réservée aux Maîtres de la Ligue.",
+  "sinnoh.lock.route224": "La Route 224 est réservée aux Maîtres de la Ligue de Sinnoh.",
   "sinnoh.lock.boat":
-    "Le marin attend au port : « Mon bateau pour l'Aire de Combat ? Seulement pour un Maître de la Ligue ! »",
+    "Le marin attend au port : « Mon bateau pour l'Aire de Combat ? Seulement pour un Maître de la Ligue de Sinnoh ! »",
   "sinnoh.rival.fightArea":
     "{name} ! T'en as mis du temps, je te colle cent millions d'amende ! Bon, oublie. Un Maître de la Ligue, ça se combat !",
   "sinnoh.site.starkMountain": "Suivre la Team Galaxie",
@@ -267,7 +267,7 @@ export const SINNOH_FR = {
   "sinnoh.lock.jubilife":
     "Aurore t'appelle, essoufflée : « Des types bizarres embêtent le professeur, à Féli-Cité ! Viens nous aider ! »",
   "sinnoh.lock.bicycle":
-    "Impossible de passer à pied : il faut un vélo. À Vestigion, le patron du magasin de vélos a disparu dans l'immeuble de la Team Galaxie.",
+    "La Piste Cyclable est fermée : le patron du magasin de vélos a disparu dans l'immeuble de la Team Galaxie, à Vestigion.",
   "sinnoh.lock.route205":
     "Un sbire de la Team Galaxie bloque la Route 205 : « On ne passe pas tant qu'on n'a pas fini, au Parc Éolien ! »",
   "item.works-key": "Clé Centrale",
@@ -351,7 +351,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.barry.afterFirst":
     "By the way, they say a mysterious Pokémon sleeps in Lake Verity, right nearby. Shall we look? Last one there pays the fine!",
   "sinnoh.rowan.hallOfFame":
-    "I entrusted you with a Pokémon on Route 201, and now you are the League Champion. After sixty years of study, I am still learning: thank you, {name}.",
+    "I entrusted you with a Pokémon when you set out, and now you are the League Champion. After sixty years of study, I am still learning: thank you, {name}.",
   "sinnoh.visit.lakeVerity": "Walk to the shore",
   "sinnoh.cyrus.lake":
     "The flowing time, the expanding space… One day, it will all be mine. Until then, sleep at the bottom of your lake, Pokémon of legend.",
@@ -368,7 +368,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.dawn.jubilife":
     "Jubilife City is past Route 202. And if you're looking for a Gym, the first one is in Oreburgh City, on the far side of Route 203.",
   "sinnoh.rival.route203":
-    "{name}! Have you improved since Route 201? I have! I'm training for the Oreburgh Gym, and you'll be my warm-up!",
+    "{name}! Have you improved since our first battle? I have! I'm training for the Oreburgh Gym, and you'll be my warm-up!",
   "sinnoh.rival.won": "What? It's over already? … Next time, I win. And I won't be late!",
   "sinnoh.rival.lost":
     "I won! Of course, I'm going to be the greatest trainer in the world. Okay, gotta run!",
@@ -383,7 +383,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "leader.roark.intro":
     "Welcome to the Oreburgh Gym! I'm Roark, just one Gym Leader among others. Show me your strength, and your Pokémon's grit!",
   "leader.roark.won":
-    "What? My Pokémon lost? That's embarrassing, against a trainer with no badges… but you were stronger. Take the Coal Badge!\nWith it and Rock Smash, you can cross the Ravaged Path, past Jubilife City.",
+    "What? My Pokémon lost? That's embarrassing, for a Gym Leader… but you were stronger. Take the Coal Badge!\nWith it and Rock Smash, you can cross the Ravaged Path, past Jubilife City.",
   "sinnoh.site.jubilifeGalactic": "Help Prof. Rowan",
   "sinnoh.lock.jubilifeGalactic":
     "Prof. Rowan is talking with two odd people in jumpsuits. The Oreburgh Gym comes first.",
@@ -559,12 +559,12 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "What an outstanding battle! You have both passion and coolness. Together, you can overcome anything. You are the new Champion: come with me!",
   "sinnoh.site.victoryRoadDepths": "Victory Road depths",
   "sinnoh.lock.victoryRoadDepths":
-    'A trainer blocks the way: "Only a Champion may come through here."',
+    'A trainer blocks the way: "Only a Sinnoh Champion may come through here."',
   "sinnoh.reward.victoryRoadDepths":
     "No one stands in your way anymore, all the way to the back of the cave.",
-  "sinnoh.lock.route224": "Route 224 is for Champions only.",
+  "sinnoh.lock.route224": "Route 224 is for Sinnoh Champions only.",
   "sinnoh.lock.boat":
-    'The sailor is waiting at the harbor: "My boat to the Fight Area? Only for a Champion!"',
+    'The sailor is waiting at the harbor: "My boat to the Fight Area? Only for a Sinnoh Champion!"',
   "sinnoh.rival.fightArea":
     "{name}! What took you so long? I'm fining you $100 million! Never mind. A Champion is made to be battled!",
   "sinnoh.site.starkMountain": "Follow Team Galactic",
@@ -583,7 +583,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.lock.jubilife":
     'Dawn calls you, out of breath: "Some strange people are bothering the Professor in Jubilife City! Come help us!"',
   "sinnoh.lock.bicycle":
-    "You can't get through on foot: you need a bicycle. In Eterna City, the bike shop owner went missing in Team Galactic's building.",
+    "Cycling Road is closed: the bike shop owner went missing in Team Galactic's building, in Eterna City.",
   "sinnoh.lock.route205":
     'A Team Galactic Grunt blocks Route 205: "No one gets through until we\'re done at the Valley Windworks!"',
   "item.works-key": "Works Key",
@@ -665,7 +665,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.barry.afterFirst":
     "Por cierto, dicen que un Pokémon misterioso duerme en el Lago Veraz, aquí al lado. ¿Vamos a ver? ¡El último paga la multa!",
   "sinnoh.rowan.hallOfFame":
-    "Te confié un Pokémon en la Ruta 201, y ahora eres el Campeón de la Liga. Llevo sesenta años estudiando y aún aprendo: gracias, {name}.",
+    "Te confié un Pokémon al empezar tu viaje, y ahora eres el Campeón de la Liga. Llevo sesenta años estudiando y aún aprendo: gracias, {name}.",
   "sinnoh.visit.lakeVerity": "Ir a la orilla",
   "sinnoh.cyrus.lake":
     "El tiempo que fluye, el espacio que se expande… Algún día, todo será mío. Hasta entonces, duerme en el fondo del lago, Pokémon de leyenda.",
@@ -682,7 +682,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.dawn.jubilife":
     "Ciudad Jubileo está pasada la Ruta 202. Y si buscas un Gimnasio, el primero está en Ciudad Pirita, al otro lado de la Ruta 203.",
   "sinnoh.rival.route203":
-    "¡{name}! ¿Has mejorado desde la Ruta 201? ¡Yo sí! Me entreno para el Gimnasio de Pirita, ¡y tú me servirás de calentamiento!",
+    "¡{name}! ¿Has mejorado desde nuestro primer combate? ¡Yo sí! Me entreno para el Gimnasio de Pirita, ¡y tú me servirás de calentamiento!",
   "sinnoh.rival.won": "¿Qué? ¿Ya se ha acabado? … La próxima vez ganaré yo. ¡Y no llegaré tarde!",
   "sinnoh.rival.lost":
     "¡He ganado! Normal, seré el mejor entrenador del mundo. ¡Hala, me voy corriendo!",
@@ -697,7 +697,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "leader.roark.intro":
     "¡Te doy la bienvenida al Gimnasio de Ciudad Pirita! Soy Roco, un líder entre otros. ¡Muéstrame tu fuerza y el temple de tus Pokémon!",
   "leader.roark.won":
-    "¿Qué? ¿Mis Pokémon han perdido? Qué vergüenza, ante alguien sin medallas… pero has sido más fuerte. ¡Toma la Medalla Lignito!\nCon ella y Golpe Roca, podrás cruzar la Senda Desolada, pasada Ciudad Jubileo.",
+    "¿Qué? ¿Mis Pokémon han perdido? Qué vergüenza, para un líder… pero has sido más fuerte. ¡Toma la Medalla Lignito!\nCon ella y Golpe Roca, podrás cruzar la Senda Desolada, pasada Ciudad Jubileo.",
   "sinnoh.site.jubilifeGalactic": "Ayudar al Prof. Serbal",
   "sinnoh.lock.jubilifeGalactic":
     "El Prof. Serbal habla con dos tipos raros con mono espacial. Primero, el Gimnasio de Ciudad Pirita.",
@@ -872,12 +872,13 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "leader.cynthia.won":
     "¡Qué combate tan excepcional! Tienes pasión y sangre fría. Juntos lo superaréis todo. El título de la Liga es tuyo: ¡ven conmigo!",
   "sinnoh.site.victoryRoadDepths": "Fondo de la Calle Victoria",
-  "sinnoh.lock.victoryRoadDepths": "Un entrenador cierra el paso: «Por aquí solo pasa un campeón».",
+  "sinnoh.lock.victoryRoadDepths":
+    "Un entrenador cierra el paso: «Por aquí solo pasa un campeón de Sinnoh».",
   "sinnoh.reward.victoryRoadDepths":
     "Ya nadie se interpone en tu camino, hasta el fondo de la cueva.",
-  "sinnoh.lock.route224": "La Ruta 224 está reservada a los campeones.",
+  "sinnoh.lock.route224": "La Ruta 224 está reservada a los campeones de Sinnoh.",
   "sinnoh.lock.boat":
-    "El marinero espera en el puerto: «¿Mi barco a la Zona Combate? ¡Solo para un campeón!».",
+    "El marinero espera en el puerto: «¿Mi barco a la Zona Combate? ¡Solo para un campeón de Sinnoh!».",
   "sinnoh.rival.fightArea":
     "¡{name}! ¡Cuánto has tardado, te pongo cien millones de multa! Bah, olvídalo. ¡Quien gana la Liga merece un combate!",
   "sinnoh.site.starkMountain": "Seguir al Equipo Galaxia",
@@ -897,7 +898,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.lock.jubilife":
     "Maya te llama, sin aliento: «¡Unos tipos raros molestan al profesor en Ciudad Jubileo! ¡Ven a ayudarnos!».",
   "sinnoh.lock.bicycle":
-    "No se puede pasar a pie: hace falta una bici. En Ciudad Vetusta, el dueño de la tienda de bicis ha desaparecido en el edificio del Equipo Galaxia.",
+    "El Camino de Bicis está cerrado: el dueño de la tienda de bicis ha desaparecido en el edificio del Equipo Galaxia, en Ciudad Vetusta.",
   "sinnoh.lock.route205":
     "Un recluta del Equipo Galaxia corta la Ruta 205: «¡Nadie pasa hasta que acabemos en Valle Eólico!».",
   "item.works-key": "Llave Central",

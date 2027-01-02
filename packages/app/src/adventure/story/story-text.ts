@@ -101,7 +101,7 @@ const FR = {
   "lock.snorlaxFlute": "Un Ronflex endormi barre la route. Et si tu jouais de la Pokéflûte ?",
   "lock.badges": "Un garde : « Seuls les dresseurs qui ont les 8 badges de Kanto peuvent passer. »",
   "lock.cave":
-    "Un garde : « Cette caverne est bien trop dangereuse. Seul un Maître de la Ligue peut y entrer. »",
+    "Un garde : « Cette caverne est bien trop dangereuse. Seul un Maître de la Ligue de Kanto peut y entrer. »",
   "lock.ssTicket": "Un marin : « Pas de Passe Bateau, pas d'Océane ! »",
   "lock.silph":
     "La Team Rocket occupe Sylphe SARL. Un sbire garde la porte : « Personne n'entre ! »",
@@ -569,7 +569,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   "lock.snorlax": "A sleeping Snorlax blocks the road. You'd need something to wake it up…",
   "lock.snorlaxFlute": "A sleeping Snorlax blocks the road. Why not play the Poké Flute?",
   "lock.badges": 'A guard: "Only trainers with all 8 Kanto badges may pass."',
-  "lock.cave": 'A guard: "This cave is far too dangerous. Only a League Champion may enter."',
+  "lock.cave": 'A guard: "This cave is far too dangerous. Only a Kanto League Champion may enter."',
   "lock.ssTicket": 'A sailor: "No S.S. Ticket, no S.S. Anne!"',
   "lock.silph": 'Team Rocket has taken over Silph Co. A grunt guards the door: "Nobody gets in!"',
   "lock.gymTree": "A small tree blocks the Gym entrance. You'd need HM Cut.",
@@ -1160,7 +1160,7 @@ const ES: Record<StoryKey, string> = {
   "lock.badges":
     "Un guardia: «Solo pueden pasar los entrenadores que tengan las 8 medallas de Kanto».",
   "lock.cave":
-    "Un guardia: «Esta cueva es demasiado peligrosa. Solo puede entrar quien haya ganado la Liga».",
+    "Un guardia: «Esta cueva es demasiado peligrosa. Solo puede entrar quien haya ganado la Liga de Kanto».",
   "lock.ssTicket": "Un marinero: «¡Sin Ticket del Barco no se sube al S. S. Anne!».",
   "lock.silph":
     "El Team Rocket ha ocupado Silph S. A. Un recluta vigila la puerta: «¡Aquí no entra nadie!».",

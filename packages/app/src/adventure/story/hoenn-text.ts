@@ -51,15 +51,15 @@ export const HOENN_FR = {
     "Myokara est une île. M. Marco, le vieux marin de la Route 104, te doit bien une traversée : tu as sauvé son Piko.",
   "hoenn.visit.briney": "Cabane de M. Marco",
   "hoenn.briney.hello":
-    "Mais c'est toi qui as sauvé Piko ! Viens là, ma jolie ! Tu veux aller à Myokara ? Rien de plus simple !",
+    "Mais c'est toi qui as sauvé Piko ! Viens là, Piko, ma jolie ! Tu veux aller à Myokara ? Rien de plus simple !",
   "hoenn.briney.aboard": "Le bateau est prêt. Quand tu veux, {name} : on lève l'ancre !",
   "hoenn.visit.steven": "Parler à Pierre Rochard",
   "hoenn.steven.letter":
-    "Une lettre pour moi ? Tu as fait tout ce chemin pour me l'apporter… Merci. Je m'appelle Pierre, je cherche des pierres rares.",
+    "Une lettre pour moi ? Tu as fait tout ce chemin pour me l'apporter… Merci. Pierre Rochard, c'est moi : je suis venu ici pour des pierres rares.",
   "hoenn.steven.bye":
-    "Tes Pokémon ont l'air très forts. Continue de les entraîner, et tu pourrais bien devenir Maître de la Ligue un jour.",
+    "Tes Pokémon ont l'air très forts. Continue de les entraîner, et tu pourrais bien devenir Maître de la Ligue de Hoenn un jour.",
   "hoenn.rival.route103":
-    "Ah, {name} ! Mon père t'a donné un Pokémon ? Alors faisons un combat : je vais te montrer ce que c'est, un dresseur !",
+    "Ah, {name} ! Mon père t'a donné un Pokémon ? Alors faisons un combat : montre-moi ce que tu sais faire !",
   "hoenn.rival.rustboro":
     "Te voilà, {name} ! Ton Pokédex avance ? Le mien, oui. Voyons voir comment tes Pokémon ont grandi !",
   "hoenn.rival.site": "{name} ! Un petit combat, pour voir où tu en es ?",
@@ -77,7 +77,7 @@ export const HOENN_FR = {
   "hoenn.lock.surf":
     "L'eau barre la route. Avec la CS Surf et le Badge Balancier, un Pokémon pourrait te porter.",
   "hoenn.lock.gymNorman":
-    "Norman t'arrête à la porte : « Reviens me défier quand tu auras quatre badges. Commence par Roxanne, à Mérouville. »",
+    "Norman t'arrête à la porte : « Reviens me défier quand tu auras quatre badges. »",
   "hoenn.lock.rusturfTunnel":
     "Le chantier du tunnel est à l'arrêt. Rien ne presse : l'Arène de Mérouville d'abord.",
   "hoenn.site.rusturfTunnel": "Poursuivre le voleur",
@@ -164,10 +164,10 @@ export const HOENN_FR = {
   "hoenn.wally.ralts":
     "Tu… tu veux bien venir avec moi dans les hautes herbes ? … Un Tarsal ! Je l'ai attrapé ! Merci, {name} !",
   "hoenn.norman.four":
-    "Si tu veux aller loin avec tes Pokémon, commence par Roxanne, à Mérouville. Je t'affronterai quand tu auras quatre badges.",
+    "Si tu veux aller loin avec tes Pokémon, défie les autres Arènes de Hoenn. Je t'affronterai quand tu auras quatre badges.",
   "hoenn.visit.wallyHouse": "Maison de Timmy",
   "hoenn.wallyFather.surf":
-    "Depuis que Timmy est à Vergazon avec son Tarsal, il rit de nouveau. C'est grâce à toi, {name}. Prends ceci, tu en auras plus besoin que moi.",
+    "Depuis que Timmy est à Vergazon avec son Tarsal, il rit de nouveau. Prends ceci, {name} : tu en auras plus besoin que moi.",
   "hoenn.surf.got":
     "Tu obtiens la CS Surf ! Avec le Badge Balancier, un Pokémon peut te porter sur l'eau.",
   "hoenn.wallyFather.route118":
@@ -287,7 +287,7 @@ export const HOENN_FR = {
   "hoenn.wallace.juan":
     "L'Arène rouvre : Juan, mon maître, t'y attend. Quant à Rayquaza, il est reparti vers le Pilier Céleste. Si tu te sens de taille…",
   "hoenn.lock.gymTitans":
-    "L'Arène d'Atalanopolis est fermée, et les habitants sont enfermés chez eux : Groudon et Kyogre se battent sur le lac !",
+    "L'Arène d'Atalanopolis est fermée. Un danger plane sur le lac, et personne ne sait quand elle rouvrira.",
   "leader.juan.intro":
     "Sais-tu que c'est moi qui ai tout appris à Marc ? Je lui avais laissé l'Arène, et me voilà de retour. Mais assez parlé : sois témoin de notre art, une grande illusion sculptée dans l'eau !",
   "leader.juan.won":
@@ -340,7 +340,7 @@ export const HOENN_FR = {
   "leader.steven.intro":
     "Tiens, c'est toi ? Je m'étonne que tu m'aies trouvé ici. Tu me prends peut-être pour un simple fou de pierres… Si tu viens me défier pour de bon, attends-toi au pire !",
   "leader.steven.won":
-    "Je ne pensais pas que tu avais fait autant de progrès… Dès la Grotte Granite, j'ai senti que tu serais Maître un jour. J'ai souvent raison.",
+    "Je ne pensais pas que tu avais fait autant de progrès… Dès la Grotte Granite, j'ai senti que tu serais Maître de Hoenn un jour. J'ai souvent raison.",
   "hoenn.gift.wynaut.place": "Vieille dame des bains",
   "hoenn.gift.wynaut.text":
     "La vieille dame des sources te confie un œuf… qui éclot aussitôt : c'est un {pokemon} !",
@@ -357,7 +357,7 @@ export const HOENN_FR = {
   "badge.mind-badge": "Badge Esprit",
   "badge.rain-badge": "Badge Pluie",
   "leader.hoenn-wally-mauville.intro":
-    "{name} ! J'ai beaucoup progressé depuis notre rencontre. Je veux que mon oncle le voie, et toi aussi. S'il te plaît, un combat !",
+    "{name} ! J'ai beaucoup progressé. Je veux que mon oncle le voie, et toi aussi. S'il te plaît, un combat !",
   "leader.hoenn-wally-mauville.won": "… J'ai perdu…",
   "leader.hoenn-wally-victory-road.intro":
     "{name} ! Tu ne m'attendais pas ici, hein ? Si j'ai fait tout ce chemin, c'est grâce à toi et à mes Pokémon. Allez, à nous !",
@@ -447,15 +447,15 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "Dewford is an island. Mr. Briney, the old sailor on Route 104, owes you a crossing: you saved his Peeko.",
   "hoenn.visit.briney": "Mr. Briney's Cottage",
   "hoenn.briney.hello":
-    "You're the one who saved Peeko! Come here, sweetie! You want to go to Dewford? Nothing easier!",
+    "You're the one who saved Peeko! Come here, Peeko, sweetie! You want to go to Dewford? Nothing easier!",
   "hoenn.briney.aboard": "The boat is ready. Whenever you want, {name}: anchors aweigh!",
   "hoenn.visit.steven": "Talk to Steven Stone",
   "hoenn.steven.letter":
-    "A letter for me? You came all this way to bring it… Thank you. My name is Steven. I'm looking for rare stones.",
+    "A letter for me? You came all this way to bring it… Thank you. I'm Steven Stone, here looking for rare stones.",
   "hoenn.steven.bye":
-    "Your Pokémon look very strong. Keep training them, and you could become League Champion one day.",
+    "Your Pokémon look very strong. Keep training them, and you could become Hoenn's Champion one day.",
   "hoenn.rival.route103":
-    "Oh, {name}! My dad gave you a Pokémon? Then let's battle: I'll show you what being a trainer is like!",
+    "Oh, {name}! My dad gave you a Pokémon? Then let's battle: show me what you can do!",
   "hoenn.rival.rustboro":
     "There you are, {name}! How's your Pokédex coming along? Mine's going well. Let's see how your Pokémon have grown!",
   "hoenn.rival.site": "{name}! How about a battle, to see how you're doing?",
@@ -471,8 +471,7 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "Boulders block the tunnel. With HM Rock Smash and the Dynamo Badge, they could be broken.",
   "hoenn.lock.surf":
     "Water blocks the way. With HM Surf and the Balance Badge, a Pokémon could carry you.",
-  "hoenn.lock.gymNorman":
-    'Norman stops you at the door: "Come back when you have four Badges. Start with Roxanne, in Rustboro City."',
+  "hoenn.lock.gymNorman": 'Norman stops you at the door: "Come back when you have four Badges."',
   "hoenn.lock.rusturfTunnel":
     "Work on the tunnel has stopped. No rush: Rustboro's Gym comes first.",
   "hoenn.site.rusturfTunnel": "Chase the thief",
@@ -556,10 +555,10 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.wally.ralts":
     "W-would you come into the tall grass with me? … A Ralts! I caught it! Thank you, {name}!",
   "hoenn.norman.four":
-    "If you want to be a great trainer, start with Roxanne, in Rustboro City. I'll battle you when you have four Badges.",
+    "If you want to go far with your Pokémon, challenge Hoenn's other Gyms. I'll battle you when you have four Badges.",
   "hoenn.visit.wallyHouse": "Wally's House",
   "hoenn.wallyFather.surf":
-    "Ever since Wally went to Verdanturf with his Ralts, he laughs again. That's thanks to you, {name}. Take this, you'll need it more than I do.",
+    "Ever since Wally went to Verdanturf with his Ralts, he laughs again. Take this, {name}, you'll need it more than I do.",
   "hoenn.surf.got":
     "You got HM Surf! With the Balance Badge, a Pokémon can carry you across water.",
   "hoenn.wallyFather.route118":
@@ -678,7 +677,7 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.wallace.juan":
     "The Gym is open again: Juan, my mentor, is waiting for you. As for Rayquaza, it has gone back to the Sky Pillar. If you feel up to it…",
   "hoenn.lock.gymTitans":
-    "The Sootopolis Gym is closed, and everyone is shut in at home: Groudon and Kyogre are fighting on the lake!",
+    "The Sootopolis Gym is closed. Danger looms over the lake, and no one knows when it will reopen.",
   "leader.juan.intro":
     "Did you know it was I who taught Wallace everything? I had left him the Gym, and here I am again. But enough chatter: bear witness to our artistry, a grand illusion sculpted from water!",
   "leader.juan.won":
@@ -731,7 +730,7 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "leader.steven.intro":
     "I'm amazed you knew where to find me. Maybe you think of me as just a rock maniac… If you're here for a serious challenge, expect the worst!",
   "leader.steven.won":
-    "I had no idea you'd become so strong… Ever since Granite Cave, I had a feeling you'd be Champion one day. My predictions usually come true.",
+    "I had no idea you'd become so strong… Ever since Granite Cave, I had a feeling you'd be Hoenn's Champion one day. My predictions usually come true.",
   "hoenn.gift.wynaut.place": "Old lady at the springs",
   "hoenn.gift.wynaut.text":
     "The old lady at the hot springs hands you an egg… which hatches right away: it's a {pokemon}!",
@@ -748,7 +747,7 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "badge.mind-badge": "Mind Badge",
   "badge.rain-badge": "Rain Badge",
   "leader.hoenn-wally-mauville.intro":
-    "{name}! I've gotten a lot better since we met. I want my uncle to see it, and you too. Please, battle me!",
+    "{name}! I've gotten a lot better. I want my uncle to see it, and you too. Please, battle me!",
   "leader.hoenn-wally-mauville.won": "… I lost…",
   "leader.hoenn-wally-victory-road.intro":
     "{name}! Bet you didn't expect me here! I came all this way thanks to you and my Pokémon. Here we go!",
@@ -836,15 +835,15 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
     "Azuliza es una isla. El Sr. Arenque, el viejo marinero de la Ruta 104, te debe un viaje: salvaste a su Peeko.",
   "hoenn.visit.briney": "Cabaña del Sr. Arenque",
   "hoenn.briney.hello":
-    "¡Pero si eres quien salvó a Peeko! ¡Ven aquí, preciosa! ¿Quieres ir a Azuliza? ¡Nada más fácil!",
+    "¡Pero si eres quien salvó a Peeko! ¡Ven aquí, Peeko, preciosa! ¿Quieres ir a Azuliza? ¡Nada más fácil!",
   "hoenn.briney.aboard": "El barco está listo. Cuando quieras, {name}: ¡levamos anclas!",
   "hoenn.visit.steven": "Hablar con Máximo Peñas",
   "hoenn.steven.letter":
-    "¿Una carta para mí? Has hecho todo este camino para traerla… Gracias. Me llamo Máximo y busco piedras raras.",
+    "¿Una carta para mí? Has hecho todo este camino para traerla… Gracias. Soy Máximo Peñas, y aquí busco piedras raras.",
   "hoenn.steven.bye":
-    "Tus Pokémon parecen muy fuertes. Sigue entrenándolos y algún día podrías ser Campeón de la Liga.",
+    "Tus Pokémon parecen muy fuertes. Sigue entrenándolos y algún día podrías ser Campeón de la Liga de Hoenn.",
   "hoenn.rival.route103":
-    "¡Ah, {name}! ¿Mi padre te ha dado un Pokémon? Pues luchemos: ¡te enseñaré lo que es ser entrenador!",
+    "¡Ah, {name}! ¿Mi padre te ha dado un Pokémon? Pues luchemos: ¡enséñame lo que sabes hacer!",
   "hoenn.rival.rustboro":
     "¡Aquí estás, {name}! ¿Avanza tu Pokédex? La mía sí. ¡Veamos cuánto han crecido tus Pokémon!",
   "hoenn.rival.site": "¡{name}! ¿Un combate, para ver cómo vas?",
@@ -861,7 +860,7 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "hoenn.lock.surf":
     "El agua corta el paso. Con la MO Surf y la Medalla Equilibrio, un Pokémon podría llevarte.",
   "hoenn.lock.gymNorman":
-    "Norman te detiene en la puerta: «Vuelve cuando tengas cuatro medallas. Empieza por Petra, en Ciudad Férrica».",
+    "Norman te detiene en la puerta: «Vuelve cuando tengas cuatro medallas.».",
   "hoenn.lock.rusturfTunnel":
     "Las obras del túnel están paradas. No hay prisa: primero, el Gimnasio de Férrica.",
   "hoenn.site.rusturfTunnel": "Perseguir al ladrón",
@@ -946,10 +945,10 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "hoenn.wally.ralts":
     "¿Me… me acompañas a la hierba alta? … ¡Un Ralts! ¡Lo he atrapado! ¡Gracias, {name}!",
   "hoenn.norman.four":
-    "Si quieres llegar lejos con tus Pokémon, empieza por Petra, en Ciudad Férrica. Lucharé contigo cuando tengas cuatro medallas.",
+    "Si quieres llegar lejos con tus Pokémon, desafía los demás Gimnasios de Hoenn. Lucharé contigo cuando tengas cuatro medallas.",
   "hoenn.visit.wallyHouse": "Casa de Blasco",
   "hoenn.wallyFather.surf":
-    "Desde que Blasco está en Pueblo Verdegal con su Ralts, vuelve a reír. Es gracias a ti, {name}. Toma esto, lo necesitarás más que yo.",
+    "Desde que Blasco está en Pueblo Verdegal con su Ralts, vuelve a reír. Toma esto, {name}: lo necesitarás más que yo.",
   "hoenn.surf.got":
     "¡Has obtenido la MO Surf! Con la Medalla Equilibrio, un Pokémon puede llevarte por el agua.",
   "hoenn.wallyFather.route118":
@@ -1068,7 +1067,7 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "hoenn.wallace.juan":
     "El Gimnasio vuelve a abrir: Galano, mi maestro, te espera. En cuanto a Rayquaza, ha regresado al Pilar Celeste. Si te ves capaz…",
   "hoenn.lock.gymTitans":
-    "El Gimnasio de Arrecípolis está cerrado, y la gente se ha encerrado en casa: ¡Groudon y Kyogre luchan en el lago!",
+    "El Gimnasio de Arrecípolis está cerrado. Un peligro se cierne sobre el lago, y nadie sabe cuándo volverá a abrir.",
   "leader.juan.intro":
     "¿Sabías que fui yo quien se lo enseñó todo a Plubio? Le había dejado el Gimnasio, y aquí estoy de nuevo. Pero basta de charla: ¡contempla nuestro arte, una gran ilusión esculpida en agua!",
   "leader.juan.won":
@@ -1120,7 +1119,7 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "leader.steven.intro":
     "Me sorprende que me hayas encontrado aquí. Quizá pienses que solo soy un loco de las piedras… Si vienes a retarme en serio, ¡prepárate para lo peor!",
   "leader.steven.won":
-    "No imaginaba que fueras tan fuerte… Desde la Cueva Granito tuve la corazonada de que llegarías a lo más alto. Suelo acertar.",
+    "No imaginaba que fueras tan fuerte… Desde la Cueva Granito tuve la corazonada de que llegarías a lo más alto de Hoenn. Suelo acertar.",
   "hoenn.gift.wynaut.place": "Anciana de los baños",
   "hoenn.gift.wynaut.text":
     "La anciana de las termas te confía un huevo… que se abre enseguida: ¡es un {pokemon}!",
@@ -1137,7 +1136,7 @@ export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "badge.mind-badge": "Medalla Mente",
   "badge.rain-badge": "Medalla Lluvia",
   "leader.hoenn-wally-mauville.intro":
-    "¡{name}! He mejorado mucho desde que nos conocimos. Quiero que mi tío lo vea, y tú también. Por favor, ¡un combate!",
+    "¡{name}! He mejorado mucho. Quiero que mi tío lo vea, y tú también. Por favor, ¡un combate!",
   "leader.hoenn-wally-mauville.won": "… He perdido…",
   "leader.hoenn-wally-victory-road.intro":
     "¡{name}! No me esperabas aquí, ¿eh? Si he llegado tan lejos, es gracias a ti y a mis Pokémon. ¡Vamos allá!",

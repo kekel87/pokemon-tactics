@@ -121,6 +121,7 @@ export const KALOS_STORY = {
     champion: {
       hello: [
         { by: SERENA, text: "kalos.serena.champion" },
+        { by: SHAUNA, text: "kalos.shauna.hello" },
         { by: TIERNO, text: "kalos.tierno.gift" },
       ],
       end: [{ by: SHAUNA, text: "kalos.shauna.challengeChampion" }],
@@ -519,7 +520,7 @@ export const KALOS_STORY = {
       text: "kalos.gift.floette.text",
       choices: ["floette-eternal"],
       level: 50,
-      needs: CHAMPION,
+      needs: { rivalFought: AZ_LUMIOSE },
     },
   ],
   edgeLocks: [

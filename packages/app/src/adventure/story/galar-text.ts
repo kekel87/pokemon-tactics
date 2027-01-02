@@ -166,7 +166,7 @@ export const GALAR_FR = {
   "galar.reward.swordStolen":
     "Jean-Targe s'est emparé de l'épée pendant le combat. Les deux frères filent vers la Centrale de Kickenham : ils veulent réveiller les légendes par la force.",
   "galar.reward.brothers":
-    "Zacian surgit, furieux, puis te reconnaît et repart vers la Forêt de Sleepwood. Son frère Zamazenta choisit Nabil. Les deux nobles s'excusent, en y mettant le temps.",
+    "Zacian et Zamazenta surgissent, furieux, puis te reconnaissent et repartent vers la Forêt de Sleepwood. Les deux nobles s'excusent, en y mettant le temps.",
   "galar.gift.toxel.place": "Entrer à la Pension",
   "galar.gift.toxel.text":
     "« Ce petit Toxizap réveille toute la Pension la nuit. Il te suivrait volontiers. »",
@@ -202,7 +202,8 @@ export const GALAR_FR = {
   "galar.lock.bay": "C'est la mer. Il faudrait une Bicyclette qui flotte.",
   "galar.lock.spikemuth": "La grille est baissée. Rosemary doit connaître un autre passage.",
   "galar.lock.tunnel": "Au bout du tunnel, la grille de Smashings est baissée.",
-  "galar.lock.motostokeGym": "Le stade ouvre bientôt. Rosemary te cherche en ville.",
+  "galar.lock.motostokeGym":
+    "Kabu n'affronte que les dresseurs qui ont déjà le Badge Eau. Une fois le tien en poche, une rivale t'attendra en ville.",
   "galar.lock.stowGym": "Nabil veut te voir avant ton combat.",
   "galar.lock.spikemuthGym": "La Team Yell barre la grande rue.",
   "galar.lock.hammerlockeGym": "Roy ne reçoit que ceux qui ont déjà sept badges.",
@@ -427,7 +428,7 @@ export const GALAR_EN: Record<keyof typeof GALAR_FR, string> = {
   "galar.reward.swordStolen":
     "Shielbert grabbed the sword during the battle. The brothers run for the Hammerlocke Energy Plant: they mean to wake the legends by force.",
   "galar.reward.brothers":
-    "Zacian bursts in, furious, then recognises you and heads back to the Slumbering Weald. Zamazenta chooses Hop. The two nobles apologise, eventually.",
+    "Zacian and Zamazenta burst in, furious, then recognise you and head back to the Slumbering Weald. The two nobles apologise, eventually.",
   "galar.gift.toxel.place": "Visit the Nursery",
   "galar.gift.toxel.text":
     '"This little Toxel keeps the whole Nursery up at night. It would gladly go with you."',
@@ -464,7 +465,8 @@ export const GALAR_EN: Record<keyof typeof GALAR_FR, string> = {
   "galar.lock.bay": "That's the sea. You'd need a Bicycle that floats.",
   "galar.lock.spikemuth": "The gate is shut. Marnie must know another way in.",
   "galar.lock.tunnel": "At the end of the tunnel, Spikemuth's gate is shut.",
-  "galar.lock.motostokeGym": "The stadium opens soon. Marnie is looking for you in town.",
+  "galar.lock.motostokeGym":
+    "Kabu only battles Trainers who already have the Water Badge. Once you have yours, a rival will be waiting in town.",
   "galar.lock.stowGym": "Hop wants to see you before your battle.",
   "galar.lock.spikemuthGym": "Team Yell is blocking the high street.",
   "galar.lock.hammerlockeGym": "Raihan only takes challengers who already have seven Badges.",
@@ -686,7 +688,7 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
   "galar.reward.swordStolen":
     "Dargo se ha llevado la espada durante el combate. Los hermanos huyen a la central de Ciudad Artejo: quieren despertar a las leyendas por la fuerza.",
   "galar.reward.brothers":
-    "Zacian irrumpe furioso, te reconoce y vuelve al Bosque Oniria. Zamazenta elige a Paul. Los dos nobles se disculpan, con calma.",
+    "Zacian y Zamazenta irrumpen furiosos, te reconocen y vuelven al Bosque Oniria. Los dos nobles se disculpan, con calma.",
   "galar.gift.toxel.place": "Entrar en la Guardería",
   "galar.gift.toxel.text":
     "«Este pequeño Toxel no deja dormir a la Guardería. Se iría contigo encantado».",
@@ -722,7 +724,8 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
   "galar.lock.bay": "Es el mar. Haría falta una Bici que flote.",
   "galar.lock.spikemuth": "La verja está cerrada. Roxy conocerá otra entrada.",
   "galar.lock.tunnel": "Al final del túnel, la verja de Pueblo Crampón está cerrada.",
-  "galar.lock.motostokeGym": "El estadio abre pronto. Roxy te busca por la ciudad.",
+  "galar.lock.motostokeGym":
+    "Naboru solo lucha contra quienes ya tienen la Medalla Agua. Cuando la tengas, una rival te esperará en la ciudad.",
   "galar.lock.stowGym": "Paul quiere verte antes de tu combate.",
   "galar.lock.spikemuthGym": "El Team Yell corta la calle mayor.",
   "galar.lock.hammerlockeGym": "Roy solo recibe a quien ya tiene siete Medallas.",

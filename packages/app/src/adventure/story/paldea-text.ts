@@ -69,7 +69,7 @@ export const PALDEA_FR = {
   "paldea.balls.got": "Tu reçois 10 Poké Balls !",
   "paldea.visit.wallet": "Rendre son portefeuille à Kombu",
   "paldea.kofu.wallet":
-    "Mon portefeuille ! Je l'avais oublié à l'Arène. Sans toi, je rentrais des enchères les mains vides.",
+    "Mon portefeuille ! Je l'avais oublié à l'Arène, et on te l'a confié ? Sans toi, je rentrais des enchères les mains vides.",
   "paldea.kofu.back":
     "Je rentre à Jarramanca. Passe à l'Arène, je te cuisinerai un combat bien relevé !",
   "paldea.geeta.hallOfFame":
@@ -115,7 +115,7 @@ export const PALDEA_FR = {
   "paldea.wording.titanBack":
     "Le Dominant a fui vers son épice. Il l'avale et revient, plus fort !",
   "paldea.arven.titans":
-    "Hé, c'est toi qui as Koraidon ! Cinq Pokémon dominants gardent des Épices Secrètes. Aide-moi à les trouver, et je cuisine pour toi.",
+    "Hé, c'est toi qui as Koraidon ! Cinq Pokémon dominants gardent des Épices Secrètes. Elles pourraient soigner Dogrino, mon compagnon. Aide-moi, et je cuisine pour toi.",
   "paldea.cassiopeia.call":
     "Ton Motismart sonne. « Ici Cassiopée. Je veux mettre fin à la Team Star. Bats ses cinq boss, chacun dans son repaire. »",
   "paldea.nemona.thirdBadge":
@@ -141,7 +141,7 @@ export const PALDEA_FR = {
   "paldea.reward.quake":
     "Fort-Ivoire ne bouge plus. D'où vient un Pokémon pareil ? L'herbe acide pousse juste derrière lui.",
   "paldea.reward.dragon":
-    "Le vrai Dominant, c'était le petit Nigirigon ! Il te laisse la dernière herbe, sur l'île.",
+    "Le vrai Dominant, c'était le petit Nigirigon ! Il te laisse une herbe, sur l'île.",
   "paldea.reward.lighthouse":
     "Pepper te donne rendez-vous au Portail Zéro : sa mère, la Prof. Olim, vous attend au fond de la Zone Zéro.",
   "paldea.visit.sweet": "Goûter l'Épice Secrète Sucrée",
@@ -397,7 +397,7 @@ export const PALDEA_EN = {
   "paldea.balls.got": "You received 10 Poké Balls!",
   "paldea.visit.wallet": "Return Kofu's wallet",
   "paldea.kofu.wallet":
-    "My wallet! I'd left it at the Gym. Without you, I'd have left the auction empty-handed.",
+    "My wallet! I'd left it at the Gym, and they gave it to you? Without you, I'd have left the auction empty-handed.",
   "paldea.kofu.back":
     "I'm heading back to Cascarrafa. Come by the Gym and I'll cook you up a spicy battle!",
   "paldea.geeta.hallOfFame":
@@ -442,7 +442,7 @@ export const PALDEA_EN = {
   "paldea.wording.titanBack":
     "The Titan has fled to its herb. It gulps it down and comes back stronger!",
   "paldea.arven.titans":
-    "Hey, you're the one with Koraidon! Five Titan Pokémon guard the Herba Mystica. Help me find them, and I'll cook for you.",
+    "Hey, you're the one with Koraidon! Five Titan Pokémon guard the Herba Mystica. They might heal Mabosstiff, my partner. Help me, and I'll cook for you.",
   "paldea.cassiopeia.call":
     'Your Rotom Phone rings. "This is Cassiopeia. I want to end Team Star. Defeat its five bosses, each in their own base."',
   "paldea.nemona.thirdBadge": "All those Badges already? My team has grown too. Show me yours?",
@@ -467,7 +467,7 @@ export const PALDEA_EN = {
   "paldea.reward.quake":
     "Great Tusk stops moving. Where does such a Pokémon come from? The sour herb grows right behind it.",
   "paldea.reward.dragon":
-    "The true Titan was little Tatsugiri! It leaves you the last herb, on the island.",
+    "The true Titan was little Tatsugiri! It leaves you an herb, on the island.",
   "paldea.reward.lighthouse":
     "Arven will meet you at the Zero Gate: his mother, Professor Sada, is waiting for you deep in Area Zero.",
   "paldea.visit.sweet": "Taste the Sweet Herba Mystica",
@@ -713,7 +713,7 @@ export const PALDEA_ES = {
   "paldea.balls.got": "¡Recibes 10 Poké Balls!",
   "paldea.visit.wallet": "Devolver la cartera a Fuco",
   "paldea.kofu.wallet":
-    "¡Mi cartera! Me la dejé en el Gimnasio. Sin ti, me iba de la subasta con las manos vacías.",
+    "¡Mi cartera! Me la dejé en el Gimnasio, ¿y te la han dado a ti? Sin ti, me iba de la subasta con las manos vacías.",
   "paldea.kofu.back":
     "Vuelvo a Ciudad Cántara. Pasa por el Gimnasio, ¡te cocinaré un combate bien picante!",
   "paldea.geeta.hallOfFame":
@@ -760,7 +760,7 @@ export const PALDEA_ES = {
   "paldea.wording.titanBack":
     "El dominante ha huido hacia su especia. ¡Se la come y vuelve con más fuerza!",
   "paldea.arven.titans":
-    "¡Eh, tú tienes a Koraidon! Cinco Pokémon dominantes guardan las Especias Ocultas. Ayúdame a encontrarlas y cocinaré para ti.",
+    "¡Eh, tú tienes a Koraidon! Cinco Pokémon dominantes guardan las Especias Ocultas. Podrían curar a Mabosstiff, mi compañero. Ayúdame y cocinaré para ti.",
   "paldea.cassiopeia.call":
     "Suena tu SmartRotom. «Soy Casiopea. Quiero acabar con el Team Star. Vence a sus cinco líderes, cada cual en su base».",
   "paldea.nemona.thirdBadge":
@@ -785,7 +785,7 @@ export const PALDEA_ES = {
   "paldea.reward.quake":
     "Colmilargo ya no se mueve. ¿De dónde sale un Pokémon así? La hierba ácida crece justo detrás.",
   "paldea.reward.dragon":
-    "¡El verdadero dominante era el pequeño Tatsugiri! Te deja la última hierba, en la isla.",
+    "¡El verdadero dominante era el pequeño Tatsugiri! Te deja una hierba, en la isla.",
   "paldea.reward.lighthouse":
     "Damián te cita en la Puerta Cero: su madre, la Prof. Albora, os espera en el fondo del Área Cero.",
   "paldea.visit.sweet": "Probar la Especia Oculta Dulce",

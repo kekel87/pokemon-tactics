@@ -71,7 +71,8 @@ export const KALOS_FR = {
   "kalos.balls.got": "Tu obtiens 10 Poké Balls !",
   "kalos.tierno.leave": "Le Professeur nous attend à Illumis. En route, et en rythme !",
   "kalos.visit.sycamoreLab": "Entrer au labo du Prof. Platane",
-  "kalos.sycamore.lab": "Te voilà ! On m'a raconté ton voyage. Tu as déjà un badge, dis-moi.",
+  "kalos.sycamore.lab":
+    "Te voilà ! On m'a raconté ton voyage. Tu as déjà un badge de Kalos, dis-moi.",
   "kalos.sycamore.mega":
     "Certains Pokémon dépassent leur dernière évolution le temps d'un combat : c'est la Méga-Évolution. Personne n'en connaît encore le secret. Mais d'abord, un combat, pour voir !",
   "kalos.sycamore.battle": "Montre-moi ce que tu as appris avec tes Pokémon !",
@@ -220,7 +221,7 @@ export const KALOS_FR = {
   "kalos.lock.route11": "Une jeune fille en rollers et ses deux Lucario t'attendent à Cromlac'h.",
   "kalos.lock.surf": "Il faut savoir traverser l'eau pour aller plus loin.",
   "kalos.lock.den":
-    "Le brouillard cache l'antre. On dit qu'un oiseau ne s'y pose que pour un Maître.",
+    "Le brouillard cache l'antre. On dit qu'un oiseau ne s'y pose que pour un Maître de Kalos.",
   "kalos.lock.shalourGym": "Cornélia est à la Tour Maîtrise, avec Cornélius et Serena.",
   "kalos.lock.route13": "Le vent se lève sur la steppe. Gagne d'abord le badge de Port Tempères.",
   "kalos.lock.powerPlant": "La Centrale est fermée. Gagne d'abord le badge de Port Tempères.",
@@ -245,8 +246,9 @@ export const KALOS_FR = {
   "kalos.lock.route21":
     "La Route 21 mène à la Ligue. Gagne d'abord le badge d'Auffrac-les-Congères.",
   "kalos.lock.badges": "Seuls les dresseurs qui ont les huit badges de Kalos peuvent entrer.",
-  "kalos.lock.tgv": "Il faut un billet de TGV. On dit que le Maître de la Ligue en reçoit un.",
-  "kalos.lock.cave": "Le gardien ne laisse entrer que le Maître de la Ligue.",
+  "kalos.lock.tgv":
+    "Il faut un billet de TGV. On dit que le Maître de la Ligue de Kalos en reçoit un.",
+  "kalos.lock.cave": "Le gardien ne laisse entrer que le Maître de la Ligue de Kalos.",
   "leader.viola.intro":
     "Ne bouge plus… Clic ! Je suis Violette, photographe et championne. Ton expression juste avant de perdre, voilà ma photo préférée !",
   "leader.viola.won": "Quel cliché ! La lumière, l'instant, tout y est. Ce badge est à toi.",
@@ -398,7 +400,7 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "kalos.tierno.leave": "The Professor is waiting in Lumiose City. Off we go, to the beat!",
   "kalos.visit.sycamoreLab": "Enter Prof. Sycamore's lab",
   "kalos.sycamore.lab":
-    "There you are! I've heard about your journey. You already have a badge, I see.",
+    "There you are! I've heard about your journey. You already have a Kalos Badge, I see.",
   "kalos.sycamore.mega":
     "Some Pokémon go beyond their final evolution for the length of a battle: that's Mega Evolution. No one knows its secret yet. But first, a battle, to see!",
   "kalos.sycamore.battle": "Show me what you've learned with your Pokémon!",
@@ -543,7 +545,7 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "kalos.lock.route11":
     "A girl on roller skates and her two Lucario are waiting for you in Geosenge Town.",
   "kalos.lock.surf": "You need a way to cross the water to go further.",
-  "kalos.lock.den": "Fog hides the den. They say a bird lands there only for a Champion.",
+  "kalos.lock.den": "Fog hides the den. They say a bird lands there only for a Kalos Champion.",
   "kalos.lock.shalourGym": "Korrina is at the Tower of Mastery, with Gurkinn and Serena.",
   "kalos.lock.route13":
     "The wind is rising over the badlands. Earn the Coumarine Gym's badge first.",
@@ -566,8 +568,8 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
     "The Gym is empty: the Leader has gone to Pokémon Village, at the end of Route 20.",
   "kalos.lock.route21": "Route 21 leads to the League. Earn the Snowbelle Gym's badge first.",
   "kalos.lock.badges": "Only Trainers with all eight Kalos badges may enter.",
-  "kalos.lock.tgv": "You need a TMV ticket. They say the League Champion receives one.",
-  "kalos.lock.cave": "The guard only lets the League Champion in.",
+  "kalos.lock.tgv": "You need a TMV ticket. They say the Kalos League Champion receives one.",
+  "kalos.lock.cave": "The guard only lets the Kalos League Champion in.",
   "leader.viola.intro":
     "Hold still… Click! I'm Viola, photographer and Gym Leader. Your expression right before you lose is my favorite shot!",
   "leader.viola.won": "What a shot! The light, the moment, it's all there. This badge is yours.",
@@ -718,7 +720,7 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.tierno.leave": "El Profesor nos espera en Ciudad Luminalia. ¡En marcha, y con ritmo!",
   "kalos.visit.sycamoreLab": "Entrar en el laboratorio del Prof. Ciprés",
   "kalos.sycamore.lab":
-    "¡Aquí estás! Me han contado tu viaje. Ya tienes una Medalla, por lo que veo.",
+    "¡Aquí estás! Me han contado tu viaje. Ya tienes una Medalla de Kalos, por lo que veo.",
   "kalos.sycamore.mega":
     "Algunos Pokémon superan su última evolución mientras dura un combate: es la Megaevolución. Nadie conoce aún su secreto. Pero antes, ¡un combate, a ver qué tal!",
   "kalos.sycamore.battle": "¡Enséñame lo que has aprendido con tus Pokémon!",
@@ -863,7 +865,7 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.lock.route11": "Una chica en patines y sus dos Lucario te esperan en Pueblo Crómlech.",
   "kalos.lock.surf": "Hace falta poder cruzar el agua para seguir.",
   "kalos.lock.den":
-    "La niebla oculta la cueva. Dicen que un ave solo se posa allí para un Campeón.",
+    "La niebla oculta la cueva. Dicen que un ave solo se posa allí para un Campeón de Kalos.",
   "kalos.lock.shalourGym": "Corelia está en la Torre Maestra, con Cornelio y Serena.",
   "kalos.lock.route13":
     "El viento se levanta en el páramo. Gana antes la Medalla de Ciudad Témpera.",
@@ -888,8 +890,9 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
     "El Gimnasio está vacío: el Líder se ha ido a Villa Pokémon, al final de la Ruta 20.",
   "kalos.lock.route21": "La Ruta 21 lleva a la Liga. Gana antes la Medalla de Ciudad Fractal.",
   "kalos.lock.badges": "Solo pueden entrar los Entrenadores con las ocho Medallas de Kalos.",
-  "kalos.lock.tgv": "Hace falta un billete de TMV. Dicen que el Campeón de la Liga recibe uno.",
-  "kalos.lock.cave": "El guardia solo deja entrar al Campeón de la Liga.",
+  "kalos.lock.tgv":
+    "Hace falta un billete de TMV. Dicen que el Campeón de la Liga de Kalos recibe uno.",
+  "kalos.lock.cave": "El guardia solo deja entrar al Campeón de la Liga de Kalos.",
   "leader.viola.intro":
     "No te muevas… ¡Clic! Soy Violeta, fotógrafa y Líder. ¡Tu cara justo antes de perder es mi foto favorita!",
   "leader.viola.won": "¡Qué foto! La luz, el instante, todo. Esta Medalla es tuya.",

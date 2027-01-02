@@ -28,14 +28,14 @@ export const UNOVA_FR = {
   "unova.bianca.challenge":
     "Dis, {name} ! Si on faisait un combat ? Nos Pokémon sont encore petits, il faut bien qu'ils s'entraînent !",
   "unova.juniper.champion":
-    "{name} ! Ta victoire à la Ligue de {league} a fait le tour d'Unys. Quel honneur ! J'ai préparé trois Pokémon de chez nous pour Bianca, Tcheren et toi. Choisis le premier.",
+    "{name} ! Ta victoire à la Ligue de {league} a fait le tour d'Unys. Quel honneur ! J'ai préparé trois Pokémon de chez nous pour Bianca, Tcheren et toi. À toi de choisir en premier.",
   "unova.bianca.champion":
     "Quelqu'un qui a gagné une Ligue, à Renouet ! Tu vas voir, moi aussi je pars à l'aventure !",
   "unova.bianca.wonFirst":
     "Oh, tu te débrouilles déjà drôlement bien, {name} ! Je n'ai rien vu venir.",
   "unova.bianca.lostFirst": "J'ai gagné ? J'ai vraiment gagné ? Bravo, mon Pokémon !",
   "unova.cheren.afterFirst":
-    "Regardez-moi cette chambre… Je soigne ton Pokémon, {name}. Ensuite, c'est mon tour.",
+    "Beau combat ! Je soigne ton Pokémon, {name}. Ensuite, c'est mon tour.",
   "unova.cheren.nuvema":
     "Je connais la théorie par cœur. Voyons ce que donne mon premier combat, {name} !",
   "unova.cheren.won":
@@ -162,7 +162,7 @@ export const UNOVA_FR = {
   "leader.elesa.won":
     "Oh là là… C'est moi que tu as éblouie ! Le Badge Volt est à toi : il te va à merveille.",
   "unova.lock.marvelousBridge":
-    "Le pont est fermé : l'est d'Unys n'ouvre qu'au Maître de la Ligue.",
+    "Le pont est fermé : l'est d'Unys n'ouvre qu'au Maître de la Ligue d'Unys.",
   "unova.gift.fossil.place": "Faire ranimer le fossile au Musée",
   "unova.gift.fossil.text":
     "Le Fossile Plume trouvé au Château Enfoui reprend vie dans la machine du Musée : c'est un {pokemon} !",
@@ -253,7 +253,7 @@ export const UNOVA_FR = {
   "leader.drayden.won":
     "Merci. Un combat pareil donne envie de croire aux jeunes. Reçois le Badge Mythe, et va à la Ligue : N t'y attend.",
   "unova.lock.east":
-    "Le garde secoue la tête : « L'est d'Unys, c'est pour le Maître de la Ligue. »",
+    "Le garde secoue la tête : « L'est d'Unys, c'est pour le Maître de la Ligue d'Unys. »",
   "unova.lock.route10":
     "Les grilles de la Route 10 ne s'ouvrent qu'aux dresseurs qui ont le Badge Mythe.",
   "unova.cheren.route10":
@@ -336,8 +336,7 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "Someone who won a League, here in Nuvema Town! Just you watch, I'm going on an adventure too!",
   "unova.bianca.wonFirst": "Wow, {name}, you're already amazing! I never saw that coming.",
   "unova.bianca.lostFirst": "I won? I really won? Well done, my Pokémon!",
-  "unova.cheren.afterFirst":
-    "Just look at this room… Let me heal your Pokémon, {name}. Then it's my turn.",
+  "unova.cheren.afterFirst": "Nice battle! Let me heal your Pokémon, {name}. Then it's my turn.",
   "unova.cheren.nuvema": "I know all the theory. Let's see how my first battle goes, {name}!",
   "unova.cheren.won":
     "I lost… but I understand why. I will be the Champion, and this defeat will help me.",
@@ -460,7 +459,7 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "leader.elesa.won":
     "My oh my… I'm the one who was dazzled! The Bolt Badge is yours: it looks wonderful on you.",
   "unova.lock.marvelousBridge":
-    "The bridge is closed: eastern Unova is only open to the League Champion.",
+    "The bridge is closed: eastern Unova is only open to the Unova League Champion.",
   "unova.gift.fossil.place": "Have the fossil restored at the Museum",
   "unova.gift.fossil.text":
     "The Plume Fossil found in Relic Castle comes back to life in the Museum's machine: it's {pokemon}!",
@@ -546,7 +545,7 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "I'm Drayden, the Opelucid Gym Leader. In a battle, nothing else matters. You, your Pokémon, and me: let's go!",
   "leader.drayden.won":
     "Thank you. A battle like that makes me believe in the young. Receive the Legend Badge, and go to the League: N is waiting.",
-  "unova.lock.east": 'The guard shakes his head: "Eastern Unova is for the League Champion."',
+  "unova.lock.east": 'The guard shakes his head: "Eastern Unova is for the Unova League Champion."',
   "unova.lock.route10": "The Route 10 gates only open to Trainers who have the Legend Badge.",
   "unova.cheren.route10":
     "N is waiting for you up there, {name}. There's only one thing Bianca and I can still do for you: one last battle, so you get there in top shape.",
@@ -624,13 +623,12 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
   "unova.bianca.challenge":
     "¡Oye, {name}! ¿Y si combatimos? Nuestros Pokémon aún son pequeños, ¡tienen que entrenar!",
   "unova.juniper.champion":
-    "¡{name}! Toda Teselia habla de tu victoria en la Liga de {league}. ¡Qué honor! He preparado tres Pokémon de Teselia para Bel, Cheren y para ti. Elige primero.",
+    "¡{name}! Toda Teselia habla de tu victoria en la Liga de {league}. ¡Qué honor! He preparado tres Pokémon de Teselia para Bel, Cheren y para ti. Te toca elegir primero.",
   "unova.bianca.champion":
     "¡Alguien que ha ganado una Liga, en Pueblo Arcilla! Ya verás, ¡yo también me voy de aventura!",
   "unova.bianca.wonFirst": "¡Hala, {name}, qué bien se te da! No lo he visto venir.",
   "unova.bianca.lostFirst": "¿He ganado? ¿De verdad he ganado? ¡Muy bien, Pokémon mío!",
-  "unova.cheren.afterFirst":
-    "Mirad cómo ha quedado la habitación… Curaré a tu Pokémon, {name}. Luego me toca a mí.",
+  "unova.cheren.afterFirst": "¡Buen combate! Curaré a tu Pokémon, {name}. Luego me toca a mí.",
   "unova.cheren.nuvema": "Me sé la teoría de memoria. ¡A ver cómo va mi primer combate, {name}!",
   "unova.cheren.won": "He perdido… pero ya sé por qué. Seré el Campeón, y esta derrota me ayudará.",
   "unova.cheren.lost": "Mi plan ha funcionado. Piensa en los tipos de tus Pokémon, {name}.",
@@ -753,7 +751,7 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
   "leader.elesa.won":
     "Vaya, vaya… ¡La deslumbrada he sido yo! La Medalla Voltio es tuya: te sienta de maravilla.",
   "unova.lock.marvelousBridge":
-    "El puente está cerrado: el este de Teselia solo se abre al Campeón de la Liga.",
+    "El puente está cerrado: el este de Teselia solo se abre al Campeón de la Liga de Teselia.",
   "unova.gift.fossil.place": "Revivir el fósil en el Museo",
   "unova.gift.fossil.text":
     "El Fósil Pluma hallado en el Castillo Ancestral revive en la máquina del Museo: ¡es {pokemon}!",
@@ -842,7 +840,7 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
   "leader.drayden.won":
     "Gracias. Un combate así hace creer en los jóvenes. Recibe la Medalla Leyenda y ve a la Liga: N te espera.",
   "unova.lock.east":
-    "El guardia niega con la cabeza: «El este de Teselia es para el Campeón de la Liga».",
+    "El guardia niega con la cabeza: «El este de Teselia es para el Campeón de la Liga de Teselia».",
   "unova.lock.route10": "Las verjas de la Ruta 10 solo se abren a quien tiene la Medalla Leyenda.",
   "unova.cheren.route10":
     "N te espera allá arriba, {name}. Bel y yo solo podemos hacer una cosa más por ti: un último combate, para que llegues en plena forma.",

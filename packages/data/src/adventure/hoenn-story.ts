@@ -268,7 +268,7 @@ export const HOENN_STORY = {
       id: "wally-ralts",
       nodeId: "petalburg-city",
       label: "hoenn.visit.norman",
-      needs: { flag: HoennFlag.PokedexReceived },
+      needs: { flag: HoennFlag.PokedexReceived, until: HoennFlag.WallyMauville },
       before: [
         { by: NORMAN, text: "hoenn.norman.welcome" },
         { by: WALLY, text: "hoenn.wally.ralts" },

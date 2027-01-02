@@ -26,7 +26,7 @@ export const JOHTO_FR = {
   "johto.oak.pokedex":
     "Je suis le Prof. Chen, un ami de M. Pokémon. Orme t'a confié un Pokémon rare ? Alors ceci te revient aussi.",
   "johto.oak.pokedexOwned":
-    "{name} ! C'est moi, le Prof. Chen. M. Pokémon est un ami. Et ton Pokédex t'a suivi jusqu'à Johto ? Parfait, continue de le remplir.",
+    "{name} ! Je suis le Prof. Chen, un ami de M. Pokémon. Et ton Pokédex t'a suivi jusqu'à Johto ? Parfait, continue de le remplir.",
   "johto.mrPokemon.rest":
     "Tes Pokémon se sont reposés pendant que nous parlions. Rapporte vite cet œuf au Prof. Orme !",
   "johto.ride.shop":
@@ -118,7 +118,7 @@ export const JOHTO_FR = {
   "johto.reward.mtMortarDepths":
     "Derrière la cascade, le Karatéka s'incline : il a un Pokémon à te confier.",
   "johto.reward.mahoganyHideout":
-    "L'émetteur est arrêté, et Peter te remercie : le Lac Colère va retrouver son calme.",
+    "L'émetteur est arrêté, et Peter, un dresseur de dragons venu enquêter, te remercie : le Lac Colère va retrouver son calme.",
   "johto.reward.basementKey":
     "Le faux directeur avoue tout et te laisse la Clé Sous-Sol : le vrai est enfermé dans l'entrepôt.",
   "johto.reward.cardKey":
@@ -193,11 +193,11 @@ export const JOHTO_FR = {
   "leader.johto-executive-proton-proton.intro":
     "Qu'avons-nous là ? On me dit le plus effrayant et le plus cruel de la Team Rocket… Je te déconseille de te mêler de nos affaires !",
   "leader.johto-executive-proton-proton.won":
-    "Humpf… On nous croyait dissous depuis trois ans, mais nous agissions dans l'ombre. Un si petit obstacle ne nous arrêtera pas. Crains la suite !",
+    "Humpf… On nous croyait dissous, mais nous agissions dans l'ombre. Un si petit obstacle ne nous arrêtera pas. Crains la suite !",
   "leader.johto-executive-petrel-petrel-2.intro":
     "Mouhahaha ! Tu ne me reconnais pas ? C'est moi, le grand Giovanni ! … Hein ? Je ne lui ressemble pas ? J'ai pourtant tant travaillé mon imitation !",
   "leader.johto-executive-petrel-petrel-2.won":
-    "Wahahaha ! Notre Giovanni reste introuvable depuis trois ans, mais il attend l'heure de notre retour, c'est certain !",
+    "Wahahaha ! Notre Giovanni reste introuvable, mais il attend l'heure de notre retour, c'est certain !",
   "leader.johto-executive-ariana-ariana-2.intro":
     "Halte ! On ne peut pas te laisser faire à ta guise : la fierté de la Team Rocket en souffre. En l'absence de Giovanni, c'est moi qui commande. Prépare-toi à prendre une raclée !",
   "leader.johto-executive-ariana-ariana-2.won":
@@ -256,7 +256,7 @@ export const JOHTO_EN: JohtoTexts = {
   "johto.oak.pokedex":
     "I'm Prof. Oak, a friend of Mr. Pokémon. Elm trusted you with a rare Pokémon? Then you should have this too.",
   "johto.oak.pokedexOwned":
-    "{name}! It's me, Prof. Oak. Mr. Pokémon is a friend of mine. And you brought your Pokédex all the way to Johto? Perfect, keep filling it.",
+    "{name}! I'm Prof. Oak, a friend of Mr. Pokémon. And you brought your Pokédex all the way to Johto? Perfect, keep filling it.",
   "johto.mrPokemon.rest":
     "Your Pokémon rested while we were talking. Hurry and take that egg back to Prof. Elm!",
   "johto.ride.shop":
@@ -346,7 +346,7 @@ export const JOHTO_EN: JohtoTexts = {
   "johto.reward.mtMortarDepths":
     "Behind the waterfall, the Karate King bows: he has a Pokémon to entrust to you.",
   "johto.reward.mahoganyHideout":
-    "The transmitter is shut down, and Lance thanks you: the Lake of Rage will be calm again.",
+    "The transmitter is shut down, and Lance, a Dragon trainer who came to investigate, thanks you: the Lake of Rage will be calm again.",
   "johto.reward.basementKey":
     "The fake Director confesses and leaves you the Basement Key: the real one is locked in the warehouse.",
   "johto.reward.cardKey": "The Director is free! He gives you the Radio Tower's Card Key.",
@@ -421,11 +421,11 @@ export const JOHTO_EN: JohtoTexts = {
   "leader.johto-executive-proton-proton.intro":
     "What do we have here? They call me the scariest and cruelest guy in Team Rocket… I strongly urge you not to interfere with our business!",
   "leader.johto-executive-proton-proton.won":
-    "Humph… We were broken up three years ago, but we carried on underground. A small obstacle like you won't stop us. Fear what is to come!",
+    "Humph… Everyone thought we had disbanded, but we carried on underground. A small obstacle like you won't stop us. Fear what is to come!",
   "leader.johto-executive-petrel-petrel-2.intro":
     "Muhahaha! Don't you know who I am? It's me, the majestic Giovanni! … Huh? I don't look like him? But I worked so hard on my impression!",
   "leader.johto-executive-petrel-petrel-2.won":
-    "Wahahaha! Our Giovanni has been missing for three years, but he's waiting for the right time for our revival, I'm certain of it!",
+    "Wahahaha! Our Giovanni is still missing, but he's waiting for the right time for our revival, I'm certain of it!",
   "leader.johto-executive-ariana-ariana-2.intro":
     "Hold it right there! We can't let you do as you please: it hurts Team Rocket's pride. While Giovanni is away, I'm in charge. Get ready to be thrashed!",
   "leader.johto-executive-ariana-ariana-2.won":
@@ -482,7 +482,7 @@ export const JOHTO_ES: JohtoTexts = {
   "johto.oak.pokedex":
     "Soy el Prof. Oak, un amigo del Sr. Pokémon. ¿Elm te ha confiado un Pokémon raro? Entonces esto también es para ti.",
   "johto.oak.pokedexOwned":
-    "¡{name}! Soy yo, el Prof. Oak. El Sr. Pokémon es amigo mío. ¿Y te has traído la Pokédex hasta Johto? Perfecto, sigue completándola.",
+    "¡{name}! Soy el Prof. Oak, un amigo del Sr. Pokémon. ¿Y te has traído la Pokédex hasta Johto? Perfecto, sigue completándola.",
   "johto.mrPokemon.rest":
     "Tus Pokémon han descansado mientras hablábamos. ¡Lleva pronto ese huevo al Prof. Elm!",
   "johto.ride.shop":
@@ -576,7 +576,7 @@ export const JOHTO_ES: JohtoTexts = {
   "johto.reward.mtMortarDepths":
     "Detrás de la cascada, el Karateka se inclina: tiene un Pokémon que confiarte.",
   "johto.reward.mahoganyHideout":
-    "El transmisor está apagado y Lance te da las gracias: el Lago de la Furia recuperará la calma.",
+    "El transmisor está apagado y Lance, un entrenador de dragones que investigaba, te da las gracias: el Lago de la Furia recuperará la calma.",
   "johto.reward.basementKey":
     "El falso Director lo confiesa todo y te deja la Llave Sótano: el verdadero está encerrado en el almacén.",
   "johto.reward.cardKey": "¡El Director está libre! Te da la Llave Magnética de la Torre Radio.",
@@ -650,11 +650,11 @@ export const JOHTO_ES: JohtoTexts = {
   "leader.johto-executive-proton-proton.intro":
     "¿Qué tenemos aquí? Dicen que soy el más temible y cruel del Team Rocket… ¡Te aconsejo que no te metas en nuestros asuntos!",
   "leader.johto-executive-proton-proton.won":
-    "Bah… Nos disolvieron hace tres años, pero seguimos actuando en la sombra. Un obstáculo tan pequeño no nos detendrá. ¡Teme lo que viene!",
+    "Bah… Nos creían disueltos, pero seguimos actuando en la sombra. Un obstáculo tan pequeño no nos detendrá. ¡Teme lo que viene!",
   "leader.johto-executive-petrel-petrel-2.intro":
     "¡Muajajaja! ¿No sabes quién soy? ¡Soy yo, el gran Giovanni! … ¿Eh? ¿Que no me parezco? ¡Con lo que he ensayado mi imitación!",
   "leader.johto-executive-petrel-petrel-2.won":
-    "¡Uajajaja! Nuestro Giovanni lleva tres años en paradero desconocido, pero seguro que espera el momento de nuestro regreso.",
+    "¡Uajajaja! Nuestro Giovanni sigue en paradero desconocido, pero seguro que espera el momento de nuestro regreso.",
   "leader.johto-executive-ariana-ariana-2.intro":
     "¡Alto ahí! No podemos dejar que hagas lo que quieras: el orgullo del Team Rocket se resiente. En ausencia de Giovanni, mando yo. ¡Prepárate para una paliza!",
   "leader.johto-executive-ariana-ariana-2.won":

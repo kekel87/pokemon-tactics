@@ -58,14 +58,14 @@ export const ALOLA_FR = {
     "Tu as déjà un Pokédex ? Et bien rempli, ma parole ! Alors prends ces Poké Balls.",
   "alola.balls.got": "Tu obtiens 10 Poké Balls !",
   "alola.hala.festival":
-    "Ce soir, deux jeunes dresseurs se battent devant Tokorico. Tili et toi : montrez-lui votre plus beau combat !",
+    "Ce soir, deux jeunes dresseurs se battent devant Tokorico, le gardien de l'île. Tili et toi : montrez-lui votre plus beau combat !",
   "alola.hau.festival":
     "Tout le village nous regarde ! Et Tokorico aussi, si ça se trouve ! Prêt pas prêt, j'arrive !",
   "alola.visit.lab": "Entrer au labo du Prof. Euphorbe",
   "alola.lillie.lab":
-    "Bonjour, {name}. J'aide le Professeur, en échange d'un toit. Attention à la marche… et aux trous dans le toit.",
+    "Bonjour, {name}. C'est moi, Lilie. J'aide le Professeur, en échange d'un toit. Attention à la marche… et aux trous dans le toit.",
   "alola.lillie.nebby":
-    "Doudou vient de très loin. J'ai promis de le ramener chez lui, mais il n'arrête pas de sortir de mon sac !",
+    "Doudou, le petit nuage étoilé de mon sac, vient de très loin. J'ai promis de le ramener chez lui, mais il n'arrête pas de sortir !",
   "alola.kukui.challenge":
     "Le tour des îles : des épreuves de capitaines, puis la grande épreuve d'un doyen, sur chacune des quatre îles. La première t'attend à la Grotte Verdoyante !",
   "alola.amulet.got": "Tu obtiens l'Amulette du Tour des Îles !",
@@ -251,7 +251,8 @@ export const ALOLA_FR = {
   "alola.lock.route2":
     "Un jeune homme élégant se bat au port. Va le voir avant de quitter la ville.",
   "alola.lock.route3": "Une barrière ferme la Route 3 à qui n'a pas réussi l'épreuve d'Althéo.",
-  "alola.lock.hala": "Pectorius cherche Lilie, partie au Jardin de Mele-Mele. Aide-la d'abord.",
+  "alola.lock.hala":
+    "Pectorius te recevra plus tard. Va d'abord au Jardin de Mele-Mele, après la Route 3.",
   "alola.lock.tenCarat":
     "Des rochers barrent la colline. Le doyen te prêtera Tauros après sa grande épreuve.",
   "alola.lock.water": "Il te faudrait une Poké Monture pour traverser l'eau.",
@@ -273,7 +274,7 @@ export const ALOLA_FR = {
   "alola.lock.route11":
     "Une barrière ferme la Route 11 à qui n'a pas réussi l'épreuve de Chrys, au Mont Hokulani.",
   "alola.lock.desert":
-    "Une tempête de sable cache les ruines. Seul un Maître saurait s'y retrouver.",
+    "Une tempête de sable cache les ruines. Seul un Maître d'Alola saurait s'y retrouver.",
   "alola.lock.megamart":
     "Un magasin en ruine, et des rires à l'intérieur… Margie, au Foyer Æther, doit en savoir plus.",
   "alola.lock.route15":
@@ -400,14 +401,14 @@ export const ALOLA_EN: Record<keyof typeof ALOLA_FR, string> = {
     "You already have a Pokédex? And a well-filled one at that! Then take these Poké Balls.",
   "alola.balls.got": "You obtained 10 Poké Balls!",
   "alola.hala.festival":
-    "Tonight, two young Trainers battle before Tapu Koko. Hau and you: show it your finest battle!",
+    "Tonight, two young Trainers battle before Tapu Koko, the island's guardian. Hau and you: show it your finest battle!",
   "alola.hau.festival":
     "The whole village is watching! Maybe Tapu Koko too! Ready or not, here I come!",
   "alola.visit.lab": "Enter Prof. Kukui's lab",
   "alola.lillie.lab":
-    "Hello, {name}. I help the Professor in exchange for a place to stay. Mind the step… and the holes in the roof.",
+    "Hello, {name}. I'm Lillie. I help the Professor in exchange for a place to stay. Mind the step… and the holes in the roof.",
   "alola.lillie.nebby":
-    "Nebby comes from very far away. I promised to take it home, but it won't stop getting out of my bag!",
+    "Nebby, the little starry cloud in my bag, comes from very far away. I promised to take it home, but it won't stay in there!",
   "alola.kukui.challenge":
     "The island challenge: captains' trials, then a kahuna's grand trial, on each of the four islands. The first one is waiting at Verdant Cavern!",
   "alola.amulet.got": "You obtained the island challenge amulet!",
@@ -592,7 +593,7 @@ export const ALOLA_EN: Record<keyof typeof ALOLA_FR, string> = {
   "alola.lock.route2":
     "An elegant young man is battling at the marina. Go and see him before you leave town.",
   "alola.lock.route3": "A barricade closes Route 3 to anyone who hasn't passed Ilima's trial.",
-  "alola.lock.hala": "Hala is looking for Lillie, who went to Melemele Meadow. Help her first.",
+  "alola.lock.hala": "Hala will see you later. Go to Melemele Meadow first, past Route 3.",
   "alola.lock.tenCarat":
     "Boulders block the hill. The kahuna will lend you Tauros after his grand trial.",
   "alola.lock.water": "You'd need a Poké Ride to cross the water.",
@@ -612,7 +613,7 @@ export const ALOLA_EN: Record<keyof typeof ALOLA_FR, string> = {
   "alola.lock.sophocles": "The door is locked. Molayne wants a battle first.",
   "alola.lock.route11":
     "A barricade closes Route 11 to anyone who hasn't passed Sophocles's trial, on Mount Hokulani.",
-  "alola.lock.desert": "A sandstorm hides the ruins. Only a Champion could find the way.",
+  "alola.lock.desert": "A sandstorm hides the ruins. Only an Alola Champion could find the way.",
   "alola.lock.megamart":
     "A ruined store, and laughter inside… Acerola, at Aether House, must know more.",
   "alola.lock.route15": "There's no hurry to cross the water. Pass Acerola's trial first.",
@@ -739,13 +740,13 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
     "¿Ya tienes una Pokédex? ¡Y bien completa, por lo que veo! Entonces toma estas Poké Balls.",
   "alola.balls.got": "¡Has conseguido 10 Poké Balls!",
   "alola.hala.festival":
-    "Esta noche, dos jóvenes combaten ante Tapu Koko. Tilo y tú: ¡mostradle vuestro mejor combate!",
+    "Esta noche, dos jóvenes combaten ante Tapu Koko, el guardián de la isla. Tilo y tú: ¡mostradle vuestro mejor combate!",
   "alola.hau.festival": "¡Nos mira todo el pueblo! ¡Y a lo mejor también Tapu Koko! ¡Allá voy!",
   "alola.visit.lab": "Entrar en el laboratorio del Prof. Kukui",
   "alola.lillie.lab":
-    "Hola, {name}. Ayudo al Profesor a cambio de un techo. Cuidado con el escalón… y con los agujeros del tejado.",
+    "Hola, {name}. Soy Lylia. Ayudo al Profesor a cambio de un techo. Cuidado con el escalón… y con los agujeros del tejado.",
   "alola.lillie.nebby":
-    "Nebulilla viene de muy lejos. Le prometí llevarla a su casa, ¡pero no para de salirse de mi bolso!",
+    "Nebulilla, la nubecita estrellada de mi bolso, viene de muy lejos. Le prometí llevarla a su casa, ¡pero no para de salirse!",
   "alola.kukui.challenge":
     "El recorrido insular: pruebas de capitanes y luego la gran prueba de un kahuna, en cada una de las cuatro islas. ¡La primera te espera en la Cueva Sotobosque!",
   "alola.amulet.got": "¡Has conseguido el amuleto del recorrido insular!",
@@ -930,7 +931,7 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
     "Un joven elegante combate en el puerto. Ve a verlo antes de salir de la ciudad.",
   "alola.lock.route3": "Una barrera cierra la Ruta 3 a quien no haya superado la prueba de Liam.",
   "alola.lock.hala":
-    "Kaudan busca a Lylia, que ha ido a los Jardines de Melemele. Ayúdala primero.",
+    "Kaudan te recibirá más tarde. Ve primero a los Jardines de Melemele, pasada la Ruta 3.",
   "alola.lock.tenCarat":
     "Unas rocas cierran la colina. El kahuna te prestará a Tauros tras su gran prueba.",
   "alola.lock.water": "Necesitarías una Pokémontura para cruzar el agua.",
@@ -953,7 +954,7 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
   "alola.lock.route11":
     "Una barrera cierra la Ruta 11 a quien no haya superado la prueba de Chris, en el Pico Hokulani.",
   "alola.lock.desert":
-    "Una tormenta de arena oculta las ruinas. Solo quien gane la Liga sabría orientarse.",
+    "Una tormenta de arena oculta las ruinas. Solo quien gane la Liga de Alola sabría orientarse.",
   "alola.lock.megamart":
     "Una tienda en ruinas y risas dentro… Zarala, en la Casa Æther, sabrá algo más.",
   "alola.lock.route15": "No hay prisa por cruzar el agua. Supera antes la prueba de Zarala.",

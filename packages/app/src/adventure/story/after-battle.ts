@@ -251,6 +251,11 @@ export async function giveSiteReward(
   const owned = keyItem !== undefined && requireAdventure().keyItems.includes(keyItem);
   const save = updateAdventure((draft) => receiveSiteReward(draft, site));
   const { championFlag, congratulations, professor } = regionOf(save).story;
+  /** Le professeur s'il est venu à la Ligue, sinon qui félicite. */
+  const herald =
+    congratulations.find(({ by }) => by?.name === professor.by.name) ??
+    congratulations[0] ??
+    professor;
   if (site.reward.flag === championFlag) {
     await dialogue.sayAll([
       ...visitLines(save, congratulations),
@@ -259,10 +264,7 @@ export async function giveSiteReward(
       }),
       // Le permis international ne se reçoit qu'une fois, à la première Ligue.
       ...(finishedRegionCount(save) === OPENS_AFTER.worldFlight
-        ? [
-            spokenLine({ by: congratulations[0]?.by ?? professor.by, text: "travel.beyond" }),
-            obtainedLine("travel.open"),
-          ]
+        ? [spokenLine({ by: herald.by, text: "travel.beyond" }), obtainedLine("travel.open")]
         : []),
     ]);
     return;
