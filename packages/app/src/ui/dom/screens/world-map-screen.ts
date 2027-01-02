@@ -283,6 +283,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       };
       refreshHud();
       cleanups.push(onAdventureChanged(refreshHud));
+      // Les icônes des Repousses, Miel et Flûtes arrivent après la carte.
+      adventureItemIcons
+        .load()
+        .then(() => refreshHud())
+        .catch(() => undefined);
       const rideButton = hudButton("", () => {
         toggleRide(requireAdventure());
         // Sinon Espace, sans curseur sur la carte, ferait redescendre Red aussitôt.
