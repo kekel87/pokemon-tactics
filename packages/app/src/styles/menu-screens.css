@@ -38,13 +38,6 @@
     gap: var(--mn-gap);
 
     /* Neuf régions : en colonne, un téléphone couché n'en montrait que six. */
-    &[data-layout="grid"] {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      inline-size: min(92vw, 90vmin + 180px);
-
-      & > .mn-btn { min-width: 0; }
-    }
   }
 
   /* Largeur d'un bouton de menu — et du curseur de volume avec sa sourdine, qui tient sa place dans

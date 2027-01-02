@@ -10,8 +10,8 @@ import {
 import { currentAdventure, startAdventure } from "../../../adventure/campaign/adventure-store";
 import { buildTestSave, isTestSaveName } from "../../../adventure/campaign/test-saves";
 import { regionalStory } from "../../../adventure/story/regional-text";
-import { ALL_REGIONS } from "../../../adventure/story/regions";
 import { story } from "../../../adventure/story/story-text";
+import { planisphere, regionName } from "../../../adventure/story/world-screen";
 import { takeTestSaveRequest } from "../../../app/adventure-unlock";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { exportUnreadableCopy } from "../../../app/unreadable-copies";
@@ -87,24 +87,29 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
     const back = (): void => showMenu(host);
     // Une région choisie efface la partie en cours ; sans partie, rien à perdre, rien à attendre.
     const armingDelay = currentAdventure() === null ? 0 : CHOICE_ARMING_DELAY_MS;
-    const question = el("p", "mn-status");
+    const world = planisphere((region) => {
+      const button = el("button");
+      button.type = "button";
+      button.append(regionName(region));
+      const pressIsAccepted = guardPress(button, armingDelay);
+      button.addEventListener("click", () => {
+        if (pressIsAccepted()) {
+          newGame(region.id);
+        }
+      });
+      return button;
+    });
+    const map = el("nav", "adv-start-map");
+    map.append(world);
+    clear();
+    root = el("div", "adv-start");
+    const question = el("h1");
     question.textContent = story("region.choose");
-    const regions = el("nav", "mn-buttons");
-    regions.dataset.layout = "grid";
-    regions.append(
-      ...ALL_REGIONS.map(({ id, name }) => {
-        const button = menuButton(story(name), () => {
-          if (pressIsAccepted()) {
-            newGame(id);
-          }
-        });
-        const pressIsAccepted = guardPress(button, armingDelay);
-        return button;
-      }),
-    );
-    const leave = el("nav", "mn-buttons");
-    leave.append(menuButton(t("battleMode.back"), back));
-    show(host, back, question, regions, leave);
+    const bar = el("header", "adv-start-bar");
+    bar.append(question, menuButton(t("battleMode.back"), back));
+    root.append(map, bar);
+    host.append(root);
+    unbindScreenInput = bindScreenInput(back);
   };
 
   const showMenu = (host: HTMLElement): void => {
