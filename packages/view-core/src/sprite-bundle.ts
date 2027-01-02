@@ -13,7 +13,7 @@
  * A sprite file holds its atlases as lossless WebP, then one gzip block with their JSON, inflated
  * by the browser (`DecompressionStream`) when the file arrives. Once a file is in, every read is
  * synchronous: blob URLs and parsed JSON come from memory. Texture upload to the GPU stays lazy
- * (only combatants). No CDN: offline after first load (browser cache).
+ * (only combatants). No CDN: what was read once comes from the browser at the next visit.
  *
  * The parts are HTTP ranges. A host that ignores them, or cuts a compressed copy of the file, gives
  * itself away by its answer: the whole file is then downloaded.
@@ -74,6 +74,8 @@ interface LoadedSpriteFile {
   manifest: SpriteManifest;
   images: Map<string, Uint8Array<ArrayBuffer>>;
   jsonById: Record<string, AtlasJson>;
+  /** False while only some families are in: the others are still to be downloaded. */
+  isWhole: boolean;
 }
 
 /** Where the files come from. `latest` replaces the boot manifest once a release has gone out. */
@@ -274,7 +276,7 @@ function loadSpriteFile(
   onProgress?: SpriteBundleProgress,
   early?: Promise<Uint8Array<ArrayBuffer>>,
 ): Promise<void> {
-  if (loadedFiles.has(key)) {
+  if (loadedFiles.get(key)?.isWhole) {
     onProgress?.(1);
     return Promise.resolve();
   }
@@ -291,7 +293,15 @@ function loadSpriteFile(
         .filter(([, entry]) => entry.file === key)
         .map(([id, entry]) => [id, sliceRange(bytes, entry.image)]),
     );
-    loadedFiles.set(key, { manifest, images, jsonById });
+    const replaced = loadedFiles.get(key);
+    if (replaced && replaced.manifest !== manifest) {
+      // Cut by the former release: this one's JSON does not describe them. Not revoked, a battle may
+      // still show them.
+      for (const id of replaced.images.keys()) {
+        atlasBlobUrls.delete(id);
+      }
+    }
+    loadedFiles.set(key, { manifest, images, jsonById, isWhole: true });
   })().finally(() => {
     pendingFiles.delete(key);
   });
@@ -346,7 +356,17 @@ function loadFamily(source: SpriteSource, key: string, family: string): Promise<
       await loadSpriteFile(source, key);
       return;
     }
-    const file = loadedFiles.get(key) ?? { manifest, images: new Map(), jsonById };
+    const file = loadedFiles.get(key) ?? {
+      manifest,
+      images: new Map(),
+      jsonById,
+      isWhole: false,
+    };
+    if (file.manifest !== manifest) {
+      // A release went out since the first parts: the two do not mix.
+      await loadSpriteFile(source, key);
+      return;
+    }
     for (const [id, { image }] of members) {
       file.images.set(id, sliceRange(bytes, [image[0] - start, image[1]]));
     }

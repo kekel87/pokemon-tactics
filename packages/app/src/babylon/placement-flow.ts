@@ -360,9 +360,10 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
    *
    * Sans objet au pointeur : la souris désigne directement l'entrée du roster ou la case.
    */
+  let keyboardStep: "roster" | "board" = "roster";
+
   /** Le joueur dont la zone vient d'être montrée : une fois par tour de pose, la caméra lui appartient ensuite. */
   let revealedPlayerId: PlayerId | null = null;
-  let keyboardStep: "roster" | "board" = "roster";
 
   /**
    * Le camp que l'écran doit faire jouer maintenant, ou `null` s'il n'y a plus rien à poser ICI.
