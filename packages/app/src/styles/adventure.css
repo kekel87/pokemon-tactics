@@ -318,11 +318,6 @@
     cursor: pointer;
   }
 
-  .adv-hud button[aria-pressed="true"] {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-
   .wm-ride-portrait {
     display: block;
     block-size: calc(14 * var(--ui-px) * 2);

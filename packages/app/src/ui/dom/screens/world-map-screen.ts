@@ -89,10 +89,14 @@ import {
 import { InputSource } from "../../../input/input-source";
 import { getInputSystem } from "../../../input/input-system";
 import { getPortraitUrl } from "../../../team/portrait-sheet";
+import { sheetIcon } from "../sheet-icon";
 import { cancelToModalOrBack, el } from "./elements";
 
-/** Le bouton montre sur quoi Red va rouler, à pied ou déjà dessus : son portrait, ou le vélo. */
+/** Le bouton montre ce qu'il va faire : la monture ou le vélo à prendre, les baskets pour en descendre. */
 function rideIcon(save: AdventureSave): Element {
+  if (save.riding === true) {
+    return sheetIcon("boot");
+  }
   const ride = rideOf(save);
   if (ride === null || ride === "bicycle") {
     return pixelIcon("bicycle");
@@ -276,7 +280,6 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         if (label !== null) {
           rideButton.title = story(label);
           rideButton.ariaLabel = story(label);
-          rideButton.ariaPressed = String(save.riding === true);
           rideButton.replaceChildren(rideIcon(save));
         }
         legend.toggleAttribute("data-ride", label !== null);

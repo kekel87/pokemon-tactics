@@ -17,5 +17,12 @@
       --columns: 11;
       --rows: 9;
     }
+
+    &[data-icon="boot"] {
+      --x: 290;
+      --y: 67;
+      --columns: 12;
+      --rows: 10;
+    }
   }
 }
