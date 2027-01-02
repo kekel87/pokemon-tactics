@@ -17,7 +17,7 @@ import { UNOVA_EN, UNOVA_ES, UNOVA_FR } from "./unova-text";
  * Tenus à part des locales du jeu (`i18n/locales`) parce qu'ils forment un script qui grossit à
  * chaque région (`johto-text.ts`) ; même règle de repli : l'anglais quand une langue n'a pas la clé.
  */
-const FR = {
+export const STORY_FR = {
   ...JOHTO_FR,
   ...HOENN_FR,
   ...SINNOH_FR,
@@ -43,7 +43,7 @@ const FR = {
   "starter.choose": "{name}, lequel de ces trois Pokémon choisis-tu ?",
   "starter.confirm": "{pokemon} ? Très bon choix !",
   "starter.lesson":
-    "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais tu peux aussi être mis K.O. !",
+    "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais un K.O. peut t'arriver aussi !",
   "pokedex.got": "Tu obtiens le Pokédex !",
   "balls.got": "Tu obtiens 5 Poké Balls !",
   "starter.toBox": "Ton équipe est au complet : {pokemon} t'attend au PC.",
@@ -332,7 +332,7 @@ const FR = {
   "ride.kantoShop": "Le patron regarde ton bon, puis va chercher un vélo au fond du magasin.",
   "ride.got": "Tu reçois une Bicyclette !",
   "ride.howTo":
-    "Sur un chemin où tu es déjà passé, elle va deux fois plus vite qu'à pied. Pour monter ou descendre : le bouton à côté du Menu.",
+    "Sur un chemin déjà parcouru, elle va deux fois plus vite qu'à pied. Pour monter ou descendre : le bouton à côté du Menu.",
   "ride.bicycle.on": "Prendre le vélo",
   "ride.bicycle.off": "Descendre du vélo",
   "ride.mount.on": "Prendre la monture",
@@ -492,7 +492,7 @@ const FR = {
   "badge.earth-badge": "Badge Terre",
 } as const;
 
-export type StoryKey = keyof typeof FR;
+export type StoryKey = keyof typeof STORY_FR;
 
 const EN: Partial<Record<StoryKey, string>> = {
   ...JOHTO_EN,
@@ -950,7 +950,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   "badge.earth-badge": "Earth Badge",
 };
 
-const ES: Record<StoryKey, string> = {
+export const STORY_ES: Record<StoryKey, string> = {
   ...JOHTO_ES,
   ...HOENN_ES,
   ...SINNOH_ES,
@@ -1430,10 +1430,10 @@ const ES: Record<StoryKey, string> = {
 export function story(key: StoryKey, params: Record<string, string | number> = {}): string {
   const language = getLanguage();
   const template =
-    (language === Language.French ? FR[key] : undefined) ??
-    (language === Language.Spanish ? ES[key] : undefined) ??
+    (language === Language.French ? STORY_FR[key] : undefined) ??
+    (language === Language.Spanish ? STORY_ES[key] : undefined) ??
     EN[key] ??
-    FR[key];
+    STORY_FR[key];
   // Les nombres suivent la langue : « 15 000 ₽ », « 15,000 ₽ ».
   const format = (value: string | number): string =>
     typeof value === "number" ? readableNumber(value, language) : value;
@@ -1456,7 +1456,7 @@ export function nameList(names: readonly string[]): string {
 }
 
 function isStoryKey(key: string): key is StoryKey {
-  return Object.hasOwn(FR, key);
+  return Object.hasOwn(STORY_FR, key);
 }
 
 /** Nom d'un objet du sac, d'un objet rare ou d'une Méga-Gemme ; l'id brut si le jeu ne le connaît pas. */
