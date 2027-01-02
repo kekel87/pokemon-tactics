@@ -27,6 +27,12 @@ export class AdventureMap {
   readonly choiceCards: Locator;
   /** Le nom du lieu où est Red. */
   readonly place: Locator;
+  /** Le bouton du vélo ou de la monture, nommé par ce qu'il fera. */
+  readonly ride: Locator;
+  /** Les Repousses, Miel et Flûtes en cours d'effet, affichés sur la carte. */
+  readonly activeLures: Locator;
+  /** La fiche de l'objet choisi dans le Sac. */
+  readonly bagSheet: Locator;
   /** Un combat monté : la file des tours n'existe que dans l'écran de combat. */
   readonly combatTimeline: Locator;
 
@@ -46,6 +52,9 @@ export class AdventureMap {
     this.favorite = page.getByTestId("adv-favorite");
     this.choiceCards = page.locator(".adv-choice-card");
     this.place = page.getByTestId("world-map-place");
+    this.ride = page.getByTestId("world-map-ride");
+    this.activeLures = page.getByTestId("adventure-lures");
+    this.bagSheet = page.getByTestId("adventure-bag-sheet");
     this.combatTimeline = page.getByTestId("timeline");
   }
 
@@ -73,14 +82,23 @@ export class AdventureMap {
 
   /** Pose Red à l'étape `node` de la partie ouverte, puis la rouvre par « Continuer ». */
   async continueFrom(node: string): Promise<void> {
+    await this.continueWith({ position: node });
+  }
+
+  /** Ajoute `count` objets `item` au Sac de la partie ouverte, puis la rouvre par « Continuer ». */
+  async continueWithItem(item: string, count: number): Promise<void> {
+    await this.continueWith({ bag: { [item]: count } });
+  }
+
+  private async continueWith(changes: Record<string, unknown>): Promise<void> {
     const menu = new MainMenu(this.page);
     // Carte refermée d'abord : à son ouverture, elle réécrit la partie par-dessus la retouche.
     await menu.goto("?aventure=1");
-    await this.page.evaluate((position) => {
+    await this.page.evaluate((patch) => {
       const key = "pt-adventure-save";
       const save = JSON.parse(localStorage.getItem(key) ?? "{}");
-      localStorage.setItem(key, JSON.stringify({ ...save, position }));
-    }, node);
+      localStorage.setItem(key, JSON.stringify({ ...save, ...patch }));
+    }, changes);
     await menu.goto("?aventure=1");
     await menu.adventure.click();
     await this.page.getByRole("button", { name: /^Continuer/ }).click();

@@ -52,6 +52,18 @@ test("§6.2 Aventure : « Nouvelle aventure » ouvre la carte du monde", async (
   await expect(adventure.worldMap).toBeVisible();
 });
 
+test("§6.2 Aventure : on commence dans la région choisie sur le planisphère", async ({ page }) => {
+  const menu = new MainMenu(page);
+  const adventure = new AdventureScreen(page);
+  await menu.goto("?aventure=1");
+
+  await menu.adventure.click();
+  await adventure.newAdventure.click();
+  await adventure.hoenn.click();
+
+  await expect(adventure.worldMap).toContainText("Bourg-en-Vol");
+});
+
 test("§4.19 clavier : avec ?aventure=1, la première flèche focalise Aventure", async ({ page }) => {
   const menu = new MainMenu(page);
   await menu.goto("?aventure=1");

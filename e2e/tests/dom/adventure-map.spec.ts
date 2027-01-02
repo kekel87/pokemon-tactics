@@ -129,6 +129,38 @@ test("§6.2 Aventure Permis de Vol : rien à voler avant le badge, ni planisphè
   await expect(adventureMap.worldMap.getByRole("button", { name: "Monde" })).toHaveCount(0);
 });
 
+test("§6.2 Aventure : le bouton de la monture dit ce qu'il fera, et la partie s'en souvient", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("kanto-fini");
+  await expect(adventureMap.ride).toHaveAccessibleName("Prendre le vélo");
+  await adventureMap.ride.click();
+  await expect(adventureMap.ride).toHaveAccessibleName("Descendre du vélo");
+
+  await adventureMap.continueFrom("saffron-city");
+  await expect(adventureMap.ride).toHaveAccessibleName("Descendre du vélo");
+  await adventureMap.ride.click();
+  await expect(adventureMap.ride).toHaveAccessibleName("Prendre le vélo");
+});
+
+test("§6.2 Aventure Sac : une Repousse utilisée quitte le Sac et s'affiche sur la carte", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("kanto-fini");
+  await adventureMap.continueWithItem("repel", 1);
+  await expect(adventureMap.activeLures).toBeEmpty();
+
+  await adventureMap.openMenuPanel("Sac");
+  await adventureMap.panel.getByRole("button", { name: "Objets", exact: true }).click();
+  await adventureMap.panel.getByRole("button", { name: /^Repousse/ }).click();
+  await expect(adventureMap.bagSheet).toContainText("Tu en as 1.");
+  await adventureMap.bagSheet.getByRole("button", { name: "Utiliser" }).click();
+  await expect(adventureMap.bagSheet).not.toContainText("Tu en as 1.");
+  await adventureMap.closePanel.click();
+
+  await expect(adventureMap.activeLures).toContainText(/\d/);
+});
+
 test("§6.2 Aventure Pokédex : le panneau compte sur 151", async ({ adventureMap }) => {
   await adventureMap.openSave("azuria");
   await adventureMap.openMenuPanel("Pokédex");
