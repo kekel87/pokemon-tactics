@@ -79,3 +79,4 @@ Un plan terminé est de l'**histoire** : ce qu'on a décidé et trouvé. Le syst
 | 347 | [Plan 347 : récompenses par région finie et atelier d'équipe](./347-recompenses-atelier-equipe.md) | draft |
 | 348 | [Plan 348 : l'interface de l'Aventure, équipe visible depuis la carte](./348-interface-aventure.md) | in-progress |
 | 349 | [Plan 349 : Permis de Vol et planisphère](./349-permis-de-vol.md) | in-progress |
+| 350 | [Plan 350 : la télémétrie de l'Aventure](./350-telemetrie-aventure.md) | draft |
