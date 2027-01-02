@@ -375,6 +375,52 @@ describe("the parts of a sprite file", () => {
       expect(createObjectURL.mock.calls.map(([blob]) => blob.size)).toEqual([7, 4]);
     },
   );
+
+  it("completes with the whole file one it has parts of, once a part is refused", async () => {
+    const { fetchMock } = await stubParts();
+    await loadSprites(["charizard"]);
+    fetchMock.mockImplementationOnce(
+      async () => ({ ok: false, status: 503, body: null, headers: new Headers() }) as Response,
+    );
+
+    await loadSprites(["squirtle"]);
+
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe(URL_OF_FILE);
+    expect(() => getAtlasBlobUrl("squirtle")).not.toThrow();
+    expect(() => getAtlasBlobUrl("charizard")).not.toThrow();
+  });
+
+  it("never mixes two releases in a file it has parts of", async () => {
+    const { createObjectURL } = await stubParts();
+    await loadSprites(["charizard"]);
+    getAtlasBlobUrl("charizard");
+    const { manifest } = await buildBundle();
+    const block = await gzip(
+      JSON.stringify({ charizard: { id: "new charizard" }, squirtle: { id: "new squirtle" } }),
+    );
+    const bytes = new Uint8Array(30 + block.length);
+    bytes.set(block, 30);
+    const released = {
+      ...manifest,
+      files: { ...manifest.files, "gen-1": { json: [30, block.length], hash: "eeee5555" } },
+      atlas: {
+        charizard: { file: "gen-1", image: [0, 18] },
+        squirtle: { file: "gen-1", image: [18, 12] },
+      },
+    };
+    vi.stubGlobal("fetch", async (url: string) =>
+      url.includes(".bin")
+        ? plainResponse(bytes)
+        : ({ ok: true, json: async () => released } as unknown as Response),
+    );
+
+    await loadSprites(["squirtle"]);
+
+    getAtlasBlobUrl("charizard");
+    getAtlasBlobUrl("squirtle");
+    expect(createObjectURL.mock.calls.map(([blob]) => blob.size)).toEqual([7, 18, 12]);
+    expect(getAtlasJson("charizard")).toEqual({ id: "new charizard" });
+  });
 });
 
 describe("sprite-bundle generations", () => {
