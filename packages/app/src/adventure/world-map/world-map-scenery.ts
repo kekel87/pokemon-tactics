@@ -327,13 +327,23 @@ export class WorldMapScenery {
         );
       }
     }
+    // Un million de points : les positions dans le calque se calculent une fois par ligne et par point,
+    // et la marge de 4 garde les voisins dans le calque.
+    const isSea = (index: number): boolean => (alpha[index] ?? 0) > 200;
+    const rowAt = (y: number): number => Math.floor(y / layerScale) * layer.width;
     for (let y = 4; y < layerHeight - 4; y += 6) {
+      const row = rowAt(y);
+      const below = rowAt(y + 4);
+      const above = rowAt(y - 4);
       for (let x = 4; x < layerWidth - 4; x += 6) {
-        if (!water(x, y)) {
+        const column = Math.floor(x / layerScale);
+        if (!isSea(row + column)) {
           continue;
         }
-        const seawardX = (water(x + 4, y) ? 0 : -1) + (water(x - 4, y) ? 0 : 1);
-        const seawardY = (water(x, y + 4) ? 0 : -1) + (water(x, y - 4) ? 0 : 1);
+        const right = Math.floor((x + 4) / layerScale);
+        const left = Math.floor((x - 4) / layerScale);
+        const seawardX = (isSea(row + right) ? 0 : -1) + (isSea(row + left) ? 0 : 1);
+        const seawardY = (isSea(below + column) ? 0 : -1) + (isSea(above + column) ? 0 : 1);
         if (seawardX === 0 && seawardY === 0) {
           continue;
         }

@@ -4,7 +4,7 @@ import type { WorldMapAtlas, WorldMapAtlasRect } from "./world-map-atlas";
 
 /** L'atlas chargé : l'image et ses rectangles, lus par nom. */
 export interface LoadedWorldMapAtlas {
-  readonly image: HTMLImageElement;
+  readonly image: ImageBitmap;
   /** Le rectangle d'un sprite ; lève une erreur s'il manque, l'atlas et le code ont divergé. */
   rect(name: string): WorldMapAtlasRect;
   has(name: string): boolean;
@@ -19,6 +19,18 @@ export async function loadImage(url: string): Promise<HTMLImageElement> {
   return image;
 }
 
+/**
+ * Décode hors du fil principal, une seule fois : Chrome redécode une `HTMLImageElement`, même passée par
+ * `decode()`, à la première lecture de ses pixels (80 ms de gel sur un ordinateur pour l'Europe).
+ */
+async function loadBitmap(url: string): Promise<ImageBitmap> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`world map image not found: ${response.status}`);
+  }
+  return createImageBitmap(await response.blob());
+}
+
 /** Charge l'atlas d'une région (`RegionMapLook.atlas`) et son manifeste, à l'ouverture de la carte (jamais au démarrage du jeu). */
 export async function loadWorldMapAtlas(name: string): Promise<LoadedWorldMapAtlas> {
   const path = `${WORLD_MAP_ATLAS_DIR}/${name}`;
@@ -27,7 +39,7 @@ export async function loadWorldMapAtlas(name: string): Promise<LoadedWorldMapAtl
     throw new Error(`world map manifest not found: ${response.status}`);
   }
   const { imageHash, sprites } = (await response.json()) as WorldMapAtlas;
-  const image = await loadImage(`${path}.png?v=${imageHash}`);
+  const image = await loadBitmap(`${path}.png?v=${imageHash}`);
   return {
     image,
     rect(name) {
