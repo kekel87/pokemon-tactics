@@ -104,6 +104,7 @@ export function createCrowd(scene: Scene, attendance = 1): Crowd {
   let deck: CrowdSheet[] = [];
   let lastFace: CrowdSheet | undefined;
   let isDisposed = false;
+  let isReseated = false;
   let lastAzimuth = Number.NaN;
   let hostStates = new WeakMap<AbstractMesh, string>();
 
@@ -183,10 +184,7 @@ export function createCrowd(scene: Scene, attendance = 1): Crowd {
       sheet.members.push(spectator);
       spectators.push(spectator);
     }
-    for (const sheet of available) {
-      reserve(sheet);
-    }
-    hostStates = new WeakMap();
+    isReseated = true;
   }
 
   /** Whether the drawing changes: a new picture, or somebody who gets up. */
@@ -264,6 +262,13 @@ export function createCrowd(scene: Scene, attendance = 1): Crowd {
         spectators = spectators.filter(({ host }) => !host.isDisposed());
         for (const sheet of ready) {
           sheet.members = sheet.members.filter(({ host }) => !host.isDisposed());
+        }
+        isReseated = true;
+      }
+      if (isReseated) {
+        // Once for all the stands filled since the last frame, not once per stand.
+        isReseated = false;
+        for (const sheet of ready) {
           reserve(sheet);
         }
         hostStates = new WeakMap();
