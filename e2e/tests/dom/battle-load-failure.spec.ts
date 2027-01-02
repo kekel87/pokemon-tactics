@@ -43,6 +43,8 @@ test("sprites injoignables : retour au menu avec un message, puis combat et repr
 
   await new AppShell(page).reload();
   await page.route(SPRITE_FILES, (route) => route.abort());
+  // Ce que le navigateur a gardé du premier combat suffirait à reprendre : ici, il ne reste rien.
+  await page.evaluate(() => caches.delete("file-parts"));
   const saved = await store.raw();
   await resume.click();
   await expect(loadError).toBeVisible();
@@ -53,4 +55,27 @@ test("sprites injoignables : retour au menu avec un message, puis combat et repr
   await resume.click();
   await expect(page.getByTestId("combat-turn")).toBeVisible({ timeout: 30_000 });
   await expect(veil).toHaveCount(0);
+});
+
+test("sprites injoignables, mais déjà vus : le combat reprend avec ce que le navigateur a gardé", async ({
+  page,
+}) => {
+  const menu = new MainMenu(page);
+  const teams = new TeamSelectScreen(page);
+  const store = new BattleResumeStore(page);
+
+  await menu.goto();
+  await menu.combat.click();
+  await new BattleModeScreen(page).local.click();
+  await teams.pickRandomTeam();
+  await expect(teams.launch).toBeEnabled();
+  await teams.launch.click();
+  await expect.poll(() => store.actionCount(), { timeout: 30_000 }).toBeGreaterThanOrEqual(0);
+
+  await new AppShell(page).reload();
+  await page.route(SPRITE_FILES, (route) => route.abort());
+  await page.getByRole("button", { name: /^Reprendre le combat/ }).click();
+
+  await expect(page.getByTestId("combat-turn")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("load-error")).toHaveCount(0);
 });
